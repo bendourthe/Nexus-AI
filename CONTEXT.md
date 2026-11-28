@@ -98,3 +98,19 @@ Ubiquitous language only. Architecture lives in `AGENTS.md` and `ARCHITECTURE.md
 **Avoid**: memory, system note, handoff prompt, reflection
 
 **Relationships**: Narrower than the session transcript; never contains raw tool output or an earlier lessons block. Not the same as the reflection artifact, which is a human-review draft that seeds nothing.
+
+## Query prompt
+
+**Definition**: A fixed instruction string an embedding model's publisher documents for the search-query side, prepended to query text before embedding while stored passages stay raw, so no reindex is needed.
+
+**Avoid**: passage prompt, document prefix, system prompt, instruction tuning
+
+**Relationships**: Narrower than an embedding prompt. Not the same as a passage prompt, which changes every stored vector and therefore requires a reindex migration.
+
+## Headroom gate
+
+**Definition**: A precondition on a measurement that stops it as "Not measurable" when the baseline already scores so close to the ceiling that the preregistered minimum gain cannot be reached on the fixture.
+
+**Avoid**: ceiling check, sanity gate, power check
+
+**Relationships**: Runs before measured gates. A headroom stop records Not measurable, which is not the same as a Loss.
