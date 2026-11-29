@@ -17,11 +17,14 @@ function disposableFixture(): string {
   temporary.push(root);
   const corpus = JSON.parse(readFileSync(join(checkout, "tests/fixtures/embedding-eval/held-out.json"), "utf8"));
   // One Git process for the immutable source snapshot; no per-case process storm.
+  // Read by tree, not commit: c3d5afb4 is the tree of the contract's baselineHead
+  // 2e27bdad and of its pre-rewrite twin 90b95f24, so the snapshot survives a
+  // history rewrite and resolves in a depth-1 checkout that fetched baselineHead.
   if (!pinnedSources) {
     const sources = [...new Set<string>(corpus.chunks.map((chunk: { source: string }) => chunk.source))];
     const output = execFileSync("git", ["cat-file", "--batch"], {
       cwd: checkout, maxBuffer: 8 * 1024 * 1024,
-      input: sources.map((path) => "90b95f2439959ddfa4c902d287a6d673df785dd9:" + path).join("\n") + "\n",
+      input: sources.map((path) => "c3d5afb44436fe6e9f655a53c133d009282a4522:" + path).join("\n") + "\n",
     });
     const captured = new Map<string, Buffer>();
     let offset = 0;
