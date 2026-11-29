@@ -810,7 +810,7 @@ Follow-up to the COMPLETE `installer-and-app-experience-overhaul`, authored from
 - [x] Phase 3: runner CPU control verified through real CLI/HTTP/tool boundaries on pinned Node 22; E4B fit/A-B explicitly not run after E-3 HOLD ([evidence](archives/v2/v2.16/development/v2.16.0-phase3-evidence.md)).
 - [x] Phase 4: both slots unadmitted at E-3 runtime HOLD; decline/reopen record saved and all registry/default inputs preserved ([evidence](archives/v2/v2.16/development/v2.16.0-phase4-evidence.md)).
 - [x] Phase 5: full local gate, independent review and PR138 integration complete; all 58 checks and three post-merge workflows pass. Extension proof and a release are admission-only and were skipped after E-3 HOLD ([integration evidence](archives/v2/v2.16/development/v2.16.0-integration.json)).
-- [ ] Native minor/archive closure: complete the remaining DF-151 and checker-compatibility dispositions, archive, green closing integration and native cleanup; the conditional decline is already captured ([handoff](archives/v2/v2.16/development/v2.16.0-completion-contract-handoff.md)).
+- [x] Native minor/archive closure: DF-151 and checker compatibility reconciled; archive, green PR140 integration and native cleanup verified by MINOR COMPLETE at 79d06f3e (the PR140 merge, recorded before the history rewrite as 42a4406d). The approved stop-hook recovery preserves the signed record and all 46 predicates ([final checkpoint](archives/v2/v2.16/development/v2.16-minor-close-evidence.md)).
 
 ## Legacy known-gaps triage (queued v2.15.0)
 

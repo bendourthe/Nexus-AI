@@ -82,3 +82,35 @@ Ubiquitous language only. Architecture lives in `AGENTS.md` and `ARCHITECTURE.md
 **Avoid**: evaluator PASS, overall disposition, admission result
 
 **Relationships**: Narrower than the evaluator's overall disposition, which can only be FAIL or HOLD. Admission gates (tiers, coexistence, offline, terms, context) are tracked as DF-130. A measured-gates win yields a migration proposal, never an admission.
+
+## Restart fresh
+
+**Definition**: A user-confirmed action that ends a stuck coding session and opens a new one whose first user-role message is a reviewed lessons block, without reverting any files.
+
+**Avoid**: rollback, revert, reset session, retry
+
+**Relationships**: Triggered by a loop-guard halt or by the user. Not the same as clearing a chat (no lessons carry forward) or a git checkpoint restore (no files change).
+
+## Lessons block
+
+**Definition**: A labeled user-role message, at most 400 words, drafted from user turns, assistant turns and tool names and outcomes of one session, screened by the inbound classifier and confirmed by the user before it seeds the next session.
+
+**Avoid**: memory, system note, handoff prompt, reflection
+
+**Relationships**: Narrower than the session transcript; never contains raw tool output or an earlier lessons block. Not the same as the reflection artifact, which is a human-review draft that seeds nothing.
+
+## Query prompt
+
+**Definition**: A fixed instruction string an embedding model's publisher documents for the search-query side, prepended to query text before embedding while stored passages stay raw, so no reindex is needed.
+
+**Avoid**: passage prompt, document prefix, system prompt, instruction tuning
+
+**Relationships**: Narrower than an embedding prompt. Not the same as a passage prompt, which changes every stored vector and therefore requires a reindex migration.
+
+## Headroom gate
+
+**Definition**: A precondition on a measurement that stops it as "Not measurable" when the baseline already scores so close to the ceiling that the preregistered minimum gain cannot be reached on the fixture.
+
+**Avoid**: ceiling check, sanity gate, power check
+
+**Relationships**: Runs before measured gates. A headroom stop records Not measurable, which is not the same as a Loss.
