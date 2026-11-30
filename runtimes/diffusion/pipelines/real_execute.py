@@ -147,6 +147,14 @@ def _move_pipe(pipe, offload_strategy: str) -> None:
     if not gpu_ready():
         pipe.to("cpu")
         return
+    if offload_strategy == "sequential_cpu_offload":
+        # v2.17.0 T114 (DF-323): streaming the weights layer by layer is what
+        # lets a model run under a VRAM cap below its size; whole-model offload
+        # still puts the entire UNet on the GPU (11.4 GB under a 3 GB cap).
+        sequential = getattr(pipe, "enable_sequential_cpu_offload", None)
+        if callable(sequential):
+            sequential()
+            return
     if offload_strategy in {"model_cpu_offload", "sequential_cpu_offload"}:
         enable = getattr(pipe, "enable_model_cpu_offload", None)
         if callable(enable):
@@ -931,6 +939,15 @@ def _load_video_pipeline(kind: str, weights: Path):
     return WanPipeline.from_pretrained(str(weights), **kwargs)
 
 
+def _video_pipeline_class(kind: str):
+    """The pipeline class for a two-phase (DF-318) kind."""
+    if kind == "wan-image":
+        return _import_diffusers_class("video", "WanImageToVideoPipeline")
+    from diffusers import WanPipeline  # type: ignore[import-not-found]
+
+    return WanPipeline
+
+
 def video_execute(ctx: VideoExecutionContext) -> VideoPipelineOutput:
     """Run a real text/image-to-video job or raise RuntimeNotReady."""
     if is_sana_video_model(ctx.params.model_id):
@@ -964,6 +981,125 @@ def sana_video_execute(ctx: VideoExecutionContext) -> VideoPipelineOutput:
     )
 
 
+#: Pipelines whose text encoder (umt5-xxl, about 11 GB in bf16, stored as
+#: 22 GB of float32 shards for Wan 2.1) is needed once per job, and whose
+#: transformer is loaded by the class named here.
+_TWO_PHASE_TRANSFORMERS = {
+    "wan": "WanTransformer3DModel",
+    "wan-image": "WanTransformer3DModel",
+}
+#: GPU memory left free beside a resident transformer for activations and the VAE.
+_GPU_HEADROOM_BYTES = 2 * 2**30
+
+
+def _safetensors_bf16_bytes(folder: Path) -> int:
+    """The bf16 size of the safetensors in `folder` (float32 shards count half)."""
+    total = 0
+    for shard in sorted(folder.glob("*.safetensors")):
+        size = shard.stat().st_size
+        try:
+            with shard.open("rb") as handle:
+                length = int.from_bytes(handle.read(8), "little")
+                header = json.loads(handle.read(length))
+            dtypes = {
+                value.get("dtype")
+                for key, value in header.items()
+                if key != "__metadata__"
+            }
+            if dtypes == {"F32"}:
+                size //= 2
+        except (OSError, ValueError):
+            pass
+        total += size
+    return total
+
+
+def _uses_two_phase_load(kind: str, weights: Path) -> bool:
+    return kind in _TWO_PHASE_TRANSFORMERS and any(
+        (weights / "transformer").glob("*.safetensors")
+    )
+
+
+def _encode_prompt_alone(kind: str, weights: Path, params) -> dict[str, object]:
+    """Phase 1: load only the tokenizer and text encoder, encode on the GPU, free them.
+
+    v2.17.0 T114 (DF-318): on a 32 GB laptop (RTX 3080 Ti Laptop, 16 GB) with
+    about 10 GB of free commit, loading the whole Wan pipeline into RAM for
+    model CPU offload ended in 0xC0000005 at the first step (Wan 2.1, worker at
+    31.4 GB private) or MemoryError while reading a transformer shard (Wan 2.2).
+    The encoder is needed once per job, so it never shares RAM with the rest.
+    """
+    import gc
+
+    import torch  # type: ignore[import-not-found]
+
+    pipeline = _video_pipeline_class(kind)
+    skip: dict[str, object] = {"transformer": None, "vae": None}
+    if kind == "wan-image":
+        skip["image_encoder"] = None
+    encoder_pipe = pipeline.from_pretrained(
+        str(weights), torch_dtype=_torch_dtype(), local_files_only=True, **skip
+    )
+    encoder_pipe.text_encoder.to("cuda")
+    with torch.no_grad():
+        positive, negative = encoder_pipe.encode_prompt(
+            prompt=params.prompt,
+            negative_prompt=params.negative_prompt or None,
+            do_classifier_free_guidance=params.cfg_scale > 1.0,
+            device="cuda",
+        )
+    del encoder_pipe
+    gc.collect()
+    torch.cuda.empty_cache()
+    embeds: dict[str, object] = {"prompt_embeds": positive}
+    if negative is not None:
+        embeds["negative_prompt_embeds"] = negative
+    return embeds
+
+
+def _load_denoiser(kind: str, weights: Path):
+    """Phase 2: the pipeline without its text encoder.
+
+    The transformer loads straight onto the GPU, shard by shard, when its bf16
+    size plus headroom fits the free GPU memory, so it never sits in RAM (Wan
+    2.2 5B: 9.3 GB of bf16 from 18.6 GB of float32 shards; a 17-frame 480p clip
+    peaked at 15.1 GB of 16 GB). Otherwise it loads to RAM for CPU offload.
+    Returns the pipeline and whether its transformer is GPU-resident.
+    """
+    import diffusers  # type: ignore[import-not-found]
+    import torch  # type: ignore[import-not-found]
+
+    transformer_cls = getattr(diffusers, _TWO_PHASE_TRANSFORMERS[kind])
+    free, _total = torch.cuda.mem_get_info()
+    need = _safetensors_bf16_bytes(weights / "transformer")
+    resident = 0 < need <= free - _GPU_HEADROOM_BYTES
+    transformer = transformer_cls.from_pretrained(
+        str(weights),
+        subfolder="transformer",
+        torch_dtype=_torch_dtype(),
+        local_files_only=True,
+        **({"device_map": "cuda"} if resident else {}),
+    )
+    pipe = _video_pipeline_class(kind).from_pretrained(
+        str(weights),
+        text_encoder=None,
+        tokenizer=None,
+        transformer=transformer,
+        torch_dtype=_torch_dtype(),
+        local_files_only=True,
+    )
+    return pipe, resident
+
+
+def _place_resident_pipe(pipe) -> None:
+    """Move the small remaining components beside a GPU-resident transformer."""
+    enable_decode_memory_savers(pipe)
+    for name in ("vae", "image_encoder"):
+        component = getattr(pipe, name, None)
+        if component is not None:
+            component.to("cuda")
+
+
 def _run_real_video(ctx: VideoExecutionContext, kind: str) -> VideoPipelineOutput:
     _require_video_accelerator()
     model_id = ctx.params.model_id
@@ -993,10 +1129,21 @@ def _run_real_video(ctx: VideoExecutionContext, kind: str) -> VideoPipelineOutpu
         from diffusers.utils import export_to_video  # type: ignore[import-not-found]
 
         base.emit_stage(ctx.job_id, "loading")
+        prompt_embeds: dict[str, object] | None = None
+        resident = False
         with load_progress.track_model_load(ctx.job_id, weights):
-            pipe = _load_video_pipeline(kind, weights)
+            if gpu_ready() and _uses_two_phase_load(kind, weights):
+                # DF-318: the text encoder and the transformer never share RAM.
+                prompt_embeds = _encode_prompt_alone(kind, weights, ctx.params)
+                base.raise_if_cancelled(ctx.job_id)
+                pipe, resident = _load_denoiser(kind, weights)
+            else:
+                pipe = _load_video_pipeline(kind, weights)
         base.raise_if_cancelled(ctx.job_id)
-        _move_pipe(pipe, ctx.offload_strategy)
+        if resident:
+            _place_resident_pipe(pipe)
+        else:
+            _move_pipe(pipe, ctx.offload_strategy)
         base.emit_stage(ctx.job_id, "generating")
         requested_frames = max(1, ctx.params.duration_seconds * ctx.params.fps)
         temporal = getattr(pipe, "vae_scale_factor_temporal", 4)
@@ -1057,6 +1204,10 @@ def _run_real_video(ctx: VideoExecutionContext, kind: str) -> VideoPipelineOutpu
             for key in ("prompt", "negative_prompt", "guidance_scale"):
                 kwargs.pop(key, None)
             kwargs["fps"] = ctx.params.fps
+        if prompt_embeds is not None:
+            kwargs.pop("prompt", None)
+            kwargs.pop("negative_prompt", None)
+            kwargs.update(prompt_embeds)
         result = pipe(**kwargs)
         base.raise_if_cancelled(ctx.job_id)
         frames = _clip_frames_for_export(result)

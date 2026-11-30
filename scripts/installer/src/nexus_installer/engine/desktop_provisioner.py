@@ -150,13 +150,9 @@ class DesktopProvisioner:
         state.desktop_installed = True
         self._record_payload_identity(state, log)
         log("Nexus desktop installed.", "success")
-
-        if not first_run_health_check(state, log):
-            log(
-                "Nexus desktop installed, but the first-run health check "
-                "did not pass. You can still launch it from the OS menu.",
-                "warn",
-            )
+        # v2.17.0 T113: the first-run health check runs after runtime wiring
+        # (report_first_run_health), because the app's sidecar needs the Node
+        # runtime that step provisions; checking here failed on every fresh PC.
         progress(1.0)
         return True
 
@@ -556,6 +552,28 @@ def _format_healthcheck_failure(verdict: dict, sidecar: str) -> str:
             preview = lines[-8:]
             parts.append("stderr: " + " | ".join(preview))
     return "; ".join(parts)
+
+
+def report_first_run_health(
+    state: InstallerState,
+    log: Callable[[str, str], None],
+) -> bool:
+    """Run the first-run health check once the runtime is wired and log the outcome.
+
+    Called after the runtime step, never inside the desktop step: the sidecar
+    is started with the Node runtime that step provisions. A failure never
+    fails the install; it is surfaced through `state.desktop_health_ok`.
+    """
+    if not state.desktop_installed:
+        return False
+    ok = first_run_health_check(state, log)
+    if not ok:
+        log(
+            "Nexus desktop installed, but the first-run health check "
+            "did not pass. You can still launch it from the OS menu.",
+            "warn",
+        )
+    return ok
 
 
 def first_run_health_check(

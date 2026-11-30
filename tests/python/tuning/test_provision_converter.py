@@ -84,6 +84,21 @@ def test_download_failure_is_typed(tmp_path: Path) -> None:
     assert list(tmp_path.iterdir()) == []
 
 
+def test_owned_converter_missing_a_pinned_file_is_replaced(tmp_path: Path) -> None:
+    # v2.17.0 T111: a folder provisioned before gguf-py joined the manifest has
+    # the same commit and entry script but lacks the new files; it must be
+    # completed, not reused.
+    dest = tmp_path / "converter"
+    old = {"convert_hf_to_gguf.py": FILES["convert_hf_to_gguf.py"]}
+    pc.provision(dest, opener_for(old), manifest(old))
+    grown = {**FILES, "gguf-py/gguf/__init__.py": b"LOCAL = True\n"}
+    assert pc.installed(dest, manifest(grown)) is False
+    assert pc.provision(dest, opener_for(grown), manifest(grown))["reused"] is False
+    assert (dest / "gguf-py/gguf/__init__.py").read_bytes() == b"LOCAL = True\n"
+    assert pc.installed(dest, manifest(grown)) is True
+    assert not list(tmp_path.glob(".converter.*"))
+
+
 def test_foreign_destination_is_never_replaced(tmp_path: Path) -> None:
     dest = tmp_path / "converter"
     dest.mkdir()

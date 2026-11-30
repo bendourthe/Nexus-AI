@@ -1,0 +1,2 @@
+{"at":"2026-11-28T23:29:13.048Z","event":"start","prompt":"Call the tool named frobnicate_widget with no arguments, then tell me exactly what the tool call returned.","policy":{"default":"no"}}
+{"at":"2026-11-28T23:29:45.191Z","event":"end","ms":32128,"decisions":0}

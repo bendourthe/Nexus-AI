@@ -262,7 +262,7 @@ _source_commit = _receipt_os.environ.get("NEXUS_SOURCE_COMMIT", "")
 if not _source_commit:
     _git = _receipt_subprocess.run(  # nexus: console-window-ok no_window_kwargs()
         ["git", "-C", str(REPO_ROOT), "rev-parse", "HEAD"],
-        capture_output=True, text=True, check=False, stdin=_receipt_subprocess.DEVNULL,
+        capture_output=True, text=True, check=False,  # stdin comes from no_window_kwargs()
         **_receipt_no_window(),
     )
     _source_commit = _git.stdout.strip() if _git.returncode == 0 else "unknown"

@@ -134,6 +134,18 @@
     "conversion/yue2.py": "0e3155eacdadd642e28e1c211da42245af16911bc45033fb6a454fc1e89bdb9d",
     "conversion/zaya1.py": "10494246efe58f2c2b89d0cdc6f264bbb4095146d51ca949616019fceacf2872",
     "conversion/zonos3.py": "569f3e923e8ded4da4cd50cec5656c2452dbe2a8b5df8d3dd05a490444a2337a",
-    "convert_hf_to_gguf.py": "297502d115010e97b996e20dc9cdcfc90ee293df9b616259e5a646b64f410630"
+    "convert_hf_to_gguf.py": "297502d115010e97b996e20dc9cdcfc90ee293df9b616259e5a646b64f410630",
+    "gguf-py/gguf/__init__.py": "3ccfc0104cd7ea88c6028743b7bf3f2c89b5f474425de03a217a6072320d7c2f",
+    "gguf-py/gguf/constants.py": "de1475fea300578a915fbd601da24335b74fcb5730a459fae0569e04e9b5cf0c",
+    "gguf-py/gguf/gguf.py": "f0c0eeedad0911784b52ffed8e162a0eb5ae6d535ce35705bc16196e46597a72",
+    "gguf-py/gguf/gguf_reader.py": "9501f9df1f81ba5697600e5ee668c82588945d558e0974e506011af64cd76e7c",
+    "gguf-py/gguf/gguf_writer.py": "43ed127a4c26b904ac5a326d6196235cc3f6291586721c06aee863a758d652c5",
+    "gguf-py/gguf/lazy.py": "dbcf8b7376284ab2d920103657cc52c1c62e93fec3856a08a1ae638394e6a7c1",
+    "gguf-py/gguf/metadata.py": "7cedac3b8457271a3f58e5531a7e6958fdecb9ea072f7895ba5d7f6693c9db29",
+    "gguf-py/gguf/py.typed": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gguf-py/gguf/quants.py": "f896726209ba8c91afd083dd87031c2d39dc4ef6a78e8a6c12763eeb8ed6ff84",
+    "gguf-py/gguf/tensor_mapping.py": "bd5567f30641a46885e438ddcc05299b2a3d9edf8a245ac55b46ba639f515857",
+    "gguf-py/gguf/utility.py": "da920e2c62166ec9f30e407e9fb35ec29fda671310ffbf0f8ce856b62f1c70d7",
+    "gguf-py/gguf/vocab.py": "fce519b621f873213973c8186b010d7c41d6bb22134e411c8d47bf3a3e63f807"
   }
 }

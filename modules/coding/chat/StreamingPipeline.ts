@@ -152,8 +152,12 @@ export class StreamingPipeline {
         );
 
         for await (const chunk of stream) {
+          // v2.17.0 T138 (DF-292): thinking is shown collapsed, never kept.
+          if (chunk.message.thinking) postMessage({ type: "reasoningDelta", text: chunk.message.thinking });
           const raw = chunk.message.content;
-          const token = raw && reasoning ? reasoning.push(raw).visible : raw;
+          const split = raw && reasoning ? reasoning.push(raw) : null;
+          if (split?.reasoning) postMessage({ type: "reasoningDelta", text: split.reasoning });
+          const token = split ? split.visible : raw;
           if (token) {
             const memCleaned = scrubber.feed(token);
             if (memCleaned) {
@@ -169,7 +173,9 @@ export class StreamingPipeline {
           }
         }
 
-        const memTail = scrubber.feed(reasoning ? reasoning.end().visible : "") + scrubber.flush();
+        const reasoningTail = reasoning ? reasoning.end() : null;
+        if (reasoningTail?.reasoning) postMessage({ type: "reasoningDelta", text: reasoningTail.reasoning });
+        const memTail = scrubber.feed(reasoningTail ? reasoningTail.visible : "") + scrubber.flush();
         const channelTail =
           channelScrubber.feed(memTail) + channelScrubber.flush();
         const tailEvents = [

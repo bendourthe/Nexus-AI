@@ -18,6 +18,8 @@ import type {
   SubAgentResult,
 } from "../agents/types.js";
 import { formatToolResult } from "./ToolCallParser.js";
+import { ANNOUNCED_ACTION_NUDGE, EMPTY_REPLY_ERROR, needsContinuation } from "./announcedAction.js";
+import { imageTokenCost } from "../runtime/imageTokenCost.js";
 import {
   parseAgentToolCalls,
   stripAgentToolCalls,
@@ -41,7 +43,7 @@ import type { BudgetMiddleware } from "./BudgetMiddleware.js";
 import type { ToolCall, ToolResult } from "./types.js";
 import type { InboundClassifier } from "../security/InboundClassifier.js";
 import { getLogger } from "../utils/logger.js";
-import { TurnLedger, allocateRequestBudget, responseIntegrityError, RESERVE_TOKENS, type TurnCounters } from "../runtime/outputBudget.js";
+import { TurnLedger, allocateRequestBudget, responseIntegrityError, MAX_REPLY_GROWTH, RESERVE_TOKENS, type TurnCounters } from "../runtime/outputBudget.js";
 import type { WorkingMemory } from "../storage/WorkingMemory.js";
 import type { EpisodicMemory } from "../storage/EpisodicMemory.js";
 import { recordToolEvent } from "../storage/EpisodicMemory.js";
@@ -389,6 +391,16 @@ export class AgentLoop {
    */
   private _verifiedSinceUserMessage = false;
   /**
+   * v2.17.0 T138 (DF-290): the gate only asks for verification after the turn
+   * changed a file. A greeting or a question answered without edits finishes
+   * as is; before, "Hi" drew a "[SYSTEM] Task cannot complete" nudge.
+   */
+  private _editedSinceUserMessage = false;
+  /** v2.17.0 T138 (DF-293): one "carry out what you announced" continuation per user message. */
+  private _actionNudgeIssued = false;
+  /** v2.17.0 T138 (DF-294): grown default reply room, kept for the rest of the run. */
+  private _grownReplyTokens: number | undefined;
+  /**
    * Tracks whether the gate has already injected the nudge this turn so a
    * model that keeps emitting "done" cannot bounce between the nudge and
    * a fresh user-visible error forever. After one nudge the gate falls
@@ -650,6 +662,9 @@ export class AgentLoop {
     // A new top-level run() call corresponds to a new user message, so any
     // verification credit from the previous turn does not carry over.
     this._verifiedSinceUserMessage = false;
+    this._editedSinceUserMessage = false;
+    this._actionNudgeIssued = false;
+    this._grownReplyTokens = undefined;
     this._gateNudgeIssued = false;
 
     // Start a trace for this agent loop session.
@@ -978,6 +993,7 @@ export class AgentLoop {
       // bouncing forever.
       if (
         this._passStateGating &&
+        this._editedSinceUserMessage &&
         !this._verifiedSinceUserMessage &&
         !this._gateNudgeIssued
       ) {
@@ -1001,6 +1017,31 @@ export class AgentLoop {
           gateNudge: true,
         });
         return "continue";
+      }
+
+      // v2.17.0 T138 (DF-293): a reply that only announces its next step
+      // continues once so the model can make the call it described.
+      if (!this._actionNudgeIssued && needsContinuation(accumulated)) {
+        this._actionNudgeIssued = true;
+        const noAction = this._loopGuards.recordNoAction();
+        if (noAction.action === "halt") {
+          postMessage({ type: "error", text: noAction.message ?? "No-action budget exhausted." });
+          tracer.endSpan(iterSpanId, "error", { reason: "no-action" });
+          return "abort";
+        }
+        const announced = this._manager.addAssistantMessage(accumulated);
+        this._manager.addUserMessage(ANNOUNCED_ACTION_NUDGE);
+        // Close the announcement bubble so the next step streams into a new one.
+        postMessage({ type: "messageComplete", messageId: announced.id, renderedHtml: "" });
+        tracer.endSpan(iterSpanId, "ok", { finalResponse: false, actionNudge: true });
+        return "continue";
+      }
+
+      // v2.17.0 T138 (DF-296): still nothing to show after the continuation: say so.
+      if (!accumulated.trim()) {
+        postMessage({ type: "error", text: EMPTY_REPLY_ERROR });
+        tracer.endSpan(iterSpanId, "error", { reason: "empty-reply" });
+        return "abort";
       }
 
       // No tool calls -> final response. Commit and finish.
@@ -1323,6 +1364,7 @@ export class AgentLoop {
     // Track file edits for auto-verification.
     if (FILE_EDIT_TOOLS.has(call.tool) && result.success) {
       this._fileEditCount++;
+      this._editedSinceUserMessage = true;
       const filePath = call.parameters["path"] as string | undefined;
       if (filePath && !this._modifiedFiles.includes(filePath)) {
         this._modifiedFiles.push(filePath);
@@ -1527,6 +1569,7 @@ export class AgentLoop {
    */
   private async _streamOneTurn(
     postMessage: PostMessageFn,
+    retryNotice?: string,
   ): Promise<string | null> {
     this._abortController = new AbortController();
     const conversationId = this._manager.getHistory()[0]?.id;
@@ -1561,6 +1604,8 @@ export class AgentLoop {
     }
 
     postMessage({ type: "status", state: "streaming" });
+    // Shown in the bubble while the retried step streams; never part of the reply.
+    if (retryNotice) postMessage({ type: "token", value: retryNotice });
 
     let accumulated = "";
     let counters: TurnCounters | undefined;
@@ -1579,12 +1624,14 @@ export class AgentLoop {
 
     try {
       const contextTokens = this._ollamaOptions?.num_ctx ?? getSettings().maxTokens;
-      const outputTokens = this._ollamaOptions?.num_predict ?? RESERVE_TOKENS;
+      const outputTokens = this._ollamaOptions?.num_predict ?? this._grownReplyTokens ?? RESERVE_TOKENS;
       const allocation = allocateRequestBudget({
         request: { model: this._modelName, messages: ollamaMessages, stream: true,
           options: { ...this._ollamaOptions, num_ctx: contextTokens, num_predict: outputTokens }, tools: this._tools,
           ...keepAliveField(this._resolveKeepAlive, this._modelName) },
         contextTokens, outputTokens, contextSource: "configured", serialize: this._client.serializeRequest?.bind(this._client),
+        // v2.17.0 T138 (DF-297): pasted images are budgeted at their measured cost.
+        ...(imageTokenCost(this._modelName) !== undefined ? { imageTokens: imageTokenCost(this._modelName) } : {}),
       });
       if (!allocation.budget.fits) throw new Error("The complete request exceeds the context window. Reduce optional context or select a supported larger window and retry.");
       const stream = this._client.streamChat(
@@ -1592,10 +1639,20 @@ export class AgentLoop {
         this._abortController.signal,
       );
 
+      // v2.17.0 T138 (DF-292): thinking is posted for a collapsed display only;
+      // it never joins the visible reply, the history or the tool-call parse.
+      const addReasoning = (text: string): void => {
+        if (text) postMessage({ type: "reasoningDelta", text });
+      };
       for await (const chunk of stream) {
         if (this._cancelled) break;
+        if (chunk.message.thinking) addReasoning(chunk.message.thinking);
         const token = chunk.message.content;
-        if (token) addVisible(reasoning ? reasoning.push(token).visible : token);
+        if (token) {
+          const split = reasoning ? reasoning.push(token) : null;
+          if (split) addReasoning(split.reasoning);
+          addVisible(split ? split.visible : token);
+        }
         if (chunk.message.tool_calls) this._lastNativeCalls.push(...chunk.message.tool_calls);
         if (chunk.done) {
           counters = chunk;
@@ -1608,10 +1665,27 @@ export class AgentLoop {
       if (this._manager.getHistory()[0]?.id !== conversationId || this._manager.historyRevision !== historyRevision) {
         throw new Error("The conversation changed during inference. Retry in the current session; the old response and tools were not accepted.");
       }
-      if (reasoning) addVisible(reasoning.end().visible);
+      if (reasoning) {
+        const tail = reasoning.end();
+        addReasoning(tail.reasoning);
+        addVisible(tail.visible);
+      }
       if (stopReason === "length") {
         this._lastNativeCalls = [];
-        throw new Error(`The model reached the reply limit of ${outputTokens} tokens before finishing. No answer or tool calls were accepted. Raise the reply-token limit or use a shorter task, then retry.`);
+        // v2.17.0 T138 (DF-294, parity with the desktop's DF-281; owner decision
+        // DF-295): with the default reply budget, a step the reply limit cut off is
+        // retried with double the room until the MAX_REPLY_GROWTH cap (1,024, 2,048,
+        // 4,096); the larger room is kept for the run. The cut-off reply is dropped
+        // and never enters the conversation.
+        const nextReply = outputTokens * 2;
+        if (this._ollamaOptions?.num_predict === undefined && nextReply <= RESERVE_TOKENS * MAX_REPLY_GROWTH) {
+          this._grownReplyTokens = nextReply;
+          return await this._streamOneTurn(
+            postMessage,
+            `[The reply limit was reached before this step finished; retrying it with ${nextReply} reply tokens.]\n\n`,
+          );
+        }
+        throw new Error(`The model reached the reply limit of ${outputTokens} tokens ${retryNotice ? "even after automatic retries" : "before finishing"}. No answer or tool calls were accepted. Raise the reply-token limit (reasoning models spend part of it thinking) or use a shorter task, then retry.`);
       }
       const integrityError = responseIntegrityError(allocation, counters);
       if (integrityError) {

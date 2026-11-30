@@ -42,6 +42,19 @@ export const RUNTIME_SCRIPT = String.raw`
 
       const vscode = acquireVsCodeApi();
 
+      // v2.17.0 T138 (DF-289): the CSP sets require-trusted-types-for 'script', so a
+      // plain innerHTML write throws in VS Code (history, rendered replies and diffs
+      // never appeared). Every HTML write goes through this one policy. The host has
+      // already sanitized the markup (DOMPurify in MarkdownRenderer, escaped text
+      // elsewhere); the CSP still blocks any write that skips the policy.
+      const htmlPolicy = window.trustedTypes && window.trustedTypes.createPolicy
+        ? window.trustedTypes.createPolicy('nexus-chat', { createHTML: (html) => html })
+        : null;
+      /** @param {Element} el @param {string} html */
+      function setHtml(el, html) {
+        el.innerHTML = htmlPolicy ? htmlPolicy.createHTML(html) : html;
+      }
+
       // -----------------------------------------------------------------------
       // DOM references
       // -----------------------------------------------------------------------
@@ -104,7 +117,7 @@ export const RUNTIME_SCRIPT = String.raw`
         );
         if (matches.length === 0) { hideAutocomplete(); return; }
 
-        autocompleteEl.innerHTML = '';
+        autocompleteEl.replaceChildren();
         autocompleteIndex = -1;
 
         matches.forEach((cmd, i) => {
@@ -142,7 +155,7 @@ export const RUNTIME_SCRIPT = String.raw`
 
       function hideAutocomplete() {
         autocompleteEl.classList.remove('visible');
-        autocompleteEl.innerHTML = '';
+        autocompleteEl.replaceChildren();
         autocompleteIndex = -1;
       }
 
@@ -207,7 +220,7 @@ export const RUNTIME_SCRIPT = String.raw`
        * @param {Array<{id: string, title: string, updatedAt: number}>} sessions
        */
       function renderHistoryPanel(sessions) {
-        historyListEl.innerHTML = '';
+        historyListEl.replaceChildren();
 
         if (sessions.length === 0) {
           const empty = document.createElement('div');
@@ -264,7 +277,7 @@ export const RUNTIME_SCRIPT = String.raw`
       /** @param {string[]} steps */
       function renderPlanPanel(steps) {
         planSteps = steps;
-        planStepsEl.innerHTML = '';
+        planStepsEl.replaceChildren();
 
         steps.forEach((desc, i) => {
           const row = document.createElement('div');
@@ -307,7 +320,7 @@ export const RUNTIME_SCRIPT = String.raw`
 
       function hidePlanPanel() {
         planPanel.classList.remove('visible');
-        planStepsEl.innerHTML = '';
+        planStepsEl.replaceChildren();
         planSteps = [];
       }
 
@@ -346,7 +359,7 @@ export const RUNTIME_SCRIPT = String.raw`
       function appendBubble(role, html) {
         const div = document.createElement('div');
         div.className = 'msg ' + role;
-        div.innerHTML = html;
+        setHtml(div, html);
         messagesEl.appendChild(div);
         scrollToBottom();
         return div;
@@ -422,10 +435,105 @@ export const RUNTIME_SCRIPT = String.raw`
        * @param {readonly {id: string, role: string, content: string}[]} messages
        * @param {Record<string, string>} renderedHtmlMap
        */
+      /** @param {boolean} success @param {string} text @param {string} [toolName] */
+      function appendToolResult(success, text, toolName) {
+        const details = document.createElement('details');
+        details.className = 'tool-result';
+        const summary = document.createElement('summary');
+        summary.className = success ? 'success' : 'failure';
+        // v2.17.0 T138: name the tool, as Claude Code does ("✓ read_file").
+        summary.textContent = (success ? '✓' : '✗') + ' ' + (toolName || 'Tool result');
+        const pre = document.createElement('pre');
+        pre.textContent = text;
+        details.appendChild(summary);
+        details.appendChild(pre);
+        messagesEl.appendChild(details);
+      }
+
+      // v2.17.0 T138: the store keeps a tool result as a user row in Gemma's
+      // <|tool_result>...<tool_result|> wrapper. A restored tab shows it as the same
+      // collapsed row the live turn showed, not as a message the user typed.
+      const TOOL_RESULT_OPEN = '<|tool_result>';
+      const TOOL_RESULT_CLOSE = '<tool_result|>';
+      /** @param {string} content */
+      function storedToolResult(content) {
+        const body = content.trim();
+        if (!body.startsWith(TOOL_RESULT_OPEN)) return null;
+        const inner = body.slice(TOOL_RESULT_OPEN.length, body.endsWith(TOOL_RESULT_CLOSE) ? -TOOL_RESULT_CLOSE.length : undefined).trim();
+        try {
+          const payload = JSON.parse(inner);
+          const response = payload && typeof payload.response === 'object' ? payload.response : null;
+          const success = !payload.error && !(response && response.success === false);
+          const text = (response && (response.error || response.output)) || payload.error || inner;
+          const name = payload && typeof payload.name === 'string' ? payload.name : '';
+          return { success, name, text: typeof text === 'string' ? text : JSON.stringify(text, null, 2) };
+        } catch (e) {
+          return { success: true, text: inner };
+        }
+      }
+
+      // v2.17.0 T138 (DF-292): the model's thinking, collapsed by default like
+      // Claude Code's "Thought for Ns". One block per thinking span; it closes
+      // when the visible reply, a tool call, completion or an error takes over.
+      let reasoningBlock = null;
+      let reasoningBody = null;
+      let reasoningStartedAt = 0;
+      /** @param {string} text */
+      function appendReasoning(text) {
+        if (!text) return;
+        if (!reasoningBlock) {
+          reasoningBlock = document.createElement('details');
+          reasoningBlock.className = 'reasoning-block';
+          const summary = document.createElement('summary');
+          summary.textContent = 'Thinking…';
+          reasoningBody = document.createElement('div');
+          reasoningBody.className = 'reasoning-body';
+          reasoningBlock.appendChild(summary);
+          reasoningBlock.appendChild(reasoningBody);
+          reasoningStartedAt = Date.now();
+          // Sit above the reply bubble that is already waiting for its first token.
+          if (streamingBubble && streamingBubble.parentNode === messagesEl && !streamingBubble.textContent) {
+            messagesEl.insertBefore(reasoningBlock, streamingBubble);
+          } else {
+            messagesEl.appendChild(reasoningBlock);
+          }
+        }
+        reasoningBody.appendChild(document.createTextNode(text));
+        scrollToBottom();
+      }
+      function finishReasoning() {
+        if (!reasoningBlock) return;
+        const seconds = Math.max(1, Math.round((Date.now() - reasoningStartedAt) / 1000));
+        reasoningBlock.querySelector('summary').textContent = 'Thought for ' + seconds + 's';
+        reasoningBlock = null;
+        reasoningBody = null;
+      }
+
+      // v2.17.0 T138: notes the agent loop adds for the model (stored as user rows
+      // that start with "[SYSTEM]") are agent activity, not messages the user typed.
+      /** @param {string} content */
+      function agentNoteText(content) {
+        const body = content.trim();
+        return body.startsWith('[SYSTEM]') ? body.slice('[SYSTEM]'.length).trim() : null;
+      }
+      /** @param {string} text */
+      function appendAgentNote(text) {
+        const note = document.createElement('div');
+        note.className = 'agent-note';
+        note.textContent = text;
+        messagesEl.appendChild(note);
+      }
+
       function renderHistory(messages, renderedHtmlMap) {
-        messagesEl.innerHTML = '';
+        messagesEl.replaceChildren();
         for (const msg of messages) {
-          if (msg.role === 'user') {
+          const toolResult = msg.role === 'user' ? storedToolResult(msg.content) : null;
+          const note = msg.role === 'user' && !toolResult ? agentNoteText(msg.content) : null;
+          if (toolResult) {
+            appendToolResult(toolResult.success, toolResult.text, toolResult.name);
+          } else if (note !== null) {
+            appendAgentNote(note);
+          } else if (msg.role === 'user') {
             const div = document.createElement('div');
             div.className = 'msg user';
             div.textContent = msg.content;
@@ -449,15 +557,36 @@ export const RUNTIME_SCRIPT = String.raw`
             renderHistory(msg.messages, msg.renderedHtmlMap ?? {});
             break;
 
+          case 'tabSession':
+            // v2.17.0 T133: VS Code hands this state back to restore the tab after a reload.
+            vscode.setState(Object.assign({}, vscode.getState() || {}, { sessionId: msg.sessionId }));
+            // v2.17.0 T138: a restored or reopened session keeps its title in the header.
+            if (msg.title) sessionTitleEl.textContent = msg.title;
+            break;
+
           case 'status':
             applyStatus(msg.state);
             if (msg.state === 'streaming') {
               setStreaming(true);
               streamingContent = '';
-              const bubble = document.createElement('div');
-              bubble.className = 'msg assistant streaming';
-              messagesEl.appendChild(bubble);
-              streamingBubble = bubble;
+              // v2.17.0 T138: a repeated 'streaming' before messageComplete restarts the same
+              // reply (the loop re-streams it); reuse the open bubble instead of leaving a duplicate.
+              // A bubble that is no longer the last row belongs to an earlier step (a tool ran
+              // since): keep its narration and stream this step into a new bubble at the end,
+              // so thinking, tools and text stay in step order.
+              if (streamingBubble && streamingBubble !== messagesEl.lastElementChild) {
+                if (streamingBubble.textContent) streamingBubble.className = 'msg assistant';
+                else streamingBubble.remove();
+                streamingBubble = null;
+              }
+              if (streamingBubble) {
+                streamingBubble.textContent = '';
+              } else {
+                const bubble = document.createElement('div');
+                bubble.className = 'msg assistant streaming';
+                messagesEl.appendChild(bubble);
+                streamingBubble = bubble;
+              }
               scrollToBottom();
             } else if (msg.state === 'thinking') {
               if (streamingBubble) {
@@ -469,11 +598,17 @@ export const RUNTIME_SCRIPT = String.raw`
               setStreaming(true);
             } else {
               // idle
+              finishReasoning();
               setStreaming(false);
             }
             break;
 
+          case 'reasoningDelta':
+            appendReasoning(msg.text);
+            break;
+
           case 'token':
+            if (msg.value) finishReasoning();
             if (streamingBubble) {
               streamingContent += msg.value;
               // Show raw text during streaming for performance.
@@ -483,11 +618,12 @@ export const RUNTIME_SCRIPT = String.raw`
             break;
 
           case 'messageComplete':
+            finishReasoning();
             // Swap in pre-rendered HTML now that the stream is complete.
             if (streamingBubble) {
               if (msg.renderedHtml) {
                 streamingBubble.className = 'msg assistant';
-                streamingBubble.innerHTML = msg.renderedHtml;
+                setHtml(streamingBubble, msg.renderedHtml);
               }
               streamingBubble = null;
               streamingContent = '';
@@ -520,6 +656,7 @@ export const RUNTIME_SCRIPT = String.raw`
           }
 
           case 'error':
+            finishReasoning();
             applyStatus('idle');
             setStreaming(false);
             if (streamingBubble) {
@@ -532,9 +669,11 @@ export const RUNTIME_SCRIPT = String.raw`
             break;
 
           case 'toolUse': {
+            finishReasoning();
             const indicator = document.createElement('div');
             indicator.className = 'tool-use';
             indicator.dataset.callId = msg.callId;
+            indicator.dataset.toolName = msg.toolName;
             indicator.textContent = 'Using tool: ' + msg.toolName + '…';
             messagesEl.appendChild(indicator);
             scrollToBottom();
@@ -543,18 +682,9 @@ export const RUNTIME_SCRIPT = String.raw`
 
           case 'toolResult': {
             const indicator = messagesEl.querySelector('[data-call-id="' + msg.callId + '"]');
+            const toolName = indicator ? indicator.dataset.toolName : '';
             if (indicator) indicator.remove();
-
-            const details = document.createElement('details');
-            details.className = 'tool-result';
-            const summary = document.createElement('summary');
-            summary.className = msg.success ? 'success' : 'failure';
-            summary.textContent = (msg.success ? '✓' : '✗') + ' Tool result';
-            const pre = document.createElement('pre');
-            pre.textContent = msg.summary;
-            details.appendChild(summary);
-            details.appendChild(pre);
-            messagesEl.appendChild(details);
+            appendToolResult(msg.success, msg.summary, toolName);
             scrollToBottom();
             break;
           }
@@ -672,7 +802,7 @@ export const RUNTIME_SCRIPT = String.raw`
             const summary = document.createElement('summary');
             summary.textContent = (msg.requiresConfirmation ? '📝 ' : '👁 ') + msg.filePath;
             const pre = document.createElement('pre');
-            pre.innerHTML = renderDiff(msg.diff);
+            setHtml(pre, renderDiff(msg.diff));
             details.appendChild(summary);
             details.appendChild(pre);
             messagesEl.appendChild(details);
@@ -771,6 +901,24 @@ export const RUNTIME_SCRIPT = String.raw`
             break;
           }
 
+          case 'confirmationExpired': {
+            // v2.17.0 T138: the gate skipped this card after its timeout; retire its buttons.
+            const expired = [...messagesEl.querySelectorAll('.confirm-card, .permission-prompt')]
+              .find((el) => el.dataset.confirmId === msg.id || el.dataset.promptId === msg.id);
+            if (expired) {
+              expired.dispatchEvent(new Event('nexus-expire'));
+              expired.classList.add('expired');
+              expired.querySelectorAll('.confirm-buttons, .permission-prompt-options, .permission-prompt-freeform').forEach((el) => el.remove());
+              const note = document.createElement('p');
+              note.className = 'confirm-expired-note';
+              note.textContent = msg.reason === 'cancelled'
+                ? 'Stopped before this was answered, so it was skipped.'
+                : 'No answer within 60 seconds, so this was skipped.';
+              expired.appendChild(note);
+            }
+            break;
+          }
+
           // ---- legacy confirmation card (kept for backwards compatibility) ----
 
           case 'confirmationRequest': {
@@ -830,13 +978,138 @@ export const RUNTIME_SCRIPT = String.raw`
       // User interactions
       // -----------------------------------------------------------------------
 
+      // ---------------------------------------------------------------------
+      // v2.17.0 T135: pasted images and Explorer-dropped files. The host
+      // re-validates every attachment; these limits only keep the UI honest.
+      // ---------------------------------------------------------------------
+      const attachmentsEl = /** @type {HTMLElement} */ (document.getElementById('attachments'));
+      const composerEl = /** @type {HTMLElement} */ (document.getElementById('footer'));
+      const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+      const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+      /** @type {Array<{kind:'image', name:string, mimeType:string, base64:string} | {kind:'file', uri:string, label:string}>} */
+      let pendingAttachments = [];
+
+      function composerNotice(text) {
+        const note = document.createElement('div');
+        note.className = 'msg notice';
+        note.setAttribute('role', 'status');
+        note.textContent = text;
+        messagesEl.appendChild(note);
+        scrollToBottom();
+      }
+
+      function renderAttachments() {
+        if (!attachmentsEl) return;
+        attachmentsEl.textContent = '';
+        attachmentsEl.hidden = pendingAttachments.length === 0;
+        pendingAttachments.forEach(function (att, index) {
+          const chip = document.createElement('span');
+          chip.className = 'attachment-chip ' + att.kind;
+          const labelText = att.kind === 'image' ? att.name : att.label;
+          if (att.kind === 'image') {
+            const img = document.createElement('img');
+            img.src = 'data:' + att.mimeType + ';base64,' + att.base64;
+            img.alt = '';
+            chip.appendChild(img);
+          }
+          const label = document.createElement('span');
+          label.className = 'attachment-name';
+          label.textContent = labelText;
+          label.title = labelText;
+          chip.appendChild(label);
+          const remove = document.createElement('button');
+          remove.className = 'attachment-remove';
+          remove.setAttribute('aria-label', 'Remove ' + labelText);
+          remove.textContent = '×';
+          remove.addEventListener('click', function () {
+            pendingAttachments.splice(index, 1);
+            renderAttachments();
+          });
+          chip.appendChild(remove);
+          attachmentsEl.appendChild(chip);
+        });
+      }
+
+      function addImageFile(file) {
+        if (!file) return;
+        if (IMAGE_TYPES.indexOf(file.type) < 0) { composerNotice((file.name || 'That file') + ' is not a PNG, JPEG, WebP or GIF image.'); return; }
+        if (file.size > MAX_IMAGE_BYTES) { composerNotice((file.name || 'That image') + ' is larger than 5 MB.'); return; }
+        const reader = new FileReader();
+        reader.onload = function () {
+          const dataUrl = String(reader.result || '');
+          const comma = dataUrl.indexOf(',');
+          if (comma < 0) return;
+          pendingAttachments.push({ kind: 'image', name: file.name || 'Pasted image', mimeType: file.type, base64: dataUrl.slice(comma + 1) });
+          renderAttachments();
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function fileLabel(uri) {
+        try {
+          const parts = decodeURIComponent(uri).split('/');
+          return parts[parts.length - 1] || uri;
+        } catch (e) {
+          return uri;
+        }
+      }
+
+      inputEl.addEventListener('paste', function (e) {
+        const items = (e.clipboardData && e.clipboardData.items) ? Array.prototype.slice.call(e.clipboardData.items) : [];
+        let handled = false;
+        items.forEach(function (item) {
+          if (item.kind === 'file' && item.type.indexOf('image/') === 0) {
+            addImageFile(item.getAsFile());
+            handled = true;
+          }
+        });
+        if (handled) e.preventDefault();
+      });
+
+      if (composerEl) {
+        composerEl.addEventListener('dragover', function (e) {
+          e.preventDefault();
+          composerEl.classList.add('drop-target');
+        });
+        composerEl.addEventListener('dragleave', function () {
+          composerEl.classList.remove('drop-target');
+        });
+        composerEl.addEventListener('drop', function (e) {
+          e.preventDefault();
+          composerEl.classList.remove('drop-target');
+          const dt = e.dataTransfer;
+          if (!dt) return;
+          const uriList = dt.getData('application/vnd.code.uri-list') || dt.getData('text/uri-list') || '';
+          const uris = uriList.split(/\r?\n/).map(function (line) { return line.trim(); }).filter(function (line) { return line.indexOf('file:') === 0; });
+          uris.forEach(function (uri) {
+            if (!pendingAttachments.some(function (att) { return att.kind === 'file' && att.uri === uri; })) {
+              pendingAttachments.push({ kind: 'file', uri: uri, label: fileLabel(uri) });
+            }
+          });
+          const files = dt.files ? Array.prototype.slice.call(dt.files) : [];
+          let unreadable = 0;
+          files.forEach(function (file) {
+            if (file.type && file.type.indexOf('image/') === 0) addImageFile(file);
+            else if (uris.length === 0) unreadable += 1;
+          });
+          if (unreadable > 0) composerNotice('Hold Shift and drag files from the VS Code Explorer to attach them; files dropped from outside VS Code can only be images.');
+          renderAttachments();
+        });
+      }
+
       function sendMessage() {
         const text = inputEl.value.trim();
-        if (!text || streaming) return;
+        if ((!text && pendingAttachments.length === 0) || streaming) return;
 
         const div = document.createElement('div');
         div.className = 'msg user';
         div.textContent = text;
+        if (pendingAttachments.length > 0) {
+          const list = document.createElement('div');
+          list.className = 'msg-attachments';
+          list.textContent = pendingAttachments.map(function (att) { return att.kind === 'image' ? att.name : att.label; }).join(', ');
+          div.appendChild(list);
+        }
         messagesEl.appendChild(div);
         scrollToBottom();
 
@@ -844,7 +1117,15 @@ export const RUNTIME_SCRIPT = String.raw`
         autoResize();
         inputEl.focus();
 
-        vscode.postMessage({ type: 'sendMessage', text });
+        const attachments = pendingAttachments.map(function (att) {
+          return att.kind === 'image'
+            ? { kind: 'image', name: att.name, mimeType: att.mimeType, base64: att.base64 }
+            : { kind: 'file', uri: att.uri };
+        });
+        pendingAttachments = [];
+        renderAttachments();
+
+        vscode.postMessage(attachments.length > 0 ? { type: 'sendMessage', text: text, attachments: attachments } : { type: 'sendMessage', text });
 
         // Auto-title the session from the first user message.
         if (sessionTitleEl.textContent === 'New Session' && !text.startsWith('/')) {

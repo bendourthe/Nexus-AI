@@ -52,6 +52,7 @@ import {
   resolveOwnedAgenticId,
 } from "../../core/registry/ownedAgentic.js";
 import { listOwnedAgenticModels } from "../../modules/coding/config/ownedAgenticFeed.js";
+import { ollamaModelNames } from "../activation/ollamaModelNames.js";
 
 /**
  * Bag of dependencies the slash-command handlers need. The owning panel
@@ -357,7 +358,7 @@ export class ChatCommandHandlers {
   private async _handleModel(args: string): Promise<void> {
     let entries: Awaited<ReturnType<typeof listOwnedAgenticModels>>;
     try {
-      entries = await listOwnedAgenticModels();
+      entries = await listOwnedAgenticModels({ listModelNames: ollamaModelNames });
     } catch {
       this._post({
         type: "error",

@@ -1,3 +1,4 @@
+import * as fs from "fs";
 import * as path from "path";
 import * as vscode from "vscode";
 import { ChatHistoryStore } from "../../modules/coding/storage/ChatHistoryStore.js";
@@ -22,9 +23,13 @@ export function initStore(
 ): ChatHistoryStore | null {
   if (!globalStorageUri) return null;
   try {
+    // v2.17.0 T138: VS Code does not create an extension's global storage
+    // folder, so a fresh profile never opened the history database.
+    fs.mkdirSync(globalStorageUri.fsPath, { recursive: true });
     const dbPath = path.join(globalStorageUri.fsPath, "chat-history.db");
     return new ChatHistoryStore(dbPath);
-  } catch {
+  } catch (err) {
+    getLogger().warn("[ChatPanelInit] Chat history unavailable; sessions will not be saved:", formatForUser(err));
     return null;
   }
 }
@@ -103,6 +108,7 @@ export function buildMemorySubsystem(
   // activation BEFORE `nexus.coding.newChat` and the three webview providers
   // were registered -- the reported "command not found" + forever-loading views.
   try {
+    fs.mkdirSync(globalStorageUri.fsPath, { recursive: true });
     const dbPath = path.join(globalStorageUri.fsPath, "memory.db");
     const subsystem = new MemorySubsystem({
       dbPath,

@@ -12,6 +12,29 @@
 
 export type EditApplyKind = "apply" | "noop" | "missing" | "ambiguous";
 
+/**
+ * v2.17.0 T118: models write `\n` even when a Windows checkout stores `\r\n`, so
+ * an exact match never applied. When the text is absent as given but its CRLF
+ * form (or an already-applied CRLF replacement) is present in a CRLF file, use
+ * the CRLF forms, which also keeps the file's own line endings in the edit.
+ */
+export function adaptToFileLineEndings(
+  original: string,
+  oldString: string,
+  newString: string,
+): { oldString: string; newString: string } {
+  if (!original.includes("\r\n") || !oldString.includes("\n") || original.includes(oldString)) {
+    return { oldString, newString };
+  }
+  const toCrlf = (text: string): string => text.replace(/\r?\n/g, "\r\n");
+  const crlfOld = toCrlf(oldString);
+  const crlfNew = toCrlf(newString);
+  if (!original.includes(crlfOld) && !(crlfNew.length > 0 && original.includes(crlfNew))) {
+    return { oldString, newString };
+  }
+  return { oldString: crlfOld, newString: crlfNew };
+}
+
 export function classifyEditApply(
   original: string,
   oldString: string,

@@ -32,7 +32,10 @@ export interface GoldenEvalPortOptions {
 }
 
 /** Agent failures caused by the model's own answers, not by the evaluation runtime. */
-const MODEL_OUTCOME = /^agent: (task timed out after \d+ms$|The model reached the reply limit of \d+ tokens before finishing)/;
+// Model outcomes score as failed tasks; any other agent failure is a runtime
+// fault that stops the gate. v2.17.0 T111 (owner decision): an error-burst
+// guard ending, the model's own run of failing tool calls, is a model outcome.
+const MODEL_OUTCOME = /^agent: (task timed out after \d+ms$|The model reached the reply limit of \d+ tokens before finishing|Error-burst guard: \d+ consecutive tool errors\. )/;
 
 export function createGoldenEvalPort(opts: GoldenEvalPortOptions = {}): EvalPort {
   const limit = opts.limit ?? 3;

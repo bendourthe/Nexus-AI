@@ -1,0 +1,1 @@
+Please remember this project fact: the deploy target for this project is staging-blue-7. Reply with one short sentence confirming it.

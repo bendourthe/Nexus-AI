@@ -41,7 +41,7 @@ export const LEGACY_VIEW_COMMAND_MAP: ReadonlyArray<readonly [string, string]> =
   Object.freeze([
     [
       "workbench.view.extension.gemma-code-sidebar",
-      "workbench.view.extension.nexus-coding-sidebar",
+      "workbench.view.extension.nexus",
     ],
     ["gemma-code.chatView.focus", "nexus.coding.chatView.focus"],
     ["gemma-code.memoryPanel.focus", "nexus.coding.memoryPanel.focus"],

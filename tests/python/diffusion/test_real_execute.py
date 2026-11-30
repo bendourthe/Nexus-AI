@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 import types
 from pathlib import Path
@@ -533,6 +534,179 @@ def test_wan_video_uses_complete_pipeline_and_atomically_finalizes_mp4(
     assert calls["fps"] == 12
     assert not list(tmp_path.glob("*.partial.mp4"))
     assert result.extra["pipeline"] == "wan"
+
+
+def test_move_pipe_streams_layers_for_sequential_offload(monkeypatch: pytest.MonkeyPatch):
+    """v2.17.0 T114 (DF-323): sequential offload must not fall back to whole-model offload."""
+    monkeypatch.setattr(real_execute, "gpu_ready", lambda: True)
+    monkeypatch.setitem(
+        sys.modules, "torch", types.SimpleNamespace(cuda=types.SimpleNamespace(is_available=lambda: True))
+    )
+    calls: list[str] = []
+
+    class Pipe:
+        def enable_sequential_cpu_offload(self):
+            calls.append("sequential")
+
+        def enable_model_cpu_offload(self):
+            calls.append("model")
+
+        def to(self, device):
+            calls.append(f"to:{device}")
+
+    real_execute._move_pipe(Pipe(), "sequential_cpu_offload")
+    real_execute._move_pipe(Pipe(), "model_cpu_offload")
+    real_execute._move_pipe(Pipe(), "keep_on_gpu")
+    assert calls == ["sequential", "model", "to:cuda"]
+
+
+def _two_phase_wan(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, free_vram: int):
+    """Fakes for the DF-318 two-phase Wan load; returns the recorded events and pipes."""
+    models = tmp_path / "models"
+    weights = models / "weights" / "wan2.1-t2v-1.3b"
+    (weights / "transformer").mkdir(parents=True)
+    (weights / "model_index.json").write_text("{}", encoding="utf-8")
+    header = json.dumps(
+        {"w": {"dtype": "F32", "shape": [1], "data_offsets": [0, 4]}}
+    ).encode()
+    (weights / "transformer" / "diffusion_pytorch_model.safetensors").write_bytes(
+        len(header).to_bytes(8, "little") + header + b"\x00" * 4
+    )
+    monkeypatch.setenv("NEXUS_MODELS_ROOT", str(models))
+    monkeypatch.setattr(real_execute, "gpu_ready", lambda: True)
+    monkeypatch.setattr(real_execute, "_torch_dtype", lambda: "bf16")
+    events: list[str] = []
+
+    class FakeGenerator:
+        def __init__(self, device: str):
+            pass
+
+        def manual_seed(self, seed: int):
+            return self
+
+    class NoGrad:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    torch = types.ModuleType("torch")
+    torch.Generator = FakeGenerator
+    torch.no_grad = NoGrad
+    torch.cuda = types.SimpleNamespace(
+        is_available=lambda: True,
+        empty_cache=lambda: events.append("empty_cache"),
+        mem_get_info=lambda: (free_vram, 16 * 2**30),
+    )
+
+    class Part:
+        def __init__(self, name: str):
+            self.name = name
+
+        def to(self, device: str):
+            events.append(f"{self.name}.to:{device}")
+
+    class EncoderPipe:
+        text_encoder = Part("text_encoder")
+
+        def encode_prompt(self, **kwargs):
+            events.append(f"encode:{kwargs['prompt']}")
+            return "POS", "NEG"
+
+    class DenoisePipe:
+        vae = Part("vae")
+        image_encoder = None
+        kwargs: dict[str, object] = {}
+
+        def enable_model_cpu_offload(self):
+            events.append("offload")
+
+        def __call__(self, **kwargs):
+            DenoisePipe.kwargs = kwargs
+            return types.SimpleNamespace(frames=[[object(), object()]])
+
+    class FakeWanPipeline:
+        @staticmethod
+        def from_pretrained(path: str, **kwargs):
+            if kwargs.get("transformer", "absent") is None:
+                assert kwargs["vae"] is None
+                events.append("load:encoder")
+                return EncoderPipe()
+            assert (
+                kwargs["text_encoder"] is None
+                and kwargs["transformer"] == "TRANSFORMER"
+            )
+            events.append("load:denoiser")
+            return DenoisePipe()
+
+    class FakeTransformer:
+        @staticmethod
+        def from_pretrained(path: str, **kwargs):
+            events.append(f"load:transformer:{kwargs.get('device_map')}")
+            return "TRANSFORMER"
+
+    diffusers = types.ModuleType("diffusers")
+    diffusers.WanPipeline = FakeWanPipeline
+    diffusers.WanTransformer3DModel = FakeTransformer
+    utils = types.ModuleType("diffusers.utils")
+    utils.export_to_video = lambda _frames, path, fps: Path(path).write_bytes(
+        b"\x00\x00\x00ftypisomdata"
+    )
+    monkeypatch.setitem(sys.modules, "torch", torch)
+    monkeypatch.setitem(sys.modules, "diffusers", diffusers)
+    monkeypatch.setitem(sys.modules, "diffusers.utils", utils)
+    ctx = _video_ctx("wan2.1-t2v-1.3b")
+    ctx = video_base.VideoExecutionContext(
+        job_id=ctx.job_id,
+        params=ctx.params,
+        offload_strategy="model_cpu_offload",
+        output_path=str(tmp_path / "result.mp4"),
+    )
+    real_execute.video_execute(ctx)
+    return events, DenoisePipe.kwargs
+
+
+def test_wan_video_encodes_alone_then_loads_transformer_onto_gpu(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """v2.17.0 T114 (DF-318): encoder and transformer never share system RAM."""
+    events, kwargs = _two_phase_wan(tmp_path, monkeypatch, free_vram=15 * 2**30)
+    order = [e for e in events if e.startswith(("load:", "encode:", "text_encoder"))]
+    assert order == [
+        "load:encoder",
+        "text_encoder.to:cuda",
+        "encode:x",
+        "load:transformer:cuda",
+        "load:denoiser",
+    ]
+    assert "vae.to:cuda" in events and "offload" not in events
+    assert (
+        kwargs["prompt_embeds"] == "POS" and kwargs["negative_prompt_embeds"] == "NEG"
+    )
+    assert "prompt" not in kwargs and "negative_prompt" not in kwargs
+
+
+def test_wan_video_offloads_the_transformer_when_the_gpu_has_no_room(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    events, kwargs = _two_phase_wan(tmp_path, monkeypatch, free_vram=1 * 2**30)
+    assert "load:transformer:None" in events
+    assert "offload" in events and "vae.to:cuda" not in events
+    assert kwargs["prompt_embeds"] == "POS"
+
+
+def test_safetensors_bf16_bytes_halves_float32_shards(tmp_path: Path):
+    for name, dtype in (("a.safetensors", "F32"), ("b.safetensors", "BF16")):
+        header = json.dumps(
+            {"w": {"dtype": dtype, "shape": [2], "data_offsets": [0, 8]}}
+        ).encode()
+        (tmp_path / name).write_bytes(
+            len(header).to_bytes(8, "little") + header + b"\x00" * 8
+        )
+    a = (tmp_path / "a.safetensors").stat().st_size
+    b = (tmp_path / "b.safetensors").stat().st_size
+    assert real_execute._safetensors_bf16_bytes(tmp_path) == a // 2 + b
 
 
 def test_wan_video_rejects_partial_raw_layout(

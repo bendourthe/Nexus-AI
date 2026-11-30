@@ -452,6 +452,8 @@ export interface RunEnrichedHeadlessSessionOptions extends HeadlessRunEnrichment
   readonly priorMessages?: readonly LLMMessage[];
   readonly memoryContext?: string;
   readonly llmOptions?: LLMOptions;
+  /** v2.17.0 T118: the hardware-tier step budget; absent keeps the runtime default. */
+  readonly maxIterations?: number;
   readonly session: HeadlessAgentSession;
   readonly sessionId: string;
   readonly model: string;
@@ -550,6 +552,7 @@ export async function runEnrichedHeadlessSession(
       priorMessages: options.priorMessages,
       memoryContext: options.memoryContext,
       llmOptions: options.llmOptions,
+      ...(options.maxIterations !== undefined ? { maxIterations: options.maxIterations } : {}),
       signal: options.signal,
       onHistory: options.onHistory,
       onEvent: (event) => {

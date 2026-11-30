@@ -1,17 +1,15 @@
-import { stopCuratorIdleTask } from "../../modules/coding/agents/curatorIdleTask.js";
 import type { ModelPinRegistry } from "../../core/registry/ModelPinRegistry.js";
 import * as vscode from "vscode";
 import type { ConversationManager } from "../../modules/coding/chat/ConversationManager.js";
 import type { PlanMode } from "../../modules/coding/chat/PlanMode.js";
 import type { PromptBuilder } from "../../modules/coding/chat/PromptBuilder.js";
 import type { McpManager } from "../../modules/coding/mcp/McpManager.js";
-import type { McpServer } from "../../modules/coding/mcp/McpServer.js";
 import type { ChatController } from "./ChatController.js";
 import { ChatWebviewHost } from "./ChatWebviewHost.js";
 import type { ChatMessageRouter } from "./ChatMessageRouter.js";
 import type { ChatStatusReporter } from "./ChatStatusReporter.js";
 import type { ToolActivationContext } from "./ToolActivationContext.js";
-import { bootstrapChatPanel } from "./ChatPanelBootstrap.js";
+import { bootstrapChatPanel, type SharedChatServices } from "./ChatPanelBootstrap.js";
 import type { ChatHistoryStore } from "../../modules/coding/storage/ChatHistoryStore.js";
 import type { MemorySubsystem } from "../../modules/coding/storage/MemorySubsystem.js";
 import type { MemoryStore } from "../../modules/coding/storage/MemoryStore.js";
@@ -80,7 +78,8 @@ export class NexusCodingPanel implements vscode.WebviewViewProvider {
   private readonly _agentLoop: AgentLoop;
   private readonly _registry: ToolRegistry;
   private readonly _mcpManager: McpManager | null;
-  private readonly _mcpServer: McpServer | null;
+  private readonly _shared: SharedChatServices;
+  private readonly _ownsShared: boolean;
   private readonly _skillLoaderStop: () => void;
 
   private _currentEditMode: EditMode;
@@ -103,6 +102,8 @@ export class NexusCodingPanel implements vscode.WebviewViewProvider {
     workspaceState?: vscode.Memento,
     /** v2.17.0 T051 (DF-174): keep-alive for every coding inference. */
     modelPins?: ModelPinRegistry,
+    /** v2.17.0 T132: window-wide services from the first tab; absent, this panel creates and owns them. */
+    shared?: SharedChatServices,
   ) {
     const settings = this._getSettings();
     this._currentEditMode = settings.editMode;
@@ -121,6 +122,7 @@ export class NexusCodingPanel implements vscode.WebviewViewProvider {
       workspaceState,
       hostPostMessage,
       ...(modelPins ? { modelPins } : {}),
+      ...(shared ? { shared } : {}),
       hooks: {
         getSettings: () => this._getSettings(),
         invalidateSettingsCache: () => {
@@ -159,11 +161,11 @@ export class NexusCodingPanel implements vscode.WebviewViewProvider {
     this._controller = bootstrapped.controller;
     this._messageRouter = bootstrapped.messageRouter;
     this._mcpManager = bootstrapped.mcpManager;
-    this._mcpServer = bootstrapped.mcpServer;
+    this._shared = bootstrapped.shared;
+    this._ownsShared = bootstrapped.ownsShared;
+    // v2.17.0 T132: a tab releases its own session hooks; the shared watchers,
+    // curator and stores stop only with the owner of the shared services.
     this._skillLoaderStop = () => {
-      bootstrapped.skillLoader.stopWatching();
-      bootstrapped.scopedSkillsReloader.stop();
-      stopCuratorIdleTask();
       for (const hook of bootstrapped.lifecycleHooks) hook.dispose();
     };
 
@@ -320,9 +322,31 @@ export class NexusCodingPanel implements vscode.WebviewViewProvider {
     return this._memoryStore;
   }
 
+  /** v2.17.0 T132: the window-wide services, for opening further tabs. */
+  getShared(): SharedChatServices {
+    return this._shared;
+  }
+
+  /** v2.17.0 T133: the stored session this tab is bound to. */
+  get sessionId(): string | null {
+    return this._manager.sessionId;
+  }
+
+  /** v2.17.0 T133: stop this tab's running turn (used when its tab closes). */
+  cancelInFlight(): void {
+    this._controller.cancelInFlight();
+  }
+
   /** Load a saved session by ID. */
   loadSession(sessionId: string): void {
     if (!this._store) return;
+    // v2.17.0 T133: bind to the stored session itself, so its tab keeps the
+    // same id; the copy-into-a-new-session path remains the fallback.
+    if (this._manager.loadSession(sessionId)) {
+      this._statusReporter.postHistory();
+      this._statusReporter.postTokenCount();
+      return;
+    }
     const session = this._store.getSession(sessionId);
     if (!session) return;
     this._manager.clearHistory();
@@ -346,17 +370,13 @@ export class NexusCodingPanel implements vscode.WebviewViewProvider {
   }
 
   dispose(): void {
+    this._controller.cancelInFlight();
     this._manager.dispose();
     this._skillLoaderStop();
-    this._store?.close();
-    // MemoryStore, EpisodicMemory, and GraphMemory share a single Database
-    // owned by MemorySubsystem. One close() is sufficient.
-    this._memorySubsystem.close();
-    this._toolOutputCache?.close();
-    this._webResponseCache?.close();
-    this._operationLog?.close();
     this._mcpManager?.dispose();
-    void this._mcpServer?.stop();
+    // v2.17.0 T132: stores, memory, caches, watchers and the stdio MCP server
+    // belong to the window; only their owner closes them.
+    if (this._ownsShared) this._shared.dispose();
     this._settingsChangeDisposable?.dispose();
     this._settingsChangeDisposable = null;
     this._outputChannel?.dispose();

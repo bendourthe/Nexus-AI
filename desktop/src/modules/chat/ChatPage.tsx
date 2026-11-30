@@ -132,6 +132,10 @@ import {
 import { useModelResidency } from "../../shared/models/useModelResidency";
 import * as chatTurns from "./chatTurns";
 import { ConfirmDialog } from "../../shared/ui/ConfirmDialog";
+import { Button } from "../../components/ui";
+import { FolderMemoryDialog } from "./FolderMemoryDialog";
+import { ChatSearchPanel } from "./ChatSearchPanel";
+import { chatContextCeiling } from "../../../../core/chat/chatContextWindow";
 import { gpuSwitchBody, gpuSwitchTitle } from "../../shared/models/gpuBusy";
 import {
   askBeforeModelSwitch,
@@ -275,6 +279,20 @@ export function ChatPage({
     Map<string, ChatMessage[]>
   >(() => new Map());
   const [transcriptError, setTranscriptError] = useState<string | null>(null);
+  // v2.17.0 T112 (DF-304): the folder whose memory view is open.
+  const [memoryFolder, setMemoryFolder] = useState<{ id: string; name: string } | null>(null);
+  // v2.17.0 T112 (DF-302): chats that loaded with an unanswered last question
+  // (the app closed mid-reply), keyed to that question's id.
+  const [interruptedByChat, setInterruptedByChat] = useState<Record<string, string>>({});
+  // v2.17.0 T117 (DF-306): chat and memory search, opened from the Sessions header or Ctrl+K.
+  const [searchOpen, setSearchOpen] = useState(false);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") { event.preventDefault(); setSearchOpen(true); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   const residency = useModelResidency({ rememberedPairs: residencyMemory });
   const pendingPromptRef = useRef<{
     text: string;
@@ -567,9 +585,16 @@ export function ChatPage({
     () => listedModels.find((m) => m.id === modelId),
     [listedModels, modelId],
   );
+  // v2.17.0 T112 (DF-305): Chat grows its explicit window up to a ceiling
+  // (core/chat/chatContextWindow), so context and the compact threshold are
+  // measured against that ceiling, not the model's catalog maximum.
+  const chatWindowModel = useMemo(
+    () => (pickerModel ? { ...pickerModel, contextWindow: chatContextCeiling(pickerModel.contextWindow) } : undefined),
+    [pickerModel],
+  );
   const contextUsage = useMemo(
-    () => composerSessionUsage(messages, pickerModel),
-    [messages, pickerModel],
+    () => composerSessionUsage(messages, chatWindowModel),
+    [messages, chatWindowModel],
   );
   const pressureAccount = useMemo(
     () =>
@@ -581,9 +606,9 @@ export function ChatPage({
           },
         ],
         observedTotal: contextUsage.denominatorKind === "none" ? null : contextUsage.usedTokens,
-        windowTokens: pickerModel?.contextWindow ?? null,
+        windowTokens: chatWindowModel?.contextWindow ?? null,
       }),
-    [contextUsage, pickerModel],
+    [contextUsage, chatWindowModel],
   );
   const transcriptMutationsRef = useRef(new Set<string>());
   const [compactionBusy, setCompactionBusy] = useState<string | null>(null);
@@ -653,6 +678,13 @@ export function ChatPage({
           ) {
             hydrated.push(withLiveTimestamp(inFlight.pending));
           }
+          const last = hydrated[hydrated.length - 1];
+          setInterruptedByChat((previous) => {
+            const marks = { ...previous };
+            if (last?.role === "user" && !inFlight) marks[chat.id] = last.id;
+            else delete marks[chat.id];
+            return marks;
+          });
           const next = new Map(messagesByChatRef.current);
           next.set(chat.id, hydrated);
           messagesByChatRef.current = next;
@@ -1059,6 +1091,28 @@ export function ChatPage({
       voiceEnabled,
     ],
   );
+
+  // v2.17.0 T112 (DF-302): the marker shows only while the loaded unanswered
+  // question is still the last row and no reply is running for it. Retry
+  // resends that stored question by its own id, which the sidecar accepts as
+  // the current durable turn; a question with attachments is not resent from
+  // here because the attachment bytes are not kept in the transcript row.
+  const interruptedQuestion = useMemo(() => {
+    const chatId = activeChat?.id;
+    const markedId = chatId ? interruptedByChat[chatId] : undefined;
+    const last = messages[messages.length - 1];
+    if (!chatId || !markedId || last?.id !== markedId || last.role !== "user" || chatTurns.inFlightTurn(chatId)) return null;
+    return last;
+  }, [activeChat, interruptedByChat, messages]);
+  const retryableQuestion = interruptedQuestion !== null && interruptedQuestion.id.endsWith("-user") && !interruptedQuestion.attachments?.length;
+  const handleRetryInterrupted = useCallback((question: ChatMessage): void => {
+    const chatId = activeChat?.id;
+    if (!chatId || !question.id.endsWith("-user")) return;
+    setInterruptedByChat((previous) => { const marks = { ...previous }; delete marks[chatId]; return marks; });
+    void sendChatTurn(chatId, question.id.slice(0, -"-user".length), question.content).catch((err: unknown) => {
+      setTranscriptError(`Retry failed: ${err instanceof Error ? err.message : String(err)}`);
+    });
+  }, [activeChat, sendChatTurn]);
 
   useEffect(() => chatTurns.subscribeTurnUpdates(({ chatId, assistantId, pending }) => {
     if (messagesByChatRef.current.get(chatId)?.some((message) => message.id === assistantId)) patchMessage(chatId, assistantId, pending);
@@ -1625,6 +1679,8 @@ export function ChatPage({
             refreshToken={treeVersion}
             defaultModelId={modelId}
             collapsed={chatsCollapsed}
+            onOpenFolderMemory={(folder) => setMemoryFolder({ id: folder.id, name: folder.name })}
+            onSearch={() => setSearchOpen(true)}
             onSessionDisposition={(id) => {
               if (activeChat?.id !== id) return;
               const next = new Map(messagesByChatRef.current);
@@ -1659,6 +1715,25 @@ export function ChatPage({
             testId="chat-sidecar-down"
           />
         )}
+
+        {memoryFolder ? (
+          <FolderMemoryDialog folder={memoryFolder} onClose={() => setMemoryFolder(null)} />
+        ) : null}
+
+        {searchOpen ? (
+          <ChatSearchPanel
+            chatClient={client}
+            onClose={() => setSearchOpen(false)}
+            onOpenFolder={(hit) => { setSearchOpen(false); setSelected({ kind: "folder", id: hit.id }); }}
+            onOpenChat={(hit) => {
+              setSearchOpen(false);
+              void Promise.resolve(client.getChat(hit.id)).then(
+                (chat) => { if (chat) handleOpenChat(chat); else setTranscriptError("That chat no longer exists."); },
+                () => setTranscriptError("That chat could not be opened."),
+              );
+            }}
+          />
+        ) : null}
 
         {transcriptError ? (
           <div
@@ -1737,7 +1812,27 @@ export function ChatPage({
             style={{ flex: 1, overflowY: "auto", minWidth: 0 }}
           >
             {activeChat ? (
-              <MessageList messages={messages} enableTools={true} />
+              <>
+                <MessageList messages={messages} enableTools={true} />
+                {interruptedQuestion ? (
+                  <div
+                    data-testid="chat-interrupted-notice"
+                    role="status"
+                    style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", margin: "var(--space-2) 0", color: "var(--fg-muted)", fontSize: "var(--text-sm)" }}
+                  >
+                    <span>
+                      {retryableQuestion
+                        ? "Interrupted when the app closed. No reply was saved."
+                        : "Interrupted when the app closed. No reply was saved. Send the message again to retry."}
+                    </span>
+                    {retryableQuestion ? (
+                      <Button variant="ghost" data-testid="chat-interrupted-retry" onClick={() => handleRetryInterrupted(interruptedQuestion)}>
+                        Retry
+                      </Button>
+                    ) : null}
+                  </div>
+                ) : null}
+              </>
             ) : (
               <p
                 data-testid="chat-page-empty"
@@ -1977,7 +2072,7 @@ export function ChatPage({
               <>
                 <ContextUsage account={pressureAccount} />
                 <CompactControl
-                  visible={pressureAccount.visible || canUndoCompaction}
+                  visible={pressureAccount.pressure || canUndoCompaction}
                   streaming={messages.some((message) => message.pending)}
                   turnsToSummarise={Math.max(0, messages.length - 10)}
                   disabledReason={compactionBusy === activeChat?.id ? "the transcript change is being saved" : !client.readTranscript || !client.replaceTranscript || !client.undoTranscript ? "durable Chat storage is unavailable" : null}

@@ -7,7 +7,7 @@ import {
   cosineSimilarity,
   deserializeEmbedding,
   serializeEmbedding,
-  sanitizeFtsQuery,
+  recallFtsQuery,
 } from "../../../core/storage/embeddingUtils.js";
 import { createFtsTableAndTriggers } from "../../../core/storage/sqliteFts.js";
 import { memoryScopePredicate, normalizeMemoryScopeId, visibleMemoryScopes, type MemoryScopeQuery } from "../../../core/memory/scope.js";
@@ -162,7 +162,8 @@ export class EpisodicMemory {
   /** Keyword search using FTS5 BM25 ranking. */
   searchKeyword(query: string, limit = 10, scope: MemoryScopeQuery = this._defaultScope): EpisodicEntry[] {
     const filter = memoryScopePredicate("e.scope_id", scope);
-    const sanitized = sanitizeFtsQuery(query);
+    // v2.17.0 T112 (DF-301): recall ORs meaningful words; an AND of every word missed natural questions.
+    const sanitized = recallFtsQuery(query);
     if (!sanitized) return [];
 
     const rows = this._db

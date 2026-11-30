@@ -400,6 +400,57 @@ describe("headless context metadata dispatch", () => {
     expect(requests[0]?.options).toMatchObject({ num_ctx: loaded ?? 4_096, num_predict: 1_024 });
   });
 
+  // v2.17.0 T118: the installed default agent turn (2,736 tokens of tool schemas) never fit the fixed 4,096 cold bound.
+  it("grows a cold window along the supported ladder until the mandatory request fits", async () => {
+    const { client, requests } = scriptedLlm(["Done."]);
+    client.inspectContextWindow = async (model) => ({ model, loadedContextTokens: null, maximumContextTokens: 131_072, configuredContextTokens: null });
+    const events: unknown[] = [];
+    const session = new HeadlessAgentSession(client, [{
+      name: "large_schema", description: "x".repeat(7_000), parameters: {},
+      async execute() { return { success: true, output: "fixture" }; },
+    }]);
+    const result = await session.run({ task: "Inspect fixture", workdir, model: "gemma4:e4b", onEvent: (event) => events.push(event) });
+    expect(result.finishReason).toBe("done");
+    expect(requests).toHaveLength(1);
+    expect(requests[0]?.options).toMatchObject({ num_ctx: 8_192, num_predict: 1_024 });
+    expect(events).toContainEqual(expect.objectContaining({ kind: "requestBudget", budget: expect.objectContaining({ contextWindowTokens: 8_192, contextSource: "cold-request", fits: true }) }));
+  });
+
+  it("grows past a smaller window another pillar loaded when the mandatory request does not fit (v2.17.0 DF-303)", async () => {
+    const { client, requests } = scriptedLlm(["Done."]);
+    client.inspectContextWindow = async (model) => ({ model, loadedContextTokens: 4_096, maximumContextTokens: 131_072, configuredContextTokens: null });
+    const events: unknown[] = [];
+    const session = new HeadlessAgentSession(client, [{
+      name: "large_schema", description: "x".repeat(7_000), parameters: {},
+      async execute() { return { success: true, output: "fixture" }; },
+    }]);
+    const result = await session.run({ task: "Inspect fixture", workdir, model: "gemma4:e4b", onEvent: (event) => events.push(event) });
+    expect(result.finishReason).toBe("done");
+    expect(requests[0]?.options).toMatchObject({ num_ctx: 8_192 });
+    expect(events).toContainEqual(expect.objectContaining({ kind: "requestBudget", budget: expect.objectContaining({ contextWindowTokens: 8_192, contextSource: "cold-request", fits: true }) }));
+  });
+
+  it("keeps a loaded window that already fits, so a small turn does not reload the model", async () => {
+    const { client, requests } = scriptedLlm(["Done."]);
+    client.inspectContextWindow = async (model) => ({ model, loadedContextTokens: 8_192, maximumContextTokens: 131_072, configuredContextTokens: null });
+    const result = await new HeadlessAgentSession(client, []).run({ task: "Small task", workdir, model: "gemma4:e4b" });
+    expect(result.finishReason).toBe("done");
+    expect(requests[0]?.options).toMatchObject({ num_ctx: 8_192 });
+  });
+
+  it("never grows a cold window past the verified model maximum", async () => {
+    const { client, requests } = scriptedLlm(["Done."]);
+    client.inspectContextWindow = async (model) => ({ model, loadedContextTokens: null, maximumContextTokens: 6_000, configuredContextTokens: null });
+    const session = new HeadlessAgentSession(client, [{
+      name: "large_schema", description: "x".repeat(14_000), parameters: {},
+      async execute() { throw new Error("Must not execute"); },
+    }]);
+    const result = await session.run({ task: "Inspect fixture", workdir, model: "gemma4:e4b" });
+    expect(requests).toHaveLength(0);
+    expect(result.finishReason).toBe("error");
+    expect(result.error).toMatch(/window 4096/);
+  });
+
   it("refuses a configured window beyond the verified model maximum", async () => {
     const { client, requests } = scriptedLlm(["Done."]);
     client.inspectContextWindow = async (model) => ({ model, loadedContextTokens: null, maximumContextTokens: 4_096, configuredContextTokens: null });
@@ -442,6 +493,48 @@ describe("reply cut off by the reply limit", () => {
       },
     };
   }
+
+  // v2.17.0 T118 (owner decision: adaptive retry): Gemma 4 12B spent the default 1,024 reply tokens
+  // reasoning before every edit in the installed Agents journey, and the page has no reply-limit control.
+  it("retries a default-budget step once with double reply room and never keeps the cut-off reply", async () => {
+    const requests: LLMChatRequest[] = [];
+    const events: unknown[] = [];
+    let call = 0;
+    const client: LLMClient = {
+      async checkHealth() { return true; },
+      async listModels() { return []; },
+      async *streamChat(request: LLMChatRequest) {
+        requests.push(structuredClone(request));
+        call += 1;
+        if (call === 1) yield { message: { role: "assistant", content: "partial thinking" }, done: true, done_reason: "length", prompt_eval_count: 2_435, eval_count: 1_024 };
+        else yield { message: { role: "assistant", content: "Done." }, done: true, done_reason: "stop", prompt_eval_count: 2_435, eval_count: 8 };
+      },
+    };
+    const session = new HeadlessAgentSession(client, []);
+    const result = await session.run({ task: "Reply", workdir, model: "gemma4:e4b", llmOptions: { num_ctx: 8_192 }, onEvent: (event) => events.push(event) });
+    expect(result.finishReason).toBe("done");
+    expect(result.finalText).toBe("Done.");
+    expect(requests.map((request) => request.options?.num_predict)).toEqual([1_024, 2_048]);
+    expect(requests[1]?.messages.some((message) => message.content?.includes("partial thinking"))).toBe(false);
+    expect(events).toContainEqual(expect.objectContaining({ kind: "token", text: expect.stringContaining("retrying it with 2048 reply tokens") }));
+  });
+
+  it("keeps doubling a cut-off step's room up to the 4,096 cap, then says so (v2.17.0 DF-295)", async () => {
+    const requests: LLMChatRequest[] = [];
+    const client: LLMClient = {
+      async checkHealth() { return true; },
+      async listModels() { return []; },
+      async *streamChat(request: LLMChatRequest) {
+        requests.push(structuredClone(request));
+        yield { message: { role: "assistant", content: "" }, done: true, done_reason: "length", prompt_eval_count: 2_435, eval_count: 2_048 };
+      },
+    };
+    const session = new HeadlessAgentSession(client, []);
+    const result = await session.run({ task: "Reply", workdir, model: "gemma4:e4b", llmOptions: { num_ctx: 8_192 } });
+    expect(requests.map((request) => request.options?.num_predict)).toEqual([1_024, 2_048, 4_096]);
+    expect(result.finishReason).toBe("error");
+    expect(result.error).toMatch(/reply limit of 4096 tokens even after automatic retries/);
+  });
 
   it("refuses an empty reply that reasoning exhausted instead of reporting done", async () => {
     const session = new HeadlessAgentSession(lengthCutLlm({ content: "" }), []);

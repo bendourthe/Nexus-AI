@@ -1,3 +1,4 @@
+import { foldModelId } from "../../../core/registry/modelAliases.js";
 import { STYLES } from "./styles.js";
 import { SHARED_UTILITIES } from "./sharedUtilities.generated.js";
 import { getBodyMarkup } from "./bodyMarkup.js";
@@ -9,7 +10,9 @@ import { RUNTIME_SCRIPT } from "./runtime.js";
  * "gemma4" -> "Gemma 4"
  * "gemma4:26b" -> "Gemma 4 26B"
  */
-export function formatModelName(raw: string): string {
+export function formatModelName(rawId: string): string {
+  // v2.17.0 T138: a catalog id (gemma-4-12b-it-gguf) is shown as its runtime tag (gemma4:12b).
+  const raw = foldModelId(rawId);
   const parts = raw.split(":");
   const base = parts[0] ?? raw;
   const variant = parts[1];
@@ -23,7 +26,8 @@ export function formatModelName(raw: string): string {
  * Build the chat webview's HTML scaffold. The CSP is locked down to allow
  * inline styles and one inline script, both gated by the per-render nonce.
  *
- * No CDN dependencies, no `connect-src`, no `img-src`. Markdown rendering
+ * No CDN dependencies, no `connect-src`, and `img-src` limited to `data:` for
+ * pasted-image thumbnails in the composer (v2.17.0 T135). Markdown rendering
  * happens in the extension host (server-side via `marked` + `highlight.js`)
  * and the rendered HTML is posted to the webview as a string. The webview
  * never executes untrusted markup.
@@ -39,9 +43,9 @@ export function getChatWebviewHtml(
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy"
-    content="default-src 'none'; style-src ${cspSource} 'nonce-${nonce}'; script-src 'nonce-${nonce}'; img-src 'none'; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script';" />
+    content="default-src 'none'; style-src ${cspSource} 'nonce-${nonce}'; script-src 'nonce-${nonce}'; img-src data:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script';" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nexus Code</title>
+  <title>Nexus AI Studio</title>
   <style nonce="${nonce}">${SHARED_UTILITIES}${STYLES}</style>
 </head>
 ${getBodyMarkup(modelName, displayName)}

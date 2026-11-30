@@ -87,3 +87,36 @@ export function sanitizeFtsQuery(query: string): string {
   const words = cleaned.split(/\s+/).filter(Boolean);
   return words.map((w) => `"${w}"`).join(" ");
 }
+
+/** Common words that carry no recall signal; dropped from memory recall queries. */
+const RECALL_STOPWORDS = new Set([
+  "a", "an", "and", "answer", "are", "as", "at", "be", "but", "by", "can", "could", "did", "do", "does", "for",
+  "from", "had", "has", "have", "how", "i", "if", "in", "into", "is", "it", "its", "know", "me", "my", "no",
+  "not", "of", "on", "one", "or", "our", "please", "say", "sentence", "short", "should", "so", "tell", "than",
+  "that", "the", "their", "them", "then", "there", "these", "they", "this", "to", "us", "was", "we", "were",
+  "what", "when", "where", "which", "who", "why", "will", "with", "would", "you", "your",
+]);
+
+/**
+ * v2.17.0 T112 (DF-301): FTS5 query for memory RECALL. `sanitizeFtsQuery` ANDs
+ * every word, which suits a search box but means a natural question ("What is
+ * the deploy target for this project?") only matches a stored turn holding all
+ * of its words, so recall almost never fired. Recall ORs the meaningful words
+ * and lets BM25 rank rows that match more and rarer terms first. If every word
+ * is a stopword the plain words are kept.
+ */
+export function recallFtsQuery(query: string): string {
+  return recallTerms(query).map((w) => `"${w}"`).join(" OR ");
+}
+
+/** The meaningful lowercase words of a recall query (all words when every word is a stopword). */
+export function recallTerms(query: string): string[] {
+  const cleaned = query
+    .replace(/[*"(){}[\]^~]/g, "")
+    .replace(/\b(AND|OR|NOT|NEAR)\b/g, "")
+    .trim();
+  if (!cleaned) return [];
+  const words = [...new Set(cleaned.toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{N}_-]*/gu) ?? [])];
+  const meaningful = words.filter((w) => !RECALL_STOPWORDS.has(w));
+  return meaningful.length > 0 ? meaningful : words;
+}

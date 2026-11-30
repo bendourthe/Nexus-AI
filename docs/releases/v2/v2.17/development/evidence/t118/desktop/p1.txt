@@ -1,0 +1,1 @@
+This project has failing tests. First list the files and read the source and test files. Then run the tests with the command `node --test` and read the failures. Fix the bugs in the files under src/ (do not change the tests), then run `node --test` again and keep fixing until every test passes. Finish with a short summary of what you changed.

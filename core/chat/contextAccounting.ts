@@ -25,6 +25,8 @@ export interface ContextAccount {
   readonly cacheCreation: number | null;
   readonly remaining: number | null;
   readonly visible: boolean;
+  /** At least half the window is used (the compact threshold). */
+  readonly pressure: boolean;
 }
 
 export function accountContext(input: {
@@ -66,5 +68,6 @@ export function accountContext(input: {
     cacheCreation: input.cacheCreation ?? null,
     remaining,
     visible,
+    pressure,
   };
 }

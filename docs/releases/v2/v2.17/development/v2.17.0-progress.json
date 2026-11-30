@@ -758,60 +758,102 @@
       "scope": "Phase 8 local gate: static checks pass; root 7390/7432, desktop 2903/2907, installer 1660/1666 with every failure classified; coverage receipts recorded (root 87.28/76.83, desktop 85.01/74.21, installer 87.74/74.22 lines/branches); installer VS Code path wrap fix; CI impact, history and known gaps (DF-274, DF-275, WN-35 to WN-37) recorded; one local commit."
     },
     "T108": {
-      "state": "not-started",
-      "evidence": []
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-harnessreliability-evidence.json"
+      ],
+      "scope": "WN-2 verified resolved (SIM117 passes). WN-3 census: Canvas and media notices removed by return-identical jsdom stubs; the state-update-during-render (ImagePromptForm) and padding-conflict (FolderTree) warnings fixed in product code; 191 act() lines tolerated and carried as WN-38. WN-5: the representative coverage-run timeout (image-checkpoints) traced to 52 durable SQLite commits and given one measured 15 s timeout; desktop coverage run then 2903/2907 with 0 failed; heavy concurrent-load failures recorded with names and timings."
     },
     "T109": {
-      "state": "not-started",
-      "evidence": []
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-platformcandidate-evidence.json"
+      ],
+      "scope": "NOT RUN: no macOS host, and no Linux host (WSL has no installed distribution; installing one is outside this run's authority). Prerequisites recorded; the installed macOS and Linux legs stay open and block global closure."
     },
     "T110": {
-      "state": "not-started",
-      "evidence": []
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-avatarqualification-evidence.json"
+      ],
+      "scope": "Failed preflight: the host has 16 GB of GPU memory against the avatar model's 20 GB requirement, and no LongCat weights are installed; no download made, no stub output claimed. Real-output qualification stays open and blocks global closure."
     },
     "T111": {
-      "state": "not-started",
-      "evidence": []
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-trainingqualification-evidence.json"
+      ],
+      "scope": "Production tuning path (sidecar handlers, isolated home, fresh CUDA provision) found and fixed a converter defect (pinned gguf-py missing; LFM2 preparation failed) and a golden-gate classification gap (error-burst endings, owner decision). Run 4: real training (adapter changed), valid 5.4 GB GGUF, live golden gate (1/3 each), Ollama import with provenance manifest, GPU serving; the imported model was then removed. Quality not claimed."
     },
     "T112": {
-      "state": "not-started",
-      "evidence": []
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-durablejourney-evidence.json"
+      ],
+      "scope": "Installed durable journeys on gemma-4-12b-it-gguf across candidates p9b-p9g (final p9g installer cfe1a198). PASS: scoped fact, quit, recall in Alpha and refusal in Beta, imported-row recall, Chat deltas, Stop, interrupted turn marker and Retry, native tool cards after restart, CLI audit/export/import, Forget with retrieval invalidation, settings restart (DF-228), compact/restart/undo. Hub skill select, tool-span provenance and clear PASS (p9i). NOT PROVEN: Hub changed body (no newer release), embedder-present path (NI-14), LM Studio (DF-132); these block global closure. DF-299 to DF-305 fixed."
     },
     "T113": {
-      "state": "not-started",
-      "evidence": []
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-windowscandidate-evidence.json"
+      ],
+      "scope": "Clean Windows Sandbox install of the local unsigned candidate through the real installer executable; fixed two installer defects found on the way (spec stdin TypeError on local freezes; health check before Node on every fresh PC). Run 2: health check passes (sidecar ok, 39 catalog rows), Start Menu launch renders /chatbot with no console window, scoped MP4 plays and out-of-scope is refused, close leaves no orphans, silent uninstall keeps data. Removed NSIS-era legs recorded as removed; wizard GUI, delete-data checkbox and signed bytes not proven."
     },
     "T114": {
-      "state": "not-started",
-      "evidence": []
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-mediaqualification-evidence.json"
+      ],
+      "scope": "Real GPU media on installed candidates p9q-p9u (isolated home, RTX 3080 Ti Laptop 16 GB, 31.7 GB RAM; torch 2.5.1+cu121, diffusers 0.38.0). PASS: DF-42 20-job restart soak (20 done, 20 distinct outputs, startup resume) after DF-321; images SANA 2K, SANA Sprint, Juggernaut XL at their own defaults after DF-315; videos Wan 2.1, SANA-Video, Wan 2.2 (chained) decoded in the installed WebView after DF-318, DF-319, DF-320; live-gpu-generation.mjs smoke passed; MT-12 health latency mean 247 ms, max 1.94 s. PARTIAL: puppy identity kept and watercolor restyle works (DF-317), whole-picture recolor partial without SAM2; DF-45 completes but the cap is honored only after DF-323 (verify on the T121 candidate). BLOCKED: DF-48 Video2X not installed (DF-322 fixed its setting key). Carried: WN-41 video load memory, masked SAM2 recolor."
     },
     "T115": {
-      "state": "not-started",
-      "evidence": []
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-visualautomation-evidence.json"
+      ],
+      "scope": "Installed shell and installer GUI (isolated home), final motion measurements on p9l (installer ba8fe1c7). PASS: DF-2 installer reduced motion halts (0 changed pixels; floating logo retired for a static logo), DF-91 items 1, 2, 3, 6, 7 against current grammar, DF-96 chips, DF-98 Chat 80% CTA, DF-99 chrome. DF-4 failed and was fixed (DF-308 idle motion about 200% of one core to 19-30%, 3% minimized; DF-310 beam honors reduced motion). NOT PROVEN: battery (mains power), Images/Videos visual-budget pill and last-PNG follow-up, typed generate outcome (T114). These block global closure."
     },
     "T116": {
-      "state": "not-started",
-      "evidence": []
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-packageinstallation-evidence.json"
+      ],
+      "scope": "Packaging (package hash, receipt, smoke) and installation (root, executable, resources, interpreters, launched product) recorded as separate bindings from the T113 Sandbox run; installed generated-media playback not proven (no CUDA in the Sandbox; owner install untouched)."
     },
     "T117": {
-      "state": "not-started",
-      "evidence": []
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-searchcompactqualification-evidence.json"
+      ],
+      "scope": "Installed candidate p9i (installer 7cef58fb): search through the new Chat header icon finds a content-only phrase, compaction removes it from chat search (memory layer kept, by design), restart keeps the compaction with Undo, Undo restores identical rows and search finds it again, the hit opens its chat. NOT PROVEN on the installed product: failed replacement or index update, concurrent stream or cancel during compaction, branch scope (component tests against canonical SQLite cover the first two); these block global closure. DF-306 and DF-307 fixed."
     },
     "T118": {
-      "state": "not-started",
-      "evidence": []
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-agentjourney-evidence.json"
+      ],
+      "scope": "Installed agent journeys recorded in both channels on gemma-4-12b-it-gguf. Desktop: fix-and-retest FAIL (reply limit), cancel and resume PASS, unknown tool NOT PROVEN; DF-276 to DF-284 fixed, DF-277 open. VS Code (VSIX 4a5e7728): fix-and-retest FAIL (the model misreads the test and reasons past the 4096 cap), cancel PASS after DF-298, resume PASS after DF-289, unknown tool NOT PROVEN; DF-285 to DF-298 fixed. Predicates stay OPEN and block global closure."
     },
     "T119": {
-      "state": "not-started",
-      "evidence": []
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-viewport-evidence.json"
+      ],
+      "scope": "Real WebView2 layout on installed p9l: 45 cases (1280x800, 1440x900, 1920x1080 at 100/125/150%, five surfaces) with no horizontal overflow, nothing past the right edge and no visibly clipped text. Loading bar measured during a cold load: 93 px caption-bound on p9j (DF-309), fixed 352 px track on p9k. jsdom limitation unchanged and still guarded."
     },
     "T120": {
-      "state": "not-started",
-      "evidence": []
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-offline-evidence.json"
+      ],
+      "scope": "Installed candidates p9u, p9v and p9w in an isolated home, online by owner decision (2026-11-29), with OS sockets of nexus-shell, the Node sidecar, the OCR/audio/diffusion Python workers and Ollama sampled every 250 ms plus a WebView2 NetLog. Chat, Mermaid, an agent file read, OCR, speech-to-text, canny conditioning, pose/depth refusals and Wan 2.1 video all ran; the app and its workers made no external connection. Fixed DF-324 (WebView2 component updater, WPAD and experimentation config; no external host in the p9w NetLog) and DF-325 (cold voice timeout). Verified DF-322 and DF-323 on p9w. PARTIAL: one unidentified WebView2 runtime TLS connection to Microsoft (WN-42); the disconnected run is carried with run-offline.ps1; cold text-to-speech failed on p9w under the host's commit limit (WN-41)."
     },
     "T121": {
-      "state": "not-started",
-      "evidence": []
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-stabilize9-evidence.json"
+      ],
+      "scope": "Candidate p9w frozen (installer 3b069854, shell 6f18f241); no product source changed after its build. Gates: root and desktop type-check and lint clean; root vitest load timeouts pass in isolation and the scope-guard failure is pre-existing on the committed HEAD; desktop vitest green after one DF-320 test expectation; Python and cargo green. Every Phase 9 task maps to its evidence; requirements keep their states (no implicit closure). Blockers OPEN: T109, T110, DF-48, masked SAM2 recolor, WN-40, WN-41, WN-42. 227 binary artifacts retained outside git and pinned by SHA-256. CI impact: no workflow change. One local commit, no push."
     },
     "T122": {
       "state": "not-started",
@@ -852,6 +894,55 @@
     "T131": {
       "state": "not-started",
       "evidence": []
+    },
+    "T132": {
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-extensionredesign-evidence.json"
+      ],
+      "scope": "createSharedChatServices owns store, memory, skills, curator, hub commands and one stdio MCP server per window; each tab gets its own NexusCodingPanel engine on those services and only the owner disposes them. Tests: NexusCodingPanel.test.ts; live: two concurrent tabs without cross-talk (T138)."
+    },
+    "T133": {
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-extensionredesign-evidence.json"
+      ],
+      "scope": "ChatTabManager opens one editor tab per session, focuses an open session's tab, restores tabs after reload through a webview serializer (bound to the stored session, titled in the header), names an untitled tab from its first message. Tests: ChatTabManager.test.ts, composerAttachments.runtime.test.ts; live: restore after relaunch (T138)."
+    },
+    "T134": {
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-extensionredesign-evidence.json"
+      ],
+      "scope": "Nexus AI Studio brand icon on the extension, tabs and the editor-title New Chat action (Ctrl+Alt+N); one name everywhere (titles, labels, page titles); shared 'nexus' activity-bar container with AI Studio sections. Hub side recorded as WN-39. Live: icon click opened new tabs (T138)."
+    },
+    "T135": {
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-extensionredesign-evidence.json"
+      ],
+      "scope": "Composer accepts pasted PNG/JPEG/WebP/GIF images and Explorer-dropped workspace files as chips; the host validates and sends them (images only to vision models). DF-297: images are budgeted at a measured per-model cost (gemma4:12b 264 tokens). Tests: composerAttachments.runtime.test.ts, imageTokenCost.test.ts; live: the model described the pasted image and named the dropped file's export (T138)."
+    },
+    "T136": {
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-extensionredesign-evidence.json"
+      ],
+      "scope": "Editor-background chat, compact composer, no empty badge bar, Claude Code style activity timeline (a dot per step, no rail), collapsed thinking blocks, named tool rows, agent notes as activity, centered header icons. Tests: agentTimeline.runtime.test.ts, trustedTypes.runtime.test.ts; live screenshots in evidence/t118/vscode."
+    },
+    "T137": {
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-extensionredesign-evidence.json"
+      ],
+      "scope": "Proxy mode routes chat through ChatTabManager with a ProxyChatEngine per tab and the same session list; the proxy sidebar chat is removed. Tests: proxyChatEngine.test.ts. Live proxy mode NOT PROVEN (no desktop daemon connected in the isolated profile)."
+    },
+    "T138": {
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-extensionredesign-evidence.json"
+      ],
+      "scope": "Isolated VS Code 1.148.0 with VSIX 4a5e7728: editor-title icon, a replied turn, two concurrent tabs, pasted image and dropped file, restore after reload all PASS with screenshots and logs; T118 VS Code legs recorded in the journey evidence; proxy mode NOT PROVEN."
     }
   },
   "requirements": {

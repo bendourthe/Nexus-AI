@@ -1,0 +1,23 @@
+{
+ "query": "zephyr-quokka-4417",
+ "at": "2026-11-29T05:13:13.453Z",
+ "result": {
+  "empty": null,
+  "chatError": null,
+  "memoryError": null,
+  "groups": {
+   "messages": [
+    {
+     "id": "top-bar-message-dfa4584c-8c32-4aef-b270-4c4e6ba6a26e-1795928904616-user",
+     "text": "Remember the codeword zephyr-quokka-4417 for this test. Reply with exactly: OK1. - in Codeword Verification Test"
+    }
+   ],
+   "memories": [
+    {
+     "id": "top-bar-memory-f8665eaf-d9cd-474b-8f0c-84e53ba077cc",
+     "text": "User: Remember the codeword zephyr-quokka-4417 for this test. Reply with exactly: OK1. Assistant: OK1"
+    }
+   ]
+  }
+ }
+}

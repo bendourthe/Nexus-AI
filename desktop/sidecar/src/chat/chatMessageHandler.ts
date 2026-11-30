@@ -23,6 +23,8 @@ import {
   turnUsageFromCollected,
 } from "../serving/chatCore.js";
 import type { VoiceJob } from "./voiceJobs.js";
+import { CHAT_CHARS_PER_TOKEN, selectChatContextWindow } from "../../../../core/chat/chatContextWindow.js";
+import { imageTokenCost } from "../../../../modules/coding/runtime/imageTokenCost.js";
 
 export interface ChatRunnerInput {
   readonly runId?: string;
@@ -48,6 +50,32 @@ export interface ChatMessageHandlerOptions {
 }
 
 const MAX_REASONING_TEXT_CHARS = 65_536;
+
+/** Image cost when a model has no measured per-image token cost. */
+const UNMEASURED_IMAGE_TOKENS = 1_024;
+
+/**
+ * v2.17.0 T112 (DF-305): the explicit window for one Chat request, grown along
+ * the Chat ladder from the runtime's loaded window and model maximum. A
+ * runtime that cannot report them fails the turn rather than letting Ollama
+ * silently truncate at its default window.
+ */
+async function chatRequestWindow(llm: LLMClient, input: ChatRunnerInput): Promise<number> {
+  let info;
+  try { info = await llm.inspectContextWindow!(input.model.id, input.signal); }
+  catch (err) { throw new Error(`Could not determine the context window: ${err instanceof Error ? err.message : String(err)}`); }
+  const perImage = imageTokenCost(input.model.id) ?? UNMEASURED_IMAGE_TOKENS;
+  let chars = 0, images = 0;
+  for (const message of input.messages) {
+    chars += message.content.length + 16;
+    images += message.images?.length ?? 0;
+  }
+  return selectChatContextWindow({
+    estimatedInputTokens: Math.ceil(chars / CHAT_CHARS_PER_TOKEN) + images * perImage,
+    modelMaximum: info.maximumContextTokens,
+    loadedTokens: info.loadedContextTokens,
+  });
+}
 
 /**
  * Build the production chat runner. Streams the conversation through the local
@@ -97,11 +125,14 @@ export function createChatMessageHandler(
     try {
       let providerDone = false;
       if (input.signal?.aborted) throw new Error("aborted");
+      const numCtx = llm.inspectContextWindow ? await chatRequestWindow(llm, input) : undefined;
+      if (input.signal?.aborted) throw new Error("aborted");
       for await (const chunk of llm.streamChat(
         {
           model: input.model.id,
           messages: [...input.messages],
           stream: true,
+          ...(numCtx !== undefined ? { options: { num_ctx: numCtx } } : {}),
           // v2.14.0 (owner decision, Phase 2 rework): a spoken reply skips the
           // model's hidden reasoning pass, which delayed the first visible
           // token by 16-21 s on the 16 GB tier. Typed turns are unchanged.

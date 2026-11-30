@@ -209,22 +209,22 @@ export function ImagePromptForm({
     ],
   );
 
+  // v2.17.0 T108: the parent's onChange is called beside setValues, never inside
+  // a state updater. Updaters run during render (and twice under StrictMode), so
+  // calling the parent's setter there updated ImageStudioPage while this form
+  // was rendering. Each handler makes one update, so `values` is current.
   function update<K extends keyof PromptFormValues>(key: K, value: PromptFormValues[K]): void {
-    setValues((prev) => {
-      const next = { ...prev, [key]: value };
-      onChange?.(next);
-      return next;
-    });
+    const next = { ...values, [key]: value };
+    setValues(next);
+    onChange?.(next);
   }
 
   function applyResolution(value: string): void {
     const opt = RESOLUTION_OPTIONS.find((r) => r.value === value);
     if (!opt) return;
-    setValues((prev) => {
-      const next = { ...prev, width: opt.width, height: opt.height };
-      onChange?.(next);
-      return next;
-    });
+    const next = { ...values, width: opt.width, height: opt.height };
+    setValues(next);
+    onChange?.(next);
   }
 
   function addLora(): void {

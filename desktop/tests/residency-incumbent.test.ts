@@ -54,6 +54,24 @@ describe("residentModelsForSwitch", () => {
     expect(verdict.kind).toBe("resident");
   });
 
+  // v2.17.0 T118: the installed Agents page asked "Switch to a different model?" from gemma4:12b to
+  // gemma-4-12b-it-gguf, the same model under its catalog id, and parked every prompt behind it.
+  it("treats a loaded runtime tag as the catalog id that folds to it", async () => {
+    ipcCall.mockResolvedValue({ ok: true, value: { models: [{ name: "gemma4:12b", sizeBytes: 9 * GB, sizeVramBytes: 9 * GB }] } });
+    const resident = await residentModelsForSwitch(null, "gemma-4-12b-it-gguf");
+    expect(resident).toEqual([{ modelId: "gemma-4-12b-it-gguf", vramGB: 9 }]);
+    const verdict = classifySwitch({
+      targetModelId: "gemma-4-12b-it-gguf",
+      targetVramGB: 9,
+      requestingModule: "coding",
+      resident,
+      freeVramGB: 6,
+      activeJob: null,
+      installed: true,
+    });
+    expect(verdict.kind).toBe("resident");
+  });
+
   it("keeps the running scheduler job and does not duplicate it", async () => {
     ipcCall.mockResolvedValue({ ok: true, value: { models: [{ name: "sdxl", sizeBytes: 7 * GB, sizeVramBytes: 7 * GB }] } });
     const resident = await residentModelsForSwitch(

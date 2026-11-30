@@ -1,6 +1,6 @@
 {
   "name": "nexus-coding",
-  "displayName": "Nexus Code",
+  "displayName": "Nexus AI Studio",
   "description": "Nexus Code: the Agentic AI Coding module of Nexus. A local agentic coding assistant that runs open-source models through Ollama, with no data leaving your machine. Formerly Gemma Code: old gemma-code command IDs and settings keys keep working.",
   "version": "2.16.2",
   "publisher": "nexus-coding",
@@ -27,39 +27,41 @@
     "viewsContainers": {
       "activitybar": [
         {
-          "id": "nexus-coding-sidebar",
-          "title": "Nexus Code",
+          "id": "nexus",
+          "title": "Nexus",
           "icon": "assets/sidebar-icon.svg"
         }
       ]
     },
     "views": {
-      "nexus-coding-sidebar": [
+      "nexus": [
         {
           "id": "nexus.coding.chatView",
-          "name": "Chat",
+          "name": "AI Studio: Sessions",
           "type": "webview"
         },
         {
           "id": "nexus.coding.memoryPanel",
-          "name": "Memory",
-          "type": "webview"
+          "name": "AI Studio: Memory",
+          "type": "webview",
+          "visibility": "collapsed"
         },
         {
           "id": "nexus.coding.traceDashboard",
-          "name": "Traces",
-          "type": "webview"
+          "name": "AI Studio: Traces",
+          "type": "webview",
+          "visibility": "collapsed"
         }
       ]
     },
     "commands": [
       {
         "command": "nexus.coding.ping",
-        "title": "Nexus Code: Ping Ollama"
+        "title": "Nexus AI Studio: Ping Ollama"
       },
       {
         "command": "nexus.coding.newChat",
-        "title": "Nexus Code: New Session",
+        "title": "Nexus AI Studio: New Chat",
         "icon": {
           "light": "assets/icon.png",
           "dark": "assets/icon.png"
@@ -67,39 +69,46 @@
       },
       {
         "command": "nexus.coding.focusSidebar",
-        "title": "Nexus Code: Show Sessions"
+        "title": "Nexus AI Studio: Show Sessions"
       },
       {
         "command": "nexus.memory.ingestWorkspaceCode",
-        "title": "Nexus Code: Index Workspace Code into Memory"
+        "title": "Nexus AI Studio: Index Workspace Code into Memory"
       },
       {
         "command": "nexus.coding.openSession",
-        "title": "Nexus Code: Open Session"
+        "title": "Nexus AI Studio: Open Session"
       },
       {
         "command": "nexus.coding.detectGpu",
-        "title": "Nexus Code: Detect GPU"
+        "title": "Nexus AI Studio: Detect GPU"
       },
       {
         "command": "nexus.coding.hooks.editPlanModeHook",
-        "title": "Nexus Code: Edit Plan-Mode Improvement Hook"
+        "title": "Nexus AI Studio: Edit Plan-Mode Improvement Hook"
       },
       {
         "command": "nexus.coding.selectModel",
-        "title": "Nexus Code: Select Agentic Model"
+        "title": "Nexus AI Studio: Select Agentic Model"
       }
     ],
     "menus": {
       "editor/title": [
         {
           "command": "nexus.coding.newChat",
-          "group": "navigation"
+          "group": "navigation@-100"
         }
       ]
     },
+    "keybindings": [
+      {
+        "command": "nexus.coding.newChat",
+        "key": "ctrl+alt+n",
+        "mac": "cmd+alt+n"
+      }
+    ],
     "configuration": {
-      "title": "Nexus Code",
+      "title": "Nexus AI Studio",
       "properties": {
         "nexus.llm.ollamaUrl": {
           "type": "string",

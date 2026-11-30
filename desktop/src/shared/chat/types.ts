@@ -27,6 +27,8 @@ export interface ChatMessage {
   content: string;
   /** Optional tool-call cards to render below the message (Coding only). */
   toolCards?: readonly ToolCard[];
+  /** v2.17.0: a reply that ended in an error or carries a warning is colored and labeled. */
+  tone?: "error" | "warning";
   /** ISO timestamp; the bubble shows a discrete local clock when parseable. */
   timestamp?: string;
 

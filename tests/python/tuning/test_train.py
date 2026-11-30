@@ -113,6 +113,31 @@ def test_converter_runs_in_process_with_its_sibling_package(tmp_path: Path) -> N
     assert train.sys.path == path_before
 
 
+def test_converter_uses_its_own_gguf_and_restores_the_caller_module(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # v2.17.0 T111: prepare imports the PyPI gguf before running the converter,
+    # which needs the gguf-py pinned beside it.
+    import types
+
+    caller = types.ModuleType("gguf")
+    caller.ORIGIN = "pypi"
+    monkeypatch.setitem(train.sys.modules, "gguf", caller)
+    (tmp_path / "gguf-py" / "gguf").mkdir(parents=True)
+    (tmp_path / "gguf-py" / "gguf" / "__init__.py").write_text("ORIGIN = 'local'\n")
+    converter = tmp_path / "convert_hf_to_gguf.py"
+    converter.write_text(
+        "import sys\nfrom pathlib import Path\nimport gguf\n"
+        "Path(sys.argv[sys.argv.index('--outfile') + 1]).write_text(gguf.ORIGIN)\n"
+    )
+    export = tmp_path / "model.gguf"
+    path_before = list(train.sys.path)
+    train.run_converter(converter, tmp_path, export)
+    assert export.read_text() == "local"
+    assert train.sys.modules["gguf"] is caller
+    assert train.sys.path == path_before
+
+
 def test_converter_failure_is_typed(tmp_path: Path) -> None:
     converter = tmp_path / "convert_hf_to_gguf.py"
     converter.write_text("raise SystemExit(1)\n")

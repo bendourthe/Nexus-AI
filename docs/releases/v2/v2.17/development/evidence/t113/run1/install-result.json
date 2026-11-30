@@ -1,0 +1,92 @@
+{
+  "schema": "nexus-smoke-result/v1",
+  "profile": "t113-desktop",
+  "success": true,
+  "steps_done": [
+    "desktop",
+    "runtime"
+  ],
+  "steps_failed": [],
+  "skipped_steps": [],
+  "failed_models": [],
+  "step_failures": [],
+  "install_path": "C:\\Program Files\\NexusAI",
+  "components": [
+    "desktop"
+  ],
+  "logs": [
+    {
+      "level": "info",
+      "message": "--- Installing Nexus Desktop ---"
+    },
+    {
+      "level": "info",
+      "message": "Verifying the embedded Nexus desktop 2.16.2 bundle..."
+    },
+    {
+      "level": "success",
+      "message": "Embedded bundle verified."
+    },
+    {
+      "level": "info",
+      "message": "Installing Nexus desktop silently (NSIS, overwrites a previous copy)..."
+    },
+    {
+      "level": "info",
+      "message": "Desktop binary: C:\\Users\\WDAGUtilityAccount\\AppData\\Local\\Nexus AI Studio\\nexus-shell.exe"
+    },
+    {
+      "level": "info",
+      "message": "Desktop payload identity written to C:\\Users\\WDAGUtilityAccount\\.nexus\\desktop-payload.json"
+    },
+    {
+      "level": "success",
+      "message": "Nexus desktop installed."
+    },
+    {
+      "level": "info",
+      "message": "Running the Nexus desktop first-run health check..."
+    },
+    {
+      "level": "error",
+      "message": "Desktop health check FAILED: fail: sidecar spawn failed: program not found (node); node=node; script=C:\\Users\\WDAGUtilityAccount\\AppData\\Local\\Nexus AI Studio\\sidecar/dist/main.js"
+    },
+    {
+      "level": "error",
+      "message": "The app installed but its backend cannot start; the UI would show 'sidecar-not-running'. Re-run the installer or report this diagnostic."
+    },
+    {
+      "level": "warn",
+      "message": "Nexus desktop installed, but the first-run health check did not pass. You can still launch it from the OS menu."
+    },
+    {
+      "level": "info",
+      "message": "--- Wiring Desktop Runtime ---"
+    },
+    {
+      "level": "info",
+      "message": "Downloading Node 22.11.0 (win-x64)..."
+    },
+    {
+      "level": "success",
+      "message": "Node 22.11.0 provisioned at C:\\Users\\WDAGUtilityAccount\\AppData\\Local\\Nexus\\runtime\\node\\node.exe"
+    },
+    {
+      "level": "success",
+      "message": "ffmpeg + ffprobe installed at C:\\Users\\WDAGUtilityAccount\\AppData\\Local\\Nexus\\runtime\\ffmpeg"
+    },
+    {
+      "level": "info",
+      "message": "Diffusion runtime sources installed at C:\\Users\\WDAGUtilityAccount\\AppData\\Local\\Nexus\\runtimes\\runtimes"
+    },
+    {
+      "level": "success",
+      "message": "Runtime contract written to C:\\Users\\WDAGUtilityAccount\\.nexus\\runtime.json"
+    },
+    {
+      "level": "success",
+      "message": "Selection snapshot written to C:\\Users\\WDAGUtilityAccount\\.nexus\\selected-models.json"
+    }
+  ],
+  "model": ""
+}

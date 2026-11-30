@@ -1,4 +1,5 @@
 import type { Message, ConversationSession } from "../../modules/coding/chat/types.js";
+import type { ComposerAttachment } from "./composerAttachments.js";
 import type { CommandDescriptor } from "../../modules/coding/commands/CommandRouter.js";
 import type { PlanStep } from "../../modules/coding/chat/PlanMode.js";
 import type { EditMode } from "../../modules/coding/tools/types.js";
@@ -36,6 +37,14 @@ export interface ErrorMessage {
 export interface StatusMessage {
   type: "status";
   state: "idle" | "thinking" | "streaming";
+}
+
+/** v2.17.0 T133: the session this chat tab shows, kept in webview state so the tab restores after a reload. */
+export interface TabSessionMessage {
+  type: "tabSession";
+  sessionId: string | null;
+  /** The stored session title, when it has one (not the untitled placeholder). */
+  title?: string | null;
 }
 
 export interface ToolUseMessage {
@@ -92,6 +101,26 @@ export interface ConfirmationRequestMessage {
   id: string;
   description: string;
   detail?: string;
+}
+
+/**
+ * v2.17.0 T138 (DF-292): a piece of the model's thinking. The webview shows it
+ * in a collapsed "Thought for Ns" block; it never joins the reply or history.
+ */
+export interface ReasoningDeltaMessage {
+  type: "reasoningDelta";
+  text: string;
+}
+
+/**
+ * v2.17.0 T138: a confirmation or permission prompt timed out and the gate
+ * skipped it. The webview retires that card so its buttons stop looking live.
+ */
+export interface ConfirmationExpiredMessage {
+  type: "confirmationExpired";
+  id: string;
+  /** DF-298: "cancelled" when the user pressed Stop while the card was waiting. */
+  reason?: "timeout" | "cancelled";
 }
 
 export interface CommandListMessage {
@@ -430,6 +459,8 @@ export type ExtensionToWebviewMessage =
   | ToolUseMessage
   | ToolResultMessage
   | ConfirmationRequestMessage
+  | ConfirmationExpiredMessage
+  | ReasoningDeltaMessage
   | CommandListMessage
   | PlanReadyMessage
   | PlanModeToggledMessage
@@ -464,7 +495,8 @@ export type ExtensionToWebviewMessage =
   | RenderPlanDiffMessage
   | ToolCallHeaderMessage
   | ToolCallArgDeltaMessage
-  | ToolCallCompleteMessage;
+  | ToolCallCompleteMessage
+  | TabSessionMessage;
 
 // ---------------------------------------------------------------------------
 // Webview → Extension
@@ -473,6 +505,8 @@ export type ExtensionToWebviewMessage =
 export interface SendMessageRequest {
   type: "sendMessage";
   text: string;
+  /** v2.17.0 T135: pasted images and Explorer-dropped files, validated by the host. */
+  attachments?: readonly ComposerAttachment[];
 }
 
 export interface ClearChatRequest {

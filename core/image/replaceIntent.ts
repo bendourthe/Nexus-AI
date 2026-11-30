@@ -83,8 +83,101 @@ export function inpaintPromptFor(intent: ReplaceIntent): string {
   return `Replace the ${intent.object} with ${intent.replacement ?? "the requested object"}`;
 }
 
-/** Whole-image restyle: keep composition, change color/fur. Never a new subject. */
-export function restylePromptFor(intent: ReplaceIntent): string {
-  const color = intent.replacement ?? "the requested color";
-  return `Keep the same composition, pose, and background. Change the ${intent.object}'s fur and color to ${color}. Do not generate a different ${intent.object}.`;
+/**
+ * v2.17.0 T114 (DF-317): follow-up edits are prompted with a DESCRIPTION of
+ * the wanted picture. The image models here are conditioned by CLIP-style text
+ * encoders that match words to visual features and do not follow instructions:
+ * "Change the puppy's fur to black. Do not generate a different puppy." returned
+ * the same white puppy, while "A fluffy black puppy sitting on green grass"
+ * moved the color. Each edit therefore rewrites the running description of the
+ * current picture (the prompt that made it, updated by every edit since).
+ */
+
+/** "restyle it as a watercolor painting", "make it look like an oil painting". */
+const STYLE_RE =
+  /^\s*(?:please\s+)?(?:(?:restyle|redraw|repaint|render|redo)\s+(?:it|this|that|the\s+(?:image|picture|photo))\s+(?:as|in(?:\s+the\s+style\s+of)?|like)|make\s+(?:it|this|that|the\s+(?:image|picture|photo))\s+look\s+like)\s+(.+?)\s*[.!?]*\s*$/i;
+
+export interface StyleIntent {
+  readonly style: string;
+}
+
+export function parseStyleIntent(text: string): StyleIntent | null {
+  const style = text.match(STYLE_RE)?.[1]?.trim();
+  return style ? { style } : null;
+}
+
+const HUES = [
+  "black", "white", "red", "blue", "green", "yellow", "orange", "purple", "pink", "brown",
+  "grey", "gray", "gold", "golden", "silver", "navy", "teal", "cyan", "beige", "cream",
+  // Common coat and hair colors, so "a tan puppy" loses "tan" when it turns black.
+  "tan", "ginger", "fawn", "blond", "blonde", "chestnut", "auburn", "brindle", "chocolate",
+  "violet", "magenta", "turquoise", "maroon",
+];
+const HUE_RE = new RegExp(`^(?:${HUES.join("|")})$`, "i");
+/** A hue word within the last three words before the object ("white fluffy puppy"). */
+const LEADING_HUE_RE = new RegExp(`\\b(?:${HUES.join("|")})\\b\\s*(?=(?:[\\w-]+\\s+){0,2}$)`, "i");
+/** Comma segments that pull a restyle back toward a photograph. */
+const PHOTO_SEGMENT_RE = /^(?:photo|photograph|photorealistic|realistic|hyperrealistic|dslr)$/i;
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function capitalize(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
+/** The picture after `object` takes `value` ("black", or a mood such as "snowy"). */
+export function describeRecolor(
+  description: string | null | undefined,
+  object: string,
+  value: string,
+): string {
+  const base = description?.trim() ?? "";
+  const color = value.trim();
+  if (!base) return `A ${color} ${object}`;
+  if (!HUE_RE.test(color)) return `${base}, ${color}`;
+  const hit = new RegExp(`\\b${escapeRegExp(object)}\\b`, "i").exec(base);
+  if (!hit) return `${base}, with a ${color} ${object}`;
+  const head = base.slice(0, hit.index).replace(LEADING_HUE_RE, "");
+  return `${head}${color} ${base.slice(hit.index)}`;
+}
+
+/** The picture redrawn in `style`, without the words that ask for a photograph. */
+export function describeStyle(description: string | null | undefined, style: string): string {
+  const subject = (description ?? "")
+    .split(",")
+    .map((part) => part.trim())
+    .filter((part) => part && !PHOTO_SEGMENT_RE.test(part))
+    .join(", ");
+  const lead = capitalize(style.trim());
+  if (!subject) return lead;
+  return `${lead} of ${subject.charAt(0).toLowerCase()}${subject.slice(1)}`;
+}
+
+/**
+ * The description of the picture a turn produces. `fresh` is false for a
+ * follow-up the page sends as a plain edit of the current picture, which keeps
+ * the previous description; a new picture takes the text itself.
+ */
+export function nextImageDescription(
+  previous: string | null | undefined,
+  text: string,
+  options: { readonly fresh?: boolean } = {},
+): string {
+  const style = parseStyleIntent(text);
+  if (style) return describeStyle(previous, style.style);
+  const replace = parseReplaceIntent(text);
+  if (replace?.action === "recolor" && replace.replacement) {
+    return describeRecolor(previous, replace.object, replace.replacement);
+  }
+  if (replace?.action === "replace" && replace.replacement && previous) {
+    const objectRe = new RegExp(`\\b${escapeRegExp(replace.object)}\\b`, "i");
+    return objectRe.test(previous)
+      ? previous.replace(objectRe, replace.replacement)
+      : `${previous}, with ${replace.replacement} instead of the ${replace.object}`;
+  }
+  if (replace?.action === "remove" && previous) return previous;
+  if (options.fresh === false && previous) return previous;
+  return text.trim();
 }

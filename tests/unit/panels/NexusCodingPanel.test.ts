@@ -234,3 +234,51 @@ describe("NexusCodingPanel", () => {
     expect(() => panel.dispose()).not.toThrow();
   });
 });
+
+// v2.17.0 T132 (OWNER-EXT-1): one window-wide set of services, one session engine per chat tab.
+describe("NexusCodingPanel shared services across tabs", () => {
+  it("reuses the first tab's services and builds its own session engine", async () => {
+    const runtime = await makeRuntime();
+    const first = new NexusCodingPanel(makeExtensionUri(), runtime);
+    const second = new NexusCodingPanel(makeExtensionUri(), runtime, undefined, undefined, undefined, first.getShared());
+    expect(second.getShared()).toBe(first.getShared());
+    expect(second.getStore()).toBe(first.getStore());
+    expect(second.getMemoryFiles()).toBe(first.getMemoryFiles());
+    // Internals on purpose: the conversation and controller must be per tab, never shared.
+    const internals = (panel: unknown) => panel as { _manager: unknown; _controller: unknown; _messageRouter: unknown };
+    expect(internals(second)._manager).not.toBe(internals(first)._manager);
+    expect(internals(second)._controller).not.toBe(internals(first)._controller);
+    expect(internals(second)._messageRouter).not.toBe(internals(first)._messageRouter);
+    second.dispose();
+    first.dispose();
+  });
+
+  it("closes the shared services only with the tab that created them", async () => {
+    const runtime = await makeRuntime();
+    const first = new NexusCodingPanel(makeExtensionUri(), runtime);
+    const shared = first.getShared();
+    const disposeShared = vi.spyOn(shared, "dispose");
+    const second = new NexusCodingPanel(makeExtensionUri(), runtime, undefined, undefined, undefined, shared);
+    second.dispose();
+    expect(disposeShared).not.toHaveBeenCalled();
+    first.dispose();
+    expect(disposeShared).toHaveBeenCalledTimes(1);
+  });
+
+  it("delivers a tab's messages only to that tab's webview", async () => {
+    const runtime = await makeRuntime();
+    const first = new NexusCodingPanel(makeExtensionUri(), runtime);
+    const second = new NexusCodingPanel(makeExtensionUri(), runtime, undefined, undefined, undefined, first.getShared());
+    const a = makeMockWebviewView();
+    const b = makeMockWebviewView();
+    first.resolveWebviewView(mockOf<vscode.WebviewView>(a.view), {} as vscode.WebviewViewResolveContext, {} as vscode.CancellationToken);
+    second.resolveWebviewView(mockOf<vscode.WebviewView>(b.view), {} as vscode.WebviewViewResolveContext, {} as vscode.CancellationToken);
+    a.postMessage.mockClear();
+    b.postMessage.mockClear();
+    first.postError("only-first");
+    expect(a.postMessage).toHaveBeenCalledWith(expect.objectContaining({ type: "error", text: "only-first" }));
+    expect(b.postMessage).not.toHaveBeenCalledWith(expect.objectContaining({ text: "only-first" }));
+    second.dispose();
+    first.dispose();
+  });
+});

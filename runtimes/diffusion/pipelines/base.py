@@ -135,8 +135,23 @@ class PipelineRunner:
                     "error": "invalid-params",
                     "message": "; ".join(errors),
                 }
+        # v2.17.0 T114 (DF-323): with layer streaming the user's VRAM cap is the
+        # budget, so the decision sees the smaller of free VRAM and the cap minus
+        # its reserve. A 3 GB cap on a 16 GB card otherwise kept SDXL resident.
+        budget_vram = info.vram_free_gb
+        if (
+            parsed.layer_streaming
+            and parsed.max_cache_vram_gb is not None
+            and budget_vram is not None
+        ):
+            budget_vram = min(
+                budget_vram,
+                max(
+                    0.0, parsed.max_cache_vram_gb - (parsed.working_mem_reserve_gb or 0)
+                ),
+            )
         decision = device.choose_offload(
-            info.vram_free_gb,
+            budget_vram,
             self.model_size_gb,
             layer_streaming=parsed.layer_streaming,
         )

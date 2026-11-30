@@ -80,6 +80,6 @@ describe("e2e: prompt budget compliance", () => {
       }),
     );
     // Base section must always be included.
-    expect(prompt).toContain("Gemma Code");
+    expect(prompt).toContain("You are Nexus");
   });
 });

@@ -122,7 +122,11 @@ describe("v1.19.1 hardening integration", () => {
   it("no-action budget halts a tool-less pass-state continue", async () => {
     const manager = makeConversationManager();
     const registry = registryReturning({ id: "c", success: true, output: "ok" });
-    const client = makeMultiResponseOllamaClient(["just thinking"]);
+    // v2.17.0 DF-290: the gate needs an edit in the turn before it nudges.
+    const client = makeMultiResponseOllamaClient([
+      '<|tool_call>call:write_file{path:<|"|>a.ts<|"|>,content:<|"|>x<|"|>}<tool_call|>',
+      "just thinking",
+    ]);
     const loop = new AgentLoop(
       client,
       manager,

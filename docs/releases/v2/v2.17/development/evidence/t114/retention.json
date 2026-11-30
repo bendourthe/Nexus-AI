@@ -1,0 +1,107 @@
+{
+  "created_at": "2026-11-30T05:18:46.953858+00:00",
+  "scope": "v2.17.0 Phase 9 T114 installed/hardware qualification artifacts kept outside git (binary or larger than 256 KB)",
+  "store": "Nexus-AI-retained-evidence/v2.17/t114/",
+  "retained": {
+    "img-puppy-black-p9p.png": {
+      "sha256": "3e75b770888b0bfe1d1b672f902e340bb1c55da4f33cb6bd13c06277d1849e61",
+      "bytes": 391555
+    },
+    "img-puppy-black-p9q.png": {
+      "sha256": "2af0d4937e43ebd86dfe75d81c698c610f106d9d7f6ed6e96071436983df0a70",
+      "bytes": 594932
+    },
+    "img-puppy-black-p9r.png": {
+      "sha256": "c5c5599385872c9d970ee3a498251e818c674fe8baba800f7e88711dd39891fc",
+      "bytes": 592930
+    },
+    "img-puppy-black.png": {
+      "sha256": "2d70d04689da6fb22fd68f915a2bfb03ce296dfb137c967ac6539c153577c8cd",
+      "bytes": 202063
+    },
+    "img-puppy-recolor-object-p9q.png": {
+      "sha256": "090f10cb186e9a657ab4be37c3208e016e34d3155a3c9c689fe99fa94cf28569",
+      "bytes": 301256
+    },
+    "img-puppy-restyle-p9q.png": {
+      "sha256": "24554caea01375ecbc0d4b10a5d7693d74ad6da1d49e8ba8285eb582b33a4e30",
+      "bytes": 546445
+    },
+    "img-puppy-restyle-p9r.png": {
+      "sha256": "d9d92598ec0a841b1768285a7216f52c10919d75492d27af76ef63caa184380a",
+      "bytes": 649584
+    },
+    "img-puppy-white-p9p.png": {
+      "sha256": "c5dec922c0e5e1194b00a30850f98c7645396af173eb5343636e50969f44e69e",
+      "bytes": 471919
+    },
+    "img-puppy-white-p9q.png": {
+      "sha256": "82bc7f90a0571a258df863f41555a8cff532724c602e3dc2dbcb48cf29d92da1",
+      "bytes": 531717
+    },
+    "img-puppy-white-p9r.png": {
+      "sha256": "51105b38f99ae77ea19a259bb1a856ac214dd99349f602505b2c1b9cbe1cedde",
+      "bytes": 512126
+    },
+    "img-puppy-white.png": {
+      "sha256": "f0c04b9ecbfe4be9dd117dcaf2b835780ab4602421dc288e859b712c3c3da001",
+      "bytes": 197141
+    },
+    "img-sana-2k-p9q.png": {
+      "sha256": "ef85ab90ab22c7cf6ce4e050fc82c4608d285191aa4efce9fe57bfc4dc1ecfbd",
+      "bytes": 547171
+    },
+    "img-sana-2k.png": {
+      "sha256": "eced4e0dbfa76b5949eee4e95002ccbda2c10a954d1e555013a79bb26186d6b9",
+      "bytes": 425753
+    },
+    "img-sana-sprint-p9q.png": {
+      "sha256": "6a0d709637e5cad874d3801875f78913662df67e74bb6fd16f0cf13ad3a45e4b",
+      "bytes": 556244
+    },
+    "img-sana-sprint.png": {
+      "sha256": "50bf009a62833b6982fd423bed312d73dbfbb4a4f336a9dfea16bc4454df5012",
+      "bytes": 528989
+    },
+    "img-sdxl-juggernaut-p9q.png": {
+      "sha256": "c1e374fd9ddc48d92bede3f08387b820892ba3e4da98e94718389c0682881882",
+      "bytes": 533615
+    },
+    "img-sdxl-juggernaut.png": {
+      "sha256": "1861e0baa4f439af1c2a818dc14974b53192d1ffbcaa69cab5be8d635a1062a9",
+      "bytes": 384715
+    },
+    "vid-sana-video-p9s.png": {
+      "sha256": "d44519178e7a06fefa36a3fe4c30b43024556360ee54682024656e691db21488",
+      "bytes": 255513
+    },
+    "vid-sana-video-p9t.png": {
+      "sha256": "aff25b256fef2add3995c227c11feb8a6e4dbb355b30f09adf78322977918cc5",
+      "bytes": 249567
+    },
+    "vid-wan21-p9r-memwatch.png": {
+      "sha256": "a9edeb8d90a414a36c6b4f685403d8a1ed215ee62cc4a99f14dd0343aaf4bda4",
+      "bytes": 246867
+    },
+    "vid-wan21-p9r.png": {
+      "sha256": "23a14595aab3e123c6b2554805ec9e6c3609b59a84974ace2d673a40f4e0c9d9",
+      "bytes": 254826
+    },
+    "vid-wan21-p9s.png": {
+      "sha256": "615de9cadda50609e8fc9f148829b7b169f4ed1a13c5561b869920e8ec48cbc7",
+      "bytes": 238705
+    },
+    "vid-wan21-p9t.png": {
+      "sha256": "8028e2ac8b709f73949b99db4c1632d19bf85a3be3b6a2af6974d81da1ed2ed1",
+      "bytes": 240164
+    },
+    "vid-wan22-offload-p9s.png": {
+      "sha256": "5fcdf17b613f003e13010a5027ae8af36f7c2f7c08f0ed33eee3db2a62240001",
+      "bytes": 264838
+    },
+    "vid-wan22-offload-p9t.png": {
+      "sha256": "fdf5d9bd9511c3048769ad45ed2571e675a06241cf8583194679ad0dc088b6a9",
+      "bytes": 234895
+    }
+  }
+}

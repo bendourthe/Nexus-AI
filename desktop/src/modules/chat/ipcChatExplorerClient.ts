@@ -153,6 +153,11 @@ export function createIpcChatExplorerClient(): IpcChatExplorerClient {
     appendMessage: (input) =>
       call<ChatMessageRecord>("chat.explorer.appendMessage", {
         chatId: input.chatId,
+        // v2.17.0 T112 (DF-299): the message id, transcript owner and turn state
+        // must reach the store. Without the id the user row got a random id and
+        // the sidecar rejected every Chat turn as "not the current durable turn".
+        ...(input.id ? { id: input.id } : {}),
+        ...(input.expectedOwner ? { expectedOwner: input.expectedOwner } : {}),
         role: input.role,
         content: input.content,
         ...(input.attachments && input.attachments.length > 0
@@ -165,6 +170,7 @@ export function createIpcChatExplorerClient(): IpcChatExplorerClient {
         ...(input.tokensEstimated ? { tokensEstimated: true } : {}),
         ...(input.requestUsage ? { requestUsage: input.requestUsage } : {}),
         ...(input.messageUsage ? { messageUsage: input.messageUsage } : {}),
+        ...(input.turnState ? { turnState: input.turnState } : {}),
       }),
     async listMessages(chatId, limit) {
       const { messages } = await call<{ messages: ChatMessageRecord[] }>(

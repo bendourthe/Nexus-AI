@@ -1,0 +1,2 @@
+﻿{"check":"DF-322","pathGet":{"configurationSource":null,"envPath":null,"settingPath":null},"capabilityReason":"missing_configuration","diagnostic":"Configure an absolute Video2X executable path."}
+{"check":"DF-323","result":{"streaming":"on","jobId":"job-mx2swrmg-1","kind":"complete","ms":123804,"bytes":1268371},"peakVramMiB":5325}

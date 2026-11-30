@@ -155,6 +155,7 @@ export class ConfirmationGate {
       setTimeout(() => {
         if (this._pendingPrompts.has(id)) {
           this._pendingPrompts.delete(id);
+          this._postExpired(id);
           resolve({ value: "no" });
         }
       }, CONFIRMATION_TIMEOUT_MS);
@@ -199,7 +200,7 @@ export class ConfirmationGate {
     return new Promise<boolean>((resolve) => {
       const timer = setTimeout(() => {
         const pending = this._pending.get(id);
-        if (pending) { this._pending.delete(id); pending(false); }
+        if (pending) { this._pending.delete(id); this._postExpired(id); pending(false); }
       }, CONFIRMATION_TIMEOUT_MS);
       this._pending.set(id, (approved) => { clearTimeout(timer); resolve(approved); });
       try {
@@ -234,6 +235,37 @@ export class ConfirmationGate {
     if (resolver !== undefined) {
       this._pending.delete(id);
       resolver(approved);
+    }
+  }
+
+  /**
+   * v2.17.0 T138 (DF-298): the user pressed Stop. Every waiting confirmation and
+   * prompt is skipped at once, so the agent loop is not left blocked on a card
+   * until its 60-second timeout; each card says it was stopped.
+   */
+  cancelPending(): void {
+    for (const [id, resolver] of [...this._pending]) {
+      this._pending.delete(id);
+      this._postExpired(id, "cancelled");
+      resolver(false);
+    }
+    for (const [id, resolver] of [...this._pendingPrompts]) {
+      this._pendingPrompts.delete(id);
+      this._postExpired(id, "cancelled");
+      resolver({ value: "no" });
+    }
+  }
+
+  /**
+   * v2.17.0 T138: tell the webview a timed-out card was skipped. Without this
+   * its buttons stay live but answer nothing, and the agent's retry stacks a
+   * second unanswerable card under it. A closed webview must not block the skip.
+   */
+  private _postExpired(id: string, reason: "timeout" | "cancelled" = "timeout"): void {
+    try {
+      this._postMessage({ type: "confirmationExpired", id, reason });
+    } catch {
+      // The panel is gone; the request still resolves as skipped.
     }
   }
 }

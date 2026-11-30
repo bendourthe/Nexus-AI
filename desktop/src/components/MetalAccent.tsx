@@ -6,7 +6,7 @@
  */
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { useActiveMotionSurface, useAllowsMotion, useReducedMotion } from "../motion";
+import { createFrameLimiter, isWindowHidden, subscribeWindowHidden, useActiveMotionSurface, useAllowsMotion, useReducedMotion } from "../motion";
 import {
   clampMetalDpr,
   createMetalProgram,
@@ -46,9 +46,8 @@ export function MetalAccent({
   const hostRef = useRef<HTMLSpanElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [visible, setVisible] = useState(true);
-  const [pageHidden, setPageHidden] = useState(
-    () => typeof document !== "undefined" && document.hidden,
-  );
+  // v2.17.0 T115 (DF-308): hidden includes a minimized native window.
+  const [pageHidden, setPageHidden] = useState(() => isWindowHidden());
   const [animating, setAnimating] = useState(false);
   const testId = rest["data-testid"] ?? "metal-accent";
   const clamped = Math.min(1, Math.max(0, strength));
@@ -57,12 +56,7 @@ export function MetalAccent({
 
   useActiveMotionSurface(surfaceId, wantGpu && animating);
 
-  useEffect(() => {
-    if (typeof document === "undefined") return;
-    const onVisibility = (): void => setPageHidden(document.hidden);
-    document.addEventListener("visibilitychange", onVisibility);
-    return () => document.removeEventListener("visibilitychange", onVisibility);
-  }, []);
+  useEffect(() => subscribeWindowHidden(setPageHidden), []);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -120,10 +114,14 @@ export function MetalAccent({
       canvas.style.height = `${cssH}px`;
     };
 
+    // DF-308: at most MOTION_FPS draws per second; the ring is time-based.
+    const limiter = createFrameLimiter();
     const loop = (now: number): void => {
       if (disposed) return;
-      resize();
-      drawMetalFrame(program, canvas.width, canvas.height, (now - t0) / 1000, tint, clamped);
+      if (limiter.next(now) > 0) {
+        resize();
+        drawMetalFrame(program, canvas.width, canvas.height, (now - t0) / 1000, tint, clamped);
+      }
       raf = window.requestAnimationFrame(loop);
     };
 

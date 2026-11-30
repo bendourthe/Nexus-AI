@@ -128,7 +128,7 @@ function settingsWith(
 ): Pick<SettingsStore, "get"> {
   return {
     async get<T>(key: string): Promise<T | undefined> {
-      expect(key).toBe("video.video2xPath");
+      expect(key).toBe("nexus.video.video2xPath");
       onGet?.();
       return value as T | undefined;
     },

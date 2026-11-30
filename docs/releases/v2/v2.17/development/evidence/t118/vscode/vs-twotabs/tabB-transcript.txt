@@ -1,0 +1,7 @@
+Reply with exactly the word: banana
+Thought for 1s
+
+banana
+
+•
+Worked for 21.3s

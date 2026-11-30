@@ -1,0 +1,2 @@
+{"at":"2026-11-29T02:55:43.630Z","event":"send","prompt":"Say hello in three words.","bubblesBefore":6}
+{"at":"2026-11-29T02:55:49.185Z","event":"end","ms":5529,"stopped":false,"visibleDeltaLengths":[47,34],"final":[{"id":"message-bubble-39e92077-0507-4e6c-8cdb-b805ae790ced-1795920943667-user","role":"user","text":"6:55 p.m.\n(7 tokens)\n\nSay hello in three words."},{"id":"message-bubble-39e92077-0507-4e6c-8cdb-b805ae790ced-1795920943667-assistant","role":"assistant","text":"6:55 p.m. (00:00:03)\n(90 tokens)\n\nHello, my friend."}]}

@@ -24,6 +24,7 @@ from nexus_installer.engine.desktop_provisioner import (
     check_desktop_payload,
     first_run_health_check,
     load_payload_manifest,
+    report_first_run_health,
 )
 from nexus_installer.installer_state import InstallerState
 
@@ -394,27 +395,43 @@ class TestInstallOrchestration:
         assert ok is False
         mock_dispatch.assert_not_called()
 
-    def test_health_check_failure_does_not_fail_step(self, tmp_path: Path) -> None:
+    def test_install_does_not_health_check_before_runtime_wiring(
+        self, tmp_path: Path
+    ) -> None:
+        # v2.17.0 T113: the check needs the Node runtime the later runtime step
+        # provisions, so the desktop step must not run it.
         bundle = tmp_path / "bundle.exe"
         bundle.write_bytes(b"x")
         state = InstallerState(desktop_bundle_override=str(bundle))
-        log = MagicMock()
         provisioner = DesktopProvisioner()
         provisioner.identity_home = tmp_path
 
         with (
             patch.object(provisioner, "_dispatch_install", return_value=True),
-            patch(f"{_MOD}.first_run_health_check", return_value=False),
+            patch(f"{_MOD}.first_run_health_check") as check,
         ):
-            ok = provisioner.install(state, log)
+            ok = provisioner.install(state, MagicMock())
 
-        assert ok is True  # install landed; health surfaced separately
+        assert ok is True
         assert state.desktop_installed is True
+        check.assert_not_called()
+
+    def test_reported_health_failure_warns_without_failing(self) -> None:
+        state = InstallerState()
+        state.desktop_installed = True
+        log = MagicMock()
+        with patch(f"{_MOD}.first_run_health_check", return_value=False):
+            assert report_first_run_health(state, log) is False
         assert any(
             "health check" in call.args[0].lower()
             for call in log.call_args_list
             if call.args and call.args[-1] == "warn"
         )
+
+    def test_no_health_check_without_an_installed_desktop(self) -> None:
+        with patch(f"{_MOD}.first_run_health_check") as check:
+            assert report_first_run_health(InstallerState(), MagicMock()) is False
+        check.assert_not_called()
 
 
 class TestFirstRunHealthCheck:

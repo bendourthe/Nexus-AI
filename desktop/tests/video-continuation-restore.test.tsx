@@ -19,9 +19,11 @@ import type { ListedModelDto } from "../src/pages/settings/modelsTypes";
 const CLIP = "C:\\Users\\me\\.nexus\\outputs\\videos\\job-17.mp4";
 const HASH = "a".repeat(64);
 
+// v2.17.0 T114 (DF-320): continuing a clip conditions on its last frame, so the
+// restored session uses an image-to-video model; Wan 2.1 T2V cannot continue.
 function videoModels() {
   const row: ListedModelDto = {
-    id: "wan2.1-t2v-1.3b", displayName: "Wan 2.1 T2V 1.3B", type: "video", installed: true, source: "registry", vramGB: 5.5,
+    id: "wan2.2-ti2v-5b", displayName: "Wan 2.2 TI2V 5B", type: "video", installed: true, source: "registry", vramGB: 10,
     visualTokenBudget: { maxVideoFrames: 4 },
   };
   return {
@@ -32,7 +34,7 @@ function videoModels() {
 
 function restoredSession(clip = CLIP) {
   const explorer = new InMemoryStudioExplorerClient("video");
-  const session = explorer.createSession({ folderId: null, title: "Fox", modelId: "wan2.1-t2v-1.3b" });
+  const session = explorer.createSession({ folderId: null, title: "Fox", modelId: "wan2.2-ti2v-5b" });
   explorer.appendTurn({ sessionId: session.id, role: "user", content: "a fox" });
   explorer.appendTurn({ sessionId: session.id, role: "assistant", content: "", mediaRef: clip });
   return { explorer, session };

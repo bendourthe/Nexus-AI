@@ -1,0 +1,1 @@
+Create two new files, one tool call each and nothing else: first create notes/a.txt containing exactly alpha, then create notes/b.txt containing exactly beta.

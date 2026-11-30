@@ -11,7 +11,8 @@ export const STYLES = String.raw`
       flex-direction: column;
       height: 100vh;
       overflow: hidden;
-      background: var(--vscode-sideBar-background);
+      /* v2.17.0 T136: chat lives in editor tabs, so it uses the editor surface. */
+      background: var(--vscode-editor-background, var(--vscode-sideBar-background));
       color: var(--vscode-foreground);
       font-family: var(--vscode-font-family);
       font-size: var(--vscode-font-size);
@@ -134,7 +135,7 @@ export const STYLES = String.raw`
       gap: 16px;
     }
     #messages:empty::after {
-      content: "Ask Nexus Code anything about your code.";
+      content: "Ask Nexus AI Studio anything about your code.";
       display: flex;
       align-items: center;
       justify-content: center;
@@ -381,60 +382,131 @@ export const STYLES = String.raw`
     }
 
     /* ---- Footer ---- */
+    /* v2.17.0 T136: one composer box (attachments, text, buttons) and one
+       compact control row under it. No left accent bars anywhere. */
     #footer {
-      padding: 10px 12px 12px;
-      border-top: 1px solid var(--vscode-panel-border);
+      padding: 8px 12px 10px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 4px;
       flex-shrink: 0;
     }
+    #attachments {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 0 2px;
+    }
+    #attachments[hidden] { display: none; }
+    .attachment-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 220px;
+      padding: 3px 4px 3px 6px;
+      border: 1px solid var(--vscode-input-border, rgba(128,128,128,0.35));
+      border-radius: 6px;
+      background: var(--vscode-input-background);
+      font-size: 11px;
+    }
+    .attachment-chip img {
+      width: 28px;
+      height: 28px;
+      object-fit: cover;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+    .attachment-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .attachment-remove {
+      background: transparent;
+      color: var(--vscode-foreground);
+      border: none;
+      padding: 0 4px;
+      font-size: 14px;
+      line-height: 1;
+      opacity: 0.6;
+      cursor: pointer;
+    }
+    .attachment-remove:hover { opacity: 1; background: rgba(128,128,128,0.2); }
     #input-row {
       display: flex;
       gap: 6px;
       align-items: flex-end;
+      padding: 6px 6px 6px 10px;
+      background: var(--vscode-input-background);
+      border: 1px solid var(--vscode-input-border, rgba(128,128,128,0.3));
+      border-radius: 10px;
+    }
+    #input-row:focus-within { border-color: var(--vscode-focusBorder); }
+    #footer.drop-target #input-row {
+      border-color: var(--vscode-focusBorder);
+      background: color-mix(in srgb, var(--vscode-focusBorder) 10%, var(--vscode-input-background));
     }
     #input {
       flex: 1;
       resize: none;
-      background: var(--vscode-input-background);
+      background: transparent;
       color: var(--vscode-input-foreground);
-      border: 1px solid var(--vscode-input-border, rgba(128,128,128,0.3));
-      border-radius: 8px;
-      padding: 8px 12px;
+      border: none;
+      padding: 4px 0;
       font-family: inherit;
       font-size: 13px;
-      line-height: 1.4;
-      min-height: 36px;
-      max-height: 150px;
+      line-height: 1.45;
+      min-height: 24px;
+      max-height: 200px;
       overflow-y: auto;
     }
-    #input:focus { outline: none; border-color: var(--vscode-focusBorder); }
+    #input:focus { outline: none; }
     #input:disabled { opacity: 0.5; cursor: not-allowed; }
 
     #send-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
       padding: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 14px;
+      font-size: 12px;
       flex-shrink: 0;
     }
 
     #footer-bar {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding-top: 4px;
-      flex-wrap: wrap;
+      gap: 8px;
+      padding: 0 2px;
+      flex-wrap: nowrap;
+      min-width: 0;
+      font-size: 11px;
     }
+    #footer-bar > * { flex-shrink: 0; }
     #mode-desc {
       font-size: 11px;
       opacity: 0.45;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex-shrink: 1 !important;
+      min-width: 0;
+    }
+
+    /* Composer notices (refused attachments, model limits): amber tint, even border. */
+    .msg.notice {
+      align-self: stretch;
+      font-size: 12px;
+      background: color-mix(in srgb, var(--vscode-editorWarning-foreground, #cca700) 10%, transparent);
+      border: 1px solid color-mix(in srgb, var(--vscode-editorWarning-foreground, #cca700) 40%, transparent);
+      color: var(--vscode-foreground);
+    }
+    .msg-attachments {
+      margin-top: 4px;
+      font-size: 11px;
+      opacity: 0.8;
     }
     .footer-spacer { flex: 1; }
     .clear-btn {
@@ -490,6 +562,8 @@ export const STYLES = String.raw`
       flex-shrink: 0;
     }
     #thinking-mode-badge.active { display: inline-block; }
+    /* v2.17.0 T136: a badge with no text is never drawn (it showed as a grey and blue bar under the header). */
+    #plan-badge:empty, #thinking-mode-badge:empty, #memory-badge:empty, #mcp-badge:empty { display: none !important; }
 
     /* ---- Memory status badge ---- */
     #memory-badge {
@@ -623,16 +697,68 @@ export const STYLES = String.raw`
     .plan-step-status.approved { color: var(--vscode-progressBar-background, #0e70c0); }
     .approve-btn { font-size: 11px; padding: 2px 8px; flex-shrink: 0; }
 
+    /* ---- v2.17.0 T138: agent activity timeline (dot per step, as in Claude Code; no rail) ---- */
+    #messages > .tool-use,
+    #messages > .tool-result,
+    #messages > .reasoning-block,
+    #messages > .agent-note,
+    #messages > .thought-meta-row,
+    #messages > .msg.assistant {
+      position: relative;
+      padding-left: 20px;
+    }
+    #messages > .tool-use::before,
+    #messages > .tool-result::before,
+    #messages > .reasoning-block::before,
+    #messages > .agent-note::before,
+    #messages > .msg.assistant::before {
+      content: "";
+      position: absolute;
+      left: 5px;
+      /* Centred on the first text line: half a line height, less half the dot. */
+      top: calc(0.5lh - 3.5px);
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--vscode-descriptionForeground);
+      opacity: 0.7;
+    }
+    #messages > .msg.assistant::before { background: var(--vscode-foreground); opacity: 0.8; top: calc(4px + 0.5lh - 3.5px); }
+    #messages > .tool-result::before { top: calc(3px + 0.5lh - 3.5px); }
+    /* A reply bubble still waiting for its first token shows no dot. */
+    #messages > .msg.assistant:empty { display: none; }
+    #messages > .tool-result:has(summary.success)::before { background: var(--vscode-testing-iconPassed, #73c991); opacity: 1; }
+    #messages > .tool-result:has(summary.failure)::before { background: var(--vscode-testing-iconFailed, #f48771); opacity: 1; }
+
     /* ---- Tool use indicator ---- */
     .tool-use {
       align-self: flex-start;
-      font-size: 11px;
+      font-size: 12px;
       font-family: var(--vscode-editor-font-family, monospace);
       color: var(--vscode-descriptionForeground);
-      border: 1px dashed var(--vscode-panel-border);
-      border-radius: 4px;
-      padding: 3px 8px;
-      opacity: 0.8;
+    }
+
+    /* ---- v2.17.0 T138 (DF-292): model thinking, collapsed by default ---- */
+    .reasoning-block {
+      align-self: stretch;
+      font-size: 12px;
+      color: var(--vscode-descriptionForeground);
+    }
+    .reasoning-block summary { cursor: pointer; user-select: none; list-style-position: inside; }
+    .reasoning-block .reasoning-body {
+      margin-top: 4px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-style: italic;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+
+    /* ---- v2.17.0 T138: a note the agent loop added for the model, shown as activity ---- */
+    .agent-note {
+      align-self: stretch;
+      font-size: 12px;
+      color: var(--vscode-descriptionForeground);
     }
 
     /* ---- Tool result collapsible ---- */
@@ -672,6 +798,9 @@ export const STYLES = String.raw`
       background: var(--vscode-inputValidation-warningBackground, rgba(184,149,0,0.1));
     }
     .confirm-card p { margin-bottom: 6px; font-size: 12px; }
+    /* v2.17.0 T138: a card the host skipped after its timeout reads as finished, not pending. */
+    .confirm-card.expired, .permission-prompt.expired { opacity: 0.7; }
+    .confirm-expired-note { margin: 4px 0 0; font-size: 12px; color: var(--vscode-descriptionForeground); }
     .confirm-card pre {
       background: var(--vscode-textCodeBlock-background, rgba(0,0,0,0.2));
       border-radius: 3px;
@@ -857,13 +986,15 @@ export const STYLES = String.raw`
     .thought-meta-row {
       align-self: flex-start;
       display: flex;
-      align-items: baseline;
+      align-items: center;
       gap: 6px;
       padding: 2px 6px;
       font-size: 11px;
       opacity: 0.55;
     }
-    .thought-meta-row .thought-meta-bullet { font-family: var(--vscode-editor-font-family, monospace); }
+    .thought-meta-row .thought-meta-bullet { font-family: var(--vscode-editor-font-family, monospace); display: inline-flex; align-items: center; gap: 3px; }
+    /* v2.17.0 T138: drawn dots, centred on the label. */
+    .thought-meta-row .thought-meta-dot { width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
     .thought-meta-row.thought-meta-thinking .thought-meta-bullet { animation: pulse 1.2s ease-in-out infinite; }
 
     /* ---- v0.7.0 Phase 4.6 -- queued-message field ---- */

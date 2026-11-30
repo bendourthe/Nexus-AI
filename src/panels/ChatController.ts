@@ -41,6 +41,8 @@ import { calculateBudget, resolveModelContextLimit } from "../../modules/coding/
 import { renderMarkdown } from "../../modules/coding/utils/MarkdownRenderer.js";
 import { getLogger } from "../../modules/coding/utils/logger.js";
 import type { ExtensionToWebviewMessage } from "./messages.js";
+import { composeTurnText, resolveComposerAttachments } from "./composerAttachments.js";
+import { isVisionCapableModel } from "../../modules/coding/config/ModelCapabilities.js";
 import { ChatCommandHandlers, type ChatCommandContext } from "./ChatCommandHandlers.js";
 
 /**
@@ -351,10 +353,19 @@ export class ChatController {
    * and finally the streaming pipeline. Errors propagate to the webview as
    * `error` messages via the supplied postMessage callback.
    */
-  async submitUserMessage(text: string): Promise<void> {
+  async submitUserMessage(rawText: string, attachments?: readonly unknown[]): Promise<void> {
     const ctx = this._ctx;
     const postMessage = (msg: ExtensionToWebviewMessage): void =>
       ctx.postMessage(msg);
+    // v2.17.0 T135: pasted images and Explorer-dropped files, bounded at this boundary.
+    const resolved = resolveComposerAttachments(attachments, {
+      workspaceRoots: (vscode.workspace.workspaceFolders ?? []).map((folder) => folder.uri.fsPath),
+      visionCapable: isVisionCapableModel(ctx.getSettings().modelName),
+      modelName: ctx.getSettings().modelName,
+    });
+    for (const notice of resolved.notices) postMessage({ type: "error", text: notice });
+    const text = composeTurnText(rawText, resolved.files);
+    const images = resolved.images.length > 0 ? resolved.images : undefined;
 
     const postWithRender = (msg: ExtensionToWebviewMessage): void => {
       if (msg.type === "messageComplete" && !msg.renderedHtml) {
@@ -466,7 +477,8 @@ export class ChatController {
     if (routed) ctx.agentLoop.setRoutedCommand?.(routed);
 
     await this._injectMemoryContext(text);
-    await ctx.pipeline.send(text, postWithRender);
+    if (images) await ctx.pipeline.send(text, postWithRender, images);
+    else await ctx.pipeline.send(text, postWithRender);
     this._checkForPlan();
   }
 

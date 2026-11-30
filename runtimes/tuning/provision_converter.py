@@ -40,12 +40,24 @@ def load_manifest(file: Path = MANIFEST) -> dict:
     return manifest
 
 
-def installed(dest: Path, manifest: dict) -> bool:
+def _marker(dest: Path) -> dict | None:
     try:
         marker = json.loads((dest / "nexus-converter.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        return False
-    return marker.get("commit") == manifest["commit"] and (dest / ENTRY).is_file()
+        return None
+    return marker if isinstance(marker, dict) else None
+
+
+def installed(dest: Path, manifest: dict) -> bool:
+    # Every pinned file must be present, not only the entry script: a folder
+    # provisioned from an older manifest at the same commit lacks the files
+    # added later (v2.17.0 T111: the converter's own gguf-py).
+    marker = _marker(dest)
+    return (
+        marker is not None
+        and marker.get("commit") == manifest["commit"]
+        and all((dest / name).is_file() for name in manifest["files"])
+    )
 
 
 def extract(archive: IO[bytes], manifest: dict, partial: Path) -> None:
@@ -76,7 +88,10 @@ def provision(
     manifest = manifest or load_manifest()
     if installed(dest, manifest):
         return {"commit": manifest["commit"], "reused": True}
-    if dest.exists():
+    # A folder this provisioner wrote (it carries the marker) but that is
+    # incomplete or older is replaced atomically; anything else is refused.
+    owned = dest.exists() and _marker(dest) is not None
+    if dest.exists() and not owned:
         raise ValueError("converter-target-exists")
     partial = dest.parent / f".{dest.name}.partial-{uuid.uuid4().hex}"
     partial.mkdir(parents=True)
@@ -94,7 +109,13 @@ def provision(
         (partial / "nexus-converter.json").write_text(
             json.dumps(marker), encoding="utf-8"
         )
-        os.replace(partial, dest)
+        if owned:
+            stale = dest.parent / f".{dest.name}.stale-{uuid.uuid4().hex}"
+            os.replace(dest, stale)
+            os.replace(partial, dest)
+            shutil.rmtree(stale, ignore_errors=True)
+        else:
+            os.replace(partial, dest)
         return {"commit": manifest["commit"], "reused": False}
     finally:
         shutil.rmtree(partial, ignore_errors=True)

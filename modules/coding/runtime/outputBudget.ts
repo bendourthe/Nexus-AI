@@ -35,6 +35,12 @@ export function usedTokensParam(parameters: Record<string, unknown>): number | u
 export const CHARS_PER_TOKEN = 4;
 /** Tokens left free for the model's answer when a tool sizes its output. */
 export const RESERVE_TOKENS = 1024;
+
+/**
+ * v2.17.0 T118 (DF-281): a default-budget run may grow its reply room to this
+ * multiple of RESERVE_TOKENS. Shared by both coding engines (T138 parity).
+ */
+export const MAX_REPLY_GROWTH = 4;
 /** No document tool returns less than this, even in a nearly full window. */
 export const FLOOR_CHARS = 512;
 /**
@@ -285,12 +291,18 @@ export function allocateRequestBudget(input: {
   readonly contextSource: RequestContextSource;
   readonly minimumInputTokens?: number;
   readonly serialize?: (request: LLMChatRequest) => Readonly<Record<string, unknown>>;
+  /**
+   * v2.17.0 T138 (DF-297): measured tokens one image costs this model
+   * (`imageTokenCost`). Without it, a request carrying images is refused.
+   */
+  readonly imageTokens?: number;
 }): AllocatedRequestBudget {
   if (!Number.isSafeInteger(input.contextTokens) || input.contextTokens <= 0 ||
     !Number.isSafeInteger(input.outputTokens) || input.outputTokens <= 0 || input.outputTokens >= input.contextTokens) {
     throw new Error("Context and reply limits must be verified positive token counts. Select a supported window and retry.");
   }
-  if (input.request.messages.some((message) => message.images?.length)) {
+  const imageCount = input.request.messages.reduce((sum, message) => sum + (message.images?.length ?? 0), 0);
+  if (imageCount > 0 && !(Number.isSafeInteger(input.imageTokens) && (input.imageTokens ?? 0) > 0)) {
     throw new Error("Image token cost is unknown for this coding request. Remove optional images or use a qualified vision path.");
   }
   const request = JSON.parse(requestJson(input.request)) as LLMChatRequest;
@@ -313,12 +325,19 @@ export function allocateRequestBudget(input: {
   }
   const serializedWireBody = requestJson(wire);
   const encoder = new TextEncoder();
-  const serializedRequestBytes = encoder.encode(serializedWireBody).length;
-  const serializedMessagesBytes = encoder.encode(requestJson(wire.messages)).length;
+  // DF-297: image bytes are base64 data, not prompt text. They are left out of
+  // the byte estimate and counted at their measured token cost instead, and the
+  // conservative one-token-per-byte bound counts each image at that cost too.
+  const imageReserve = imageCount * (input.imageTokens ?? 0);
+  const countedWire = imageCount > 0
+    ? { ...wire, messages: (wire.messages as readonly Record<string, unknown>[]).map(({ images: _images, ...rest }) => rest) }
+    : wire;
+  const serializedRequestBytes = encoder.encode(requestJson(countedWire)).length + imageReserve;
+  const serializedMessagesBytes = encoder.encode(requestJson(countedWire.messages)).length + imageReserve;
   const serializedNativeToolsBytes = wire.tools === undefined ? 0 : encoder.encode(requestJson(wire.tools)).length;
   const minimum = input.minimumInputTokens ?? 0;
   if (!Number.isFinite(minimum) || minimum < 0) throw new Error("Invalid prior token accounting; reallocate the request.");
-  const estimatedInputTokens = Math.max(Math.ceil(serializedRequestBytes / CHARS_PER_TOKEN), Math.ceil(minimum));
+  const estimatedInputTokens = Math.max(Math.ceil((serializedRequestBytes - imageReserve) / CHARS_PER_TOKEN) + imageReserve, Math.ceil(minimum));
   const framingReserveTokens = 64 + request.messages.length * 8 + (request.tools?.length ?? 0) * 8;
   const totalReservedTokens = estimatedInputTokens + input.outputTokens + framingReserveTokens;
   return { request, serializedWireBody, budget: {

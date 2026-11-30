@@ -153,11 +153,21 @@ def run_converter(converter: Path, merged: Path, export: Path, *extra: str) -> N
     # Keep conversion in this worker, so cancellation cannot orphan a child.
     # run_path does not add the script folder to sys.path the way `python script`
     # does, and the converter imports its sibling `conversion` package.
+    # v2.17.0 T111: the converter needs the gguf-py shipped beside it at the
+    # same pinned commit (its module tables name tensors the PyPI release does
+    # not have). The caller may already have imported the PyPI gguf, so those
+    # modules are set aside while the converter runs and restored afterwards.
     old_argv, old_path = sys.argv, list(sys.path)
+    saved = {k: v for k, v in sys.modules.items() if k == "gguf" or k.startswith("gguf.")}
     try:
+        for name in saved:
+            del sys.modules[name]
         sys.argv = [str(converter), str(merged), "--outfile", str(export)]
         sys.argv += ["--outtype", "f16", *extra]
         sys.path.insert(0, str(converter.parent))
+        local_gguf = converter.parent / "gguf-py"
+        if local_gguf.is_dir():
+            sys.path.insert(0, str(local_gguf))
         try:
             runpy.run_path(str(converter), run_name="__main__")
         except SystemExit as error:
@@ -166,6 +176,9 @@ def run_converter(converter: Path, merged: Path, export: Path, *extra: str) -> N
     finally:
         sys.argv = old_argv
         sys.path[:] = old_path
+        for name in [k for k in sys.modules if k == "gguf" or k.startswith("gguf.")]:
+            del sys.modules[name]
+        sys.modules.update(saved)
 
 
 def train(args: argparse.Namespace) -> dict:

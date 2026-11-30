@@ -57,7 +57,9 @@ describe("pillar identity (T084, NI-3)", () => {
     for (const id of MODULE_IDS) {
       const card = screen.getByTestId(`module-card-${id}`);
       const accent = `var(${MODULES[id].accentVar})`;
-      expect(card.style.borderLeft).toContain(accent);
+      // v2.17.0 (owner direction): the accent lives on the glyph, never on a left bar.
+      expect(card.style.borderLeft).toBe("");
+      expect(card.querySelector("header")?.innerHTML).toContain(accent);
       const svg = card.querySelector("header svg");
       expect(svg, `${id} glyph`).not.toBeNull();
       const glyphClass = [...svg!.classList].find((name) => name.startsWith("lucide-") && name !== "lucide");

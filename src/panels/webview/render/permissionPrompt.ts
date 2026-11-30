@@ -145,6 +145,15 @@ function renderPermissionPrompt(payload, onResolve) {
 
   document.addEventListener('keydown', onKey, true);
 
+  // v2.17.0 T138: the host skipped this prompt after its timeout. Stop taking
+  // keys for it, or the next Enter or digit typed in the composer is swallowed.
+  card.addEventListener('nexus-expire', function () {
+    if (resolved) return;
+    resolved = true;
+    document.removeEventListener('keydown', onKey, true);
+    card.classList.add('permission-prompt-resolved');
+  });
+
   return card;
 }
 `;

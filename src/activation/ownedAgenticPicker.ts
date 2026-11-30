@@ -18,6 +18,7 @@ import {
 import { loadSelectionSnapshot } from "../../core/registry/ownedSelection.js";
 import { getSettings } from "../../modules/coding/config/settings.js";
 import { listOwnedAgenticModels } from "../../modules/coding/config/ownedAgenticFeed.js";
+import { ollamaModelNames } from "./ollamaModelNames.js";
 
 export const SELECT_MODEL_COMMAND = "nexus.coding.selectModel";
 
@@ -76,7 +77,7 @@ export function registerOwnedAgenticModelSurface(
   statusBar.show();
   context.subscriptions.push(statusBar);
 
-  const listOwned = host.listOwned ?? (() => listOwnedAgenticModels());
+  const listOwned = host.listOwned ?? (() => listOwnedAgenticModels({ listModelNames: ollamaModelNames }));
   const loadSnapshot = host.loadSnapshot ?? (() => loadSelectionSnapshot());
   const currentName =
     host.getCurrentModelName ?? (() => getSettings().modelName);

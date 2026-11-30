@@ -1,0 +1,6 @@
+﻿p9l unfocused: {"processes":11,"seconds":10,"cpuSeconds":1.89,"percentOfOneCore":18.9,"percentOfMachine":0.9,"minimized":false}
+p9l focused: {"processes":11,"seconds":10,"cpuSeconds":3.02,"percentOfOneCore":30.2,"percentOfMachine":1.5,"minimized":false}
+p9l focused + reduced motion: {"processes":11,"seconds":10,"cpuSeconds":0.09,"percentOfOneCore":0.9,"percentOfMachine":0,"minimized":false}
+  beam anim under reduced: none
+p9l minimized: {"processes":11,"seconds":10,"cpuSeconds":0.3,"percentOfOneCore":3,"percentOfMachine":0.1,"minimized":true}
+p9l restored: {"processes":11,"seconds":10,"cpuSeconds":3.78,"percentOfOneCore":37.8,"percentOfMachine":1.9,"minimized":false}

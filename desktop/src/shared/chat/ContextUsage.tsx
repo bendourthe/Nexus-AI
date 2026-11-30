@@ -1,19 +1,30 @@
 import type { ContextAccount } from "../../../../core/chat/contextAccounting";
 
+/**
+ * v2.17.0 T117 (owner request 2026-11-29): one plain line, shown only when
+ * at least half the window is used (the same threshold as Compact thread).
+ * It used to list raw accounting labels ("prompt: unknown unaccounted: 5363
+ * total: 5363 remaining: 27405") whenever any count was unaccounted. The
+ * breakdown stays available as the line's tooltip.
+ */
 export function ContextUsage({ account }: { readonly account: ContextAccount }): JSX.Element | null {
-  if (!account.visible || account.total === null) return null;
+  if (!account.pressure || account.total === null) return null;
+  const window = account.remaining === null ? null : account.total + account.remaining;
+  const breakdown = [
+    ...account.lines.map((line) => `${line.name}: ${line.tokens === "unknown" ? "unknown" : line.tokens.toLocaleString()}`),
+    `not itemized: ${account.unaccounted.toLocaleString()}`,
+    ...(account.cacheRead !== null ? [`cache read: ${account.cacheRead.toLocaleString()}`] : []),
+    ...(account.cacheCreation !== null ? [`cache creation: ${account.cacheCreation.toLocaleString()}`] : []),
+  ].join("\n");
   return (
-    <div data-testid="context-pressure" role="group" aria-label="Context pressure">
-      {account.lines.map((line) => (
-        <span key={line.name}>
-          {line.name}: {line.tokens === "unknown" ? "unknown" : line.tokens}
-        </span>
-      ))}
-      <span>unaccounted: {account.unaccounted}</span>
-      <span>total: {account.total}</span>
-      {account.remaining !== null ? <span>remaining: {account.remaining}</span> : null}
-      {account.cacheRead !== null ? <span>cache read: {account.cacheRead}</span> : null}
-      {account.cacheCreation !== null ? <span>cache creation: {account.cacheCreation}</span> : null}
-    </div>
+    <span
+      data-testid="context-pressure"
+      title={breakdown}
+      style={{ flexShrink: 0, whiteSpace: "nowrap", fontSize: "var(--text-xs)", color: "var(--fg-1)" }}
+    >
+      {window === null
+        ? `${account.total.toLocaleString()} tokens used`
+        : `${account.total.toLocaleString()} of ${window.toLocaleString()} tokens used`}
+    </span>
   );
 }

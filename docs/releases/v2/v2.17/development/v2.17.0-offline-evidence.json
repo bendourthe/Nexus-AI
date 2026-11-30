@@ -1,0 +1,399 @@
+{
+  "task": "T120",
+  "title": "Observe ordinary-use egress across app and child processes",
+  "requirements": [
+    "QG-14",
+    "WN-20"
+  ],
+  "observedAt": "2026-11-29",
+  "roles": {
+    "implementation": "Shell, sidecar and runtimes on branch codex/v217-local-agent-completion (base 4680cd58, uncommitted until the T121 gate commit), including DF-324 and DF-325 found by this task.",
+    "qualification": "Installed candidates in an isolated home (USERPROFILE=C:/NexusT9/home), driven over the shell's own IPC and real Chat page (evidence/t120/drive.mjs), with OS sockets of nexus-shell and every descendant plus Ollama sampled every 250 ms (evidence/t120/sockwatch.ps1) and a WebView2 NetLog."
+  },
+  "ownerDecision": "2026-11-29: online socket proof now; the disconnected run is carried with evidence/t120/run-offline.ps1 (switching the network off would also end the qualification session).",
+  "processTree": "nexus-shell.exe > node.exe (sidecar) > python.exe runtimes.ocr.main, runtimes.audio.main, runtimes.diffusion.main, nvidia-smi.exe; msedgewebview2.exe children; Ollama and its llama-server observed alongside.",
+  "candidates": {
+    "p9u": {
+      "installerSha256": "55ed359d43945a790cac3e8904ae35c275f7c4f34bc17ae9ba163e3ff2aa22aa",
+      "use": "first observation; found DF-324"
+    },
+    "p9v": {
+      "installerSha256": "20fe2b162a31f56f47f6c4b57b7c9f514d0ed1ed2e01fd3474db02a13f8266f5",
+      "installedShellSha256": "f1652610e5cba6493960d3f788b25e69420df02a114ba48ba6dd4933b1559f46",
+      "use": "every ordinary-use leg under the socket watch; found the config.edge.skype.com fetch and DF-325"
+    },
+    "p9w": {
+      "installerSha256": "3b0698548bdd79f4ef100771f9b0a31592bd3a4835f6618ba821703a49ff197b",
+      "installedShellSha256": "6f18f241423fabec6422a8a22cea3dcf191ec13c369b647fea0fa0bd896c63d1",
+      "use": "final WebView2 arguments; NetLog over the whole session; DF-322 and DF-323 checks"
+    }
+  },
+  "runs": {
+    "p9u": {
+      "legs": [
+        {
+          "leg": "chat",
+          "ok": true,
+          "ms": 0,
+          "reply": "Hello, how can I help?"
+        },
+        {
+          "leg": "mermaid",
+          "ok": true,
+          "ms": 0,
+          "rendered": true,
+          "nodes": 2,
+          "text": "#nexus-mermaid-siu6tqz8{font-family:\"trebuchet ms\",verdana,arial,sans-serif;font"
+        },
+        {
+          "leg": "agent",
+          "ok": true,
+          "ms": 0,
+          "approvals": 0,
+          "tools": 1,
+          "reply": "This folder exists to allow the Nexus agent to read one file during the T120 egress observation."
+        },
+        {
+          "leg": "ocr",
+          "ok": true,
+          "ms": 0,
+          "text": "Invoice 4471: total 128.50 EUR Due date: 12 December 2026"
+        },
+        {
+          "leg": "stt",
+          "ok": true,
+          "ms": 0,
+          "transcript": "[origin:stt_transcript]\nThe quick brown fox jumps over the lazy dog. Nexus runs offline."
+        },
+        {
+          "leg": "tts",
+          "ok": false,
+          "ms": 15010,
+          "error": "Error: evaluate failed"
+        },
+        {
+          "leg": "tuning-status",
+          "ok": true,
+          "ms": 0,
+          "supported": false,
+          "reason": "Fine-tuning needs at least 16 GB VRAM (this host reports 0 GB).",
+          "provisionStatus": "pending"
+        },
+        {
+          "leg": "controlnet-canny",
+          "ok": true,
+          "ms": 0,
+          "kind": "complete",
+          "outputPath": "C:\\NexusT9\\home\\.nexus\\generations\\images\\73e5bd129089e789cccfae8695885314d9e34a59d5b1e05a1c8982060c1d4240.png",
+          "pngBytes": 1966984
+        },
+        {
+          "leg": "controlnet-pose",
+          "ok": true,
+          "ms": 0,
+          "kind": "error",
+          "errorKind": "preprocessor-unavailable",
+          "message": "image runtime is not ready: preprocessor-unavailable: pose: no pose estimator is installed in this media runtime; supply a ready pose map with preprocessor 'none'",
+          "pngBytes": 0
+        },
+        {
+          "leg": "controlnet-depth",
+          "ok": true,
+          "ms": 0,
+          "kind": "error",
+          "errorKind": "preprocessor-unavailable",
+          "message": "image runtime is not ready: preprocessor-unavailable: depth: no depth estimator is installed in this media runtime; supply a ready depth map with preprocessor 'none'",
+          "pngBytes": 0
+        },
+        {
+          "leg": "video",
+          "ok": true,
+          "ms": 0,
+          "kind": "complete",
+          "outputPath": "C:\\NexusT9\\home\\.nexus\\outputs\\videos\\video-mx2qzx6n-1.mp4",
+          "pngBytes": 0
+        }
+      ],
+      "sockets": {
+        "rows": 39,
+        "byProcess": {
+          "msedgewebview2.exe": 5,
+          "nexus-shell.exe": 1,
+          "node.exe": 3,
+          "ollama.exe": 21,
+          "llama-server.exe": 9
+        },
+        "external": [
+          {
+            "at": "2026-11-29T20:05:49.9527342-08:00",
+            "proto": "tcp",
+            "pid": 49872,
+            "process": "msedgewebview2.exe",
+            "local": "10.5.0.2:50418",
+            "remote": "52.96.42.82:443",
+            "state": "Established",
+            "external": true
+          }
+        ]
+      },
+      "idleNetLog": {
+        "events": 3045,
+        "externalHosts": {
+          "wpad:80": 10,
+          "https://edge.microsoft.com/componentupdater/api/v1/update": 4,
+          "edge.microsoft.com": 4,
+          "https://edge.microsoft.com": 3,
+          "edge.microsoft.com:443": 1
+        }
+      }
+    },
+    "p9v": {
+      "legs": [
+        {
+          "leg": "chat",
+          "ok": true,
+          "ms": 13446,
+          "reply": "Hello, how can I help?"
+        },
+        {
+          "leg": "mermaid",
+          "ok": true,
+          "ms": 6760,
+          "rendered": true,
+          "nodes": 2,
+          "text": "#nexus-mermaid-nx1arko5{font-family:\"trebuchet ms\",verdana,arial,sans-serif;font"
+        },
+        {
+          "leg": "agent",
+          "ok": true,
+          "ms": 36249,
+          "approvals": 0,
+          "tools": 2,
+          "reply": "The README.md file explains that the folder exists for the Nexus agent to read one file during the T120 egress observation."
+        },
+        {
+          "leg": "ocr",
+          "ok": true,
+          "ms": 4555,
+          "text": "Invoice 4471: total 128.50 EUR Due date: 12 December 2026"
+        },
+        {
+          "leg": "stt",
+          "ok": true,
+          "ms": 11000,
+          "transcript": "[origin:stt_transcript]\nThe quick brown fox jumps over the lazy dog. Nexus runs offline."
+        },
+        {
+          "leg": "tts",
+          "ok": false,
+          "ms": 15021,
+          "error": "Error: audio.speak: \"sidecar response timeout\""
+        },
+        {
+          "leg": "tuning-status",
+          "ok": true,
+          "ms": 5,
+          "supported": false,
+          "reason": "Fine-tuning needs at least 16 GB VRAM (this host reports 0 GB).",
+          "provisionStatus": "pending"
+        },
+        {
+          "leg": "controlnet-canny",
+          "ok": true,
+          "ms": 47927,
+          "kind": "complete",
+          "outputPath": "C:\\NexusT9\\home\\.nexus\\generations\\images\\3bb8109ff21bcdcb6e755a701e00dc1bf8158cd61081ba8b2a1a077e1298b786.png",
+          "pngBytes": 1966984
+        },
+        {
+          "leg": "controlnet-pose",
+          "ok": true,
+          "ms": 2572,
+          "kind": "error",
+          "errorKind": "preprocessor-unavailable",
+          "message": "image runtime is not ready: preprocessor-unavailable: pose: no pose estimator is installed in this media runtime; supply a ready pose map with preprocessor 'none'",
+          "pngBytes": 0
+        },
+        {
+          "leg": "controlnet-depth",
+          "ok": true,
+          "ms": 2563,
+          "kind": "error",
+          "errorKind": "preprocessor-unavailable",
+          "message": "image runtime is not ready: preprocessor-unavailable: depth: no depth estimator is installed in this media runtime; supply a ready depth map with preprocessor 'none'",
+          "pngBytes": 0
+        },
+        {
+          "leg": "video",
+          "ok": true,
+          "ms": 52719,
+          "kind": "complete",
+          "outputPath": "C:\\NexusT9\\home\\.nexus\\outputs\\videos\\video-mx2s4ev9-1.mp4",
+          "pngBytes": 0
+        }
+      ],
+      "sockets": {
+        "rows": 44,
+        "byProcess": {
+          "node.exe": 3,
+          "nexus-shell.exe": 1,
+          "ollama.exe": 24,
+          "msedgewebview2.exe": 5,
+          "llama-server.exe": 11
+        },
+        "external": [
+          {
+            "at": "2026-11-29T20:37:31.8828146-08:00",
+            "proto": "tcp",
+            "pid": 51516,
+            "process": "msedgewebview2.exe",
+            "local": "10.5.0.2:59008",
+            "remote": "52.96.188.178:443",
+            "state": "Established",
+            "external": true
+          }
+        ]
+      },
+      "netLog": {
+        "events": 7415,
+        "externalHosts": {
+          "https://config.edge.skype.com/config/v1/Edge/158.0.4370.45": 4,
+          "config.edge.skype.com": 4,
+          "https://config.edge.skype.com": 3,
+          "config.edge.skype.com:443": 1
+        }
+      }
+    },
+    "p9v-background-networking-probe": {
+      "netLog": {
+        "events": 3278,
+        "externalHosts": {}
+      },
+      "note": "150 s idle with --disable-background-networking added through the smoke variable"
+    },
+    "p9w": {
+      "legs": [
+        {
+          "leg": "chat",
+          "ok": true,
+          "ms": 18670,
+          "reply": "Hello, how can I help?"
+        },
+        {
+          "leg": "mermaid",
+          "ok": true,
+          "ms": 6673,
+          "rendered": true,
+          "nodes": 2,
+          "text": "#nexus-mermaid-ufthjphj{font-family:\"trebuchet ms\",verdana,arial,sans-serif;font"
+        },
+        {
+          "leg": "agent",
+          "ok": true,
+          "ms": 22743,
+          "approvals": 0,
+          "tools": 1,
+          "reply": "This project provides a file for the Nexus agent to read during a T120 egress observation."
+        },
+        {
+          "leg": "ocr",
+          "ok": true,
+          "ms": 6084,
+          "text": "Invoice 4471: total 128.50 EUR Due date: 12 December 2026"
+        },
+        {
+          "leg": "stt",
+          "ok": true,
+          "ms": 13920,
+          "transcript": "[origin:stt_transcript]\nThe quick brown fox jumps over the lazy dog. Nexus runs offline."
+        },
+        {
+          "leg": "tts",
+          "ok": false,
+          "ms": 2065,
+          "error": "Error: audio.speak: \"sidecar request error: [WinError 1455] The paging file is too small for this operation to complete. Error loading \\\"C:\\\\Users\\\\bdour\\\\AppData\\\\Local\\\\Nexus\\\\python\\\\venv\\\\Lib\\\\site-packages\\\\torch\\\\lib\\\\torch_python.dll\\\" or one of its dependencies.\""
+        },
+        {
+          "leg": "tuning-status",
+          "ok": true,
+          "ms": 7,
+          "supported": false,
+          "reason": "Fine-tuning needs at least 16 GB VRAM (this host reports 0 GB).",
+          "provisionStatus": "pending"
+        }
+      ],
+      "sockets": {
+        "rows": 42,
+        "byProcess": {
+          "node.exe": 3,
+          "nexus-shell.exe": 1,
+          "ollama.exe": 21,
+          "msedgewebview2.exe": 9,
+          "llama-server.exe": 8
+        },
+        "external": [
+          {
+            "at": "2026-11-29T21:00:36.8869283-08:00",
+            "proto": "tcp",
+            "pid": 58636,
+            "process": "msedgewebview2.exe",
+            "local": "10.5.0.2:64354",
+            "remote": "40.104.23.98:443",
+            "state": "Established",
+            "external": true
+          }
+        ]
+      },
+      "netLog": {
+        "events": 7362,
+        "externalHosts": {}
+      },
+      "checks": [
+        {
+          "check": "DF-322",
+          "pathGet": {
+            "configurationSource": null,
+            "envPath": null,
+            "settingPath": null
+          },
+          "capabilityReason": "missing_configuration",
+          "diagnostic": "Configure an absolute Video2X executable path."
+        },
+        {
+          "check": "DF-323",
+          "result": {
+            "streaming": "on",
+            "jobId": "job-mx2swrmg-1",
+            "kind": "complete",
+            "ms": 123804,
+            "bytes": 1268371
+          },
+          "peakVramMiB": 5325
+        }
+      ],
+      "driverNote": "The driver stopped without an error after the tuning leg: its debugging connection to the page closed while the audio worker hit WinError 1455 (paging file too small), so the conditioning and video legs did not run on p9w; they ran on p9v under the same socket watch."
+    }
+  },
+  "findings": {
+    "appAndWorkers": "Every socket of nexus-shell, the Node sidecar, the OCR/audio/diffusion Python workers and Ollama/llama-server was loopback across all three candidates; the Python workers opened no socket at all.",
+    "pagePolicy": "The page's CSP allows only the app and IPC; Mermaid renders from the bundled library (no fetch observed).",
+    "webviewRuntime": "p9u NetLog: edge.microsoft.com/componentupdater (4) and wpad:80 (10); p9v: config.edge.skype.com/config/v1/Edge/158.0.4370.45 (4); p9w with --disable-component-update, --no-proxy-server and --disable-background-networking: no external host over the whole session (DF-324).",
+    "remaining": "On every candidate one msedgewebview2.exe process also held TLS to a Microsoft address (52.96.42.82, 52.96.188.178, 40.104.23.98; no reverse names) that the NetLog never shows, so it is not the browser's network stack; the process type could not be read before it exited. Unidentified, not app-initiated, and not accepted: WN-42.",
+    "firstRunAssets": "No asset was downloaded during these runs; pose and depth refused with preprocessor-unavailable before loading anything and without any external socket.",
+    "voice": "audio.transcribe passed on every candidate. The first audio.speak timed out at 15 s on p9u and p9v (DF-325, fixed); on p9w it waited and then failed with WinError 1455 because the machine's commit limit was exhausted (WN-41); a warm call on p9u returned a 127,244-byte WAV in 0.9 s with no external socket."
+  },
+  "requirementStatus": {
+    "QG-14": "PARTIAL: ordinary use observed with native socket proof and no app or worker egress; one unidentified WebView2 runtime connection (WN-42); disconnected run carried",
+    "WN-20": "PARTIAL: as QG-14"
+  },
+  "verdict": "PARTIAL",
+  "fixedHere": [
+    "DF-324",
+    "DF-325"
+  ],
+  "carriedForward": [
+    "WN-42 (unidentified WebView2 runtime connection)",
+    "disconnected run (evidence/t120/run-offline.ps1)",
+    "WN-41 (memory for cold model loads on 32 GB hosts)"
+  ]
+}

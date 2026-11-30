@@ -39,6 +39,7 @@ import {
   FolderPlus,
   MessageCirclePlus,
   Pencil,
+  Search,
   Trash2,
 } from "lucide-react";
 import {
@@ -79,6 +80,10 @@ export interface FolderTreeProps {
   onOpenChat?: (chat: Chat) => void;
   /** When the user opens a folder (Enter / click on folder row). */
   onOpenFolder?: (folder: Folder | null) => void;
+  /** v2.17.0 T112 (DF-304): opens the folder's memory view; the menu entry is hidden without it. */
+  onOpenFolderMemory?: (folder: Folder) => void;
+  /** v2.17.0 T117 (DF-306): opens chat and memory search; the header icon is hidden without it. */
+  onSearch?: () => void;
   /**
    * Persistence adapter for the expanded-state set. Defaults to
    * window.localStorage under key `nexus.chat.expanded`. Tests inject a Map
@@ -269,6 +274,8 @@ export function FolderTree({
   onSelect,
   onOpenChat,
   onOpenFolder,
+  onOpenFolderMemory,
+  onSearch,
   storageAdapter,
   refreshToken,
   defaultModelId = "gemma4:e4b",
@@ -957,7 +964,22 @@ export function FolderTree({
         alignItems: "center",
       }}
     >
-      {/* v2.4.8 follow-up: New session leads, then New folder, Archive, Delete. */}
+      {/* v2.17.0 T117 (DF-306): Search leads when wired; then New session, New folder, Archive, Delete. */}
+      {onSearch ? (
+        <button
+          type="button"
+          data-testid="folder-tree-search"
+          aria-label="Search chats and memories"
+          title="Search chats and memories (Ctrl+K)"
+          onClick={(e) => {
+            e.stopPropagation();
+            onSearch();
+          }}
+          style={iconButtonStyle}
+        >
+          <Search size={12} aria-hidden />
+        </button>
+      ) : null}
       <button
         type="button"
         data-testid="folder-tree-new-chat"
@@ -1032,7 +1054,9 @@ export function FolderTree({
   // left and the four actions sit flush right (space-between). Compact rail
   // hides the text, not the icons.
   // paddingTop stays 0: HISTORY_HAIRLINE_GAP on the sidebar rule is the only
-  // vertical gap between Videos and this title.
+  // vertical gap between Videos and this title. v2.17.0 T108: padding is set
+  // as four longhands, never a shorthand beside paddingTop, which React flags
+  // as a conflicting update when the rail collapses.
   const header = (
     <header
       data-testid="folder-tree-header"
@@ -1043,10 +1067,10 @@ export function FolderTree({
         alignItems: "center",
         // Right padding matches a row's (--space-2) so the last header icon
         // sits in the same column as each row's Delete icon.
-        padding: collapsed
-          ? "0 0 var(--space-2)"
-          : "0 var(--space-2) var(--space-2) var(--space-3)",
         paddingTop: 0,
+        paddingRight: collapsed ? 0 : "var(--space-2)",
+        paddingBottom: "var(--space-2)",
+        paddingLeft: collapsed ? 0 : "var(--space-3)",
         gap: "var(--space-1)",
       }}
     >
@@ -1079,10 +1103,10 @@ export function FolderTree({
         {header}
         <div
           style={{
-            padding: collapsed
-              ? "0 var(--space-2) var(--space-2)"
-              : "0 var(--space-3) var(--space-4)",
             paddingTop: 0,
+            paddingRight: collapsed ? "var(--space-2)" : "var(--space-3)",
+            paddingBottom: collapsed ? "var(--space-2)" : "var(--space-4)",
+            paddingLeft: collapsed ? "var(--space-2)" : "var(--space-3)",
             display: "flex",
             flexDirection: "column",
             gap: "var(--space-2)",
@@ -1238,7 +1262,7 @@ export function FolderTree({
               }}
               onContextMenu={(e) => handleContextMenu(e, node)}
               onKeyDown={(e) => handleKeyDown(e, idx, node)}
-              style={rowStyle(node, isSelected, collapsed)}
+              style={rowStyle(isSelected, collapsed)}
             >
               {collapsed ? (
                 <span
@@ -1250,7 +1274,7 @@ export function FolderTree({
                   style={railMarkStyle(isSelected)}
                 >
                   {node.kind === "folder" ? (
-                    <FolderIcon size={14} aria-hidden />
+                    <FolderIcon size={14} aria-hidden {...(node.color ? { color: node.color } : {})} />
                   ) : (
                     mark
                   )}
@@ -1271,6 +1295,15 @@ export function FolderTree({
                     ) : (
                       <ChevronRight size={12} aria-hidden />
                     )
+                  ) : null}
+                  {node.kind === "folder" && node.color ? (
+                    <FolderIcon
+                      size={13}
+                      aria-hidden
+                      color={node.color}
+                      data-testid={`tree-folder-color-${node.id ?? "root"}`}
+                      style={{ flex: "0 0 auto" }}
+                    />
                   ) : null}
                   {isRenaming ? (
                     <input
@@ -1462,6 +1495,28 @@ export function FolderTree({
               Delete
             </button>
           </li>
+          {contextMenu.target.kind === "folder" &&
+            contextMenu.target.id !== null && onOpenFolderMemory && (
+              <li>
+                <button
+                  type="button"
+                  data-testid="ctx-folder-memory"
+                  onClick={() => {
+                    const id = contextMenu.target.id;
+                    if (id !== null) {
+                      resolveMaybe(
+                        () => client.getFolder(id),
+                        (folder) => { if (folder) onOpenFolderMemory(folder); },
+                      );
+                    }
+                    closeContextMenu();
+                  }}
+                  style={ctxButtonStyle}
+                >
+                  Memory
+                </button>
+              </li>
+            )}
           {contextMenu.target.kind === "folder" &&
             contextMenu.target.id !== null && client.setFolderColor && (
               <li>
@@ -1711,7 +1766,6 @@ const iconButtonStyle: CSSProperties = {
 };
 
 function rowStyle(
-  node: FlatNode,
   selected: boolean,
   collapsed = false,
 ): CSSProperties {
@@ -1732,16 +1786,11 @@ function rowStyle(
     gap: "var(--space-2)",
     padding: "var(--space-1) var(--space-2)",
     // v2.2.9 Phase 1.4 (T004): the pane is already --bg-1, so a --bg-1 fill
-    // made the selected row invisible. Mix on --fg-0 plus a 4px accent bar.
+    // made the selected row invisible. Mix on --fg-0. v2.17.0: no left accent
+    // bar (owner direction); a folder's color is carried by its folder icon.
     backgroundColor: selected
       ? "color-mix(in srgb, var(--fg-0) 12%, transparent)"
       : "transparent",
-    borderLeft:
-      node.kind === "folder" && node.color
-        ? `4px solid ${node.color}`
-        : selected
-          ? "4px solid var(--accent-chatbot, var(--accent-coding))"
-          : "4px solid transparent",
     cursor: "pointer",
     fontSize: "var(--text-sm)",
   };

@@ -5,7 +5,7 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import { useActiveMotionSurface, useAllowsMotion, useReducedMotion } from "../../motion";
+import { createFrameLimiter, isWindowHidden, subscribeWindowHidden, useActiveMotionSurface, useAllowsMotion, useReducedMotion } from "../../motion";
 import type { AgentActivity } from "./mapping";
 import { resolveAgentState } from "./mapping";
 import {
@@ -161,8 +161,10 @@ export function AgentStateOrb({
       drawOrbFrame(ctx, dots, canvas.width, dpr, fill, engineState, t);
     };
 
+    // v2.17.0 T115 (DF-308): at most MOTION_FPS paints per second; the orb is time-based.
+    const limiter = createFrameLimiter();
     const loop = (now: number): void => {
-      paint((now - t0) / 1000);
+      if (limiter.next(now) > 0) paint((now - t0) / 1000);
       raf = window.requestAnimationFrame(loop);
     };
 
@@ -175,29 +177,24 @@ export function AgentStateOrb({
 
     const start = (): void => {
       if (disposed || raf) return;
-      if (reduce || !visible || !allowed || (typeof document !== "undefined" && document.hidden)) {
+      if (reduce || !visible || !allowed || isWindowHidden()) {
         paint(0);
         return;
       }
       raf = window.requestAnimationFrame(loop);
     };
 
-    const onVisibility = (): void => {
-      if (typeof document !== "undefined" && document.hidden) stop();
+    // DF-308: hidden includes a minimized native window.
+    const unsubscribe = subscribeWindowHidden((hidden) => {
+      if (hidden) stop();
       else start();
-    };
-
-    if (typeof document !== "undefined") {
-      document.addEventListener("visibilitychange", onVisibility);
-    }
+    });
     start();
 
     return () => {
       disposed = true;
       stop();
-      if (typeof document !== "undefined") {
-        document.removeEventListener("visibilitychange", onVisibility);
-      }
+      unsubscribe();
     };
   }, [allowed, cssSize, engineState, mapping.accentFallback, mapping.accentToken, reduce, size, visible]);
 

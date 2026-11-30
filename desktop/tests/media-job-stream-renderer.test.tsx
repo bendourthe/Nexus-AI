@@ -117,6 +117,35 @@ describe("useJobDrain stream path", () => {
     expect(drain).not.toHaveBeenCalled();
   });
 
+  it("recovers a terminal frame that arrived after the stream reply through the drain (DF-313)", async () => {
+    // The reply names seq 3 as last, but only frames 1-2 reached the renderer:
+    // a large channel message (the PNG) landed after the reply and was dropped.
+    const script = scriptedStream([
+      { frames: [[1, { kind: "progress", step: 1 }], [2, { kind: "progress", step: 2 }]], result: { lastSeq: 3, terminal: true, reason: "terminal" } },
+    ]);
+    const applied: Ev[] = [];
+    const settled: (string | null)[] = [];
+    const drain = vi.fn(async () => [{ kind: "progress", step: 1 }, { kind: "progress", step: 2 }, { kind: "complete" }] as Ev[]);
+    renderHook(() =>
+      useJobDrain<string, Ev>({
+        job: "j",
+        intervalMs: 5,
+        drain,
+        stream: () => script.stream,
+        isTerminal: (e) => e.kind !== "progress",
+        apply: (events) => {
+          applied.push(...events);
+          return { done: events.some((e) => e.kind === "complete") };
+        },
+        onError: () => undefined,
+        onSettled: (next) => settled.push(next),
+      }),
+    );
+    await waitFor(() => expect(settled).toEqual([null]));
+    expect(drain).toHaveBeenCalledTimes(1);
+    expect(applied.at(-1)).toEqual({ kind: "complete" });
+  });
+
   it("settles on a cancelled frame even when apply does not mark it done", async () => {
     const script = scriptedStream([
       { frames: [[1, { kind: "cancelled" }]], result: { lastSeq: 1, terminal: true, reason: "terminal" } },

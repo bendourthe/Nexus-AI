@@ -67,6 +67,10 @@ export interface TopBarProps {
   extraButtons?: ReactNode;
   /** Override the gear's test id (default `top-bar-gear`). */
   settingsTestId?: string;
+  /** v2.17.0 T117 (DF-306): search only, without the bell and gear (Chat search panel). */
+  hideActions?: boolean;
+  /** Focus the input once on mount (from an effect, not the autoFocus attribute). */
+  focusOnMount?: boolean;
 }
 
 interface SearchResults {
@@ -95,8 +99,13 @@ export function TopBar({
   onSettingsClick,
   extraButtons,
   settingsTestId = "top-bar-gear",
+  hideActions = false,
+  focusOnMount = false,
 }: TopBarProps): JSX.Element {
   const inputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (focusOnMount) inputRef.current?.focus();
+  }, [focusOnMount]);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResults>(EMPTY_RESULTS);
   const [open, setOpen] = useState(false);
@@ -232,25 +241,29 @@ export function TopBar({
           style={inputStyle}
         />
       </label>
-      {extraButtons ?? (
-        <button
-          type="button"
-          aria-label="Notifications"
-          data-testid="top-bar-bell"
-          style={iconButtonStyle}
-        >
-          <Bell size={18} aria-hidden />
-        </button>
+      {hideActions ? null : (
+        <>
+          {extraButtons ?? (
+            <button
+              type="button"
+              aria-label="Notifications"
+              data-testid="top-bar-bell"
+              style={iconButtonStyle}
+            >
+              <Bell size={18} aria-hidden />
+            </button>
+          )}
+          <button
+            type="button"
+            aria-label="Settings"
+            data-testid={settingsTestId}
+            onClick={onSettingsClick}
+            style={iconButtonStyle}
+          >
+            <SettingsIcon size={18} aria-hidden />
+          </button>
+        </>
       )}
-      <button
-        type="button"
-        aria-label="Settings"
-        data-testid={settingsTestId}
-        onClick={onSettingsClick}
-        style={iconButtonStyle}
-      >
-        <SettingsIcon size={18} aria-hidden />
-      </button>
 
       {open && query.trim().length > 0 && (
         <div data-testid="top-bar-dropdown" style={dropdownStyle}>

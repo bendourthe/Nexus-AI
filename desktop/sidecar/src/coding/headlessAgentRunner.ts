@@ -72,6 +72,8 @@ export type AgentRunner = (input: AgentRunnerInput) => Promise<readonly CodingSe
 
 export interface HeadlessAgentRunnerOptions {
   readonly contextTokens?: HeadlessAgentSessionOptions["contextTokens"];
+  /** v2.17.0 T118: per-run step budget (the hardware tier's, as in VS Code). */
+  readonly maxIterations?: () => Promise<number> | number;
   readonly retrieveMemory?: (input: AgentRunnerInput) => Promise<string | undefined>;
   readonly memoryCompress?: (input: AgentRunnerInput) => Promise<import("../../../../core/memory/MemorySlashCommands.js").SlashCommandRender>;
   readonly confirm?: HeadlessConfirmFn;
@@ -193,6 +195,7 @@ export function createHeadlessAgentRunner(
         onHistory: input.onHistory,
         memoryContext: input.memoryContext ?? await options.retrieveMemory?.(input),
         llmOptions: input.llmOptions,
+        ...(options.maxIterations ? { maxIterations: await options.maxIterations() } : {}),
         ...(options.systemInstructions
           ? { baseSystemInstructions: options.systemInstructions }
           : {}),
@@ -214,6 +217,12 @@ export function createHeadlessAgentRunner(
               break;
             case "token":
               emit({ kind: "token", text: event.text });
+              break;
+            case "reasoning":
+              // v2.17.0 T138 (DF-292): shown collapsed in the transcript; the protocol caps one event at 16 KiB.
+              for (let at = 0; at < event.text.length; at += 16_384) {
+                emit({ kind: "reasoning_delta", text: event.text.slice(at, at + 16_384) });
+              }
               break;
             case "toolCall": {
               toolSeq += 1;

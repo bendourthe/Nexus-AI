@@ -10,6 +10,7 @@ import { join } from "node:path";
 import { CodingSessionManager } from "./coding/sessionManager.js";
 import { JsonFileSessionStore } from "./coding/sessionStore.js";
 import { createHeadlessAgentRunner } from "./coding/headlessAgentRunner.js";
+import { createTierStepBudget } from "./coding/agentStepBudget.js";
 import { schedulerBoundLlm } from "./runtime/schedulerBoundLlm.js";
 import { configureGpuTelemetry, latestGpuCapacityGB, startGpuTelemetryStream, stopGpuTelemetry } from "./telemetry/gpuRuntime.js";
 import { sessionWorkspaceFor } from "./coding/headlessRunEnrichment.js";
@@ -33,7 +34,7 @@ import {
   createDiffusionRuntime,
   MediaRuntimeService,
 } from "./diffusion/runtimeFactory.js";
-import { createHandlerContext, crossModelPortsFor, dispatch, generateStudioImageForAgent, imageEditOps, imageRenderBridge } from "./handlers.js";
+import { createHandlerContext, crossModelPortsFor, dispatch, generateStudioImageForAgent, imageEditOps, imageRenderBridge, resumeStudioQueue } from "./handlers.js";
 import { createCrossModelImageTool } from "./coding/crossModelImageTool.js";
 import type { HeadlessTool } from "../../../modules/coding/runtime/headlessTools.js";
 import {
@@ -150,7 +151,7 @@ const crossModelTools = (agenticModelId: string): HeadlessTool[] =>
 const sessions = new CodingSessionManager({
   // v2.17.0 T043 (DF-188): each inference takes the shared GPU slot only while
   // it streams; tool calls between inferences run outside the scheduler.
-  agentRunner: createHeadlessAgentRunner({ hookBus, scopedSkills, resolveKeepAlive, commandRouterEnabled: () => settingsRuntime().port.get("nexus.coding.commandRouter.enabled") === true, crossModelTools, preferUpstream: () => settingsRuntime().port.get("nexus.skills.preferUpstream") === true, llm: schedulerBoundLlm(createHeadlessOllamaClient(), () => studio.scheduler, { moduleId: "coding" }), memoryCompress: createMemoryCompressionRuntime({ memory: sharedMemoryStorage, settings: () => settingsRuntime().port }) }),
+  agentRunner: createHeadlessAgentRunner({ hookBus, scopedSkills, resolveKeepAlive, maxIterations: createTierStepBudget(), commandRouterEnabled: () => settingsRuntime().port.get("nexus.coding.commandRouter.enabled") === true, crossModelTools, preferUpstream: () => settingsRuntime().port.get("nexus.skills.preferUpstream") === true, llm: schedulerBoundLlm(createHeadlessOllamaClient(), () => studio.scheduler, { moduleId: "coding" }), memoryCompress: createMemoryCompressionRuntime({ memory: sharedMemoryStorage, settings: () => settingsRuntime().port }) }),
   store: new JsonFileSessionStore(),
 });
 const workspaceStore = new WorkspaceScopeStore();
@@ -466,6 +467,8 @@ function main(): void {
   // first JSON-RPC write. Import-time crashes never reach here; try_wait
   // then reports sidecar-exited instead of Windows 232.
   process.stderr.write("[nexus-sidecar] ready\n");
+  // v2.17.0 T114 (DF-321): finish the batch work a restart re-queued.
+  if (resumeStudioQueue(ctx)) process.stderr.write("[nexus-sidecar] resumed queued studio jobs\n");
   process.on("SIGTERM", () => void shutdown());
   process.on("SIGINT", () => void shutdown());
 }

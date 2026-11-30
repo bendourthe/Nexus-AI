@@ -8,7 +8,7 @@ import { attachPreCompactWipHook } from "../../core/lifecycle/PreCompactHook.js"
 import * as os from "os";
 import { ScopedSkillCatalog } from "../../core/skills/ScopedSkillCatalog.js";
 import { SkillsReloader } from "../../core/skills/SkillsReloader.js";
-import { registerCuratorIdleTask } from "../../modules/coding/agents/curatorIdleTask.js";
+import { registerCuratorIdleTask, stopCuratorIdleTask } from "../../modules/coding/agents/curatorIdleTask.js";
 import { catalogRoot, hubLayoutDir } from "../../core/storage/paths.js";
 import { readHubVersionManifest, resolveHubLayout } from "../../core/storage/hubVersionManifest.js";
 import { resolveLanguageRules } from "../../modules/coding/chat/LanguageRuleBuilder.js";
@@ -121,6 +121,116 @@ export interface ChatPanelBootstrapInput {
    * sent its keep-alive (-1 for a pinned model) and records the load.
    */
   readonly modelPins?: ModelPinRegistry;
+  /**
+   * v2.17.0 T132 (OWNER-EXT-1): services shared by every chat tab in this
+   * window. Absent, this engine creates them and owns their disposal.
+   */
+  readonly shared?: SharedChatServices;
+}
+
+/**
+ * v2.17.0 T132 (OWNER-EXT-1): the window-wide half of the chat graph. One set
+ * of SQLite handles, caches, memory, skill watchers and the stdio MCP server
+ * serves every chat tab; each tab builds only its own session engine on top.
+ */
+export interface SharedChatServices {
+  readonly store: ChatHistoryStore | null;
+  readonly toolOutputCache: ToolOutputCache | null;
+  readonly webResponseCache: WebResponseCache | null;
+  readonly operationLog: OperationLog | null;
+  readonly memorySubsystem: MemorySubsystem;
+  readonly memoryFiles: MemoryFiles | null;
+  readonly catalogDir: string;
+  readonly skillLoader: SkillLoader;
+  readonly scopedCatalog: ScopedSkillCatalog;
+  readonly scopedSkillsReloader: SkillsReloader;
+  readonly skillMetrics: SkillMetrics;
+  readonly curationLoop: CurationLoop;
+  readonly hubCommandLoader: HubCommandCatalogLoader;
+  /** Started by the first engine when stdio mode is selected; one per window. */
+  mcpServer: McpServer | null;
+  dispose(): void;
+}
+
+export function createSharedChatServices(input: {
+  readonly extensionUri: vscode.Uri;
+  readonly runtime: NexusCodingRuntime;
+  readonly globalStorageUri?: vscode.Uri;
+  readonly settings: GemmaCodeSettings;
+}): SharedChatServices {
+  const { settings } = input;
+  const store = initStore(input.globalStorageUri);
+  const toolOutputCache = initToolOutputCache(settings);
+  const webResponseCache = initWebResponseCache();
+  const operationLog = initOperationLog(settings);
+  const memorySubsystem = buildMemorySubsystem(settings, input.runtime.getOllamaClient(), toolOutputCache, input.globalStorageUri);
+  // v0.7.0 Phase 2: file-backed memory (Instructions/Memory/Context) under ~/.nexus/memory/<workspace-id>/.
+  const memoryFiles = buildMemoryFiles(settings);
+  const catalogDir = path.join(input.extensionUri.fsPath ?? "", "modules", "coding", "skills", "catalog");
+  const skillLoader = new SkillLoader(catalogDir);
+  skillLoader.load();
+  skillLoader.watch();
+  // v2.17.0 T045 (DF-249/DF-195): the bundled, user and synced Hub roots, each its own namespace,
+  // reloaded by the ACTIVE-pointer watcher after a sync-apply.
+  const scopedCatalog = new ScopedSkillCatalog([
+    { source: "builtin", dir: catalogDir },
+    { source: "user", dir: path.join(os.homedir(), ".nexus", "skills") },
+    { source: "nexus-hub", dir: path.join(catalogRoot(), "skills") },
+  ]);
+  const scopedSkillsReloader = new SkillsReloader({
+    catalogRoot: catalogRoot(),
+    catalog: scopedCatalog,
+    onError: (err) => getLogger().warn("[SkillsReloader] reload failed; keeping the previous set:", err),
+  });
+  scopedSkillsReloader.start();
+  // v0.8.0 Phase 5 sub-task 5.1: per-skill rolling 30-day metrics.
+  const skillMetrics = new SkillMetrics(undefined, input.runtime.tracer);
+  // v0.8.0 Phase 5 sub-task 5.2: dual-loop curator over the bundled catalog.
+  const curationLoop = new CurationLoop(
+    skillMetrics,
+    makeStaticInputs({
+      skills: skillLoader.listSkills().map((s) => s.name),
+      resolveSkillSkillMdPath: (name) => path.join(catalogDir, name, "SKILL.md"),
+    }),
+    undefined,
+    settings.curatorWorkerEnabled,
+  );
+  // v1.5.0 Phase 7 (HUB.P3.CMD): the Nexus-Hub command catalog; inert when not synced.
+  const hubCommandLoader = (() => {
+    const root = catalogRoot();
+    const commandsDir = hubLayoutDir(root, "commands", resolveHubLayout(root));
+    return new HubCommandCatalogLoader(fs.existsSync(commandsDir) ? commandsDir : null);
+  })();
+  const shared: SharedChatServices = {
+    store,
+    toolOutputCache,
+    webResponseCache,
+    operationLog,
+    memorySubsystem,
+    memoryFiles,
+    catalogDir,
+    skillLoader,
+    scopedCatalog,
+    scopedSkillsReloader,
+    skillMetrics,
+    curationLoop,
+    hubCommandLoader,
+    mcpServer: null,
+    dispose() {
+      skillLoader.stopWatching();
+      scopedSkillsReloader.stop();
+      stopCuratorIdleTask();
+      store?.close();
+      // MemoryStore, EpisodicMemory and GraphMemory share one Database owned by MemorySubsystem.
+      memorySubsystem.close();
+      toolOutputCache?.close();
+      webResponseCache?.close();
+      operationLog?.close();
+      void shared.mcpServer?.stop();
+      shared.mcpServer = null;
+    },
+  };
+  return shared;
 }
 
 export interface BootstrappedPanel {
@@ -169,6 +279,10 @@ export interface BootstrappedPanel {
    * construction failed. `null` keeps the chat turn byte-identical.
    */
   readonly panelRouter: PanelRouter | null;
+  /** v2.17.0 T132: the window-wide services this engine runs on. */
+  readonly shared: SharedChatServices;
+  /** True when this engine created `shared` and must dispose it. */
+  readonly ownsShared: boolean;
 }
 
 /**
@@ -183,24 +297,11 @@ export function bootstrapChatPanel(input: ChatPanelBootstrapInput): Bootstrapped
   const { extensionUri, runtime, globalStorageUri, workspaceState, hooks } = input;
   const settings = hooks.getSettings();
 
-  const store = initStore(globalStorageUri);
-  const toolOutputCache = initToolOutputCache(settings);
-  const webResponseCache = initWebResponseCache();
-  const operationLog = initOperationLog(settings);
+  // v2.17.0 T132: window-wide services come from the first tab; later tabs reuse them.
+  const shared = input.shared ?? createSharedChatServices({ extensionUri, runtime, globalStorageUri, settings });
+  const { store, toolOutputCache, webResponseCache, operationLog, memorySubsystem, memoryFiles } = shared;
 
   const client = runtime.getOllamaClient();
-
-  const memorySubsystem = buildMemorySubsystem(
-    settings,
-    client,
-    toolOutputCache,
-    globalStorageUri,
-  );
-
-  // v0.7.0 Phase 2: file-backed memory (Instructions/Memory/Context) lives
-  // under ~/.nexus/memory/<workspace-id>/. Constructed before
-  // PromptBuilder so the read result is wired into every prompt build.
-  const memoryFiles = buildMemoryFiles(settings);
 
   // v0.8.0 Phase 2 (item A1): capture an immutable snapshot of the three
   // memory files at session start. `frozen` mode (default) keeps the
@@ -412,11 +513,7 @@ export function bootstrapChatPanel(input: ChatPanelBootstrapInput): Bootstrapped
     tracer: runtime.tracer,
   });
 
-  const extensionFsPath = extensionUri.fsPath ?? "";
-  const catalogDir = path.join(extensionFsPath, "modules", "coding", "skills", "catalog");
-  const skillLoader = new SkillLoader(catalogDir);
-  skillLoader.load();
-  skillLoader.watch();
+  const { catalogDir, skillLoader } = shared;
 
   // v1.6.0 adoption-openrouter-fusion Phase 5 (OF011): live-wire the opt-in
   // budget-panel router into the chat-turn path via the extracted, unit-tested
@@ -461,17 +558,7 @@ export function bootstrapChatPanel(input: ChatPanelBootstrapInput): Bootstrapped
   // namespace), reloaded by the ACTIVE-pointer watcher after a sync-apply.
   // AgentLoop re-selects before every request and places the active bodies
   // in that request's system message.
-  const scopedCatalog = new ScopedSkillCatalog([
-    { source: "builtin", dir: catalogDir },
-    { source: "user", dir: path.join(os.homedir(), ".nexus", "skills") },
-    { source: "nexus-hub", dir: path.join(catalogRoot(), "skills") },
-  ]);
-  const scopedSkillsReloader = new SkillsReloader({
-    catalogRoot: catalogRoot(),
-    catalog: scopedCatalog,
-    onError: (err) => getLogger().warn("[SkillsReloader] reload failed; keeping the previous set:", err),
-  });
-  scopedSkillsReloader.start();
+  const { scopedCatalog, scopedSkillsReloader } = shared;
   const skillCatalog: PathScopedSkillSource = {
     reevaluatePathScope(currentPath) {
       return scopedCatalog
@@ -532,28 +619,11 @@ export function bootstrapChatPanel(input: ChatPanelBootstrapInput): Bootstrapped
     ...(resolveKeepAlive ? { resolveKeepAlive } : {}),
   });
 
-  // v0.8.0 Phase 5 sub-task 5.1: per-skill rolling 30-day metrics. The recorder
-  // emits Tracer events tagged `skill.<name>.<outcome>` so trace dashboards
-  // pick up the same data.
-  const skillMetrics = new SkillMetrics(undefined, runtime.tracer);
-
-  // v0.8.0 Phase 5 sub-task 5.2: dual-loop curator. Inputs are wired to the
-  // SkillLoader + bundled catalog directory; the memory-deduplication probe is
-  // left as an empty list until the MemoryStore.searchHybrid round-trip lands
-  // in v0.9.0 (the curator surface ships now without a dedup source so the
-  // dry-run path still emits stale-skill and patch-frontmatter proposals).
-  const curationLoop = new CurationLoop(
-    skillMetrics,
-    makeStaticInputs({
-      skills: skillLoader.listSkills().map((s) => s.name),
-      resolveSkillSkillMdPath: (name) => path.join(catalogDir, name, "SKILL.md"),
-    }),
-    undefined,
-    settings.curatorWorkerEnabled,
-  );
+  const { skillMetrics, curationLoop } = shared;
   subAgentManager.setCurationLoop(curationLoop);
   // v2.17.0 T044 (DF-163/MT-49): the idle scheduler is the curator's only
-  // production entry; registering again replaces the previous scheduler.
+  // production entry; registering again replaces the previous scheduler, so
+  // the most recently opened tab's sub-agent manager runs it (T132).
   registerCuratorIdleTask({
     enabled: settings.curatorWorkerEnabled,
     subAgentManager,
@@ -563,13 +633,7 @@ export function bootstrapChatPanel(input: ChatPanelBootstrapInput): Bootstrapped
     },
   });
 
-  // v1.5.0 Phase 7 (HUB.P3.CMD): expose the Nexus-Hub command catalog from the
-  // synced catalog. Inert when the catalog is not synced.
-  const hubCommandLoader = (() => {
-    const root = catalogRoot();
-    const commandsDir = hubLayoutDir(root, "commands", resolveHubLayout(root));
-    return new HubCommandCatalogLoader(fs.existsSync(commandsDir) ? commandsDir : null);
-  })();
+  const { hubCommandLoader } = shared;
   const commandRouter = new CommandRouter(
     () =>
       skillLoader.listSkills().map((s) => ({
@@ -657,7 +721,6 @@ export function bootstrapChatPanel(input: ChatPanelBootstrapInput): Bootstrapped
   // initialize() is fired-and-forgotten. McpServer is started when stdio
   // mode is selected.
   let mcpManager: McpManager | null = null;
-  let mcpServer: McpServer | null = null;
   if (settings.mcpEnabled) {
     // v1.5.0 Phase 1 (T002) -- wire the OS-keychain credential vault as the
     // source for `${vault}` env references so MCP secrets never read from
@@ -691,12 +754,15 @@ export function bootstrapChatPanel(input: ChatPanelBootstrapInput): Bootstrapped
         getLogger().warn("[McpManager] Initialization failed:", err);
       });
   }
-  if (settings.mcpServerMode === "stdio") {
-    mcpServer = new McpServer(registry, TOOL_CATALOG, settings.mcpExposedTools);
-    void mcpServer.start().catch((err) => {
+  // v2.17.0 T132: one stdio server per window, started by the first engine.
+  if (settings.mcpServerMode === "stdio" && !shared.mcpServer) {
+    const server = new McpServer(registry, TOOL_CATALOG, settings.mcpExposedTools);
+    shared.mcpServer = server;
+    void server.start().catch((err) => {
       getLogger().warn("[McpServer] Failed to start:", err);
     });
   }
+  const mcpServer = shared.mcpServer;
 
   return {
     settings,
@@ -737,5 +803,7 @@ export function bootstrapChatPanel(input: ChatPanelBootstrapInput): Bootstrapped
     mcpManager,
     mcpServer,
     panelRouter,
+    shared,
+    ownsShared: input.shared === undefined,
   };
 }

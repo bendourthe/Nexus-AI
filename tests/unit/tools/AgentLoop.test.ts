@@ -865,9 +865,27 @@ describe("AgentLoop", () => {
       expect(userCalls.some((c) => c.includes("Task cannot complete without verification"))).toBe(false);
     });
 
+    const editCallText =
+      '<|tool_call>call:write_file{path:<|"|>src/x.ts<|"|>,content:<|"|>x<|"|>}<tool_call|>';
+
+    it("a reply with no file change (a greeting) finishes without the nudge (v2.17.0 DF-290)", async () => {
+      const client = makeMultiClient(["Hello! I'm Nexus. What are you working on?", "unused"]);
+      const loop = new AgentLoop(client, manager, registry, "gemma3:27b");
+      const { posted, postMessage } = collectMessages();
+
+      await loop.run(postMessage);
+
+      const userCalls = (manager.addUserMessage as ReturnType<typeof vi.fn>).mock.calls.map(
+        (c: unknown[]) => c[0] as string,
+      );
+      expect(userCalls.some((c) => c.includes("Task cannot complete without verification"))).toBe(false);
+      expect(client.streamChat).toHaveBeenCalledTimes(1);
+      expect(posted.some((m) => m.type === "messageComplete")).toBe(true);
+    });
+
     it("unverified task: emits nudge once and gives the agent another iteration", async () => {
-      // No tool call on either turn -> first 'Done.' triggers nudge, second terminates.
-      const client = makeMultiClient(["Done.", "Done."]);
+      // An edit, then no tool call on either turn -> first 'Done.' triggers nudge, second terminates.
+      const client = makeMultiClient([editCallText, "Done.", "Done."]);
       const loop = new AgentLoop(client, manager, registry, "gemma3:27b");
       const { posted, postMessage } = collectMessages();
 
@@ -1003,7 +1021,7 @@ describe("AgentLoop", () => {
     it("reflect-worker sub-agent return does NOT credit the gate", async () => {
       // Direct invocation against creditSubAgentVerification: reflect-worker
       // is excluded from SUB_AGENT_VERIFICATION_TYPES even when it succeeds.
-      const client = makeMultiClient(["Done.", "Done."]);
+      const client = makeMultiClient([editCallText, "Done.", "Done."]);
       const loop = new AgentLoop(client, manager, registry, "gemma3:27b");
       // creditSubAgentVerification has no public peek; the assertion below
       // confirms the credit was NOT recorded by observing that the gate
@@ -1027,18 +1045,18 @@ describe("AgentLoop", () => {
 
     it("failed run_terminal does NOT credit the gate", async () => {
       const failingRegistry = mockOf<ToolRegistry>({
+        // The edit succeeds; the verification command fails.
         execute: vi
           .fn<[ToolCall], Promise<ToolResult>>()
-          .mockResolvedValue({
-            id: "call_001",
-            success: false,
-            output: "",
-            error: "exit 1",
-          }),
+          .mockImplementation(async (call) =>
+            call.tool === "write_file"
+              ? { id: call.id, success: true, output: "Wrote src/x.ts" }
+              : { id: call.id, success: false, output: "", error: "exit 1" },
+          ),
         register: vi.fn(),
         has: vi.fn(() => true),
       });
-      const client = makeMultiClient([runTerminalCallText, "Done anyway.", "Done anyway."]);
+      const client = makeMultiClient([editCallText, runTerminalCallText, "Done anyway.", "Done anyway."]);
       const loop = new AgentLoop(client, manager, failingRegistry, "gemma3:27b");
       const { postMessage } = collectMessages();
 

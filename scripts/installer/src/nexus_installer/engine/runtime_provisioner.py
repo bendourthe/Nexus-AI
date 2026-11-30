@@ -79,6 +79,15 @@ NODE_DOWNLOADS: dict[str, dict[str, str]] = {
 }
 
 
+def _is_store_alias(executable: str) -> bool:
+    """True for a Microsoft Store alias (a path under ``Microsoft\\WindowsApps``)."""
+    parts = [part.lower() for part in Path(executable).parts]
+    return any(
+        first == "microsoft" and second == "windowsapps"
+        for first, second in zip(parts, parts[1:], strict=False)
+    )
+
+
 def runtime_config_path() -> Path:
     """``~/.nexus/runtime.json`` -- shared contract with the desktop shell."""
     return Path.home() / ".nexus" / "runtime.json"
@@ -564,10 +573,22 @@ class RuntimeProvisioner:
         configured = str(getattr(state, "python_path", "") or "").strip()
         if configured and Path(configured).is_file():
             return configured
-        for command in ("python3", "python"):
+        # v2.17.0 T114 (DF-311): on Windows `python3` is usually the Microsoft
+        # Store app-execution alias under ...\Microsoft\WindowsApps. A venv made
+        # from it records a home inside the per-user Store package, which other
+        # profiles and redirected homes cannot resolve ([WinError 2]), so the
+        # media venv failed. Prefer `python` there and skip Store aliases.
+        commands = ("python", "python3") if is_windows() else ("python3", "python")
+        for command in commands:
             resolved = shutil.which(command)
-            if resolved and Path(resolved).resolve() != Path(sys.executable).resolve():
-                return resolved
+            if (
+                not resolved
+                or Path(resolved).resolve() == Path(sys.executable).resolve()
+            ):
+                continue
+            if is_windows() and _is_store_alias(resolved):
+                continue
+            return resolved
         if not getattr(sys, "frozen", False) and Path(sys.executable).is_file():
             return sys.executable
         return None

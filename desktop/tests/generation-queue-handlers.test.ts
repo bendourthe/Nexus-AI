@@ -1,8 +1,8 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
-import { dispatch, createHandlerContext } from "../sidecar/src/handlers";
+import { describe, expect, it, vi } from "vitest";
+import { dispatch, createHandlerContext, resumeStudioQueue } from "../sidecar/src/handlers";
 import { CodingSessionManager } from "../sidecar/src/coding/sessionManager";
 import {
   closeStudioRuntime,
@@ -220,6 +220,48 @@ describe("generation queue IPC", () => {
     )) as { jobs: { id: string }[] };
     expect(result.jobs.length).toBe(2);
     expect(result.jobs.map((j) => j.id)).toEqual(["sweep", "sweep:1"]);
+  });
+
+  // v2.17.0 T114 (DF-321): after a restart the re-queued batch waited for the
+  // next user enqueue; startup now starts the pump when work is waiting.
+  it("resumes a re-queued batch at startup and does nothing when the queue is empty (DF-321)", async () => {
+    const ctx = makeCtx();
+    ctx.studio = createStudioRuntime({ dbPath: ":memory:" });
+    expect(resumeStudioQueue(ctx)).toBe(false);
+    ctx.studio.queue.enqueue({ id: "left-over", pillar: "image", jobType: "txt2img", parameters: { prompt: "fox" }, priority: "batch" });
+    expect(resumeStudioQueue(ctx)).toBe(true);
+    await vi.waitFor(() => expect(ctx.studio!.queue.get("left-over")?.state).not.toBe("queued"));
+  });
+
+  // v2.17.0 T114 (DF-316): an 11 MB list reply, polled five times a second,
+  // preceded the installed sidecar's unhandled stdout write failure.
+  it("lists jobs without their inline image payloads but keeps long prompts (DF-316)", async () => {
+    const ctx = makeCtx();
+    ctx.studio = createStudioRuntime({ dbPath: ":memory:" });
+    const source = "data:image/png;base64," + "A".repeat(1_900_000);
+    const mask = "iVBORw0KGgo" + "B".repeat(20_000);
+    const longPrompt = "a fox in the snow, ".repeat(400);
+    await dispatch(
+      "generation.queue.enqueue",
+      {
+        id: "edit",
+        pillar: "image",
+        jobType: "img2img",
+        parameters: { prompt: longPrompt, sourceImage: source, controlNet: { image: mask, weight: 0.8 }, strength: 0.85 },
+      },
+      ctx,
+    );
+    const listed = (await dispatch("generation.queue.list", {}, ctx)) as {
+      jobs: { id: string; parameters: Record<string, unknown> }[];
+    };
+    const job = listed.jobs.find((j) => j.id === "edit")!;
+    expect(job.parameters.sourceImage).toEqual({ omitted: "inline-payload", chars: source.length });
+    expect(job.parameters.controlNet).toEqual({ image: { omitted: "inline-payload", chars: mask.length }, weight: 0.8 });
+    expect(job.parameters.prompt).toBe(longPrompt);
+    expect(job.parameters.strength).toBe(0.85);
+    expect(JSON.stringify(listed).length).toBeLessThan(20_000);
+    // The store keeps the full payload for the runtime.
+    expect(ctx.studio.queue.list().find((j) => j.id === "edit")!.parameters.sourceImage).toBe(source);
   });
 
   it("extract falls back to the generation index when PNG has no chunk", async () => {

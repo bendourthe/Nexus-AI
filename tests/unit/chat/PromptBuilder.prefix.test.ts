@@ -54,7 +54,7 @@ describe("PromptBuilder locked prefix", () => {
         memoryContext: "## Recalled Memories\n- one",
       }),
     );
-    const identityIdx = result.indexOf("Gemma Code");
+    const identityIdx = result.indexOf("You are Nexus");
     const toolIdx = result.indexOf("<|tool>");
     const planIdx = result.indexOf("PLAN MODE");
     const memoryIdx = result.indexOf("Recalled Memories");

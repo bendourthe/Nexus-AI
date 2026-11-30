@@ -19,6 +19,7 @@ import type { ListedModelDto } from "../src/pages/settings/modelsTypes";
 import { RESTYLE_IMG2IMG_STRENGTH } from "../src/modules/image/followUpSource";
 import { STUDIO_PENDING_CAPTIONS } from "../src/components/agentState/captionRotator";
 import { GET_MORE_MODELS_ID } from "../src/shared/models/installedFeed";
+import { clearInvokeOverride, setInvokeOverride } from "../src/lib/ipc";
 
 const NO_MODELS = { list: async (): Promise<ListedModelDto[]> => [] };
 
@@ -403,6 +404,45 @@ describe("ImageStudioPage (chat)", () => {
     ).toHaveLength(1);
   });
 
+  it("shows the job's runtime reason when the runtime still reports ready (DF-312)", async () => {
+    const client = new InMemoryDiffusionClient();
+    const reason =
+      "image runtime is not ready: no CUDA torch in the diffusion Python environment (torch is missing or a CPU-only build)";
+    client.scriptEvents("mem-job-1", [{ kind: "error", jobId: "mem-job-1", message: reason }]);
+    const mediaRuntimeClient = {
+      status: vi.fn(async () => ({
+        state: "ready" as const,
+        code: "READY",
+        message: "Image and video generation is ready.",
+        retryable: false,
+        progress: 1,
+        logPath: "C:\\logs\\media-runtime-repair.log",
+      })),
+      repair: vi.fn(),
+      cancelRepair: vi.fn(),
+      openLogLocation: vi.fn(async () => true),
+    };
+    render(
+      <ImageStudioPage
+        client={client}
+        modelsClient={imageModels()}
+        mediaRuntimeClient={mediaRuntimeClient}
+        drainIntervalMs={20}
+      />,
+    );
+    fireEvent.change(screen.getByTestId("media-composer-textarea"), { target: { value: "a red fox" } });
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("media-composer-submit"));
+    });
+    await act(async () => {
+      vi.advanceTimersByTime(100);
+      await Promise.resolve();
+    });
+    await waitFor(() => expect(mediaRuntimeClient.status).toHaveBeenCalled());
+    await waitFor(() => expect(screen.getByText(/Generation failed: image runtime is not ready: no CUDA torch/)).toBeInTheDocument());
+    expect(screen.queryByTestId("media-runtime-recovery")).toBeNull();
+  });
+
   it("does not generate until the user chooses to cancel the conflicting active job", async () => {
     const client = new InMemoryDiffusionClient();
     render(
@@ -477,6 +517,97 @@ describe("ImageStudioPage (chat)", () => {
     fireEvent.click(await screen.findByTestId("image-gpu-busy-confirm-confirm"));
     await waitFor(() => expect(client.lastRequest?.mode).toBe("txt2img"));
     expect(screen.queryByTestId("image-gpu-busy-confirm")).toBeNull();
+  });
+
+  // v2.17.0 T114 (DF-314): the installed app asked "Switch to Juggernaut XL v9?
+  // Juggernaut XL v9 is currently running" for a prompt sent right after the
+  // previous Juggernaut image finished, from a scheduler poll up to 2 s old.
+  describe("switch prompt reads the scheduler at submit time (DF-314)", () => {
+    afterEach(() => clearInvokeOverride());
+
+    function answerScheduler(active: Record<string, unknown> | null): void {
+      setInvokeOverride(async (_cmd, args) => {
+        const { method } = (args ?? {}) as { method?: string };
+        if (method === "generation.scheduler.snapshot") return { active, foregroundModule: null, queued: [] };
+        if (method === "models.resident") return { models: [] };
+        throw new Error("ipc-unavailable");
+      });
+    }
+
+    async function submit(): Promise<void> {
+      fireEvent.change(screen.getByTestId("media-composer-textarea"), { target: { value: "a white puppy" } });
+      await act(async () => {
+        fireEvent.click(screen.getByTestId("media-composer-submit"));
+      });
+    }
+
+    it("does not ask when the polled job has already finished", async () => {
+      answerScheduler(null);
+      const client = new InMemoryDiffusionClient();
+      render(
+        <ImageStudioPage
+          client={client}
+          modelsClient={imageModels()}
+          activeSchedulerJob={{ id: "finished-job", moduleId: "image", jobType: "txt2img", modelId: "flux-schnell", estimatedVramGB: 6, startedAt: 1 }}
+        />,
+      );
+      await submit();
+      await waitFor(() => expect(client.lastRequest?.mode).toBe("txt2img"));
+      expect(screen.queryByTestId("image-gpu-busy-confirm")).toBeNull();
+    });
+
+    it("does not offer to stop a running job of the requested model", async () => {
+      const client = new InMemoryDiffusionClient();
+      const models = imageModels();
+      answerScheduler({ id: "same-model-job", moduleId: "image", jobType: "txt2img", modelId: "sana-1.6b-1024", estimatedVramGB: 6, startedAt: 1 });
+      render(<ImageStudioPage client={client} modelsClient={models} />);
+      await submit();
+      await waitFor(() => expect(client.lastRequest?.mode).toBe("txt2img"));
+      expect(screen.queryByTestId("image-gpu-busy-confirm")).toBeNull();
+    });
+
+    it("still asks when the fresh read names a job of another model", async () => {
+      answerScheduler({ id: "other-job", moduleId: "coding", jobType: "agent-turn", modelId: "qwen2.5-coder:14b", estimatedVramGB: 9, startedAt: 1 });
+      const client = new InMemoryDiffusionClient();
+      render(<ImageStudioPage client={client} modelsClient={imageModels()} />);
+      await submit();
+      expect(await screen.findByTestId("image-gpu-busy-confirm")).toBeInTheDocument();
+      expect(client.lastRequest).toBeNull();
+    });
+  });
+
+  // v2.17.0 T114 (DF-315): the installed app ran Juggernaut XL at SANA Sprint's
+  // 4 steps with a flow sampler, because picking a model counted as editing
+  // the settings, so the new model's defaults were never applied.
+  it("switching from SANA Sprint to an SDXL model applies the SDXL defaults (DF-315)", async () => {
+    const client = new InMemoryDiffusionClient();
+    const listed: ListedModelDto[] = [
+      { id: "sana-sprint-1024", displayName: "SANA Sprint 1024px", type: "image", installed: true, source: "registry", vramGB: 3 },
+      { id: "juggernaut-xl-v9", displayName: "Juggernaut XL v9", type: "image", installed: true, source: "registry", vramGB: 7 },
+    ];
+    const modelsClient = {
+      lastSelection: {
+        schemaVersion: 1 as const,
+        orderedIds: ["sana-sprint-1024", "juggernaut-xl-v9"],
+        recommendedByTask: { image: "sana-sprint-1024" },
+        downloadedSinceInstall: [],
+      },
+      list: async () => listed,
+    };
+    render(<ImageStudioPage client={client} modelsClient={modelsClient} />);
+    const select = (await screen.findByTestId("image-model-select")) as HTMLSelectElement;
+    await waitFor(() => expect(select.value).toBe("sana-sprint-1024"));
+    fireEvent.change(select, { target: { value: "juggernaut-xl-v9" } });
+    fireEvent.change(screen.getByTestId("media-composer-textarea"), { target: { value: "a white puppy" } });
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("media-composer-submit"));
+    });
+    await waitFor(() => expect(client.lastRequest?.mode).toBe("txt2img"));
+    const request = client.lastRequest!.request as { modelId: string; steps: number; sampler: string };
+    expect(request.modelId).toBe("juggernaut-xl-v9");
+    // diffusion-low tier: 20 steps, "Euler a"; never Sprint's clamp of 4.
+    expect(request.steps).toBe(20);
+    expect(request.sampler).toBe("euler_a");
   });
 
   it("an attached image routes to img2img with the source image", async () => {
@@ -1200,12 +1331,71 @@ describe("ImageStudioPage (chat)", () => {
     expect(
       (client.lastRequest?.request as { strength?: number }).strength,
     ).toBe(RESTYLE_IMG2IMG_STRENGTH);
-    expect((client.lastRequest?.request as { prompt?: string }).prompt).toMatch(
-      /Keep the same composition/,
-    );
-    expect((client.lastRequest?.request as { prompt?: string }).prompt).toMatch(
-      /fur and color to black/,
-    );
+    // v2.17.0 DF-317: the prompt describes the recolored picture; SDXL's text
+    // encoders ignored the old "Keep the same composition ..." instruction.
+    expect((client.lastRequest?.request as { prompt?: string }).prompt).toBe("a black puppy");
+    // Without SAM2 the reply says the color may be partial and how to fix it.
+    await act(async () => {
+      vi.advanceTimersByTime(60);
+      await Promise.resolve();
+    });
+    expect(await screen.findByText(/may be only partly black/)).toBeInTheDocument();
+  });
+
+  // v2.17.0 T114 (DF-317, owner decision 2026-11-29): with SAM2 installed a
+  // whole-subject color change repaints only that subject.
+  it("Make that puppy black segments and inpaints the puppy when SAM2 is installed", async () => {
+    const client = new InMemoryDiffusionClient();
+    const base = imageModels();
+    const modelsClient = {
+      ...base,
+      list: async () => [
+        ...(await base.list()),
+        { id: "sam2:hiera-tiny", displayName: "SAM2 tiny", type: "image" as const, installed: true, source: "registry" as const, tags: ["utility"] },
+      ],
+    };
+    render(<ImageStudioPage client={client} modelsClient={modelsClient} drainIntervalMs={20} />);
+    client.scriptEvents("mem-job-1", [{ kind: "complete", jobId: "mem-job-1", png: "PNGB64==", outputPath: "/tmp/puppy.png" }]);
+    fireEvent.change(screen.getByTestId("media-composer-textarea"), { target: { value: "a white puppy on grass" } });
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("media-composer-submit"));
+    });
+    await act(async () => {
+      vi.advanceTimersByTime(60);
+      await Promise.resolve();
+    });
+    await waitFor(() => expect(screen.getByAltText("Generated image")).toBeInTheDocument());
+    fireEvent.change(screen.getByTestId("media-composer-textarea"), { target: { value: "Make that puppy black" } });
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("media-composer-submit"));
+    });
+    await waitFor(() => expect(client.lastRequest?.mode).toBe("inpaint"));
+    expect(client.lastSegment).toMatchObject({ phrase: "puppy" });
+    expect((client.lastRequest?.request as { prompt?: string }).prompt).toBe("a black puppy on grass");
+  });
+
+  it("Restyle it as a watercolor painting img2imgs the last PNG at the style strength (DF-317)", async () => {
+    const client = new InMemoryDiffusionClient();
+    render(<ImageStudioPage client={client} modelsClient={imageModels()} drainIntervalMs={20} />);
+    client.scriptEvents("mem-job-1", [{ kind: "complete", jobId: "mem-job-1", png: "PNGB64==", outputPath: "/tmp/puppy.png" }]);
+    fireEvent.change(screen.getByTestId("media-composer-textarea"), { target: { value: "A fluffy white puppy on grass, photo" } });
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("media-composer-submit"));
+    });
+    await act(async () => {
+      vi.advanceTimersByTime(60);
+      await Promise.resolve();
+    });
+    await waitFor(() => expect(screen.getByAltText("Generated image")).toBeInTheDocument());
+    fireEvent.change(screen.getByTestId("media-composer-textarea"), { target: { value: "Restyle it as a watercolor painting" } });
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("media-composer-submit"));
+    });
+    await waitFor(() => expect(client.lastRequest?.mode).toBe("img2img"));
+    const request = client.lastRequest!.request as { prompt: string; strength: number; sourceImage: string };
+    expect(request.prompt).toBe("A watercolor painting of a fluffy white puppy on grass");
+    expect(request.strength).toBe(0.7);
+    expect(request.sourceImage).toBe("data:image/png;base64,PNGB64==");
   });
 
   it("fails closed on an unattached restyle when last output is missing", async () => {

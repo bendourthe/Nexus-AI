@@ -123,6 +123,29 @@ class TestRuntimeProvisionerStep:
         monkeypatch.setattr(rp.shutil, "which", lambda _command: None)
         assert rp.RuntimeProvisioner._source_python(InstallerState()) is None
 
+    def test_windows_skips_store_alias_and_prefers_python(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """DF-311: the Store `python3` alias must not seed the media venv."""
+        installer = tmp_path / "NexusSetup.exe"
+        installer.write_bytes(b"stub")
+        store = r"C:\Users\u\AppData\Local\Microsoft\WindowsApps\python3.exe"
+        real = r"C:\Users\u\AppData\Local\Programs\Python\Python312\python.exe"
+        monkeypatch.setattr(rp.sys, "frozen", True, raising=False)
+        monkeypatch.setattr(rp.sys, "executable", str(installer))
+        monkeypatch.setattr(rp, "is_windows", lambda: True)
+        found = {"python3": store, "python": real}
+        monkeypatch.setattr(rp.shutil, "which", lambda command: found.get(command))
+        assert rp.RuntimeProvisioner._source_python(InstallerState()) == real
+        found = {"python3": store, "python": store.replace("python3", "python")}
+        assert rp.RuntimeProvisioner._source_python(InstallerState()) is None
+
+    def test_store_alias_detection(self) -> None:
+        assert rp._is_store_alias(
+            r"C:\Users\u\AppData\Local\Microsoft\WindowsApps\python3.exe"
+        )
+        assert not rp._is_store_alias(r"C:\Python312\python.exe")
+
     def test_fails_only_when_node_unavailable(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, log: MagicMock
     ) -> None:

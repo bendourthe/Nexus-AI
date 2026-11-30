@@ -50,6 +50,13 @@ export interface QueuePumpAdapters {
   readonly onSuccess?: (result: PumpRunResult, job: GenerationJob) => void;
   /** Surfaces runner failures to the owning runtime event queue. */
   readonly onError?: (event: QueuePumpErrorEvent, job: GenerationJob) => void;
+  /**
+   * v2.17.0 T114 (DF-321): true while the app shuts down. A job the shutdown
+   * cancels stays `running`, so the next start's `recover()` re-queues a batch
+   * job (and fails an interactive one with its restart reason) instead of the
+   * cancellation being recorded as the job's own failure.
+   */
+  readonly isShuttingDown?: () => boolean;
 }
 
 function wasCancelled(queue: GenerationQueue, jobId: string): boolean {
@@ -142,6 +149,7 @@ export async function pumpOnce(
     return queue.get(job.id);
   } catch (err) {
     if (wasCancelled(queue, job.id)) return queue.get(job.id);
+    if (adapters.isShuttingDown?.()) return queue.get(job.id);
     const message = err instanceof Error ? err.message : String(err);
     queue.markFailed(job.id, message);
     const errorKind = errorKindOf(err);

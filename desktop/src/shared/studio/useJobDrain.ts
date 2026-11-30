@@ -116,12 +116,33 @@ function followStream<TJob, TEvent>(
     subscription = current;
     current.done.then(
       (result) => {
-        void chain.then(() => {
+        void chain.then(async () => {
           if (stopped) return;
           // A window end, or a stream the shell ended while we still follow
           // the job, resumes from the last applied frame.
-          if (!result.terminal) open();
-          else settle(null);
+          if (!result.terminal) {
+            open();
+            return;
+          }
+          // v2.17.0 T114 (DF-313): Tauri delivers a large channel message (a
+          // finished image's PNG) through a separate fetch that can land after
+          // the stream call's reply; the subscription stops listening at the
+          // reply, so the terminal frame was lost and the bubble waited for
+          // ever. When the reply names frames we never applied, take them from
+          // the drain, whose payload rides in its own reply.
+          if (lastSeq < result.lastSeq) {
+            try {
+              const outcome = await handlers.current.apply(await handlers.current.drain(job), job);
+              if (outcome.nextJob) {
+                settle(outcome.nextJob);
+                return;
+              }
+            } catch (error) {
+              fail(error);
+              return;
+            }
+          }
+          settle(null);
         });
       },
       (error: unknown) => {

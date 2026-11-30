@@ -173,6 +173,25 @@ describe("ChatController", () => {
     expect(pipelineSend).toHaveBeenCalledWith("hello", expect.any(Function));
   });
 
+  // v2.17.0 T135: composer attachments are checked at this boundary.
+  it("explains a rejected image and still sends the text", async () => {
+    const { ctx, pipelineSend } = makeCtx();
+    const posted = vi.spyOn(ctx, "postMessage");
+    const c = new ChatController(ctx);
+    await c.submitUserMessage("hello", [{ kind: "image", name: "art.svg", mimeType: "image/svg+xml", base64: "PHN2Zz4=" }]);
+    expect(posted).toHaveBeenCalledWith(expect.objectContaining({ type: "error", text: expect.stringMatching(/art\.svg was not sent/) }));
+    expect(pipelineSend).toHaveBeenCalledWith("hello", expect.any(Function));
+  });
+
+  it("never names a file outside the workspace to the agent", async () => {
+    const { ctx, pipelineSend } = makeCtx();
+    const posted = vi.spyOn(ctx, "postMessage");
+    const c = new ChatController(ctx);
+    await c.submitUserMessage("hello", [{ kind: "file", uri: "file:///C:/Windows/System32/drivers/etc/hosts" }]);
+    expect(posted).toHaveBeenCalledWith(expect.objectContaining({ type: "error", text: expect.stringMatching(/outside the open workspace/) }));
+    expect(pipelineSend).toHaveBeenCalledWith("hello", expect.any(Function));
+  });
+
   it("dispatches a builtin slash command without calling the pipeline", async () => {
     const { ctx, pipelineSend } = makeCtx({
       routeResult: { type: "builtin", name: "clear", args: "" },

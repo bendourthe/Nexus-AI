@@ -21,6 +21,20 @@ export async function fetchSchedulerSnapshot(): Promise<GenerationSchedulerSnaps
   return reply.ok ? reply.value : null;
 }
 
+/**
+ * v2.17.0 T114 (DF-314): the running job as the scheduler reports it at the
+ * moment of a decision. The app polls the scheduler every 2 s, so the polled
+ * value can still name a job that finished a moment ago and turn a free GPU
+ * into a "switch and stop it?" prompt. The polled value is used only when this
+ * read fails.
+ */
+export async function currentSchedulerJob(
+  polled: SchedulerActiveJob | null | undefined,
+): Promise<SchedulerActiveJob | null> {
+  const snapshot = await fetchSchedulerSnapshot();
+  return snapshot ? (snapshot.active ?? null) : (polled ?? null);
+}
+
 export function busyContextFromScheduler(
   active: SchedulerActiveJob | null | undefined,
 ): BusyContext | null {

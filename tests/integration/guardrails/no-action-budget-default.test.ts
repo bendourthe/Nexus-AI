@@ -19,6 +19,7 @@ import { collectMessages, makeConversationManager, makeMultiResponseOllamaClient
 
 const BROKEN_CALL = '<|tool_call>call:no_such_tool{path:<|"|>a.ts<|"|>}<tool_call|>';
 const FINAL = "All done: the change is in place.";
+const EDIT_CALL = '<|tool_call>call:write_file{path:<|"|>a.ts<|"|>,content:<|"|>x<|"|>}<tool_call|>';
 
 function registry(): ToolRegistry {
   return mockOf<ToolRegistry>({
@@ -76,14 +77,15 @@ describe("no-action budget at the production default", () => {
   });
 
   it("with pass-state gating (the default) the gate nudge is the third no-tool turn and halts", async () => {
-    // The unverified would-be final answer earns the one-shot nudge, which
-    // continues without a tool: two stalled turns plus the nudge trip 3.
-    const client = makeMultiResponseOllamaClient([BROKEN_CALL, BROKEN_CALL, FINAL]);
+    // After an edit (v2.17.0 DF-290: the gate needs one), the unverified would-be
+    // final answer earns the one-shot nudge, which continues without a tool: two
+    // stalled turns plus the nudge trip 3.
+    const client = makeMultiResponseOllamaClient([EDIT_CALL, BROKEN_CALL, BROKEN_CALL, FINAL]);
     const loop = new AgentLoop(client, makeConversationManager(), registry(), "gemma4:e4b", 20);
     const { posted, postMessage } = collectMessages();
     await loop.run(postMessage);
     expect(posted.some((m) => m.type === "error" && /no-action/i.test(String((m as { text?: string }).text)))).toBe(true);
-    expect(vi.mocked(client.streamChat).mock.calls.length).toBe(3);
+    expect(vi.mocked(client.streamChat).mock.calls.length).toBe(4);
   });
 
   it("headless session halts after three stalled turns", async () => {

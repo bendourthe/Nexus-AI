@@ -1,0 +1,11 @@
+{"at":"2026-11-30T04:37:48.021Z","leg":"chat","ok":true,"ms":13446,"reply":"Hello, how can I help?"}
+{"at":"2026-11-30T04:37:54.785Z","leg":"mermaid","ok":true,"ms":6760,"rendered":true,"nodes":2,"text":"#nexus-mermaid-nx1arko5{font-family:\"trebuchet ms\",verdana,arial,sans-serif;font"}
+{"at":"2026-11-30T04:38:31.035Z","leg":"agent","ok":true,"ms":36249,"approvals":0,"tools":2,"reply":"The README.md file explains that the folder exists for the Nexus agent to read one file during the T120 egress observation."}
+{"at":"2026-11-30T04:38:35.592Z","leg":"ocr","ok":true,"ms":4555,"text":"Invoice 4471: total 128.50 EUR Due date: 12 December 2026"}
+{"at":"2026-11-30T04:38:46.594Z","leg":"stt","ok":true,"ms":11000,"transcript":"[origin:stt_transcript]\nThe quick brown fox jumps over the lazy dog. Nexus runs offline."}
+{"at":"2026-11-30T04:39:01.615Z","leg":"tts","ok":false,"ms":15021,"error":"Error: audio.speak: \"sidecar response timeout\""}
+{"at":"2026-11-30T04:39:01.621Z","leg":"tuning-status","ok":true,"ms":5,"supported":false,"reason":"Fine-tuning needs at least 16 GB VRAM (this host reports 0 GB).","provisionStatus":"pending"}
+{"at":"2026-11-30T04:39:49.551Z","leg":"controlnet-canny","ok":true,"ms":47927,"kind":"complete","outputPath":"C:\\NexusT9\\home\\.nexus\\generations\\images\\3bb8109ff21bcdcb6e755a701e00dc1bf8158cd61081ba8b2a1a077e1298b786.png","pngBytes":1966984}
+{"at":"2026-11-30T04:39:52.124Z","leg":"controlnet-pose","ok":true,"ms":2572,"kind":"error","errorKind":"preprocessor-unavailable","message":"image runtime is not ready: preprocessor-unavailable: pose: no pose estimator is installed in this media runtime; supply a ready pose map with preprocessor 'none'","pngBytes":0}
+{"at":"2026-11-30T04:39:54.688Z","leg":"controlnet-depth","ok":true,"ms":2563,"kind":"error","errorKind":"preprocessor-unavailable","message":"image runtime is not ready: preprocessor-unavailable: depth: no depth estimator is installed in this media runtime; supply a ready depth map with preprocessor 'none'","pngBytes":0}
+{"at":"2026-11-30T04:40:47.408Z","leg":"video","ok":true,"ms":52719,"kind":"complete","outputPath":"C:\\NexusT9\\home\\.nexus\\outputs\\videos\\video-mx2s4ev9-1.mp4","pngBytes":0}

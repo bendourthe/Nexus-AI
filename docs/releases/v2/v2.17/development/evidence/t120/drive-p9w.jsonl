@@ -1,0 +1,7 @@
+{"at":"2026-11-30T05:00:57.131Z","leg":"chat","ok":true,"ms":18670,"reply":"Hello, how can I help?"}
+{"at":"2026-11-30T05:01:03.813Z","leg":"mermaid","ok":true,"ms":6673,"rendered":true,"nodes":2,"text":"#nexus-mermaid-ufthjphj{font-family:\"trebuchet ms\",verdana,arial,sans-serif;font"}
+{"at":"2026-11-30T05:01:26.556Z","leg":"agent","ok":true,"ms":22743,"approvals":0,"tools":1,"reply":"This project provides a file for the Nexus agent to read during a T120 egress observation."}
+{"at":"2026-11-30T05:01:32.641Z","leg":"ocr","ok":true,"ms":6084,"text":"Invoice 4471: total 128.50 EUR Due date: 12 December 2026"}
+{"at":"2026-11-30T05:01:46.562Z","leg":"stt","ok":true,"ms":13920,"transcript":"[origin:stt_transcript]\nThe quick brown fox jumps over the lazy dog. Nexus runs offline."}
+{"at":"2026-11-30T05:01:48.627Z","leg":"tts","ok":false,"ms":2065,"error":"Error: audio.speak: \"sidecar request error: [WinError 1455] The paging file is too small for this operation to complete. Error loading \\\"C:\\\\Users\\\\bdour\\\\AppData\\\\Local\\\\Nexus\\\\python\\\\venv\\\\Lib\\\\site-packages\\\\torch\\\\lib\\\\torch_python.dll\\\" or one of its dependencies.\""}
+{"at":"2026-11-30T05:01:48.635Z","leg":"tuning-status","ok":true,"ms":7,"supported":false,"reason":"Fine-tuning needs at least 16 GB VRAM (this host reports 0 GB).","provisionStatus":"pending"}

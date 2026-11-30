@@ -26,11 +26,20 @@ describe("context pressure controls", () => {
         />
       </>,
     );
-    expect(screen.getByText(/tools: unknown/)).toBeTruthy();
-    expect(screen.getByText("unaccounted: 10")).toBeTruthy();
-    expect(screen.getByText("total: 90")).toBeTruthy();
+    const line = screen.getByTestId("context-pressure");
+    expect(line.textContent).toBe("90 of 100 tokens used");
+    expect(line.getAttribute("title")).toContain("tools: unknown");
+    expect(line.getAttribute("title")).toContain("not itemized: 10");
     const button = screen.getByRole("button", { name: /Compact thread, unavailable/ });
     expect(button.hasAttribute("disabled")).toBe(true);
+  });
+
+  it("stays hidden below half the window even when part of the count is not itemized", () => {
+    const account = accountContext({ categories: [{ name: "prompt", tokens: null }], observedTotal: 5_363, windowTokens: 32_768 });
+    expect(account.visible).toBe(true);
+    expect(account.pressure).toBe(false);
+    const { container } = render(<ContextUsage account={account} />);
+    expect(container.textContent).toBe("");
   });
 
   it("asks for confirmation by calling compact only from the button", () => {

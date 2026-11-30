@@ -42,6 +42,27 @@
 - [x] Record T105 backend and ABI qualification: VSIX repinned to Electron 43 and proven on VS Code 1.148; DF-167 substitutes recorded; DF-26, DF-28, DF-41 not run or not proven.
 - [x] Record T106 workload replay: DF-258 held (no pre-adoption headless agent); DF-244 and DF-259 closed by owner.
 - [x] Complete T107 Phase 8 gate: checks, coverage receipts, CI impact, history and one local commit.
+- [x] Complete T112 installed durable journeys: memory recall and isolation, Forget, interrupted Retry, tool cards, CLI export/import, settings restart and compact/restart/undo PASS on installed candidates; Hub skill select/provenance/clear PASS; Hub changed body, NI-14 and DF-132 NOT PROVEN; DF-299 to DF-305 fixed; [evidence](releases/v2/v2.17/development/v2.17.0-durablejourney-evidence.json).
+- [x] Complete T117 search, compaction and undo on installed p9i through the new Chat search icon: removed content stays hidden across restart, Undo restores identical rows; failure-path and branch cases NOT PROVEN installed; DF-306 and DF-307 fixed; [evidence](releases/v2/v2.17/development/v2.17.0-searchcompactqualification-evidence.json).
+- [x] Complete T115 rendered evidence on installed candidates: installer reduced motion halts, chrome/CTA/chips/Skills pass, DF-4 failed then fixed (DF-308, DF-310; idle 19-30% of one core, 3% minimized on p9l); battery and studio generate legs NOT PROVEN; [evidence](releases/v2/v2.17/development/v2.17.0-visualautomation-evidence.json).
+- [x] Complete T119 real-viewport layout on installed p9l: 45 cases with no overflow or clipping; loading bar fixed at 352 px after DF-309; [evidence](releases/v2/v2.17/development/v2.17.0-viewport-evidence.json).
+- [x] Complete T114 real-GPU media qualification on installed candidates: restart soak 20/20 with startup resume (DF-321), images and three video models generate and decode, live smoke passes, health stays responsive; fixed DF-312 to DF-323; recolor partial without SAM2, DF-45 cap and DF-322 to re-verify on the T121 candidate, Video2X blocked (not installed), WN-41 carried; [evidence](releases/v2/v2.17/development/v2.17.0-mediaqualification-evidence.json).
+- [x] Complete T120 ordinary-use egress observation online (owner decision): app and worker sockets all loopback, WebView2 updater, WPAD and config fetches removed (DF-324), cold voice timeout fixed (DF-325); one unidentified WebView2 runtime connection (WN-42) and the disconnected run carried; [evidence](releases/v2/v2.17/development/v2.17.0-offline-evidence.json).
+- [x] Complete T121 Phase 9 freeze: candidate p9w, gates green or pre-existing, every task mapped to evidence with no implicit closure, blockers named, large artifacts hash-pinned outside git, one local commit; [evidence](releases/v2/v2.17/development/v2.17.0-stabilize9-evidence.json).
+- [x] Complete T118 installed agent journeys: both channels recorded on gemma4:12b; fix-and-retest FAIL in both (model reasoning past the reply cap), cancel and resume PASS, unknown tool NOT PROVEN; DF-276 to DF-298 found, all but DF-277 fixed; predicates stay open.
+- [x] Complete T132 shared chat services: one services graph per window, one engine per tab; two live tabs ran concurrently without cross-talk.
+- [x] Complete T133 chat tabs: one editor tab per session, restore after reload bound to the stored session, first-message titles.
+- [x] Complete T134 brand and launch: Nexus AI Studio icon on the extension, tabs and editor-title New Chat; one product name everywhere; shared Nexus panel (Hub side WN-39).
+- [x] Complete T135 composer attachments: pasted images and dropped files reach the agent; image cost measured per model (DF-297).
+- [x] Complete T136 chat surface: compact composer, activity timeline with collapsed thinking and named tool rows, no top bar, centered header icons.
+- [x] Complete T137 proxy mode: the same tabbed chat with one desktop session per tab (unit-tested; live proxy NOT PROVEN).
+- [x] Complete T138 extension requalification: icon, reply, two concurrent tabs, image and file attachments and restore PASS in an isolated VS Code; T118 legs recorded; proxy NOT PROVEN.
+- [x] Record T108 suite reliability: jsdom and React warnings fixed, act() warnings carried (WN-38), the coverage-load timeout fixed by measured cause.
+- [x] Record T109 macOS and Linux installs: not run, no eligible host; prerequisites recorded.
+- [x] Record T110 avatar qualification: preflight failed on the 16 GB host; prerequisite recorded.
+- [x] Record T111 training qualification: converter and gate defects fixed; production path trained, exported, gated, imported and served on this host.
+- [x] Record T113 clean Windows candidate: installed, launched, played scoped MP4, closed and uninstalled in Windows Sandbox; two installer defects fixed.
+- [x] Record T116 package versus installation binding: separate bindings recorded; generated-media playback on an installed candidate not proven.
 
 - [x] Complete T073 LongCat avatar loader construction: reviewed official modules vendored at 58eb336e (106 scan findings adjudicated), 28 component weights pinned at two commits, audio2video dispatches to the loader with typed refusals before any model loads; live on this 16 GB host the request is refused as avatar-host-ineligible with no output; the real talking-head MP4, GPU cancel and avatar dependency provisioning remain OPEN under T110; see [evidence](releases/v2/v2.17/development/v2.17.0-avatar-evidence.json).
 
@@ -50,7 +71,7 @@
 | Goal | Verified current state | Required outcome |
 |---|---|---|
 | v2.16 release | v2.16.1 published 2026-11-02; v2.16.2 integrated (PR154, PR164) with QG-1 passed in a clean Windows Sandbox and BG-1 (static VC++ runtime) fixed; v2.16.2 published 2026-11-21 and its installer verified in a clean Windows Sandbox; v2.16 closed and archived; model HOLD retained | Carry v2.17 BG-21 (Rust 1.100 and tauri-build 2.6.3; cited as BG-11 before the v2.17 merge) into v2.17 |
-| v2.17 release | Native approval recorded; 107/131 construction checkboxes checked (T001-T107), with native acceptance still open. Phases 1-7 committed locally. Hardware, installed-product, integration, publication and archive gates remain required | Complete the actual requirements and publish verified artifacts |
+| v2.17 release | Native approval recorded; 128/138 construction checkboxes checked (T001-T121, T132-T138), with native acceptance still open. Phases 1-8 committed locally. Hardware, installed-product, integration, publication and archive gates remain required | Complete the actual requirements and publish verified artifacts |
 | Final review | Not started | Full codebase, local-agent, UI and behavioral review after both releases |
 
 - [x] Stabilize phase 3 with 990 root/233 desktop/23 scheduler passes and combined two-project Node 22 restart, transfer, compact/undo and confirmed Forget proof; original acceptance and BG-15/WN-27/QG-20 remain OPEN; see [phase evidence](releases/v2/v2.17/development/v2.17.0-phase3-evidence.md).

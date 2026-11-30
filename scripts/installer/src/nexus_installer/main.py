@@ -208,7 +208,10 @@ def _run_headless(args: argparse.Namespace) -> int:
     # Import inside the function so non-headless invocations never touch the
     # engine imports (useful for `--help`, `--version`).
     from nexus_installer.engine.crash import call_step
-    from nexus_installer.engine.desktop_provisioner import DesktopProvisioner
+    from nexus_installer.engine.desktop_provisioner import (
+        DesktopProvisioner,
+        report_first_run_health,
+    )
     from nexus_installer.engine.extension_installer import ExtensionInstaller
     from nexus_installer.engine.model_router import ModelStepRouter
     from nexus_installer.engine.ollama_installer import OllamaInstaller
@@ -346,6 +349,8 @@ def _run_headless(args: argparse.Namespace) -> int:
         ).install(state, log),
     )
     (steps_done if ok else steps_failed).append("runtime")
+    # v2.17.0 T113: health-check the desktop only after the runtime it needs.
+    report_first_run_health(state, log)
 
     success = not steps_failed
     summary = build_smoke_result(

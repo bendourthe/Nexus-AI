@@ -1,4 +1,5 @@
 import { getSettings } from "../config/settings.js";
+import { foldModelId } from "../../../core/registry/modelAliases.js";
 import { getLogger } from "../utils/logger.js";
 import type {
   LLMClient,
@@ -174,15 +175,18 @@ class OllamaClientImpl implements LLMClient {
    * once. The wrapper is transparent -- same chunks, same errors.
    */
   streamChat(request: LLMChatRequest, signal?: AbortSignal): AsyncGenerator<LLMStreamChunk> {
-    return instrumentStream(this._streamChatRaw(request, signal), {
-      model: request.model,
+    // v2.17.0 T138: settings hold the catalog id (gemma-4-12b-it-gguf); Ollama
+    // serves the runtime tag (gemma4:12b) and answered 404 to the catalog id.
+    const runtimeRequest: LLMChatRequest = { ...request, model: foldModelId(request.model) };
+    return instrumentStream(this._streamChatRaw(runtimeRequest, signal), {
+      model: runtimeRequest.model,
       adapter: "ollama",
-      memoryProbe: () => this._memoryProbe(request.model),
+      memoryProbe: () => this._memoryProbe(runtimeRequest.model),
     });
   }
 
   nativeToolSupport(model: string, signal?: AbortSignal): Promise<NativeToolSupport> {
-    return this._toolCapability.probe(model, signal);
+    return this._toolCapability.probe(foldModelId(model), signal);
   }
 
   /**

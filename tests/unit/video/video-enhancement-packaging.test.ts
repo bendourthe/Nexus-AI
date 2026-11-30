@@ -5,6 +5,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
+import { assertSettingsKey } from "../../../core/storage/SettingsValue";
 
 import {
   VIDEO2X_ENV_KEY,
@@ -156,7 +157,10 @@ describe("video enhancement packaging parity", () => {
     expect(contract.envKey).toBe(VIDEO2X_ENV_KEY);
     expect(contract.settingKey).toBe(VIDEO2X_SETTING_KEY);
     expect(VIDEO_ENHANCEMENT_SUPPORT.envKey).toBe("NEXUS_VIDEO2X_PATH");
-    expect(VIDEO_ENHANCEMENT_SUPPORT.settingKey).toBe("video.video2xPath");
+    expect(VIDEO_ENHANCEMENT_SUPPORT.settingKey).toBe("nexus.video.video2xPath");
+    // v2.17.0 T114 (DF-322): "video.video2xPath" failed the store's key rule,
+    // so the Settings field could never save and capability read internal_error.
+    expect(() => assertSettingsKey(VIDEO2X_SETTING_KEY)).not.toThrow();
 
     expect(read(ADAPTER)).toContain("VIDEO2X_ENV_KEY");
     expect(read(ADAPTER)).toContain("VIDEO2X_SETTING_KEY");

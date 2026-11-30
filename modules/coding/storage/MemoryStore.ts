@@ -33,7 +33,7 @@ import {
   cosineSimilarity,
   deserializeEmbedding,
   serializeEmbedding,
-  sanitizeFtsQuery,
+  recallFtsQuery,
 } from "../../../core/storage/embeddingUtils.js";
 import { createFtsTableAndTriggers } from "../../../core/storage/sqliteFts.js";
 import { snapshotBeforeMigration } from "../../../core/storage/preMigrationSnapshot.js";
@@ -392,7 +392,8 @@ export class MemoryStore {
   /** Search memories using FTS5 keyword matching with BM25 ranking. */
   searchKeyword(query: string, limit = 10, scope: MemoryScopeQuery = this._defaultScope): MemorySearchResult[] {
     const filter = memoryLiveScopePredicate("m.scope_id", scope);
-    const sanitized = sanitizeFtsQuery(query);
+    // v2.17.0 T112 (DF-301): recall ORs meaningful words; an AND of every word missed natural questions.
+    const sanitized = recallFtsQuery(query);
     if (!sanitized) return [];
 
     try {
@@ -1233,7 +1234,7 @@ export class MemoryStore {
     query: string,
     filter = memoryLiveScopePredicate("m.scope_id", this._defaultScope),
   ): MemoryRow[] {
-    const sanitized = sanitizeFtsQuery(query);
+    const sanitized = recallFtsQuery(query);
     if (sanitized) {
       try {
         const rows = this._db

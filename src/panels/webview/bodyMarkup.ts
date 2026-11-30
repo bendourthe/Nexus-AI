@@ -14,7 +14,7 @@ export function getBodyMarkup(modelName: string, displayName: string): string {
       <span id="status-dot" class="idle" aria-hidden="true"></span>
       <span id="session-title" class="min-w-[0px]">New Session</span>
       <button id="history-btn" class="icon-btn" aria-label="Session history" title="Show session history"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.2"/><path d="M8 4.5V8.5L10.5 10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></button>
-      <button id="new-chat-btn" class="icon-btn" aria-label="New session" title="Start a new session">+</button>
+      <button id="new-chat-btn" class="icon-btn" aria-label="New session" title="Start a new session"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M8 2.5V13.5M2.5 8H13.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
     </div>
     <span id="plan-badge" hidden></span>
     <span id="thinking-mode-badge" hidden></span>
@@ -35,7 +35,7 @@ export function getBodyMarkup(modelName: string, displayName: string): string {
     <div id="history-list"></div>
   </div>
 
-  <div id="thinking" aria-label="Nexus Code is thinking" role="status">
+  <div id="thinking" aria-label="Nexus AI Studio is thinking" role="status">
     <span></span><span></span><span></span>
   </div>
 
@@ -46,11 +46,12 @@ export function getBodyMarkup(modelName: string, displayName: string): string {
 
   <footer id="footer">
     <div id="autocomplete" role="listbox" aria-label="Command suggestions"></div>
+    <div id="attachments" aria-label="Attachments" hidden></div>
     <div id="input-row">
       <textarea
         id="input"
         rows="1"
-        placeholder="Ask Nexus Code..."
+        placeholder="Ask Nexus AI Studio. Paste images, or Shift+drag files from the Explorer."
         aria-label="Chat input"
       ></textarea>
       <button id="cancel-btn" class="secondary" hidden aria-label="Cancel stream">Cancel</button>

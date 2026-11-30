@@ -72,6 +72,11 @@ describe("tuning production refusals", () => {
     const port = createGoldenEvalPort({ tasksDir: "control", loadTasks: () => [{ id: "control" } as never], driverFor: () => ({ async run() { return {}; } }), runTask: async () => ({ passed: false, failures: ["agent: model process exited"] }) });
     await expect(port.score("base#adapter")).rejects.toThrow("tuning-golden-runtime-failed");
   });
+  it("scores an error-burst guard ending as a failed task, not a runtime failure", async () => {
+    const burst = "agent: Error-burst guard: 4 consecutive tool errors. Terminating this turn. The session is still open.";
+    const port = createGoldenEvalPort({ tasksDir: "control", loadTasks: () => [{ id: "control" } as never], driverFor: () => ({ async run() { return {}; } }), runTask: async () => ({ passed: false, failures: [burst] }) });
+    await expect(port.score("base#adapter")).resolves.toBe(0);
+  });
   it("registers structural control metadata through the existing local manifest owner", async () => {
     const { dir, job } = context();
     const catalog = await loadCatalog();

@@ -74,7 +74,7 @@ export class ChatMessageRouter {
         break;
 
       case "sendMessage":
-        await deps.controller.submitUserMessage(message.text);
+        await deps.controller.submitUserMessage(message.text, message.attachments);
         break;
 
       case "clearChat":
@@ -85,6 +85,9 @@ export class ChatMessageRouter {
         break;
 
       case "cancelStream":
+        // v2.17.0 T138 (DF-298): release any waiting approval first, or Stop
+        // leaves the loop blocked on the card until its 60-second timeout.
+        deps.confirmationGate.cancelPending();
         deps.controller.cancelInFlight();
         break;
 

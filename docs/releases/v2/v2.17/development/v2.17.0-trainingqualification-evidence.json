@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-27T19:00:00+00:00",
+  "task": "T111",
+  "requirements": [
+    "DF-44"
+  ],
+  "supportTier": "candidate",
+  "roles": {
+    "implementation": {
+      "state": "defect fixed",
+      "change": "runtimes/tuning/gguf-converter-manifest.json pins the 12 gguf-py library files of llama.cpp commit 9a080f44 (MIT, per-file sha256; 131 -> 143 files; scripts/ left out). runtimes/tuning/provision_converter.py: installed() requires every pinned file, and a converter folder this provisioner wrote but that is incomplete is replaced atomically (a foreign folder is still refused). runtimes/tuning/train.py run_converter: the caller's PyPI gguf modules are set aside while the converter runs with its own gguf-py on sys.path, then restored. desktop/sidecar/src/tuning/goldenEvalPort.ts (owner decision 2026-11-27): an 'Error-burst guard: N consecutive tool errors.' ending is a model outcome scored as a failed task, like timeouts and reply-limit overruns; other agent failures still stop the gate.",
+      "tests": "tests/python/tuning test_provision_converter and test_train: 19 of 19 pass, including two new tests; with the all-files check reverted the replacement test fails, and with the module isolation removed the converter test fails; both files restored byte-identical. desktop/tests/tuning-worker.test.ts: 14 of 14 pass with a new error-burst case; removing the new alternative makes it fail (file restored byte-identical)."
+    },
+    "qualification": {
+      "state": "PASS on the production path: real training, valid export, live golden gate, import, registration and serving; quality not claimed",
+      "path": "Rebuilt sidecar (desktop/sidecar/dist/main.js sha256 prefix c8e32e34) on the installer's Node 22.11.0 runtime, isolated home (USERPROFILE = scratch), handlers tuning.status -> tuning.provision -> tuning.preflight -> tuning.models.list -> tuning.dataset.build -> tuning.job.start -> tuning.job.list. Live training opt-in NEXUS_TUNING_LIVE=1 (README Fine-tuning), worker code from this source (NEXUS_TUNING_CWD), prepared weights in the isolated home (NEXUS_MODELS_ROOT), admitted base GGUF read from the real Ollama store (OLLAMA_MODELS, read-only).",
+      "dataset": "8 synthetic question/answer records written for this run (no personal data), sha256 6c874f3359ceae7ed1e6bd51f3735684b0f8d93527a5cbb9544b9ead8945e7b3; the builder wrote 8, redacted 0, skipped 0.",
+      "observed": {
+        "provision": "status pending -> ready in 177.6 s (fresh CUDA environment through uv --torch-backend=auto: torch 2.11.0+cu130, transformers 5.5.0, gguf 0.19.0, unsloth 2026.8.18); a reused second call took 66.6 s.",
+        "preflight": "ok (pins match, torch.cuda.is_available() true). The user's installed tuning environment is CPU-only (torch 2.11.0+cpu, T072), so this preflight would refuse there until it is re-provisioned.",
+        "baseModels": "tuning.models.list for 16 GB lists lfm2.5:2.6b, minicpm5:2b, qwen3.5:9b, qwen3.5:4b, gpt-oss:20b and others.",
+        "job": "lfm2.5:2.6b job failed after 43 s with tuning-worker-failed:2 (an earlier attempt without the opt-in failed with tuning-live-disabled, as designed).",
+        "rootCause": "The prepare worker's vocab-only converter check fails: the pinned llama.cpp converter (commit 9a080f44, 131 manifest files) imports conversion/lfm2.py -> gemma.py -> qwen.py, whose Qwen3_5TextModel class body references gguf.MODEL_TENSOR.ATTN_QKV_GATE. That constant exists only in llama.cpp's own gguf-py at that commit; the converter adds ./gguf-py to sys.path, but the manifest does not ship gguf-py, so the PyPI gguf 0.19.0 pin is used and raises AttributeError: ATTN_QKV_GATE. Reproduced by calling runtimes.tuning.prepare.prepare directly with the same inputs.",
+        "whyT072Passed": "T072's successful trainings bypassed the production provisioner (disposable CUDA overlay) and its production-preparation receipt predates this fresh provision; the fresh production path had not been exercised end to end.",
+        "peakVramMiB": 253,
+        "artifacts": "No adapter, export or import was produced; no model was added to Ollama."
+      },
+      "notClaimed": "No earlier T072 output is reused as T111 evidence.",
+      "next": "None for DF-44's production path on this host. Not proven: other base models, other hosts, and the user's own installed tuning environment, which stays CPU-only until it is re-provisioned from Settings.",
+      "run3": {
+        "path": "Same isolated production path, sidecar rebuilt from the merged source (dist sha256 prefix ea302ca0).",
+        "converterSelfHeal": "The scratch converter folder (same commit, 131 files) was replaced on first use; marker now records 143 files.",
+        "training": "16 steps in 99.1 s, peak 1.89 GB VRAM (worker receipt); adapter sha256 62343de288fd52cb... -> 58330f08f1ca77d0... (changed); dataset sha256 a16afea2ff017fe5... (the builder's output); held-out chat-template likelihood base 0.00191, adapter 0.00598 (diagnostic only).",
+        "export": "model.gguf 5403157856 bytes, sha256 4e2ceae24e8ccf1da0cfdddce3be8c996e08870fb5cb96aa2ad2a70943032162; read back with the pinned gguf-py: architecture lfm2, 266 tensors.",
+        "goldenGate": "3 tasks per model. Base: dry-run-then-execute passed, truncation-recovery hit the 2048-token reply limit, async-await timed out at 120 s. Adapter: dry-run-then-execute passed, truncation-recovery hit the reply limit, async-await ended with 'Error-burst guard: 4 consecutive tool errors'. desktop/sidecar/src/tuning/goldenEvalPort.ts scores only timeouts and reply-limit overruns as failed tasks (owner decisions in T072); any other agent failure stops the gate as tuning-golden-runtime-failed, so the job failed before evaluation scoring and import.",
+        "wallClock": "810 s from job start to failure; driver-sampled peak GPU memory 3051 MiB.",
+        "noArtifactLeft": "The job is failed with no imported model; no model was added to Ollama."
+      },
+      "ownerDecision": "2026-11-27: count an error-burst guard ending as a failed task; allow the import into the local Ollama and remove the model after recording.",
+      "run4": {
+        "path": "Same isolated production path; sidecar rebuilt with the gate rule (dist sha256 prefix 65e82778).",
+        "job": "tune-2d48bcae-b4cc-4e52-9f7c-d7922e0faf8a done in 750 s (job start to done); evalDelta 0.",
+        "training": "16 steps in 69.0 s, peak 1.89 GB VRAM; adapter sha256 62343de288fd52cb... -> 58330f08f1ca77d0... (changed; identical to run 3, so training on the same inputs is deterministic).",
+        "export": "model.gguf 5403157856 bytes, sha256 4e2ceae24e8ccf1da0cfdddce3be8c996e08870fb5cb96aa2ad2a70943032162 (identical to run 3).",
+        "goldenGate": "Base and adapter each 1 of 3: dry-run-then-execute passed; truncation-recovery hit the 2048-token reply limit; async-await timed out at 120 s. The error-burst rule was not exercised in this run (no burst occurred).",
+        "import": "Ollama model nexus-ft-dab8e026-c976-43c7-a053-ec03e81acab8:latest created; manifest local-trained/nexus-ft-dab8e026-c976-43c7-a053-ec03e81acab8/latest.json in the isolated home records weights sha256 4e2ceae2..., license LFM Open License v1.0, tags base:lfm2.5:2.6b, dataset, job and eval-delta:0.",
+        "serve": "/api/chat loaded it fully on the GPU (size_vram 5.54 GB) and generated 60 tokens in 7.5 s; LFM2.5 is a reasoning model, so tokens went to the thinking field; with think false it produced tool-call syntax for an unrequested search, consistent with a 2.6B base after 8 records. Serving is proven; quality is not claimed.",
+        "cleanup": "The imported Ollama model is removed after this record (owner decision)."
+      }
+    }
+  }
+}

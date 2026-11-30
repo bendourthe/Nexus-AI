@@ -98,6 +98,22 @@ describe("createHeadlessAgentRunner", () => {
     expect(await fsp.readFile(path.join(workspace, "note.txt"), "utf8")).toBe("hello");
   });
 
+  it("forwards the model's thinking as reasoning_delta, apart from the reply (v2.17.0 DF-292)", async () => {
+    const thinking: LLMClient = {
+      ...scriptedLlm([]),
+      async *streamChat() {
+        yield { message: { role: "assistant", content: "", thinking: "The user greets me." }, done: false };
+        yield { message: { role: "assistant", content: "Hello! I'm Nexus." }, done: true, prompt_eval_count: 1_000 };
+      },
+    };
+    const runner = createHeadlessAgentRunner({ llm: thinking, tools: [], workspace });
+    const events = await runner({ sessionId: "think", message: "Hi", model: requireModel("gemma4:e4b") });
+    expect(events).toContainEqual({ kind: "reasoning_delta", text: "The user greets me." });
+    const reply = events.filter((e) => e.kind === "token").map((e) => ("text" in e ? e.text : "")).join("");
+    expect(reply).toBe("Hello! I'm Nexus.");
+    expect(events.at(-1)).toEqual({ kind: "done", finishReason: "done" });
+  });
+
   it("never throws -- an LLM failure ends with a done event", async () => {
     const failing: LLMClient = {
       async checkHealth() {

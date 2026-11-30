@@ -11,7 +11,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { setModelActivity } from "../../lib/modelActivity";
-import { videoTierDefaults } from "../../shared/studio/tierDefaults";
+import { runtimeSampler, videoTierDefaults } from "../../shared/studio/tierDefaults";
 import {
   Download,
   FileJson,
@@ -28,6 +28,7 @@ import {
 import { useModelResidency } from "../../shared/models/useModelResidency";
 import {
   busyContextFromScheduler,
+  currentSchedulerJob,
   modelVramEstimate,
   residentModelsForSwitch,
   type ResidencySessionMemory,
@@ -153,7 +154,7 @@ import {
 } from "../../shared/studio/RecallActions";
 import { GenerationQueueBar } from "../../shared/studio/GenerationQueueBar";
 import { bindJobStream, useJobDrain } from "../../shared/studio/useJobDrain";
-import { clipBudgetRefusal } from "../../shared/studio/clipBudget";
+import { clipBudgetRefusal, fitClipToBudget } from "../../shared/studio/clipBudget";
 import { estimateModelLoadSeconds } from "../../shared/chat/generationProgress";
 import {
   createIpcGenerationQueueClient,
@@ -538,11 +539,39 @@ export function VideoLabPage({
     if (!defaultsEdited.current) {
       const next = { ...values, ...videoTierDefaults(diffusionTier, selectedModelId) };
       const { patch } = reconcileVideoValues(next, videoCaps);
-      patchValues({ ...next, ...patch } as Partial<VideoFormValues>);
+      const merged = { ...next, ...patch } as VideoFormValues;
+      // v2.17.0 T114 (DF-319): untouched defaults must be a clip the page
+      // will accept; shorten first, then step down to a smaller offered size.
+      // DF-320: a model that cannot continue from a last frame defaults to
+      // one clip it can make in a single run.
+      const singleRun = videoCaps.supportsImageToVideo
+        ? videoCaps.durationsSeconds
+        : videoCaps.durationsSeconds.filter((d) => d <= videoCaps.maxClipSeconds);
+      const fitted = fitClipToBudget(merged, {
+        durations: singleRun.length > 0 ? singleRun : videoCaps.durationsSeconds,
+        resolutions: videoCaps.resolutions,
+      });
+      patchValues(
+        fitted
+          ? { ...merged, ...fitted, clipSeconds: Math.min(merged.clipSeconds, fitted.durationSeconds) }
+          : merged,
+      );
       return;
     }
-    const { patch, changed } = reconcileVideoValues(values, videoCaps);
-    if (changed.length === 0) return;
+    const reconciled = reconcileVideoValues(values, videoCaps);
+    // DF-315: an edited sampler the new model does not offer falls back to
+    // that model's default instead of riding along.
+    const samplerFits = videoCaps.samplers
+      .map(runtimeSampler)
+      .includes(runtimeSampler(values.sampler));
+    const fallbackSampler = samplerFits
+      ? undefined
+      : videoTierDefaults(diffusionTier, selectedModelId).sampler;
+    const patch = {
+      ...reconciled.patch,
+      ...(fallbackSampler ? { sampler: fallbackSampler } : {}),
+    };
+    if (Object.keys(patch).length === 0) return;
     patchValues(patch as Partial<VideoFormValues>);
     // Reconcile on a MODEL change, not on every keystroke within one model.
   }, [videoCaps, diffusionTier]);
@@ -1332,14 +1361,22 @@ export function VideoLabPage({
 
   useEffect(() => {
     let cancelled = false;
+    // v2.17.0 T114 (DF-316): one list request at a time. A reply slower than
+    // the interval used to start another request on every tick.
+    let inFlight = false;
     const timer = setInterval(
       () => {
+        if (inFlight) return;
+        inFlight = true;
         void queueClient
           .list()
           .then((jobs) => {
             if (!cancelled) setQueueJobs(jobs);
           })
-          .catch(() => undefined);
+          .catch(() => undefined)
+          .finally(() => {
+            inFlight = false;
+          });
       },
       Math.max(drainIntervalMs, 200),
     );
@@ -1434,9 +1471,14 @@ export function VideoLabPage({
       // keeps a chat model resident for minutes after its last reply). Ask
       // before taking it. Either answer settles the GPU question, so the
       // residency policy below then only checks that the model is installed.
+      // v2.17.0 T114 (DF-314): decide on the scheduler as it is now, not on
+      // the last 2 s poll, which can still name the job that just finished.
+      const schedulerJob = residencyApproved
+        ? activeSchedulerJob
+        : await currentSchedulerJob(activeSchedulerJob);
       if (!busyApproved && !residencyApproved && askBeforeModelSwitch()) {
         const holder = await resolveGpuHolder({
-          active: activeSchedulerJob,
+          active: schedulerJob,
           targetModelId,
           nameFor: (id) =>
             rawModels?.find((m) => m.id === id)?.displayName ??
@@ -1459,9 +1501,9 @@ export function VideoLabPage({
           targetModelId,
           targetVramGB: modelVramEstimate(targetRow?.vramGB),
           requestingModule: "video",
-          resident: await residentModelsForSwitch(activeSchedulerJob, targetModelId),
+          resident: await residentModelsForSwitch(schedulerJob, targetModelId),
           freeVramGB: hostVramFreeGB,
-          activeJob: busyContextFromScheduler(activeSchedulerJob),
+          activeJob: busyContextFromScheduler(schedulerJob),
           installed: Boolean(targetRow?.installed),
         });
         if (verdict.kind === "confirm" && !busyApproved) {
@@ -1609,6 +1651,18 @@ export function VideoLabPage({
         persistTurn({ role: "assistant", content: failed });
         return;
       }
+      // v2.17.0 T114 (DF-320): a later segment continues from the previous
+      // one's last frame, which a text-to-video-only model cannot do. Say so
+      // now instead of after the first segment has run (14 minutes for Wan 2.1).
+      if (segments.length > 1 && !videoCaps.supportsImageToVideo && intent.mode === "text2video") {
+        const refusal =
+          `${selectedModelId} makes text-to-video only, so it cannot continue a clip from its last frame. ` +
+          `A ${values.durationSeconds}-second clip needs ${segments.length} segments here; choose ` +
+          `${videoCaps.maxClipSeconds} seconds or less, or an image-to-video model such as SANA-Video.`;
+        patchMessage(assistantId, { pending: false, content: refusal });
+        persistTurn({ role: "assistant", content: refusal });
+        return;
+      }
 
       const modelId =
         intent.mode === "audio2video"
@@ -1624,7 +1678,10 @@ export function VideoLabPage({
         modelId,
       });
 
+      // DF-320: only a model that can condition on a frame continues the
+      // session's previous clip.
       const sessionContinueFrom: VideoContinueFrom | undefined =
+        videoCaps.supportsImageToVideo &&
         !intent.sourceImage &&
         lastJobIdRef.current &&
         isUsablePathRef(lastOutputRef.current, outputExists)
@@ -2466,7 +2523,8 @@ export function VideoLabPage({
               ownedIds={ownedIdSet(selection)}
               onChange={(nextModelId) => {
                 userChangedModelRef.current = true;
-                defaultsEdited.current = true;
+                // v2.17.0 T114 (DF-315): picking a model is not a settings
+                // edit; untouched settings follow the new model.
                 setSelectedModelId(nextModelId);
               }}
               onGetMoreModels={onGetMoreModels}

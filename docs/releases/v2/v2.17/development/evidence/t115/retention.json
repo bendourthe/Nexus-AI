@@ -1,0 +1,67 @@
+{
+  "created_at": "2026-11-30T05:18:47.215743+00:00",
+  "scope": "v2.17.0 Phase 9 T115 installed/hardware qualification artifacts kept outside git (binary or larger than 256 KB)",
+  "store": "Nexus-AI-retained-evidence/v2.17/t115/",
+  "retained": {
+    "cta-after.png": {
+      "sha256": "b2a2d9f4b62f21373eed9fc71b58043c467532ccdafc00a77a9128a46703c94d",
+      "bytes": 263931
+    },
+    "hi-done.png": {
+      "sha256": "1347e48e24d1870ef515ff51bea86c3ea561b1b18310443e72ee6d21cf2fbc29",
+      "bytes": 270936
+    },
+    "hi-streaming.png": {
+      "sha256": "b24bdc5c80e3ccba2011c7a46c987e075e1a991885c5caedfd449afe7f0c4ee1",
+      "bytes": 189205
+    },
+    "installer-1.png": {
+      "sha256": "4d71a0e5f703e9879c5abe860034fa46194e922d4aa4fb0920a2a1fa1a542662",
+      "bytes": 336728
+    },
+    "installer-2-models.png": {
+      "sha256": "21ca2e00fd096081f9db5d4cc7d17f95e8a5b8adede2baa99510bbb20654087b",
+      "bytes": 440915
+    },
+    "installer-3-chat.png": {
+      "sha256": "f8ae1a8663cc7f9f82d39620e4171b109bcc61e2f2748d9b83ad7750b2e6b291",
+      "bytes": 496154
+    },
+    "motion-normal-0.png": {
+      "sha256": "864c7381e19837cbc430be2dda09b13c304369d46e4783aa7040982465c8a3c8",
+      "bytes": 340986
+    },
+    "motion-normal-1.png": {
+      "sha256": "868f2840dcc20fefb1672e7a280c06aaa40b17ea8d32a0c73ba66574a26a5b23",
+      "bytes": 341181
+    },
+    "motion-normal-2.png": {
+      "sha256": "f9d2f5e5a945c94ec3dd85ff2cd1d3398b06cc7ba6fbfcf564b41f6282c97262",
+      "bytes": 341588
+    },
+    "motion-normal-3.png": {
+      "sha256": "79409048ab95ac12f99727d8d66a8cc557394ab123b2cb13411318e3fc36e604",
+      "bytes": 341411
+    },
+    "motion-normal-4.png": {
+      "sha256": "03597fcc562fde8d391963d4bd6837342111c0e3999495291058a71b22c633c3",
+      "bytes": 341459
+    },
+    "motion-reduced-a.png": {
+      "sha256": "612a33f9ece6199bce7a90a0afbb509ff188b31440d5c1b87fdeddc294094fc1",
+      "bytes": 338187
+    },
+    "motion-reduced-b.png": {
+      "sha256": "612a33f9ece6199bce7a90a0afbb509ff188b31440d5c1b87fdeddc294094fc1",
+      "bytes": 338187
+    },
+    "motion-reduced-c.png": {
+      "sha256": "612a33f9ece6199bce7a90a0afbb509ff188b31440d5c1b87fdeddc294094fc1",
+      "bytes": 338187
+    },
+    "settings-skills.png": {
+      "sha256": "d7e0642e1baafa15311becbcdc910c815f61cb97aed9b67a2e9246d7c61c151b",
+      "bytes": 309351
+    }
+  }
+}

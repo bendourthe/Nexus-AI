@@ -67,6 +67,30 @@ function videoModels(extra: ListedModelDto[] = []): {
   };
 }
 
+/** v2.17.0 DF-320: an image-to-video model, so continuation is possible. */
+function wan22Models(): ReturnType<typeof videoModels> {
+  const models: ListedModelDto[] = [
+    {
+      id: "wan2.2-ti2v-5b",
+      displayName: "Wan 2.2 TI2V 5B",
+      type: "video",
+      installed: true,
+      source: "registry",
+      vramGB: 10,
+      visualTokenBudget: { maxVideoFrames: 4 },
+    },
+  ];
+  return {
+    lastSelection: {
+      schemaVersion: 1,
+      orderedIds: ["wan2.2-ti2v-5b"],
+      recommendedByTask: { video: "wan2.2-ti2v-5b" },
+      downloadedSinceInstall: [],
+    },
+    list: async () => models,
+  };
+}
+
 function avatarListRow(
   source: ListedModelDto["source"] | "omitted",
 ): ListedModelDto {
@@ -698,14 +722,17 @@ describe("VideoLabPage (chat)", () => {
     expect(screen.getByText(/could not be displayed/)).toBeInTheDocument();
   });
 
+  // v2.17.0 T114 (DF-320): continuation conditions on the last frame, so only
+  // an image-to-video model chains; Wan 2.2 TI2V can, Wan 2.1 T2V cannot.
   it("chains continuation segments when duration exceeds the tier clip", async () => {
     const client = new InMemoryVideoClient();
     render(
       <VideoLabPage
         client={client}
-        modelsClient={videoModels()}
+        modelsClient={wan22Models()}
         drainIntervalMs={10}
-        initialValues={{ durationSeconds: 10 }}
+        // 480p keeps the 10 s request inside the clip budget, as with Wan 2.1.
+        initialValues={{ durationSeconds: 10, width: 854, height: 480 }}
       />,
     );
     client.scriptEvents("mem-video-1", [
@@ -717,6 +744,10 @@ describe("VideoLabPage (chat)", () => {
     client.scriptEvents("mem-video-3", [
       { kind: "complete", jobId: "mem-video-3", outputPath: "/tmp/c.mp4" },
     ]);
+    // The installed list resolves asynchronously; submit once Wan 2.2 is picked.
+    await waitFor(() =>
+      expect((screen.getByTestId("video-model-select") as HTMLSelectElement).value).toBe("wan2.2-ti2v-5b"),
+    );
     fireEvent.change(screen.getByTestId("media-composer-textarea"), {
       target: { value: "long take" },
     });
@@ -727,15 +758,33 @@ describe("VideoLabPage (chat)", () => {
       vi.advanceTimersByTime(80);
       await Promise.resolve();
     });
-    // v2.4.9: clipSeconds is derived from the MODEL, not passed in. Wan 2.1 at
-    // the default 16 fps renders 5 s per pass, so a 10 s request is two
-    // chained segments.
+    // v2.4.9: clipSeconds is derived from the MODEL, not passed in. Wan 2.2
+    // TI2V renders 5 s per pass, so a 10 s request is two chained segments.
     await waitFor(() => expect(client.requests.length).toBe(2));
     expect(client.requests[0]?.request.durationSeconds).toBe(5);
     expect(client.requests[1]?.request.continueFrom).toMatchObject({
       priorJobId: "mem-video-1",
       segmentIndex: 1,
     });
+  });
+
+  it("refuses a multi-segment clip on a text-to-video-only model before any run (DF-320)", async () => {
+    const client = new InMemoryVideoClient();
+    render(
+      <VideoLabPage
+        client={client}
+        modelsClient={videoModels()}
+        drainIntervalMs={10}
+        initialValues={{ durationSeconds: 10 }}
+      />,
+    );
+    fireEvent.change(screen.getByTestId("media-composer-textarea"), { target: { value: "long take" } });
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("media-composer-submit"));
+    });
+    expect(await screen.findByText(/makes text-to-video only/)).toBeInTheDocument();
+    expect(screen.getByText(/choose 5 seconds or less/)).toBeInTheDocument();
+    expect(client.requests).toHaveLength(0);
   });
 
   it("blocks avatar mode below diffusion-pro", async () => {
@@ -946,7 +995,7 @@ describe("VideoLabPage (chat)", () => {
     render(
       <VideoLabPage
         client={client}
-        modelsClient={videoModels()}
+        modelsClient={wan22Models()}
         explorerClient={explorer}
         drainIntervalMs={20}
         resolveMp4Url={(p) => `mock://${p}`}

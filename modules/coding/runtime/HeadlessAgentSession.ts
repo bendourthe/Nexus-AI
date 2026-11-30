@@ -26,6 +26,7 @@ import type {
   LLMToolDefinition,
 } from "../llm/types.js";
 import { formatToolResult, serializeToolDefinitions } from "../tools/Gemma4ToolFormat.js";
+import { ANNOUNCED_ACTION_NUDGE, EMPTY_REPLY_ERROR, needsContinuation } from "../tools/announcedAction.js";
 import {
   parseAgentToolCalls,
   stripAgentToolCalls,
@@ -57,7 +58,8 @@ import {
 import type { HeadlessTool, HeadlessToolResult } from "./headlessTools.js";
 import { TurnLedger, allocateRequestBudget, responseIntegrityError, type AllocatedRequestBudget, type RequestBudgetV1, type RequestContextSource, type TurnCounters } from "./outputBudget.js";
 import { elideToolResults } from "./elideToolResults.js";
-import { RESERVE_TOKENS } from "./outputBudget.js";
+import { MAX_REPLY_GROWTH, RESERVE_TOKENS } from "./outputBudget.js";
+import { imageTokenCost } from "./imageTokenCost.js";
 import { toRequestMessages } from "../llm/toolHistory.js";
 import { assertNativeToolGroups } from "../../../core/chat/nativeToolGroups.js";
 import { focusFromToolCall } from "../../../core/skills/ScopedSkillCatalog.js";
@@ -65,10 +67,20 @@ import { focusFromToolCall } from "../../../core/skills/ScopedSkillCatalog.js";
 export const DEFAULT_HEADLESS_MAX_ITERATIONS = 12;
 export const COMPACT_AT = 0.6;
 export const COMPACT_TO = 0.4;
+/**
+ * Explicit windows a cold request may send (the same choices the Coding page offers). A cold
+ * model starts at the smallest and steps up only while the mandatory request does not fit, so
+ * the advertised maximum is never sent and the default tool contract still has room.
+ */
+export const COLD_CONTEXT_LADDER: readonly number[] = [4_096, 8_192, 16_384, 32_768];
+/** A default-budget run may grow its reply room to this multiple of RESERVE_TOKENS (shared with AgentLoop). */
+export { MAX_REPLY_GROWTH };
 
 /** Streaming event surface (the sidecar maps these to its IPC event union). */
 export type HeadlessAgentEvent =
   | { readonly kind: "token"; readonly text: string }
+  /** v2.17.0 T138 (DF-292): the model's thinking text, shown collapsed beside the reply. */
+  | { readonly kind: "reasoning"; readonly text: string }
   | { readonly kind: "requestBudget"; readonly budget: RequestBudgetV1 }
   | { readonly kind: "toolCall"; readonly callId?: string; readonly name: string; readonly args: Record<string, unknown> }
   /** v2.14.0 T013 -- tool-call text the codec could not parse in one turn. */
@@ -534,11 +546,18 @@ export class HeadlessAgentSession {
       }
     }
 
+    // v2.17.0 T118 (owner decision): with the default reply budget, a step the reply limit cut off is
+    // retried once with double the room; the larger room is kept for the run, up to 4x the default.
+    let grownReplyTokens: number | undefined;
+    let replyRetriedThisStep = false;
+    // v2.17.0 T138 (DF-293): one "carry out what you announced" continuation per run.
+    let actionNudgeIssued = false;
     while (iterations < maxIterations) {
       if (opts.signal?.aborted) return finish("aborted");
       let contextTokens: number;
       let outputTokens: number;
       let contextSource: RequestContextSource;
+      let verifiedMaximumTokens = 0;
       try {
         const configured = opts.llmOptions?.num_ctx;
         if (configured !== undefined && (!Number.isSafeInteger(configured) || configured <= 0)) {
@@ -553,18 +572,19 @@ export class HeadlessAgentSession {
         const loaded = info ? info.loadedContextTokens : configured === undefined
           ? await this._options.contextTokens?.(opts.model, opts.signal) : undefined;
         // A cold bound is sent explicitly; the advertised maximum is never treated as loaded context.
-        const coldBound = info ? (info.configuredContextTokens ?? Math.min(4_096, info.maximumContextTokens)) : undefined;
+        const coldBound = info ? (info.configuredContextTokens ?? Math.min(COLD_CONTEXT_LADDER[0] ?? 4_096, info.maximumContextTokens)) : undefined;
         const effective = configured ?? loaded ?? coldBound;
         if (typeof effective !== "number" || !Number.isSafeInteger(effective) || effective <= 0 ||
           (info && effective > info.maximumContextTokens)) {
           throw new Error("No valid verified runtime context window is available. Connect the runtime or select a supported context window and retry.");
         }
-        outputTokens = opts.llmOptions?.num_predict ?? RESERVE_TOKENS;
+        outputTokens = opts.llmOptions?.num_predict ?? grownReplyTokens ?? RESERVE_TOKENS;
         if (!Number.isSafeInteger(outputTokens) || outputTokens <= 0 || outputTokens >= effective) {
           throw new Error("Reply-token limit must be a positive integer smaller than the context window.");
         }
         contextTokens = effective;
-        contextSource = configured !== undefined ? "configured" : loaded != null ? "loaded" : info?.configuredContextTokens != null ? "model-configured" : "cold-request";
+        verifiedMaximumTokens = info?.maximumContextTokens ?? 0;
+        contextSource =configured !== undefined ? "configured" : loaded != null ? "loaded" : info?.configuredContextTokens != null ? "model-configured" : "cold-request";
       } catch (error) {
         if (opts.signal?.aborted) return finish("aborted");
         return finish("error", `Could not determine context window: ${error instanceof Error ? error.message : String(error)}`);
@@ -579,6 +599,8 @@ export class HeadlessAgentSession {
       const allocate = (history: readonly LLMMessage[], minimumInputTokens = 0): AllocatedRequestBudget => allocateRequestBudget({
         request: draftRequest(history), contextTokens, outputTokens, contextSource, minimumInputTokens,
         serialize: this._llm.serializeRequest?.bind(this._llm),
+        // v2.17.0 T138 (DF-297): images are budgeted at their measured cost (same as AgentLoop).
+        ...(imageTokenCost(opts.model) !== undefined ? { imageTokens: imageTokenCost(opts.model) } : {}),
       });
       let allocation: AllocatedRequestBudget;
       try {
@@ -591,6 +613,20 @@ export class HeadlessAgentSession {
         await opts.verifyInputSnapshot?.();
         const chars = historyChars(messages);
         allocation = allocate(messages, ledger.usedTokens(chars));
+        // A cold request grows its explicit window just enough for the mandatory request, within the verified maximum.
+        // v2.17.0 T112 (DF-303): so does an Auto run whose model another pillar already loaded with a smaller
+        // window (Chat loads gemma4:12b at 4,096): without this, Agents failed "Context window is full" after any
+        // Chat use. The larger window is then sent explicitly, so the runtime reloads the model to fit it.
+        if (contextSource === "cold-request" || contextSource === "loaded") {
+          for (const step of COLD_CONTEXT_LADDER) {
+            if (allocation.budget.fits) break;
+            if (step <= contextTokens || step > verifiedMaximumTokens) continue;
+            contextTokens = step;
+            requestOptions.num_ctx = step;
+            contextSource = "cold-request";
+            allocation = allocate(messages, ledger.usedTokens(chars));
+          }
+        }
         const possiblyTruncated = ledger.possiblyTruncated(contextTokens);
         if (allocation.budget.estimatedInputTokens >= contextTokens * COMPACT_AT || !allocation.budget.fits || possiblyTruncated) {
           // Density compares the backend count with the same serialized estimate it then scales.
@@ -669,8 +705,15 @@ export class HeadlessAgentSession {
           opts.signal,
         )) {
           if (opts.signal?.aborted) return finish("aborted");
+          // v2.17.0 T138 (DF-292): thinking (Ollama's field or the splitter's part) is
+          // forwarded for display only; it never joins the reply or the history.
+          if (chunk.message?.thinking) opts.onEvent?.({ kind: "reasoning", text: chunk.message.thinking });
           const delta = chunk.message?.content ?? "";
-          if (delta) addVisible(reasoning ? reasoning.push(delta).visible : delta);
+          if (delta) {
+            const split = reasoning ? reasoning.push(delta) : null;
+            if (split?.reasoning) opts.onEvent?.({ kind: "reasoning", text: split.reasoning });
+            addVisible(split ? split.visible : delta);
+          }
           if (chunk.message?.tool_calls) nativeCalls.push(...chunk.message.tool_calls);
           if (chunk.done) {
             counters = chunk;
@@ -690,16 +733,32 @@ export class HeadlessAgentSession {
         return finish("error", err instanceof Error ? err.message : String(err));
       }
       if (opts.signal?.aborted) return finish("aborted");
-      if (reasoning) addVisible(reasoning.end().visible);
+      if (reasoning) {
+        const tail = reasoning.end();
+        if (tail.reasoning) opts.onEvent?.({ kind: "reasoning", text: tail.reasoning });
+        addVisible(tail.visible);
+      }
       // A reply cut off by the reply limit is incomplete: never accept its text or tool calls.
       if (stopReason === "length") {
+        const nextReply = outputTokens * 2;
+        // v2.17.0 T138 (owner decision, DF-295): a cut-off step keeps doubling its
+        // room (1,024, 2,048, 4,096) until the MAX_REPLY_GROWTH cap, not just once.
+        if (opts.llmOptions?.num_predict === undefined && nextReply <= RESERVE_TOKENS * MAX_REPLY_GROWTH) {
+          // Same step, same history: the cut-off reply is dropped and never enters the conversation.
+          replyRetriedThisStep = true;
+          grownReplyTokens = nextReply;
+          addVisible(`\n\n[The reply limit was reached before this step finished; retrying it with ${nextReply} reply tokens.]\n\n`);
+          continue;
+        }
         return finish("error", "The model reached the reply limit of " + outputTokens +
-          " tokens before finishing, so this incomplete reply and any tool calls in it were not accepted. " +
+          " tokens" + (replyRetriedThisStep ? " even after automatic retries" : " before finishing") +
+          ", so this incomplete reply and any tool calls in it were not accepted. " +
           "Raise the reply-token limit (reasoning models spend part of it thinking) or use a shorter task, then retry.");
       }
 
       const integrityError = responseIntegrityError(allocation, counters);
       if (integrityError) return finish("error", integrityError);
+      replyRetriedThisStep = false;
 
       let parsed: ReturnType<typeof parseAgentToolCalls>;
       try { parsed = parseAgentToolCalls(assistantText, format, nativeCalls); }
@@ -711,10 +770,23 @@ export class HeadlessAgentSession {
       const recordedCalls = nativeCalls.length ? parsed.results.flatMap((result) => result.ok ? [{ id: result.call.id, function: { name: result.call.tool, arguments: result.call.parameters } }] : []) : undefined;
       messages.push({ role: "assistant", content: assistantText, ...(recordedCalls ? { tool_calls: recordedCalls } : {}) });
       ledger.turnCompleted(counters, assistantText.length + (recordedCalls ? JSON.stringify(recordedCalls).length : 0));
+      if (!parsed.hasAny && !actionNudgeIssued && needsContinuation(assistantText)) {
+        // v2.17.0 T138 (DF-293): a reply that only announces its next step is not
+        // an answer; continue once so the model makes the call it described.
+        actionNudgeIssued = true;
+        const noAction = guards.recordNoAction();
+        if (noAction.action === "halt") return finish("error", noAction.message);
+        messages.push({ role: "user", content: ANNOUNCED_ACTION_NUDGE });
+        // The desktop joins streamed text into one reply; keep the next step a new paragraph.
+        opts.onEvent?.({ kind: "token", text: "\n\n" });
+        continue;
+      }
       if (!parsed.hasAny) {
         // v2.17.0 T051 (DF-25): a final answer is completion, not a stalled
         // turn, so it is not counted (same rule as the extension AgentLoop).
         finalText = stripAgentToolCalls(assistantText, format);
+        // v2.17.0 T138 (DF-296): an answer with no visible text is not a finished task.
+        if (!finalText.trim()) return finish("error", EMPTY_REPLY_ERROR);
         return finish("done");
       }
       // A turn whose tool calls were all unparsable runs no tool yet continues,

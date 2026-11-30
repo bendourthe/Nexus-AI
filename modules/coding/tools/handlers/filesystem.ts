@@ -17,7 +17,7 @@ import type {
 import type { ConfirmationGate } from "../ConfirmationGate.js";
 import type { ToolOutputCache } from "../../storage/ToolOutputCache.js";
 import { matchesSecretPath } from "../../utils/secretPaths.js";
-import { classifyEditApply, noopEditMessage } from "./editNoop.js";
+import { adaptToFileLineEndings, classifyEditApply, noopEditMessage } from "./editNoop.js";
 import { escapeRegexLiteral, nearMissToken, takeNearMisses } from "./nearMiss.js";
 import { resolveInsideWorkspace, workspaceRoot as guardedWorkspaceRoot } from "./pathGuard.js";
 import { readCommandTeePage, resolveCommandTeePath } from "../../../../core/observability/CommandCompressor.js";
@@ -635,7 +635,8 @@ export class EditFileTool implements ToolHandler {
       );
     }
 
-    const applyKind = classifyEditApply(original, p.old_string, p.new_string);
+    const { oldString, newString } = adaptToFileLineEndings(original, p.old_string, p.new_string);
+    const applyKind = classifyEditApply(original, oldString, newString);
     if (applyKind === "missing") {
       return failResult(
         id,
@@ -644,7 +645,7 @@ export class EditFileTool implements ToolHandler {
       );
     }
     if (applyKind === "ambiguous") {
-      const occurrences = original.split(p.old_string).length - 1;
+      const occurrences = original.split(oldString).length - 1;
       return failResult(
         id,
         `old_string appears ${occurrences} times in path "${p.path}"; cannot apply ambiguously. ` +
@@ -655,7 +656,7 @@ export class EditFileTool implements ToolHandler {
       return { id, success: true, output: noopEditMessage(p.path) };
     }
 
-    const updated = original.replace(p.old_string, p.new_string);
+    const updated = original.replace(oldString, newString);
     const diff = createPatch(p.path, original, updated, "original", "modified");
 
     if (this._editMode === "plan") {

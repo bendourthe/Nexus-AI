@@ -34,7 +34,7 @@ describe("PromptBuilder", () => {
 
   it("build() includes base instructions", () => {
     const result = builder.buildSync(makeContext());
-    expect(result).toContain("Gemma Code");
+    expect(result).toContain("You are Nexus");
     expect(result).toContain("local agentic coding assistant");
   });
 
@@ -112,7 +112,7 @@ describe("PromptBuilder", () => {
       systemPromptBudgetPercent: 10,
     }));
     // Always-include sections (base + tools) survive
-    expect(result).toContain("Gemma Code");
+    expect(result).toContain("You are Nexus");
     // At least some conditional sections should be dropped due to tiny budget
     // (base + tools alone exceed 20 tokens, so they're included via alwaysInclude)
   });
@@ -122,7 +122,7 @@ describe("PromptBuilder", () => {
       maxTokens: 100, // extremely small
       systemPromptBudgetPercent: 10,
     }));
-    expect(result).toContain("Gemma Code");
+    expect(result).toContain("You are Nexus");
     expect(result).toContain("<|tool>");
   });
 
@@ -196,7 +196,7 @@ describe("PromptBuilder", () => {
       [...TOOL_CATALOG],
       131072,
     );
-    expect(result).toContain("Gemma Code");
+    expect(result).toContain("You are Nexus");
     expect(result).toContain("Sub-Agent Mode");
     expect(result).toContain("verification agent");
   });
@@ -242,7 +242,7 @@ describe("PromptBuilder", () => {
 
   it("default context includes identity paragraph", () => {
     const result = builder.buildSync(makeContext());
-    expect(result).toContain("offline via Ollama");
+    expect(result).toContain("running entirely offline on this machine");
     expect(result).toContain("Never fabricate");
   });
 

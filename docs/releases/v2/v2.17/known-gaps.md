@@ -5028,10 +5028,452 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Owner**: Next desktop build plan.
 - **Suggested next step**: Upgrade `tauri-build` (and the matching `tauri` crates) to a 2.7.x release that reads the new layout, which public reports place at 2.7.5 or later, then rerun the packaged window smoke and the frozen-installer Sandbox proof. Pinning the Windows workflows to Rust 1.99 is the fallback if the upgrade is not ready. When `tauri-build` reads `build.windows.staticVCRuntime`, the `STATIC_VCRUNTIME` override in `desktop/src-tauri/build.rs` can be removed (v2.16 BG-1).
 
+#### WN-38 - Desktop tests leave React state updates outside act()
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (T108 census)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: The full desktop suite prints 191 "not wrapped in act(...)" lines in 68 stderr blocks across 19 test files (ImageStudioPage, App, a11y, settings-routes, VideoLabPage, SettingsPage and others), from async state that settles after a test's last assertion. No assertion fails. T108 removed the jsdom Canvas and media notices and the two real React warnings, and left these visible rather than filtered.
+- **Suggested next step**: In each listed file, await the settling update (findBy queries or waitFor on the final state) before the test ends, one file at a time, and keep the census count from docs/releases/v2/v2.17/development/v2.17.0-harnessreliability-evidence.json falling to zero.
+
+#### BG-22 - The CI installer build cannot freeze without a staged media payload
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found while building the T113 candidate)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: Since commit bb6b660b (2026-11-06) `scripts/installer/build/nexus-installer.spec` refuses to freeze unless `scripts/installer/build/media-tools/ffmpeg-windows/` holds a verified ffmpeg and ffprobe pair staged by `build/stage-media-tools.py`, and that script never downloads. `.github/workflows/installer-build.yml` builds the VSIX, the shell and then runs PyInstaller with no staging step, so the hosted installer build fails at the freeze on this branch. The local T113 candidate was staged from the encoder pair the published installer had installed on this host (`N-126335-gb32f8d1c23-20260830`, ffmpeg sha256 765c0965..., ffprobe sha256 382ddf1b...).
+- **Suggested next step**: In T126's pipeline reconciliation, add a pinned, hash-checked download of the Windows encoder pair to `installer-build.yml` (and `release.yml` where it freezes the installer), stage it with `stage-media-tools.py`, and confirm the hosted freeze.
+
+#### DF-276 - The first Agents turn on a cold model never fit the 4,096-token cold window
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T118)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: With the Context window on Auto and a model that is neither loaded nor configured with a `num_ctx`, `HeadlessAgentSession` sent a fixed cold bound of min(4096, model maximum). The installed candidate's default tool schemas alone are about 2,736 tokens, so the first turn with Gemma 4 12B refused before inference: "Context window is full: estimated input 3218, reply reserve 1024, framing reserve 200, window 4096". The earlier cold-4k budget proof (v2.17.0-budget-evidence.json) passed with 10 tools and 2,440 input tokens; the default tool set has grown since.
+- **Resolution**: A cold request now steps up the same supported windows the Coding page offers (4,096, 8,192, 16,384, 32,768) only while the mandatory request does not fit, never past the verified model maximum and never to the advertised maximum. Configured and loaded windows are unchanged. Tests: `tests/unit/runtime/HeadlessAgentSession.test.ts` ("grows a cold window ..." and "never grows a cold window past the verified model maximum").
+
+#### DF-277 - Settings lists models as Downloaded that the Agents and Chat pickers do not offer
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T118)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: The pickers deliberately offer only models in `~/.nexus/selected-models.json` (installer choices plus in-app downloads). A fresh desktop-only install on a host whose Ollama already held models recorded no selection, so Agents showed only "Get more models" while Settings > Models listed nine agentic models under Downloaded with a Remove button and no way to adopt them. The only product path that fixed it was re-running the installer with the model selected.
+- **Suggested next step**: Offer an "Add to my models" action on a downloaded but unowned Settings row that appends it to `downloadedSinceInstall` through the existing ownership writer, and show the Agents empty state's link to that row.
+
+#### DF-278 - edit_file never applied a model's LF text to a CRLF file
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T118)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: Both edit channels (the headless `edit_file` used by the desktop sidecar and the VS Code `EditFileTool`) share `classifyEditApply`, an exact substring match. On the installed candidate, Gemma 4 12B sent `old_text` with `\n` for a fixture whose files use `\r\n`, so both approved edits returned "old_text not found in file" and the turn ended with the tests still failing. Any Windows checkout with CRLF endings hits this.
+- **Resolution**: `adaptToFileLineEndings` in `modules/coding/tools/handlers/editNoop.ts` uses the CRLF forms of `old_text` and `new_text` only when the file is CRLF, the given text is absent, and its CRLF form (or an already-applied CRLF replacement) is present. Exact matches and LF files are unchanged, and inserted text keeps the file's endings. Both channels call it. Tests: `tests/unit/tools/editLineEndings.test.ts` (the headless test fails with the adaptation removed).
+
+#### DF-279 - The composer's running-turn beam painted a wedge across the input fill
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (operator report during T118)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: `.nexus-accent-beam::before` declared the standard `mask` and `mask-composite: exclude` before the prefixed `-webkit-mask` shorthand, which reset the composite. In the installed WebView2 (Edge 158) the computed `mask-composite` was `add, add`, so the conic gradient showed through the whole composer instead of only its 1.5 px border ring.
+- **Resolution**: The prefixed pair now comes first and the standard pair last; injected into the running candidate, the computed composite became `exclude, exclude` and captures show the beam only on the outline. Test: `desktop/tests/accentBeamMask.test.ts` (fails on the old order).
+
+#### DF-280 - A loaded model asked to "switch" to itself under its catalog id
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T118)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: After one Agents turn loaded Gemma 4 12B, every later prompt opened "Switch to a different model? ... gemma4:12b is loaded. Switching to gemma-4-12b-it-gguf unloads it first" and held the prompt until answered. Sessions start with the folded runtime id (`foldModelId`), but `sameModel` in `desktop/src/shared/models/gpuBusy.ts` compared bare names (`gemma4` against `gemma-4-12b-it-gguf`), so the residency check counted the target's own runtime tag as a foreign incumbent.
+- **Resolution**: `sameModel` first compares the folded ids of both names, then falls back to the existing bare-name rule. Test: `desktop/tests/residency-incumbent.test.ts` ("treats a loaded runtime tag as the catalog id that folds to it", fails before the fix).
+
+#### DF-281 - Agent steps on a reasoning model always stopped at the 1,024-token reply limit
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T118)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: In two installed Agents runs, Gemma 4 12B read the fixture, ran the failing tests, and then spent the default 1,024 reply tokens reasoning before its edit, so the step was refused with "The model reached the reply limit of 1024 tokens before finishing". The message advised raising a reply limit the Agents page has no control for.
+- **Resolution (owner decision 2026-11-27: adaptive retry)**: With the default reply budget (no explicit `num_predict`), a step the limit cuts off is retried once with double the reply room; the cut-off reply never enters the conversation, a visible note says a retry happened, and the larger room is kept for the run up to 4x the default (4,096 tokens). Each later step may retry once. An explicit `num_predict` (for example the golden-eval cap) is never overridden. Tests: `tests/unit/runtime/HeadlessAgentSession.test.ts` ("retries a default-budget step once ..." and "stops after one default-budget retry per step ...").
+
+#### DF-282 - The transcript showed errors, warnings and tool output as one grey paragraph
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (operator report during T118)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: A failed agent turn, a failed tool and a traceback looked like any other reply, and tool results rendered in a paragraph that collapsed their line breaks, so a node:test failure read as one block of text.
+- **Resolution**: A turn that ended in error is drawn with an even red-tinted border, a faint red fill and an "Error" label (`ChatMessage.tone`); a turn that stopped at the step limit gets the amber "Warning" form with a notice. Tool cards carry an even severity-tinted border (red failed, amber interrupted), and results render as monospace with their lines kept and a scroll bound. Per the owner's direction the same day, no element uses a one-sided left accent bar: the bars on the dashboard module cards, the session/folder tree (folder color now on the folder icon) and the reasoning disclosure were removed too. Command output and failed tools color each line: errors red, warnings amber, stack frames muted (`desktop/src/shared/chat/outputSeverity.ts`); file contents are never line-colored. Tests: `desktop/tests/transcript-severity.test.tsx`.
+
+#### DF-283 - Desktop agent runs used a fixed 12-step budget while VS Code used the hardware tier's
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T118)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: The sidecar never passed a step budget, so every desktop Agents turn used `DEFAULT_HEADLESS_MAX_ITERATIONS` (12). The VS Code extension applies its hardware tier's `maxAgentIterations` (10, 20 or 30 by VRAM; 20 on the 16 GB host). The installed journey on Gemma 4 12B ended at 12 steps, after reading the fixture and running the tests three times without an edit, and the turn showed no reason for stopping (DF-282 added the step-limit notice).
+- **Resolution (owner decision 2026-11-27: match the tier)**: `desktop/sidecar/src/coding/agentStepBudget.ts` detects the GPU once with the shared `GpuDetector`, classifies it with the same `classifyTier`/`getTierConfig`, and the runner passes that budget to every run; a failed probe uses tier 2, the extension's own default. Tests: `desktop/tests/agent-step-budget.test.ts`.
+
+#### DF-284 - A stopped turn left its unrun tool card spinning as "running"
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T118)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: In the installed cancel-before-second-write journey, Stop run at the second `create_file` approval correctly left `notes/b.txt` unwritten, but the live transcript kept that card as running with no result and no note, so the turn looked unfinished. The stored history already marked it interrupted (it restored that way after a restart).
+- **Resolution**: When a turn has ended, a card still marked running is shown as interrupted ("Interrupted before a result was saved."), and a user-stopped turn says "Stopped." without a warning color. Tests: `desktop/tests/transcript-severity.test.tsx`.
+
+#### DF-285 - The VS Code extension never listed an Ollama-served agentic model
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T118, VS Code channel)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: In an isolated VS Code 1.148.0 profile with the candidate VSIX and an owned, served `gemma-4-12b-it-gguf`, the status bar read "No agentic model" and selecting it showed "No installer-or-Settings-owned agentic models". `listOwnedAgenticModels` checks presence against Ollama tags plus `~/.nexus/models/weights`, but both extension callers (the status-bar picker and `/model`) passed no tags, so every Ollama-served model (all language models; the weights folder only holds media models) looked absent. Present since v2.4.6 (0ef11b38).
+- **Resolution**: The feed takes an optional `listModelNames` (a failing lister counts as no tags), and both callers pass `src/activation/ollamaModelNames.ts`, which reads the configured `nexus.llm.ollamaUrl` through the LLM module's headless client (no new Ollama access outside `modules/coding/llm`; dependency-cruiser clean). Tests: `tests/unit/config/ownedAgenticFeed.test.ts` (runtime tag `gemma4:12b`, fails before the fix; unreachable runtime).
+
+#### DF-286 - The VS Code extension never saved chat history or SQL memory on a fresh profile
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T138)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: `initStore` and `buildMemorySubsystem` open `chat-history.db` and `memory.db` inside the extension's global storage folder, which VS Code does not create. In the isolated profile the folder never existed, both opens threw, and the catches returned a null store and a disabled memory subsystem without a log line, so sessions were not saved.
+- **Resolution**: Both create the folder first; a history failure is now logged. Test: `tests/unit/panels/ChatPanelInit.storage.test.ts` (fails before the fix).
+
+#### DF-287 - The VS Code extension sent the catalog model id to Ollama and every turn failed with 404
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T138, after DF-285)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: Once DF-285 let the picker select an owned model, the extension wrote its catalog id (`gemma-4-12b-it-gguf`) to `nexus.llm.modelName` and sent that id to Ollama, which serves the runtime tag `gemma4:12b`; each turn ended with "Stream error: Ollama chat request failed: Not Found" after a one-second thought row. The desktop folds ids with `foldModelId` before each session; the extension client did not.
+- **Resolution**: The extension `OllamaClient` folds the model id in `streamChat` and the native-tool probe (idempotent for runtime tags). Test: `tests/integration/ollama-client.test.ts` ("sends a catalog id to Ollama as the runtime tag it folds to", fails before the fix).
+
+#### DF-288 - A timed-out approval card in VS Code kept live buttons that answered nothing
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T138)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: `ConfirmationGate` skips an unanswered `run_terminal` confirmation after 60 seconds but never told the webview. In the installed VSIX the "Apply" and "Skip" buttons stayed live after the skip and clicking them did nothing; the agent retried `node --test` twice more, stacking three dead cards in a 301-second turn. An expired numbered permission prompt also kept its document-wide key listener, so the next Enter, digit or y/n typed in the composer was taken as an answer to a prompt that no longer existed.
+- **Resolution**: The gate posts `confirmationExpired` on both timeout paths (a closed webview cannot block the skip); the webview removes that card's buttons, adds "No answer within 60 seconds, so this was skipped." and the permission prompt drops its key listener. Tests: `tests/unit/tools/ConfirmationGate.test.ts` and `tests/unit/panels/webview/confirmationExpired.runtime.test.ts` (they assert the expiry message and the retired card, which the old code never produced; not re-run against the old code).
+
+#### DF-289 - The VS Code chat never drew history, rendered replies or diffs because its CSP requires Trusted Types
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T138, restore after restart)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: Since v0.6.0 (commit 506f43ee) the chat, Memory and Traces pages set `require-trusted-types-for 'script'` in their CSP, but no Trusted Types policy existed. In VS Code every `innerHTML` write threw "This document requires 'TrustedHTML' assignment", so a restored tab stayed empty although its engine was bound to the stored session (a probe message was saved to that session, 17 to 36 rows), the Markdown reply never replaced the streamed text, diff previews and the Traces view stayed blank. jsdom does not enforce Trusted Types, so the unit tests passed.
+- **Resolution**: The chat and Traces scripts write HTML only through one named policy each (`nexus-chat`, `nexus-traces`) over markup the host already sanitized (DOMPurify) or escaped; empty clears use `replaceChildren()`. The CSP is unchanged. The four page titles that still said "Nexus Code" now say "Nexus AI Studio". Test: `tests/unit/panels/webview/trustedTypes.runtime.test.ts` enforces the browser rule in jsdom and checks that no script writes `innerHTML` outside its policy (not re-run against the old code).
+
+#### DF-290 - A greeting drew a "[SYSTEM] Task cannot complete without verification" nudge shown as a user bubble
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (owner report during T138, 2026-11-28)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: The VS Code pass-state gate asked for a verification run before any final reply, so "Hi" got the nudge and a second, apologetic answer. The nudge is stored as a user row, so the panel drew it as a blue user bubble when it redrew the history.
+- **Resolution**: The gate applies only after a successful file edit in the same user message. The panel draws stored `[SYSTEM]` rows as activity notes and stored `<|tool_result>` rows as the same collapsed tool-result rows a live turn shows, and a restored tab names its header after the session. Tests: `tests/unit/tools/AgentLoop.test.ts` (greeting case; nudge cases now edit first), the two guardrail integration tests, `tests/unit/panels/webview/agentTimeline.runtime.test.ts`, `composerAttachments.runtime.test.ts`.
+
+#### DF-291 - The VS Code agent called itself "Gemma Code"
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (owner report during T138, 2026-11-28)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: The extension's system prompt still opened with "You are Gemma Code ... via Ollama" (the pre-v1.0 name); the desktop agent already said "You are Nexus". The owner's rule: the agent is always "Nexus", whichever model runs it.
+- **Resolution**: One identity line, `NEXUS_IDENTITY` in `modules/coding/chat/PromptBuilder.ts`, names the agent Nexus and tells it never to use another name; the three specialist snapshots follow. Test: `tests/unit/chat/PromptBuilder.identity.test.ts`.
+
+#### DF-292 - The model's thinking was dropped in both coding channels and could not be read
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (owner report during T138, 2026-11-28)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: Ollama returns a reasoning model's thinking in `message.thinking`, and the reasoning splitter separates it for models that open reasoning in the prompt. The VS Code agent loop and the desktop headless session both discarded it, so the user saw only a long "Thinking..." and the Chat pillar was the only place reasoning appeared. In VS Code the "Thinking..." dots were period characters on the text baseline.
+- **Resolution**: Both engines forward thinking for display only (never into the reply, history or tool-call parse): VS Code posts `reasoningDelta`, shown as a collapsed "Thought for Ns" block in an activity timeline (one dot per step, no rail, per the no-left-bar rule); the desktop runner maps it to the existing `reasoning_delta` event, which the existing collapsed `ReasoningDisclosure` shows. The dots are drawn and centered. Restored VS Code sessions do not show past thinking, because it is not stored. Tests: `tests/unit/tools/AgentLoop.reasoning.test.ts`, `desktop/tests/headless-agent-runner.test.ts`, `tests/unit/panels/webview/agentTimeline.runtime.test.ts`.
+
+#### DF-293 - A reply that only announced its next step ended the turn
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T138 after DF-290)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: In the installed VSIX, Gemma 4 12B answered the fix-the-tests task with "I will start by listing the contents of the current directory..." and no tool call, and the turn ended after one step. Before DF-290 the blanket verification nudge pushed such replies on by accident; the desktop session never had a rule for them.
+- **Resolution**: `modules/coding/tools/announcedAction.ts` recognizes a tool-less reply that ends by announcing a concrete action ("I will start by listing", "Let me read"; not "Let me know"). Both engines continue it once per user message with a `[SYSTEM]` note (shown as an activity row) and count it toward the no-action budget; a second announcement is accepted as the answer. Test: `tests/unit/tools/announcedAction.test.ts`.
+
+#### DF-294 - The VS Code agent stopped at the 1,024-token reply limit (DF-281 was desktop only) and drew steps out of order
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T138)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: The owner's DF-281 decision (retry a cut-off step once with double the reply room) was built into the desktop `HeadlessAgentSession` only, so the installed VSIX fix-the-tests turn still ended with "The model reached the reply limit of 1024 tokens" (fixture left 0/2). The same turn showed every "Thought for" block at the top and every tool result below: a step that called a tool never closed its reply bubble, so each later thinking block was inserted above that early bubble.
+- **Resolution**: `AgentLoop` retries a step cut off by the default reply budget once with double the room, keeps the larger room for the run up to `MAX_REPLY_GROWTH` (now shared from `outputBudget.ts`), shows the same notice outside the reply, and reports "even after one automatic retry" when the retry is cut off too. In the webview, a reply bubble that is no longer the last row is kept as that step's narration and the next step streams into a new bubble, so thinking, text and tools stay in step order; an empty bubble shows no dot. Tests: `tests/unit/tools/AgentLoop.reasoning.test.ts` (two retry cases), `tests/unit/panels/webview/agentTimeline.runtime.test.ts` (step order).
+
+#### DF-295 - One reply-limit retry was not enough for Gemma 4 12B's last coding step
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (owner decision during T138, 2026-11-28)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: After DF-294, the installed VSIX fix-the-tests turn ran nine tool steps in order and then cut off its final step at 2,048 tokens after the single DF-281 retry; the desktop had the same result earlier in T118. A run could already grow its reply room to 4,096 (`MAX_REPLY_GROWTH`), but a single step could not reach it.
+- **Resolution (owner chose "retry up to 4x")**: In both engines a cut-off step keeps doubling its reply room (1,024, 2,048, 4,096) until the cap; the error then says "even after automatic retries". The chat panel also names each tool row after its tool ("✓ read_file"), live and on restore. Tests: `tests/unit/runtime/HeadlessAgentSession.test.ts`, `tests/unit/tools/AgentLoop.reasoning.test.ts`, `tests/unit/panels/webview/agentTimeline.runtime.test.ts`.
+
+#### DF-296 - A step that only thought and returned an empty reply ended the turn silently
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T138 after DF-295)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: In the installed VSIX, the fix-the-tests turn showed "Thought for 3s" and "Worked for 25.6s" and nothing else: the model thought, then stopped normally with no visible text and no tool call, and both engines accept a tool-less reply as the final answer, even an empty one (the desktop returned an empty answer as "done").
+- **Resolution**: The DF-293 continuation also applies to an empty tool-less reply (`needsContinuation`); if the reply after it is still empty, both engines end the turn with an explicit error (`EMPTY_REPLY_ERROR`) instead of an empty answer. Tests: `tests/unit/tools/announcedAction.test.ts` (three empty-reply cases).
+
+#### DF-297 - A pasted image never reached the coding model: the request budget refused every image
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T138, paste and drop leg)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: In the installed VSIX the composer accepted a pasted PNG and an Explorer-dropped file (both chips shown, the host notice listed both), but the turn failed at once with "Image token cost is unknown for this coding request." Since 0ae0908d the request budget refuses any image because it cannot count its tokens, and its byte estimate would also have counted the base64 data as text. So the T135 image paste could never work in either coding channel.
+- **Resolution**: `modules/coding/runtime/imageTokenCost.ts` holds measured costs per runtime tag. gemma4:12b was measured on this host (Ollama 0.32.15): an image costs at most 258 prompt tokens whatever its size, and two images add the sum; 264 is reserved per image. `allocateRequestBudget` counts each image at that cost instead of its base64 bytes, in the estimate and in the conservative byte bound, and still refuses images for any unmeasured model. Both engines pass the cost. Test: `tests/unit/runtime/imageTokenCost.test.ts`.
+
+#### DF-298 - Stop did nothing while an approval card was waiting in VS Code
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T118 VS Code cancel-before-second-write leg)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: The agent wrote `notes/a.txt` after approval, then waited on the `notes/b.txt` card. Pressing Stop 41 times over 60 seconds had no effect: `AgentLoop.cancel()` only sets a flag and aborts the model stream, while the loop sat awaiting `ConfirmationGate.request`, which resolves only on an answer or its 60-second timeout. The second file was correctly never written, but the turn stayed busy for a minute and the card then read "No answer within 60 seconds".
+- **Resolution**: `ConfirmationGate.cancelPending()` skips every waiting confirmation and prompt at once; `ChatMessageRouter` calls it on `cancelStream` before cancelling the turn, and the card reads "Stopped before this was answered, so it was skipped." Tests: `tests/unit/panels/ChatMessageRouter.cancel.test.ts`, `tests/unit/tools/ConfirmationGate.test.ts`, `tests/unit/panels/webview/confirmationExpired.runtime.test.ts`.
+
+#### DF-299 - Every installed Chat turn failed: the IPC client dropped the user message id
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T112 on candidate 225614ba)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: In the installed app every Chat send, in new and moved chats alike, ended with "(chat unavailable) sidecar request error: chat.session.sendMessage: The submitted user message is not the current durable turn. Reload the chat before retrying." ChatPage saves the user message with id `<baseId>-user` and sends the same id as `userMessageId`; the sidecar (bb6b660b) accepts the turn only when the stored last user message carries that id. `ipcChatExplorerClient.appendMessage` forwarded neither `id` nor `expectedOwner` nor `turnState`, so the store gave the row a random UUID and rejected the turn. Unit tests used in-memory explorer clients, so the production IPC path was never exercised.
+- **Resolution**: The production client forwards `id`, `expectedOwner` and `turnState`, all accepted by the strict `ChatExplorerAppendMessageRequest`. Test: `desktop/tests/ipcChatExplorerClient.append.test.ts` (asserts the forwarded fields and that the sidecar schema accepts the request).
+
+#### DF-300 - The Chat composer showed raw context-pressure text and unstyled compact buttons
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T112)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: Under the Chat composer the context breakdown rendered as run-together text ("prompt: unknownunaccounted: 148total: 148remaining: 261996") next to browser-default "Compact thread" and "Undo compaction" buttons.
+- **Resolution**: `ContextUsage` renders one muted, spaced, extra-small line; `CompactControl` uses small pill buttons matching the Context pill and dims disabled ones. Existing tests (`contextAccounting.test.tsx`, `ChatPage.compaction.test.tsx`) pass unchanged.
+
+#### DF-301 - Memory recall never matched a natural question
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T112 on candidate 0b9f92ca)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: In the installed app a Chat turn in "Project Alpha" stored "the deploy target for this project is staging-blue-7" as an episodic row scoped to that folder. After a full quit and relaunch, a new chat in the same folder asked "What is the deploy target for this project?" and the model answered "not known": no memory reached it. Recall built its FTS5 query with `sanitizeFtsQuery`, which quotes every word and joins them with spaces, an implicit AND, so a stored turn matched only if it contained every word of the question ("answer", "short", "sentence"...). The semantic candidate pool used the same AND filter.
+- **Resolution**: `recallFtsQuery` (core/storage/embeddingUtils.ts) ORs the question's meaningful words, drops common stopwords, and lets BM25 rank rows with more and rarer matches first. Episodic keyword recall, semantic keyword recall and the semantic candidate pool use it; the chat explorer and history search boxes keep the all-words `sanitizeFtsQuery`. Scope filtering is unchanged. On candidate 2d45fc44 a semantic fact imported with the CLI into "Project Alpha" was still not recalled: below the hybrid threshold (every new profile) `MemoryStoreHybridAdapter` matched the WHOLE question as a substring. It now ranks the BM25 index it already builds over the same meaningful words (`recallTerms`), keeping the substring test only when no term matches. Tests: `tests/unit/storage/EpisodicMemory.test.ts` (natural question found in its folder scope, not in a sibling), `tests/unit/storage/embeddingUtils.test.ts`, `tests/integration/memory/small-corpus-recall.test.ts`.
+
+#### DF-302 - Quitting the app mid-reply left no interrupted record and lost the partial Chat reply
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T112 on candidate 6b216b4d)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: A Chat reply was streaming (220 characters visible) when the window was closed; every process exited. After relaunch the chat shows the user message with no reply, no "interrupted" marker and no retry control; the stored transcript holds only the user row. Stop during streaming does persist the partial reply once as `interrupted`/`aborted`, and sending again in the same chat answers normally, so recovery works but the partial text and the interruption are not recorded.
+- **Suggested next step**: On shutdown, have the sidecar's Chat session manager commit the in-flight partial as an `interrupted` assistant row through the existing transcript owner (the Stop path already produces that row); or, at minimum, have ChatPage mark a trailing unanswered user turn as interrupted with a Retry control on load.
+- **Resolution** (owner decision 2026-11-28: "Mark + Retry"): when a chat loads and its last stored row is an unanswered question with no reply running, ChatPage shows "Interrupted when the app closed. No reply was saved." with a Retry button. Retry resends that stored question under its own id, which the sidecar already accepts as the current durable turn, so no duplicate question is written. A question whose id cannot be resent that way, or that carried attachments (their bytes are not kept in the row), shows the marker without Retry and asks the user to send again. The partial reply text is still lost on quit, by decision. Tests: `desktop/tests/ChatPage.interrupted.test.tsx` (three cases).
+
+#### DF-303 - Agents failed "Context window is full" after any Chat use
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T112 on candidate 6b216b4d)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: With the Window on Auto, a first Coding turn needs about 4,400 tokens (tool contracts plus a 1,024 reply). DF-276 lets a cold request grow along 4,096/8,192/16,384/32,768, but Chat had already loaded gemma4:12b at 4,096, so the run read the window as `loaded`, did not grow, and failed before any tool ran: "Context window is full: estimated input 3162, reply reserve 1024, framing reserve 200, window 4096."
+- **Resolution**: An Auto run whose loaded window cannot hold the mandatory request grows along the same ladder within the verified maximum and sends the larger window explicitly (reported as `cold-request`); a loaded window that already fits is kept, so small turns do not reload the model. Tests: `tests/unit/runtime/HeadlessAgentSession.test.ts` (two cases).
+
+#### DF-304 - The installed desktop never shows a memory the user can Forget
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T112)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: The Forget controls (approve, reject, cancel; DF-216) live in the Agents page's Memory tab, which lists the four layers for the session's workspace scope. In the installed app that tab is empty in every layer: desktop Coding runs record no memory, Chat records its turns under the chat folder's scope (Chat has no memory view or Forget control), and `memory.code.ingest` writes a separate code index, not these layers. So the DF-216 predicates cannot be exercised through the installed product, though the forget IPC and coordinator exist.
+- **Suggested next step**: Either show Chat folder memories (episodic and semantic) with Forget in a Chat-side memory view, or have Coding runs record session memory under the workspace scope so the existing Memory tab has rows; then requalify DF-216 on the installed product.
+- **Resolution** (owner decision 2026-11-28: "Chat memory view"): a Chat folder's context menu gains "Memory", which opens the existing Memory panel for that folder's scope with the existing Forget flow (approve, reject, cancel, expiry; closing the view cancels a pending confirmation). The sidecar's `coding.memory.snapshot` and `coding.memory.forget.prepare` accept a second owner key, `chat-folder:<folderId>`, resolved on every call to the folder's scope and name, so a deleted folder refuses and a record from another folder is refused. No protocol schema changed. Tests: `desktop/tests/chat-folder-memory-forget.test.ts` (folder-only listing, approved delete, sibling intact, foreign record and deleted folder refused) and a `FolderTree.test.tsx` case for the menu entry.
+
+#### DF-305 - Chat measures context against the catalog window, not the window it runs at
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T112 on candidate p9f, installer c2c06712)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: Chat sends no context-window option, so Ollama runs it at its default; `ollama ps` showed gemma4:12b loaded at CONTEXT 4096. The composer's Context bar and the compact threshold divide by the model picker's catalog window (256K for Gemma 4 12B). A long Chat therefore reads 0%, the compact control (shown at 50% of the window) never appears, and Ollama silently drops the oldest context once the conversation passes 4,096 tokens. Compact, restart and undo could not be exercised on the installed product for T112; they are covered only by `desktop/tests/ChatPage.compaction.test.tsx` against canonical SQLite.
+- **Suggested next step**: Either have Chat request an explicit window (the Coding pillar's Auto ladder within the verified maximum, DF-276/DF-303), or measure the Chat bar against the window actually loaded; then requalify compact/restart/undo on the installed product.
+- **Resolution** (owner decision 2026-11-28: "Grow the window"): `core/chat/chatContextWindow.ts` defines the Chat ladder (4,096, 8,192, 16,384, 32,768, the Agents values), a 2,048-token reply reserve and the Chat ceiling (top step, or a smaller model maximum). The Chat runner inspects the runtime and sends `num_ctx` explicitly: a loaded window that holds the request and is within the ceiling is kept (no reload), otherwise the smallest step that holds the request plus the reserve. A runtime that cannot report its window fails the turn with "Could not determine the context window: ..." instead of truncating silently. The composer's Context bar and compact threshold measure against the ceiling, so compaction is offered at half of it (16,384 tokens for Gemma 4 12B). Larger windows use more GPU memory and the model reloads when the window grows. Tests: `tests/unit/core/chat/chatContextWindow.test.ts`, `desktop/tests/chat-context-window.test.ts` (kept loaded window, ladder growth, failure reason).
+
+#### DF-306 - Chat and memory search cannot be reached from the installed app's UI
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T117 on candidate p9g, installer cfe1a198)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: The only search box (chat titles, messages, folders and memories; T060) is in the Dashboard's top bar. Since v2.2.4 the root path redirects to Chatbot, cold start replaces any stored path with `/chatbot` (`normalizeActiveRoute`), and no navigation item, button or shortcut links to `/dashboard`. An installed user therefore cannot search at all. T117 reached the search only through an in-app route change; the search itself behaved correctly.
+- **Suggested next step**: Give search an entry point in the default UI (for example a search control in the Chat sessions header that opens the same top-bar search and its hit navigation), then requalify T117 through that control.
+- **Resolution** (owner decision 2026-11-29: "Search in Chat header"): the Chat Sessions header leads with a search icon (`folder-tree-search`), and Ctrl+K opens the same panel. `ChatSearchPanel` renders the Dashboard's `TopBar` search (folders, chats, messages, memories) without its bell and gear (`hideActions`); a chat or message hit opens that chat, a folder hit selects the folder, Escape or Close dismisses it. Tests: `desktop/tests/ChatPage.search.test.tsx` (header icon finds a message and opens its chat; Ctrl+K and Escape).
+
+#### DF-307 - Long pasted messages filled the transcript and the composer showed raw context labels
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (owner review of candidate p9h during T117, 2026-11-29)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: A 20,000-character user message rendered in full and filled the view. Under the composer, `ContextUsage` listed raw accounting labels ("prompt: unknown unaccounted: 5363 total: 5363 remaining: 27405"), and it and the compact buttons appeared whenever any count was not itemized, which is always when the runtime reports no prompt size, so they showed at 16%.
+- **Resolution** (owner decision 2026-11-29, option A): a user message over 1,200 characters or 24 lines shows a 600-character or 12-line preview with "Show full message (N characters)" and "Show less"; storage and the request keep the full text, and assistant replies are unchanged. `accountContext` exposes `pressure` (at least half the window); the context line and Compact thread appear only under pressure (Undo also while a compaction can be undone), as one plain line "N of M tokens used" with the breakdown in its tooltip. Tests: `desktop/tests/MessageBubble.longUser.test.tsx`, `desktop/tests/contextAccounting.test.tsx`.
+
+#### DF-308 - Idle desktop motion uses about two CPU cores and keeps running while minimized
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T115 on candidate p9i, installer 7cef58fb)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (DF-4)
+- **Reason**: On the qualification laptop (360 Hz Intel Iris Xe display, RTX 3080 Ti Laptop GPU, on mains power) the idle installed shell used about 190-204% of one CPU core (about 10% of the machine) on Chat, Agents and Images alike: the WebView2 GPU process about 131% and the renderer about 63%; the sidecar 0%. Emulating `prefers-reduced-motion: reduce` dropped it to 2%, so the decorative motion is the whole cost. `ConstellationBackground` redraws on every animation frame with no cap, so a 360 Hz display draws about 350 frames per second (measured 352 fps; main thread busy about 28% of the time). Minimizing the window did not pause it: `document.hidden` stayed false in the minimized WebView2 and the loop kept running at about 348 fps with the same CPU. Battery drain was not measured (the laptop was on mains power at 100%).
+- **Suggested next step**: Cap decorative animation to a fixed rate independent of the display refresh, and pause it when the native window is minimized or hidden using the Tauri window state rather than `document.hidden`; then requalify DF-4 by measuring the same process-tree CPU visible, minimized and restored.
+- **Resolution** (owner decision 2026-11-29: "Cap and pause"): `desktop/src/motion/windowVisibility.ts` adds `createFrameLimiter()` (at most `MOTION_FPS` = 30 draws per second on any display, reporting elapsed 60 Hz steps, at most 4 after a gap) and `subscribeWindowHidden()`/`isWindowHidden()` (page hidden OR the Tauri window minimized or not visible, re-checked on resize, focus, blur and visibility changes; `core:default` already grants these window getters). `ConstellationBackground` advances by elapsed 60 Hz steps, so its drift no longer runs 6x fast on a 360 Hz display; `MetalAccent` and `AgentStateOrb` are time-based and only skip draws. All three pause on the combined hidden signal. Tests: `desktop/tests/motion-frame-budget.test.ts` plus the existing constellation, metal and orb suites. Measured on installed p9j: visible idle 23% of one core (from about 200%), minimized 2% (paused), restored 29%. On p9k a second source showed: the composer's CSS accent beam breathes while the message box is focused, and its masked border repainted every display frame, about 38% of one core on its own (26% unfocused, 64% focused). Both CSS beams now step at the same budget (`steps(72)` over the 2.4 s sweep, `steps(33)` per 1.1 s half-breath, about 30 changes per second); an in-page trial of that timing measured 44% focused. Test: `desktop/tests/motion-css-budget.test.ts`.
+
+#### DF-310 - The composer beam kept animating under reduced motion
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T115 on candidate p9k, installer c89b6488)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (DF-2, DF-4)
+- **Reason**: With `prefers-reduced-motion: reduce` emulated in the installed WebView2, the composer beam correctly carried `data-reduced-motion="true"`, but its computed `::before` animation was still `nexus-beam-breathe`. The reduced-motion rule (`.nexus-accent-beam[data-reduced-motion="true"]::before`, one attribute) lost on specificity to the playing rules (two attributes), so the halt-not-slow contract did not hold for the beam; unit tests in jsdom do not compute cascade specificity for pseudo-elements.
+- **Resolution**: the rule is `.nexus-accent-beam[data-reduced-motion="true"][data-beam-mode]::before`, equal in specificity and declared after the playing rules, so it wins; in the live page it computed `animation: none`. Test: `desktop/tests/motion-css-budget.test.ts` (rule exists, comes after the breathing rule, sets `animation: none`).
+
+#### DF-309 - The model-loading bar took the caption's width in the real renderer
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T119 on candidate p9j, installer 8d26efde)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (WN-9)
+- **Reason**: Measured in the installed WebView2 while a cold Chat model loaded (49 samples over 15 s): the track stayed 93 px wide while the caption changed 16 times, so it no longer grows and shrinks with text, but it was 93 px instead of its fixed 22rem track. The loading column sits in a centered parent (`alignItems: center`), which shrink-wraps it to its widest child, the "Loading model" caption; the bar's `width: 100%` then resolves against that. This is the same containing-block class WN-9 describes and jsdom cannot compute. The code's stated design is a fixed track that never depends on text, with the clock row matching the bar while loading.
+- **Resolution**: the loading-phase column in `PendingWork` takes `width: PROGRESS_BAR_MAX_WIDTH` (22rem) with `max-width: 100%`, so the bar is the reference width and still shrinks on a narrow pane; the generating pill is unchanged. Test: `desktop/tests/MessageBubble.longUser.test.tsx` (loading column width), plus the existing inline-style math guard.
+
+#### DF-311 - The installer seeded the media venv from the Microsoft Store Python alias
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T114 on the p9l installer, ba8fe1c7)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: A headless install selecting media models failed with "Diffusion environment creation failed: Error: [WinError 2] The system cannot find the file specified" and left the image and video runtime not ready (VENV_CREATE_FAILED). `RuntimeProvisioner._source_python` tried `python3` before `python`; on Windows `python3` resolved to the Store app-execution alias (`...\Microsoft\WindowsApps\python3.exe`), so `-m venv` recorded a home inside the per-user Store package. Under the isolated qualification home that package path did not exist; on any machine it ties the media venv to a per-user Store install. The owner's existing working venv was built from the regular Python 3.12 install. The failed attempts left two empty `venv.staging-*` folders in `%LOCALAPPDATA%\Nexus\python`, which were removed; the existing `venv` was not touched (last modified 2026-09-07).
+- **Resolution**: on Windows the provisioner tries `python` before `python3` and skips any interpreter under `Microsoft\WindowsApps`; other platforms keep `python3` first. Tests: `scripts/installer/tests/test_runtime_provisioner.py` (Store alias skipped, regular install chosen, only-aliases returns none; alias detection).
+
+#### DF-312 - A refused image job showed an empty reply instead of its reason
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T114 on candidate p9m, installer e7a41a02)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (DF-91 item 5)
+- **Reason**: A SANA image job failed at once with "image runtime is not ready: no CUDA torch in the diffusion Python environment (torch is missing or a CPU-only build)" (the qualification profile had omitted `gpu_vendor`, so the headless install chose the CPU torch build). The Images page treats that message as a runtime-repair case and builds a repair card from `diffusion.runtime.status`, which still read "ready"; `imageRecoveryState` returns nothing for "ready", and the page cleared the content, so the reply was an empty bubble with only a time stamp and nothing was saved to the transcript. The Videos page already fell back to the error text.
+- **Resolution**: both Images paths (job error events and `markMediaRuntimeFailure`) keep "Generation failed: <reason>" when no repair card exists and save it to the transcript, matching the Videos page. Test: `desktop/tests/ImageStudioPage.test.tsx` (runtime reports ready while the job is refused).
+
+#### DF-313 - A finished image never appeared: its frame arrived after the stream reply
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T114 on candidate p9n, installer 4799cdbd)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (DF-180, MT-12)
+- **Reason**: A SANA 1.6B 2K txt2img job finished in seconds (4 sampling steps; a 965,780-byte PNG written to the generations folder; queue state "done"), yet the Images reply stayed on "Crafting... finishing" for more than 9 minutes. The sidecar's event log still held the terminal `complete` frame (sequence 29). The installed renderer follows jobs over the native channel (`diffusion.job.stream`, T076): the sidecar sends each frame as a `media.job.event` channel message and then answers the stream call with `terminal: true, lastSeq`. Tauri v2 delivers a large channel message, here the base64 PNG of about 1.3 MB, through a separate fetch that can land after the call's reply; `streamMediaJob` stops accepting frames at the reply and `followStream` then settled the job, so the terminal frame was dropped and the bubble waited forever.
+- **Resolution**: `followStream` (`desktop/src/shared/studio/useJobDrain.ts`) checks the reply's `lastSeq` against the last applied frame; when frames are missing it takes them from the legacy drain, whose payload travels in its own reply, applies them, and only then settles. Test: `desktop/tests/media-job-stream-renderer.test.tsx` (terminal reply with a missing complete frame recovered through the drain).
+
+#### DF-314 - A prompt sent right after an image finished asked to stop the model that had just finished
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T114 on candidate p9o, installer fc2e9c39)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (WN-9 switch prompt, DF-83)
+- **Reason**: A Juggernaut XL image finished and displayed; a prompt sent in a new Images session about a second later opened "Switch to Image model: Juggernaut XL v9? Juggernaut XL v9 is currently running on the GPU. ... switching stops it, clears the GPU, and loads Juggernaut XL v9." The prompt was never sent; the qualification driver waited 30 minutes twice, and GPU memory stayed under 700 MiB. Read afterwards, the scheduler reported no active job, no resident model, and all five image jobs done. The App shell polls `generation.scheduler.snapshot` every 2 s and the pages decided on that polled value, so a job that ended inside the last poll still counted as running; the sidecar also releases a job's GPU lease only when its run settles, which can follow the final image frame. `resolveGpuHolder` then offered to stop a job of the very model requested, and the residency check that follows used the same old value.
+- **Resolution**: the Images and Videos submit paths read the scheduler at the moment of the decision (`currentSchedulerJob` in `desktop/src/shared/models/schedulerResidency.ts`; the polled value is used only if that read fails) for both the switch prompt and the residency check, and `resolveGpuHolder` no longer treats a running job of the requested model as something to stop: the new job waits behind it. Tests: `desktop/tests/ImageStudioPage.test.tsx` (finished job in the polled value, running job of the same model, fresh read naming another model still asks).
+
+#### DF-315 - Every image model ran with SANA Sprint's 4 steps and flow sampler
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T114 on candidate p9p, installer f9d85e44)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (MT-23 identity-preserving recolor, DF-91)
+- **Reason**: "Make that puppy black" on a Juggernaut XL v9 image ran img2img with the correct source and prompt at strength 0.85, but returned the same puppy still white, with the grass smeared and the tongue turned green. The queue showed every image job of this qualification (SANA 1.6B 2K, SANA Sprint, Juggernaut XL, both puppy steps, and the August SANA 2K job) at 4 steps, CFG 4.5 and `flow-dpm-solver`, a sampler SDXL does not offer. The Images page opens on the recommended model, SANA Sprint, and applies the tier defaults clamped to it (Sprint allows 1 to 4 steps). Picking any other model in the switcher set `defaultsEdited`, so later model changes only clamped values into range and never applied the new model's defaults; 4 steps is inside SDXL's 1 to 80 range, and the sampler was not reconciled at all. The Videos page had the same switcher line.
+- **Resolution**: picking a model no longer counts as a settings edit on the Images and Videos pages, so untouched settings take each model's tier defaults; settings the user did edit still carry over, clamped, and an edited sampler the new model does not offer falls back to that model's default. Test: `desktop/tests/ImageStudioPage.test.tsx` (Sprint, then Juggernaut XL: 20 steps and `euler_a` on the diffusion-low tier; the old switcher line fails it with 4).
+
+#### DF-316 - The sidecar died on a stdout write while every queue poll carried every job's source image
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T114 on candidate p9q, installer e91cd6fa)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (MT-12 liveness during generation)
+- **Reason**: While a Juggernaut XL img2img job loaded its weights, the sidecar process ended with an unhandled `Error: UNKNOWN: unknown error, write` (errno -4094) from `process.stdout.write` in `handleLine`; every pillar then answered "sidecar-exited:1" until the app was restarted. The Images and Videos pages poll `generation.queue.list` every 200 ms (`drainIntervalMs` 100, floored at 200), and the list returned each job's full `parameters`, including the base64 `sourceImage` of every img2img job (about 1.9 MB each): 16 jobs made an 11 MB reply, about 50 MB per second on the sidecar's single stdout pipe while the page was open. During the SDXL load, system free commit fell to 0.1 GB (31.7 GB RAM, 54.1 GB commit limit). Ten concurrent 11 MB replies on an idle machine and six bursts during a load did not reproduce the failure, so the exact Windows error behind UNKNOWN is not proven here; the size and rate of these writes are the part the app controls.
+  After a restart on the same build, with two more img2img and inpaint jobs in the store, the sidecar stopped answering even `models.resident` while its CPU time stayed flat and the page itself still evaluated in 131 ms: a sidecar blocked on its output pipe. The pages' poll timer started a new list request every 200 ms whether or not the previous one had returned, so slow 11 MB replies stacked up.
+- **Resolution**: `generation.queue.list` replaces inline image payloads in listed parameters (a data URI or base64 string over 4,096 characters, at any depth) with `{ omitted: "inline-payload", chars }`; long prompts and every other field stay, and the job store keeps the full parameters for the runtime. The list's only renderer consumer, the queue bar, reads none of them. The Images and Videos queue polls skip a tick while their previous list request is still in flight. Test: `desktop/tests/generation-queue-handlers.test.ts` (1.9 MB source and nested ControlNet image omitted, long prompt kept, reply under 20 KB, store unchanged).
+
+#### DF-317 - Follow-up recolor and restyle returned a near-copy of the source image
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T114 on candidate p9q, installer e91cd6fa, after DF-315)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (MT-10, MT-19, MT-23)
+- **Reason**: With correct SDXL settings (30 steps, `dpmpp_2m`), "Make that puppy black" (img2img, strength 0.85, prompt from `restylePromptFor`: "Keep the same composition, pose, and background. Change the puppy's fur and color to black. Do not generate a different puppy.") returned the same white puppy, and "Restyle it as a watercolor painting" (follow-up strength 0.45, raw text as prompt) returned a photo. SDXL's CLIP text encoders do not follow instructions; they match words to image features, so "puppy" and the source dominate. Probes on the installed sidecar with the same source, steps and seed: a descriptive prompt ("A fluffy black puppy sitting on green grass, photo") at 0.85 kept pose and grass but gave a white-and-black patched puppy, because whole-image img2img keeps most of the source's colors; "A watercolor painting of a fluffy white puppy sitting on green grass, soft washes, paper texture" gave a photo at 0.45 and a clear watercolor of the same puppy at 0.7. The masked object path ("Recolor the puppy to black") needs SAM2, which the media install profile does not include, and showed its install card.
+- **Owner decision (2026-11-29)**: "Describe + mask if able": follow-up prompts describe the wanted picture; a whole-subject color change repaints only that subject when SAM2 is installed and otherwise edits the whole picture and says the color may be partial; SAM2 is not added to the default install.
+- **Resolution**: `core/image/replaceIntent.ts` keeps a running description of the current picture (`nextImageDescription`: the prompt that made it, rewritten by each edit) and builds follow-up prompts from it: `describeRecolor` swaps the subject's color word ("A fluffy white puppy sitting on green grass, photo" becomes "A fluffy black puppy ..."), and `describeStyle` names the style and drops the comma segments that ask for a photograph; `parseStyleIntent` recognizes "restyle it as ...", "redraw ... in ...", and "make it look like ...". The Images page records a turn's description when its image arrives and rebuilds it from the saved turns when a session reopens; `restylePromptFor`'s instruction prompt is gone. A style change runs img2img at `STYLE_IMG2IMG_STRENGTH` 0.7 (it previously fell to the generic follow-up at 0.45 with the raw text); a color change runs the SAM2 segment-and-inpaint path when `sam2:hiera-tiny` is installed, and otherwise whole-picture img2img at 0.85 with a reply note naming the partial result and the SAM2 install. Tests: `tests/unit/core/image/replaceIntent.test.ts` (color swap, fallbacks, style parsing, chained edits), `desktop/tests/restyle-plan.test.ts`, `desktop/tests/ImageStudioPage.test.tsx` (no SAM2: whole picture with the note; SAM2 installed: segment "puppy" then inpaint; watercolor at 0.7). Masked recolor on the installed build is not proven here: this machine has no SAM2 weights.
+
+#### DF-318 - Wan 2.1 video died at the first denoising step on a 32 GB laptop
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T114 on candidate p9r, installer 4ad38ce2)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (T114 video legs; no earlier release records a real local Wan run)
+- **Reason**: "A paper boat drifting on a calm pond" on Wan 2.1 T2V 1.3B returned "Generation failed: diffusion-runtime-exited" twice; the diffusion runtime ended with exit code 3221225477 (0xC0000005, an access violation) at step 0 of 30. Sampled every second on the second run: the worker's private memory reached about 22 GB after loading and 31.4 GB at the first step, free commit fell to 0.13 GB (31.7 GB RAM, RTX 3080 Ti Laptop 16 GB), then the process died. The weights folder is 28.9 GB, 22 GB of it the float32 umt5-xxl text encoder; with model CPU offload every component stays in system RAM and the encoder (about 11 GB in bf16) is moved to the GPU and back, on top of the copies made while loading. A direct probe in the media environment that encoded the prompt on the GPU and released the encoder before offload ran a 17-frame 832x480 clip in 61 s with a 10.6 GB GPU peak; loading the encoder straight onto the GPU with `device_map` crashed the same way and was not used.
+  On candidate p9s the first version of the fix (load the whole pipeline, encode, release the encoder before offload) let Wan 2.1 render its first segment in the installed app, but Wan 2.2 TI2V 5B then failed with `MemoryError` while reading a 4.6 GB transformer shard: its 18.6 GB of float32 transformer shards (9.3 GB in bf16) and the 10.6 GB encoder could not share about 10 GB of free commit. Probes in the media environment: a two-phase load with the transformer read straight onto the GPU rendered 17 Wan 2.2 frames at 832x480 in 107 s (15.1 GB GPU peak, 20.2 GB private peak in the encoder phase); both test clips (a paper boat, a hummingbird) were checked frame by frame.
+- **Resolution**: Wan pipelines (`wan`, `wan-image`) load in two phases in `_run_real_video` (`runtimes/diffusion/pipelines/real_execute.py`): `_encode_prompt_alone` loads only the tokenizer and text encoder (transformer, VAE and image encoder skipped), encodes on the GPU and frees them; `_load_denoiser` then loads the pipeline without its text encoder, reading the transformer straight onto the GPU when its bf16 size (from the safetensors headers, float32 shards counted half) plus 2 GB fits the free GPU memory, else into RAM for CPU offload; the call gets `prompt_embeds` / `negative_prompt_embeds`. Pipelines without a `transformer/` safetensors folder keep the single load. Tests: `tests/python/diffusion/test_real_execute.py` (encode alone, then transformer onto the GPU; CPU offload when the GPU has no room; float32 shards counted half). SANA-Video still loads whole: a direct probe peaked at 18 to 20 GB private with or without `device_map="cuda"` (WN-41).
+
+#### DF-320 - A Wan 2.1 default clip rendered for 14 minutes, then failed on a continuation it cannot make
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T114 on candidate p9s, installer d2d6de00)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (T079 continuation, DF-319)
+- **Reason**: With DF-319 the Wan 2.1 defaults fitted to 6 s at 480p, longer than its 5-second single run, so the page planned two segments; the first rendered for about 14 minutes and the second failed with "continuation-unsupported: wan2.1-t2v-1.3b makes text-to-video only, so it cannot continue a clip from its last frame." The page also set a session continuation (`continueFrom`) for any model on a follow-up prompt. Two page tests asserted chaining and session continuation on Wan 2.1 and passed only against the in-memory client.
+- **Resolution**: untouched defaults for a model without image-to-video stay within its single-run length (Wan 2.1: 4 s); a multi-segment text-to-video request on such a model is refused before any run with the reason and the fix ("choose 5 seconds or less, or an image-to-video model such as SANA-Video"); session continuation is set only for a model that supports image-to-video. Tests: `desktop/tests/VideoLabPage.test.tsx` (Wan 2.1 refused up front with no request; chaining and session continuation now asserted on Wan 2.2 TI2V).
+
+#### DF-319 - The Videos page refused its own default settings for SANA-Video
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T114 on candidate p9r, installer 4ad38ce2; owner screenshot 2026-11-29)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (v2.4.11 clip budget)
+- **Reason**: On a 16 GB GPU (diffusion-high tier) the untouched defaults for SANA-Video 2B 720p are 8 s, 24 fps, 1280x720 and 30 steps. The page's clip budget estimates about 80 minutes for that, past the 30-minute request limit, and answered "This clip would take about 1 hour 20 minutes to generate ... Lower the duration or the frame rate first" without generating. Even the shortest offered duration (4 s) estimates about 40 minutes at 720p, so the default could never run.
+- **Resolution**: when the Videos page applies untouched defaults, `fitClipToBudget` (`desktop/src/shared/studio/clipBudget.ts`) keeps the size and picks the longest offered duration whose estimate fits, else steps down to the next smaller offered size (SANA-Video: 6 s at 854x480). Settings the user changed still get the refusal that explains the numbers. The estimate itself is unchanged: a Wan probe measured about half its per-frame rate, so it may be conservative, but recalibration needs installed measurements per model. Test: `desktop/tests/clipBudget.test.ts` (fit to 480p 6 s, keep or shorten only, null when nothing fits).
+
+#### DF-321 - After a restart the image batch stopped: the running job failed and the queued ones never resumed
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T114 DF-42 soak on candidate p9t, installer e3fa2654)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (DF-42 durable restart soak)
+- **Reason**: A 20-image seed batch (`batchSpec` seed-range, priority "batch") was enqueued, and the whole app was closed after 5 were done (0 processes left) and reopened. The job running at quit was recorded "failed" with "GPU job gen-mx2osgq3:5 cancelled before completion.", and the other 14 stayed "queued" with an idle scheduler for more than 7 minutes. Two causes: shutdown cancels the active scheduler handle, and the pump's error path recorded that cancellation as the job's own failure, so `GenerationQueue.recover()` (which re-queues `running` and `interrupted` batch jobs) never saw it; and the studio pump only starts on an enqueue, so nothing ran the jobs `recover()` had re-queued until the user submitted something new.
+- **Resolution**: `pumpOnce` takes an `isShuttingDown` adapter (the sidecar passes `studio.pump.closing`); a job that fails while the app shuts down keeps its `running` state, so the next start re-queues a batch job and fails an interactive one with "Interrupted by app restart", as `recover()` intends. `resumeStudioQueue` starts the pump at sidecar startup when queued work exists. Tests: `tests/unit/core/generations/queuePumpShutdown.test.ts` (an on-disk queue across a restart: batch re-queued, interactive given the restart reason, a failure outside shutdown still recorded), `desktop/tests/generation-queue-handlers.test.ts` (startup resume runs a waiting batch, does nothing on an empty queue).
+
+#### DF-322 - The Video2X path setting could never be saved or read
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T114 on candidate p9u, installer 55ed359d)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (DF-48; v2.3.0 T015 support contract)
+- **Reason**: On a host without Video2X, `video.enhancement.capability` answered `reason: "internal_error"` with "The Video2X setting could not be read." instead of `missing_configuration` ("Configure a local Video2X executable in Settings."), and `video.video2xPath.get` failed with "Settings keys must start with 'nexus.' and contain a valid setting name." The support contract (`core/video/video-enhancement-support.json`) named the setting `video.video2xPath`, which the settings store's key rule (`assertSettingsKey`, `^nexus\.`) rejects, so Settings > Video > Video2X executable could never save a path; only `NEXUS_VIDEO2X_PATH` worked. No value can have been stored under the old key, so nothing needs migrating.
+- **Resolution**: the setting is `nexus.video.video2xPath` in the support contract and the installer's mirrored constant; ARCHITECTURE.md and the Video2X setup baseline name it. Tests: `tests/unit/video/video-enhancement-packaging.test.ts` (the key passes `assertSettingsKey`), `desktop/tests/video2x-adapter.test.ts`, `scripts/installer/tests/test_video_enhancement_support.py`.
+
+#### DF-323 - Layer streaming ignored the VRAM cap and never streamed layers
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T114 DF-45 on candidate p9u, installer 55ed359d)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (DF-45 layer-streaming OOM rescue; v2.1.0 sub-task 6.3)
+- **Reason**: Juggernaut XL txt2img with `maxCacheVramGB` 3, `workingMemReserveGB` 1 and `layerStreaming: true` completed in 24 s with a valid 1,268,371-byte PNG, but the GPU peaked at 11,442 MiB; with streaming off the same cap was refused ("max_cache_vram_gb 3.0 minus reserve 1.0 is below the model minimum 6.9 GB."). The runner validated the cap but chose the offload strategy from the card's real free VRAM (about 15 GB), so SDXL stayed resident; and `_move_pipe` mapped `sequential_cpu_offload` to `enable_model_cpu_offload`, which still loads the whole UNet. The cap the user set, and the rescue DF-45 describes, never applied.
+- **Resolution**: with layer streaming on, `PipelineRunner.run` (`runtimes/diffusion/pipelines/base.py`) decides on the smaller of free VRAM and the cap minus its reserve; jobs without streaming are unchanged. `_move_pipe` calls `enable_sequential_cpu_offload` for `sequential_cpu_offload`. Tests: `tests/python/diffusion/test_pipelines.py` (3 GB cap on a 16 GB card streams; without streaming it is refused; without a cap it stays on the GPU), `tests/python/diffusion/test_real_execute.py` (sequential, model and resident placement each call their own path).
+
+#### DF-324 - The app's WebView2 runtime reached Microsoft servers and probed WPAD on its own
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T120 on candidate p9u, installer 55ed359d)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (QG-14, WN-20 ordinary-use egress)
+- **Reason**: An OS socket watch of the installed app's process tree during ordinary use found every connection on loopback except one: the app's WebView2 browser process (`--webview-exe-name=nexus-shell.exe`) held HTTPS connections to 52.96.42.82:443 (Microsoft, no reverse name), re-opened at least once. A WebView2 NetLog over two idle minutes named the traffic: four requests to `https://edge.microsoft.com/componentupdater/api/v1/update` and ten `wpad:80` proxy auto-discovery lookups. The page itself cannot fetch anything (its CSP allows only the app and IPC), so this was the runtime's own component updater and proxy discovery.
+  On candidate p9v, with component updates and proxy discovery off, the runtime still fetched `https://config.edge.skype.com/config/v1/Edge/158.0.4370.45` (Edge experimentation configuration) four times and held a connection to 52.96.188.178:443; adding `--disable-background-networking` left no external host in a 150-second idle NetLog.
+- **Resolution**: the shell now passes one WebView2 argument base on every launch, wry's defaults plus `--disable-component-update`, `--no-proxy-server` and `--disable-background-networking` (`WEBVIEW_BASE_ARGS` in `desktop/src-tauri/src/lib.rs`); a smoke launch's flags are appended after it. The WebView2 runtime itself stays updated by Windows / Edge Update outside the app. Tests: `desktop/src-tauri/src/lib.rs` `workspace_tests` (base on every launch, debug flags appended after it).
+
+#### DF-325 - The first spoken reply of a session failed with "sidecar response timeout"
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T120 on candidates p9u and p9v)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (WN-20 voice path)
+- **Reason**: The first `audio.speak` of a fresh app failed after 15 s on both candidates ("audio.speak: \"sidecar response timeout\""); the next call returned a 127,244-byte WAV in 0.9 s. The shell gives ordinary IPC 15 s and only named generate calls 10 minutes (`rpc_timeout_for` in `desktop/src-tauri/src/sidecar.rs`); `audio.speak` and `audio.transcribe` load Kokoro and Whisper large-v3 on first use but were not on that list (a cold transcribe took 11 s, close to the cap).
+- **Resolution**: `audio.speak` and `audio.transcribe` use the inference timeout and its typed message; `audio.health` keeps 15 s. Test: `desktop/src-tauri/src/sidecar.rs` (`rpc_timeout_voice_calls_wait_for_a_cold_model`).
+
+#### WN-42 - One WebView2 runtime process still opens TLS to Microsoft outside the browser's network stack
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (T120 on candidates p9u, p9v and p9w; owner decision 2026-11-29: online socket proof now, disconnected run later)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (QG-14, WN-20)
+- **Reason**: After DF-324 the p9w WebView2 NetLog held no external host over the whole session, and every socket of the shell, the sidecar, the Python workers and Ollama was loopback. On every candidate, though, one `msedgewebview2.exe` process in the app's tree still held a TLS connection to a Microsoft address (52.96.42.82, 52.96.188.178, 40.104.23.98; no reverse names). The NetLog never shows it, so it is not the browser's network stack; the process exited before its type could be read. Not app-initiated, not identified, and not accepted as allowed egress. The disconnected run T120 asks for was not performed (switching the network off would end the qualification session) and is carried with `docs/releases/v2/v2.17/development/evidence/t120/run-offline.ps1`.
+- **Suggested next step**: identify the process type (crash reporter, diagnostic upload or Windows web-account component) with a per-process capture that records its command line while the connection is open, then either switch it off through WebView2 environment options or document it as runtime-level traffic the app cannot control; run `run-offline.ps1` with every adapter off and record how each path behaves with no network.
+
+#### WN-41 - Local video still needs 18 to 20 GB of system memory to load on a 32 GB laptop
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (T114, owner decision 2026-11-29: qualify now, harden next)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (T114; follows DF-318)
+- **Reason**: The qualification laptop (31.7 GB RAM, system-managed page file, RTX 3080 Ti Laptop 16 GB) sat at about 43 of 54 GB committed before the app started, with about 16 GB held outside any process. Diffusers converts float32 weights to bf16 in system RAM while loading, so SANA-Video 2B (18.3 GB on disk) peaked at 18 to 20 GB private in direct probes even with `device_map="cuda"`, and the installed app's runtime died with 0xC0000005 when the page file could not grow in time. The crash reaches the user as "Generation failed: diffusion-runtime-exited", which names no cause or remedy.
+- **Suggested next step**: a next-release plan that converts video (and large image) weights to bf16 once at install or first use, with their hashes recorded so admission stays verifiable; a pre-job memory check that compares the model's load footprint with free commit and says what to close or change instead of crashing; and a recognized out-of-memory exit that names the cause.
+
+#### WN-40 - Agent work is not sized to the hardware and no surface shows how many agents run
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (owner request during T114, 2026-11-29)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (out of scope; owner decision: plan it for the next release)
+- **Reason**: The owner asked that agentic work adapt to the local hardware (one agent at a time when the GPU serves one, several agents on parallel tasks when it serves more) and that the desktop app and the VS Code extension always show how many agents are running. A read-only survey of the code found: the desktop sidecar never spawns sub-agents (`desktop/sidecar/src/main.ts`), the Agents page runs one session at a time and a new session cancels the running one (`desktop/src/modules/coding/CodingPage.tsx`); every desktop inference is a `"tokens"` job with a fixed 4 GB estimate in a `GpuScheduler` that runs one job at a time (`core/scheduler/GpuScheduler.ts`, `desktop/sidecar/src/runtime/schedulerBoundLlm.ts`); the extension's plan-mode `DAGExecutor` caps parallel sub-agents by VRAM tier (1, 2 or 3; `modules/coding/config/HardwareTier.ts`), but the orchestrator is built with `getTierConfig(settings.gpuTierOverride ?? 2)` (`src/panels/ChatPanelBootstrap.ts`) and later GPU detection does not update that cap, so it stays at 2 unless overridden; parallel extension chat tabs bypass the scheduler; nothing probes how many requests the model server can serve at once (no `OLLAMA_NUM_PARALLEL` or KV-cache sizing); and neither app shows a running-agent count (the extension's `subAgentStatus` banner names only the latest agent, and `dagProgress` is sent but never rendered).
+- **Suggested next step**: a dedicated plan in the next free release slot (after the queued v2.18.0, v2.19.0 and v2.20.0 plans unless the queue is reordered): a hardware and model-server capacity probe, a scheduler that admits that many agent jobs at once with per-job VRAM estimates, a desktop multi-agent runtime that splits a task across agents, the extension cap fed from detected hardware, a live "N agents running" count in both channels, and installed hardware qualification on a one-slot and a multi-slot host.
+
+#### WN-39 - The Nexus Hub extension's views must join the shared "Nexus" panel
+
+- **Source phase**: Phase 9 - Installed, hardware and offline qualification (owner decision during T134, 2026-11-27)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (OWNER-EXT-1)
+- **Reason**: The owner chose one activity-bar panel for Nexus Hub and Nexus AI Studio while keeping two extensions. This repository now declares the shared view container (id `nexus`, title "Nexus", the Nexus AI Studio brand icon) and names its own sections "AI Studio: Sessions", "AI Studio: Memory" and "AI Studio: Traces". The Nexus Hub settings extension is built in the Nexus Hub repository, outside this plan's write scope, and still declares its own container.
+- **Suggested next step**: In the Nexus Hub repository, contribute the Hub extension's views to `"views": { "nexus": [...] }` with "Hub:" section names, keep its own container only as a fallback for installs without Nexus AI Studio (or add `extensionDependencies` if it should always share), and verify both extensions together in an isolated VS Code profile.
+
 ### Resolved
 
 | ID | Title | Resolved in | Notes |
 |---|---|---|---|
+| DF-317 | Follow-up recolor and restyle returned a near-copy of the source image | Phase 9 (T114) | Descriptive prompts (owner decision: describe + mask if able); installed p9r: watercolor of the same puppy at 0.7, whole-picture recolor partly black with the SAM2 note; masked recolor not proven here (no SAM2 weights); full body retained above |
+| DF-316 | The sidecar died on a stdout write while every queue poll carried every job's source image | Phase 9 (T114) | List omits inline payloads, polls wait for the previous reply; installed p9r: 18-job reply 10,285 characters (was about 11 MB); full body retained above |
+| DF-315 | Every image model ran with SANA Sprint's 4 steps and flow sampler | Phase 9 (T114) | Picking a model no longer counts as a settings edit; installed p9q: Juggernaut XL at 30 steps and `dpmpp_2m`; full body retained above |
+| DF-314 | A prompt sent right after an image finished asked to stop the model that had just finished | Phase 9 (T114) | Fresh scheduler read at submit, same-model job is not a switch; installed p9p and p9r: follow-ups sent with no dialog; full body retained above |
+| DF-313 | A finished image never appeared: its frame arrived after the stream reply | Phase 9 (T114) | Missing frames recovered through the drain before settling; SANA 2K image shown in 63 s on installed p9o; full body retained above |
+| DF-312 | A refused image job showed an empty reply instead of its reason | Phase 9 (T114) | Images keeps the job's reason when no repair card exists, matching Videos; unit-tested; full body retained above |
+| DF-311 | The installer seeded the media venv from the Microsoft Store Python alias | Phase 9 (T114) | Windows prefers `python` and skips WindowsApps aliases; media install succeeded on p9n/p9o; full body retained above |
+| DF-310 | The composer beam kept animating under reduced motion | Phase 9 (T115) | Reduced-motion rule wins on specificity; animation none on installed p9l; full body retained above |
+| DF-309 | The model-loading bar took the caption's width in the real renderer | Phase 9 (T119) | Loading column takes the 22rem track; 352 px on installed p9k; full body retained above |
+| DF-308 | Idle desktop motion uses about two CPU cores and keeps running while minimized | Phase 9 (T115) | 30 fps cap and minimized pause for canvas and CSS motion; 19-30% idle, 3% minimized on installed p9l; full body retained above |
+| DF-307 | Long pasted messages filled the transcript and the composer showed raw context labels | Phase 9 (T117) | Preview with toggle; plain line and compact under pressure only; verified on installed p9i; full body retained above |
+| DF-306 | Chat and memory search cannot be reached from the installed app's UI | Phase 9 (T117) | Search icon in the Chat Sessions header and Ctrl+K; T117 verified through it on installed p9i; full body retained above |
+| DF-305 | Chat measures context against the catalog window, not the window it runs at | Phase 9 (T112) | Explicit growing Chat window, bar against its ceiling; compact/restart/undo verified on installed p9g; full body retained above |
+| DF-304 | The installed desktop never shows a memory the user can Forget | Phase 9 (T112) | Chat folder Memory view reuses the Forget flow; verified on installed p9f; full body retained above |
+| DF-302 | Quitting the app mid-reply left no interrupted record and lost the partial Chat reply | Phase 9 (T112) | Interrupted marker with Retry on load (owner decision); verified on installed p9f; full body retained above |
+| DF-303 | Agents failed "Context window is full" after any Chat use | Phase 9 (T112) | Auto grows past a smaller loaded window; full body retained above |
+| DF-301 | Memory recall never matched a natural question | Phase 9 (T112) | OR of meaningful words for recall only; full body retained above |
+| DF-300 | The Chat composer showed raw context-pressure text and unstyled compact buttons | Phase 9 (T112) | Muted spaced line and pill buttons; full body retained above |
+| DF-299 | Every installed Chat turn failed: the IPC client dropped the user message id | Phase 9 (T112) | Client forwards id, owner and turn state; full body retained above |
+| DF-298 | Stop did nothing while an approval card was waiting in VS Code | Phase 9 (T118) | Stop skips waiting approvals at once; full body retained above |
+| DF-297 | A pasted image never reached the coding model: the request budget refused every image | Phase 9 (T138) | Measured per-model image cost; unmeasured models still refused; full body retained above |
+| DF-296 | A step that only thought and returned an empty reply ended the turn silently | Phase 9 (T138) | Empty reply continues once, then an explicit error; full body retained above |
+| DF-295 | One reply-limit retry was not enough for Gemma 4 12B's last coding step | Phase 9 (T138) | Owner decision: double up to the 4,096 cap in both engines; full body retained above |
+| DF-294 | The VS Code agent stopped at the 1,024-token reply limit (DF-281 was desktop only) and drew steps out of order | Phase 9 (T138) | Same adaptive retry in AgentLoop; bubbles close per step; full body retained above |
+| DF-293 | A reply that only announced its next step ended the turn | Phase 9 (T138) | One continuation per user message in both engines; full body retained above |
+| DF-292 | The model's thinking was dropped in both coding channels and could not be read | Phase 9 (T138) | Both engines forward it; collapsed block in VS Code, existing disclosure on desktop; full body retained above |
+| DF-291 | The VS Code agent called itself "Gemma Code" | Phase 9 (T138) | One Nexus identity line for every model; full body retained above |
+| DF-290 | A greeting drew a "[SYSTEM] Task cannot complete without verification" nudge shown as a user bubble | Phase 9 (T138) | Gate needs an edit first; notes and tool results drawn as activity; full body retained above |
+| DF-289 | The VS Code chat never drew history, rendered replies or diffs because its CSP requires Trusted Types | Phase 9 (T138) | One named policy per page over sanitized markup; full body retained above |
+| DF-288 | A timed-out approval card in VS Code kept live buttons that answered nothing | Phase 9 (T138) | Gate posts the expiry; the card shows it was skipped; full body retained above |
+| DF-287 | The VS Code extension sent the catalog model id to Ollama and every turn failed with 404 | Phase 9 (T138) | Client folds catalog ids to runtime tags; full body retained above |
+| DF-286 | The VS Code extension never saved chat history or SQL memory on a fresh profile | Phase 9 (T138) | Storage folder created before SQLite opens; full body retained above |
+| DF-285 | The VS Code extension never listed an Ollama-served agentic model | Phase 9 (T118) | Both callers pass the runtime's served names; full body retained above |
+| DF-284 | A stopped turn left its unrun tool card spinning as "running" | Phase 9 (T118) | Ended turns show unrun cards as interrupted and say Stopped; full body retained above |
+| DF-283 | Desktop agent runs used a fixed 12-step budget while VS Code used the hardware tier's | Phase 9 (T118) | Shared tier detection in the sidecar runner; full body retained above |
+| DF-282 | The transcript showed errors, warnings and tool output as one grey paragraph | Phase 9 (T118) | Error tone, severity edges, line-kept colored output; full body retained above |
+| DF-281 | Agent steps on a reasoning model always stopped at the 1,024-token reply limit | Phase 9 (T118) | One adaptive reply retry per step for the default budget; full body retained above |
+| DF-280 | A loaded model asked to "switch" to itself under its catalog id | Phase 9 (T118) | Folded-id comparison in the shared residency helper; full body retained above |
+| DF-278 | edit_file never applied a model's LF text to a CRLF file | Phase 9 (T118) | Shared line-ending adaptation in both edit channels; full body retained above |
+| DF-279 | The composer's running-turn beam painted a wedge across the input fill | Phase 9 (T118) | Standard mask composite declared last; measured in WebView2; full body retained above |
+| DF-276 | The first Agents turn on a cold model never fit the 4,096-token cold window | Phase 9 (T118) | Cold windows grow along the supported ladder within the verified maximum; full body retained above |
 | MT-4 | Sidecar boot wiring covered by a real process | Phase 1 | Node 22/24 positive, missing/malformed and private omitted-call-site control; original full body retained above |
 
 ## Verification Observations

@@ -48,6 +48,47 @@ describe("ConfirmationGate", () => {
     expect(await promise).toBe(false);
   });
 
+  it("tells the webview a timed-out card was skipped, but not an answered one (v2.17.0 T138)", async () => {
+    const answered = gate.request("answered", "Run command?");
+    gate.resolve("answered", true);
+    await answered;
+    const timedOut = gate.request("late", "Run command?");
+    const prompt = gate.requestPrompt("late-prompt", "run_terminal", "Run node --test?", "node --test");
+    vi.advanceTimersByTime(60_001);
+    expect(await timedOut).toBe(false);
+    expect(await prompt).toEqual({ value: "no" });
+    const expired = posted.filter((msg) => msg.type === "confirmationExpired");
+    expect(expired).toEqual([
+      { type: "confirmationExpired", id: "late", reason: "timeout" },
+      { type: "confirmationExpired", id: "late-prompt", reason: "timeout" },
+    ]);
+  });
+
+  it("cancelPending skips every waiting card at once and says they were stopped (v2.17.0 DF-298)", async () => {
+    const request = gate.request("w1", "Write file?");
+    const prompt = gate.requestPrompt("p1", "run_terminal", "Run?", "npm test");
+    gate.cancelPending();
+    expect(await request).toBe(false);
+    expect(await prompt).toEqual({ value: "no" });
+    expect(posted.filter((msg) => msg.type === "confirmationExpired")).toEqual([
+      { type: "confirmationExpired", id: "w1", reason: "cancelled" },
+      { type: "confirmationExpired", id: "p1", reason: "cancelled" },
+    ]);
+    // A later answer or timeout for the same ids changes nothing.
+    gate.resolve("w1", true);
+    vi.advanceTimersByTime(60_001);
+    expect(posted.filter((msg) => msg.type === "confirmationExpired")).toHaveLength(2);
+  });
+
+  it("still skips a timed-out request when the webview is gone (v2.17.0 T138)", async () => {
+    const closed = new ConfirmationGate((msg) => {
+      if (msg.type === "confirmationExpired") throw new Error("Webview is disposed");
+    });
+    const promise = closed.request("late", "Run command?");
+    vi.advanceTimersByTime(60_001);
+    expect(await promise).toBe(false);
+  });
+
   it("does not throw when resolve is called with an unknown id", () => {
     expect(() => gate.resolve("unknown", true)).not.toThrow();
   });

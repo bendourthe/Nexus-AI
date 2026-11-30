@@ -15,7 +15,9 @@ import type {
   TraceEventT,
 } from "../../../sidecar/src/protocol";
 import { CodingApprovalListResponse, CodingRequestBudget, CodingSessionEnvelope, CodingSessionSendMessageResponse } from "../../../sidecar/src/protocol";
+import type { CSSProperties } from "react";
 import { Button, Select } from "../../components/ui";
+import { StudioInlineControl } from "../../shared/studio/StudioSettings";
 import { ConfirmDialog } from "../../shared/ui/ConfirmDialog";
 import { MemoryCompressionPanel } from "./panels/MemoryCompressionPanel";
 import { CodingInput } from "./CodingInput";
@@ -105,6 +107,42 @@ export function normalizeCodingTab(value: string | null | undefined): Tab {
   return "chat";
 }
 
+/** v2.17.0 T118: shown when a turn stops at the agent's step limit, which used to end silently. */
+export const STEP_LIMIT_NOTICE =
+  "Stopped at the step limit before the task finished. Send a follow-up to continue, or narrow the task.";
+
+export const STOPPED_NOTICE = "Stopped.";
+
+/** How a finished turn is drawn: errors red, a step-limit stop amber with a notice, a Stop plainly. */
+export function finishPresentation(
+  finishReason: string | undefined,
+  text: string,
+): Partial<Pick<ChatMessage, "tone" | "content">> {
+  if (finishReason === "error") return { tone: "error" };
+  if (finishReason === "max-iterations") {
+    return { tone: "warning", content: text ? `${text}\n\n${STEP_LIMIT_NOTICE}` : STEP_LIMIT_NOTICE };
+  }
+  // A user's Stop is not a warning; it is said plainly so the turn does not look unfinished.
+  if (finishReason === "aborted") return { content: text ? `${text}\n\n${STOPPED_NOTICE}` : STOPPED_NOTICE };
+  return {};
+}
+
+/** Announced to assistive technology without taking a row of the footer. */
+const VISUALLY_HIDDEN: CSSProperties = {
+  position: "absolute", width: 1, height: 1, margin: -1, padding: 0,
+  overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap", border: 0,
+};
+/** Footer controls sit on one compact row under the composer. */
+const COMPACT_CONTROL: CSSProperties = {
+  padding: "var(--space-1) var(--space-2)", paddingRight: "1.5rem", fontSize: "var(--text-xs)",
+};
+const COMPACT_BUTTON: CSSProperties = {
+  padding: "var(--space-1) var(--space-2)", fontSize: "var(--text-xs)", whiteSpace: "nowrap",
+  backgroundColor: "color-mix(in srgb, var(--bg-1) 70%, transparent)",
+  border: "1px solid", borderColor: "color-mix(in srgb, var(--fg-0) 14%, transparent)",
+  borderRadius: "var(--radius-md)", cursor: "pointer",
+};
+
 const CODING_FOLDER_TREE_COPY: FolderTreeCopy = {
   paneTitle: "Sessions",
   newItem: "New session",
@@ -164,23 +202,29 @@ function turnsToMessages(
     const hasAssistant =
       Boolean(turn.pending) ||
       turn.rendered.text.length > 0 ||
-      turn.rendered.cards.length > 0;
+      turn.rendered.cards.length > 0 ||
+      turn.rendered.finishReason === "max-iterations" ||
+      turn.rendered.finishReason === "aborted";
     if (hasAssistant) {
       messages.push({
         id: `${turn.id}-assistant`,
         role: "assistant",
         content: turn.rendered.text,
+        // finishPresentation (spread below) may replace content with a notice and set a tone.
         timestamp: turn.createdAt,
         toolCards: turn.rendered.cards.map((card) => ({
           callId: card.callId,
           name: card.name,
           args: card.args,
           result: card.result,
-          status: card.status,
+          // v2.17.0 T118: a call still "running" when its turn ended (Stop run, error) never
+          // ran to a result; show it as interrupted, as the stored history already does.
+          status: !turn.pending && card.status === "running" ? "interrupted" : card.status,
           ...(card.progress ? { progress: card.progress } : {}),
         })),
         pending: turn.pending,
         activity: turn.activity,
+        ...finishPresentation(turn.pending ? undefined : turn.rendered.finishReason, turn.rendered.text),
         ...(turn.pending && modelLoad?.progress
           ? {
               progress: modelLoad.progress,
@@ -1123,6 +1167,7 @@ export function CodingPage({
       denominatorKind: "llm",
     };
   }, [requestBudget]);
+  const composerUsage = budgetUsage ?? contextUsage;
   const budgetBreakdown = useMemo(() => {
     const parts = requestBudget?.categoryTokens;
     if (!requestBudget || !parts) return undefined;
@@ -1394,27 +1439,60 @@ export function CodingPage({
               onSubmit={handleSubmit}
               onStop={() => void handleCancel()}
             />
-            <label style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", maxWidth: "22rem" }}>
-              Context window
-              <Select label="Context window" value={contextWindowChoice} disabled={busy || !modelId}
-                title="Applies to the next request. Nexus checks the supported model limit."
-                onChange={(event) => { setContextWindowChoice(event.target.value); setBudgetReport(null); }}>
-                <option value="auto">Auto</option>
-                {[4_096, 8_192, 16_384, 32_768].filter((value) => {
-                  const limit = pickerModel?.contextWindowIn ?? pickerModel?.contextWindow;
-                  return typeof limit !== "number" || limit <= 0 || value <= limit;
-                }).map((value) => <option key={value} value={value}>{value.toLocaleString()} tokens</option>)}
-              </Select>
-            </label>
+            {/*
+              v2.17.0: one compact control row under the composer (operator ask:
+              "use less space, be better structured"). The estimate sentence is
+              announced, not drawn: the meter and its breakdown already show it,
+              and Auto names the window it resolved to.
+            */}
             {requestBudget ? (
-              <div data-testid="coding-request-budget" role="status" style={{ color: requestBudget.fits ? "var(--fg-muted)" : "var(--status-err)", fontSize: "var(--text-sm)" }}>
+              <div data-testid="coding-request-budget" role="status" style={VISUALLY_HIDDEN}>
                 Estimated request: {(requestBudget.estimatedInputTokens + requestBudget.framingReserveTokens).toLocaleString()} input + {requestBudget.reservedOutputTokens.toLocaleString()} reply, window {requestBudget.contextWindowTokens.toLocaleString()} tokens ({requestBudget.contextSource === "loaded" ? "active" : "requested"})
               </div>
             ) : null}
             <ComposerContextRow
-              usage={budgetUsage ?? contextUsage}
+              usage={composerUsage}
               {...(budgetBreakdown ? { breakdown: budgetBreakdown } : {})}
-              onStartNewSession={() => void handleNewSession()}
+              quickControls={
+                <StudioInlineControl label="Window" width="8.5rem">
+                  <Select label="Context window" value={contextWindowChoice} disabled={busy || !modelId}
+                    title="Applies to the next request. Nexus checks the supported model limit."
+                    style={COMPACT_CONTROL}
+                    onChange={(event) => { setContextWindowChoice(event.target.value); setBudgetReport(null); }}>
+                    <option value="auto">{requestBudget && contextWindowChoice === "auto" ? `Auto (${requestBudget.contextWindowTokens.toLocaleString()})` : "Auto"}</option>
+                    {[4_096, 8_192, 16_384, 32_768].filter((value) => {
+                      const limit = pickerModel?.contextWindowIn ?? pickerModel?.contextWindow;
+                      return typeof limit !== "number" || limit <= 0 || value <= limit;
+                    }).map((value) => <option key={value} value={value}>{value.toLocaleString()} tokens</option>)}
+                  </Select>
+                </StudioInlineControl>
+              }
+              {...(sessionId ? {
+                trailing: (
+                  <div style={{ display: "flex", alignItems: "center", gap: "var(--space-1)" }}>
+                    <button
+                      type="button"
+                      data-testid="coding-new-session"
+                      onClick={() => void handleNewSession()}
+                      title={composerUsage.atOrAbove80
+                        ? `This session is at ${Math.floor(Math.max(0, composerUsage.percent ?? 0) + 1e-9)}% of context. A new session keeps this transcript.`
+                        : "Start a new session; this transcript is kept."}
+                      style={{ ...COMPACT_BUTTON, color: "var(--fg-0)", borderColor: composerUsage.atOrAbove80 ? "var(--status-warn)" : COMPACT_BUTTON.borderColor }}
+                    >
+                      New session
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="coding-cancel"
+                      onClick={() => void handleCancel()}
+                      title="Stop the running turn in this session."
+                      style={{ ...COMPACT_BUTTON, background: "transparent", color: "var(--fg-muted)" }}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                ),
+              } : {})}
             >
               {!modelsLoaded ? (
                 <span
@@ -1442,57 +1520,6 @@ export function CodingPage({
                 />
               )}
             </ComposerContextRow>
-            {sessionId && (
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "var(--space-2)",
-                }}
-              >
-                {/*
-                v2.2.3 Phase 2: the MetalAccent ring is replaced by the same
-                liquid-glass treatment the rest of the chrome uses (frosted
-                fill, hairline, inset highlight) -- no pillar hue, no metal.
-              */}
-                <button
-                  type="button"
-                  data-testid="coding-new-session"
-                  onClick={() => void handleNewSession()}
-                  style={{
-                    padding: "var(--space-1) var(--space-3)",
-                    backgroundColor:
-                      "color-mix(in srgb, var(--bg-1) 70%, transparent)",
-                    color: "var(--fg-0)",
-                    border:
-                      "1px solid color-mix(in srgb, var(--fg-0) 14%, transparent)",
-                    boxShadow:
-                      "inset 0 1px 0 color-mix(in srgb, white 8%, transparent)",
-                    backdropFilter: "blur(12px)",
-                    borderRadius: "var(--radius-md)",
-                    cursor: "pointer",
-                  }}
-                >
-                  New session
-                </button>
-                <button
-                  type="button"
-                  data-testid="coding-cancel"
-                  onClick={() => void handleCancel()}
-                  style={{
-                    alignSelf: "flex-start",
-                    padding: "var(--space-1) var(--space-2)",
-                    background: "transparent",
-                    color: "var(--fg-muted)",
-                    border: "1px solid var(--border-1)",
-                    borderRadius: "var(--radius-md)",
-                    cursor: "pointer",
-                  }}
-                >
-                  Cancel session
-                </button>
-              </div>
-            )}
           </footer>
         )}
       </div>

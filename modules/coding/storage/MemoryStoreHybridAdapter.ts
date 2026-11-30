@@ -11,6 +11,7 @@ import type { EmbeddingClient } from "./EmbeddingClient.js";
 import { normalizeMemoryProvenance } from "./MemoryShared.types.js";
 import { warmRebuild as rebuildIndexes, type WarmRebuildResult } from "../../../core/memory/WarmRebuildWorker.js";
 import type { HookBus } from "../../../core/lifecycle/HookBus.js";
+import { recallTerms } from "../../../core/storage/embeddingUtils.js";
 
 /** Preserve the configured model; learn its checked vector width on first use. */
 export function configuredMemoryEmbedder(client: Pick<EmbeddingClient, "embedRequired">): Embedder {
@@ -41,6 +42,26 @@ interface SearchView {
   readonly hits: readonly MemoryHit[];
   readonly hybrid: HybridRetriever | null;
   readonly denseReady: boolean;
+  /** Keyword index over every visible row when the corpus is below the hybrid threshold. */
+  readonly bm25: Bm25Index;
+}
+
+/**
+ * v2.17.0 T112 (DF-301): below the hybrid threshold (the case for every new
+ * profile) recall ranked rows by substring of the WHOLE question, so "What
+ * database does this project use?" never matched a stored fact. Rank by BM25
+ * over the question's meaningful words instead; the substring test remains only
+ * when no term matches (for example a quoted identifier with punctuation).
+ */
+function keywordFallback(view: SearchView, query: string, limit: number): MemoryHit[] {
+  const terms = recallTerms(query);
+  const ranked = terms.length ? [...view.bm25.search(terms.join(" "), limit)].sort((a, b) => b[1] - a[1]).slice(0, limit) : [];
+  if (ranked.length === 0) return substringFallback(query, view.hits, limit);
+  const byId = new Map(view.hits.map((hit) => [hit.id, hit]));
+  return ranked.flatMap(([id, score]) => {
+    const hit = byId.get(id);
+    return hit ? [{ ...hit, score }] : [];
+  });
 }
 
 interface RebuildOptions { readonly signal?: AbortSignal; readonly hookBus?: HookBus; readonly forceDense?: boolean }
@@ -73,7 +94,7 @@ export class MemoryStoreHybridAdapter implements PersistentSemanticSearch {
     if (!query.trim()) return [];
     for (let attempt = 0; attempt < 3; attempt++) {
       const view = await this.current(scope);
-      const hits = view.hybrid ? await view.hybrid.retrieve(query, { ...scope, limit }) : substringFallback(query, view.hits, limit);
+      const hits = view.hybrid ? await view.hybrid.retrieve(query, { ...scope, limit }) : keywordFallback(view, query, limit);
       if (this.store.readSearchRevision(scope) !== view.revision) continue;
       const owners = [...new Set(hits.map(hit => {
         const entry = view.entries.get(hit.id);
@@ -180,6 +201,6 @@ export class MemoryStoreHybridAdapter implements PersistentSemanticSearch {
     }
     const byId = new Map(hits.map(hit => [hit.id, hit]));
     const hybrid = useHybrid && dense ? new HybridRetriever({ embedder: this.embedder, bm25, dense, requireDense: true, entryProvider: id => byId.get(id) }) : null;
-    return { key, revision, entries, hits, hybrid, denseReady: rows.length === 0 || dense !== null };
+    return { key, revision, entries, hits, hybrid, denseReady: rows.length === 0 || dense !== null, bm25 };
   }
 }

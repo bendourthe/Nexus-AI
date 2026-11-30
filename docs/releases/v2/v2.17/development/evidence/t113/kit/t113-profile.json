@@ -1,0 +1,6 @@
+{
+  "name": "t113-desktop",
+  "components": ["desktop"],
+  "selected_model_ids": [],
+  "ollama_url": "http://127.0.0.1:11434"
+}

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-27T17:20:00+00:00",
+  "task": "T109",
+  "requirements": ["DF-56", "DF-57", "DF-66", "DF-67", "DF-73", "DF-194", "QG-18"],
+  "supportTier": "candidate",
+  "roles": {
+    "implementation": {
+      "state": "unchanged",
+      "change": "None. The macOS and Linux installer paths built in earlier tasks (T086, T088, T018) were not modified here."
+    },
+    "qualification": {
+      "state": "NOT RUN (blocked: no required host)",
+      "macOS": "No macOS host is available to this run, so no DMG was installed, launched, repaired or uninstalled.",
+      "linux": "No Linux host is available. Windows Subsystem for Linux on this machine has no installed distribution ('wsl -l -v': no installed distributions); installing one is a system-wide change outside this run's authority, and a WSL guest would not exercise a desktop AppImage launch in any case.",
+      "notClaimed": "Unix CREATE_NO_WINDOW not-applicable reasoning, unit tests of the Unix provisioners and CI matrix results are not behavioral proof of an installed launch and are not used here.",
+      "prerequisite": "On a supported macOS host (Apple silicon) and a supported Linux desktop host: install the candidate DMG and AppImage built from this release source, then record cwd, resources path, Node and native-addon architecture, file permissions, health, first launch without an extra terminal window, repair and uninstall for each.",
+      "blocksGlobalClosure": true
+    }
+  }
+}

@@ -68,6 +68,10 @@ fn is_inference_rpc(method: &str) -> bool {
             | "diffusion.video.audio2video"
             // v2.17.0 T076: ends itself after 4 minutes, well inside this cap.
             | "diffusion.job.stream"
+            // v2.17.0 T120 (DF-325): both load a local model on first use
+            // (Kokoro, Whisper large-v3); a cold audio.speak missed 15s twice.
+            | "audio.speak"
+            | "audio.transcribe"
     )
 }
 
@@ -1218,6 +1222,14 @@ mod tests {
         assert_eq!(rpc_timeout_for(""), Duration::from_secs(15));
         assert_eq!(rpc_timeout_for("chat.send "), Duration::from_secs(15));
         assert_eq!(rpc_timeout_for("CHAT.SEND"), Duration::from_secs(15));
+    }
+
+    #[test]
+    fn rpc_timeout_voice_calls_wait_for_a_cold_model() {
+        // DF-325: the first spoken reply of a session loads Kokoro.
+        assert_eq!(rpc_timeout_for("audio.speak"), RPC_TIMEOUT_INFERENCE);
+        assert_eq!(rpc_timeout_for("audio.transcribe"), RPC_TIMEOUT_INFERENCE);
+        assert_eq!(rpc_timeout_for("audio.health"), Duration::from_secs(15));
     }
 
     #[test]

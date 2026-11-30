@@ -213,7 +213,7 @@ import { compactThread, undoCompaction } from "../../../core/chat/compactionSnap
 import { ChatSessionManager } from "./chat/sessionManager.js";
 import { memorySnapshot, traceSubscribe } from "./coding/panelData.js";
 import type { PanelTraceReader } from "./coding/panelTraceRuntime.js";
-import { MemoryForgetCoordinator, type MemoryForgetOwner } from "./coding/memoryForget.js";
+import { MemoryForgetCoordinator, type CodingMemoryContext, type MemoryForgetOwner } from "./coding/memoryForget.js";
 import type { MemoryMaintenanceRuntime } from "./runtime/memoryMaintenance.js";
 import {
   type DiffusionEvent,
@@ -444,6 +444,8 @@ export interface HandlerContext {
   modelPins?: import("../../../core/registry/ModelPinRegistry.js").ModelPinRegistry;
   panelTrace?: PanelTraceReader;
   /** Shared across the per-request context copies made by the stdio host. */
+  /** Test seam: Chat folder lookup for `chat-folder:` memory owners (defaults to the explorer store). */
+  chatFolders?: (folderId: string) => { id: string; name: string } | null;
   memoryConfirmation: {
     records?: MemoryForgetOwner;
     coordinator?: MemoryForgetCoordinator;
@@ -819,11 +821,37 @@ async function memoryRecordOps(ctx: HandlerContext): Promise<MemoryForgetOwner> 
   return ctx.memoryConfirmation.records;
 }
 
+/**
+ * v2.17.0 T112 (DF-304): the memory view and Forget flow serve two owners. An
+ * Agents session owns its workspace scope; a Chat folder, keyed
+ * `chat-folder:<folderId>`, owns the scope Chat records its turns into (a
+ * chat's scope defaults to its folder id). The folder is re-read on every
+ * resolve, so a deleted folder refuses a pending Forget.
+ */
+export const CHAT_FOLDER_MEMORY_OWNER = "chat-folder:";
+
+async function memoryOwnerResolver(ctx: HandlerContext): Promise<(owner: string) => CodingMemoryContext> {
+  let folders = ctx.chatFolders;
+  if (!folders) {
+    const { chatExplorerRuntime } = await import("./chat/explorerRuntime.js");
+    folders = id => chatExplorerRuntime().store.getFolder(id);
+  }
+  const lookup = folders;
+  return owner => {
+    if (!owner.startsWith(CHAT_FOLDER_MEMORY_OWNER)) return ctx.sessions.memoryContext(owner);
+    const id = owner.slice(CHAT_FOLDER_MEMORY_OWNER.length);
+    const folder = id ? lookup(id) : null;
+    if (!folder) throw new Error("This Chat folder no longer exists.");
+    return { scopeId: folder.id, workspaceLabel: `the "${folder.name}" folder` };
+  };
+}
+
 async function memoryForgetOps(ctx: HandlerContext): Promise<MemoryForgetCoordinator> {
   if (ctx.memoryConfirmation.closed) throw new Error("Memory confirmations are unavailable during shutdown");
   const records = await memoryRecordOps(ctx);
+  const resolve = await memoryOwnerResolver(ctx);
   if (ctx.memoryConfirmation.closed) throw new Error("Memory confirmations are unavailable during shutdown");
-  ctx.memoryConfirmation.coordinator ??= new MemoryForgetCoordinator(() => records, sessionId => ctx.sessions.memoryContext(sessionId));
+  ctx.memoryConfirmation.coordinator ??= new MemoryForgetCoordinator(() => records, resolve);
   return ctx.memoryConfirmation.coordinator;
 }
 
@@ -836,6 +864,32 @@ function resolveAudit(ctx: HandlerContext): AuditLog {
     }).log;
   }
   return ctx.audit;
+}
+
+/**
+ * v2.17.0 T114 (DF-316): the longest inline string a queue LIST reply carries.
+ * The studio pages poll the list every 200 ms, and every img2img job kept its
+ * base64 source image (about 1.9 MB) in `parameters`, so 16 jobs made an 11 MB
+ * reply five times a second on the sidecar's one stdout pipe. The job store
+ * keeps the full parameters; the list only names what it left out.
+ */
+export const LISTED_INLINE_PAYLOAD_MAX_CHARS = 4096;
+
+function isInlinePayload(value: string): boolean {
+  if (value.length <= LISTED_INLINE_PAYLOAD_MAX_CHARS) return false;
+  // A long prompt stays: only image data (a data URI or bare base64) is left out.
+  return value.startsWith("data:") || /^[A-Za-z0-9+/=\r\n]+$/.test(value.slice(0, 512));
+}
+
+export function listedParameters(value: unknown, depth = 0): unknown {
+  if (typeof value === "string") {
+    return isInlinePayload(value) ? { omitted: "inline-payload", chars: value.length } : value;
+  }
+  if (depth >= 6 || value === null || typeof value !== "object") return value;
+  if (Array.isArray(value)) return value.map((item) => listedParameters(item, depth + 1));
+  return Object.fromEntries(
+    Object.entries(value as Record<string, unknown>).map(([key, item]) => [key, listedParameters(item, depth + 1)]),
+  );
 }
 
 function jobDto(job: {
@@ -949,6 +1003,21 @@ function publishPendingEnhancementCompletions(
   }
 }
 
+/**
+ * v2.17.0 T114 (DF-321): run the jobs `GenerationQueue.recover()` re-queued at
+ * startup. The pump only started on an enqueue, so after a restart a batch
+ * stayed "queued" until the user submitted something new.
+ */
+export function resumeStudioQueue(ctx: HandlerContext): boolean {
+  const studio = resolveStudio(ctx);
+  if (studio.queue.list(["queued"]).length === 0) return false;
+  void pumpStudio(ctx).catch((err) => {
+    const message = err instanceof Error ? err.message : String(err);
+    process.stderr.write(`[nexus-sidecar] studio-queue-resume-failed: ${message}\n`);
+  });
+  return true;
+}
+
 async function pumpStudio(ctx: HandlerContext): Promise<void> {
   const studio = resolveStudio(ctx);
   if (studio.pump.closing) return;
@@ -1008,6 +1077,8 @@ async function pumpStudio(ctx: HandlerContext): Promise<void> {
         const ran = await pumpOnce(studio.queue, {
           scheduler: studio.scheduler,
           index: studio.index,
+          // DF-321: a job cancelled by the app closing is resumed, not failed.
+          isShuttingDown: () => studio.pump.closing,
           onHandle: (handle, job) => {
             studio.activeHandles.set(job.id, handle);
             const current = studio.queue.get(job.id);
@@ -1819,14 +1890,14 @@ export const handlers: Record<Method, HandlerFn> = {
   },
   "coding.memory.snapshot": async (params, ctx) => {
     const request = CodingMemorySnapshotRequest.parse(params ?? {});
-    const scopeId = request.sessionId ? ctx.sessions.memoryContext(request.sessionId).scopeId : null;
+    const scopeId = request.sessionId ? (await memoryOwnerResolver(ctx))(request.sessionId).scopeId : null;
     const result = memorySnapshot((await memoryRecordOps(ctx)).snapshotRecords(scopeId));
     if (ctx.memoryMaintenance) result.snapshot.maintenance = ctx.memoryMaintenance.snapshot();
     return result;
   },
   "coding.memory.forget.prepare": async (params, ctx) => {
     const request = CodingMemoryForgetPrepareRequest.parse(params ?? {});
-    if (ctx.sessions.memoryContext(request.sessionId).scopeId !== request.ref.scopeId) throw new Error("Memory record does not belong to this session's workspace");
+    if ((await memoryOwnerResolver(ctx))(request.sessionId).scopeId !== request.ref.scopeId) throw new Error("Memory record does not belong to this session's workspace");
     return (await memoryForgetOps(ctx)).prepare(request.sessionId, request.ref);
   },
   "coding.memory.forget.decide": async (params, ctx) => {
@@ -2615,7 +2686,12 @@ export const handlers: Record<Method, HandlerFn> = {
   "generation.queue.list": async (params, ctx) => {
     const req = GenerationQueueListRequest.parse(params ?? {});
     const jobs = resolveStudio(ctx).queue.list(req.states);
-    return { jobs: jobs.map(jobDto) };
+    return {
+      jobs: jobs.map((job) => ({
+        ...jobDto(job),
+        parameters: listedParameters(job.parameters) as Record<string, unknown>,
+      })),
+    };
   },
   "generation.queue.enqueue": async (params, ctx) => {
     const req = GenerationQueueEnqueueRequest.parse(params ?? {});

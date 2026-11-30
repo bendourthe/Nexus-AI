@@ -1,0 +1,1 @@
+﻿List the files in the project root and say how many there are, in one sentence.
