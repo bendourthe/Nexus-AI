@@ -24,18 +24,24 @@ import * as path from "node:path";
 import { createHash } from "node:crypto";
 
 import { redactSecrets } from "../../../core/observability/redactSecrets.js";
-import { classifyEditApply, noopEditMessage } from "../../../src/tools/handlers/editNoop.js";
-import { nearMissToken } from "../../../src/tools/handlers/nearMiss.js";
+import { describeParsedPages } from "../../../core/documents/headlessOcrParser.js";
+import { classifyEditApply, noopEditMessage } from "../tools/handlers/editNoop.js";
+import { nearMissToken } from "../tools/handlers/nearMiss.js";
 import {
   type HeadlessGuardOptions,
   screenHeadlessCall,
 } from "./headlessGuards.js";
+import { permissionsDenyRefusal } from "../guardrails/permissionsDenyGate.js";
+import { HUB_HOOK_GATED_TOOLS, hubHookRefusal } from "../../../core/skills/HubHookRunner.js";
+import { CommandCompressor, readCommandTeePage, resolveCommandTeePath } from "../../../core/observability/CommandCompressor.js";
+import type { InboundPreScreen, ToolResultOrigin } from "../guardrails/toolResultOrigin.js";
 import { createHeadlessBrowserTools } from "../browser/headless.js";
 import type { BrowserDriver } from "../browser/types.js";
 import {
   deriveDefaultPolicy,
   isExecSandboxEnabled,
   spawnSandboxed,
+  terminateSandboxed,
 } from "../sandbox/index.js";
 
 /** Max bytes returned to the model from a single read / terminal capture. */
@@ -50,6 +56,8 @@ export interface HeadlessToolContext {
   /** Immutable selected-root snapshot. Defaults to [workdir] for compatibility. */
   readonly workspaceRoots?: readonly string[];
   readonly workspaceId?: string;
+  /** v2.17.0 T007: the agent run making this call; browser sessions are owned per run and project. */
+  readonly runId?: string;
   /** Aborted when the per-task budget elapses; cooperative tools should stop. */
   readonly signal?: AbortSignal;
   /**
@@ -58,12 +66,24 @@ export interface HeadlessToolContext {
    * left; absent means unknown, and they fall back to a fixed share.
    */
   readonly usedTokens?: number;
+  /**
+   * v2.17.0 T051 (DF-84): progress lines from a long-running tool (for
+   * example a cross-model image job), shown on the tool card while it runs.
+   */
+  readonly onProgress?: (text: string) => void;
 }
 
 export interface HeadlessToolResult {
   readonly success: boolean;
   readonly output: string;
   readonly error?: string;
+  /**
+   * v2.17.0 T008: provenance set by the producing tool. Absent means the
+   * session derives it from the tool name. Never parsed from `output`.
+   */
+  readonly origin?: ToolResultOrigin;
+  /** v2.17.0 T008: screening the producing tool already applied to `output`. */
+  readonly preScreenedBy?: InboundPreScreen;
 }
 
 export interface HeadlessToolParam {
@@ -112,6 +132,8 @@ export interface HeadlessDocumentParser {
     /** v2.11.0 Phase 3.1 -- optional per-page text for the outline tools; parse_document ignores it. */
     readonly pages?: ReadonlyArray<{ readonly index: number; readonly text: string }>;
     readonly pagesParsed?: number;
+    /** v2.17.0 T093: the document's own total; null or absent when unknown. */
+    readonly totalPages?: number | null;
     readonly partial?: boolean;
   }>;
 }
@@ -119,6 +141,10 @@ export interface HeadlessDocumentParser {
 export interface HeadlessToolOptions {
   /** Override the terminal executor (tests inject a deterministic fake). */
   readonly exec?: HeadlessExec;
+  /** v2.17.0 T053: compress run_terminal stdout (default true, like `nexus.coding.preToolCompression`). */
+  readonly compressTerminalOutput?: boolean;
+  /** v2.17.0 T053: compressor override (tests point its tee folder at a temp home). */
+  readonly commandCompressor?: CommandCompressor;
   /** Override the output byte cap (tests). */
   readonly byteCap?: number;
   /**
@@ -286,7 +312,7 @@ function createDefaultExec(enabled: boolean): HeadlessExec {
       const timer = setTimeout(() => {
         if (!settled) {
           settled = true;
-          child.kill();
+          terminateSandboxed(child);
           resolve({
             code: null,
             stdout,
@@ -329,6 +355,14 @@ function createDefaultExec(enabled: boolean): HeadlessExec {
  * inside `ctx.workdir` and fails closed on traversal. `run_terminal` runs
  * through the injected `exec` (default: a real shell scoped to `cwd`).
  */
+/**
+ * v2.17.0 T051 (DF-241): the headless (desktop) channel applies no tool-count
+ * cap; every tool it is given is declared to the model. The 20-tool cap in
+ * `ToolActivationRules` (MAX_TOOL_COUNT) governs only the VS Code extension
+ * catalog, whose 32 built-ins plus MCP tools exceed it.
+ */
+export const HEADLESS_TOOL_CAP: number | null = null;
+
 export function createHeadlessTools(options: HeadlessToolOptions = {}): HeadlessTool[] {
   const exec = options.exec ?? createDefaultExec(isExecSandboxEnabled(options.execSandbox));
   const cap = options.byteCap ?? HEADLESS_OUTPUT_BYTE_CAP;
@@ -336,9 +370,24 @@ export function createHeadlessTools(options: HeadlessToolOptions = {}): Headless
   const readFile: HeadlessTool = {
     name: "read_file",
     description: "Read the contents of a file relative to the working directory.",
-    parameters: { path: { type: "string", description: "File path.", required: true } },
+    parameters: {
+      path: { type: "string", description: "File path.", required: true },
+      start_line: {
+        type: "number",
+        description: "For a terminal raw-output file named in a compressed result: first line to read (1-based).",
+        required: false,
+      },
+    },
     async execute(args, ctx) {
       try {
+        // v2.17.0 T053 (DF-246): the one path outside the workspace that
+        // read_file accepts -- a terminal tee file named in a compressed
+        // result -- read a page at a time.
+        const tee = resolveCommandTeePath(asString(args, "path"));
+        if (tee) {
+          const start = typeof args["start_line"] === "number" ? args["start_line"] : 1;
+          return ok(readCommandTeePage(tee, start));
+        }
         const abs = resolveForContext(ctx, asString(args, "path"));
         const content = await fsp.readFile(abs, "utf8");
         return ok(capBytes(content, cap));
@@ -545,10 +594,24 @@ export function createHeadlessTools(options: HeadlessToolOptions = {}): Headless
           HEADLESS_TERMINAL_TIMEOUT_MS,
           ctx.workspaceRoots ?? [ctx.workdir],
         );
+        // v2.17.0 T053 (DF-238/DF-246): the same CommandCompressor as the
+        // extension terminal (test/diff/install output collapses), with the
+        // raw output teed and named in a footer the model can follow through
+        // read_file; it replaces plain byte truncation, which lost the detail.
+        let stdout = outcome.stdout;
+        let footer = "";
+        if (stdout && options.compressTerminalOutput !== false) {
+          const compressed = (options.commandCompressor ?? new CommandCompressor()).compress(command, stdout, outcome.code ?? 1);
+          stdout = compressed.rendered;
+          if (compressed.teePath) {
+            footer = `[Output compressed; the full raw output is at ${compressed.teePath} -- read it with read_file(path="${compressed.teePath.replace(/\\/g, "/")}").]`;
+          }
+        }
         const body = [
-          outcome.stdout ? `stdout:\n${outcome.stdout}` : "",
+          stdout ? `stdout:\n${stdout}` : "",
           outcome.stderr ? `stderr:\n${outcome.stderr}` : "",
           `exit code: ${outcome.code ?? "null"}`,
+          footer,
         ]
           .filter(Boolean)
           .join("\n");
@@ -601,7 +664,7 @@ export function createHeadlessTools(options: HeadlessToolOptions = {}): Headless
         const body = (parsed.markdown ?? parsed.text) || "";
         if (body.trim().length === 0) {
           return ok(
-            `Parsed "${asString(args, "path")}" with ${parsed.engine} (${parsed.pageCount} page(s)) but found no text.`,
+            `Parsed "${asString(args, "path")}" with ${parsed.engine} (${describeParsedPages(parsed)}) but found no text.`,
           );
         }
         if (options.ingestToMemory) {
@@ -616,7 +679,7 @@ export function createHeadlessTools(options: HeadlessToolOptions = {}): Headless
             /* ingest is best-effort; parse still succeeds */
           }
         }
-        const header = `Parsed "${asString(args, "path")}" with ${parsed.engine} (${parsed.pageCount} page(s)):\n\n`;
+        const header = `Parsed "${asString(args, "path")}" with ${parsed.engine} (${describeParsedPages(parsed)}):\n\n`;
         const window = resolveEffectiveContextTokens({ configuredTokens: await options.documentContextTokens?.() });
         return ok(capBytes(sizeParsedDocument(header, redactSecrets(body), window, ctx.usedTokens), cap));
       } catch (err) {
@@ -720,12 +783,33 @@ export function createHeadlessTools(options: HeadlessToolOptions = {}): Headless
 }
 
 /** Wrap a headless tool so its call is screened before `execute` runs. */
+/**
+ * v2.17.0 T051 (DF-84): the same deny-file, Hub-hook and tier-confirmation
+ * wrapper the default tool set uses, for tools a host adds per run.
+ */
+export function withHeadlessGuards(tool: HeadlessTool, guards: HeadlessGuardOptions | undefined): HeadlessTool {
+  return withGuards(tool, guards);
+}
+
 function withGuards(tool: HeadlessTool, guards: HeadlessGuardOptions | undefined): HeadlessTool {
   return {
     name: tool.name,
     description: tool.description,
     parameters: tool.parameters,
     async execute(args, ctx) {
+      // v2.17.0 T006 (WN-24): the operator deny file of every current root is
+      // checked first, so a denied call never prompts and never runs.
+      const roots = ctx.workspaceRoots?.length ? ctx.workspaceRoots : [ctx.workdir];
+      const denied = await permissionsDenyRefusal(tool.name, args, roots);
+      if (denied) return { success: false, output: denied, error: denied };
+      // v2.17.0 T041 (DF-59): Hub hooks the workspace selected and the user
+      // granted run as guarded processes before a side-effecting call.
+      if (HUB_HOOK_GATED_TOOLS.has(tool.name)) {
+        for (const root of roots) {
+          const hookRefusal = await hubHookRefusal(root, { toolName: tool.name, args }, ctx.signal ? { signal: ctx.signal } : {});
+          if (hookRefusal) return { success: false, output: hookRefusal, error: hookRefusal };
+        }
+      }
       const decision = await screenHeadlessCall(tool.name, args, guards ?? {});
       if (!decision.allowed) {
         return { success: false, output: "", error: decision.reason ?? "refused" };

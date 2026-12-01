@@ -110,7 +110,7 @@ describe("metrics collector through a scripted live run", () => {
       },
       async *streamChat(request) {
         requests.push(request);
-        yield { message: { role: "assistant", content: replies[turn++] ?? "Done." }, done: true };
+        yield { message: { role: "assistant", content: replies[turn++] ?? "Done." }, done: true, prompt_eval_count: 1_000 };
       },
     };
     let clock = 0;
@@ -124,7 +124,8 @@ describe("metrics collector through a scripted live run", () => {
       llm: collector.wrapLlm(llm),
       model: "trial",
       tools: createHeadlessTools(),
-      llmOptions: loadGoldenOptions(optionsFile(JSON.stringify({ temperature: 0.1, top_k: 50, repeat_penalty: 1.05, num_gpu: 0 }))),
+      // The scripted client reports no context metadata, so the run names its window explicitly.
+      llmOptions: { ...loadGoldenOptions(optionsFile(JSON.stringify({ temperature: 0.1, top_k: 50, repeat_penalty: 1.05, num_gpu: 0 }))), num_ctx: 8_192 },
       toolFormat: "lfm-pythonic",
       onEvent: (e: HeadlessAgentEvent) => collector.onEvent(e),
     });
@@ -138,7 +139,8 @@ describe("metrics collector through a scripted live run", () => {
     expect(task.firstToolCallMs).toBeGreaterThan(0);
     expect(task.codecParseFailures).toBe(1);
     expect(task.memory).toMatchObject({ status: "measured", offloaded: true, peakRamBytes: 10 });
-    expect(requests[0]?.options).toEqual({ temperature: 0.1, top_k: 50, repeat_penalty: 1.05, num_gpu: 0 });
+    // Sampler options pass through unchanged beside the allocated window and reply limit.
+    expect(requests[0]?.options).toEqual({ temperature: 0.1, top_k: 50, repeat_penalty: 1.05, num_gpu: 0, num_ctx: 8_192, num_predict: 1_024 });
     await fsp.rm(workdir, { recursive: true, force: true });
   });
 });

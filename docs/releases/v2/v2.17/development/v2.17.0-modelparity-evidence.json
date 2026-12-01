@@ -1,0 +1,477 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-06T02:39:07.341Z",
+  "task": "T026",
+  "requirements": [
+    "DF-95",
+    "DF-111",
+    "DF-122",
+    "DF-124",
+    "NI-10",
+    "MT-7",
+    "MT-32"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "Current typed wizard ownership/skip/resume, shared transactional selection snapshot, full publisher/predicate parity, checked RAM facts and actual Settings consumers."
+    },
+    "qualification": {
+      "state": "local-boundaries-observed",
+      "scope": "Real files, actual Qt source widgets, private rebuilt sidecars, and production Settings/IPC in Chromium through a controlled bridge. Original packaged predicates and live install/remove disk qualification remain OPEN."
+    },
+    "originalAcceptance": {
+      "state": "OPEN",
+      "assignments": [
+        {
+          "address": "MT-7#predicate-1",
+          "implementationOwner": "T026",
+          "qualificationOwner": "T026",
+          "finalByteOwner": null,
+          "state": "OPEN"
+        },
+        {
+          "address": "MT-7#predicate-2",
+          "implementationOwner": "T026",
+          "qualificationOwner": "T026",
+          "finalByteOwner": null,
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-95#predicate-1",
+          "implementationOwner": "T026",
+          "qualificationOwner": "T115",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-95#predicate-2",
+          "implementationOwner": "T026",
+          "qualificationOwner": "T115",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-95#predicate-3",
+          "implementationOwner": "T026",
+          "qualificationOwner": "T115",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-111#predicate-1",
+          "implementationOwner": "T026",
+          "qualificationOwner": "T115",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-111#predicate-2",
+          "implementationOwner": "T026",
+          "qualificationOwner": "T115",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-111#predicate-3",
+          "implementationOwner": "T026",
+          "qualificationOwner": "T115",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "MT-32#predicate-1",
+          "implementationOwner": "T026",
+          "qualificationOwner": "T115",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "MT-32#predicate-2",
+          "implementationOwner": "T026",
+          "qualificationOwner": "T115",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "MT-32#predicate-3",
+          "implementationOwner": "T026",
+          "qualificationOwner": "T115",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-122#predicate-1",
+          "implementationOwner": "T026",
+          "qualificationOwner": "T026",
+          "finalByteOwner": null,
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-122#predicate-2",
+          "implementationOwner": "T026",
+          "qualificationOwner": "T026",
+          "finalByteOwner": null,
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-124#predicate-1",
+          "implementationOwner": "T026",
+          "qualificationOwner": "T026",
+          "finalByteOwner": null,
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-124#predicate-2",
+          "implementationOwner": "T026",
+          "qualificationOwner": "T026",
+          "finalByteOwner": null,
+          "state": "OPEN"
+        },
+        {
+          "address": "NI-10#predicate-1",
+          "implementationOwner": "T026",
+          "qualificationOwner": "T026",
+          "finalByteOwner": null,
+          "state": "OPEN"
+        },
+        {
+          "address": "NI-10#predicate-2",
+          "implementationOwner": "T026",
+          "qualificationOwner": "T026",
+          "finalByteOwner": null,
+          "state": "OPEN"
+        },
+        {
+          "address": "NI-10#predicate-3",
+          "implementationOwner": "T026",
+          "qualificationOwner": "T026",
+          "finalByteOwner": null,
+          "state": "OPEN"
+        }
+      ]
+    }
+  },
+  "source": {
+    "head": "0ae0908d880bb4ae44ada2abb08fedd37cc97059",
+    "uncommittedSource": true,
+    "files": [
+      {
+        "path": "core/registry/catalogFacts.ts",
+        "sha256": "69a214e6f391dd5bc1df501a8cfec30b4132927fe5f21c9c77d9461c7b19a1fa"
+      },
+      {
+        "path": "core/registry/catalog.ts",
+        "sha256": "5e296a9bd123b360818b60db1e753ef6c50e05c90486c9579761e237286394ea"
+      },
+      {
+        "path": "core/registry/NexusModelRegistry.ts",
+        "sha256": "96706fb4b7c23b2e24dbd958a92a3f2c4ba0b63ebd215a32e7d90f6ec9faeb99"
+      },
+      {
+        "path": "core/registry/modelDisplayPolicy.ts",
+        "sha256": "48f0cc279fe01306a12c35b51378987e6c6ef3577897bb8150a55d1b2202b1e0"
+      },
+      {
+        "path": "desktop/sidecar/src/models/selectionSnapshot.ts",
+        "sha256": "0744e22bc0fdf24062560214df113e5087152949421bdb280bf86c16b05c61df"
+      },
+      {
+        "path": "desktop/sidecar/src/models/modelsService.ts",
+        "sha256": "b24bd4b4961b283e532f5fdb2feee74c45715e3a53c646f0b49a992515464b5d"
+      },
+      {
+        "path": "desktop/sidecar/src/models/installManager.ts",
+        "sha256": "f4a2f30697dd5720db158584133ea35a04c474f50cf602b7767465b58d148258"
+      },
+      {
+        "path": "desktop/sidecar/src/protocol.ts",
+        "sha256": "5b8109b260285ee33af32f93388188c75be50c96328b698e6216b09995655a76"
+      },
+      {
+        "path": "desktop/sidecar/src/handlers.ts",
+        "sha256": "00cf6a7ae6a0dd072f48a52812aa0d3c78981d95e548e78e397d1518692a84ef"
+      },
+      {
+        "path": "desktop/src/pages/settings/ModelsSettings.tsx",
+        "sha256": "89b4c1dee193bc60f06b31c6ee9b2d0251c5844fa152d453025408d6ca07f94c"
+      },
+      {
+        "path": "desktop/src/pages/settings/ipcModelsClient.ts",
+        "sha256": "59d816f0ee59b727737d17cdb3ded0fbaef46f21ec099fa521535bcfdf15170d"
+      },
+      {
+        "path": "desktop/src/pages/settings/modelsTypes.ts",
+        "sha256": "0bfdbd577d9595a8782d0307939da940208ae2a48aea0c9acdc812854dce09bd"
+      },
+      {
+        "path": "desktop/src/shared/models/modelPills.ts",
+        "sha256": "329140ad8ed677344647612bf013e252c8f3a589b3917ce74e94ba9d10a5d4e2"
+      },
+      {
+        "path": "desktop/src/shared/models/catalogTabs.ts",
+        "sha256": "6698e45e14d67c1d5e8715e4b0eabafbd0edab94a9952e05d4ff5b8a95ef43d6"
+      },
+      {
+        "path": "scripts/installer/src/nexus_installer/catalog_facts.py",
+        "sha256": "cb5072813efbc7ee6a883963deca571ad7f821a1984a02806dfd2cb8827fe96a"
+      },
+      {
+        "path": "scripts/installer/src/nexus_installer/installer_state.py",
+        "sha256": "491bb57487886b4b74a3ae710729048317c0d5b78cc4f0f4f8906ecfe6473a1b"
+      },
+      {
+        "path": "scripts/installer/src/nexus_installer/main.py",
+        "sha256": "987f78d1fe706baeb928b5ec2acae5f222501253e0feb48f35a0ee2d06f41fe2"
+      },
+      {
+        "path": "scripts/installer/src/nexus_installer/engine/model_router.py",
+        "sha256": "e6eaf6bbad734deda4c0562a5843fd8ce5a061cb01d0d92fca341ff620046d54"
+      },
+      {
+        "path": "scripts/installer/src/nexus_installer/engine/runtime_provisioner.py",
+        "sha256": "ef24ba6b4e1223d09ad7525103d957acc0466063ef0e2fa7ecfd5af9c6ddbdd2"
+      },
+      {
+        "path": "scripts/installer/src/nexus_installer/background/recorder.py",
+        "sha256": "6cbd9280bcc1cc1713a40080b20a5a91cf7e69b2c6b6b6bb1a5253f0a99f75d5"
+      },
+      {
+        "path": "scripts/installer/src/nexus_installer/pages/typed_catalog.py",
+        "sha256": "bc6e273d3cda20b3e8a384fdff97955a3e9908e4a181f9b1d1964c10fd89cb2e"
+      },
+      {
+        "path": "scripts/installer/src/nexus_installer/pages/review.py",
+        "sha256": "dbb865b2b7db3961a044140fff5104d7b70aac71417912df67f8e2ecdbb09c60"
+      },
+      {
+        "path": "scripts/installer/tests/test_model_ownership_contract.py",
+        "sha256": "39d2efcfbc5107c7e2f357895f76cbca8331e91aa26b55faad3a63c6693a6dba"
+      },
+      {
+        "path": "scripts/installer/tests/test_model_router.py",
+        "sha256": "06875210ec863b4a8b6c86fd3c8376cd608947051fd62502556e0b86ca80cf1e"
+      },
+      {
+        "path": "scripts/installer/tests/test_runtime_provisioner.py",
+        "sha256": "1ee0fcc85eb18c0a8f908b5a76cfd95a39abfc4a544dcf7d2862a64819d7a56e"
+      },
+      {
+        "path": "desktop/tests/model-ownership-repair.test.ts",
+        "sha256": "1ce0e47af057a47ed9b712986de379c177c87b794b6c0f33c4a83f213d038466"
+      },
+      {
+        "path": "desktop/tests/model-parity-ram.test.tsx",
+        "sha256": "65c7b32dc587a942b51bd962a45285b6c22d271305e5f09e005085c6331d6f3c"
+      },
+      {
+        "path": "desktop/tests/selection-snapshot.test.ts",
+        "sha256": "8c4eb61eb86842bf982217e422f147393d8b5b6a91aca0a63e9ed4ad8c2a4d3b"
+      },
+      {
+        "path": "desktop/tests/installManager.test.ts",
+        "sha256": "97cce9b286b8777d0ac14d336b240626bc1d4f1dad2275f5433d885ceea45f8c"
+      },
+      {
+        "path": "desktop/tests/ipcModelsClient.test.ts",
+        "sha256": "ac8351963cb2aa8ad899203ff83175fd4dec14120af2a9323e23d725de0a537e"
+      },
+      {
+        "path": "tests/integration/catalog-facts-parity.test.ts",
+        "sha256": "6e1917bd5df5b2f6d0d19701e7f761b94032a60dcebbe84c82a2a69752b48e2c"
+      },
+      {
+        "path": "scripts/check-plan-scope-guard.mjs",
+        "sha256": "75484f644bca4cc590e2bd0af7b3a15000bf696f7f8e5f7abd4ea9cfac9b55b8"
+      },
+      {
+        "path": "tests/unit/scripts/planScopeGuard.test.ts",
+        "sha256": "3291d043487fb5176eefe3cbf83d92d2b8fce3a9bcac7851ec5f0191851988bb"
+      },
+      {
+        "path": "package.json",
+        "sha256": "a6ed572befb9844180fe22dc110b0ec0707ac228a4c234232cf0a942abb696cd"
+      },
+      {
+        "path": "docs/reference/model-selection.md",
+        "sha256": "1f3f4b5efe9b32e8488065736bd4a657ed2d426dbae6b40ff1a807b26833aca3"
+      },
+      {
+        "path": "docs/reference/model-acceptance.md",
+        "sha256": "1c250cd5c85651c217b69db702216840efaf66094c30d61b1eb6ce8972469050"
+      }
+    ],
+    "sidecar": {
+      "path": "C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\desktop\\sidecar\\dist\\main.js",
+      "sha256": "aaccec8a5313b72564975f8b96bab38ad842b0108a786ceec4fac686b4626a91"
+    }
+  },
+  "implementation": {
+    "choice": "The canonical typed picker owns selected_model_ids and explicit skip_models. Model steps, runtime requirements, initial background recording and resume retain the choice; a legacy single-model field cannot revive an intentional skip. Review states already-present Ollama accurately.",
+    "ownership": "Missing ownership remains empty. Actual production models.list repairs only invalid recommendation keys against current catalog eligibility and owned IDs. Python and Node writers share an exclusive lock, unique same-directory temporary file, captured-byte check and atomic replace. A Settings download is complete only after ownership persistence; installer snapshot failure fails its runtime step.",
+    "facts": "Both languages use canonical task eligibility and Agentic predicates. The full 27-entry publisher map and actual catalog rows are compared, along with 1089 malformed/missing combinations. Production readers reject malformed Agentic/RAM fields. requiredRamGB and native hostRamGB propagate through actual registry/RPC/client/card; RAM gates download while removal stays available.",
+    "races": "A newer list response owns cached metadata and card rows. Late list/refresh responses cannot restore removed cards. Catalog failure is concrete and retains actual listed rows.",
+    "scopeGuard": "The existing v2.4.10 scope helper applied historical comparator exclusions to later plans. Its explicit --contract mode validates hash-bound frozen write claims; the local package check supplies the recorded a3c45025 base. Default historical exclusions and append-only fixture comparisons remain. Native approval/publication authority and signed artifacts are unchanged."
+  },
+  "verification": {
+    "rootReducedParallelSweep": {
+      "passed": 6947,
+      "failed": 2,
+      "skipped": 12,
+      "success": false,
+      "report": {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t026-root-bounded.json",
+        "sha256": "c734b673b75c3f8fcd51a8497113b2431e176d37eda1d2798aa0e9a1211f4a27"
+      },
+      "maxWorkers": 2,
+      "thresholdsUnchanged": true,
+      "finalCleanFullRunClaimed": false,
+      "failedTestsResolvedByRecordedIsolatedRuns": true
+    },
+    "isolatedConsolidation": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "success": true,
+      "report": {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t026-consolidation-isolated.json",
+        "sha256": "f144154c031c3e3d8687ab35f2a67acbb013413c5860b01c5de7381241182033"
+      }
+    },
+    "isolatedToolHistory": {
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0,
+      "success": true,
+      "report": {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t026-toolhistory-isolated.json",
+        "sha256": "311bf68f9b5db03d29616a5e0cf9c9af5503a9355ab8a6a1d7ca8729fb03a0dd"
+      }
+    },
+    "desktopFullSweep": {
+      "passed": 2528,
+      "failed": 0,
+      "skipped": 1,
+      "success": true,
+      "report": {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t026-desktop-final.json",
+        "sha256": "1be9cad69ba757a103568e7e0cadb5f74f596d177e46a7b958f2f1b4cd9cf9b0"
+      }
+    },
+    "scopeAndCatalogFocused": {
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "success": true,
+      "report": {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t026-scope-facts-final.json",
+        "sha256": "0467ce77e16617e40c66bb53a6dca781967a7cef45a27812d4910a264ce52042"
+      }
+    },
+    "earlierLoadedRootAttempt": {
+      "passed": 6937,
+      "failed": 3,
+      "skipped": 12,
+      "success": false,
+      "report": {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t026-final-root.json",
+        "sha256": "b30f62ad9f74ece31185576fc2edd0bcfabedd781ad27216cab13b8eed6d8a98"
+      },
+      "state": "Retained: consolidation/toolHistory timing failures and historical scope exclusion; corrected scope binding passes. Reduced-parallel sweep still encountered the same two timing failures; both pass recorded isolated reruns. No clean full root sweep is claimed."
+    },
+    "installerFullSweep": {
+      "passed": 1560,
+      "skipped": 3,
+      "failed": 0,
+      "errors": 0,
+      "report": {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t026-python-final.xml",
+        "sha256": "c950fc0d331ae1f25e576bbff9dc8712a372c51dc5b25f79be5091d426f24c30"
+      }
+    },
+    "actualOwnership": {
+      "receipt": {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t026-modelparity-rpc-receipt-v3.json",
+        "sha256": "8aadee0e0e0d3c0df60797727701f025d1781e985503f750ff179be7f4e809f9"
+      },
+      "controls": [
+        "missing ownership stays empty through the real production models.list composition; unavailable private Ollama returns no installed-model fixture",
+        "actual Python installer writer publishes six task recommendations and ordered selected ownership consumed by the real Node sidecar",
+        "live models.list atomically drops the embedding-as-chat recommendation while preserving valid task preferences and ordered ownership",
+        "sidecar restart reads the persisted repair without another rewrite",
+        "real Python and Node producers honor the same exclusive lock and preserve current committed bytes",
+        "malformed ownership bytes cause a public RPC error and remain intact",
+        "actual native filesystem disk measurement returns the private models volume; installed download/remove meter qualification remains OPEN"
+      ],
+      "rpcCalls": 8,
+      "processExits": [
+        0,
+        0
+      ],
+      "nativeDisk": {
+        "usedBytes": 0,
+        "modelBytes": 0,
+        "freeBytes": 90165800960,
+        "capacityBytes": 1659636805632,
+        "measurementPath": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-modelparity-rpc-U5iIFQ\\.nexus\\models",
+        "measuredAt": "2026-11-06T02:30:58.774Z"
+      }
+    },
+    "actualBrowser": {
+      "receipt": {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t026-browser-receipt-v2.json",
+        "sha256": "f3122c7c138d13e39156d721680696b58545039338b52bc5f0bfb3e4d04aa544"
+      },
+      "checks": [
+        "production Settings/native IPC client through private sidecar bridge",
+        "actual model API native RAM and existing Inkling metadata",
+        "seven actual tab identities and order",
+        "publisher and Agentic pills on actual catalog card",
+        "normal native-RAM download action without activation",
+        "declared 4 GB transport control blocks download and explains 8 GB requirement",
+        "restored native RAM recovers the same action",
+        "empty browser storage and no external requests"
+      ],
+      "nativeRamGB": 31.67849349975586,
+      "counterfactualRamGB": 4,
+      "declaredVramGB": 16,
+      "rpcCalls": 7,
+      "pageErrors": [],
+      "screenshots": [
+        {
+          "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-models-browser-UH0gXU\\web\\models-native-ram.png",
+          "sha256": "deb26e68b8d3d8e649f8604eb9b93e0614aaeb20eafd06bf3f09863207f0c4d8",
+          "visuallyInspected": true
+        },
+        {
+          "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-models-browser-UH0gXU\\web\\models-controlled-low-ram.png",
+          "sha256": "874ae165a61a27d070ccbb28ed56d748ad5c485b1591cf66e726b55a0fcf1aff",
+          "visuallyInspected": true
+        }
+      ],
+      "processExits": [
+        0
+      ]
+    },
+    "checks": {
+      "rootTypesExit": 0,
+      "desktopTypesExit": 0,
+      "targetedDesktopAndScopeEslintExit": 0,
+      "pythonRuffExit": 0,
+      "pythonMypyOwners": 4,
+      "pythonMypyExit": 0,
+      "sidecarBuildExit": 0,
+      "webBuildExit": 0,
+      "diffCheckExit": 0
+    }
+  },
+  "limits": [
+    "No clean full root sweep is claimed: 6947 passed/2 failed/12 skipped, with both failed cases passing isolated afterward. Phase stabilization retains the aggregate gate.",
+    "Original acceptance and native inventory identities/counts remain unchanged. T026-owned publisher/predicate, stale-snapshot, Review and wizard predicates retain OPEN packaged qualification; T115 owns rendered Settings-versus-installer and install/remove disk qualification, with T131 final bytes.",
+    "The bridged browser is actual Chromium and production components against a private real sidecar, not installed Tauri. VRAM16 and RAM4 are declared policy inputs; only the native host RAM value is observed hardware. No model install/remove/inference action was activated.",
+    "The real user selected-models file retained its September 14 timestamp and 781-byte size; tests use private HOME/USERPROFILE. Legacy cached study-model metadata was not admitted or inferred.",
+    "No catalog/default/model admission, paid service, new runtime setting, global hook, signed approval edit or port11567 runtime use. Existing historical evidence receipts are retained.",
+    "construction-debt: current ownership/fact ports only; managed encoder work belongs to T027 and installed/full-consumer qualification stays with its assigned owners."
+  ]
+}

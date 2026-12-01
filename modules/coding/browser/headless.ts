@@ -1,9 +1,13 @@
-import type { HeadlessTool } from "../runtime/headlessTools.js";
+import * as path from "node:path";
+
+import type { HeadlessTool, HeadlessToolContext } from "../runtime/headlessTools.js";
 import { executeBrowserAction } from "./actions.js";
 import {
-  BrowserSession,
-  createDefaultBrowserDriver,
-  installSharedBrowserSession,
+  acquireBrowserSession,
+  defaultBrowserDriverFactory,
+  type BrowserDriverFactory,
+  type BrowserOwner,
+  type BrowserSession,
 } from "./session.js";
 import type { BrowserDriver } from "./types.js";
 import { BROWSER_TOOL_NAMES, type BrowserToolName } from "./types.js";
@@ -34,22 +38,45 @@ const DESCRIPTIONS: Record<BrowserToolName, string> = {
   browser_close: "Close the isolated browser session.",
 };
 
+/**
+ * v2.17.0 T007 -- the owner of one headless call: the project (workspace id,
+ * else the resolved workdir) and the run that made it. A call made outside an
+ * agent run uses the `direct` run of its project.
+ */
+export function headlessBrowserOwner(ctx: HeadlessToolContext): BrowserOwner {
+  return {
+    projectId: ctx.workspaceId?.trim() || path.resolve(ctx.workdir),
+    runId: ctx.runId?.trim() || "direct",
+  };
+}
+
 export function createHeadlessBrowserTools(opts?: {
+  /** One driver for every owner (tests); omit to give each project its own isolated profile. */
   readonly driver?: BrowserDriver;
+  readonly driverFactory?: BrowserDriverFactory;
 }): HeadlessTool[] {
-  const session = installSharedBrowserSession(
-    new BrowserSession(opts?.driver ?? createDefaultBrowserDriver()),
-  );
+  const injected = opts?.driver;
+  const factory: BrowserDriverFactory =
+    opts?.driverFactory ?? (injected ? () => injected : defaultBrowserDriverFactory());
   return BROWSER_TOOL_NAMES.map((name) => ({
     name,
     description: DESCRIPTIONS[name],
     parameters: PARAMS[name],
-        async execute(args) {
+    async execute(args, ctx) {
+      let session: BrowserSession;
+      try {
+        session = acquireBrowserSession(headlessBrowserOwner(ctx), factory);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        return { success: false, output: "", error: message };
+      }
       const result = await executeBrowserAction(name, { ...args }, session);
       return {
         success: result.success,
         output: result.output,
         ...(result.error !== undefined ? { error: result.error } : {}),
+        origin: "browser_snapshot",
+        ...(result.preScreenedBy ? { preScreenedBy: result.preScreenedBy } : {}),
       };
     },
   }));

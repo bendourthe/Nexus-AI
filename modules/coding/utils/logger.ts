@@ -1,4 +1,19 @@
-import * as vscode from "vscode";
+import { createRequire } from "node:module";
+
+const requireHost = createRequire(__filename);
+interface LogChannel { appendLine(message: string): void }
+
+function createLogChannel(): LogChannel {
+  // Resolve the optional host only when logging, so plain Node can import storage.
+  const runtime: unknown = requireHost("vscode");
+  if (!runtime || typeof runtime !== "object" || !("window" in runtime)) throw new Error("VS Code logging host is unavailable");
+  const window = runtime.window;
+  if (!window || typeof window !== "object" || !("createOutputChannel" in window) || typeof window.createOutputChannel !== "function") throw new Error("VS Code output channel is unavailable");
+  const channel: unknown = window.createOutputChannel("Gemma Code");
+  if (!channel || typeof channel !== "object" || !("appendLine" in channel) || typeof channel.appendLine !== "function") throw new Error("VS Code output channel is invalid");
+  const appendLine = channel.appendLine;
+  return { appendLine: message => { appendLine.call(channel, message); } };
+}
 
 /**
  * Minimal logger interface. Tests and non-vscode contexts inject their own
@@ -29,12 +44,12 @@ function formatMeta(meta: unknown[]): string {
 }
 
 class OutputChannelLogger implements Logger {
-  private _channel: vscode.OutputChannel | null = null;
+  private _channel: LogChannel | null = null;
 
   /** Lazily resolve the OutputChannel so module import is side-effect free. */
-  private channel(): vscode.OutputChannel {
+  private channel(): LogChannel {
     if (this._channel === null) {
-      this._channel = vscode.window.createOutputChannel("Gemma Code");
+      this._channel = createLogChannel();
     }
     return this._channel;
   }
@@ -88,7 +103,8 @@ let activeLogger: Logger = (() => {
   // back to stderr. Using a try/catch here keeps module initialization safe
   // inside unit-test environments that stub `vscode` with minimal surface area.
   try {
-    if (vscode && typeof vscode.window?.createOutputChannel === "function") {
+    const runtime: unknown = requireHost("vscode");
+    if (runtime && typeof runtime === "object" && "window" in runtime && runtime.window && typeof runtime.window === "object" && "createOutputChannel" in runtime.window && typeof runtime.window.createOutputChannel === "function") {
       return new OutputChannelLogger();
     }
   } catch {

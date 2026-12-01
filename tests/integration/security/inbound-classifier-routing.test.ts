@@ -5,11 +5,11 @@
  * holds end-to-end through the real AgentLoop dispatch path.
  */
 import { describe, it, expect, vi } from "vitest";
-import { AgentLoop } from "../../../src/tools/AgentLoop.js";
+import { AgentLoop } from "../../../modules/coding/tools/AgentLoop.js";
 import { InboundClassifier } from "../../../modules/coding/security/InboundClassifier.js";
 import type { InboundScreenResult } from "../../../modules/coding/security/InboundClassifier.js";
-import type { ToolRegistry } from "../../../src/tools/ToolRegistry.js";
-import type { ToolCall, ToolResult } from "../../../src/tools/types.js";
+import type { ToolRegistry } from "../../../modules/coding/tools/ToolRegistry.js";
+import type { ToolCall, ToolResult } from "../../../modules/coding/tools/types.js";
 import {
   collectMessages,
   makeConversationManager,

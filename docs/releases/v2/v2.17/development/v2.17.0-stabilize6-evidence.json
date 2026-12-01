@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-25T05:42:20.417545+00:00",
+  "task": "T082",
+  "requirements": [
+    "cross-cutting Phase 6 stabilization"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "Phase 6 (T069-T081) gate and one local commit"
+    },
+    "qualification": {
+      "state": "local-gate-observed",
+      "owner": "T082",
+      "notQualifiedHere": "installed-product, cross-platform and release qualification (later owners)"
+    }
+  },
+  "staticChecks": [
+    "root tsc -b and eslint src modules: pass",
+    "desktop tsc --noEmit: pass after replacing an execFileSync option Node's types reject (spawnSync accepts windowsVerbatimArguments) in the new 8.3 alias test",
+    "desktop eslint src sidecar/src tests --max-warnings=0: pass",
+    "dependency-cruiser: 0 errors, 17 warnings (unchanged from Phase 5)",
+    "security:check: in sync",
+    "feature drift: 29 entries agree",
+    "plan scope guard on the 189 paths this commit adds: no out-of-scope path"
+  ],
+  "fullSuites": {
+    "root": {
+      "passed": 7261,
+      "failed": 8,
+      "skipped": 27,
+      "total": 7296,
+      "reportSha256": "edb9b2a8d016897876636a772d34c96eafb606003a6247cf02432e91e237a1a6"
+    },
+    "rootNote": "8 failures in the full parallel run; 7 pass when their files run alone (memory consolidator, release source guards, swarm and worktree integration, MCP HTTP adapter, tool history). The eighth, planScopeGuard, fails on eight paths committed in Phases 4 and 5 (e38dadec, 29f2c4af) that are absent from the frozen task-contract write claims; it predates Phase 6, and this commit's paths are all in scope",
+    "desktop": {
+      "passed": 2831,
+      "failed": 0,
+      "skipped": 4,
+      "total": 2835,
+      "reportSha256": "1515ca93b89a38630de98746198dd06eebb95af728a9aea2fec58ba9dd64cbbb"
+    },
+    "python": {
+      "tests": 475,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 1,
+      "reportSha256": "86b50ee494578aa8cdb2bfbac27e103dc4d2c3a8d9ded7697f4f59398d597d21"
+    },
+    "pythonNote": "the one failure, tests/python/ocr/test_parse.py::test_defaults_to_the_portable_engine, assumes the RapidOCR model is absent; it has been installed on this host since 2026-09-11, so the default engine runs and fails as execution-failed. OCR source and test are unchanged since v1.16.0",
+    "installer": {
+      "tests": 1594,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 3,
+      "reportSha256": "9afdb611b436f107dc3f7949053487e6ef5cca667bae46fc677832d7964d01fe"
+    }
+  },
+  "boundaryRuns": {
+    "evidenceFiles": [
+      "v2.17.0-diffusion-evidence.json",
+      "v2.17.0-videopipelines-evidence.json",
+      "v2.17.0-hardwarepolicy-evidence.json",
+      "v2.17.0-tuning-evidence.json",
+      "v2.17.0-avatar-evidence.json",
+      "v2.17.0-splat-evidence.json",
+      "v2.17.0-conditioning-evidence.json",
+      "v2.17.0-mediastreams-evidence.json",
+      "v2.17.0-mediaassets-evidence.json",
+      "v2.17.0-imageaccess-evidence.json",
+      "v2.17.0-continuation-evidence.json",
+      "v2.17.0-mediaharness-evidence.json",
+      "v2.17.0-mediaregression-evidence.json"
+    ],
+    "unavailablePrerequisites": [
+      "installed media venv at diffusers 0.36.0 (lock pins 0.38.0); live media runs used a disposable 0.38.0 overlay (WN-29)",
+      "no macOS host; no LoRA file installed; this account cannot create symbolic links",
+      "LongCat avatar needs more than this host's 16 GB (typed refusal observed; T110 owns the real clip)"
+    ]
+  },
+  "ciImpact": [
+    "Detected provider GitHub Actions; no pipeline file is changed and no remote run was started",
+    "New TypeScript tests sit under existing Vitest globs (root tests/**, desktop tests/**); new Python tests under tests/python (CI: python -m pytest tests/python) and scripts/installer/tests",
+    "Runtime dependency change: both locks pin diffusers==0.38.0 and add peft==0.17.1; the CI pytest job installs only pytest and uses fakes, so no CI dependency change is needed",
+    "Release build: check-hf-catalog.py passes on the updated catalog (Wan 2.2 diffusers repoint, sdxl-controlnet-canny admission)"
+  ],
+  "limits": [
+    "docs/DEVLOG.md is untouched",
+    "the private console-window fix (101 files and hunks in 4 mixed files), an unrelated headlessTools dry-run change, the installer work-t023-v2 build outputs and a generated unsloth_compiled_cache stay uncommitted",
+    "MT-28 cause not identified (Video2X probe flake did not recur)"
+  ],
+  "retainedArtifacts": {
+    "root": "Nexus-AI-retained-evidence/v2.17/t082-stabilize6",
+    "files": {
+      "desktop.json": "1515ca93b89a38630de98746198dd06eebb95af728a9aea2fec58ba9dd64cbbb",
+      "gate.json": "f577d6f3eaf73b23bb45827a204445d65ff508a94da576e6d885ed37815e5b51",
+      "installer.xml": "9afdb611b436f107dc3f7949053487e6ef5cca667bae46fc677832d7964d01fe",
+      "python.xml": "86b50ee494578aa8cdb2bfbac27e103dc4d2c3a8d9ded7697f4f59398d597d21",
+      "root.json": "edb9b2a8d016897876636a772d34c96eafb606003a6247cf02432e91e237a1a6"
+    }
+  },
+  "source": {
+    "baseHead": "29f2c4af96b65905b1437d86c6150bafb892d93a"
+  }
+}

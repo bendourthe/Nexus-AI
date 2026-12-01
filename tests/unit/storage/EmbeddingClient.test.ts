@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { EmbeddingClient } from "../../../src/storage/EmbeddingClient.js";
+import { EmbeddingClient } from "../../../modules/coding/storage/EmbeddingClient.js";
 import type {
   LLMClient,
   LLMEmbedResult,

@@ -98,6 +98,10 @@ export interface OllamaChatLike {
 }
 
 export interface ContradictionResolverOptions {
+  readonly signal?: AbortSignal;
+  readonly failOnError?: boolean;
+  /** Bound model adjudications independently of the candidate-pair count. */
+  readonly maxAdjudications?: number;
   /**
    * `nexus.memory.consolidation.enabled`. When `false` (default), `sweep()`
    * returns immediately and `resolve()` is a no-op.
@@ -222,6 +226,9 @@ export class ContradictionResolver {
   private readonly _minTextLength: number;
   private readonly _now: () => number;
   private readonly _maxCandidates: number;
+  private readonly _signal: AbortSignal | undefined;
+  private readonly _failOnError: boolean;
+  private readonly _maxAdjudications: number;
 
   constructor(args: {
     readonly embedder: Embedder;
@@ -240,6 +247,10 @@ export class ContradictionResolver {
     this._minTextLength = opts.minTextLength ?? DEFAULT_THRESHOLDS.minTextLength;
     this._now = opts.now ?? Date.now;
     this._maxCandidates = opts.maxCandidates ?? 500;
+    this._signal = opts.signal;
+    this._failOnError = opts.failOnError ?? false;
+    this._maxAdjudications = opts.maxAdjudications ?? Number.MAX_SAFE_INTEGER;
+    if (!Number.isSafeInteger(this._maxAdjudications) || this._maxAdjudications < 1) throw new Error("Memory adjudication limit is invalid");
   }
 
   /** Whether the consolidation toggle is on. Read by the IdleTimeScheduler binding. */
@@ -282,15 +293,22 @@ export class ContradictionResolver {
    */
   async resolve(group: ContradictionGroup): Promise<boolean> {
     if (!this._enabled) return false;
+    this._checkCancelled();
     const prompt = buildAdjudicationPrompt(group.a, group.b);
     let reply: string;
     try {
       reply = await this._ollama.chat(prompt);
-    } catch {
+    } catch (error) {
+      this._checkCancelled();
+      if (this._failOnError) throw error;
       return false;
     }
+    this._checkCancelled();
     const verdict = parseAdjudication(reply);
-    if (!verdict) return false;
+    if (!verdict) {
+      if (this._failOnError) throw new Error("Local model returned an invalid memory adjudication; no resolution was written");
+      return false;
+    }
     const winner = verdict.winner === "A" ? group.a : group.b;
     const loser = verdict.winner === "A" ? group.b : group.a;
     const log: ResolutionLogEntry = {
@@ -315,6 +333,7 @@ export class ContradictionResolver {
     if (!this._enabled) {
       return { scanned: 0, groups: 0, resolved: 0, llmCalls: 0 };
     }
+    this._checkCancelled();
     const rows = await this._listSnapshot();
     const livePool = rows.filter(
       (r) => !r.supersededBy && r.text && r.text.length >= this._minTextLength,
@@ -324,22 +343,26 @@ export class ContradictionResolver {
     // twice per row.
     const vecs = new Map<string, Float32Array>();
     for (const row of trimmed) {
+      this._checkCancelled();
       vecs.set(row.id, row.embedding ?? (await this._embedder.embed(row.text)));
     }
     const supersededLocally = new Set<string>();
     let groups = 0;
     let resolved = 0;
     let llmCalls = 0;
-    for (let i = 0; i < trimmed.length; i++) {
+    scan: for (let i = 0; i < trimmed.length; i++) {
+      this._checkCancelled();
       const left = trimmed[i]!;
       if (supersededLocally.has(left.id)) continue;
       for (let j = i + 1; j < trimmed.length; j++) {
+        this._checkCancelled();
         const right = trimmed[j]!;
         if (supersededLocally.has(right.id)) continue;
         const dense = cosineSimilarity(vecs.get(left.id)!, vecs.get(right.id)!);
         if (dense <= this._denseThreshold) continue;
         const overlap = bm25Jaccard(left.text, right.text);
         if (overlap >= this._bm25Threshold) continue;
+        if (llmCalls >= this._maxAdjudications) break scan;
         groups += 1;
         llmCalls += 1;
         const ok = await this.resolve({
@@ -370,8 +393,13 @@ export class ContradictionResolver {
   }
 
   private async _listSnapshot(): Promise<SemanticRow[]> {
+    this._checkCancelled();
     const iter = await this._provider.list();
     return [...iter];
+  }
+
+  private _checkCancelled(): void {
+    if (this._signal?.aborted) throw new Error("Memory contradiction sweep cancelled");
   }
 }
 

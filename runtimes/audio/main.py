@@ -220,7 +220,10 @@ class SynthesisLane:
             return
         segments = 0
         try:
-            for audio in engines.iter_speak_segments(job.params, job.cancel.is_set):
+            # v2.17.0 T092: a cold engine load is not synthesis time; the
+            # client arms its per-segment idle bound when this notice arrives.
+            ready = lambda: _notify("speak.started", {"jobId": job.job_id})  # noqa: E731
+            for audio in engines.iter_speak_segments(job.params, job.cancel.is_set, on_ready=ready):
                 _notify(
                     "speak.segment",
                     {

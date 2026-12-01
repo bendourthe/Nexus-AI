@@ -52,7 +52,7 @@ describe("check-tool-permission (stdin-JSON decision protocol)", () => {
     const result = await runHook({
       event: "PreToolUse",
       tool: "Bash",
-      args: { command: "ls -la src" },
+      args: { command: "ls -la src", description: "Run a shell command for this test" },
       sessionId: "session-allow",
     });
     expect(result.exitCode).toBe(0);
@@ -64,7 +64,7 @@ describe("check-tool-permission (stdin-JSON decision protocol)", () => {
     const result = await runHook({
       event: "PreToolUse",
       tool: "Bash",
-      args: { command: "cat ./.env" },
+      args: { command: "cat ./.env", description: "Run a shell command for this test" },
       sessionId: "session-block",
     });
     expect(result.exitCode).toBe(0);
@@ -82,7 +82,7 @@ describe("check-tool-permission (stdin-JSON decision protocol)", () => {
       {
         event: "PreToolUse",
         tool: "Bash",
-        args: { command: "ls" },
+        args: { command: "ls", description: "Run a shell command for this test" },
         sessionId: "session-consent",
       },
       { GEMMA_HOOK_CONSENT_FILE: tmpConsent },
@@ -95,7 +95,7 @@ describe("check-tool-permission (stdin-JSON decision protocol)", () => {
   it("falls back to exit-code protocol when no `event` field is present", async () => {
     const result = await runHook({
       tool_name: "Bash",
-      tool_input: { command: "cat ./.env" },
+      tool_input: { command: "cat ./.env", description: "Run a shell command for this test" },
     });
     expect(result.exitCode).toBe(2);
     expect(result.stderr).toMatch(/^BLOCKED:/);

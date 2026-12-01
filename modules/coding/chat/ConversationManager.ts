@@ -1,7 +1,7 @@
 import * as vscode from "vscode";
 import { randomUUID } from "crypto";
 import type { Message, Role } from "./types.js";
-import type { ChatHistoryStore } from "../../../src/storage/ChatHistoryStore.js";
+import type { ChatHistoryStore } from "../storage/ChatHistoryStore.js";
 import { stripLeadingThinkBlocks } from "../llm/Gemma4Parser.js";
 import { createReasoningSplitter } from "../../../core/chat/speakable.js";
 import type { LLMToolCall } from "../llm/types.js";

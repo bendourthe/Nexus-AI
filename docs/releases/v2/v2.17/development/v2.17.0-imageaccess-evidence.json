@@ -1,0 +1,401 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-22T02:58:18.942727+00:00",
+  "task": "T078",
+  "requirements": [
+    "WN-15",
+    "WN-16"
+  ],
+  "supportTier": "internal-compatible",
+  "ownerDecision": {
+    "O07": "Taken from the approved plan text for T078 ('Require the accepted screenshot/capture approval before ownership existence is exposed'): window capture requires a human approval in the Ask inbox, like image grants. No separate decision record existed; the policy chosen is a per-caller, per-run capture grant valid 10 minutes, released early on request. A bare app token captures nothing."
+  },
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "(a) /nexus/screenshot and /nexus/capture require a capture grant: POST /nexus/capture/access parks a window_capture_access ask in the Ask inbox; only a human approval issues a grant bound to caller id and run id for 10 minutes; /nexus/capture/release ends it; GET /nexus/screenshot and every capture without a live grant answer 403 FORBIDDEN; a sidecar without the approval owner answers 503 APPROVAL_UNAVAILABLE. The CLI gains `nexus capture access|status|release` and --caller/--run/--grant on screenshot and capture. (b) image-edit access never resolves ownership for the caller before a human decides: a missing session or turn, a text-only turn, an unreadable or recovering image all return the same 202 pending answer, count against the same caps and fold repeats; only the human's ask says nothing matches, and approving it grants nothing. (c) every ancestor of the exports folder is lstat-checked at first use and on every export; levels from the exports folder up to and including the Nexus home must be real folders, levels above may be OS or profile links but the resolved path is pinned and rechecked. (d) each render request carries a binding digest over request id, purpose (preview/export), revision, source hash, size, adjustments and marks, and claim hands the claiming window a one-time token; complete must echo both: without the token nothing changes, a mismatched binding fails the render. Quotas, per-grant replay, one render per grant, 8 pending renders, full PNG chunk/CRC validation, no-overwrite and hard-link-safe export handles are unchanged. Also fixed two T041 leftovers found by the CLI suites: docs/reference/cli/hooks.md was missing and `nexus hooks` ignored --json."
+    },
+    "qualification": {
+      "state": "live-boundaries-observed",
+      "owner": "T078",
+      "host": "Windows 11, NVIDIA GeForce RTX 3080 Ti Laptop GPU 16 GB, rebuilt sidecar bundle on the shipped Node 22.11.0, real Ask inbox and authenticated loopback control surface, RealVisXL v5 generation in the installed media venv, desktop renderer code in headless Edge",
+      "laterQualificationOwners": [
+        "T111",
+        "T124",
+        "T131"
+      ],
+      "notQualifiedHere": "The installed Tauri shell: its relay of render claims and completions between the sidecar and the live WebView2 window, the Ask inbox UI where a person approves, the native window capture server answering an approved screenshot, and generate/edit/quit/relaunch/export driven through the installed window. Here the harness relayed claims to the desktop's own serveOneRenderRequest + renderEditedPng running in headless Edge (the WebView2 engine), and approvals went through the real Ask inbox over its IPC."
+    },
+    "originalAcceptance": {
+      "state": "MET-ON-THIS-HOST-EXCEPT-PACKAGED",
+      "predicates": {
+        "WN-15 Screenshot/capture obey accepted image approval policy": "MET live: token-only GET 403, POST without grant 403, capture without grant 403; ask parked as window_capture_access, status pending until the inbox approval, then approved; with the grant the request passed authorization and reached the window capture owner (503 unavailable: no shell attached in this harness); another caller 403; after release 403; a denied ask stays denied",
+        "WN-15 No pre-approval ownership existence leak": "MET live: an owned image, a missing turn, a missing session and a text-only turn all answered 202 pending with keys ['requestId', 'state'] and status {'state': 'pending'} (identical=True); approving a no-match ask in the real inbox returned ok=False ('Approval is no longer valid. Request access again.') and left it pending; denial made it denied",
+        "WN-15 Every ancestor lstat-checked first use plus swaps": "MET live: a junction on .nexus/generations before first use refused the export (500 EXPORT_UNSAFE) and left the real exports folder unchanged (True); the exports folder swapped for a junction after first use refused (500 EXPORT_UNSAFE) with nothing written through it; tests add an owned ancestor swapped after first use and a link above the Nexus home re-pointed after first use (both refused) and an above-home link that stays allowed",
+        "WN-15 Render response tied to exact request/action": "MET live: every claim carried purpose and binding and the real renderer echoed token and binding (preview True, export True); a completion with a wrong token was {'accepted': False} and the real answer was then {'accepted': True} (HTTP 200); the claimant's answer with another binding was {'accepted': False} and the render failed 502 RENDER_FAILED",
+        "WN-15 Existing quotas/replay/PNGCRC/hardlink protections retained": "MET in tests: per-caller and total request caps, per-grant replay and idempotency conflicts, one render per grant, CRC/IHDR/IEND validation, no-overwrite exports, typed failures and raw-error hiding all pass unchanged; the export still opens its name once with O_NOFOLLOW and decides through that handle",
+        "WN-16 Real generated edit bytes": "MET on the sidecar boundary: a 512x512 RealVisXL image generated on the GPU (403959 bytes) was edited by an approved agent; preview and export came from the desktop's renderer code ([512, 512], differs from source True); source unchanged True",
+        "WN-16 Restart exact durable state": "MET on the sidecar boundary: after a new sidecar process the old grant answered 403 FORBIDDEN; a re-approved agent read revision 2 with values {'brightness': 140, 'contrast': 115, 'saturation': 80, 'sharpness': 40}",
+        "WN-16 Export bytes/provenance correct": "MET on the sidecar boundary: export file sha256 equals the response (True) and the preview of the same revision (True); name ada83a19e2625478-r1-24d6ca7ca96e.png encodes owner, revision and digest (True); after restart revision 2 exported as ada83a19e2625478-r2-b0b254d898e3.png (True), exporting it again returned the same file (True), and the r1 file was unchanged (True)",
+        "WN-16 Authenticated agent render traverses actual native window": "OPEN: the authenticated route, the bridge and the desktop renderer code were exercised; the installed Tauri shell relay into a live window is owned by the installed qualification tasks"
+      }
+    }
+  },
+  "verification": {
+    "live": {
+      "engine": {
+        "renderer": "desktop serveOneRenderRequest + renderEditedPng in headless Microsoft Edge (Chromium, the WebView2 engine)",
+        "version": "Edg/158.0.4370.33"
+      },
+      "generation": {
+        "jobId": "job-mwr8ntpi-1",
+        "terminal": "complete",
+        "outputPathUnderIsolatedHome": true,
+        "sourceSha256": "6053730616309b997000420265cc5c6cba66cbfac2b133146a31c66db7e15d76",
+        "sourceBytes": 403959
+      },
+      "preApprovalExistence": {
+        "answers": {
+          "ownedImage": {
+            "status": 202,
+            "keys": [
+              "requestId",
+              "state"
+            ],
+            "state": "pending",
+            "statusAnswer": {
+              "state": "pending"
+            },
+            "statusCode": 200
+          },
+          "missingTurn": {
+            "status": 202,
+            "keys": [
+              "requestId",
+              "state"
+            ],
+            "state": "pending",
+            "statusAnswer": {
+              "state": "pending"
+            },
+            "statusCode": 200
+          },
+          "missingSession": {
+            "status": 202,
+            "keys": [
+              "requestId",
+              "state"
+            ],
+            "state": "pending",
+            "statusAnswer": {
+              "state": "pending"
+            },
+            "statusCode": 200
+          },
+          "textOnlyTurn": {
+            "status": 202,
+            "keys": [
+              "requestId",
+              "state"
+            ],
+            "state": "pending",
+            "statusAnswer": {
+              "state": "pending"
+            },
+            "statusCode": 200
+          }
+        },
+        "identical": true,
+        "humanAskDetails": {
+          "probe-owned": "Request code <code>: approve only if the agent you are running shows this code. The caller and run names are reported by the requester and are not verified. Session ef20d466-e161-49e2-a4bb-3b51ea9db65d, turn f553aa3a-b375-4c7a-be0c-37ed01b38c3d, source sha256 6053730616309b997000420265cc5c6cba66cbfac2b133146a31c66db7e15d76. For one hour the agent may change adjustments and marks, undo and redo (including undoing your own edits, which a new edit then replaces), and export a copy. Approval saves a recoverable checkpoint of all current edits and redo history. You can restore it in the image viewer; restoration ends this image's agent access. The original image is never changed.",
+          "probe-missing-turn": "Request code <code>: approve only if the agent you are running shows this code. The caller and run names are reported by the requester and are not verified. No Image Studio image matches session ef20d466-e161-49e2-a4bb-3b51ea9db65d, turn 6bee4657-0830-48d3-a3b4-d61d20342529, so approving grants nothing. Deny this request.",
+          "probe-missing-session": "Request code <code>: approve only if the agent you are running shows this code. The caller and run names are reported by the requester and are not verified. No Image Studio image matches session 111fa9f0-ded1-4edc-82e6-d9647c5310db, turn f553aa3a-b375-4c7a-be0c-37ed01b38c3d, so approving grants nothing. Deny this request.",
+          "probe-text": "Request code <code>: approve only if the agent you are running shows this code. The caller and run names are reported by the requester and are not verified. No Image Studio image matches session ef20d466-e161-49e2-a4bb-3b51ea9db65d, turn 5de747f6-88ad-48f6-a1da-206f7e9c58bc, so approving grants nothing. Deny this request."
+        },
+        "approvingNoMatchAsk": {
+          "inboxReply": {
+            "ok": false,
+            "reason": "Approval is no longer valid. Request access again.",
+            "replay": {
+              "allowed": true,
+              "reason": "Replayed at tier DANGEROUS.",
+              "currentTier": 2,
+              "floorClamped": false
+            },
+            "executed": false
+          },
+          "statusAfter": {
+            "state": "pending"
+          }
+        },
+        "denyingNoMatchAsk": {
+          "statusAfter": {
+            "state": "denied"
+          }
+        }
+      },
+      "agentEdit": {
+        "access": {
+          "requested": 202,
+          "inboxApprove": true,
+          "state": "approved"
+        },
+        "apply": {
+          "status": 200,
+          "revision": 1,
+          "values": {
+            "brightness": 125,
+            "contrast": 115,
+            "saturation": 80,
+            "sharpness": 40
+          }
+        },
+        "preview": {
+          "relay": {
+            "purpose": "preview",
+            "revision": 1,
+            "echoesTokenAndBinding": true,
+            "rendererOk": true,
+            "accepted": {
+              "accepted": true
+            }
+          },
+          "status": 200,
+          "revision": 1,
+          "sha256": "24d6ca7ca96e467c9bad309b242e296e47bd21e6595d348ac99363253f030c35",
+          "bytesMatch": true,
+          "pngSha256": "24d6ca7ca96e467c9bad309b242e296e47bd21e6595d348ac99363253f030c35",
+          "size": [
+            512,
+            512
+          ],
+          "differsFromSource": true
+        },
+        "export": {
+          "relay": {
+            "purpose": "export",
+            "revision": 1,
+            "echoesTokenAndBinding": true,
+            "rendererOk": true,
+            "accepted": {
+              "accepted": true
+            }
+          },
+          "status": 200,
+          "revision": 1,
+          "sha256": "24d6ca7ca96e467c9bad309b242e296e47bd21e6595d348ac99363253f030c35",
+          "fileSha256": "24d6ca7ca96e467c9bad309b242e296e47bd21e6595d348ac99363253f030c35",
+          "fileMatchesResponse": true,
+          "equalsPreview": true,
+          "name": "ada83a19e2625478-r1-24d6ca7ca96e.png",
+          "nameMatchesProvenance": true,
+          "underIsolatedExports": true
+        },
+        "sourceUnchanged": true
+      },
+      "renderCorrelation": {
+        "forgedTokenThenReal": {
+          "forgedReply": {
+            "accepted": false
+          },
+          "realReply": {
+            "accepted": true
+          },
+          "httpStatus": 200,
+          "sameBytes": true
+        },
+        "claimantWrongBinding": {
+          "reply": {
+            "accepted": false
+          },
+          "httpStatus": 502,
+          "error": {
+            "code": "RENDER_FAILED",
+            "message": "The renderer answered a different render request."
+          }
+        }
+      },
+      "exportsSwapAfterFirstUse": {
+        "status": 500,
+        "error": {
+          "code": "EXPORT_UNSAFE",
+          "message": "The exports folder was moved or replaced."
+        },
+        "elsewhereEntries": []
+      },
+      "capture": {
+        "getWithToken": {
+          "status": 403,
+          "body": {
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Window capture needs an approved capture grant. POST /nexus/screenshot with callerId, runId and grantId."
+            }
+          }
+        },
+        "postNoGrant": {
+          "status": 403,
+          "body": {
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Window capture needs an approved capture grant for this caller and run. Request one with /nexus/capture/access."
+            }
+          }
+        },
+        "captureNoGrant": {
+          "status": 403,
+          "body": {
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Window capture needs an approved capture grant for this caller and run. Request one with /nexus/capture/access."
+            }
+          }
+        },
+        "askSummary": "Allow \"t078-agent\" (run cap-1) to take screenshots of the Nexus window. Request code <code>",
+        "askDetail": "Request code <code>: approve only if the agent you are running shows this code. The caller and run names are reported by the requester and are not verified. For 10 minutes the agent may capture the Nexus window as it is or after opening a Nexus page, and it sees everything the window shows then, including chats, code and images. Other applications and the rest of the desktop are never captured.",
+        "pendingStatus": {
+          "state": "pending"
+        },
+        "inboxApprove": true,
+        "approvedState": "approved",
+        "withGrant": {
+          "status": 503,
+          "body": {
+            "error": {
+              "code": "unavailable",
+              "message": "Nexus window capture is not attached"
+            }
+          }
+        },
+        "otherCaller": {
+          "status": 403,
+          "body": {
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Window capture needs an approved capture grant for this caller and run. Request one with /nexus/capture/access."
+            }
+          }
+        },
+        "released": 200,
+        "afterRelease": {
+          "status": 403,
+          "body": {
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Window capture needs an approved capture grant for this caller and run. Request one with /nexus/capture/access."
+            }
+          }
+        },
+        "deniedStatus": {
+          "state": "denied"
+        }
+      },
+      "sidecarA": {
+        "exitCode": 0,
+        "stderrTail": "[nexus-sidecar] local control surface listening on http://127.0.0.1:58515\n[nexus-sidecar] local serving gateway idle on http://127.0.0.1:58515/v1 (token ****4pZw)\n[nexus-sidecar] local serving gateway: JSON CLI on listening\n[nexus-sidecar] tree-sitter codegraph scanner: ready\n[nexus-sidecar] Nexus-Hub catalog: fetched v4.15.5\n[nexus-sidecar] local control surface stopped\n[nexus-sidecar] local serving gateway stopped\n"
+      },
+      "restart": {
+        "oldGrantAfterRestart": {
+          "status": 403,
+          "code": "FORBIDDEN"
+        },
+        "reapproved": "approved",
+        "revisionAfterRestart": 2,
+        "valuesAfterRestart": {
+          "brightness": 140,
+          "contrast": 115,
+          "saturation": 80,
+          "sharpness": 40
+        },
+        "reExport": {
+          "relay": {
+            "purpose": "export",
+            "revision": 2,
+            "echoesTokenAndBinding": true,
+            "rendererOk": true,
+            "accepted": {
+              "accepted": true
+            }
+          },
+          "status": 200,
+          "path": "ada83a19e2625478-r2-b0b254d898e3.png",
+          "sha256": "b0b254d898e3821c988ac46e6c7b7c30af44e7f296463300bfb93660dd38f828",
+          "fileMatchesResponse": true,
+          "nameMatchesProvenance": true
+        },
+        "exportAgainSameFile": {
+          "status": 200,
+          "samePath": true,
+          "sameSha256": true
+        },
+        "r1ExportUnchanged": true
+      },
+      "sidecarB": {
+        "exitCode": 0,
+        "stderrTail": "[nexus-sidecar] ready\n[nexus-sidecar] local control surface listening on http://127.0.0.1:58515\n[nexus-sidecar] local serving gateway idle on http://127.0.0.1:58515/v1 (token ****4pZw)\n[nexus-sidecar] local serving gateway: JSON CLI on listening\n[nexus-sidecar] tree-sitter codegraph scanner: ready\n[nexus-sidecar] local control surface stopped\n[nexus-sidecar] local serving gateway stopped\n"
+      },
+      "ancestorLinkAtFirstUse": {
+        "link": ".nexus/generations -> junction",
+        "status": 500,
+        "error": {
+          "code": "EXPORT_UNSAFE",
+          "message": "A folder on the path to the exports folder is a link or junction; refusing to write through it."
+        },
+        "exportsUnchanged": true
+      },
+      "sidecarC": {
+        "exitCode": 0,
+        "stderrTail": "[nexus-sidecar] ready\n[nexus-sidecar] local control surface listening on http://127.0.0.1:58515\n[nexus-sidecar] local serving gateway idle on http://127.0.0.1:58515/v1 (token ****4pZw)\n[nexus-sidecar] local serving gateway: JSON CLI on listening\n[nexus-sidecar] tree-sitter codegraph scanner: ready\n[nexus-sidecar] local control surface stopped\n[nexus-sidecar] local serving gateway stopped\n"
+      },
+      "elapsedMs": 30287
+    },
+    "tests": {
+      "focusedDesktop": "77 passed (image-edit-agent incl. 5 new T078 cases, image-checkpoints, image-edit, json-cli-routes incl. capture approval, imageRenderBridge, ImageCheckpointRecovery, sidecar-handlers)",
+      "cli": "133 passed (new capture-access-cli, contract incl. hooks --json, nexus-cli, reference-drift)",
+      "desktopFullSuite": "2797 passed, 0 failed, 3 skipped of 2800",
+      "typecheckAndLint": "desktop tsc and root tsc -b clean; desktop eslint clean on every changed file; nexus check on bin/nexus.mjs 0 findings"
+    },
+    "relatedFixes": [
+      "T041 leftovers found by the CLI suites: docs/reference/cli/hooks.md was missing (cli-reference-drift) and `nexus hooks` printed prose under --json (CLI output contract)"
+    ]
+  },
+  "retainedArtifacts": {
+    "root": "Nexus-AI-retained-evidence/v2.17/t078-imageaccess",
+    "files": {
+      "agent-export-r1.png": "24d6ca7ca96e467c9bad309b242e296e47bd21e6595d348ac99363253f030c35",
+      "agent-export-r2-after-restart.png": "b0b254d898e3821c988ac46e6c7b7c30af44e7f296463300bfb93660dd38f828",
+      "agent-preview-r1.png": "24d6ca7ca96e467c9bad309b242e296e47bd21e6595d348ac99363253f030c35",
+      "generated-source.png": "6053730616309b997000420265cc5c6cba66cbfac2b133146a31c66db7e15d76",
+      "live-access.json": "b9e6c596ac34a09346705dface109bed9285455d3bc8f1a9ed4f9468b1c94511"
+    }
+  },
+  "blockers": [
+    "Installed-product qualification of the shell's render relay into a live window, the Ask inbox approval UI and an approved native window capture remains with the later qualification owners",
+    "Behavior change for existing scripts: `nexus screenshot` and `nexus capture` now need --caller, --run and --grant from an approved `nexus capture access` request"
+  ],
+  "source": {
+    "baseHead": "29f2c4af96b65905b1437d86c6150bafb892d93a",
+    "files": {
+      "desktop/sidecar/src/studio/imageEditRuntime.ts": "a9d10da51b3028b19cd36e0f947250e5fc05f36b32bcb49c990d72c63ec13040",
+      "desktop/sidecar/src/studio/imageRenderBridge.ts": "8aa244e6dee8800405c5a83ffa6d18010350c704d0dfcef66c8333764dfb5d4f",
+      "desktop/sidecar/src/controlSurface/captureAccess.ts": "d9996352c45eef99d65b76ac1b322ee446ad3060ba3c6088374752bb35aead8b",
+      "desktop/sidecar/src/controlSurface/jsonCliRoutes.ts": "db63dd2a37da88c4bbd5241d48a56c2e95f8518d041d214ecf2fef6127938f20",
+      "desktop/sidecar/src/controlSurface/imageEditRoutes.ts": "80ca495cdd708bb6269b4a4d80f75e56a3bcc8318e79f0babedbffe0e4519021",
+      "desktop/sidecar/src/main.ts": "c66997ac1a0507502e8718bbe84a716ac0ed66ea48caf25da51f6f57fba3a0b6",
+      "desktop/sidecar/src/protocol.ts": "0580b57983bce648f3472f7e4204e193582e494374170b0c39e57c1fffd98805",
+      "desktop/src/shared/studio/useImageRenderBridge.ts": "f9161ccd6144dcbb26750132c061506399692f225bc2373f4e24c80003b98c16",
+      "bin/nexus.mjs": "bffb6231e3ee3a2e57f85f7ca79a6c4f7576742bf13ed83f7ea4c35dd38de9d9",
+      "docs/reference/cli/capture.md": "1e0bdcff2c311f5a256a5763ed34fcea00cced55b27f426db0effb9f21163536",
+      "docs/reference/cli/screenshot.md": "6eebadb00142affad601f997345cb8fcc9e7b1ee7a87cc3d4031a393f84c7a82",
+      "docs/reference/cli/hooks.md": "dc63361d642e3d8402b848bd7704d1c14ddce618b4c2312bb6eae8bfa6bc5363",
+      "docs/reference/cli/README.md": "2bfaf95ba4950eabe529c91004fd2353786cfcbcce7a2faab9d0818ebf366511"
+    },
+    "tests": {
+      "desktop/tests/sidecar-node/image-edit-agent.test.ts": "09c62f0de6d3a90ee9dab7cfe56791b2f1e03e213a52d64effd10e1ccafbf89c",
+      "desktop/tests/sidecar-node/image-checkpoints.test.ts": "df33aa1f19eea216186e707ead2fbf3565bcb091594d29090e615fd705912934",
+      "desktop/tests/json-cli-routes.test.ts": "6a055d1f9867cdc139c39a9a92d93d0f23c398c71b7a8d1e64155630499a40e3",
+      "desktop/tests/imageRenderBridge.test.ts": "0ce90ef07abbb175f14a3f002bf309fd92a5b42caa8b861834114c47c13486f7",
+      "tests/unit/cli/capture-access-cli.test.ts": "c3041ca9bdc348613893baf8506329490c7669df72f9e6519b606a7a7b9e5440"
+    }
+  }
+}

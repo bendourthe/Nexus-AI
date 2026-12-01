@@ -1,0 +1,5 @@
+{
+  "temperature": 0,
+  "seed": 7,
+  "num_ctx": 16384
+}

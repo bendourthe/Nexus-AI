@@ -1,0 +1,1055 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-05T19:29:01.803Z",
+  "task": "T019",
+  "originalTaskId": "T020",
+  "requirements": [
+    "DF-170"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "Persistent four-layer scope, provenance and restart contract using existing storage owners; live Coding binding and Chat ingestion/recall scope fixes."
+    },
+    "qualification": {
+      "owner": "T112",
+      "state": "OPEN",
+      "scope": "Installed Chat/native qualification has not been exercised by this source checkpoint."
+    },
+    "globalAcceptance": {
+      "owner": "T131",
+      "state": "OPEN",
+      "scope": "Original requirement states remain unchanged until designated installed and final-byte acceptance."
+    }
+  },
+  "source": {
+    "branch": "codex/v217-local-agent-completion",
+    "baseHead": "0ae0908d880bb4ae44ada2abb08fedd37cc97059",
+    "files": {
+      "core/memory/scope.ts": "66dd488c79f91a932638378ffd4426df842ca4a4af2a60fb554cedf5a4482ac8",
+      "core/memory/types.ts": "396480a9cc1f104133a4e86f93d8e76c33a75ac67b4d88c8f36d996637acde1f",
+      "core/memory/MemoryHub.ts": "1ccaecfb560953dface347192f4c9317cbd7124edc88c9317e49d48cea372177",
+      "core/memory/HybridRetriever.ts": "740caed51ce3f4507fcdbbc258e208f824fa3aac99d7586e66aa2437660ca0a3",
+      "core/memory/PrunedDenseIndex.ts": "c03e7862cccf404921e6dd5eabe4b30970a3c1ca6fbc36325edb7a35999c1420",
+      "core/memory/multimodalSurrogate.ts": "ddda62c16c995ee2c296f528802c038ff1c95d495945044bdea6a4f32423813a",
+      "src/storage/MemoryStore.ts": "32e8090df2c1c0babe4f46b1425c91fc4dd5fdd675a623286d789c7877e7f46f",
+      "src/storage/EpisodicMemory.ts": "5dda617e60e267e7b0ed31e8c08ea8cd61e29b2ad18b3d8c0201df1f5f0f5275",
+      "src/storage/GraphMemory.ts": "6f529d72f357e62eec4668e4f6ea107cfda87f3d671818da6d7c0be8dd2ed9e3",
+      "src/storage/GraphQueryEngine.ts": "ec6fec5f50d113b28c7876aac59ea5abc97a59f1420c058eccbfdef35fbb0b82",
+      "src/storage/MemoryConsolidator.ts": "6e8887265c129a833191145829e8d2dfe9a9688773b27baf395430de1b65dd93",
+      "src/storage/MemoryLayers.types.ts": "7247c5530e13d72860b159db54de4501ad512399a02188ef1bf52184bb745723",
+      "src/storage/MemoryScopeState.ts": "eda195e122c7a87c959f63f00e7f99a03fa7476388074a56cb88d6095511b8c8",
+      "src/storage/MemoryShared.types.ts": "00a06aa1a62383418e0eba92a6682936fd0d27de146fa38fa68d9bec4ace62a9",
+      "src/storage/MemorySubsystem.ts": "27c5f9d7d85fac3603290876446ee2ba7ea285cfd49361152f0efa20de0af662",
+      "src/storage/UnifiedMemoryRetriever.ts": "44c7deac7cfc0b9131d00fe273c119317833f17c1c037b9afcc46cdbfe31ded9",
+      "src/storage/WorkingMemory.ts": "a5dc945b540f0813f21f8d9cae2c60d135444a88b7a0f041d47f1385e934574a",
+      "src/storage/WorkingMemoryStore.ts": "33bfbae39c2ad61826ffcae54cec5bd1f09cda4c50c878956961f58754fccaad",
+      "src/panels/ChatPanelInit.ts": "8bedd8e4893d14eb7d7d6582c44c8a477d50b98d5b12735b536582a7296de552",
+      "desktop/sidecar/src/main.ts": "e750e2233bfb19ef65361799e57bccdf0aae17fa443eadd636ead9e0714ee640",
+      "desktop/sidecar/src/protocol.ts": "724b68163dd1d78f8a877f880db654f55572dcf4781bc74ef8e996e7c8e189ce",
+      "desktop/sidecar/src/chat/memoryRuntime.ts": "36b64a2ccfc1de62bf1d3ec1e6c56e7edaa1e0b39ae02e31f8346c794cb0bc22",
+      "desktop/sidecar/src/chat/sessionManager.ts": "4d5048d46b5c5209e8c832702447b5ec5ac692e4805dc17f2dae7915127ef63e",
+      "desktop/src/modules/chat/ChatPage.tsx": "7aec5b68a7e0016bee9baebe609ab619299296ea0bb5bb3856f2b5b3d44c4832",
+      "desktop/src/modules/chat/chatIpcClient.ts": "db034a55989af67023f81709d767534096a1e0374118954b1b5d861e3207da51",
+      "desktop/src/modules/chat/memoryIpcClient.ts": "3d2d573bdacb9fbb4edfd7d5e378c1fb581ba5090cc4b4c61ccde8a352cd6d3d",
+      "tests/integration/storage/memory-scope-persistence.test.ts": "6c75443721df08444262282bf8edb596d9974ecb163c1e9c6a24b903a3d15cd6",
+      "tests/unit/storage/MemoryStore.provenance.test.ts": "061c8e5d340705fd4cf73c96d39ad17aad613504c429ceeca2eebc7075e007de",
+      "tests/unit/storage/UnifiedMemoryRetriever.test.ts": "255310bc125fbc33ad1dabca782604a2656285f3e627bef432d276c8d51ce33e",
+      "tests/unit/core/memory/MemoryHub.scopes.test.ts": "bff4695909f18750f4cfe1ad55b2377ea03d1d91a24f7ce5b0667dbbbc375def",
+      "desktop/tests/chat-memory-scopes.test.ts": "1c62dd5271498762e2b82e51385fcd0370a07380c3d348f6c400c15f808f3182",
+      "docs/reference/memory-scopes.md": "aea405e6c117b70ad885902d08a525dbfd80d498044d9fe110cd6ec67cd7d2d6"
+    },
+    "taskContractSha256": "f7f54624593f89d59247da3229d384c62874ae4ba99fc32ad41a41b3f3b641bc",
+    "criteriaAnnexSha256": "fe2e78b2fe1270bfb5de592b41f830a69cbff81dd56b56f6fa05977c69ba8898"
+  },
+  "implementation": [
+    "NULL is the explicit legacy/root default. Bound stores inherit their project scope; unbound omission sees root only. Trusted ancestry is applied before limits.",
+    "Working state persists in the shared SQLite owner; episodic and graph scope/lifecycle fields and complete source assertions round-trip. Semantic source assertions are durable. Global graph identity constraints migrate atomically to scoped identities with preserved rows and foreign-key checks.",
+    "Scope revisions and destructive generations are owned by SQLite. Pending ingest and compaction check generations at commit; semantic promotion checks source-event generations; duplicate detection is rechecked in the commit. Other-handle semantic revisions invalidate derived caches after commit.",
+    "SQL scope predicates precede top-k and candidate limits. Mixed-scope semantic reads avoid global ANN top-k. Core hybrid ranker eligibility precedes stage limits; full pruned searches use the existing complete linear path.",
+    "Chat no longer overloads source-session provenance as scope, postfilters a global limited result, or widens omitted scope. Current Explorer ancestry is resolved on the sidecar, session recall carries chat identity, mismatched writes fail, and STT/multimodal/turn producers forward the actual folder and origin.",
+    "New Chat-derived content is conservatively llm_extracted at 0.5 confidence. UI input cannot submit host lifecycle or verified-tool assertions. One-time legacy Chat producer repair preserves new root rows on restart."
+  ],
+  "predicateControls": [
+    {
+      "address": "DF-170#predicate-1",
+      "predicate": "Legacy NULL backfill",
+      "localState": "observed contract controls",
+      "globalState": "OPEN",
+      "implementationOwner": "T019",
+      "qualificationOwner": "T112",
+      "finalByteOwner": "T131",
+      "rawPredicateSha256": "3e0a2f58baceb06a637f59cd09be0444fe5529d61b60e5c109a926095b788345"
+    },
+    {
+      "address": "DF-170#predicate-2",
+      "predicate": "all4 layers scope/provenance restart",
+      "localState": "observed contract controls",
+      "globalState": "OPEN",
+      "implementationOwner": "T019",
+      "qualificationOwner": "T112",
+      "finalByteOwner": "T131",
+      "rawPredicateSha256": "867de8ab658c0fe7c24462a16d6f69ed35ff0ea1d0c54775af91b89dc3e6d917"
+    },
+    {
+      "address": "DF-170#predicate-3",
+      "predicate": "filter before limit",
+      "localState": "observed contract controls",
+      "globalState": "OPEN",
+      "implementationOwner": "T019",
+      "qualificationOwner": "T112",
+      "finalByteOwner": "T131",
+      "rawPredicateSha256": "1288ecd2cadf2010e051c79d5e0d9dc70bda7c9820ad99e041a195f95ea82da8"
+    },
+    {
+      "address": "DF-170#predicate-4",
+      "predicate": "ancestry visibility",
+      "localState": "observed contract controls",
+      "globalState": "OPEN",
+      "implementationOwner": "T019",
+      "qualificationOwner": "T112",
+      "finalByteOwner": "T131",
+      "rawPredicateSha256": "1de267e12f9ea9ce8796ce2a5043243b34b984978cd046813694c70c811860d7"
+    },
+    {
+      "address": "DF-170#predicate-5",
+      "predicate": "unrelated project isolation",
+      "localState": "observed contract controls",
+      "globalState": "OPEN",
+      "implementationOwner": "T019",
+      "qualificationOwner": "T112",
+      "finalByteOwner": "T131",
+      "rawPredicateSha256": "481f0a25524fb361f5cdc3767c71a18dc576610d4250d2da5b86abbfcf909829"
+    },
+    {
+      "address": "DF-170#predicate-6",
+      "predicate": "omitted scope cannot accidentally widen.",
+      "localState": "observed contract controls",
+      "globalState": "OPEN",
+      "implementationOwner": "T019",
+      "qualificationOwner": "T112",
+      "finalByteOwner": "T131",
+      "rawPredicateSha256": "46ee3cdf9a3a143e63f8e05957d421bd32826151638fcf8310a5c483544d257d"
+    }
+  ],
+  "verification": {
+    "focusedRoot": {
+      "passed": 721,
+      "skipped": 2,
+      "reportSha256": "a08129d8942de9c12c971b38e95571c1a0ea6668f7389c8b00f4b06e0ebdbdc8"
+    },
+    "focusedDesktop": {
+      "passed": 18,
+      "reportSha256": "e90443237e28b8791e91d125ddee0d0c848f1ae42dbc0c70e23c725e5700911d"
+    },
+    "rootSweep": {
+      "initial": {
+        "passed": 6845,
+        "failed": 24,
+        "skipped": 12,
+        "reportSha256": "f97d6644ebbfa976779edfe27575382084007a15d2a38d416acb9a1f72dab773"
+      },
+      "failedFileRerun": {
+        "passed": 96,
+        "failed": 0,
+        "skipped": 0,
+        "maxWorkers": 1,
+        "reportSha256": "54c77dfb23a1bf23be4f63c53fb2abafabbdae768dd6106f1c1f9e92ce050151"
+      },
+      "observed": "Every initially failed assertion passed in the failed-file rerun. This is a full sweep plus rerun, not a single all-green full-suite run.",
+      "uniquePassingAssertionsAcrossSweepAndRerun": 6869,
+      "failures": [
+        {
+          "file": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/memory-consolidator-large.test.ts",
+          "name": "MemoryConsolidator large-session stress consolidates 10K episodic events in under 15 seconds"
+        },
+        {
+          "file": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/releaseSourceGuards.test.ts",
+          "name": "actual release workflow Git guards accepts an annotated tag whose exact source is on main"
+        },
+        {
+          "file": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/releaseSourceGuards.test.ts",
+          "name": "actual release workflow Git guards rejects a lightweight tag both before packaging and before publication"
+        },
+        {
+          "file": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/releaseSourceGuards.test.ts",
+          "name": "actual release workflow Git guards rejects an otherwise matching annotated release outside reviewed main history"
+        },
+        {
+          "file": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/releaseSourceGuards.test.ts",
+          "name": "actual release workflow Git guards rejects a remote tag moved after packaging"
+        },
+        {
+          "file": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/agents/swarm-orchestration.test.ts",
+          "name": "integration: swarm orchestration dispatches write-capable nodes in worktrees (T010) dispatches a write-capable node into an isolated worktree, leaving the shared workspace untouched"
+        },
+        {
+          "file": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/agents/swarm-orchestration.test.ts",
+          "name": "integration: swarm orchestration dispatches write-capable nodes in worktrees (T010) removes the isolation worktree when the dispatched node leaves it unchanged"
+        },
+        {
+          "file": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/agents/worktree-isolation.test.ts",
+          "name": "integration: worktree-isolated parallel sub-agent execution (A10) creates a detached worktree from HEAD and removes it when left unchanged"
+        },
+        {
+          "file": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/agents/worktree-isolation.test.ts",
+          "name": "integration: worktree-isolated parallel sub-agent execution (A10) retains a worktree the sub-agent modified"
+        },
+        {
+          "file": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/agents/worktree-isolation.test.ts",
+          "name": "integration: worktree-isolated parallel sub-agent execution (A10) two parallel write-capable run_terminal executions in separate worktrees do not collide"
+        },
+        {
+          "file": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/agents/worktree-isolation.test.ts",
+          "name": "integration: worktree-isolated parallel sub-agent execution (A10) SubAgentManager.run with isolate routes the sub-agent's run_terminal into a worktree"
+        },
+        {
+          "file": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/agents/worktree-read-rooting.test.ts",
+          "name": "integration: write-then-read parity inside an isolated worktree (T012) a worktree-isolated sub-agent reads back its own run_terminal write"
+        },
+        {
+          "file": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/golden/golden-runner-end-to-end.test.ts",
+          "name": "golden runner end-to-end (dry path) materializes a real snapshot and reports failure for the untouched tree"
+        },
+        {
+          "file": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/golden/golden-runner-end-to-end.test.ts",
+          "name": "golden runner end-to-end (mock-live path) runs an injected driver that creates the expected file and passes the criteria"
+        },
+        {
+          "file": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/golden/golden-runner-end-to-end.test.ts",
+          "name": "golden runner end-to-end (mock-live path) uses a caller-provided baseDir for the throwaway workspace"
+        },
+        {
+          "file": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/unit/evaluation/goldenSnapshot.test.ts",
+          "name": "materializeGoldenSnapshot does not copy or execute a personal Git template in a disposable snapshot"
+        },
+        {
+          "file": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/unit/hooks/check-git-control-plane.test.ts",
+          "name": "check-git-control-plane hook blocks when on main branch"
+        },
+        {
+          "file": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/unit/hooks/check-git-control-plane.test.ts",
+          "name": "check-git-control-plane hook blocks when on master branch"
+        },
+        {
+          "file": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/unit/hooks/check-git-control-plane.test.ts",
+          "name": "check-git-control-plane hook allows on a feature branch with a clean working tree"
+        },
+        {
+          "file": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/unit/hooks/check-git-control-plane.test.ts",
+          "name": "check-git-control-plane hook blocks when too many files are dirty"
+        },
+        {
+          "file": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/unit/llm/toolHistory.test.ts",
+          "name": "native tool history never splits a native batch during regenerate"
+        },
+        {
+          "file": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/unit/scripts/evaluate-local-embeddings.test.ts",
+          "name": "local embedding evaluation evidence boundary refuses overwriting existing evidence through the real CLI"
+        },
+        {
+          "file": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/unit/scripts/evaluate-local-embeddings.test.ts",
+          "name": "local embedding evaluation evidence boundary reconstructs frozen source content from Git after later product work changes the checkout"
+        },
+        {
+          "file": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/unit/core/generations/GenerationDatabase.test.ts",
+          "name": "contentHashFile streams the complete file into the same SHA-256 as in-memory hashing"
+        }
+      ]
+    },
+    "desktopSweep": {
+      "initial": {
+        "passed": 2462,
+        "failed": 3,
+        "skipped": 1,
+        "reportSha256": "8d4300f1237e9a4b963ab587580b3bbba0896c92aa5e2a76dd526a1bcd28213b"
+      },
+      "failedFileRerun": {
+        "passed": 131,
+        "failed": 0,
+        "skipped": 1,
+        "maxWorkers": 1,
+        "reportSha256": "e8665bb4e9d0dafb831a15cdbbc30cdad4bc1e1454e2cb36a4e298f446ee85e1"
+      },
+      "observed": "Every initially failed assertion passed in the failed-file rerun. This is a full sweep plus rerun, not a single all-green full-suite run.",
+      "uniquePassingAssertionsAcrossSweepAndRerun": 2465,
+      "failures": [
+        {
+          "file": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/desktop/tests/CodingPage.test.tsx",
+          "name": "CodingPage stops the actual guarded runner from the second-write dialog and preserves one partial turn"
+        },
+        {
+          "file": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/desktop/tests/video2x-adapter.test.ts",
+          "name": "Video2X staged execution expires stale model unavailability after the bounded readiness TTL"
+        },
+        {
+          "file": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/desktop/tests/windows-video-process-host.test.ts",
+          "name": "WindowsVideoProcessHost closes the job and kills a descendant when cancellation wins"
+        }
+      ]
+    },
+    "stress": {
+      "unchangedConsolidationThresholdMs": 15000,
+      "isolatedAssertionPassed": true,
+      "isolatedTestDurationMs": 4083.6469
+    },
+    "publicRpc": {
+      "observedAt": "2026-11-05T19:12:17.017Z",
+      "boundary": "actual rebuilt sidecar public stdio JSON-RPC with private file-backed databases",
+      "home": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-memory-rpc-4ahf4j",
+      "node": {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Nexus\\runtime\\node\\node.exe",
+        "sha256": "7447c4ece014aa41fb2ff866c993c708e5a8213a00913cc2ac5049ea3ffc230d"
+      },
+      "bundle": {
+        "path": "C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\desktop\\sidecar\\dist\\main.js",
+        "sha256": "afabff67e303989e8c5854da74a7a9af16cb66059f67c94dcf7ff1515f4462ae"
+      },
+      "calls": [
+        {
+          "method": "chat.explorer.createFolder",
+          "params": {
+            "parentId": null,
+            "name": "Probe parent"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "id": "525f49e5-234a-42c2-a80f-55d6b3bebf25",
+              "parentId": null,
+              "name": "Probe parent",
+              "color": null,
+              "icon": null,
+              "createdAt": 1793905936624,
+              "updatedAt": 1793905936624
+            }
+          }
+        },
+        {
+          "method": "chat.explorer.createFolder",
+          "params": {
+            "parentId": "525f49e5-234a-42c2-a80f-55d6b3bebf25",
+            "name": "Probe A"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "id": "09b6a4f8-353b-43a4-9bf7-444ebfb59073",
+              "parentId": "525f49e5-234a-42c2-a80f-55d6b3bebf25",
+              "name": "Probe A",
+              "color": null,
+              "icon": null,
+              "createdAt": 1793905936628,
+              "updatedAt": 1793905936628
+            }
+          }
+        },
+        {
+          "method": "chat.explorer.createFolder",
+          "params": {
+            "parentId": null,
+            "name": "Probe B"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "result": {
+              "id": "f865914b-4124-4ebf-b86d-c4ef548be178",
+              "parentId": null,
+              "name": "Probe B",
+              "color": null,
+              "icon": null,
+              "createdAt": 1793905936629,
+              "updatedAt": 1793905936629
+            }
+          }
+        },
+        {
+          "method": "chat.explorer.createChat",
+          "params": {
+            "folderId": "09b6a4f8-353b-43a4-9bf7-444ebfb59073",
+            "title": "Memory probe",
+            "modelId": "gemma4:e4b"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "result": {
+              "id": "216bca6e-afdf-4440-9f09-2405048f39c9",
+              "folderId": "09b6a4f8-353b-43a4-9bf7-444ebfb59073",
+              "title": "Memory probe",
+              "modelId": "gemma4:e4b",
+              "contextScopeId": "09b6a4f8-353b-43a4-9bf7-444ebfb59073",
+              "createdAt": 1793905936630,
+              "updatedAt": 1793905936630,
+              "messageCount": 0,
+              "forkedFromChatId": null,
+              "forkedFromMessageId": null,
+              "activeLeafChatId": "216bca6e-afdf-4440-9f09-2405048f39c9",
+              "parentUnresolved": false
+            }
+          }
+        },
+        {
+          "method": "memory.episodic.record",
+          "params": {
+            "id": "b-0",
+            "content": "tenant sibling excluded",
+            "scopeId": "f865914b-4124-4ebf-b86d-c4ef548be178"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 5,
+            "result": {
+              "ok": true
+            }
+          }
+        },
+        {
+          "method": "memory.episodic.record",
+          "params": {
+            "id": "b-1",
+            "content": "tenant sibling excluded",
+            "scopeId": "f865914b-4124-4ebf-b86d-c4ef548be178"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 6,
+            "result": {
+              "ok": true
+            }
+          }
+        },
+        {
+          "method": "memory.episodic.record",
+          "params": {
+            "id": "b-2",
+            "content": "tenant sibling excluded",
+            "scopeId": "f865914b-4124-4ebf-b86d-c4ef548be178"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 7,
+            "result": {
+              "ok": true
+            }
+          }
+        },
+        {
+          "method": "memory.episodic.record",
+          "params": {
+            "id": "b-3",
+            "content": "tenant sibling excluded",
+            "scopeId": "f865914b-4124-4ebf-b86d-c4ef548be178"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 8,
+            "result": {
+              "ok": true
+            }
+          }
+        },
+        {
+          "method": "memory.episodic.record",
+          "params": {
+            "id": "b-4",
+            "content": "tenant sibling excluded",
+            "scopeId": "f865914b-4124-4ebf-b86d-c4ef548be178"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 9,
+            "result": {
+              "ok": true
+            }
+          }
+        },
+        {
+          "method": "memory.episodic.record",
+          "params": {
+            "id": "b-5",
+            "content": "tenant sibling excluded",
+            "scopeId": "f865914b-4124-4ebf-b86d-c4ef548be178"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 10,
+            "result": {
+              "ok": true
+            }
+          }
+        },
+        {
+          "method": "memory.episodic.record",
+          "params": {
+            "id": "b-6",
+            "content": "tenant sibling excluded",
+            "scopeId": "f865914b-4124-4ebf-b86d-c4ef548be178"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 11,
+            "result": {
+              "ok": true
+            }
+          }
+        },
+        {
+          "method": "memory.episodic.record",
+          "params": {
+            "id": "b-7",
+            "content": "tenant sibling excluded",
+            "scopeId": "f865914b-4124-4ebf-b86d-c4ef548be178"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 12,
+            "result": {
+              "ok": true
+            }
+          }
+        },
+        {
+          "method": "memory.episodic.record",
+          "params": {
+            "id": "b-8",
+            "content": "tenant sibling excluded",
+            "scopeId": "f865914b-4124-4ebf-b86d-c4ef548be178"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 13,
+            "result": {
+              "ok": true
+            }
+          }
+        },
+        {
+          "method": "memory.episodic.record",
+          "params": {
+            "id": "b-9",
+            "content": "tenant sibling excluded",
+            "scopeId": "f865914b-4124-4ebf-b86d-c4ef548be178"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 14,
+            "result": {
+              "ok": true
+            }
+          }
+        },
+        {
+          "method": "memory.episodic.record",
+          "params": {
+            "id": "b-10",
+            "content": "tenant sibling excluded",
+            "scopeId": "f865914b-4124-4ebf-b86d-c4ef548be178"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 15,
+            "result": {
+              "ok": true
+            }
+          }
+        },
+        {
+          "method": "memory.episodic.record",
+          "params": {
+            "id": "b-11",
+            "content": "tenant sibling excluded",
+            "scopeId": "f865914b-4124-4ebf-b86d-c4ef548be178"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 16,
+            "result": {
+              "ok": true
+            }
+          }
+        },
+        {
+          "method": "memory.episodic.record",
+          "params": {
+            "id": "b-12",
+            "content": "tenant sibling excluded",
+            "scopeId": "f865914b-4124-4ebf-b86d-c4ef548be178"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 17,
+            "result": {
+              "ok": true
+            }
+          }
+        },
+        {
+          "method": "memory.episodic.record",
+          "params": {
+            "id": "b-13",
+            "content": "tenant sibling excluded",
+            "scopeId": "f865914b-4124-4ebf-b86d-c4ef548be178"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 18,
+            "result": {
+              "ok": true
+            }
+          }
+        },
+        {
+          "method": "memory.episodic.record",
+          "params": {
+            "id": "b-14",
+            "content": "tenant sibling excluded",
+            "scopeId": "f865914b-4124-4ebf-b86d-c4ef548be178"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 19,
+            "result": {
+              "ok": true
+            }
+          }
+        },
+        {
+          "method": "memory.episodic.record",
+          "params": {
+            "id": "b-15",
+            "content": "tenant sibling excluded",
+            "scopeId": "f865914b-4124-4ebf-b86d-c4ef548be178"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 20,
+            "result": {
+              "ok": true
+            }
+          }
+        },
+        {
+          "method": "memory.episodic.record",
+          "params": {
+            "id": "b-16",
+            "content": "tenant sibling excluded",
+            "scopeId": "f865914b-4124-4ebf-b86d-c4ef548be178"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 21,
+            "result": {
+              "ok": true
+            }
+          }
+        },
+        {
+          "method": "memory.episodic.record",
+          "params": {
+            "id": "b-17",
+            "content": "tenant sibling excluded",
+            "scopeId": "f865914b-4124-4ebf-b86d-c4ef548be178"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 22,
+            "result": {
+              "ok": true
+            }
+          }
+        },
+        {
+          "method": "memory.episodic.record",
+          "params": {
+            "id": "b-18",
+            "content": "tenant sibling excluded",
+            "scopeId": "f865914b-4124-4ebf-b86d-c4ef548be178"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 23,
+            "result": {
+              "ok": true
+            }
+          }
+        },
+        {
+          "method": "memory.episodic.record",
+          "params": {
+            "id": "b-19",
+            "content": "tenant sibling excluded",
+            "scopeId": "f865914b-4124-4ebf-b86d-c4ef548be178"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 24,
+            "result": {
+              "ok": true
+            }
+          }
+        },
+        {
+          "method": "memory.episodic.record",
+          "params": {
+            "id": "b-20",
+            "content": "tenant sibling excluded",
+            "scopeId": "f865914b-4124-4ebf-b86d-c4ef548be178"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 25,
+            "result": {
+              "ok": true
+            }
+          }
+        },
+        {
+          "method": "memory.episodic.record",
+          "params": {
+            "id": "b-21",
+            "content": "tenant sibling excluded",
+            "scopeId": "f865914b-4124-4ebf-b86d-c4ef548be178"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 26,
+            "result": {
+              "ok": true
+            }
+          }
+        },
+        {
+          "method": "memory.episodic.record",
+          "params": {
+            "id": "b-22",
+            "content": "tenant sibling excluded",
+            "scopeId": "f865914b-4124-4ebf-b86d-c4ef548be178"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 27,
+            "result": {
+              "ok": true
+            }
+          }
+        },
+        {
+          "method": "memory.episodic.record",
+          "params": {
+            "id": "b-23",
+            "content": "tenant sibling excluded",
+            "scopeId": "f865914b-4124-4ebf-b86d-c4ef548be178"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 28,
+            "result": {
+              "ok": true
+            }
+          }
+        },
+        {
+          "method": "memory.episodic.record",
+          "params": {
+            "id": "b-24",
+            "content": "tenant sibling excluded",
+            "scopeId": "f865914b-4124-4ebf-b86d-c4ef548be178"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 29,
+            "result": {
+              "ok": true
+            }
+          }
+        },
+        {
+          "method": "memory.episodic.record",
+          "params": {
+            "id": "parent",
+            "content": "tenant ancestor included",
+            "scopeId": "525f49e5-234a-42c2-a80f-55d6b3bebf25"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 30,
+            "result": {
+              "ok": true
+            }
+          }
+        },
+        {
+          "method": "memory.episodic.record",
+          "params": {
+            "id": "a",
+            "content": "tenant own included",
+            "scopeId": "09b6a4f8-353b-43a4-9bf7-444ebfb59073",
+            "sourceSessionId": "216bca6e-afdf-4440-9f09-2405048f39c9"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 31,
+            "result": {
+              "ok": true
+            }
+          }
+        },
+        {
+          "method": "memory.episodic.search",
+          "params": {
+            "query": "tenant",
+            "limit": 3,
+            "scopeId": "09b6a4f8-353b-43a4-9bf7-444ebfb59073"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 32,
+            "result": {
+              "hits": [
+                {
+                  "id": "parent",
+                  "content": "tenant ancestor included",
+                  "source": "chat-turn",
+                  "capturedAt": "2026-11-05T19:12:16.692Z",
+                  "scopeId": "525f49e5-234a-42c2-a80f-55d6b3bebf25"
+                },
+                {
+                  "id": "a",
+                  "content": "tenant own included",
+                  "source": "chat-turn",
+                  "capturedAt": "2026-11-05T19:12:16.693Z",
+                  "scopeId": "09b6a4f8-353b-43a4-9bf7-444ebfb59073"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "method": "memory.episodic.search",
+          "params": {
+            "query": "tenant"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 33,
+            "result": {
+              "hits": []
+            }
+          }
+        },
+        {
+          "method": "memory.episodic.record",
+          "params": {
+            "id": "wrong",
+            "content": "forbidden mutation",
+            "scopeId": "f865914b-4124-4ebf-b86d-c4ef548be178",
+            "sourceSessionId": "216bca6e-afdf-4440-9f09-2405048f39c9"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 34,
+            "error": {
+              "code": -32603,
+              "message": "Chat memory scope changed; reload the chat before recording."
+            }
+          }
+        },
+        {
+          "method": "memory.episodic.record",
+          "params": {
+            "id": "invalid",
+            "content": "forbidden mutation",
+            "scopeId": ""
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 35,
+            "error": {
+              "code": -32603,
+              "message": "Memory scope must be null or a nonempty string without null characters."
+            }
+          }
+        },
+        {
+          "method": "memory.episodic.search",
+          "params": {
+            "query": "tenant",
+            "limit": 3,
+            "scopeId": "09b6a4f8-353b-43a4-9bf7-444ebfb59073"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "hits": [
+                {
+                  "id": "parent",
+                  "content": "tenant ancestor included",
+                  "source": "chat-turn",
+                  "capturedAt": "2026-11-05T19:12:16.692Z",
+                  "scopeId": "525f49e5-234a-42c2-a80f-55d6b3bebf25"
+                },
+                {
+                  "id": "a",
+                  "content": "tenant own included",
+                  "source": "chat-turn",
+                  "capturedAt": "2026-11-05T19:12:16.693Z",
+                  "scopeId": "09b6a4f8-353b-43a4-9bf7-444ebfb59073"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "method": "memory.episodic.search",
+          "params": {
+            "query": "tenant"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "hits": []
+            }
+          }
+        },
+        {
+          "method": "memory.episodic.search",
+          "params": {
+            "query": "forbidden",
+            "scopeId": "f865914b-4124-4ebf-b86d-c4ef548be178"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "result": {
+              "hits": []
+            }
+          }
+        }
+      ],
+      "processes": [
+        {
+          "pid": 11312,
+          "executable": "C:\\Users\\bdour\\AppData\\Local\\Nexus\\runtime\\node\\node.exe",
+          "privatePort": 58924,
+          "exitCode": 0,
+          "signal": null,
+          "stderr": "[nexus-sidecar] ready\n[nexus-sidecar] local control surface listening on http://127.0.0.1:58924\n[nexus-sidecar] local serving gateway idle on http://127.0.0.1:58924/v1 (token ****ul3Q)\n[nexus-sidecar] local serving gateway: JSON CLI on listening\n[nexus-sidecar] local control surface stopped\n[nexus-sidecar] local serving gateway stopped\n"
+        },
+        {
+          "pid": 39000,
+          "executable": "C:\\Users\\bdour\\AppData\\Local\\Nexus\\runtime\\node\\node.exe",
+          "privatePort": 58925,
+          "exitCode": 0,
+          "signal": null,
+          "stderr": "[nexus-sidecar] ready\n[nexus-sidecar] local control surface listening on http://127.0.0.1:58925\n[nexus-sidecar] local serving gateway idle on http://127.0.0.1:58925/v1 (token ****ul3Q)\n[nexus-sidecar] local serving gateway: JSON CLI on listening\n[nexus-sidecar] local control surface stopped\n[nexus-sidecar] local serving gateway stopped\n"
+        }
+      ],
+      "inferenceCalls": 0,
+      "paidServiceCalls": 0,
+      "originalRuntimePortUsed": false,
+      "installedQualification": "OPEN"
+    },
+    "fourLayerProcess": {
+      "observedAt": "2026-11-05T19:25:54.950Z",
+      "boundary": "compiled production MemorySubsystem plus native SQLite with four independent close/reopen scopes",
+      "process": {
+        "executable": "C:\\Program Files\\nodejs\\node.exe",
+        "version": "v24.13.0",
+        "abi": "137",
+        "arch": "x64"
+      },
+      "dbPath": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-four-memory-6yrPIR\\memory.db",
+      "databaseSha256": "1e9a976c1695630d4097bbe5183acf445a168414bde623257bad707c804de2c3",
+      "metadataRole": "controlled input assertions, not evidence that a host lifecycle hook fired",
+      "controls": [
+        {
+          "scope": null,
+          "layer": "working",
+          "content": "## Memory Context\n\n## Working Memory\n\n**Task**: tenant root working"
+        },
+        {
+          "scope": null,
+          "layer": "semantic",
+          "content": "## Memory Context\n\n## Recalled Memories\n\n- [fact] tenant root semantic (from 2026-11-05) [FTS5 rank #1; Updated just now]\n\n## Knowledge Graph Context\n\n### Entities\n- [concept] tenant-root (mentioned 1 times)"
+        },
+        {
+          "scope": null,
+          "layer": "episodic",
+          "content": "## Memory Context\n\n## Past Experiences\n\n- [probe] tenant root episodic (confidence: 0.5)"
+        },
+        {
+          "scope": null,
+          "layer": "graph",
+          "content": "## Memory Context\n\n## Knowledge Graph Context\n\n### Entities\n- [concept] tenant-root (mentioned 1 times)"
+        },
+        {
+          "scope": "project-a",
+          "layer": "working",
+          "content": "## Memory Context\n\n## Working Memory\n\n**Task**: tenant project-a working\n\n## Working Memory\n\n**Task**: tenant root working\n\n## Working Memory\n\n**Task**: tenant parent working"
+        },
+        {
+          "scope": "project-a",
+          "layer": "semantic",
+          "content": "## Memory Context\n\n## Recalled Memories\n\n- [fact] tenant root semantic (from 2026-11-05) [FTS5 rank #1; Updated just now]\n- [fact] tenant parent semantic (from 2026-11-05) [FTS5 rank #2; Updated just now]\n- [fact] tenant project-a semantic (from 2026-11-05) [FTS5 rank #3; Updated just now]\n\n## Knowledge Graph Context\n\n### Entities\n- [concept] tenant-root (mentioned 1 times)\n- [concept] tenant-parent (mentioned 1 times)\n- [concept] tenant-project-a (mentioned 1 times)"
+        },
+        {
+          "scope": "project-a",
+          "layer": "episodic",
+          "content": "## Memory Context\n\n## Past Experiences\n\n- [probe] tenant root episodic (confidence: 0.5)\n- [probe] tenant parent episodic (confidence: 0.5)\n- [probe] tenant project-a episodic (confidence: 0.5)"
+        },
+        {
+          "scope": "project-a",
+          "layer": "graph",
+          "content": "## Memory Context\n\n## Knowledge Graph Context\n\n### Entities\n- [concept] tenant-root (mentioned 1 times)\n- [concept] tenant-parent (mentioned 1 times)\n- [concept] tenant-project-a (mentioned 1 times)"
+        },
+        {
+          "scope": "project-b",
+          "layer": "working",
+          "content": "## Memory Context\n\n## Working Memory\n\n**Task**: tenant project-b working\n\n## Working Memory\n\n**Task**: tenant root working"
+        },
+        {
+          "scope": "project-b",
+          "layer": "semantic",
+          "content": "## Memory Context\n\n## Recalled Memories\n\n- [fact] tenant root semantic (from 2026-11-05) [FTS5 rank #1; Updated just now]\n- [fact] tenant project-b semantic (from 2026-11-05) [FTS5 rank #2; Updated just now]\n\n## Knowledge Graph Context\n\n### Entities\n- [concept] tenant-root (mentioned 1 times)\n- [concept] tenant-project-b (mentioned 1 times)"
+        },
+        {
+          "scope": "project-b",
+          "layer": "episodic",
+          "content": "## Memory Context\n\n## Past Experiences\n\n- [probe] tenant root episodic (confidence: 0.5)\n- [probe] tenant project-b episodic (confidence: 0.5)"
+        },
+        {
+          "scope": "project-b",
+          "layer": "graph",
+          "content": "## Memory Context\n\n## Knowledge Graph Context\n\n### Entities\n- [concept] tenant-root (mentioned 1 times)\n- [concept] tenant-project-b (mentioned 1 times)"
+        }
+      ],
+      "inferenceCalls": 0,
+      "paidServiceCalls": 0,
+      "qualification": "OPEN for T112/T131"
+    },
+    "builds": {
+      "root": "npm run build --silent: exit 0",
+      "desktopTypes": "tsc --noEmit: exit 0",
+      "desktopWeb": "npm run build:web --silent: exit 0",
+      "sidecar": "node desktop/sidecar/esbuild.config.mjs: exit 0",
+      "rootTargetedEslint": "13 changed storage/panel paths: exit 0",
+      "desktopTargetedEslint": "8 changed sidecar/frontend/test paths: exit 0",
+      "whitespace": "git diff --check: exit 0"
+    }
+  },
+  "limits": [
+    "T024 remains OPEN for broader persistent hybrid startup/index mutation, default TopBar/MemoryHub adapters and their cancellation/error/empty presentation.",
+    "No installed Tauri/VS Code, real model inference, native HNSW dependency failure, final artifact or cross-OS qualification is claimed. Controlled embedder waits test real SQLite concurrency; they are not model observations.",
+    "The initial heavily concurrent full sweeps failed; their failed files passed unchanged in one-worker reruns. Thresholds and timeouts were not raised.",
+    "The Core in-memory facade remains explicitly ephemeral; it is not used as proof of persistent storage.",
+    "No paid services, model admission/default changes, global configuration or signed-approval edits. Private port 11567 was not used. docs/DEVLOG.md was neither edited nor accepted.",
+    "The build generator had no edit-guard baseline; its post-build Git diff has no textual changes and only line-ending normalization was reported. No generated content was staged."
+  ]
+}

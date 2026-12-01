@@ -8,7 +8,6 @@ per-OS dispatch, state threading, and the local-override dev seam.
 
 from __future__ import annotations
 
-import hashlib
 import json
 import os
 import subprocess
@@ -28,6 +27,8 @@ from nexus_installer.engine.desktop_provisioner import (
 )
 from nexus_installer.installer_state import InstallerState
 
+from .payload_stamp_fixtures import staged_fixture
+
 _MOD = "nexus_installer.engine.desktop_provisioner"
 
 
@@ -39,14 +40,11 @@ def _write_payload(
     filename: str = "Nexus-Desktop-Setup.exe",
 ) -> Path:
     """Stage a payload dir shaped like build-windows.ps1's output."""
-    payload = tmp_path / "desktop-payload"
-    payload.mkdir(parents=True, exist_ok=True)
-    (payload / filename).write_bytes(content)
-    manifest = {
-        "filename": filename,
-        "version": version,
-        "sha256": sha or hashlib.sha256(content).hexdigest(),
-    }
+    payload = staged_fixture(tmp_path, content, version)
+    manifest = json.loads((payload / "manifest.json").read_text(encoding="utf-8"))
+    manifest["filename"] = filename
+    if sha is not None:
+        manifest["sha256"] = sha
     (payload / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
     return payload
 
@@ -75,9 +73,8 @@ class TestPayloadManifest:
 
     def test_bom_manifest_loads(self, tmp_path: Path) -> None:
         """PowerShell-authored manifests may carry a BOM (IO.P2.C lesson)."""
-        payload = tmp_path / "p"
-        payload.mkdir()
-        body = json.dumps({"filename": "x.exe", "version": "1.0.0", "sha256": "a" * 64})
+        payload = _write_payload(tmp_path)
+        body = (payload / "manifest.json").read_text(encoding="utf-8")
         (payload / "manifest.json").write_bytes(b"\xef\xbb\xbf" + body.encode())
         assert load_payload_manifest(payload) is not None
 
@@ -582,4 +579,5 @@ class TestWindowsFixtureIntegration:
                     [str(uninstaller), "/S", f"_?={install_dir}"],
                     timeout=300,
                     check=False,
+                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
                 )

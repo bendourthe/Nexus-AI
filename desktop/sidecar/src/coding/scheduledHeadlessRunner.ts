@@ -7,7 +7,11 @@ import {
 import type { HeadlessScheduledRun } from "../../../../modules/coding/autonomy/AgentRunScheduler.js";
 import { HeadlessAgentSession } from "../../../../modules/coding/runtime/HeadlessAgentSession.js";
 import type { HeadlessTool } from "../../../../modules/coding/runtime/headlessTools.js";
-import { createSidecarHeadlessTools } from "./sidecarHeadlessTools.js";
+import {
+  createSidecarHeadlessTools,
+  createSidecarInboundScreening,
+  type SidecarInboundScreening,
+} from "./sidecarHeadlessTools.js";
 import { runEnrichedHeadlessSession } from "./headlessRunEnrichment.js";
 
 export interface ScheduledHeadlessRunnerOptions {
@@ -15,8 +19,16 @@ export interface ScheduledHeadlessRunnerOptions {
   readonly catalogDir?: string;
   readonly hookBus?: HookBus;
   readonly systemInstructions?: string;
+  /** v2.17.0 T045: process-wide path-scoped skill catalog (reloaded on sync). */
+  readonly scopedSkills?: import("../../../../core/skills/ScopedSkillCatalog.js").ScopedSkillCatalog;
+  /** v2.17.0 T051 (DF-174): keep-alive per inference from the host ModelPinRegistry. */
+  readonly resolveKeepAlive?: (model: string) => number | string | null;
+  /** v2.17.0 T049: reads `nexus.skills.preferUpstream` at the start of each run. */
+  readonly preferUpstream?: () => boolean;
   readonly toolsForRun?: (run: HeadlessScheduledRun) => HeadlessTool[];
   readonly log?: (message: string) => void;
+  /** v2.17.0 T008: override the default inbound screening (tests). */
+  readonly inboundScreening?: SidecarInboundScreening;
 }
 
 export function createScheduledHeadlessRunner(
@@ -30,7 +42,13 @@ export function createScheduledHeadlessRunner(
     const tools =
       options.toolsForRun?.(run) ??
       createSidecarHeadlessTools({ confirm: run.confirm, documentContextTokens: () => loadedContext(model) });
-    const session = new HeadlessAgentSession(llm, tools);
+    const screening = options.inboundScreening ?? createSidecarInboundScreening({ log: options.log });
+    const session = new HeadlessAgentSession(llm, tools, screening.classifier, {
+      ...(screening.disabledBy ? { inboundScreeningDisabledBy: screening.disabledBy } : {}),
+      ...(options.resolveKeepAlive ? { resolveKeepAlive: options.resolveKeepAlive } : {}),
+    });
+    const screeningStatus = session.inboundScreening();
+    if (screeningStatus.state !== "active") options.log?.(screeningStatus.summary);
     await runEnrichedHeadlessSession({
       session,
       sessionId: run.runId,
@@ -41,6 +59,8 @@ export function createScheduledHeadlessRunner(
       model,
       baseSystemInstructions: options.systemInstructions,
       catalogDir: options.catalogDir,
+      ...(options.scopedSkills ? { scopedSkills: options.scopedSkills } : {}),
+      preferUpstream: options.preferUpstream?.() === true,
       hookBus: options.hookBus,
       log: options.log,
     });

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-27T01:20:00+00:00",
+  "task": "T100",
+  "requirements": ["DF-22", "DF-14"],
+  "supportTier": "future",
+  "record": "docs/releases/v2/v2.17/development/v2.17.0-context-qualification.json",
+  "roles": {
+    "implementation": {
+      "state": "hold",
+      "change": "None. No catalog capacity change, no dummy window, no download."
+    },
+    "qualification": {
+      "DF-22": "NOT PROVEN: optional 128K fill not opted in; metadata observed (ollama show context length 131072, catalog 128000).",
+      "DF-14": "HOLD: LG-A1 (Laguna-S-2.1 gated entry) absent from the catalog, so the dependent 1M policy is not built.",
+      "unconditionalBudgeting": "Bound separately to T003, T005 and T009 evidence."
+    }
+  }
+}

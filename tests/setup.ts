@@ -134,6 +134,8 @@ vi.mock("vscode", () => ({
     showErrorMessage: vi.fn(),
     showSaveDialog: vi.fn(),
     showQuickPick: vi.fn(),
+    // v2.17.0 T044: the curator idle scheduler subscribes to editor activity.
+    onDidChangeActiveTextEditor: vi.fn(() => mockDisposable),
   },
   commands: {
     registerCommand: vi.fn(
@@ -146,6 +148,7 @@ vi.mock("vscode", () => ({
   workspace: {
     getConfiguration: mockGetConfiguration,
     onDidChangeConfiguration: mockOnDidChangeConfiguration,
+    onDidChangeTextDocument: vi.fn(() => mockDisposable),
     fs: mockFs,
     findTextInFiles: mockFindTextInFiles,
     findFiles: vi.fn().mockResolvedValue([]),

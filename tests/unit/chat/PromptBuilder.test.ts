@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { PromptBuilder } from "../../../modules/coding/chat/PromptBuilder.js";
-import { TOOL_CATALOG } from "../../../src/tools/ToolCatalog.js";
+import { TOOL_CATALOG } from "../../../modules/coding/tools/ToolCatalog.js";
 import type { PromptContext } from "../../../modules/coding/chat/PromptBuilder.types.js";
 
 function makeContext(overrides?: Partial<PromptContext>): PromptContext {

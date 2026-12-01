@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-12T18:58:46.320468Z",
+  "task": "T043",
+  "requirements": [
+    "DF-78",
+    "DF-82",
+    "DF-83",
+    "DF-187",
+    "DF-188"
+  ],
+  "supportTier": "internal-compatible",
+  "localConstruction": "PASS for the scoped production contract: a long-lived nvidia-smi stream with bounded restart and cleanup feeds the GPU sample, which now carries the scheduler's active model and queue on the shared bus; every GPU inference, media job, batch and tuning job shares the one scheduler, with coding inferences holding the slot only while they stream; the VRAM ceiling is the measured capacity; residency decisions see the models Ollama actually has loaded.",
+  "source": {
+    "branch": "codex/v217-local-agent-completion",
+    "baseHead": "bb6b660bf71cf04d8eacf33b506d9a5d5c9ce18f",
+    "uncommitted": true,
+    "files": {
+      "desktop/sidecar/src/telemetry/gpuRuntime.ts": "c854f509ae6cfb0b0a9aadfc1f0d36482b84b8095c3e3eaeb6762305f51c2ed1",
+      "desktop/sidecar/src/runtime/schedulerBoundLlm.ts": "8370e44e242e4228c0ace88826f21da46c03637c79b21d650849092ed907bf08",
+      "desktop/sidecar/src/generations/studioRuntime.ts": "6931cb9fb2072b2e4d226f841a32747e4165b9f3e8915e3c9c491fda285cfcda",
+      "desktop/sidecar/src/main.ts": "25dfb8597ed6ee05447f76a222652bfc67a88a7945463c4f9a24d8e151bbb4e1",
+      "desktop/sidecar/src/handlers.ts": "52e00152f382439a7bc1bf0c1c343e8dfe409ab5b87687740270ab67ca46f378",
+      "core/generations/queuePump.ts": "d2f496400e5b3a134019150af240ab15ce15a73b97f3427c5ace7036b5c77f3f",
+      "desktop/src/shared/models/schedulerResidency.ts": "17affd2279ae3deca722b15839c8f55f2137b9896bd29589614e3081832c15e1",
+      "desktop/src/shared/models/gpuBusy.ts": "fbb77006df4e866ff5d5397e1416cb7dd4fd9e1edff4d8d3633d3fc989ecfabd",
+      "desktop/src/modules/chat/ChatPage.tsx": "1559ef0323c219440510142b1de21ab1d6cfd32de0eb88bdae69bcf1405e058f",
+      "desktop/src/modules/coding/CodingPage.tsx": "ae3c7733bb2012f3f2e88495e7e658b68f8099059a2f626b66a532567f633cb1",
+      "desktop/src/modules/image/ImageStudioPage.tsx": "fe336c8febce5fddf2ef26f12e96fe03ec3f8b0847da0b63a6c68287d65f3b09",
+      "desktop/src/modules/video/VideoLabPage.tsx": "b3f6aeffe366a6c2ecf5ed32103b2eaead092510f306762c601b35face1d322f",
+      "desktop/tests/gpu-scheduler-ownership.test.ts": "0e44886d8129f03aaa2c1530378866fd36de6a5cd069ceefb37358d5e1190615",
+      "desktop/tests/residency-incumbent.test.ts": "2e326e88498ba828e7229b494385875bb092dd0cabf643655c5ebf9912b9fd45"
+    }
+  },
+  "host": {
+    "gpu": "NVIDIA GeForce RTX 3080 Ti Laptop GPU",
+    "totalVramGB": 16,
+    "platform": "win32"
+  },
+  "qualification": {
+    "DF-78": [
+      "1 active model: with a real GpuScheduler running an image job for model sdxl-test, gpu.sample reported activeModelId sdxl-test",
+      "2 queue count: one waiting job gave queuedJobs 1 (the sample counts scheduler queue plus waiting studio jobs, not the running one twice)",
+      "3 cancel/complete/idle: after cancelling the queued job and completing the active one, the sample reported activeModelId null and queuedJobs 0"
+    ],
+    "DF-82": [
+      "all four pages (Chat, Coding, Image Studio, Video Lab) call residency.request with the same merged incumbent source; the sidecar submit paths for all four go through the one scheduler"
+    ],
+    "DF-83": [
+      "incumbent confirmation from real feeds: with Ollama reporting a loaded gemma4:12b and no running job, a Coding switch to another model returned confirm; a loaded target returned resident; the scheduler's running job is kept without duplication",
+      "a live end-to-end incumbent switch with a real loaded model was not run here (Ollama was not running on this host); recorded for the installed qualification gate"
+    ],
+    "DF-187": [
+      "1 real NVIDIA: nvidia-smi -lms 1000 stream on NVIDIA GeForce RTX 3080 Ti Laptop GPU, first reading after 104 ms, free 15.79 GB of 16 GB",
+      "2 bounded restart/cleanup: unexpected exits restart with 1 s doubling to 30 s backoff, at most 5 restarts per 5 minutes, then the stream stays down and one-shot queries are used; stop() ended the real process tree (pid verified gone) and blocks restarts; the sidecar stops it at shutdown",
+      "3 macOS: the system_profiler call lacked -json, so every Mac fell back to the CPU sample; fixed, with free unified memory from the OS. Not observable on this Windows host; open for a macOS run",
+      "4 subscription/app bridge: telemetry.subscribe stays unimplemented by design; the renderer polls gpu.sample every 2 s and now receives the active model and queue in the sample itself, published on the sidecar's shared bus"
+    ],
+    "DF-188": [
+      "1 CPU tools outside: a coding turn is no longer one scheduler job; each inference takes the slot through schedulerBoundLlm and releases it when the stream ends, so the slot is free between inferences while tools run (verified: snapshot active null between two inferences, and an image job ran between two coding inferences)",
+      "2 one slot: coding, scheduled headless runs, chat, image, video, batches and tuning share the studio scheduler (tuning used to build a second one); media jobs now name their model",
+      "3 FIFO/foreground/VRAM/cancel: two inferences ran strictly one after the other; the caller's cancel removed a queued inference before it started; the scheduler's cancelActive aborted a running stream and a running chat reply (its signal was ignored before); a 20 GB inference was refused with a typed VRAM error against the measured 16 GB ceiling",
+      "4 no overlap and telemetry agrees: the sample's model and queue come from the same scheduler snapshot the residency policy and idle gate read"
+    ]
+  },
+  "inspectionFindings": [
+    "Defect: the GPU sample never received scheduler state (activeModelId null, queuedJobs 0 always) and published to a private bus nobody read.",
+    "Defect: telemetry was a one-shot nvidia-smi call per sample; no stream, restart policy or shutdown cleanup existed.",
+    "Defect: the macOS query omitted -json, so the Apple path could never succeed.",
+    "Defect: a whole coding agent turn, including tool calls, ran inside one GPU job, blocking other pillars during file and terminal work.",
+    "Defect: the chat job ignored the scheduler's abort signal.",
+    "Defect: tuning ran on a second scheduler and could overlap the pillars.",
+    "Defect: the VRAM ceiling was a fixed 24 GB.",
+    "Defect: media jobs carried no model id, so the GPU widget could not name the running image or video model.",
+    "Defect: residency treated only the running job as resident, so switching away from a loaded but idle model never asked for confirmation.",
+    "Design note: the VRAM gate uses the GPU's measured capacity, not measured free memory, because a coding inference on an already-loaded model needs no new memory; eviction remains with the residency policy."
+  ],
+  "tests": {
+    "ownership": "desktop/tests/gpu-scheduler-ownership.test.ts 8 passed (live block with NEXUS_GPU_LIVE=1), repeated 3 times",
+    "residency": "desktop/tests/residency-incumbent.test.ts 4 passed",
+    "desktopFull": "293 files, 2635 passed, 2 skipped",
+    "rootScheduler": "12 files, 147 passed",
+    "depsCheck": "0 errors, 20 warnings (baseline)",
+    "typecheck": "root tsc -b and desktop typecheck clean"
+  },
+  "open": [
+    "Live inference with a real loaded Ollama model (active model shown while tokens stream, real incumbent switch) was not run: Ollama was not running on this host and starting it was outside this task. Installed qualification gate.",
+    "macOS sample on Apple hardware.",
+    "Audio transcription/speech, OCR, models.warm, the serving gateway and the memory adjudicator still call their runtimes outside the scheduler; they are not among the four pillar submit surfaces this task covers and are recorded for follow-up."
+  ]
+}

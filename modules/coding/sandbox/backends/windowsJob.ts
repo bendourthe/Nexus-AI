@@ -337,15 +337,17 @@ export function createWindowsJobBackend(
         },
       };
     },
-    spawn(prepared: SandboxPrepared, request: SandboxSpawnRequest): ChildProcess {
+    spawn(prepared: SandboxPrepared, request: SandboxSpawnRequest): ChildProcess { // nexus: console-window-ok method declaration, not a launch
       const helper = prepared.extraEnv.NEXUS_SANDBOX_HELPER;
       const powershell = prepared.extraEnv.NEXUS_SANDBOX_POWERSHELL;
       if (!helper || !powershell) {
         return spawn(request.command, [], {
+          windowsHide: true,
           shell: true,
           cwd: request.cwd,
           env: request.env,
           signal: request.signal,
+          detached: request.detached,
         });
       }
       return spawn(
@@ -367,6 +369,7 @@ export function createWindowsJobBackend(
             NEXUS_SANDBOX_COMMAND: request.command,
           },
           signal: request.signal,
+          detached: request.detached,
           windowsHide: true,
         },
       );

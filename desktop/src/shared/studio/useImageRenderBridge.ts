@@ -19,6 +19,10 @@ export const RENDER_POLL_MS = 500;
 
 interface RenderRequest {
   readonly requestId: string;
+  /** Issued to this window alone at claim; the sidecar accepts the answer only with it. */
+  readonly claimToken: string;
+  /** The sidecar's digest of this exact request and action, echoed so the answer cannot serve another. */
+  readonly binding: string;
   readonly adjustments: ImageAdjustments;
   readonly marks: readonly EditMark[];
   readonly png: string;
@@ -55,7 +59,12 @@ export async function serveOneRenderRequest(
   } catch (error) {
     answer = { ok: false, message: error instanceof Error ? error.message : "The image could not be rendered." };
   }
-  await ipcCall("studio.image.render.complete", { requestId: request.requestId, ...answer });
+  await ipcCall("studio.image.render.complete", {
+    requestId: request.requestId,
+    claimToken: request.claimToken,
+    binding: request.binding,
+    ...answer,
+  });
   return true;
 }
 

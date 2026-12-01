@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-12T20:49:11.138221Z",
+  "task": "T053",
+  "requirements": [
+    "DF-238",
+    "DF-246",
+    "DF-260"
+  ],
+  "supportTier": "internal-compatible",
+  "localConstruction": "PASS: terminal output in both channels goes through CommandCompressor, a compressed result names a safe raw tee file, and a model following that pointer recovers the detail the summary dropped. Token claims are relabeled as a UTF-8 byte proxy; runtime token counts stay open until an installed model is measured.",
+  "source": {
+    "branch": "codex/v217-local-agent-completion",
+    "baseHead": "bb6b660bf71cf04d8eacf33b506d9a5d5c9ce18f",
+    "uncommitted": true,
+    "files": {
+      "modules/coding/tools/handlers/terminal.ts": "0df97cb705cbd582d2b7d33d53d476235c6f1512a5b36f670197371daac73de3",
+      "modules/coding/tools/handlers/filesystem.ts": "4bb4aa04eb922586ae25c7e9be170a66e62be1a234632ea3cfb06c68a07be2bf",
+      "modules/coding/tools/ToolCatalog.ts": "fbad8e7548f26e0feb59db448791e855be91dcd59a69861ea38393df5cdebb5c",
+      "modules/coding/runtime/headlessTools.ts": "f6d743b423cd785c56e83d3dfbe5734353213508592f5fcf0a366dc57638297d",
+      "core/observability/CommandCompressor.ts": "19d072a0f842e087e1658ef5f69cbdac39abc3f1007b88670833409b6245c7c9",
+      "tests/integration/coding-pillar/terminal-raw-recovery.test.ts": "0756f4681e5cd777720e89b0739a4986e75317c9deabf909b156f98b57683804",
+      "tests/integration/coding-pillar/command-compressor-wiring.test.ts": "f4860fcc779c949f7869ce00e1c4e1854ff2a31ee3c7507e42836b45e473ae9e",
+      "tests/integration/coding-pillar/phase-7-token-usage.test.ts": "728bca1d26783d2e5f01ea9a1c1c35549b59a3d77ba7d3aae32cb43ef3e1b66c",
+      "tests/snapshots/specialists/verification.txt": "78873646366c3cf79f8a230d129f1ae455155ca6eab11ae4eeb92571d1f149f9",
+      "tests/snapshots/specialists/research.txt": "ca9dc50a8db3f1a8cc158cd6cefa9cbe701b3d7f26bcdf2841b713ba8c00f292",
+      "tests/snapshots/specialists/planning.txt": "12da84b76dc90866c7f2c9c13cd7d7ef172269cb62dd05e5a584cc13f862dd04"
+    }
+  },
+  "qualification": {
+    "DF-238": [
+      "owner located: modules/coding/tools/handlers/terminal.ts after the T052 relocation (extension channel) and modules/coding/runtime/headlessTools.ts run_terminal (desktop/headless channel)",
+      "legacy preToolHook compressor: no file and no import anywhere in core, modules, src, desktop/sidecar/src, bin or lib; only two lineage comments name it",
+      "actual output uses CommandCompressor: RunTerminalTool compresses stdout through an injected or default CommandCompressor; headless run_terminal now does the same (compressTerminalOutput / commandCompressor options) instead of returning raw output",
+      "command-compressor-wiring.test.ts: compressed bytes < 60% of raw across git/pytest/grep, teePath and footer on failure, passthrough on short output, flag off short-circuits"
+    ],
+    "DF-246": [
+      "safe reachable raw path: resolveCommandTeePath accepts only a regular .log file directly inside <nexusHome>/logs/commands and refuses links (test: link in the tee folder refused where the host allows link creation)",
+      "read_file in both channels reads a tee file outside the workspace through that resolver only, paged by start_line (400 lines); any other outside path is still refused",
+      "recovery demonstrated (headless): a scripted model runs a 3000-line failing test command, the compressed result hides the failing line but names the tee file, the model calls read_file(path=<tee>, start_line=2490) and the next tool result contains the failure detail",
+      "recovery demonstrated (extension): ReadFileTool reads the tee page at start_line 2495 containing the failure, and refuses a non-tee file outside the workspace",
+      "decision: guidance is a footer on the compressed tool result, not a next-turn header; the result is where the model reads the compressed output, so the pointer arrives with it. One footer string per channel; no header mechanism exists (searched AgentLoop, chat, HeadlessAgentSession, sidecar, panels), so the guidance is not duplicated",
+      "ToolCatalog read_file gained start_line; the three specialist prompt snapshots were reseeded and their diff is only that parameter block"
+    ],
+    "DF-260": [
+      "workload discovery and the five actual steps of phase-7-token-usage.test.ts are kept, as is its 0.7 gate",
+      "its measure was UTF-8 bytes labeled as tokens; the test title, comment and summary.json now name it a UTF-8 byte proxy, state that no runtime token counter was read, and the summary date is the run date instead of a fixed 2026-05-28",
+      "real token counts (the model's prompt_eval_count) need an installed job-qualified model: OPEN for the installed qualification phase, not claimed here"
+    ]
+  },
+  "tests": {
+    "t053Set": "terminal-raw-recovery (3), command-compressor-wiring (4), phase-7-token-usage (1), tests/unit/observability, tests/unit/tools/handlers: 38 files, 471 passed",
+    "fullSuite": "root suite after T052+T053 matches the pre-move baseline except failures that were already failing (see v2.17.0-moves-evidence.json)"
+  },
+  "open": [
+    "DF-260 runtime token counts from an installed model (prompt_eval_count) -- installed qualification phase"
+  ]
+}

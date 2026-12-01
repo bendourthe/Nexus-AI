@@ -188,7 +188,7 @@ describe("approval recovery checkpoints through real owners", () => {
     const job = f.bridge.claim()!;
     const checkpoint = f.ops.checkpoints({ grantId: f.viewer.grantId }).checkpoints[0]!;
     f.ops.restore({ grantId: f.viewer.grantId, checkpointId: checkpoint.id, expectedRevision: 0 });
-    f.bridge.complete({ requestId: job.requestId, ok: true, png: PNG.toString("base64") });
+    f.bridge.complete({ requestId: job.requestId, claimToken: job.claimToken, binding: job.binding, ok: true, png: PNG.toString("base64") });
     await assertion;
     expect(existsSync(join(f.root, "exports"))).toBe(false);
     expect(() => f.ops.apply(r.access(), { action: adjust(180), expectedRevision: 1, idempotencyKey: "old" })).toThrow("FORBIDDEN");

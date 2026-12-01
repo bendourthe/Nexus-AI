@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { ToolRegistry } from "../../../src/tools/ToolRegistry.js";
-import type { ToolMetadata } from "../../../src/tools/ToolCatalog.js";
-import type { ToolHandler, ToolResult } from "../../../src/tools/types.js";
+import { ToolRegistry } from "../../../modules/coding/tools/ToolRegistry.js";
+import type { ToolMetadata } from "../../../modules/coding/tools/ToolCatalog.js";
+import type { ToolHandler, ToolResult } from "../../../modules/coding/tools/types.js";
 
 // Mock the MCP SDK server before importing McpServer.
 const mockServerTool = vi.fn();

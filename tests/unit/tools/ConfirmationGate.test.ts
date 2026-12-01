@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { ConfirmationGate } from "../../../src/tools/ConfirmationGate.js";
+import { ConfirmationGate } from "../../../modules/coding/tools/ConfirmationGate.js";
 import type { ExtensionToWebviewMessage } from "../../../src/panels/messages.js";
 
 describe("ConfirmationGate", () => {

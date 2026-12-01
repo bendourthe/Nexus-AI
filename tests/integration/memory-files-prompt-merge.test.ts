@@ -2,10 +2,10 @@ import { describe, it, expect, beforeEach } from "vitest";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
-import { MemoryFiles } from "../../src/storage/MemoryFiles.js";
+import { MemoryFiles } from "../../modules/coding/storage/MemoryFiles.js";
 import { PromptBuilder } from "../../modules/coding/chat/PromptBuilder.js";
 import type { PromptContext } from "../../modules/coding/chat/PromptBuilder.types.js";
-import { TOOL_CATALOG, toDynamicMetadata } from "../../src/tools/ToolCatalog.js";
+import { TOOL_CATALOG, toDynamicMetadata } from "../../modules/coding/tools/ToolCatalog.js";
 
 /**
  * v0.7.0 Phase 2 -- end-to-end check that PromptBuilder consumes both the

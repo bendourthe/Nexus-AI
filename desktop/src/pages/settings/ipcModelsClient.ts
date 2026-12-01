@@ -26,17 +26,31 @@ interface InstallEventDto {
 const POLL_MS = 400;
 
 export function createIpcModelsClient(): ModelsClient & { lastSelection: SelectionSnapshot | null } {
+  let latestListRequest = 0;
   const client: ModelsClient & { lastSelection: SelectionSnapshot | null } = {
     lastSelection: null,
+    hostRamGB: null,
+    catalogStatus: null,
     async list(): Promise<readonly ListedModelDto[]> {
+      const request = ++latestListRequest;
       const reply = await ipcCall<{
         models: ListedModelDto[];
         selection?: SelectionSnapshot | null;
         catalogHash?: string;
+        catalogStatus?: unknown;
+        hostRamGB?: unknown;
       }>("models.list", {});
       if (!reply.ok) throw new Error(reply.message);
-      client.lastSelection = reply.value.selection ?? null;
-      client.catalogHash = reply.value.catalogHash ?? null;
+      const ram = reply.value.hostRamGB;
+      if (ram !== undefined && ram !== null && (typeof ram !== "number" || !Number.isFinite(ram) || ram <= 0)) throw new Error("Invalid host RAM metadata from the model service.");
+      const status = reply.value.catalogStatus;
+      if (status !== undefined && typeof status !== "string") throw new Error("Invalid catalog status from the model service.");
+      if (request === latestListRequest) {
+        client.hostRamGB = ram ?? null;
+        client.lastSelection = reply.value.selection ?? null;
+        client.catalogHash = reply.value.catalogHash ?? null;
+        client.catalogStatus = status ?? null;
+      }
       return reply.value.models;
     },
 
@@ -116,6 +130,18 @@ export function createIpcModelsClient(): ModelsClient & { lastSelection: Selecti
       const reply = await ipcCall<DiskUsageDto>("models.diskUsage", {});
       if (!reply.ok) throw new Error(reply.message);
       return reply.value;
+    },
+
+    // v2.17.0 T051 (DF-174): a pinned model stays resident for coding runs.
+    async pin(id: string, pinned: boolean): Promise<void> {
+      const reply = await ipcCall("models.pin", { id, pinned });
+      if (!reply.ok) throw new Error(reply.message);
+    },
+
+    async isPinned(id: string): Promise<boolean> {
+      const reply = await ipcCall<{ pinned: string[] }>("models.pins", {});
+      if (!reply.ok) throw new Error(reply.message);
+      return reply.value.pinned.includes(id);
     },
   };
   return client;

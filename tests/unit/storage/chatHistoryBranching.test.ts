@@ -9,7 +9,7 @@ import {
   ChatHistoryStore,
   NewerSchemaError,
   chatHistoryMigrationTest,
-} from "../../../src/storage/ChatHistoryStore.js";
+} from "../../../modules/coding/storage/ChatHistoryStore.js";
 
 const dirs: string[] = [];
 

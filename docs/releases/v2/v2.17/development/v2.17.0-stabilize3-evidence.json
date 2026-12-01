@@ -1,0 +1,1377 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-06T16:48:39.610Z",
+  "task": "T036",
+  "requirements": [],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "Affected durable storage and cross-session gate with exact source and runtime receipts; one local phase commit."
+    },
+    "qualification": {
+      "state": "local-boundaries-observed",
+      "owner": "T036",
+      "laterQualificationOwners": [
+        "T112",
+        "T117",
+        "T118",
+        "T124",
+        "T126",
+        "T128",
+        "T131"
+      ]
+    },
+    "originalAcceptance": {
+      "state": "OPEN",
+      "note": "No original requirement, predicate, child object or conditional trigger is closed by aggregate construction evidence."
+    }
+  },
+  "source": {
+    "head": "0ae0908d880bb4ae44ada2abb08fedd37cc97059",
+    "uncommittedSource": true,
+    "files": [
+      {
+        "path": "core/registry/modelAliases.ts",
+        "sha256": "795c57989cc201cf55b0d85426c1ea00d07ec991e088a15c6e48cb71634e9ee1"
+      },
+      {
+        "path": "tests/integration/catalog-binding-contract.test.ts",
+        "sha256": "ed5dc111a472c009b478012710ffbe3b0bc90fb10ffc6b89de8eec3f5b852799"
+      },
+      {
+        "path": "tsconfig.json",
+        "sha256": "49ed8243eecf639289587a2e77b9beb821604099742ff2285a369b80c1c3301e"
+      },
+      {
+        "path": "tsconfig.base.json",
+        "sha256": "b6869443f0ab75affc613962f3471898eaa6fc2d129971c14086b3ba4e6725b3"
+      },
+      {
+        "path": "core/tsconfig.json",
+        "sha256": "f0627db4f7f1fe6ebc90f7fa5594e9bf90c2b6a39ef140d9a43158a759ecd632"
+      },
+      {
+        "path": "core/registry/ModelCatalog.ts",
+        "sha256": "4b786b93b0a3d67b5323b5b759afd660409933036a37f07b7fdede749de6adcd"
+      },
+      {
+        "path": "core/registry/models.json",
+        "sha256": "a487cc93028acfd892ef70b1d2a0cc81694d06e681068195648b81de3096170d"
+      },
+      {
+        "path": "core/registry/catalog.json",
+        "sha256": "3ebf1e0df78657545384893c7caeaadfd6fd65b89f136e74928bb03e1da2f040"
+      },
+      {
+        "path": "desktop/tsconfig.json",
+        "sha256": "763eabbbd5bc3b6b5fb1354cf33ec2da4bc1f64f8e68458b18a1016a511f5537"
+      },
+      {
+        "path": "desktop/sidecar/src/coding/models.ts",
+        "sha256": "c0d72c21b4350058d5e8cd7e1abd540444a54c295d26901eaf885e0416b0d9d2"
+      },
+      {
+        "path": "desktop/src/modules/coding/models.ts",
+        "sha256": "8c1fe14ca430631398faa015ad5f7af3a349534049719313f101b81cd9fc03d1"
+      },
+      {
+        "path": "modules/coding/llm/parseAgentToolCalls.ts",
+        "sha256": "4d7b1323414f3f0445f64a67357c0482a851188bb23ba07eb934e3e2dbd08395"
+      },
+      {
+        "path": "bin/resolve-skill.mjs",
+        "sha256": "6d8bdf241967de64754fd6ef08c2258c4e93ced2b45b66f62eb8ddb1138cf531"
+      },
+      {
+        "path": "bin/README.md",
+        "sha256": "40052cda5b1b31d42f7f3720203c846d8b15cb9b1ea13c80b9d331be96063080"
+      },
+      {
+        "path": "tests/integration/skill-path-resolver.test.ts",
+        "sha256": "c246805224cc1c9e123d723b9c35dca41231f03ca16c907b193f361a4d4fe25e"
+      },
+      {
+        "path": "core/storage/StorageMigration.ts",
+        "sha256": "8112d53fcaa0c5f0957be8a48c653fbaf13024c5771a79b803a7b84ee47b2f8f"
+      },
+      {
+        "path": "core/storage/paths.ts",
+        "sha256": "881c52c980e6a49aa6836256aebfa8fa4a33cc020a3a1827095ccda7eca30de7"
+      },
+      {
+        "path": "core/diagnostics/DoctorReport.ts",
+        "sha256": "71deaa077c9ce1a3680ec5c2cf5945a1ebcc9b763df43fc3f3ed835b572abf9b"
+      },
+      {
+        "path": "modules/coding/config/SettingsCompat.ts",
+        "sha256": "c1396623ee9bd47f06b726149da10ff60b4a0d04fb292e6842119833f741083c"
+      },
+      {
+        "path": "modules/coding/config/settingsKeyMap.ts",
+        "sha256": "90593f987f36fb69bef77cd022ec692932ebd7d2386cd0a7eab832b47a4e1393"
+      },
+      {
+        "path": "modules/coding/utils/secretPaths.ts",
+        "sha256": "647a6bd0b885a628dbd93e2f1690ac72f5d52707d59c37a6bf75314c44fe7a9a"
+      },
+      {
+        "path": "scripts/hooks/lib/secret-paths.mjs",
+        "sha256": "b0f0c0d98942312a435c53af87afb020f0db871c56142317abbde565e9d8b5ed"
+      },
+      {
+        "path": "scripts/installer/src/nexus_installer/engine/storage_migration.py",
+        "sha256": "377e5d598c690818f7f12e72442eac1600b60285523df3a282351a3c11c71cf2"
+      },
+      {
+        "path": "package.json",
+        "sha256": "a6ed572befb9844180fe22dc110b0ec0707ac228a4c234232cf0a942abb696cd"
+      },
+      {
+        "path": "tests/unit/config/SettingsCompat.test.ts",
+        "sha256": "7f5ef8c8221f45a3f2a7a083dc356b9cf3e20b74b54bec3bf40a09c249b37c9c"
+      },
+      {
+        "path": "tests/integration/storage/legacy-path-compatibility.test.ts",
+        "sha256": "eb532fcfefd22edba58a0a293739a17fdd7e53f51a6957bbaabfe786bf3512b8"
+      },
+      {
+        "path": "package-lock.json",
+        "sha256": "6d66f03a2734a216a7629d695c976bcb2f0f1bc9917e26d2f0162db8fccfc7d9"
+      },
+      {
+        "path": "desktop/package.json",
+        "sha256": "45995ec05cb596d3729d56a33aac32f0959785f60c38fb6336787d0be4847246"
+      },
+      {
+        "path": "desktop/vite.config.ts",
+        "sha256": "0f50394aee7ebf1649f6ef155d27e7dc2fad3d2ae05347c1e1cd9cc49b018708"
+      },
+      {
+        "path": "desktop/src/styles/tokens.css",
+        "sha256": "cdaf8e02817b5a8d2fc82cd48b3848228350b9bf15b08075e5fe61567cb932d3"
+      },
+      {
+        "path": "desktop/src/styles/globals.css",
+        "sha256": "8a301e96e73c3ab820eae50dffbf8b6fb262ba768c3e39ad3cfb1d63b56e3717"
+      },
+      {
+        "path": "desktop/src/styles/tailwind.css",
+        "sha256": "cfc6c90af19ac42528596a150321e6f7528e53da71d1b4eaa0ac922652f69002"
+      },
+      {
+        "path": "desktop/src/pages/Styleguide.tsx",
+        "sha256": "c71723527fbf0b9bfd3e4ed22462eaa24dff30b3f6ebdc0a22593c23888cfa4f"
+      },
+      {
+        "path": "src/panels/webview/scaffold.ts",
+        "sha256": "e31c022be1dcd617ec198a1826d61405bd5424b495238618bdc67514a2c94ffb"
+      },
+      {
+        "path": "src/panels/webview/bodyMarkup.ts",
+        "sha256": "3aa67b87544e751e3fa0d33c7e66b553a54e8d417206401102dd69d13893dd79"
+      },
+      {
+        "path": "src/panels/webview/styles.ts",
+        "sha256": "8d3ba886dfb6558b53f82b68fe2f83125020ed79f9299bce90ccc74ce5e4f41c"
+      },
+      {
+        "path": "src/panels/webview/sharedUtilities.generated.ts",
+        "sha256": "593b26f978d9ba31711aaf98ab7813d26ae43fe3f9717cdd3b84a05d90ad4e9c"
+      },
+      {
+        "path": "scripts/build-shared-styles.mjs",
+        "sha256": "f893c50ca9d8d2becb746b1ac7e16a7a1551535afd57ef54d9f475ff66c1ed14"
+      },
+      {
+        "path": "tests/integration/shared-style-build.test.ts",
+        "sha256": "e0cfde331cbe0755631cda155393fa2a845debb25b125774472d3f6aa4a73762"
+      },
+      {
+        "path": "desktop/tests/tailwindBuild.test.ts",
+        "sha256": "71201dc34f78df8fd8b0558d65c09615cac83476e335580847a69d7accca651f"
+      },
+      {
+        "path": "desktop/sidecar/esbuild.config.mjs",
+        "sha256": "5a76ff2c07ecd01830ad80c35f82d8c19664ad96298b1b390352481deac12db9"
+      },
+      {
+        "path": "desktop/src-tauri/src/sidecar.rs",
+        "sha256": "fcce75e416934985740a34cd783148a275f296d5139e3a82e855dd1502b23394"
+      },
+      {
+        "path": "desktop/src-tauri/src/lib.rs",
+        "sha256": "4ac7c965f6065e40faf83d288046382342ab0366cefc5a889171a13cbb715b46"
+      },
+      {
+        "path": "desktop/src-tauri/src/main.rs",
+        "sha256": "5602428e490349bef0196da2aeb86a418d72a8783b0dfdfe00cd614ea19553ca"
+      },
+      {
+        "path": "desktop/src-tauri/tauri.conf.json",
+        "sha256": "d7810ac8410912e40bf2c2cf82c889bd30c00f2f99eb64eff6db6cf82832d72b"
+      },
+      {
+        "path": "desktop/src-tauri/Cargo.toml",
+        "sha256": "054ce545b858daf00c523c82de1da4df21fc07f6737a4845cf3a168a093c8012"
+      },
+      {
+        "path": "desktop/src-tauri/Cargo.lock",
+        "sha256": "a20fe39ab7afce5b839ee313405741cc5ecc4437f59c27693de7a8ba3506d27b"
+      },
+      {
+        "path": "scripts/installer/src/nexus_installer/engine/runtime_provisioner.py",
+        "sha256": "7687fa7fb415de8032f50c01ff77210eb53c2d59a1f0412ba57baa6fe7a623ad"
+      },
+      {
+        "path": "scripts/installer/src/nexus_installer/engine/node_provisioner.py",
+        "sha256": "4fb2d16616d66c7016c1a149ee29922402899579c66546d4af6567260cf8b856"
+      },
+      {
+        "path": "core/memory/scope.ts",
+        "sha256": "66dd488c79f91a932638378ffd4426df842ca4a4af2a60fb554cedf5a4482ac8"
+      },
+      {
+        "path": "core/memory/types.ts",
+        "sha256": "396480a9cc1f104133a4e86f93d8e76c33a75ac67b4d88c8f36d996637acde1f"
+      },
+      {
+        "path": "core/memory/MemoryHub.ts",
+        "sha256": "1ccaecfb560953dface347192f4c9317cbd7124edc88c9317e49d48cea372177"
+      },
+      {
+        "path": "core/memory/HybridRetriever.ts",
+        "sha256": "0af4a7e2abf93ab987b4d42f39ca1efe3ec3df7a9c81267b3cf10f2bdf9b9fba"
+      },
+      {
+        "path": "core/memory/PrunedDenseIndex.ts",
+        "sha256": "c781f2abb210288607c9fb90af64788d6684caacf3ab9ff9ccc45011ce4c9421"
+      },
+      {
+        "path": "core/memory/multimodalSurrogate.ts",
+        "sha256": "ddda62c16c995ee2c296f528802c038ff1c95d495945044bdea6a4f32423813a"
+      },
+      {
+        "path": "src/storage/MemoryStore.ts",
+        "sha256": "dc38290534311afe582084b7de93b32f91fc8fdb64397cc9f20985d48cc535f2"
+      },
+      {
+        "path": "src/storage/EpisodicMemory.ts",
+        "sha256": "8b8c888b67e083ef7315082c4a0a19649d60f9408bc8b5b508a0b32847daf2eb"
+      },
+      {
+        "path": "src/storage/GraphMemory.ts",
+        "sha256": "2c1616005b88aa26ce40d42aade7212b5a7ae965c2f18ff50ca1163bcb54de31"
+      },
+      {
+        "path": "src/storage/GraphQueryEngine.ts",
+        "sha256": "ec6fec5f50d113b28c7876aac59ea5abc97a59f1420c058eccbfdef35fbb0b82"
+      },
+      {
+        "path": "src/storage/MemoryConsolidator.ts",
+        "sha256": "6e8887265c129a833191145829e8d2dfe9a9688773b27baf395430de1b65dd93"
+      },
+      {
+        "path": "src/storage/MemoryLayers.types.ts",
+        "sha256": "7247c5530e13d72860b159db54de4501ad512399a02188ef1bf52184bb745723"
+      },
+      {
+        "path": "src/storage/MemoryScopeState.ts",
+        "sha256": "d22da7aa6be44a7cb42989e17c0d9b988bf47a321e7442c2777e3840fbba0b56"
+      },
+      {
+        "path": "src/storage/MemoryShared.types.ts",
+        "sha256": "00a06aa1a62383418e0eba92a6682936fd0d27de146fa38fa68d9bec4ace62a9"
+      },
+      {
+        "path": "src/storage/MemorySubsystem.ts",
+        "sha256": "5af78edd5d5e71f3b6cf540b5f555bbb7fd9ba3a19f7fbd378b7dcec674fabee"
+      },
+      {
+        "path": "src/storage/UnifiedMemoryRetriever.ts",
+        "sha256": "1097016e1d06ece0934a4edd6a51d38a277c49007c439510c33d5c1e68328bb4"
+      },
+      {
+        "path": "src/storage/WorkingMemory.ts",
+        "sha256": "a5dc945b540f0813f21f8d9cae2c60d135444a88b7a0f041d47f1385e934574a"
+      },
+      {
+        "path": "src/storage/WorkingMemoryStore.ts",
+        "sha256": "d6ad06e8d76ed91bd15d11ff3e008a7725c5cc2f958e8f12634335678e856265"
+      },
+      {
+        "path": "src/panels/ChatPanelInit.ts",
+        "sha256": "8bedd8e4893d14eb7d7d6582c44c8a477d50b98d5b12735b536582a7296de552"
+      },
+      {
+        "path": "desktop/sidecar/src/main.ts",
+        "sha256": "90d47fdc5d409f5da28967723581b4234bfb1632786710b4a360759228e29667"
+      },
+      {
+        "path": "desktop/sidecar/src/protocol.ts",
+        "sha256": "1c0f070d3e062047b554b184f121c07be6d417d75062980d334aab7aee7f9d9b"
+      },
+      {
+        "path": "desktop/sidecar/src/chat/memoryRuntime.ts",
+        "sha256": "5fddc236388550122538b1f8ac0000544dea363724b516633ebb329e572d2fed"
+      },
+      {
+        "path": "desktop/sidecar/src/chat/sessionManager.ts",
+        "sha256": "1ca873750baafa85480402ebb9de3e08d75a73d5a5c93ec8de2bf9c873657909"
+      },
+      {
+        "path": "desktop/src/modules/chat/ChatPage.tsx",
+        "sha256": "e81ee8fc05fd62e1d18af22ccdcb03ec47510dfab74fa53a9357460f14dcfdcb"
+      },
+      {
+        "path": "desktop/src/modules/chat/chatIpcClient.ts",
+        "sha256": "5aee7440272f887fc8861e87054cec5e6ff2a52ae473ef850702b908afb678bd"
+      },
+      {
+        "path": "desktop/src/modules/chat/memoryIpcClient.ts",
+        "sha256": "ca794274b34fefa1668ccbd45bdac5ecdfa02660cff9ba1dcdd15d68e8069c51"
+      },
+      {
+        "path": "tests/integration/storage/memory-scope-persistence.test.ts",
+        "sha256": "6c75443721df08444262282bf8edb596d9974ecb163c1e9c6a24b903a3d15cd6"
+      },
+      {
+        "path": "tests/unit/storage/MemoryStore.provenance.test.ts",
+        "sha256": "8a0bb9b770638cf7cfc32ab0f1317d3a4079e08f23eb38c0b8b45154f715ed43"
+      },
+      {
+        "path": "tests/unit/storage/UnifiedMemoryRetriever.test.ts",
+        "sha256": "255310bc125fbc33ad1dabca782604a2656285f3e627bef432d276c8d51ce33e"
+      },
+      {
+        "path": "tests/unit/core/memory/MemoryHub.scopes.test.ts",
+        "sha256": "bff4695909f18750f4cfe1ad55b2377ea03d1d91a24f7ce5b0667dbbbc375def"
+      },
+      {
+        "path": "desktop/tests/chat-memory-scopes.test.ts",
+        "sha256": "1c62dd5271498762e2b82e51385fcd0370a07380c3d348f6c400c15f808f3182"
+      },
+      {
+        "path": "desktop/src/lib/nativeDialogs.ts",
+        "sha256": "6a0e46a539476f5dd2386dbd34a06667dcd504e8de51be5b2246e9005247de15"
+      },
+      {
+        "path": "desktop/src-tauri/src/dialog_paths.rs",
+        "sha256": "2d70c9d9df87aba15db3ba51460c4fdf274f9cb561aaee5b8f869e8e30bdf58a"
+      },
+      {
+        "path": "desktop/tests/nativeDialogs.test.ts",
+        "sha256": "0a2338a8dbed4b56a96b214d1ea00b18dd4710b020390b7448c13ee4902978ed"
+      },
+      {
+        "path": "desktop/src/lib/workspacePicker.ts",
+        "sha256": "af1a43af099b294060d9e2f80ce68ac708051fb95d2641df999f5b27f6d0ac8a"
+      },
+      {
+        "path": "desktop/src/modules/coding/WorkspaceSelector.tsx",
+        "sha256": "ef957bc9412969e366c49696c46317252c310cb4b3819c9ee476cd37bb8802ca"
+      },
+      {
+        "path": "desktop/src-tauri/capabilities/default.json",
+        "sha256": "29552454da94e1729c1eadfa5977f187e302bf3dac330e99b42b2ca936e6f54f"
+      },
+      {
+        "path": "core/storage/SettingsValue.ts",
+        "sha256": "3ff94d161b6f70db0bb96541f8a75f739e7c798d492c2971700c9a9b6f1f529e"
+      },
+      {
+        "path": "core/storage/SettingsStore.ts",
+        "sha256": "0fd71c6ca0a5e5cdd9d0a1ef1672247069349c06ad3395aa92b2b3398ed46fa9"
+      },
+      {
+        "path": "core/coding/SettingsBridge.ts",
+        "sha256": "a6fabb5fbac43575cbab2f6aa4439948020912b104969c7d77bf6b8ad6095d03"
+      },
+      {
+        "path": "core/registry/ModelPinRegistry.ts",
+        "sha256": "3de8ec6425237767ab7ab34bed4a933d3064bff8a9300eea9901095c0a258246"
+      },
+      {
+        "path": "src/storage/SqliteSettingsStore.ts",
+        "sha256": "b09145049769c1c741996d643f68d3e182c20524a77cf1de7347ce49b9b25dcb"
+      },
+      {
+        "path": "desktop/sidecar/src/runtime/settingsRuntime.ts",
+        "sha256": "7c744b72c8f78134b7a8e85190ed8cd9c5c0c0c09f16ff7c14775407c28eb044"
+      },
+      {
+        "path": "desktop/sidecar/src/handlers.ts",
+        "sha256": "e52a79a8918c200cd377aef86c4ac154cb69a20df3ab37cdca383bf76a640fc6"
+      },
+      {
+        "path": "desktop/sidecar/src/runtime/codingBootstrap.ts",
+        "sha256": "2c1861fc288ff7947981ce86672292c4f6e6f096bb4cf7a526fffa4b9dbd10ba"
+      },
+      {
+        "path": "desktop/sidecar/src/serving/config.ts",
+        "sha256": "170bdb2854375519c53cd7fc8f08c1e703c259f0ff51935e4b0a8d55d315c998"
+      },
+      {
+        "path": "desktop/sidecar/src/serving/servingRuntime.ts",
+        "sha256": "fe1061822fcc17f611d6db4b212e55a16c9eb3cdc4f4641051eafddbd8b73419"
+      },
+      {
+        "path": "desktop/sidecar/src/coding/sidecarHeadlessTools.ts",
+        "sha256": "fbd4d86dc66507e749b6f85c02f2fedc8f2e2d134f9672881aaa083d3c3d4559"
+      },
+      {
+        "path": "desktop/sidecar/src/video/Video2xAdapter.ts",
+        "sha256": "65b12c817de17f49c8e9d7a3098788415528983ab986bc570fb2e9825ac99102"
+      },
+      {
+        "path": "desktop/vitest.config.ts",
+        "sha256": "3fcabd51ebe2381db86e48b5f2e0dc642e8363c87464fe91a6aa11593ca53c08"
+      },
+      {
+        "path": "tests/integration/storage/settings-port-persistence.test.ts",
+        "sha256": "0dd2ab3c92b81033c594cad7456781c4e2dbc2ac50ccd4d2360b060fcdb0b8d1"
+      },
+      {
+        "path": "tests/unit/core/coding/SettingsBridge.test.ts",
+        "sha256": "f1bbb377f2387318abc32b8ab77aac163b8bdceae7d70d4ad6ebab2e49d1f394"
+      },
+      {
+        "path": "tests/unit/core/storage/SettingsStore.test.ts",
+        "sha256": "296f25a44251c934a5be58ca01eb5c28eb50e9ce1e41a2409ae72973c2744959"
+      },
+      {
+        "path": "desktop/tests/settings-port.test.ts",
+        "sha256": "aeaa4725db48570f29679f0c24c934eb6eb923c897552c106590d23551403441"
+      },
+      {
+        "path": "desktop/tests/protocol-zod-upgrade.test.ts",
+        "sha256": "7efcfb2886b4b5319752d6e20c42fb1ff5e461e93bc816f48af51da8eb54a6ff"
+      },
+      {
+        "path": "desktop/tests/codingBootstrap.test.ts",
+        "sha256": "0b0ec6f5d610c1d0ed8b612ac37903e74e6d0c8fe2788898b0e9299918e1cfaf"
+      },
+      {
+        "path": "desktop/tests/parse-document-settings.test.ts",
+        "sha256": "c23f0be651684c0ce34f01198718f7ef8cb57e9c41a53af91bb9ee1b88d605de"
+      },
+      {
+        "path": "desktop/tests/serving-config.test.ts",
+        "sha256": "014ac6445aee75cf0946ea173a82c2a55d6bcb4527d42dfe3f7c85473c8d9821"
+      },
+      {
+        "path": "desktop/tests/servingRuntime.test.ts",
+        "sha256": "66c61609dfa8c7108fcba13d48dfe863cd46d84ed02c4866b298992d19f26a33"
+      },
+      {
+        "path": "desktop/tests/video-video2x-path-settings.test.ts",
+        "sha256": "89f38baee01521d8b559fb5fcd037171086cc0ef1f6d011595422e960b935d07"
+      },
+      {
+        "path": "desktop/tests/sidecar-handlers.test.ts",
+        "sha256": "4bc08d7c83194ee00b35fecccb7489c17df8578250ff4dcc3eaa88497c610f1c"
+      },
+      {
+        "path": "core/chat/nativeToolGroups.ts",
+        "sha256": "7191c989de72aa9f2ab44f36883f484500d1ecc313e8ce52cc215193c6964401"
+      },
+      {
+        "path": "core/chat/transcript.ts",
+        "sha256": "2e9c84c72c1d13fa5ba8e0a6082d8279db1089d64911d98519a1565e16143b73"
+      },
+      {
+        "path": "modules/coding/llm/toolHistory.ts",
+        "sha256": "0526206d44f1db52a2f08eafaf4dd9299ef5f0458af0dd3dd38c054ecff7e381"
+      },
+      {
+        "path": "src/tools/AgentLoop.ts",
+        "sha256": "5c8b109df150174227611dcf23659024d2cc07a487670c55e020a75a81c49849"
+      },
+      {
+        "path": "modules/chat/storage/ChatExplorerStore.ts",
+        "sha256": "42400f26ec533e825574d01534c68a043e600a78529b8ca59568675a00f8e501"
+      },
+      {
+        "path": "modules/chat/storage/ChatExplorerStore.types.ts",
+        "sha256": "5a54d27554441d5ad7bff976d86a7a178bbe9522b0e32085170631696b34d46a"
+      },
+      {
+        "path": "desktop/sidecar/src/chat/explorerRuntime.ts",
+        "sha256": "7951fdf30f76db4b3b7a853e922ff815d7e12ea9ba36f898d7d62f2eee0f2999"
+      },
+      {
+        "path": "desktop/src/modules/chat/ipcChatExplorerClient.ts",
+        "sha256": "258cacd1c593e0eb4d660651aecaa8c01dfb7f0122a541535f2e481ac0bca7d4"
+      },
+      {
+        "path": "tests/unit/chat/transcript.test.ts",
+        "sha256": "f7b2770c3798e97825de6febbacc242e3cb71833af0a6bcc9f2be042748810b3"
+      },
+      {
+        "path": "tests/integration/chat/transcript-revisions.test.ts",
+        "sha256": "dab0b3f32a74d4ef9aff77589c33daf919606205798cd39c45411ca45faf0f19"
+      },
+      {
+        "path": "tests/integration/chat/turn-stream-persistence.test.ts",
+        "sha256": "e7536f48bc5afedb77353d834417b0dfb247f2bcc1f86094abd18c8c2b55b647"
+      },
+      {
+        "path": "desktop/tests/transcript-run-ownership.test.ts",
+        "sha256": "2b4866f0a6ce160c26a03e645920e49505524d3818ea6370a76bdfbbf3233536"
+      },
+      {
+        "path": "desktop/tests/chat-transcript-client.test.ts",
+        "sha256": "89b6d72052f5db2dbb21885b76defa6c3a0de0602e3498a529a30342c4c3b6de"
+      },
+      {
+        "path": "desktop/src/modules/chat/chatTurns.ts",
+        "sha256": "c374a098947d89af69d3f4cad104f3836bdb45c208458fdde7ef0e9341bdb125"
+      },
+      {
+        "path": "desktop/tests/chatTurns.test.ts",
+        "sha256": "e227d4e66e24b436c166e180485b7829b62d7636395232288762f72907124f4f"
+      },
+      {
+        "path": "desktop/tests/ChatPage.streaming.test.tsx",
+        "sha256": "0b7ae20a7fdf8fa16c1b252536b706eb66e86ae585a30021a7500e18380ac702"
+      },
+      {
+        "path": "desktop/payload-source-inputs.json",
+        "sha256": "806bcfe63f3579c729a63632b3bc36765682138a86900787719bd07b15fe3506"
+      },
+      {
+        "path": "scripts/desktop-source-stamp.mjs",
+        "sha256": "fd5c8ba90b0a2d870e18c5d37864967deddb58d2b9810dc705892edb11597802"
+      },
+      {
+        "path": "scripts/build-desktop-shell.mjs",
+        "sha256": "9b227655061fcb0574aabe7e1b10ff78847e79e98573d7ce3f309cd4415e9649"
+      },
+      {
+        "path": "scripts/installer/src/nexus_installer/engine/desktop_payload.py",
+        "sha256": "c10648b32d970f0c7f3fd684bafd76b73fca1eb583af67373413db70823d42b2"
+      },
+      {
+        "path": "scripts/installer/src/nexus_installer/engine/desktop_provisioner.py",
+        "sha256": "17466ac0a507cebdbf6cc4bdf1e1eed4b70255fed3c56871db5441da8be8e5f0"
+      },
+      {
+        "path": "scripts/installer/build/nexus-installer.spec",
+        "sha256": "0a98eb7f8340cb9cb957c24e365de754435a3390195eaf420bdde1c9da17c965"
+      },
+      {
+        "path": "scripts/installer/build/build-windows.ps1",
+        "sha256": "fbc248bb02a32e0d35750704a84855129330771b362bca6adec11356df6cea81"
+      },
+      {
+        "path": "scripts/installer/tests/payload_stamp_fixtures.py",
+        "sha256": "0c2f85efc4dbfed73da4b96ee1fdb87c80cd462c7813bb5b9a693364db03bd70"
+      },
+      {
+        "path": "scripts/installer/tests/test_payload_source_stamp.py",
+        "sha256": "8806a464d704b4f466119fbf2c510eea91169cecfb01b61e369beffc3a8a66d9"
+      },
+      {
+        "path": "scripts/installer/tests/test_desktop_payload.py",
+        "sha256": "2ed1f7aec12291204ceea00736a88c79272c306affeecd7616ebe97d44f4bc96"
+      },
+      {
+        "path": "scripts/installer/tests/test_desktop_provisioner.py",
+        "sha256": "34f9a0fa8478a446cdeff78e86f3b9d1b60c141dbe96ddace6c00a207f4cc9b5"
+      },
+      {
+        "path": "core/codegraph/store/SqliteGraphStore.ts",
+        "sha256": "337ed388e64c6409ea6bdb85930db0cbef8016df3a458e91620adfbba1e7742c"
+      },
+      {
+        "path": "core/memory/LocalEmbedder.ts",
+        "sha256": "6d6d71b8e96ed988cc83fa4036b226512fb54c0e90b78cf1cc5ec5c2364d8872"
+      },
+      {
+        "path": "core/memory/search.ts",
+        "sha256": "7adea008565f78d6867b9c173d162855edec8833cad9b6e619ee15487dc6521f"
+      },
+      {
+        "path": "src/storage/EmbeddingClient.ts",
+        "sha256": "b6525e1e85339a99a95ddb70b3429618c337ae723962f88a876ad62dbc9d85e9"
+      },
+      {
+        "path": "src/storage/MemoryStoreHybridAdapter.ts",
+        "sha256": "de554c13c37693e27fa7a040ceaf3683134f7c67af85df0a43d20083a39178fb"
+      },
+      {
+        "path": "desktop/src/lib/memorySearch.ts",
+        "sha256": "306dd065c46bda334844470ef2e38b5cde1e289f263aab0e3bc40dd032ed56f6"
+      },
+      {
+        "path": "desktop/src/components/TopBar.tsx",
+        "sha256": "753b3efb42d20d555bb0381670febc306cdcb7b81a715d2fca48269eea5e4e74"
+      },
+      {
+        "path": "desktop/src/pages/Dashboard.tsx",
+        "sha256": "97f68368bce470da9890029469b9d7606c5cbd77f73f68313fa39e691e13ad76"
+      },
+      {
+        "path": "tests/integration/memory/persistent-hybrid-adapter.test.ts",
+        "sha256": "4e48da41e01fd50825ec53cdabfa31e5b2182124d7efd3c6b2b22b4dbd74a238"
+      },
+      {
+        "path": "desktop/tests/memory-hybrid-runtime.test.tsx",
+        "sha256": "26c31d0337f5f90a6e46ce0f3aadf7e0c2186a8a66ea04ce5dedf735e201cd29"
+      },
+      {
+        "path": "bin/nexus.mjs",
+        "sha256": "ebd3593f8aba95c2ae92b4ccb54b4202969a0f1fbd2003b07cb68e85e9247f47"
+      },
+      {
+        "path": "core/memory/MemoryAuditLog.ts",
+        "sha256": "5eb011e599825153cf842e172c8313cfea22367e029220d2502be59acb380b58"
+      },
+      {
+        "path": "modules/coding/utils/logger.ts",
+        "sha256": "5666529c5261ca50f980e113fcd0a3f63e742a58c68d2dce4fe71bf99545dc6c"
+      },
+      {
+        "path": "src/storage/MemoryAuditStore.ts",
+        "sha256": "16d56ccbc1e825f75e6d2ba24cba68a2446db1fb4427de09851351e2a61e9f40"
+      },
+      {
+        "path": "tests/integration/memory/durable-memory-audit.test.ts",
+        "sha256": "eaac832845d9535c54b0ee38939bebcea165123f5c7b61a231b0e20aabbb9e0e"
+      },
+      {
+        "path": "core/registry/catalogFacts.ts",
+        "sha256": "69a214e6f391dd5bc1df501a8cfec30b4132927fe5f21c9c77d9461c7b19a1fa"
+      },
+      {
+        "path": "core/registry/catalog.ts",
+        "sha256": "5e296a9bd123b360818b60db1e753ef6c50e05c90486c9579761e237286394ea"
+      },
+      {
+        "path": "core/registry/NexusModelRegistry.ts",
+        "sha256": "96706fb4b7c23b2e24dbd958a92a3f2c4ba0b63ebd215a32e7d90f6ec9faeb99"
+      },
+      {
+        "path": "core/registry/modelDisplayPolicy.ts",
+        "sha256": "48f0cc279fe01306a12c35b51378987e6c6ef3577897bb8150a55d1b2202b1e0"
+      },
+      {
+        "path": "desktop/sidecar/src/models/selectionSnapshot.ts",
+        "sha256": "0744e22bc0fdf24062560214df113e5087152949421bdb280bf86c16b05c61df"
+      },
+      {
+        "path": "desktop/sidecar/src/models/modelsService.ts",
+        "sha256": "b24bd4b4961b283e532f5fdb2feee74c45715e3a53c646f0b49a992515464b5d"
+      },
+      {
+        "path": "desktop/sidecar/src/models/installManager.ts",
+        "sha256": "f4a2f30697dd5720db158584133ea35a04c474f50cf602b7767465b58d148258"
+      },
+      {
+        "path": "desktop/src/pages/settings/ModelsSettings.tsx",
+        "sha256": "89b4c1dee193bc60f06b31c6ee9b2d0251c5844fa152d453025408d6ca07f94c"
+      },
+      {
+        "path": "desktop/src/pages/settings/ipcModelsClient.ts",
+        "sha256": "59d816f0ee59b727737d17cdb3ded0fbaef46f21ec099fa521535bcfdf15170d"
+      },
+      {
+        "path": "desktop/src/pages/settings/modelsTypes.ts",
+        "sha256": "0bfdbd577d9595a8782d0307939da940208ae2a48aea0c9acdc812854dce09bd"
+      },
+      {
+        "path": "desktop/src/shared/models/modelPills.ts",
+        "sha256": "329140ad8ed677344647612bf013e252c8f3a589b3917ce74e94ba9d10a5d4e2"
+      },
+      {
+        "path": "desktop/src/shared/models/catalogTabs.ts",
+        "sha256": "6698e45e14d67c1d5e8715e4b0eabafbd0edab94a9952e05d4ff5b8a95ef43d6"
+      },
+      {
+        "path": "scripts/installer/src/nexus_installer/catalog_facts.py",
+        "sha256": "cb5072813efbc7ee6a883963deca571ad7f821a1984a02806dfd2cb8827fe96a"
+      },
+      {
+        "path": "scripts/installer/src/nexus_installer/installer_state.py",
+        "sha256": "491bb57487886b4b74a3ae710729048317c0d5b78cc4f0f4f8906ecfe6473a1b"
+      },
+      {
+        "path": "scripts/installer/src/nexus_installer/main.py",
+        "sha256": "987f78d1fe706baeb928b5ec2acae5f222501253e0feb48f35a0ee2d06f41fe2"
+      },
+      {
+        "path": "scripts/installer/src/nexus_installer/engine/model_router.py",
+        "sha256": "e6eaf6bbad734deda4c0562a5843fd8ce5a061cb01d0d92fca341ff620046d54"
+      },
+      {
+        "path": "scripts/installer/src/nexus_installer/background/recorder.py",
+        "sha256": "6cbd9280bcc1cc1713a40080b20a5a91cf7e69b2c6b6b6bb1a5253f0a99f75d5"
+      },
+      {
+        "path": "scripts/installer/src/nexus_installer/pages/typed_catalog.py",
+        "sha256": "bc6e273d3cda20b3e8a384fdff97955a3e9908e4a181f9b1d1964c10fd89cb2e"
+      },
+      {
+        "path": "scripts/installer/src/nexus_installer/pages/review.py",
+        "sha256": "dbb865b2b7db3961a044140fff5104d7b70aac71417912df67f8e2ecdbb09c60"
+      },
+      {
+        "path": "scripts/installer/tests/test_model_ownership_contract.py",
+        "sha256": "39d2efcfbc5107c7e2f357895f76cbca8331e91aa26b55faad3a63c6693a6dba"
+      },
+      {
+        "path": "scripts/installer/tests/test_model_router.py",
+        "sha256": "06875210ec863b4a8b6c86fd3c8376cd608947051fd62502556e0b86ca80cf1e"
+      },
+      {
+        "path": "scripts/installer/tests/test_runtime_provisioner.py",
+        "sha256": "ab1069e85d56cae3fd8e72b0c3cbf61f16bf5a89389bd66f44174e1e06bb44ef"
+      },
+      {
+        "path": "desktop/tests/model-ownership-repair.test.ts",
+        "sha256": "1ce0e47af057a47ed9b712986de379c177c87b794b6c0f33c4a83f213d038466"
+      },
+      {
+        "path": "desktop/tests/model-parity-ram.test.tsx",
+        "sha256": "65c7b32dc587a942b51bd962a45285b6c22d271305e5f09e005085c6331d6f3c"
+      },
+      {
+        "path": "desktop/tests/selection-snapshot.test.ts",
+        "sha256": "8c4eb61eb86842bf982217e422f147393d8b5b6a91aca0a63e9ed4ad8c2a4d3b"
+      },
+      {
+        "path": "desktop/tests/installManager.test.ts",
+        "sha256": "97cce9b286b8777d0ac14d336b240626bc1d4f1dad2275f5433d885ceea45f8c"
+      },
+      {
+        "path": "desktop/tests/ipcModelsClient.test.ts",
+        "sha256": "ac8351963cb2aa8ad899203ff83175fd4dec14120af2a9323e23d725de0a537e"
+      },
+      {
+        "path": "tests/integration/catalog-facts-parity.test.ts",
+        "sha256": "6e1917bd5df5b2f6d0d19701e7f761b94032a60dcebbe84c82a2a69752b48e2c"
+      },
+      {
+        "path": "scripts/check-plan-scope-guard.mjs",
+        "sha256": "75484f644bca4cc590e2bd0af7b3a15000bf696f7f8e5f7abd4ea9cfac9b55b8"
+      },
+      {
+        "path": "tests/unit/scripts/planScopeGuard.test.ts",
+        "sha256": "3291d043487fb5176eefe3cbf83d92d2b8fce3a9bcac7851ec5f0191851988bb"
+      },
+      {
+        "path": "scripts/installer/src/nexus_installer/engine/installed_models.py",
+        "sha256": "fcf4e47903587a01a3c7b92dc4fd4629645e0b46fc2888977de59e876df012e5"
+      },
+      {
+        "path": "core/video/ManagedMediaResources.ts",
+        "sha256": "a84f97b00fe2390d7acb15f4c48818b7da251a3e4ca9472cbcf75b085e77131a"
+      },
+      {
+        "path": "core/video/WorkflowMetadata.ts",
+        "sha256": "e663432d63b4be4f5de4a746400750da60c424c65b42f4bc4b2564e16d590c5f"
+      },
+      {
+        "path": "core/chat/sampleVideoFrames.ts",
+        "sha256": "5adbd9459a18538e6dc19682e6cc60d4e75d18976eddf33ceb41e668dad63afc"
+      },
+      {
+        "path": "desktop/sidecar/src/video/VideoEnhancementProcessFactory.ts",
+        "sha256": "45eef7f3043c3a84f45aed84f3c4bba14e371a3cb6062483a7600c43d5c7e232"
+      },
+      {
+        "path": "scripts/installer/src/nexus_installer/engine/media_resources.py",
+        "sha256": "3fb784b2e91e386b44590a884e8690f1a8eba77d74dc9a65f3e6d216c44302ed"
+      },
+      {
+        "path": "scripts/installer/src/nexus_installer/engine/ffmpeg_provisioner.py",
+        "sha256": "240d185bbf00ab5e4a7c7616dbe39bd2778174d5700256a1671bbea4f54db0a4"
+      },
+      {
+        "path": "scripts/installer/build/stage-media-tools.py",
+        "sha256": "9e09dde5a8156c2077da888dea312a91fd6afc35df98d89497db577c6d372880"
+      },
+      {
+        "path": "scripts/installer/tests/test_phase_14_provisioners.py",
+        "sha256": "11f0aeff1853d2dde606381cd729f08ea351a7d01c820658ead7540d50a6a746"
+      },
+      {
+        "path": "scripts/installer/tests/test_media_resources.py",
+        "sha256": "e7bd9b64857cf0210d18d2a5207a029235d9f73957d8d07a5671564c233b600b"
+      },
+      {
+        "path": "tests/integration/managed-media-resources.test.ts",
+        "sha256": "80415584b51c0cc47318c78c5f04b7f5b2eb8fed23ded3048017bbdd05b41d88"
+      },
+      {
+        "path": "tests/unit/core/video/WorkflowMetadata.test.ts",
+        "sha256": "96388963db9f8d3292be36549b98a3744c995d3d20156d49675b71bbc33a09e6"
+      },
+      {
+        "path": "desktop/tests/generation-queue-handlers.test.ts",
+        "sha256": "352a93e321b54f3b83010233e9874affe171306f17be7e0dcd5508a8a739f8df"
+      },
+      {
+        "path": "core/memory/MemoryTransfer.ts",
+        "sha256": "9f2e78b6a34b95bb22a5aaca0e68ac10028744d4c2faa64ac321134eddcf9825"
+      },
+      {
+        "path": "core/storage/pathBoundary.ts",
+        "sha256": "4763165eddcfbc5088a031b9ef21f0396c55bb30148e440f87203cbbbb26bfc1"
+      },
+      {
+        "path": "src/tools/handlers/pathGuard.ts",
+        "sha256": "3f16ed7784749e1afe652143c4508465750d0c27823a1610f5f81c32437bf94d"
+      },
+      {
+        "path": "src/storage/MemoryTransferStore.ts",
+        "sha256": "bda2e992f7409e842c714e5c9375d96e829a47d61a3638e921c79ad078135493"
+      },
+      {
+        "path": "tests/integration/memory/live-memory-transfer.test.ts",
+        "sha256": "596d3c8c87e7fe08129695f262806a9e96a0e7eecce0c5aa75180e1a0a231a35"
+      },
+      {
+        "path": "core/memory/records.ts",
+        "sha256": "0ebaef4903a87792a271e3e77e44a4b18155a2ed05b230396d97414ab9bd7dab"
+      },
+      {
+        "path": "src/storage/MemoryRecordStore.ts",
+        "sha256": "e4eda0e45f729be79a68238041daff7a1ffaf5b0cb01fe34504589bf17ec7760"
+      },
+      {
+        "path": "src/tools/ConfirmationGate.ts",
+        "sha256": "2a939bdd9ecf6cc837e826546b27c2c15d0929256557c8840a93ee32c5ba42ba"
+      },
+      {
+        "path": "desktop/sidecar/src/coding/sessionManager.ts",
+        "sha256": "6c5a94ce726d004f5996cca0b863777fb0df3db8d48418f59e8b33ff9e34598b"
+      },
+      {
+        "path": "desktop/sidecar/src/coding/memoryForget.ts",
+        "sha256": "6f9306d0b0219f4aea0f7f029fff2ff09d4bfc0c6aff02546fab08866819e306"
+      },
+      {
+        "path": "desktop/sidecar/src/coding/panelData.ts",
+        "sha256": "eb33960109538896f41affce4a264d66a1d9088f9291364513c07b6f9ff7f9b8"
+      },
+      {
+        "path": "desktop/src/modules/coding/useMemoryForget.ts",
+        "sha256": "17dcce1bb147c84e92f480480714de9dc9cdd10746a900043b18b7bd5e2e98fd"
+      },
+      {
+        "path": "desktop/src/modules/coding/panels/MemoryPanel.tsx",
+        "sha256": "31ff2faeaad74ee7a61e3f596299c7c5b4da8f6860f7b1f0ae3f20462c27b2e3"
+      },
+      {
+        "path": "desktop/src/modules/coding/CodingPage.tsx",
+        "sha256": "85b0f4f713c8868e875c61c0884509f04bb3ea62ba8156e9859c7d2a4713ab19"
+      },
+      {
+        "path": "tests/integration/memory/confirmed-forget.test.ts",
+        "sha256": "337e84f164502323d3236007cfdcf3b085225e9d16f8060ff9463acbd4a5bb1b"
+      },
+      {
+        "path": "desktop/tests/memory-forget-runtime.test.tsx",
+        "sha256": "8591aca26f4086d171b13f6be97d9655e7c1ea0f149c0617e5f9b2339914c226"
+      },
+      {
+        "path": "desktop/tests/memory-forget-view.test.tsx",
+        "sha256": "e8264ed2bb3ce9cc2d6241b8599d5db33713aca033124db98989b06210dd81b3"
+      },
+      {
+        "path": "desktop/tests/coding-panelData.test.ts",
+        "sha256": "ef268d53247f2622e463a6f9c6b2d9e96dfe6c5e9a717e868a8fcdcfe0b735e2"
+      },
+      {
+        "path": "desktop/tests/panels.test.tsx",
+        "sha256": "014879143a679aff75c25321bf2b3f006bc2e219e52f6e547e004ce56280ba0b"
+      },
+      {
+        "path": "core/memory/DecaySweep.ts",
+        "sha256": "09e6e4cb7651d64b01376ab9c163dd17ac7f7113689823517aa4ce9c14f6583b"
+      },
+      {
+        "path": "core/memory/WarmRebuildWorker.ts",
+        "sha256": "98e833e1d3a96bf377f22fce2e3b1f03595a130b1dba6476d49f1707b5ec92ac"
+      },
+      {
+        "path": "core/memory/ContradictionResolver.ts",
+        "sha256": "dc0ffa40b178925da3737e2b09c2d71f7cf386daf3b0349b488ab5a0d29106e6"
+      },
+      {
+        "path": "src/storage/MemoryMaintenanceStore.ts",
+        "sha256": "8cc9a9755b3b48fd6254d650aa6c1129a78f4832451f8d54e9feabca98a4ca88"
+      },
+      {
+        "path": "desktop/sidecar/src/runtime/memoryMaintenance.ts",
+        "sha256": "1a7aebc5b14fe25e17b034aeaf5c9dcdf82767167e18a96298276e939e684987"
+      },
+      {
+        "path": "desktop/sidecar/src/runtime/memoryAdjudicator.ts",
+        "sha256": "d13716f479c9528c2ba88b225c82a19f48b92ea4a974e0fab1376fbcfaebb278"
+      },
+      {
+        "path": "core/memory/maintenance.ts",
+        "sha256": "e980a55f5622dcb7ad3f3be1a7b82508acf9fab2242410a427914cff609d6e9c"
+      },
+      {
+        "path": "desktop/src/modules/coding/panels/MemoryMaintenancePanel.tsx",
+        "sha256": "335361cb0523ae8a8a124e412a7506372464fb7e97f9e00fb8414fc23f03e3e8"
+      },
+      {
+        "path": "desktop/tests/memory-adjudicator.test.ts",
+        "sha256": "be27610c9ced8a7fa5a3f976eb93cc2ac2575504c07cce690cf60fe75000b455"
+      },
+      {
+        "path": "desktop/tests/memory-maintenance-boundaries.test.ts",
+        "sha256": "11ebf60ffbd83eb3e0b66d73226335bd702dbd607e770c69c71f3149b994a844"
+      },
+      {
+        "path": "desktop/tests/MemoryMaintenancePanel.test.tsx",
+        "sha256": "7e2c89b096007b192e9ac3566a7eebc0d5289c4277a3c449d9b7c2e1e2864de8"
+      },
+      {
+        "path": "desktop/tests/memory-maintenance.test.ts",
+        "sha256": "1161df6dd773664fd542615e722d5269a220e0e731dc31ae2fcc3d60416f9428"
+      },
+      {
+        "path": "tests/unit/core/memory/DecaySweep.cancellation.test.ts",
+        "sha256": "783e9a507ed0d4409fbe2c9a1606374ae5a8e072175704168b434ad0b456c108"
+      },
+      {
+        "path": "desktop/sidecar/src/coding/panelTraceRuntime.ts",
+        "sha256": "7c0532abc27005482df36319985d6c1753415d6a9b94c9f649b7bb94c0fb6ac5"
+      },
+      {
+        "path": "desktop/sidecar/src/coding/headlessRunEnrichment.ts",
+        "sha256": "d3faca9c25e348a1d137282e19bde43fc01bfb79395669b695612525b68328dd"
+      },
+      {
+        "path": "modules/coding/observability/TraceStore.ts",
+        "sha256": "65ad41f5f291df27f6c5b74a65590d3d7f42ab62eafee89821e3d5ee1b514534"
+      },
+      {
+        "path": "desktop/tests/panel-trace-runtime.test.ts",
+        "sha256": "3a186e19b2bb019c4d295b2fb682a8d3b2acd0112b7620f70834b9e618a97775"
+      },
+      {
+        "path": "desktop/tests/CodingPage.test.tsx",
+        "sha256": "d7363cb6270cd585661baa945e084455d173debf26e55959a541ff037a94947d"
+      },
+      {
+        "path": "desktop/tests/headless-run-enrichment.test.ts",
+        "sha256": "58f9fe1391baba45589153d3f8e10bbacf38b2a12dcf75bf7e0fbf0778b45654"
+      },
+      {
+        "path": "tests/unit/storage/MemoryStore.migration.test.ts",
+        "sha256": "48985f518c3d9726a28fd0b1813b52334b32f83886c5705988529b4dc5336549"
+      },
+      {
+        "path": "core/storage/preMigrationSnapshot.ts",
+        "sha256": "b71df477c4dde323e5bc7d8a6362e7d23b3806576bd5d5b7500e1748db02b7f4"
+      },
+      {
+        "path": "core/chat/codingToolHistory.ts",
+        "sha256": "889703b5a0f1a9aef48bbfc189b729c6beb32f25978ab9ca67f264ade17634a7"
+      },
+      {
+        "path": "modules/coding/runtime/HeadlessAgentSession.ts",
+        "sha256": "c62e7e7f19a6de4c62c40b944c0365d856ca11a6fda26077636d2b12533e4cbc"
+      },
+      {
+        "path": "desktop/sidecar/src/coding/headlessAgentRunner.ts",
+        "sha256": "592fddcf952c7023bbc15215e8914db786282e19976f00dae25b6d4ef95d6b9c"
+      },
+      {
+        "path": "desktop/sidecar/src/coding/sessionStore.ts",
+        "sha256": "9e189b04e67535e40bf1143fff70a7035d55d793ae731441addc665dc2930958"
+      },
+      {
+        "path": "desktop/src/modules/coding/toolCallCard.ts",
+        "sha256": "4dcc2754097a4aca3a111a763277eb6b720fb4be4825fe6063a1d7185e45a575"
+      },
+      {
+        "path": "desktop/src/shared/chat/types.ts",
+        "sha256": "4b60f3efbf2b005c7f76447125ddea87a288111f70a4145ab9ed2592fb6fd0bc"
+      },
+      {
+        "path": "desktop/src/shared/chat/MessageBubble.tsx",
+        "sha256": "cf9bb57d83bfc0a196d452ae680109c80f9148796d9aea9bb93394d02e8c0771"
+      },
+      {
+        "path": "tests/unit/core/chat/codingToolHistory.test.ts",
+        "sha256": "c497fc63cddd26546f43a51c8d8c913a77c17e2bf16ce6bfc21040eb1abc04cc"
+      },
+      {
+        "path": "tests/unit/runtime/HeadlessAgentSession.test.ts",
+        "sha256": "5c1cc9d7495081513563ce2d118f92e4ea177165bf5d70d168e2eef8a0ee6180"
+      },
+      {
+        "path": "tests/unit/llm/parseAgentToolCalls.test.ts",
+        "sha256": "ab40670f35d927c0d9d0b99ffd096a57c67e21de00a018eb25e7836fd08e06e3"
+      },
+      {
+        "path": "desktop/tests/coding-toolhistory.test.ts",
+        "sha256": "93b571df69162392b4f5522901981613b36dad62f19e8b303dda4b72637f2b1a"
+      },
+      {
+        "path": "desktop/tests/toolCallCard.test.ts",
+        "sha256": "60ca1f7b2107f9a2afba7b485a7f65c9d6842143a25c53f705dc6be4e868f090"
+      },
+      {
+        "path": "core/memory/FileCompressor.ts",
+        "sha256": "17a563307f9933a52fc30a9c0d89e830f7b40e42c6273ea06ea8fb020e39d251"
+      },
+      {
+        "path": "core/memory/MemorySlashCommands.ts",
+        "sha256": "8e9ee963091e8cce433bde653a99f7542b894a37c31ca9497cea6c48ce3fe1aa"
+      },
+      {
+        "path": "src/storage/MemoryCompressionStore.ts",
+        "sha256": "681ce1c81f9d53ab0e1c13c3c390b0e37016f391296b87bf7cab8a01ce7a1fad"
+      },
+      {
+        "path": "desktop/sidecar/src/runtime/memoryCompression.ts",
+        "sha256": "2d957bb9bd8e1e29fca455866b6f2a38cfd0b289b9f4b5ee135e62d7debb2b33"
+      },
+      {
+        "path": "desktop/src/modules/coding/panels/MemoryCompressionPanel.tsx",
+        "sha256": "3f5e497534bb5d05bfe8536aacf65fa8cb175bf7833d1eacdb8a7acb7614eaf3"
+      },
+      {
+        "path": "tests/unit/core/memory/FileCompressor.test.ts",
+        "sha256": "6b6d3dbaafdcfd3ee0953e5ece229383b23fde4056289bc59624e9f121535b50"
+      },
+      {
+        "path": "tests/unit/core/memory/MemorySlashCommands.test.ts",
+        "sha256": "9ddbb41feb8a6bd31fa25389da892a33c77120628404b6ed014e8a58601d5907"
+      },
+      {
+        "path": "tests/integration/memory/file-compression-storage.test.ts",
+        "sha256": "0451a265c68eef7399c7f6c2efda9b1f47b1a828a8f13ba521528a2c1a945cd1"
+      },
+      {
+        "path": "tests/integration/memory-consolidation-optin.test.ts",
+        "sha256": "619b9da96621cb8b2fc4a22699451f39e7a218eb87dc8a08ad3a0697fe85c860"
+      },
+      {
+        "path": "desktop/tests/memory-compression-runtime.test.tsx",
+        "sha256": "0e3ffe11b9a12a59cf1327290f4d3fc0c146dc72ed1a4caa61a3ccb9849b1302"
+      },
+      {
+        "path": "desktop/src/modules/chat/chatExplorerClient.ts",
+        "sha256": "0b75b4f95c272e38351d8af38d6f98029e742745df4f5b619143c54daf17a463"
+      },
+      {
+        "path": "core/chat/compactionSnapshot.ts",
+        "sha256": "836e3c8e1d60a7d02f39e9b70b996c17434a48e93a1cfee2afc416f305ac2093"
+      },
+      {
+        "path": "desktop/tests/ChatPage.compaction.test.tsx",
+        "sha256": "56b5c793fe20a156ed7ada87339de7a5ef5b272393b867dd6e1a8a07350d07d2"
+      },
+      {
+        "path": "desktop/tests/compaction-runtime.test.ts",
+        "sha256": "17188df078a3df2b6ee2e79025238f1d1eb830c913bf03db5dfff1a8a1d1fe1a"
+      },
+      {
+        "path": "desktop/sidecar/src/runtime/idleScheduler.ts",
+        "sha256": "f8dd4b4123015031915c84ce10c788ad65e0ecde8ea00f6cf871e31afea7d834"
+      },
+      {
+        "path": "desktop/src/App.tsx",
+        "sha256": "2afbca8fd96eff141db6ba1702ce3ad476df357592ebf1c5c38b99ed351f1a27"
+      },
+      {
+        "path": "desktop/src/lib/useMemoryMaintenanceActivity.ts",
+        "sha256": "5cc21d02b16992c9dffae6759c4945d5c78cf16b549184a76aba56f008a4e1d8"
+      },
+      {
+        "path": "desktop/tests/idleScheduler.test.ts",
+        "sha256": "7a758c1cfb147757449c7fb381c78d7ba911ab6e0f56e58af720309bf860e1dc"
+      },
+      {
+        "path": "tests/integration/memory/maintenance-storage.test.ts",
+        "sha256": "532295ca479c8793fce984b6b559fe403dca37faa7112ddddfd1e4e3c4fa87d7"
+      },
+      {
+        "path": "tests/integration/memory/maintenance-warm-index.test.ts",
+        "sha256": "cde490c5bee1a607e3188ffb040a3df38657bda85fb3dda7ff35cc8722f981f1"
+      },
+      {
+        "path": "tests/unit/core/memory/WarmRebuildWorker.strict.test.ts",
+        "sha256": "d1978aeb81ab389d1cd7d9a9cd2f1e4c18c9705040a969c8c1b8ecb2346dad96"
+      }
+    ],
+    "observedArtifacts": [
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/desktop/sidecar/dist/main.js",
+        "sha256": "588a823f14c899c78143baac6e7957d58791b9413d7e24bb04782d69085f17dd"
+      },
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/phase3-node22-runtime/probe-corrected.cjs",
+        "sha256": "8fb97a7d60647a2bfc603b3911575c733cee835d8c1c24c77ce7c5b3249a3246"
+      },
+      {
+        "path": "C:/Users/bdour/AppData/Local/Nexus/runtime/node/node.exe",
+        "sha256": "7447c4ece014aa41fb2ff866c993c708e5a8213a00913cc2ac5049ea3ffc230d"
+      }
+    ]
+  },
+  "verification": {
+    "root": {
+      "passed": 990,
+      "failed": 0,
+      "skipped": 9
+    },
+    "desktop": {
+      "passed": 233,
+      "failed": 0,
+      "skipped": 0
+    },
+    "additionalIdle": {
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0
+    },
+    "checks": [
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/phase3-root-affected.json",
+        "sha256": "58ca88ce12e23897ef8e47eb20fcf86199979ce5a55631e9222f1dcf08435f4f"
+      },
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/phase3-desktop-affected.json",
+        "sha256": "eb65f3baa7649dd5f9565990583df3e31457e9316feb450a059a882b773f797c"
+      },
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/phase3-idle-dependency-tests.json",
+        "sha256": "0028d91f904e102eba67e18efa92cbef16217e5bacf64fc6347a2eb745ef527c"
+      },
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/phase3-root-lint.json",
+        "sha256": "309f361e4a085d9f9195112d09698d18df36cf79717fb1432b03e3a1997b0458"
+      },
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/phase3-desktop-lint.json",
+        "sha256": "d2a9b8ec6b438f47fa4b4d15b99af33c24e59afedd84b5dabb6e1a3490ef78db"
+      },
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/phase3-architecture.json",
+        "sha256": "4726071586ab2df8073bfc6056a9ad471874f4386ff5f5bce89c97c30a1d9efb"
+      },
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/phase3-root-build.json",
+        "sha256": "b49ebdc809333fe7e02811cf287e744437c2612d838268f94ae135a39425f3bb"
+      },
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/phase3-web-build.json",
+        "sha256": "b49d4d493c0d21de0bec218652e74201df59ddd69b8b0abb16c6af8164efb8b4"
+      },
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/phase3-scope-guard.json",
+        "sha256": "fe27ffe5dbf073a3f6d497c0c15f5df07b960144de0b4df2bd0058fac8169e25"
+      },
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/phase3-diff-check.json",
+        "sha256": "98046ea922d0d3859cc7d23f7a88cd431a40b493cdd32205715b2e8f634c23ff"
+      },
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/phase3-scratch-ignore.json",
+        "sha256": "3a8c7815db83a4c3eb723372d29e53b78d938fbfeb159dfdfcdcb1db53cb1e58"
+      },
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/phase3-attribution.json",
+        "sha256": "703aa2a060680e83694d92a611617b97c28ca7ad077640d12650a552a6d789e6"
+      },
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/phase3-doc-inventory.json",
+        "sha256": "8dd00dfba4ead330a688a6332b2faa554bc342c4ad7639a3e724e5215c2dcca3"
+      },
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/phase3-doc-refgraph.json",
+        "sha256": "cacbb36576809c278406302d52ddf4bbdd446b6d0543f30a5538c2361994e1f5"
+      },
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/phase3-owned-audit-identity.json",
+        "sha256": "8d9e7bf568d426b8c1dee3c21979acdba44891a77e675abecf02e45148bc2fed"
+      }
+    ],
+    "actual": {
+      "combinedReceipt": {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/phase3-combined-process-corrected.json",
+        "sha256": "4ba556b853805494795e87f2162e405161e0e58b644dedfa25219e7b02e50f1e"
+      },
+      "proofs": [
+        {
+          "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/phase3-node22-actual-corrected/proof-seed.json",
+          "sha256": "65dec0b14e09579e9e1e4cc6ed943cdd8b4388966711c789df1f8b2bb0ff6283"
+        },
+        {
+          "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/phase3-node22-actual-corrected/proof-restart.json",
+          "sha256": "126e61cec8f2326106e9d17dfcaf41b9abeddf592193110535f55af0934e2c95"
+        },
+        {
+          "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/phase3-node22-actual-corrected/transport-proof.json",
+          "sha256": "2dbc5fc07cafecf1ea00e3cda390f6447f8c85667d1a7c7898c6c0812646e703"
+        }
+      ],
+      "dispatchCalls": 12,
+      "localHttpRequests": 16,
+      "nodeVersion": "v22.11.0",
+      "processExits": [
+        0,
+        0
+      ],
+      "databases": [
+        {
+          "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/phase3-node22-actual-corrected/memory.db",
+          "sha256": "f142e6780ef8157b893521a70e4a7bd59848f481fe28bf0d64387dfe0d6f0eb2"
+        },
+        {
+          "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/phase3-node22-actual-corrected/chat.db",
+          "sha256": "5e3c568e0147ee7fd43c9ec139c926e2db99acc1d5264afee4cc130ff9b8dd7b"
+        },
+        {
+          "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/phase3-node22-actual-corrected/imported.db",
+          "sha256": "73a9bf184336e74f8af7c2fe42ae45b4a230fe9c4c2c87d005c0ddb0be59432f"
+        }
+      ],
+      "publicChatReceipt": {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/compaction-main-rpc-corrected-receipt.json",
+        "sha256": "19c0bbb9d1012730ae750df6c30da24afc8b5a377a8d9155d38113bcb0fa4fec"
+      },
+      "publicChatProof": {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/compaction-main-rpc-corrected/proof.json",
+        "sha256": "052942092ef73d51074992a991634bbf4e4624a6aae156cd390147ebacb7b871"
+      },
+      "publicRpcCalls": 20,
+      "providerRequests": 4,
+      "publicProcessExits": [
+        0,
+        0
+      ]
+    },
+    "ciImpact": {
+      "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/phase3-ci-impact-observation.json",
+      "sha256": "5d5c75262effa8721a6f449d7f0479a57f9ddc52d5ba424b6a7a9379859036ee"
+    },
+    "phaseOnlyIndex": {
+      "purpose": "Verify the exact phase source without later worktree edits; source was materialized from the Git index into an ignored private directory.",
+      "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/i3-20261106/",
+      "root": {
+        "sweepPassed": 977,
+        "additionalMaintenancePassed": 13,
+        "uniquePassed": 990,
+        "skipped": 9,
+        "failed": 0
+      },
+      "desktop": {
+        "passed": 250,
+        "failed": 0,
+        "skipped": 0
+      },
+      "checks": [
+        {
+          "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/phase3-index-root-build.json",
+          "sha256": "4fe6ffcc54bc3fc7e6378d8a5e1db8200fb3e1c93281e8ee3fa6444025830115"
+        },
+        {
+          "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/phase3-index-desktop-types.json",
+          "sha256": "546f05c62fd6740ffc06cf0f1724c9795cb7c27f15c3f54bc0f349295fb52119"
+        },
+        {
+          "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/phase3-index-root-tests.json",
+          "sha256": "f28a1d536846e01a3aae009f2227a73cd3b9cf71547d4ce88f6ca986a04bb741"
+        },
+        {
+          "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/phase3-index-desktop-tests.json",
+          "sha256": "e43836a45ad5e76e530cb92280126bf8d28621a26659cd213cdf635c24105c19"
+        },
+        {
+          "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/phase3-index-maintenance-controls.json",
+          "sha256": "c23ef227139250e4286b6fc5c96be2b95a547cd843c099a5b7158e2b550c37d6"
+        },
+        {
+          "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/phase3-index-sidecar-build.json",
+          "sha256": "85942962b44346dd4be779cf656f8c2cb0e86bea9eaa6ebebd6f3ee8e3be9a46"
+        },
+        {
+          "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/phase3-index-public-rpc.json",
+          "sha256": "d89435c446cdbd59a20850f295cbf7f994ca63e66ee7d129e89c8b61c96d5fc4"
+        },
+        {
+          "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/phase3-index-combined-process.json",
+          "sha256": "ec58d3018c01f83242abdd65b6b07178d9683ea9247358ea110789b49a6f9c15"
+        }
+      ],
+      "observedArtifacts": [
+        {
+          "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/i3-20261106/desktop/sidecar/dist/main.js",
+          "sha256": "3d9021c596bb3d9509c4792d00257a4dec7a3a03d1731aad162e8d13299abff7"
+        },
+        {
+          "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/phase3-node22-runtime/probe-index.cjs",
+          "sha256": "ab4f6039ab6a10db273b78c8d3e6531bb77bfea6492d6654824b9bcbd46ffe0b"
+        }
+      ],
+      "combinedProofs": [
+        {
+          "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/phase3-index-node22-actual/proof-seed.json",
+          "sha256": "70285b1fe7206911823e59caa15554bd6aeebd25f27feab448d501a1490a4dc8"
+        },
+        {
+          "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/phase3-index-node22-actual/proof-restart.json",
+          "sha256": "13058fd380a64e6b2e5bab7d2ea1c6ee2d8c6979d73411fba0580398a16998a3"
+        },
+        {
+          "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/phase3-index-node22-actual/transport-proof.json",
+          "sha256": "2dbc5fc07cafecf1ea00e3cda390f6447f8c85667d1a7c7898c6c0812646e703"
+        }
+      ],
+      "publicProof": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/phase3-index-public-rpc/proof.json",
+      "dispatchCalls": 12,
+      "localHttpRequests": 16,
+      "publicRpcCalls": 20,
+      "providerRequests": 4,
+      "processExits": [
+        0,
+        0
+      ],
+      "note": "Three omitted maintenance test files were identified during scope comparison, added, and all 13 assertions passed against the unchanged staged product source. The first long private checkout hit Windows path limits; a short private path with a command-local long-path option succeeded without changing Git settings."
+    },
+    "returnTypeAnnotation": {
+      "reason": "The existing zero-warning pre-commit gate refused the missing annotation.",
+      "change": "Explicit ReturnType<typeof memoryScopePredicate> only; no runtime behavior change.",
+      "checks": [
+        {
+          "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/phase3-annotation-root-build.json",
+          "sha256": "4fe6ffcc54bc3fc7e6378d8a5e1db8200fb3e1c93281e8ee3fa6444025830115"
+        },
+        {
+          "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/phase3-annotation-lint.json",
+          "sha256": "80d566fde9a85496daf480a40f0f21a05d27c989bae7ec38e0256f84f5d747e3"
+        },
+        {
+          "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/phase3-annotation-sidecar-build.json",
+          "sha256": "85942962b44346dd4be779cf656f8c2cb0e86bea9eaa6ebebd6f3ee8e3be9a46"
+        },
+        {
+          "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/phase3-annotation-byte-equivalence.json",
+          "sha256": "5cd9412cbc1212bdea4b5b3d5232d9bb7f1d406e3828c0468c8f24ee1f640401"
+        }
+      ],
+      "runtimeBytesIdentical": true,
+      "bundleSha256": "3d9021c596bb3d9509c4792d00257a4dec7a3a03d1731aad162e8d13299abff7"
+    }
+  },
+  "limits": [
+    "Controlled model and numeric embedding ports; no actual neural quality or installed Tauri qualification.",
+    "Browser/native host unavailable; no new rendered-browser geometry observation.",
+    "Semantic transfer intentionally covers parent semantic rows only; no complete compression-child snapshot claim.",
+    "Count-only Chat summary quality remains BG-15/T117. Static warnings remain WN-27/T126. Native unchanged-primary-path credit remains QG-20/T128/T131.",
+    "Documentation reference graph timed out; no complete reference or archive-cleanliness claim.",
+    "Earlier task receipts retain their observed source identities. Changed shared consumers received current affected checks; this is not a new comprehensive full-suite, coverage or whole-plan verdict.",
+    "Original source/task/criteria captures and signed run record remain unmodified. No remote validation, release or cleanup."
+  ]
+}

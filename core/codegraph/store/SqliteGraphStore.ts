@@ -28,7 +28,6 @@ import { nexusHome } from "../../storage/paths.js";
 import { CODEGRAPH_SCHEMA_VERSION } from "../manifest.js";
 import type {
   CallEdge,
-  CallEdgeKind,
   CodeGraphLanguage,
   FileNode,
   Symbol,
@@ -125,6 +124,8 @@ export class SqliteGraphStore {
     upsertFts?: Stmt;
     deleteFts?: Stmt;
     listFiles?: Stmt;
+    incomingCallerFiles?: Stmt;
+    symbolsForFile?: Stmt;
   } = {};
 
   constructor(opts: SqliteGraphStoreOptions) {
@@ -161,27 +162,24 @@ export class SqliteGraphStore {
     lastIndexedAt: number;
     contentHash: string;
   }): number {
+    // v2.17.0 T038: `RETURNING id` gives the affected row on both the insert
+    // and the update path. `lastInsertRowid` is NOT reset by the update path,
+    // so it returned another row's id (often a symbol's) and the scanners then
+    // re-indexed a changed file under the wrong file id.
     this._stmts.upsertFile ??= this._db.prepare(
       `INSERT INTO files (path, language, last_indexed_at, content_hash)
        VALUES (@path, @language, @lastIndexedAt, @contentHash)
        ON CONFLICT(path) DO UPDATE SET
          language = excluded.language,
          last_indexed_at = excluded.last_indexed_at,
-         content_hash = excluded.content_hash`,
+         content_hash = excluded.content_hash
+       RETURNING id`,
     );
-    const info = this._stmts.upsertFile.run(input);
-    if (info.changes === 0 && info.lastInsertRowid === 0) {
+    const row = this._stmts.upsertFile.get(input) as { id: number } | undefined;
+    if (!row) {
       throw new Error(`SqliteGraphStore.upsertFile: no row affected for ${input.path}`);
     }
-    // ON CONFLICT path: lastInsertRowid is 0 -- look up the id explicitly.
-    if (info.lastInsertRowid === 0 || typeof info.lastInsertRowid !== "number") {
-      const row = this.findFileByPath(input.path);
-      if (!row) {
-        throw new Error(`SqliteGraphStore.upsertFile: missing row after upsert for ${input.path}`);
-      }
-      return row.id;
-    }
-    return Number(info.lastInsertRowid);
+    return row.id;
   }
 
   findFileByPath(filePath: string): FileNode | undefined {
@@ -456,6 +454,43 @@ export class SqliteGraphStore {
     );
     const info = this._stmts.deleteEdgesForCaller.run(fileId);
     return Number(info.changes);
+  }
+
+  /**
+   * v2.17.0 T038: paths of OTHER files that have call edges into `fileId`.
+   * Re-indexing a file replaces its symbol rows, and the callee cascade then
+   * drops those incoming edges, so the scanners re-resolve these callers.
+   */
+  incomingCallerFilePaths(fileId: number): readonly string[] {
+    this._stmts.incomingCallerFiles ??= this._db.prepare(
+      `SELECT DISTINCT cf.path AS path
+         FROM call_edges e
+         JOIN symbols callee ON callee.id = e.callee_symbol_id
+         JOIN symbols caller ON caller.id = e.caller_symbol_id
+         JOIN files cf ON cf.id = caller.file_id
+        WHERE callee.file_id = ? AND caller.file_id <> ?
+        ORDER BY cf.path`,
+    );
+    const rows = this._stmts.incomingCallerFiles.all(fileId, fileId) as Array<{ path: string }>;
+    return rows.map((r) => r.path);
+  }
+
+  /** v2.17.0 T038: the symbol rows of one file, in line order. */
+  listSymbolsForFile(fileId: number): readonly Symbol[] {
+    this._stmts.symbolsForFile ??= this._db.prepare(
+      `SELECT id, file_id, name, kind, line_start, line_end, signature_text
+         FROM symbols WHERE file_id = ? ORDER BY line_start, id`,
+    );
+    const rows = this._stmts.symbolsForFile.all(fileId) as Array<{
+      id: number;
+      file_id: number;
+      name: string;
+      kind: string;
+      line_start: number;
+      line_end: number;
+      signature_text: string;
+    }>;
+    return rows.map((row) => this._rowToSymbol(row));
   }
 
   /** Run a transaction over the store. */

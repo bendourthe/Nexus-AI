@@ -71,6 +71,6 @@ def test_runtime_lock_installs_voice_packages_offline_ready(lock: str) -> None:
     assert "kokoro==0.9.4" in reqs
     assert "faster-whisper==1.2.1" in reqs
     # faster-whisper 1.2.1 passes av.open(metadata_errors=...), which PyAV 19 removed.
-    assert "av==18.1.0" in reqs
+    assert "av==18.1.1" in reqs
     spacy_model = [r for r in reqs if r.startswith("en_core_web_sm @ ")]
     assert len(spacy_model) == 1 and "#sha256=" in spacy_model[0]

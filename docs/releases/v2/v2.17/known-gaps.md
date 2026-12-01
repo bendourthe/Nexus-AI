@@ -2,8 +2,8 @@
 
 **Project**: Nexus AI Studio
 **Status**: in-progress
-**Last updated**: 2026-11-21
-**Open items**: 385
+**Last updated**: 2026-11-06
+**Open items**: 391
 
 ## v2.17.0
 
@@ -12,11 +12,11 @@
 | Category | Open | Resolved |
 |---|---|---|
 | Not implemented (NI) | 14 | 0 |
-| Deferred (DF) | 264 | 0 |
-| Bugs / regressions (BG) | 11 | 0 |
-| Warnings (WN) | 25 | 0 |
-| Missing tests / coverage gaps (MT) | 52 | 0 |
-| Quality-gate gaps (QG) | 19 | 0 |
+| Deferred (DF) | 267 | 0 |
+| Bugs / regressions (BG) | 18 | 0 |
+| Warnings (WN) | 28 | 0 |
+| Missing tests / coverage gaps (MT) | 51 | 1 |
+| Quality-gate gaps (QG) | 20 | 0 |
 
 ### Open Items
 
@@ -1276,7 +1276,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#MT-3 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-4 - Sidecar boot wiring (main.ts) covered only indirectly
+#### MT-4 - Sidecar boot wiring (main.ts) covered only indirectly - RESOLVED 2026-11-02
 
 - **Source phase**: Phase 1 (1.3)
 - **Plan reference**: sub-task 1.3
@@ -1288,6 +1288,8 @@ Unchanged. Out of scope.
 
 - **Migrated from**: v2.16#MT-4 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
+
+- **Resolution**: Phase 1 adds the real bundled-main process regression. Node 22.11.0 and Node 24.13.0 each observe configured values and the actual boot log before the entry point first runtime constructor; missing/malformed contracts remain unset. Omitting the call site in a private control fails. [Source-bound evidence](development/v2.17.0-stabilize1-evidence.json). Runtime construction, GPU, model quality and complete startup are not claimed by this coverage proof.
 
 #### MT-5 - Complete-page health detail line untested
 
@@ -4769,8 +4771,257 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v2.16#DF-151 on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: No admitted golden slots under signed E-3 HOLD; approved follow-on carry to v2.17.0.
 
-#### BG-11 - Rust 1.100 breaks the build-tree sidecar copy of the locked `tauri-build` 2.6.3
+#### BG-11 - Default desktop coding actions bypass confirmation without a host callback
 
+- **Source phase**: v2.17 pre-plan assessment after the v2.16.1 source freeze.
+- **Plan reference**: `docs/releases/v2/v2.17/development/v2.17.0-requirements-matrix.json`.
+- **Reason**: The default desktop coding composition constructs sidecar tools without a confirmation callback. screenHeadlessCall returns allowed:true when that callback is absent, before enforcing CONFIRM or DANGEROUS tiers. The existing guard test explicitly expects this permissive case. This is a pre-existing source-confirmed production path; a full installed-flow reproduction remains required.
+- **Reproduction**: Trace main.ts -> CodingSessionManager -> createHeadlessAgentRunner -> createSidecarHeadlessTools -> screenHeadlessCall. The default call has no confirm callback, whereas the permission map marks terminal/browser actions DANGEROUS and file mutation CONFIRM. No side-effecting exploit was executed.
+- **Suggested next step**: Wire the real coding session to the host approval mechanism and fail closed or park when approval capability is unavailable. Prove safe actions, required approval, rejection, replay and cancellation through the actual default composition, without borrowing scheduler or ACP approvals.
+- **State**: OPEN. No implementation or qualification pass is claimed.
+
+#### BG-12 - Enriched project instructions exceed common context windows without a complete request budget
+
+- **Source phase**: v2.17 pre-plan assessment after the v2.16.1 source freeze.
+- **Plan reference**: `docs/releases/v2/v2.17/development/v2.17.0-requirements-matrix.json`.
+- **Reason**: The real enriched-project probe refused before inference at configured 4K and cold 8K context sizes. Instruction enrichment concatenates user/workspace instructions and rules without a context budget, while the headless request also carries serialized tool text and separate native tool schemas. Message-character accounting alone does not reserve all request and output costs.
+- **Reproduction**: Use a disposable enriched project and the actual headless loader with cold and loaded 4K/8K configurations. Retain instruction, selected-skill, memory/history and tool-schema identities and the observed refusal/request accounting. Existing short fixture prompts do not prove this production path.
+- **Suggested next step**: Define complete-request allocation and effective backend context before inference. Preserve mandatory instructions and tool contracts, reserve output room, and demonstrate a usable recovery path for oversized required inputs. Prove fitting requests or actionable refusal with zero inference/tool side effects; a shorter error message alone does not establish usable agent behavior.
+- **State**: OPEN. No implementation or qualification pass is claimed.
+
+#### BG-13 - First-response prompt truncation is checked after tool dispatch can begin
+
+- **Source phase**: v2.17 pre-plan assessment after the v2.16.1 source freeze.
+- **Plan reference**: `docs/releases/v2/v2.17/development/v2.17.0-requirements-matrix.json`.
+- **Reason**: HeadlessAgentSession checks possiblyTruncated before a request, records returned counters after that request, then accepts final output or executes parsed tools before the next truncation check. The separately supplied native tool schemas are outside historyChars. This confirms a source-ordering gap, not that a particular live request was truncated.
+- **Reproduction**: Exercise the real loop with near-capacity returned prompt counters and a harmless spy tool. Include final-answer and native-tool responses, unknown cold context and native-schema overhead. Observe whether response acceptance or dispatch occurs before integrity validation.
+- **Suggested next step**: Validate returned prompt integrity before accepting a final answer or executing any tool. Require zero dispatch and no successful completion when mandatory prompt integrity is uncertain, with cold/warm real-runtime qualification.
+- **State**: OPEN. No implementation or qualification pass is claimed.
+
+#### BG-14 - Instruction-read errors allow a turn with an incomplete policy set
+
+- **Source phase**: v2.17 pre-plan assessment after the v2.16.1 source freeze.
+- **Plan reference**: `docs/releases/v2/v2.17/development/v2.17.0-requirements-matrix.json`.
+- **Reason**: readOptionalFile distinguishes missing optional files from read errors, but buildHeadlessRunEnrichment catches every instruction-loading error, logs it and returns sections accumulated so far. An unreadable existing source can skip later roots while the coding turn continues. This is source-confirmed; the installed-path regression is still required.
+- **Reproduction**: Provide multiple disposable workspace roots and a present but unreadable or invalid instruction source in an earlier root. Verify loader outcome, visible error and whether inference starts. Keep absent optional files as a separate successful case.
+- **Suggested next step**: Abort before inference when an existing required instruction source cannot be loaded, report the affected source and recovery action, and test rule-directory errors, later-root preservation, cancellation and ENOENT behavior.
+- **State**: OPEN. No implementation or qualification pass is claimed.
+
+
+#### WN-26 - Vite test-loader compatibility and deprecated transform options
+
+- **Source phase**: v2.17.0 Phase 1 focused baseline and runtime-config verification.
+- **Plan reference**: [Local product completion](plans/v2.17.0-local-product-completion.md), T014 and T126.
+- **Reason**: Passing root/desktop Vitest 4.1.11 runs emit existing native-loader compatibility warnings (CommonJS/ESM and __dirname), deprecated esbuild/optimizeDeps.esbuildOptions from vite:react-babel, and simultaneous oxc/esbuild options. No ignore flag or suppression was added. These are configuration-compatibility warnings, not failed application behavior.
+- **Suggested next step**: Reconcile the actual loader/transform configuration during the existing build and terminal CI tasks, retain meaningful test discovery and rerun affected tests. Do not hide warnings with VITE_CONFIG_NATIVE_IGNORE_WARNING. This newly recorded item is outside the 36-item conditional carry allowance.
+- **State**: OPEN. Source-bound logs are retained in the [phase evidence](development/v2.17.0-stabilize1-evidence.json).
+
+#### BG-15 - Chat compaction retains a count-only summary
+
+- **Source phase**: Phase 3 - durable storage and cross-session contracts (T035/T036)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md), T035 and T117
+- **Reason**: Production Chat compaction now persists atomically, but its existing summary is only "Compacted N earlier turns." It omits earlier facts from the next request. Durable undo protects original rows but does not prove useful context retention.
+- **Suggested next step**: T117 must qualify useful bounded local summaries and correct this policy before context acceptance. This additional obligation stays OPEN and is ineligible for conditional carry.
+
+#### WN-27 - Phase 3 static checks retain warning findings
+
+- **Source phase**: Phase 3 - durable storage and cross-session contracts (T036)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md), T126
+- **Reason**: Root lint retains one missing-return-type warning in MemoryStore.ts; architecture validation reports 20 orphan/cycle warnings and zero errors. Vite reports dependency annotation, mixed-import and bundle-size warnings. No warning was suppressed and thresholds remain unchanged.
+- **Suggested next step**: T126 must assess and repair or explicitly account for these exact findings during final static and artifact validation. This new item cannot migrate under the original conditional-watch approval.
+
+#### QG-20 - Native task credit requires a commit on reused primary source
+
+- **Source phase**: Phase 3 - durable storage and cross-session contracts (T036)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md), T007, T128 and T131
+- **Reason**: The native checker reports T007 unmet because windowsMatrix.ts was correctly reused unchanged. Its standalone path requires a commit touching that literal file since start_head, while unchanged-task qualification is restricted to exact v4.15 minor members. Local browser/sandbox proof cannot silently substitute for that native predicate.
+- **Suggested next step**: Obtain a supported, qualified native disposition for this exact approved unchanged-source case before global closure. Preserve the frozen task target and run record; do not edit correct source merely for credit or waive the predicate. This entry approves no native helper, hook or signed-state mutation.
+
+#### DF-265 - The desktop proxy for the VS Code extension is opt-in
+
+- **Source phase**: Phase 5 - Desktop Chat and VSIX integration (T066)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: The extension now reaches a running desktop app over the sidecar's authenticated loopback control surface, proven in the installed VSIX. It is off by default (`nexus.coding.desktopProxy`) because the proxy Chat, Memory and Traces panels are not at parity with the in-editor panels (plan mode, auto mode, slash autocomplete, MCP, the memory Forget UI), and turning it on by default would move every user with the desktop app running onto them.
+- **Suggested next step**: Bring the proxy panels to parity, then make the default an owner decision; do not flip the default silently.
+
+#### DF-266 - The pipe the extension's daemon discovery probes is never served
+
+- **Source phase**: Phase 5 - Desktop Chat and VSIX integration (T066)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: `src/desktop/daemonDiscovery.ts` probes `\\.\pipe\nexus.<user>.sock` (or a POSIX socket). Nothing in the desktop sidecar or shell listens there, so that branch always resolves to the in-editor engine. The working cross-process path is the control-surface bridge added in T066.
+- **Suggested next step**: Either retire the pipe probe in favor of the control-surface bridge or build the pipe transport; record the choice.
+
+#### DF-267 - Chat requests have no per-category budget report
+
+- **Source phase**: Phase 5 - Desktop Chat and VSIX integration (T063)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: The Coding request budget now reports estimated tokens per category and the Coding meter names them. The Chat sidecar does not account a request before sending it, so the Chat meter still measures the transcript estimate and cannot name policy, memory or reply reserve.
+- **Suggested next step**: Account Chat requests the way Coding does, then pass the breakdown to the Chat meter.
+
+#### BG-16 - Agentic data export carries no Coding sessions or Agents folders
+
+- **Source phase**: Phase 5 - Desktop Chat and VSIX integration (T061)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: `desktop/sidecar/src/data/transferRuntime.ts` exports the `agentic` category from `~/.nexus/sessions` (a folder the skill usage scanner reads), not from `~/.nexus/sessions.json` or the new `~/.nexus/coding-folders.json`, so an export of agentic sessions omits both.
+- **Suggested next step**: Export sessions.json and coding-folders.json under the agentic category and prove an export and import round trip.
+
+#### BG-17 - Persisted agent schedules are not loaded after a restart
+
+- **Source phase**: Phase 5 - Desktop Chat and VSIX integration (T059)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: `desktop/sidecar/src/main.ts` constructs `AgentRunScheduler` directly; `AgentRunScheduler.loadFromFile` is never called, so a schedule enabled in the UI (for example the Morning brief) is written to `~/.nexus/agent-schedules.json` but not read back on the next start.
+- **Suggested next step**: Construct the scheduler with loadFromFile and prove an enabled schedule survives a restart.
+
+#### BG-18 - The Dashboard shows made-up recent projects
+
+- **Source phase**: Phase 5 - Desktop Chat and VSIX integration (T059)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: `Dashboard` falls back to `FALLBACK_PROJECTS` ("Phase 1 shell", "Image experiments") when no list is passed, and `App` passes none, so example data appears as the user's recent projects.
+- **Suggested next step**: Feed the list from real recent sessions or show an empty state.
+
+#### WN-28 - The CLI reads the local token only from the legacy settings file
+
+- **Source phase**: Phase 5 - Desktop Chat and VSIX integration (T066)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: `bin/nexus.mjs` reads `nexus.serving.token` from `~/.nexus/settings.json`; a fresh install keeps it in `~/.nexus/settings.sqlite`, so `nexus session` needs `--token` or `NEXUS_SERVING_TOKEN` there. The extension's new client reads the SQLite store read-only.
+- **Suggested next step**: Share the extension's resolution (environment, settings.sqlite read-only, then settings.json) with the CLI.
+
+#### BG-19 - An interrupted model download fails with a bare "terminated"
+
+- **Source phase**: Phase 6 - Media and tuning production contracts (T070)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: When the host slept during a Settings model download, the install failed after wake with the message `terminated` (Node's fetch for a dropped connection). `core/registry/Downloader.ts` keeps the `.part` file and a retry resumes it, but nothing retries automatically and the message does not say what happened or that a retry resumes.
+- **Suggested next step**: Map fetch termination to a typed, retryable install error that names the resume, and retry a bounded number of times before reporting.
+
+#### BG-20 - SANA image-to-image is reachable but has no pipeline
+
+- **Source phase**: Phase 6 - Media and tuning production contracts (T070)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: `sana.img2img` builds `AutoPipelineForImage2Image.from_pipe(SanaPipeline)`, but neither diffusers 0.36 nor 0.38 maps SANA for image-to-image, so the route cannot succeed. This predates the 0.38 pin.
+- **Suggested next step**: Refuse SANA image-to-image with a typed reason before loading, or hide the mode for SANA models until a SANA image-to-image pipeline exists.
+
+#### DF-268 - The Wan 2.2 catalog entry overstates its VRAM need for short 480p clips
+
+- **Source phase**: Phase 6 - Media and tuning production contracts (T070)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: `wan2.2-ti2v-5b` declares `vramGB` and `requiredVramGB` 24, which drives media eviction and any tier gate, yet a 2 s 832x480 image-to-video clip ran to completion on a 16 GB RTX 3080 Ti Laptop GPU in 290 s.
+- **Suggested next step**: Measure the 480p and 720p presets and record per-preset requirements instead of one 24 GB figure.
+
+#### WN-29 - Existing installs keep diffusers 0.36 until the installer runs again
+
+- **Source phase**: Phase 6 - Media and tuning production contracts (T070, T079)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: Both runtime locks now pin `diffusers==0.38.0` (the pinned SANA-Video weights need `AutoencoderKLLTX2Video`), but an already-provisioned media venv stays at 0.36.0, where SANA-Video cannot load. Phase 6 live runs used a disposable 0.38.0 overlay.
+- **Suggested next step**: Have the installer's repair path detect a venv below the lock and upgrade it, and prove it on an installed host.
+
+#### WN-30 - The Dashboard Video card names models that are not admitted
+
+- **Source phase**: Phase 7 - Settings, installer, voice and OCR integration (T084)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: The Video card on the Dashboard reads "LTX-Video text-to-video, SVD image+text-to-video, CogVideoX opt-in", but the admitted video models are SANA-Video, Wan 2.1 and Wan 2.2, and the owner declined those historical families for v2.17.
+- **Suggested next step**: Rewrite the card copy from the admitted catalog, or describe the capability without naming models.
+
+#### DF-269 - Provisioners that only the retired dispatch chain used are unreachable
+
+- **Source phase**: Phase 7 - Settings, installer, voice and OCR integration (T088)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: T088 retired `provisioner_dispatch.py`, which the live install engine never called. The live runtime step already installs Node, the managed ffmpeg pair, the verified media venv per OS and GPU vendor, and Ollama on Windows, Linux and macOS, so no shipping capability was lost. The modules only that chain referenced (`cuda_provisioner`, `cuda_linux_provisioner`, `rocm_provisioner`, `metal_provisioner`, `cpu_only_provisioner`, `ollama_linux_provisioner`, `ollama_macos_provisioner`) stay in the tree with their tests; the T047 offline Linux Ollama path in `ollama_linux_provisioner` is one of them and has no caller.
+- **Suggested next step**: Either wire the offline Linux Ollama payload into `OllamaInstaller._install_linux` or delete these modules and their tests together, updating the T047 evidence binding.
+
+#### DF-270 - macOS media and Ollama installs pin versions, not file hashes
+
+- **Source phase**: Phase 7 - Settings, installer, voice and OCR integration (T088)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: The `mac-arm64-apple` media target installs `torch==2.5.1`, `torchvision==0.20.1` and `torchaudio==2.5.1` from PyPI with no hashed reference artifacts, and macOS Ollama installs through Homebrew. Windows and Linux CUDA targets pin hashed wheels, and Windows and Linux Ollama downloads are digest-checked.
+- **Suggested next step**: Pin hashed MPS wheels for each supported Python ABI and a digest-checked macOS Ollama release asset, then qualify both on a macOS host.
+
+#### WN-31 - Unix installer completion and native dialogs are not observed on macOS or Linux
+
+- **Source phase**: Phase 7 - Settings, installer, voice and OCR integration (T086, T088)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: The selection snapshot hand-off was proven by completing the installer's real runtime step as a Linux host on Windows and reading the result through the sidecar loader, and the native dialog ports were exercised with the OS dialog replaced. No macOS or Linux host ran the installer or opened the native pickers.
+- **Suggested next step**: On macOS and Linux hosts, complete an install, relaunch and record the owned models and picker defaults, then select, cancel and rapidly reopen the workspace and Data pickers.
+
+#### WN-32 - The staged media-tools folder is not git-ignored
+
+- **Source phase**: Phase 7 - Settings, installer, voice and OCR integration (T088)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: `.gitignore` re-includes `scripts/installer/build/**` and re-excludes only `work/`, `desktop-payload/` and `stage/`, so the encoder pair `stage-media-tools.py` writes to `scripts/installer/build/media-tools/` (about 290 MB) shows as untracked after a build. The build receipt is written under the ignored `work/` folder.
+- **Suggested next step**: Add `scripts/installer/build/media-tools/` to the re-excluded build outputs.
+
+#### WN-33 - Windows AMD GPU memory is read from a 32-bit field
+
+- **Source phase**: Phase 7 - Settings, installer, voice and OCR integration (T091)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: `_probe_windows_amd` reads `Win32_VideoController.AdapterRAM`, a 32-bit value that Windows caps near 4 GiB, so an AMD card with more memory is reported as 3 GB and model tiers are sized too low. NVIDIA and ROCm hosts read their memory from the vendor tool and are not affected. No Windows AMD host was available to measure.
+- **Suggested next step**: Read the 64-bit `HardwareInformation.qwMemorySize` registry value for the adapter (fall back to `AdapterRAM` only when it is absent), then verify on a Windows host with an AMD card of 8 GB or more.
+
+#### WN-34 - Voice on the CPU media environment is too slow for conversation
+
+- **Source phase**: Phase 7 - Settings, installer, voice and OCR integration (T092)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: The new pinned CPU target makes voice work on a host with no GPU target: through the built sidecar with every CUDA device hidden, the short fixture transcribed correctly and Kokoro spoke. But the only admitted speech-to-text model is Whisper large-v3, which took 30.5 s warm (48.8 s cold) to transcribe the 4-second short fixture on this host's CPU, against about 0.8 s on its GPU. Kokoro synthesis took about 1 s warm. The plan forbids adding a voice model only to improve a result.
+- **Suggested next step**: Propose a CPU-tier speech-to-text job holder through the model acceptance bar (docs/reference/model-acceptance.md) with measured local numbers, or record the CPU tier as text chat only for voice input.
+
+#### DF-271 - Lazily built sidecar runtimes are rebuilt for every request
+
+- **Source phase**: Phase 7 - Settings, installer, voice and OCR integration (found during T092)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: Since commit 0ae0908d (2026-11-05), `desktop/sidecar/src/main.ts` dispatches each request with a shallow copy of the handler context. A runtime that a handler builds lazily and stores on `ctx` lives only on that request's copy. T092 found this for spoken replies (every `audio.speakDrain` answered `unknown`, so no reply was ever spoken) and fixed it by building the voice job registry in `createHandlerContext`. The same pattern remains for `resolveTuning` and `resolveVideoEnhancement`. For tuning, `cancelJob` aborts through an in-memory map that is empty on the runtime rebuilt for the cancel request, so a running job is marked cancelled while its trainer keeps running, and the `aborts.has(id)` duplicate-start guard does not see a job started by an earlier request.
+- **Suggested next step**: Build the tuning and video enhancement runtimes once per sidecar (in `createHandlerContext` or `main.ts`, as `studio` and `audit` already are), then add a test that starts and cancels a tuning job through two separate context copies.
+
+#### DF-272 - Existing Unlimited-OCR installs stay incomplete until reinstalled
+
+- **Source phase**: Phase 7 - Settings, installer, voice and OCR integration (found during T093)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: The catalog entry for `unlimited-ocr-3b` listed only the weights, config, tokenizer config and two modeling files, so every catalog install lacked `tokenizer.json`, `special_tokens_map.json`, `processor_config.json` and the `configuration_deepseek_v2.py`, `deepencoder.py` and `conversation.py` modules its own code imports. The model could never load ("not a string" from the tokenizer). T093 added the six files with their SHA-256 at the pinned revision; installing again into an existing folder fetches only those files (about 10 MB, proven with the real registry on an isolated copy). But the registry marks a model installed from its manifest alone and the Models page offers only Remove for it, so an existing install, including the one on the reference host, stays broken with no repair action.
+- **Suggested next step**: When listing a weights model, compare its folder with the catalog file list and offer Repair (re-run the install) for a missing or mismatched file; then repair the reference host's install before T115/T120 qualification.
+
+#### DF-273 - Unlimited-OCR cannot parse a 100-page document in one pass on a 16 GB GPU
+
+- **Source phase**: Phase 7 - Settings, installer, voice and OCR integration (T093)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: The engine sends every page to the model's `infer_multi` at once, as the publisher documents. On the RTX 3080 Ti Laptop GPU (16 GB) an 18-page document parsed (about 32 s per page), but a 100-page one failed with CUDA out of memory (it tried to allocate 13.89 GiB more). The failure is returned as a typed `execution-failed` result, not a crash, but a long document cannot be read with this engine on this tier, and the user gets no page count it could handle.
+- **Suggested next step**: Parse in page windows sized from free VRAM (with the measured per-page cost) and join them, or cap the engine's pages per pass and say so; then measure 100 pages again.
+
+#### DF-274 - The Pruned memory tier fails its storage gate and is slow with the real embedder
+
+- **Source phase**: Phase 8 - Qualification (T103)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: On a 100000-chunk real code corpus (typescript@5.9.3) with the real MiniLM embedder, the Pruned tier stored 24.99% of the Standard tier's bytes, above the 20% gate, because it keeps each chunk's text and real code chunks are longer than the synthetic fixture that produced the old 18.68% figure. Recall@10 was 98.6%. Each Pruned search also re-embeds about 1280 visited nodes on the CPU (5.5-6.7 s per query, cache hit rate 0.14%), against an exact vector scan for Standard. The Standard tier remains the default, so no user is affected today.
+- **Suggested next step**: Before any default change, decide whether the Pruned tier stores compressed text or text offsets into the source, and bound query cost (a GPU embedder, a larger cache, or a smaller visit budget measured against recall); then rerun docs/releases/v2/v2.17/development/evidence/memory-bench/run-memory-bench.mjs.
+
+#### DF-275 - The installer's embedder download is unpinned and unhashed
+
+- **Source phase**: Phase 8 - Qualification (found during T103)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: `scripts/installer/build/versions.lock.json` lists `embedder_minilm_l6_v2` as `https://huggingface.co/Xenova/all-MiniLM-L6-v2/resolve/main/onnx/model_quantized.onnx` with an all-zeros sha256 placeholder, so the installer fetches a moving revision it cannot verify. T103 used revision 751bff37182d3f1213fa05d7196b954e230abad9, where the file's sha256 is afdb6f1a0e45b715d0bb9b11772f032c399babd23bfc31fed1c170afc848bdb1.
+- **Suggested next step**: Pin the URL to that revision and record the real sha256 (and the tokenizer and config files the local-only embedder also needs), then confirm the installer refuses a mismatched file.
+
+#### WN-35 - A tool call the codec cannot read is dropped without a parse-failure signal
+
+- **Source phase**: Phase 8 - Qualification (found during T105, DF-167)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: In the DF-167 runs, qwen2.5-coder:14b under `qwen-json` wrapped its `edit_file` call in a ```json fence, and llama3.2:3b under `llama3-json` emitted a call with malformed escapes. Neither call ran, and neither produced a `toolParseFailure` event, so the loop ended as `done` and the task simply failed. A user sees an agent that stops without saying a tool call was not understood.
+- **Suggested next step**: Count a turn whose text looks like an attempted tool call (a tool name from the catalog followed by an arguments object, fenced or not) as a parse failure for every codec, and add tests from the two recorded outputs in docs/releases/v2/v2.17/development/evidence/df167/.
+
+#### WN-36 - Two documents still name the old VS Code 1.134 / Electron 42.8.1 pin
+
+- **Source phase**: Phase 8 - Qualification (T105)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: T105 repinned the VSIX to Electron 43.8.10 with `engines.vscode` ^1.139.0. `docs/install.md` is outside this plan's write claims and still states the old requirement, and the `release.yml` smoke step is still labeled "VS Code 1.134.0" (the script it runs now pins 1.148.0); pipeline files change only in the final phase.
+- **Suggested next step**: Update `docs/install.md` in the release documentation pass and relabel the `release.yml` step in T126's pipeline reconciliation.
+
+#### WN-37 - The installer Welcome page is wider than its window on this host
+
+- **Source phase**: Phase 8 - Qualification (found during the T107 gate)
+- **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
+- **Reason**: `scripts/installer/tests/test_welcome_fits_window.py` fails at both window widths (Welcome minimum 924 px against viewports of 586 and 658 px), including on the committed Phase 7 source exported to a clean folder, so it predates Phase 8 and depends on host state; Phase 7 recorded the installer suite fully passing. Page 0 hosts the Configuration split, whose setup column is 490 px wide because the install-path label ("41.8 GB available on selected drive") does not wrap. A second overflow on the same page, the VS Code row's unbreakable CLI path (630 px), appeared once VS Code 1.148 became supported and was fixed in T107 by wrapping at path separators.
+- **Suggested next step**: Let the Configuration split stack its columns below the viewport width (or wrap the disk label and cap the setup column), then run the welcome-fit test on this host at both widths.
+
+#### BG-21 - Rust 1.100 breaks the build-tree sidecar copy of the locked `tauri-build` 2.6.3
+
+- **Renumbered**: Carried from the v2.16.2 release as v2.17 BG-11 and cited that way in the v2.16 archive; renumbered BG-21 when develop was merged into the v2.17 branch on 2026-11-27, because v2.17 had already assigned BG-11 to BG-20.
 - **Source phase**: v2.16.2 release (develop-to-main PR #166, 2026-11-21).
 - **Plan reference**: [v2.16.2 plan](../../../archives/v2/v2.16/plans/v2.16.2-adoption-specialist-models-desktop-creative-tools.md), final-phase integration; failing run 44923931013, job `Launch Windows bundle and judge the probe`.
 - **Reason**: Rust 1.100.0 (2026-11-09) moved Cargo build-script output one directory deeper. `tauri-build` 2.6.3 finds the target directory by counting parents up from `OUT_DIR`, so it copies `desktop/sidecar/dist` into `target/release/build/` instead of next to `nexus-shell.exe`. The packaged window smoke then stops with `candidate-incomplete: ...target\release\sidecar\dist\main.js missing`. The last passing run used Rust 1.99.1. The workflows install the `stable` toolchain, so every hosted build now uses 1.100. The check is not required, and `ci-required` passed. The published installer is not affected: release run 44936597603 built v2.16.2 on Rust 1.100.0, and the installed app from that `NexusSetup.exe` contains `sidecar/dist/main.js` and passed the packaged image-edit check in a clean Windows Sandbox. Only builds run from the build tree (this smoke, local `tauri build` checks) see the missing copy.
@@ -4781,3 +5032,62 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 
 | ID | Title | Resolved in | Notes |
 |---|---|---|---|
+| MT-4 | Sidecar boot wiring covered by a real process | Phase 1 | Node 22/24 positive, missing/malformed and private omitted-call-site control; original full body retained above |
+
+## Verification Observations
+
+### T017 Webview Font Floor
+
+Observed 2026-11-05 through the actual scaffold in Chromium 153.0.8010.12 with an explicit editor-host adapter: three footer buttons and the model label use 10px text, below the detector's 12px floor. The six-width detector reports 24 high findings both before and after T017, with identical selectors, measurements and viewports; zero new findings. This remains OPEN for whole-UI qualification and the requested final review. No allowlist or adjacent font edit was applied. See [T017 evidence](development/v2.17.0-tailwind-evidence.json). This observation is separate from the frozen native requirement inventory and does not change its identities or counts.
+
+### T020 Native Host Observation
+
+Observed 2026-11-05: Windows Computer Use could not connect to its native pipe. Two private release-mode shell attempts did not expose a usable WebView debug endpoint within 60 seconds; the diagnostic observed only model-list GET requests to a refusing local endpoint. The cause is not established, and neither a missing product capability nor a native IPC pass is inferred. Typed dialog controls and actual native filesystem tests pass separately. Keep OS chooser select/cancel/reopen and feature UI integration OPEN with T109/T114, and final-byte acceptance with T131. See [T020 evidence](development/v2.17.0-dialogport-evidence.json). This observation is outside the frozen native inventory and changes no original identity or count.
+
+### T023 Release Artifact Handoff
+
+Observed 2026-11-05: the release workflow transfers a renamed NSIS executable without the adjacent source stamp. T023 now refuses that handoff. Reconcile the final-phase pipeline to transfer both files and retain the stamped NSIS basename before remote validation. Local current-source NSIS, staging and frozen embedded-payload diagnostics pass separately. Historical DF-121 source inclusion and installed MT-37 first-show/footer journeys remain OPEN. See [T023 evidence](development/v2.17.0-payloadstamp-evidence.json). This observation is separate from the frozen native inventory and changes no original identity or count.
+
+### T024 Memory Qualification
+
+Observed current-source canonical SQLite/index and public sidecar boundaries, including actual configured-threshold dependency refusal. The browser exercises production Dashboard components through an explicit native-IPC bridge. Controlled numeric vectors verify index integration; large-corpus real-model semantics and installed application search are not proven here. Keep DF-212 acceptance with its assigned owner T024 and DF-171 qualification with T112/T131 OPEN. Lighthouse was not run; no score is claimed. See [T024 evidence](development/v2.17.0-hybridsearch-evidence.json). This observation is outside the frozen native inventory and changes no original identity or count.
+
+### T025 Audit Qualification
+
+Current-source four-layer SQLite operation auditing and live CLI behavior passed actual-store, restart, rollback, invalid-state and native-dependency refusal controls. The private public-sidecar probe passed six RPCs across two clean exits. Full sweeps encountered loaded timing failures; every failed case passed a recorded later run, including the unchanged 15-second consolidation gate. This task does not claim a final clean full sweep or installed application acceptance. Keep DF-214 qualification with T112/T131 OPEN. See [T025 evidence](development/v2.17.0-memoryaudit-evidence.json). This observation is outside the frozen native inventory and changes no original identity or count.
+
+### T026 Model Parity Qualification
+
+The loaded root sweep passed 6,947 tests/12 skips and failed two timing cases; both subsequently passed isolated with thresholds unchanged. Aggregate clean-root verification remains with T036. Current-source ownership/skip/resume, atomic snapshot repair, full publisher and Agentic predicates, RAM facts and Settings action controls are observed. Original packaged predicates remain OPEN, including T026-owned source-to-package checks. T115/T131 retain rendered installer/Settings parity, live install/remove disk measurements and final-byte qualification. The actual disk RPC and controlled browser memory profile do not substitute. See [T026 evidence](development/v2.17.0-modelparity-evidence.json). This observation is outside the frozen native inventory and changes no original identity or count.
+
+### T027 Encoder Port Qualification
+
+The actual current wizard media port and shared/public-sidecar consumers pass Windows x64 no-PATH encode/decode, exact metadata round-trip, per-job cancellation/timeout cleanup and managed-resource refusal controls. Freezing now requires a verified staged encoder pair. T027 is prerequisite-only: preserve DF-182/NI-8 full-consumer, installed/resource and final-byte assignments as OPEN, including actual frozen inclusion and user-facing Save As/last-frame transfer. See [T027 evidence](development/v2.17.0-encoderport-evidence.json). This observation is outside the frozen native inventory and changes no original identity or count.
+
+### T028 Memory Transfer Qualification
+
+Bounded semantic-only live transfer passes actual SQLite rollback/restart/trust/revision/cache controls and 17 compiled CLI invocations, including no-write preview/refusal, real junction confinement and unavailable native-dependency refusal. Other layers are explicitly excluded. Keep every DF-215 installed and final-byte predicate OPEN under T112/T131. See [T028 evidence](development/v2.17.0-memorytransfer-evidence.json). This observation is outside the frozen native inventory and changes no original identity or count.
+
+### T029 Forget Qualification
+
+Confirmed individual four-layer Forget passes actual SQLite audit rollback, live retrieval invalidation, stale-producer/version, scope and restart controls. The production browser exposed and verified the repair for approval state lost across stdio request-context copies. Nine browser controls and 35 real RPCs across four clean Node22 launches pass; the explicit native-IPC bridge and seeded/numerical controls are not installed or real-model proof. Keep all five DF-216 predicates OPEN under T112/T131. T031 retains remaining live-panel and Coding inference integration. See [T029 evidence](development/v2.17.0-forget-evidence.json). This observation is outside the frozen inventory and changes no original identity or count.
+
+### Phase 3 Qualification
+
+T030-T035 construction boundaries and T036 combined storage controls are recorded in the [phase evidence](development/v2.17.0-phase3-evidence.md). Original acceptance remains OPEN with its designated qualification and final-artifact owners. The documentation reference graph exceeded its bounded run and is not verified; complete living/archive links remain T124/T128. No carry, waiver, archive, publication or installed/real-neural qualification is implied.
+
+### T096 Data and Owner Decisions
+
+Owner decisions recorded 2026-11-26. MT-6: the v2.2.9 per-phase coverage is accepted as unrecoverable, and AGENTS.md now requires a coverage receipt at every phase boundary from T107 on; no historical numbers are claimed. DF-117: the README `### CLI tools (already shipped)` section joins the feature-drift contract through `configs/cli-inventory.json` (14 commands, each tied to its dispatch in `bin/nexus.mjs`); `## Roadmap` stays out. DF-118: the crash-class report stays operator-run by design. WN-19 and DF-204: closed by the owner, with archives left unchanged; the v0.9.0 ledger flip was verified at commit `3af4fde9`. NI-2 stays OPEN: `bendourthe/Nexus-AI` had 0 issues on 2026-11-26 (threshold 20), so the classes were not re-derived. See the [data decisions](development/v2.17.0-data-decisions.md) and [evidence](development/v2.17.0-datajudgments-evidence.json).
+
+### T099 Golden Harness Approval Regression
+
+Found 2026-11-27 by the DF-128 A/B and fixed in T099. Since the v2.17.0 Phase 1 permission fix (commit `0ae0908d`, 2026-11-05), live golden runs and skill-optimizer rollouts built their agent with no approval host, so every editing tool was refused and every editing task failed; the first A/B attempt is void for this reason. Their tests injected an always-yes approver or asserted the refusal, so nothing failed. With the owner's approval, an explicit per-run workspace approver now allows file tools inside the throwaway task copy and terminal commands only with that copy as working directory; everything else stays refused. The fine-tuning gate keeps its file-only approval. See the [T099 evidence](development/v2.17.0-admissionpolicy-evidence.json).
+
+### T103 Memory Tier Qualification
+
+Recorded 2026-11-27. PrunedDenseIndex now refuses an all-pairs build above 10000 nodes when native HNSW is unavailable, before any embedding or state change (DF-243 guard). The real-embedder 100k run is a FAIL on the storage gate (24.99% against 20%) with recall@10 98.6%, an HNSW build, identical save/load results and the guard refusing in 4 ms; see DF-274 and the [T103 evidence](development/v2.17.0-memorybenchmark-evidence.json). WN-4 holds: the tracked benchmark fixture hash is unchanged after both memory benchmark suites.
+
+### T105 VS Code Electron 43 Repin
+
+Recorded 2026-11-27. The installed VS Code 1.148.0 runs Electron 43.8.10 (ABI 148); a better-sqlite3 build for the old 42.8.1 pin is refused there with a NODE_MODULE_VERSION 146 versus 148 error, and the old manifest accepted that host. With the owner's approval the VSIX is rebuilt for Electron 43.8.10, `engines.vscode` is ^1.139.0 and the installer offers the extension on 1.139 through 1.148; the rebuilt VSIX passes in the 1.148 extension host. QG-12 is closed on that Electron run. See WN-35, WN-36 and the [T105 evidence](development/v2.17.0-golden-evidence.json).

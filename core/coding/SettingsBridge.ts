@@ -15,67 +15,56 @@
  *     payload when they diverge.
  */
 
+import { assertSettingsKey, assertPublicSettingsKey, assertSettingsRevision, parseSettingValue, parseSettingsValue, settingsEqual, type SettingsObject, type SettingsRead, type SettingsValue, type SettingsWrite } from "../storage/SettingsValue.js";
+
 export interface SettingsStorePort {
-  get(key: string): unknown;
-  set(key: string, value: unknown): void;
+  get(key: string): SettingsValue | undefined;
+  set(key: string, value: SettingsValue): void;
   /** Snapshot of every `nexus.*` key currently in the store. */
-  snapshot(): Readonly<Record<string, unknown>>;
+  snapshot(): SettingsObject;
+}
+
+export interface VersionedSettingsStorePort extends SettingsStorePort {
+  readVersioned(key: string): SettingsRead;
+  compareAndSet(key: string, value: SettingsValue, expectedRevision: number): SettingsWrite;
 }
 
 export interface SettingsGetRequest {
   readonly key: string;
 }
 
-export interface SettingsGetResponse {
-  readonly key: string;
-  readonly value: unknown;
-}
+export type SettingsGetResponse = SettingsRead;
 
 export interface SettingsSetRequest {
   readonly key: string;
-  readonly value: unknown;
+  readonly value: SettingsValue;
+  readonly expectedRevision: number;
 }
 
-export interface SettingsSetResponse {
-  readonly key: string;
-  readonly value: unknown;
-}
+export type SettingsSetResponse = SettingsWrite;
 
 export const SETTINGS_GET_METHOD = "settings.get";
 export const SETTINGS_SET_METHOD = "settings.set";
 
 const SETTINGS_KEY_PREFIX = "nexus.";
 
-function assertSettingsKey(key: unknown): asserts key is string {
-  if (typeof key !== "string" || !key.startsWith(SETTINGS_KEY_PREFIX)) {
-    throw new Error(
-      `Settings keys must start with '${SETTINGS_KEY_PREFIX}'; got: ${JSON.stringify(key)}`,
-    );
-  }
-}
-
 export function buildSettingsGetHandler(
-  store: SettingsStorePort,
+  store: VersionedSettingsStorePort,
 ): (request: SettingsGetRequest) => SettingsGetResponse {
   return (request) => {
-    assertSettingsKey(request?.key);
-    return Object.freeze({
-      key: request.key,
-      value: store.get(request.key),
-    });
+    assertPublicSettingsKey(request?.key);
+    return Object.freeze(store.readVersioned(request.key));
   };
 }
 
 export function buildSettingsSetHandler(
-  store: SettingsStorePort,
+  store: VersionedSettingsStorePort,
 ): (request: SettingsSetRequest) => SettingsSetResponse {
   return (request) => {
-    assertSettingsKey(request?.key);
-    store.set(request.key, request.value);
-    return Object.freeze({
-      key: request.key,
-      value: store.get(request.key),
-    });
+    assertPublicSettingsKey(request?.key);
+    const value = parseSettingValue(request.key, request.value);
+    assertSettingsRevision(request.expectedRevision);
+    return Object.freeze(store.compareAndSet(request.key, value, request.expectedRevision));
   };
 }
 
@@ -83,23 +72,45 @@ export function buildSettingsSetHandler(
 // In-memory store (testing + activation fallback)
 // ---------------------------------------------------------------------------
 
-export class InMemorySettingsStore implements SettingsStorePort {
-  private _data: Record<string, unknown>;
+export class InMemorySettingsStore implements VersionedSettingsStorePort {
+  private readonly _data = new Map<string, SettingsValue>();
+  private _revision = 0;
 
-  constructor(seed: Readonly<Record<string, unknown>> = {}) {
-    this._data = { ...seed };
+  constructor(seed: SettingsObject = {}) {
+    for (const [key, value] of Object.entries(seed)) this._data.set(key, parseSettingValue(key, value));
   }
 
-  get(key: string): unknown {
-    return this._data[key];
+  get(key: string): SettingsValue | undefined {
+    const value = this._data.get(key);
+    return value === undefined ? undefined : parseSettingsValue(value);
   }
 
-  set(key: string, value: unknown): void {
-    this._data[key] = value;
+  set(key: string, value: SettingsValue): void {
+    const parsed = parseSettingValue(key, value);
+    const current = this._data.get(key);
+    if (current !== undefined && settingsEqual(current, parsed)) return;
+    this._data.set(key, parsed);
+    this._revision++;
   }
 
-  snapshot(): Readonly<Record<string, unknown>> {
-    return Object.freeze({ ...this._data });
+  snapshot(): SettingsObject {
+    return Object.freeze(Object.fromEntries([...this._data].map(([key, value]) => [key, parseSettingsValue(value)] as const)));
+  }
+
+  readVersioned(key: string): SettingsRead {
+    assertSettingsKey(key);
+    const value = this.get(key);
+    return { key, exists: value !== undefined, value: value ?? null, revision: this._revision };
+  }
+
+  compareAndSet(key: string, value: SettingsValue, expectedRevision: number): SettingsWrite {
+    const parsed = parseSettingValue(key, value);
+    assertSettingsRevision(expectedRevision);
+    const current = this.readVersioned(key);
+    if (current.revision !== expectedRevision) return { state: "conflict", current, message: "Settings changed. Reload the committed value before retrying." };
+    const changed = !current.exists || !settingsEqual(current.value, parsed);
+    this.set(key, parsed);
+    return { ...this.readVersioned(key), state: changed ? "saved" : "unchanged" };
   }
 }
 
@@ -110,17 +121,17 @@ export class InMemorySettingsStore implements SettingsStorePort {
 export interface SecondaryMirrorEntry {
   readonly key: string;
   /** Value currently configured in the secondary mirror (e.g. VS Code Settings). */
-  readonly mirrorValue: unknown;
+  readonly mirrorValue: SettingsValue;
 }
 
 export interface SettingsReconciliationConflict {
   readonly key: string;
-  readonly mirrorValue: unknown;
-  readonly daemonValue: unknown;
+  readonly mirrorValue: SettingsValue;
+  readonly daemonValue: SettingsValue;
 }
 
 export interface SettingsReconciliationOutcome {
-  readonly applied: readonly { readonly key: string; readonly value: unknown }[];
+  readonly applied: readonly { readonly key: string; readonly value: SettingsValue }[];
   readonly conflicts: readonly SettingsReconciliationConflict[];
 }
 
@@ -141,7 +152,7 @@ export function reconcileSecondaryMirror(
   store: SettingsStorePort,
   mirror: readonly SecondaryMirrorEntry[],
 ): SettingsReconciliationOutcome {
-  const applied: { key: string; value: unknown }[] = [];
+  const applied: { key: string; value: SettingsValue }[] = [];
   const conflicts: SettingsReconciliationConflict[] = [];
   for (const entry of mirror) {
     if (!entry.key.startsWith(SETTINGS_KEY_PREFIX)) continue;
@@ -151,7 +162,7 @@ export function reconcileSecondaryMirror(
       applied.push({ key: entry.key, value: entry.mirrorValue });
       continue;
     }
-    if (!Object.is(current, entry.mirrorValue)) {
+    if (!settingsEqual(current, entry.mirrorValue)) {
       conflicts.push({
         key: entry.key,
         mirrorValue: entry.mirrorValue,

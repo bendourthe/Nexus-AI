@@ -110,20 +110,6 @@ def test_resolve_vae_falls_back_to_dc_ae_canonical():
     assert sana.resolve_vae("sana-1.6b-1024", "") == sana.DEFAULT_VAE_ID
 
 
-def test_sana_controlnet_preprocessor_map_is_complete():
-    # 12.1 acceptance: the three SANA-ControlNet catalog entries map
-    # 1:1 onto the existing pose / depth / canny preprocessors.
-    assert sana.preprocessor_for_controlnet("sana-controlnet-pose") == "pose"
-    assert sana.preprocessor_for_controlnet("sana-controlnet-depth") == "depth"
-    assert sana.preprocessor_for_controlnet("sana-controlnet-canny") == "canny"
-
-
-def test_sana_controlnet_preprocessor_none_for_non_sana():
-    assert sana.preprocessor_for_controlnet("sdxl-canny") is None
-    assert sana.is_sana_controlnet("sana-controlnet-pose") is True
-    assert sana.is_sana_controlnet("sdxl-canny") is False
-
-
 def test_sana_txt2img_round_trips_with_controlnet_payload():
     handlers: dict = {}
     sana.register(handlers)
@@ -141,7 +127,7 @@ def test_sana_txt2img_round_trips_with_controlnet_payload():
         "latentPreview": True,
         "loras": [],
         "controlNet": {
-            "modelId": "sana-controlnet-pose",
+            "modelId": "controlnet-under-test",
             "conditionImage": "data:image/png;base64,AAA",
             "weight": 0.9,
             "preprocessor": "pose",
@@ -151,7 +137,7 @@ def test_sana_txt2img_round_trips_with_controlnet_payload():
         {"jobId": "job-sana-cn", "mode": "txt2img", "request": request}
     )
     assert out["ok"] is True
-    assert out["workflow"]["controlNet"]["modelId"] == "sana-controlnet-pose"
+    assert out["workflow"]["controlNet"]["modelId"] == "controlnet-under-test"
     assert out["workflow"]["controlNet"]["preprocessor"] == "pose"
 
 

@@ -1,12 +1,12 @@
 import type { PromptContext, PromptSection } from "./PromptBuilder.types.js";
 import type { SubAgentConfig } from "../agents/types.js";
-import type { DynamicToolMetadata, ToolMetadata } from "../../../src/tools/ToolCatalog.js";
+import type { DynamicToolMetadata, ToolMetadata } from "../tools/ToolCatalog.js";
 import { getSubAgentInstructions } from "../agents/SubAgentPrompts.js";
-import { serializeToolDefinitions } from "../../../src/tools/Gemma4ToolFormat.js";
+import { serializeToolDefinitions } from "../tools/Gemma4ToolFormat.js";
 import { calculateBudget, countTokens } from "../config/PromptBudget.js";
-import type { MemoryFiles, MemoryFilesContents } from "../../../src/storage/MemoryFiles.js";
-import { readGemmaContextFiles } from "../../../src/storage/MemoryFiles.js";
-import { readWithSnapshot, type MemorySnapshot } from "../../../src/storage/MemorySnapshot.js";
+import type { MemoryFiles, MemoryFilesContents } from "../storage/MemoryFiles.js";
+import { readGemmaContextFiles } from "../storage/MemoryFiles.js";
+import { readWithSnapshot, type MemorySnapshot } from "../storage/MemorySnapshot.js";
 import { getLogger } from "../utils/logger.js";
 import { PLAN_MODE_SYSTEM_ADDENDUM, PLAN_MODE_CAPABILITIES_REMINDER } from "./PlanMode.js";
 import { assembleToolPromptDocs } from "./ToolPromptAssembler.js";

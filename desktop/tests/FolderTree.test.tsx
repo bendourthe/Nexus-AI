@@ -289,6 +289,55 @@ describe("<FolderTree>", () => {
     expect(client.getChat(c1.id)?.folderId).toBeNull();
   });
 
+  it("Ctrl+X then Ctrl+V moves a chat into a folder and back to the top level", async () => {
+    const client = setupClient();
+    const folder = client.createFolder({ parentId: null, name: "Target" });
+    const chat = client.createChat({ folderId: null, title: "draft", modelId: "m" });
+    render(<FolderTree client={client} storageAdapter={storageAdapter} />);
+    fireEvent.keyDown(screen.getByTestId(`tree-row-chat-${chat.id}`), { key: "x", ctrlKey: true });
+    expect(screen.getByTestId("folder-tree-move-status")).toHaveTextContent('Moving "draft"');
+    fireEvent.keyDown(screen.getByTestId(`tree-row-folder-${folder.id}`), { key: "v", ctrlKey: true });
+    await waitFor(() => expect(client.getChat(chat.id)?.folderId).toBe(folder.id));
+    expect(screen.getByTestId("folder-tree-move-status")).toHaveTextContent('Moved to "Target"');
+
+    fireEvent.click(screen.getByTestId(`tree-row-folder-${folder.id}`));
+    fireEvent.keyDown(screen.getByTestId(`tree-row-chat-${chat.id}`), { key: "x", ctrlKey: true });
+    fireEvent.keyDown(screen.getByTestId(`tree-row-folder-${folder.id}`), {
+      key: "V",
+      ctrlKey: true,
+      shiftKey: true,
+    });
+    await waitFor(() => expect(client.getChat(chat.id)?.folderId).toBeNull());
+    expect(screen.getByTestId("folder-tree-move-status")).toHaveTextContent("Moved to the top level");
+  });
+
+  it("keyboard move refuses a folder cycle and says why", async () => {
+    const client = setupClient();
+    const a = client.createFolder({ parentId: null, name: "A" });
+    const b = client.createFolder({ parentId: a.id, name: "B" });
+    render(<FolderTree client={client} storageAdapter={storageAdapter} />);
+    fireEvent.click(screen.getByTestId(`tree-row-folder-${a.id}`));
+    fireEvent.keyDown(screen.getByTestId(`tree-row-folder-${a.id}`), { key: "x", ctrlKey: true });
+    fireEvent.keyDown(screen.getByTestId(`tree-row-folder-${b.id}`), { key: "v", ctrlKey: true });
+    await waitFor(() =>
+      expect(screen.getByTestId("folder-tree-move-status")).toHaveTextContent("Could not move"),
+    );
+    expect(client.getFolder(a.id)?.parentId).toBeNull();
+  });
+
+  it("Escape cancels a pending keyboard move and Ctrl+V then does nothing", () => {
+    const client = setupClient();
+    const folder = client.createFolder({ parentId: null, name: "Target" });
+    const chat = client.createChat({ folderId: null, title: "draft", modelId: "m" });
+    render(<FolderTree client={client} storageAdapter={storageAdapter} />);
+    const chatRow = screen.getByTestId(`tree-row-chat-${chat.id}`);
+    fireEvent.keyDown(chatRow, { key: "x", ctrlKey: true });
+    fireEvent.keyDown(chatRow, { key: "Escape" });
+    expect(screen.getByTestId("folder-tree-move-status")).toHaveTextContent("Move cancelled");
+    fireEvent.keyDown(screen.getByTestId(`tree-row-folder-${folder.id}`), { key: "v", ctrlKey: true });
+    expect(client.getChat(chat.id)?.folderId).toBeNull();
+  });
+
   it("keyboard ArrowDown / ArrowUp moves focus between rows", () => {
     const client = setupClient();
     const a = client.createFolder({ parentId: null, name: "A" });

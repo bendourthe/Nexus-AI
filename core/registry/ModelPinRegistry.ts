@@ -23,6 +23,7 @@
  */
 
 import type { SettingsStore } from "../storage/SettingsStore.js";
+import { parseModelPins } from "../storage/SettingsValue.js";
 
 export type KeepAlive = number | string;
 
@@ -91,14 +92,14 @@ export class ModelPinRegistry {
   /** Hydrate pin set from the SettingsStore. Idempotent. */
   async hydrate(): Promise<void> {
     if (this._loaded) return;
-    this._loaded = true;
-    if (!this._settings) return;
-    const persisted = await this._settings.get<readonly string[]>(this._settingsKey);
-    if (!persisted) return;
+    if (!this._settings) { this._loaded = true; return; }
+    const persisted = await this._settings.get(this._settingsKey);
+    if (persisted === undefined) { this._loaded = true; return; }
     const now = this._now();
-    for (const model of persisted) {
+    for (const model of parseModelPins(persisted)) {
       this._records.set(model, { model, lastLoadedAt: now, pinned: true });
     }
+    this._loaded = true;
   }
 
   recordLoad(model: string): ModelRecord {

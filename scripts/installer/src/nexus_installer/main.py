@@ -232,6 +232,7 @@ def _run_headless(args: argparse.Namespace) -> int:
         state.selected_model = args.model
     else:
         state.selected_model = "gemma4:e2b"
+    state.skip_models = args.skip_model
     if args.skip_model and "model" in state.components_to_install:
         state.components_to_install = [
             c for c in state.components_to_install if c != "model"

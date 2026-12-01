@@ -83,6 +83,7 @@ export interface FineTuningClient {
   buildDataset(sources: string[], id?: string): Promise<TuningDatasetDto>;
   listJobs(): Promise<TuningJobDto[]>;
   startJob(input: {
+    id?: string;
     baseModelId: string;
     datasetId: string;
     datasetPath: string;

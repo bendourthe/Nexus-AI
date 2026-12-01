@@ -16,7 +16,7 @@ import * as vscode from "vscode";
 import {
   ListDirectoryTool,
   GrepCodebaseTool,
-} from "../../src/tools/handlers/filesystem.js";
+} from "../../modules/coding/tools/handlers/filesystem.js";
 import { mockFs } from "../setup.js";
 
 describe("format='json' end-to-end (integration)", () => {

@@ -1,0 +1,710 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-05T20:53:05.675Z",
+  "task": "T021",
+  "requirements": [
+    "DF-228",
+    "DF-175",
+    "NI-9"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "Canonical persistent settings owner, validated typed ports and migration only."
+    },
+    "qualification": {
+      "owner": "T021",
+      "state": "port-controls-observed",
+      "scope": "Actual private SQLite storage and public sidecar process controls; no installed UI or activated extension claim."
+    },
+    "originalAcceptance": {
+      "state": "OPEN",
+      "owners": [
+        {
+          "requirementId": "DF-228",
+          "implementationOwners": [
+            "T085"
+          ],
+          "qualificationOwners": [
+            "T112",
+            "T118"
+          ],
+          "finalByteOwners": [
+            "T131"
+          ],
+          "state": "OPEN"
+        },
+        {
+          "requirementId": "DF-175",
+          "implementationOwners": [
+            "T071"
+          ],
+          "qualificationOwners": [
+            "T115"
+          ],
+          "finalByteOwners": [
+            "T131"
+          ],
+          "state": "OPEN"
+        },
+        {
+          "requirementId": "NI-9",
+          "implementationOwners": [
+            "T071"
+          ],
+          "qualificationOwners": [
+            "T115"
+          ],
+          "finalByteOwners": [
+            "T131"
+          ],
+          "state": "OPEN"
+        }
+      ]
+    }
+  },
+  "source": {
+    "branch": "codex/v217-local-agent-completion",
+    "baseHead": "0ae0908d880bb4ae44ada2abb08fedd37cc97059",
+    "files": {
+      "core/storage/SettingsValue.ts": "a4d2abcf80b551a02599f1aea7355ac67e074bab690cc5642a967c3585a9934c",
+      "core/storage/SettingsStore.ts": "0fd71c6ca0a5e5cdd9d0a1ef1672247069349c06ad3395aa92b2b3398ed46fa9",
+      "core/coding/SettingsBridge.ts": "a6fabb5fbac43575cbab2f6aa4439948020912b104969c7d77bf6b8ad6095d03",
+      "core/registry/ModelPinRegistry.ts": "3de8ec6425237767ab7ab34bed4a933d3064bff8a9300eea9901095c0a258246",
+      "src/storage/SqliteSettingsStore.ts": "b09145049769c1c741996d643f68d3e182c20524a77cf1de7347ce49b9b25dcb",
+      "desktop/sidecar/src/runtime/settingsRuntime.ts": "7c744b72c8f78134b7a8e85190ed8cd9c5c0c0c09f16ff7c14775407c28eb044",
+      "desktop/sidecar/src/handlers.ts": "b66786a9055817431a22f1895fe70251fc83728752b76494ab3cf0604b9677e2",
+      "desktop/sidecar/src/protocol.ts": "36240b7fb79c29261c98dab4c7e1ae5694b4148e572837ce3ec535469f221026",
+      "desktop/sidecar/src/runtime/codingBootstrap.ts": "2c1861fc288ff7947981ce86672292c4f6e6f096bb4cf7a526fffa4b9dbd10ba",
+      "desktop/sidecar/src/serving/config.ts": "170bdb2854375519c53cd7fc8f08c1e703c259f0ff51935e4b0a8d55d315c998",
+      "desktop/sidecar/src/serving/servingRuntime.ts": "fe1061822fcc17f611d6db4b212e55a16c9eb3cdc4f4641051eafddbd8b73419",
+      "desktop/sidecar/src/coding/sidecarHeadlessTools.ts": "fbd4d86dc66507e749b6f85c02f2fedc8f2e2d134f9672881aaa083d3c3d4559",
+      "desktop/sidecar/src/video/Video2xAdapter.ts": "65b12c817de17f49c8e9d7a3098788415528983ab986bc570fb2e9825ac99102",
+      "desktop/vitest.config.ts": "3fcabd51ebe2381db86e48b5f2e0dc642e8363c87464fe91a6aa11593ca53c08",
+      "tests/integration/storage/settings-port-persistence.test.ts": "0dd2ab3c92b81033c594cad7456781c4e2dbc2ac50ccd4d2360b060fcdb0b8d1",
+      "tests/unit/core/coding/SettingsBridge.test.ts": "f1bbb377f2387318abc32b8ab77aac163b8bdceae7d70d4ad6ebab2e49d1f394",
+      "tests/unit/core/storage/SettingsStore.test.ts": "296f25a44251c934a5be58ca01eb5c28eb50e9ce1e41a2409ae72973c2744959",
+      "desktop/tests/settings-port.test.ts": "aeaa4725db48570f29679f0c24c934eb6eb923c897552c106590d23551403441",
+      "desktop/tests/protocol-zod-upgrade.test.ts": "7efcfb2886b4b5319752d6e20c42fb1ff5e461e93bc816f48af51da8eb54a6ff",
+      "desktop/tests/codingBootstrap.test.ts": "0b0ec6f5d610c1d0ed8b612ac37903e74e6d0c8fe2788898b0e9299918e1cfaf",
+      "desktop/tests/parse-document-settings.test.ts": "c23f0be651684c0ce34f01198718f7ef8cb57e9c41a53af91bb9ee1b88d605de",
+      "desktop/tests/serving-config.test.ts": "014ac6445aee75cf0946ea173a82c2a55d6bcb4527d42dfe3f7c85473c8d9821",
+      "desktop/tests/servingRuntime.test.ts": "66c61609dfa8c7108fcba13d48dfe863cd46d84ed02c4866b298992d19f26a33",
+      "desktop/tests/video-video2x-path-settings.test.ts": "89f38baee01521d8b559fb5fcd037171086cc0ef1f6d011595422e960b935d07",
+      "docs/reference/settings-port.md": "226e2af59b2439fd63116ef0de2bee61324832d8e2268040fd68bb0569ccdf6b",
+      "desktop/tests/sidecar-handlers.test.ts": "36709644b85cbcb50d3f3d452bf8efaab71e816a05bdefc6bd445f87cba15c71"
+    },
+    "taskContractSha256": "f7f54624593f89d59247da3229d384c62874ae4ba99fc32ad41a41b3f3b641bc",
+    "criteriaAnnexSha256": "fe2e78b2fe1270bfb5de592b41f830a69cbff81dd56b56f6fa05977c69ba8898",
+    "bundle": {
+      "path": "C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\desktop\\sidecar\\dist\\main.js",
+      "sha256": "ba6c8f3db04e929ae1df2a06934f99cb703b5a402aadf4b537a3446c84e7b499"
+    },
+    "node": {
+      "path": "C:\\Users\\bdour\\AppData\\Local\\Nexus\\runtime\\node\\node.exe",
+      "sha256": "7447c4ece014aa41fb2ff866c993c708e5a8213a00913cc2ac5049ea3ffc230d"
+    }
+  },
+  "foundationControls": [
+    {
+      "address": "T021#port-control-1",
+      "taskId": "T021",
+      "criterion": "Validated nexus-only JSON get/set port",
+      "scope": "Prerequisite port control only",
+      "constructionState": "observed",
+      "qualificationLimit": "Only this prerequisite port. Hardware/forms, pin eviction and installed application/extension journeys remain OPEN."
+    },
+    {
+      "address": "T021#port-control-2",
+      "taskId": "T021",
+      "criterion": "Equality/no-op and revision-conflict storage",
+      "scope": "Prerequisite port control only",
+      "constructionState": "observed",
+      "qualificationLimit": "Only this prerequisite port. Hardware/forms, pin eviction and installed application/extension journeys remain OPEN."
+    },
+    {
+      "address": "T021#port-control-3",
+      "taskId": "T021",
+      "criterion": "Port restart without claiming UI/forms/eviction",
+      "scope": "Prerequisite port control only",
+      "constructionState": "observed",
+      "qualificationLimit": "Only this prerequisite port. Hardware/forms, pin eviction and installed application/extension journeys remain OPEN."
+    }
+  ],
+  "implementation": [
+    "SqliteSettingsStore in the canonical src/storage owner opens ~/.nexus/settings.sqlite. Existing async consumers and the synchronous revisioned settings bridge use the same rows; runtime operations own and close their connection without a separate cache.",
+    "One-time legacy settings.json migration validates finite JSON, namespace and known hardware/pin values, preserves existing SQLite rows, commits copied rows and migration marker together, and leaves the original legacy bytes untouched. A recorded absent legacy file is not reimported later.",
+    "Typed public get distinguishes missing from stored null. Public set requires expectedRevision; equality is a structural no-op with unchanged timestamp/revision. An immediate transaction checks revisions, returns current committed state on conflict, and rolls back actual storage failures.",
+    "Public generic methods reject non-nexus keys and the existing serving token key. Internal serving ownership remains available through its existing dedicated controls. Domain validation uses existing diffusion tiers and unique model identifiers; no model admission/default or new setting key was added.",
+    "Finite JSON validation rejects undefined, nonfinite numbers, cycles, sparse/accessor/hidden fields and unsupported objects before persistence. Downstream named SettingsValue types replace unchecked generic return assertions; existing consumers narrow values before use.",
+    "Serving, coding bootstrap, document/inbound settings and general handlers reuse the same persistent runtime. Legacy JSON and memory adapters remain compatibility/test components. Model-pin hydration validates loaded data and can retry an earlier storage failure."
+  ],
+  "verification": {
+    "root": {
+      "fullSweep": {
+        "passed": 6859,
+        "failed": 22,
+        "skipped": 12,
+        "reportSha256": "03e6b56f64e5a6bab45f0bd827dedae68e31ceeb2e22c6ba788a55f6815ca50a"
+      },
+      "oneWorkerRerun": {
+        "passed": 148,
+        "failed": 0,
+        "skipped": 0,
+        "reportSha256": "012a8a04164b19826ffb915e756eda56b30a0677f43e719056f10670e0656c80"
+      },
+      "failures": [
+        {
+          "file": "tests/integration/memory-consolidator-large.test.ts",
+          "test": "MemoryConsolidator large-session stress consolidates 10K episodic events in under 15 seconds",
+          "originalFailure": [
+            "AssertionError: expected 19258.5863 to be less than 15000\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/memory-consolidator-large.test.ts:97:23\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          ],
+          "rerun": "passed"
+        },
+        {
+          "file": "tests/integration/releaseSourceGuards.test.ts",
+          "test": "actual release workflow Git guards accepts an annotated tag whose exact source is on main",
+          "originalFailure": [
+            "Error: STACK_TRACE_ERROR\n    at task (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\n    at Object.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\n    at Object.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\n    at chain (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/releaseSourceGuards.test.ts:80:3\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:40\n    at runWithSuite (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:2258:8)\n    at Object.collect (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:10)\n    at Object.collect (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1893:54)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)"
+          ],
+          "rerun": "passed"
+        },
+        {
+          "file": "tests/integration/releaseSourceGuards.test.ts",
+          "test": "actual release workflow Git guards rejects a lightweight tag both before packaging and before publication",
+          "originalFailure": [
+            "Error: STACK_TRACE_ERROR\n    at task (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\n    at Object.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\n    at Object.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\n    at chain (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/releaseSourceGuards.test.ts:89:3\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:40\n    at runWithSuite (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:2258:8)\n    at Object.collect (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:10)\n    at Object.collect (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1893:54)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)"
+          ],
+          "rerun": "passed"
+        },
+        {
+          "file": "tests/integration/releaseSourceGuards.test.ts",
+          "test": "actual release workflow Git guards rejects an otherwise matching annotated release outside reviewed main history",
+          "originalFailure": [
+            "Error: STACK_TRACE_ERROR\n    at task (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\n    at Object.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\n    at Object.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\n    at chain (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/releaseSourceGuards.test.ts:99:3\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:40\n    at runWithSuite (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:2258:8)\n    at Object.collect (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:10)\n    at Object.collect (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1893:54)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)"
+          ],
+          "rerun": "passed"
+        },
+        {
+          "file": "tests/integration/agents/swarm-orchestration.test.ts",
+          "test": "integration: swarm orchestration dispatches write-capable nodes in worktrees (T010) dispatches a write-capable node into an isolated worktree, leaving the shared workspace untouched",
+          "originalFailure": [
+            "Error: STACK_TRACE_ERROR\n    at task (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\n    at Object.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\n    at Object.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\n    at chain (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/agents/swarm-orchestration.test.ts:70:3\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:40\n    at runWithSuite (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:2258:8)\n    at Object.collect (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:10)\n    at Object.collect (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1893:54)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)"
+          ],
+          "rerun": "passed"
+        },
+        {
+          "file": "tests/integration/agents/swarm-orchestration.test.ts",
+          "test": "integration: swarm orchestration dispatches write-capable nodes in worktrees (T010) removes the isolation worktree when the dispatched node leaves it unchanged",
+          "originalFailure": [
+            "Error: STACK_TRACE_ERROR\n    at task (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\n    at Object.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\n    at Object.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\n    at chain (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/agents/swarm-orchestration.test.ts:108:3\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:40\n    at runWithSuite (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:2258:8)\n    at Object.collect (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:10)\n    at Object.collect (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1893:54)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)"
+          ],
+          "rerun": "passed"
+        },
+        {
+          "file": "tests/integration/agents/worktree-isolation.test.ts",
+          "test": "integration: worktree-isolated parallel sub-agent execution (A10) creates a detached worktree from HEAD and removes it when left unchanged",
+          "originalFailure": [
+            "Error: STACK_TRACE_ERROR\n    at task (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\n    at Object.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\n    at Object.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\n    at chain (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/agents/worktree-isolation.test.ts:61:3\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:40\n    at runWithSuite (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:2258:8)\n    at Object.collect (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:10)\n    at Object.collect (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1893:54)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)"
+          ],
+          "rerun": "passed"
+        },
+        {
+          "file": "tests/integration/agents/worktree-isolation.test.ts",
+          "test": "integration: worktree-isolated parallel sub-agent execution (A10) retains a worktree the sub-agent modified",
+          "originalFailure": [
+            "Error: STACK_TRACE_ERROR\n    at task (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\n    at Object.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\n    at Object.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\n    at chain (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/agents/worktree-isolation.test.ts:82:3\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:40\n    at runWithSuite (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:2258:8)\n    at Object.collect (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:10)\n    at Object.collect (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1893:54)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)"
+          ],
+          "rerun": "passed"
+        },
+        {
+          "file": "tests/integration/agents/worktree-isolation.test.ts",
+          "test": "integration: worktree-isolated parallel sub-agent execution (A10) two parallel write-capable run_terminal executions in separate worktrees do not collide",
+          "originalFailure": [
+            "Error: STACK_TRACE_ERROR\n    at task (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\n    at Object.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\n    at Object.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\n    at chain (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/agents/worktree-isolation.test.ts:98:3\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:40\n    at runWithSuite (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:2258:8)\n    at Object.collect (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:10)\n    at Object.collect (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1893:54)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)"
+          ],
+          "rerun": "passed"
+        },
+        {
+          "file": "tests/integration/agents/worktree-isolation.test.ts",
+          "test": "integration: worktree-isolated parallel sub-agent execution (A10) SubAgentManager.run with isolate routes the sub-agent's run_terminal into a worktree",
+          "originalFailure": [
+            "Error: STACK_TRACE_ERROR\n    at task (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\n    at Object.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\n    at Object.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\n    at chain (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/agents/worktree-isolation.test.ts:130:3\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:40\n    at runWithSuite (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:2258:8)\n    at Object.collect (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:10)\n    at Object.collect (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1893:54)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)"
+          ],
+          "rerun": "passed"
+        },
+        {
+          "file": "tests/integration/agents/worktree-read-rooting.test.ts",
+          "test": "integration: write-then-read parity inside an isolated worktree (T012) a worktree-isolated sub-agent reads back its own run_terminal write",
+          "originalFailure": [
+            "Error: STACK_TRACE_ERROR\n    at task (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\n    at Object.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\n    at Object.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\n    at chain (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/agents/worktree-read-rooting.test.ts:125:3\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:40\n    at runWithSuite (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:2258:8)\n    at Object.collect (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:10)\n    at Object.collect (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1893:54)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)"
+          ],
+          "rerun": "passed"
+        },
+        {
+          "file": "tests/integration/golden/golden-runner-end-to-end.test.ts",
+          "test": "golden runner end-to-end (dry path) materializes a real snapshot and reports failure for the untouched tree",
+          "originalFailure": [
+            "Error: EPERM, Permission denied: \\\\?\\C:\\Users\\bdour\\AppData\\Local\\Temp\\golden-multi-file-rename-01-RmCkxF '\\\\?\\C:\\Users\\bdour\\AppData\\Local\\Temp\\golden-multi-file-rename-01-RmCkxF'\n    at Proxy.rmSync (node:fs:1235:18)\n    at cleanupGoldenSnapshot (C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/modules/coding/evaluation/goldenSnapshot.ts:132:6)\n    at runGoldenTask (C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/modules/coding/evaluation/GoldenTaskRunner.ts:227:33)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/golden/golden-runner-end-to-end.test.ts:35:20\n    at async file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          ],
+          "rerun": "passed"
+        },
+        {
+          "file": "tests/integration/golden/golden-runner-end-to-end.test.ts",
+          "test": "golden runner end-to-end (mock-live path) runs an injected driver that creates the expected file and passes the criteria",
+          "originalFailure": [
+            "Error: STACK_TRACE_ERROR\n    at task (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\n    at Object.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\n    at Object.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\n    at chain (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/golden/golden-runner-end-to-end.test.ts:48:3\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:40\n    at runWithSuite (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:2258:8)\n    at Object.collect (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:10)\n    at Object.collect (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1893:54)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)"
+          ],
+          "rerun": "passed"
+        },
+        {
+          "file": "tests/integration/golden/golden-runner-end-to-end.test.ts",
+          "test": "golden runner end-to-end (mock-live path) uses a caller-provided baseDir for the throwaway workspace",
+          "originalFailure": [
+            "Error: EBUSY: resource busy or locked, rmdir 'C:\\Users\\bdour\\AppData\\Local\\Temp\\golden-e2e-base-xaCQwf\\golden-testgen-unit-function-01-ZUNffg'"
+          ],
+          "rerun": "passed"
+        },
+        {
+          "file": "tests/unit/evaluation/goldenSnapshot.test.ts",
+          "test": "materializeGoldenSnapshot does not copy or execute a personal Git template in a disposable snapshot",
+          "originalFailure": [
+            "Error: EPERM, Permission denied: \\\\?\\C:\\Users\\bdour\\AppData\\Local\\Temp\\golden-snap-base-0BoAMo\\golden-template-isolation-H7u24N '\\\\?\\C:\\Users\\bdour\\AppData\\Local\\Temp\\golden-snap-base-0BoAMo\\golden-template-isolation-H7u24N'\n    at Proxy.rmSync (node:fs:1235:18)\n    at cleanupGoldenSnapshot (C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/modules/coding/evaluation/goldenSnapshot.ts:132:6)\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/unit/evaluation/goldenSnapshot.test.ts:97:9\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)",
+            "Error: EBUSY: resource busy or locked, rmdir 'C:\\Users\\bdour\\AppData\\Local\\Temp\\golden-snap-base-0BoAMo\\golden-template-isolation-H7u24N'"
+          ],
+          "rerun": "passed"
+        },
+        {
+          "file": "tests/unit/hooks/check-git-control-plane.test.ts",
+          "test": "check-git-control-plane hook blocks when on master branch",
+          "originalFailure": [
+            "Error: STACK_TRACE_ERROR\n    at task (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\n    at Object.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\n    at Object.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\n    at chain (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/unit/hooks/check-git-control-plane.test.ts:90:3\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:40\n    at runWithSuite (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:2258:8)\n    at Object.collect (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:10)\n    at Object.collect (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1893:54)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)"
+          ],
+          "rerun": "passed"
+        },
+        {
+          "file": "tests/unit/hooks/check-git-control-plane.test.ts",
+          "test": "check-git-control-plane hook allows on a feature branch with a clean working tree",
+          "originalFailure": [
+            "Error: STACK_TRACE_ERROR\n    at task (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\n    at Object.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\n    at Object.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\n    at chain (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/unit/hooks/check-git-control-plane.test.ts:102:3\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:40\n    at runWithSuite (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:2258:8)\n    at Object.collect (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:10)\n    at Object.collect (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1893:54)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)"
+          ],
+          "rerun": "passed"
+        },
+        {
+          "file": "tests/unit/hooks/check-git-control-plane.test.ts",
+          "test": "check-git-control-plane hook blocks when too many files are dirty",
+          "originalFailure": [
+            "Error: STACK_TRACE_ERROR\n    at task (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\n    at Object.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\n    at Object.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\n    at chain (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/unit/hooks/check-git-control-plane.test.ts:113:3\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:40\n    at runWithSuite (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:2258:8)\n    at Object.collect (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:10)\n    at Object.collect (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1893:54)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)"
+          ],
+          "rerun": "passed"
+        },
+        {
+          "file": "tests/unit/llm/toolHistory.test.ts",
+          "test": "native tool history never splits a native batch during regenerate",
+          "originalFailure": [
+            "Error: STACK_TRACE_ERROR\n    at task (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\n    at Object.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\n    at Object.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\n    at Object.chain (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:7\n    at Array.forEach (<anonymous>)\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:2021:10\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/unit/llm/toolHistory.test.ts:79:96\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:40\n    at runWithSuite (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:2258:8)"
+          ],
+          "rerun": "passed"
+        },
+        {
+          "file": "tests/unit/scripts/evaluate-local-embeddings.test.ts",
+          "test": "local embedding evaluation evidence boundary refuses overwriting existing evidence through the real CLI",
+          "originalFailure": [
+            "AssertionError: expected null to be 2 // Object.is equality\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/unit/scripts/evaluate-local-embeddings.test.ts:69:27\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64"
+          ],
+          "rerun": "passed"
+        },
+        {
+          "file": "tests/unit/scripts/evaluate-local-embeddings.test.ts",
+          "test": "local embedding evaluation evidence boundary reconstructs frozen source content from Git after later product work changes the checkout",
+          "originalFailure": [
+            "Error: STACK_TRACE_ERROR\n    at task (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\n    at Object.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\n    at Object.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\n    at chain (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/unit/scripts/evaluate-local-embeddings.test.ts:90:3\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:40\n    at runWithSuite (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:2258:8)\n    at Object.collect (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:10)\n    at Object.collect (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1893:54)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)"
+          ],
+          "rerun": "passed"
+        },
+        {
+          "file": "tests/unit/core/generations/GenerationDatabase.test.ts",
+          "test": "contentHashFile streams the complete file into the same SHA-256 as in-memory hashing",
+          "originalFailure": [
+            "Error: STACK_TRACE_ERROR\n    at task (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\n    at Object.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\n    at Object.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\n    at chain (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/unit/core/generations/GenerationDatabase.test.ts:992:3\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:40\n    at runWithSuite (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:2258:8)\n    at Object.collect (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:10)\n    at Object.collect (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1893:54)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)"
+          ],
+          "rerun": "passed"
+        }
+      ],
+      "claim": "Full sweep plus explicit passing reruns; not a single all-green full sweep."
+    },
+    "desktop": {
+      "fullSweep": {
+        "passed": 2490,
+        "failed": 3,
+        "skipped": 1,
+        "reportSha256": "d3bb2fe116ecd3bde44c9630e8c19ee67b82b9f2d53524fe5da5df80534ee485"
+      },
+      "oneWorkerRerun": {
+        "passed": 149,
+        "failed": 0,
+        "skipped": 1,
+        "reportSha256": "76e70a71fcef589103a0ef65dc1349de3c7db7cdd0254bc4d1b4638d7027782e"
+      },
+      "failures": [
+        {
+          "file": "desktop/tests/CodingPage.test.tsx",
+          "test": "CodingPage stops the actual guarded runner from the second-write dialog and preserves one partial turn",
+          "originalFailure": [
+            "Error: Unable to find an element by: [data-testid=\"coding-tool-approval\"]\n\nIgnored nodes: comments, script, style\n\u001b[36m<body>\u001b[39m\n  \u001b[36m<div>\u001b[39m\n    \u001b[36m<section\u001b[39m\n      \u001b[33mdata-testid\u001b[39m=\u001b[32m\"coding-page\"\u001b[39m\n      \u001b[33mstyle\u001b[39m=\u001b[32m\"flex: 1 1 0%; display: flex; flex-direction: column; min-height: 0px; color: var(--fg-0);\"\u001b[39m\n    \u001b[36m>\u001b[39m\n      \u001b[36m<div\u001b[39m\n        \u001b[33maria-label\u001b[39m=\u001b[32m\"Agent sessions\"\u001b[39m\n        \u001b[33mdata-history-collapsed\u001b[39m=\u001b[32m\"false\"\u001b[39m\n        \u001b[33mdata-testid\u001b[39m=\u001b[32m\"coding-history-pane\"\u001b[39m\n        \u001b[33mstyle\u001b[39m=\u001b[32m\"flex: 1 1 0%; min-height: 0px; display: flex; flex-direction: column;\"\u001b[39m\n      \u001b[36m>\u001b[39m\n        \u001b[36m<div\u001b[39m\n          \u001b[33mdata-collapsed\u001b[39m=\u001b[32m\"false\"\u001b[39m\n          \u001b[33mdata-testid\u001b[39m=\u001b[32m\"folder-tree\"\u001b[39m\n          \u001b[33mstyle\u001b[39m=\u001b[32m\"\"\u001b[39m\n        \u001b[36m>\u001b[39m\n          \u001b[36m<header\u001b[39m\n            \u001b[33mdata-testid\u001b[39m=\u001b[32m\"folder-tree-header\"\u001b[39m\n            \u001b[33mstyle\u001b[39m=\u001b[32m\"display: flex; flex-direction: row; justify-content: space-between; align-items: center; padding-top: 0px; gap: var(--space-1);\"\u001b[39m\n          \u001b[36m>\u001b[39m\n            \u001b[36m<span\u001b[39m\n              \u001b[33mdata-testid\u001b[39m=\u001b[32m\"folder-tree-title\"\u001b[39m\n              \u001b[33mstyle\u001b[39m=\u001b[32m\"color: var(--fg-1); font-size: var(--text-sm);\"\u001b[39m\n            \u001b[36m>\u001b[39m\n              \u001b[0mSessions\u001b[0m\n            \u001b[36m</span>\u001b[39m\n            \u001b[36m<span\u001b[39m\n              \u001b[33mstyle\u001b[39m=\u001b[32m\"display: flex; flex-direction: row; gap: 2px; align-items: center;\"\u001b[39m\n            \u001b[36m>\u001b[39m\n              \u001b[36m<button\u001b[39m\n                \u001b[33maria-label\u001b[39m=\u001b[32m\"New session\"\u001b[39m\n                \u001b[33mdata-testid\u001b[39m=\u001b[32m\"folder-tree-new-chat\"\u001b[39m\n                \u001b[33mstyle\u001b[39m=\u001b[32m\"background: transparent; border: medium; color: var(--fg-muted); cursor: pointer; padding: var(--space-1);\"\u001b[39m\n                \u001b[33mtitle\u001b[39m=\u001b[32m\"New session\"\u001b[39m\n                \u001b[33mtype\u001b[39m=\u001b[32m\"button\"\u001b[39m\n              \u001b[36m>\u001b[39m\n                \u001b[36m<svg\u001b[39m\n                  \u001b[33maria-hidden\u001b[39m=\u001b[32m\"true\"\u001b[39m\n                  \u001b[33mclass\u001b[39m=\u001b[32m\"lucide lucide-message-circle-plus\"\u001b[39m\n                  \u001b[33mfill\u001b[39m=\u001b[32m\"none\"\u001b[39m\n                  \u001b[33mheight\u001b[39m=\u001b[32m\"12\"\u001b[39m\n                  \u001b[33mstroke\u001b[39m=\u001b[32m\"currentColor\"\u001b[39m\n                  \u001b[33mstroke-linecap\u001b[39m=\u001b[32m\"round\"\u001b[39m\n                  \u001b[33mstroke-linejoin\u001b[39m=\u001b[32m\"round\"\u001b[39m\n                  \u001b[33mstroke-width\u001b[39m=\u001b[32m\"2\"\u001b[39m\n                  \u001b[33mviewBox\u001b[39m=\u001b[32m\"0 0 24 24\"\u001b[39m\n                  \u001b[33mwidth\u001b[39m=\u001b[32m\"12\"\u001b[39m\n                  \u001b[33mxmlns\u001b[39m=\u001b[32m\"http://www.w3.org/2000/svg\"\u001b[39m\n                \u001b[36m>\u001b[39m\n                  \u001b[36m<path\u001b[39m\n                    \u001b[33md\u001b[39m=\u001b[32m\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\"\u001b[39m\n                  \u001b[36m/>\u001b[39m\n                  \u001b[36m<path\u001b[39m\n                    \u001b[33md\u001b[39m=\u001b[32m\"M8 12h8\"\u001b[39m\n                  \u001b[36m/>\u001b[39m\n                  \u001b[36m<path\u001b[39m\n                    \u001b[33md\u001b[39m=\u001b[32m\"M12 8v8\"\u001b[39m\n                  \u001b[36m/>\u001b[39m\n                \u001b[36m</svg>\u001b[39m\n              \u001b[36m</button>\u001b[39m\n              \u001b[36m<button\u001b[39m\n                \u001b[33maria-label\u001b[39m=\u001b[32m\"Archive all\"\u001b[39m\n                \u001b[33mdata-testid\u001b[39m=\u001b[32m\"folder-tree-archive-all\"\u001b[39m\n                \u001b[33mstyle\u001b[39m=\u001b[32m\"background: transparent; border: medium; color: var(--fg-muted); cursor: pointer; padding: var(--space-1);\"\u001b[39m\n                \u001b[33mtitle\u001b[39m=\u001b[32m\"Archive all\"\u001b[39m\n                \u001b[33mtype\u001b[39m=\u001b[32m\"button\"\u001b[39m\n              \u001b[36m>\u001b[39m\n                \u001b[36m<svg\u001b[39m\n                  \u001b[33maria-hidden\u001b[39m=\u001b[32m\"true\"\u001b[39m\n                  \u001b[33mclass\u001b[39m=\u001b[32m\"lucide lucide-archive\"\u001b[39m\n                  \u001b[33mfill\u001b[39m=\u001b[32m\"none\"\u001b[39m\n                  \u001b[33mheight\u001b[39m=\u001b[32m\"12\"\u001b[39m\n                  \u001b[33mstroke\u001b[39m=\u001b[32m\"currentColor\"\u001b[39m\n                  \u001b[33mstroke-linecap\u001b[39m=\u001b[32m\"round\"\u001b[39m\n                  \u001b[33mstroke-linejoin\u001b[39m=\u001b[32m\"round\"\u001b[39m\n                  \u001b[33mstroke-width\u001b[39m=\u001b[32m\"2\"\u001b[39m\n                  \u001b[33mviewBox\u001b[39m=\u001b[32m\"0 0 24 24\"\u001b[39m\n                  \u001b[33mwidth\u001b[39m=\u001b[32m\"12\"\u001b[39m\n                  \u001b[33mxmlns\u001b[39m=\u001b[32m\"http://www.w3.org/2000/svg\"\u001b[39m\n                \u001b[36m>\u001b[39m\n                  \u001b[36m<rect\u001b[39m\n                    \u001b[33mheight\u001b[39m=\u001b[32m\"5\"\u001b[39m\n                    \u001b[33mrx\u001b[39m=\u001b[32m\"1\"\u001b[39m\n                    \u001b[33mwidth\u001b[39m=\u001b[32m\"20\"\u001b[39m\n                    \u001b[33mx\u001b[39m=\u001b[32m\"2\"\u001b[39m\n                    \u001b[33my\u001b[39m=\u001b[32m\"3\"\u001b[39m\n                  \u001b[36m/>\u001b[39m\n                  \u001b[36m<path\u001b[39m\n                    \u001b[33md\u001b[39m=\u001b[32m\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\"\u001b[39m\n                  \u001b[36m/>\u001b[39m\n                  \u001b[36m<path\u001b[39m\n                    \u001b[33md\u001b[39m=\u001b[32m\"M10 12h4\"\u001b[39m\n                  \u001b[36m/>\u001b[39m\n                \u001b[36m</svg>\u001b[39m\n              \u001b[36m</button>\u001b[39m\n              \u001b[36m<button\u001b[39m\n                \u001b[33maria-label\u001b[39m=\u001b[32m\"Delete all\"\u001b[39m\n                \u001b[33mdata-testid\u001b[39m=\u001b[32m\"folder-tree-delete-all\"\u001b[39m\n                \u001b[33mstyle\u001b[39m=\u001b[32m\"background: transparent; border: medium; color: var(--fg-muted); cursor: pointer; padding: var(--space-1);\"\u001b[39m\n                \u001b[33mtitle\u001b[39m=\u001b[32m\"Delete all\"\u001b[39m\n                \u001b[33mtype\u001b[39m=\u001b[32m\"button\"\u001b[39m\n              \u001b[36m>\u001b[39m\n                \u001b[36m<svg\u001b[39m\n                  \u001b[33maria-hidden\u001b[39m=\u001b[32m\"true\"\u001b[39m\n                  \u001b[33mclass\u001b[39m=\u001b[32m\"lucide lucide-trash2\"\u001b[39m\n                  \u001b[33mfill\u001b[39m=\u001b[32m\"none\"\u001b[39m\n                  \u001b[33mheight\u001b[39m=\u001b[32m\"12\"\u001b[39m\n                  \u001b[33mstroke\u001b[39m=\u001b[32m\"currentColor\"\u001b[39m\n                  \u001b[33mstroke-linecap\u001b[39m=\u001b[32m\"round\"\u001b[39m\n                  \u001b[33mstroke-linejoin\u001b[39m=\u001b[32m\"round\"\u001b[39m\n                  \u001b[33mstroke-width\u001b[39m=\u001b[32m\"2\"\u001b[39m\n                  \u001b[33mviewBox\u001b[39m=\u001b[32m\"0 0 24 24\"\u001b[39m\n                  \u001b[33mwidth\u001b[39m=\u001b[32m\"12\"\u001b[39m\n                  \u001b[33mxmlns\u001b[39m=\u001b[32m\"http://www.w3.org/2000/svg\"\u001b[39m\n                \u001b[36m>\u001b[39m\n                  \u001b[36m<path\u001b[39m\n                    \u001b[33md\u001b[39m=\u001b[32m\"M3 6h18\"\u001b[39m\n                  \u001b[36m/>\u001b[39m\n                  \u001b[36m<path\u001b[39m\n                    \u001b[33md\u001b[39m=\u001b[32m\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\"\u001b[39m\n                  \u001b[36m/>\u001b[39m\n                  \u001b[36m<path\u001b[39m\n                    \u001b[33md\u001b[39m=\u001b[32m\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\"\u001b[39m\n                  \u001b[36m/>\u001b[39m\n                  \u001b[36m<line\u001b[39m\n                    \u001b[33mx1\u001b[39m=\u001b[32m\"10\"\u001b[39m\n                    \u001b[33mx2\u001b[39m=\u001b[32m\"10\"\u001b[39m\n                    \u001b[33my1\u001b[39m=\u001b[32m\"11\"\u001b[39m\n                    \u001b[33my2\u001b[39m=\u001b[32m\"17\"\u001b[39m\n                  \u001b[36m/>\u001b[39m\n                  \u001b[36m<line\u001b[39m\n                    \u001b[33mx1\u001b[39m=\u001b[32m\"14\"\u001b[39m\n                    \u001b[33mx2\u001b[39m=\u001b[32m\"14\"\u001b[39m\n                    \u001b[33my1\u001b[39m=\u001b[32m\"11\"\u001b[39m\n                    \u001b[33my2\u001b[39m=\u001b[32m\"17\"\u001b[39m\n                  \u001b[36m/>\u001b[39m\n                \u001b[36m</svg>\u001b[39m\n              \u001b[36m</button...\n    at waitForWrapper (C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\node_modules\\@testing-library\\dom\\dist\\wait-for.js:163:27)\n    at C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\node_modules\\@testing-library\\dom\\dist\\query-helpers.js:86:33\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/desktop/tests/CodingPage.test.tsx:1222:34\n    at async file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          ],
+          "rerun": "passed"
+        },
+        {
+          "file": "desktop/tests/sidecar-handlers.test.ts",
+          "test": "sidecar handlers declared-but-unimplemented methods throw NotImplementedError",
+          "originalFailure": [
+            "Error: expected ZodError: [\n  {\n    \"expected\": \"string\",… { …(2) } to be an instance of NotImplementedError\n    at _Assertion.__VITEST_REJECTS__ (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/chai/index.js:1696:22)\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/desktop/tests/sidecar-handlers.test.ts:243:41\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          ],
+          "rerun": "passed"
+        },
+        {
+          "file": "desktop/tests/video2x-adapter.test.ts",
+          "test": "Video2X staged execution fails closed for a preset already proven unavailable while other presets remain usable",
+          "originalFailure": [
+            "Error: STACK_TRACE_ERROR\n    at task (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\n    at Object.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\n    at Object.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\n    at chain (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/desktop/tests/video2x-adapter.test.ts:1496:3\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:40\n    at runWithSuite (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:2258:8)\n    at Object.collect (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:10)\n    at Object.collect (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1893:54)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)"
+          ],
+          "rerun": "passed"
+        }
+      ],
+      "claim": "Full sweep plus explicit passing reruns; not a single all-green full sweep."
+    },
+    "focusedDesktop": {
+      "passed": 71,
+      "failed": 0,
+      "skipped": 0,
+      "reportSha256": "b6206fe12a9fd3dfa9816c20a60b2a41f06ee47bd1a27eb9108df17d1f2ddb68"
+    },
+    "actualRpc": {
+      "observedAt": "2026-11-05T20:46:32.401Z",
+      "boundary": "rebuilt Node22 sidecar public stdio RPC, private SQLite profile, two launches and real independent SQLite write lock",
+      "privateHome": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-settings-rpc-dPg9cR",
+      "calls": [
+        {
+          "method": "settings.get",
+          "params": {
+            "key": "nexus.diffusion.tierOverride"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "key": "nexus.diffusion.tierOverride",
+              "exists": true,
+              "value": "diffusion-low",
+              "revision": 2
+            }
+          }
+        },
+        {
+          "method": "settings.set",
+          "params": {
+            "key": "nexus.diffusion.tierOverride",
+            "value": "diffusion-mid",
+            "expectedRevision": 2
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "key": "nexus.diffusion.tierOverride",
+              "exists": true,
+              "value": "diffusion-mid",
+              "revision": 3,
+              "state": "saved"
+            }
+          }
+        },
+        {
+          "method": "settings.set",
+          "params": {
+            "key": "nexus.diffusion.tierOverride",
+            "value": "diffusion-mid",
+            "expectedRevision": 3
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "result": {
+              "key": "nexus.diffusion.tierOverride",
+              "exists": true,
+              "value": "diffusion-mid",
+              "revision": 3,
+              "state": "unchanged"
+            }
+          }
+        },
+        {
+          "method": "settings.set",
+          "params": {
+            "key": "nexus.diffusion.tierOverride",
+            "value": "diffusion-high",
+            "expectedRevision": 2
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "result": {
+              "state": "conflict",
+              "current": {
+                "key": "nexus.diffusion.tierOverride",
+                "exists": true,
+                "value": "diffusion-mid",
+                "revision": 3
+              },
+              "message": "Settings changed. Reload the committed value before retrying."
+            }
+          }
+        },
+        {
+          "method": "settings.set",
+          "params": {
+            "key": "wrong.namespace",
+            "value": true,
+            "expectedRevision": 3
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 5,
+            "error": {
+              "code": -32603,
+              "message": "[\n  {\n    \"code\": \"custom\",\n    \"path\": [\n      \"key\"\n    ],\n    \"message\": \"Use a supported nexus.* settings key; secrets use their dedicated controls.\"\n  }\n]"
+            }
+          }
+        },
+        {
+          "method": "settings.set",
+          "params": {
+            "key": "nexus.diffusion.tierOverride",
+            "value": "unknown-tier",
+            "expectedRevision": 3
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 6,
+            "error": {
+              "code": -32603,
+              "message": "Diffusion tier override must be null or an existing diffusion tier."
+            }
+          }
+        },
+        {
+          "method": "settings.set",
+          "params": {
+            "key": "nexus.llm.modelPins",
+            "value": [
+              "duplicate",
+              "duplicate"
+            ],
+            "expectedRevision": 3
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 7,
+            "error": {
+              "code": -32603,
+              "message": "Model pins must be unique, nonempty model identifiers."
+            }
+          }
+        },
+        {
+          "method": "settings.set",
+          "params": {
+            "key": "nexus.diffusion.tierOverride",
+            "value": null
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 8,
+            "error": {
+              "code": -32603,
+              "message": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"expectedRevision\"\n    ],\n    \"message\": \"Invalid input: expected number, received undefined\"\n  }\n]"
+            }
+          }
+        },
+        {
+          "method": "settings.set",
+          "params": {
+            "key": "nexus.serving.token",
+            "value": "refused",
+            "expectedRevision": 3
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 9,
+            "error": {
+              "code": -32603,
+              "message": "[\n  {\n    \"code\": \"custom\",\n    \"path\": [\n      \"key\"\n    ],\n    \"message\": \"Use a supported nexus.* settings key; secrets use their dedicated controls.\"\n  }\n]"
+            }
+          }
+        },
+        {
+          "method": "settings.get",
+          "params": {
+            "key": "nexus.serving.token"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 10,
+            "error": {
+              "code": -32603,
+              "message": "[\n  {\n    \"code\": \"custom\",\n    \"path\": [\n      \"key\"\n    ],\n    \"message\": \"Use a supported nexus.* settings key; secrets use their dedicated controls.\"\n  }\n]"
+            }
+          }
+        },
+        {
+          "method": "settings.get",
+          "params": {
+            "key": "nexus.diffusion.tierOverride"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 11,
+            "result": {
+              "key": "nexus.diffusion.tierOverride",
+              "exists": true,
+              "value": "diffusion-mid",
+              "revision": 3
+            }
+          }
+        },
+        {
+          "method": "settings.set",
+          "params": {
+            "key": "nexus.diffusion.tierOverride",
+            "value": "diffusion-high",
+            "expectedRevision": 3
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 12,
+            "error": {
+              "code": -32030,
+              "message": "Settings storage is busy. Wait for the other settings operation to finish, then reload and retry."
+            }
+          }
+        },
+        {
+          "method": "settings.get",
+          "params": {
+            "key": "nexus.diffusion.tierOverride"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 13,
+            "result": {
+              "key": "nexus.diffusion.tierOverride",
+              "exists": true,
+              "value": "diffusion-mid",
+              "revision": 3
+            }
+          }
+        },
+        {
+          "method": "settings.get",
+          "params": {
+            "key": "nexus.diffusion.tierOverride"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "key": "nexus.diffusion.tierOverride",
+              "exists": true,
+              "value": "diffusion-mid",
+              "revision": 3
+            }
+          }
+        },
+        {
+          "method": "settings.get",
+          "params": {
+            "key": "nexus.llm.modelPins"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "key": "nexus.llm.modelPins",
+              "exists": false,
+              "value": null,
+              "revision": 3
+            }
+          }
+        },
+        {
+          "method": "settings.set",
+          "params": {
+            "key": "nexus.llm.modelPins",
+            "value": [],
+            "expectedRevision": 3
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "result": {
+              "key": "nexus.llm.modelPins",
+              "exists": true,
+              "value": [],
+              "revision": 4,
+              "state": "saved"
+            }
+          }
+        }
+      ],
+      "processes": [
+        {
+          "pid": 41668,
+          "exitCode": 0,
+          "stderrSha256": "33302dc438f1020a5f3ae98b710581cd1678fd94963aab4a14e145a82f106d1a"
+        },
+        {
+          "pid": 33580,
+          "exitCode": 0,
+          "stderrSha256": "48cb8c1999473030e5d5e2765596ceab0273b251f73f38ff5596dd4af2537e9c"
+        }
+      ],
+      "receiptSha256": "d53213f8c31ed6963c44117f9706bb0b3d983ffe34888c57d59adff234d5e27d",
+      "inferenceCalls": 0,
+      "paidServiceCalls": 0,
+      "originalRuntimePortUsed": false
+    },
+    "checks": {
+      "rootTypes": "tsc -b: exit 0",
+      "desktopTypes": "tsc --noEmit: exit 0",
+      "targetedLint": "Canonical storage source and 16 desktop source/test files: exit 0",
+      "sidecarBuild": "Final sidecar build: exit 0; actual Node22 ABI SQLite controls observed",
+      "whitespace": "git diff --check: exit 0"
+    },
+    "typedBoundaryAudit": {
+      "scope": "Changed settings paths only",
+      "unknown": "Named JSON and SQLite row parsers, IPC request boundary and error causes",
+      "assertions": "New settings owner/ports use runtime narrowing; retained const tuple assertions only",
+      "testEnvironment": "Desktop vscode alias points to the actual existing sidecar logger shim; no whole-module settings mock or fake successful store."
+    },
+    "diagnosedContractTests": {
+      "focusedInitial": {
+        "passed": 47,
+        "failed": 1,
+        "skipped": 0,
+        "reportSha256": "a53d240479f9ae15fea698eafe734a0180f546f94ff5dd8c0bdc17d89d8c6b1a",
+        "cause": "Old coding bootstrap assertion expected JSON writes; corrected to assert actual canonical SQLite persistence and rehydration after restart."
+      },
+      "fullInitial": "The unimplemented-method inventory still included settings.get/set. Added these two implemented methods to its existing exclusion list; new actual persistent handler tests prove their contracts. Other desktop failures passed a one-worker rerun."
+    }
+  },
+  "limits": [
+    "T021 is prerequisite participation only. DF-175 and NI-9 remain with T071/T115; DF-228 remains with T085 and T112/T118. Final-byte acceptance remains T131. No original requirement state is closed here.",
+    "Installed application/extension restart, settings routes/forms, real hardware behavior and Keep Loaded/eviction are not qualified. Existing ModelPinRegistry mutation/concurrent consumer behavior remains with its feature owner; the storage port does not silently accept it.",
+    "The legacy data-transfer category still exports settings.json. T086 must use a consistent canonical settings snapshot for export/restore; the retained legacy file is not current settings.",
+    "Full sweeps contain recorded load/time/temporary-file failures. Each failed assertion is reconciled to a passing one-worker rerun without changing limits, thresholds or implementation. This is not a claim that the initial full sweeps were green.",
+    "No paid inference/services, model admissions/default changes, new runtime setting keys, global hooks, remote CI, signed approval edits or use of private runtime port 11567. docs/DEVLOG.md remains untouched and unaccepted."
+  ]
+}

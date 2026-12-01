@@ -125,17 +125,83 @@ def normalize_tag(tag: str | None) -> str:
     return text
 
 
+LOCK_PATH = INSTALLER_ROOT / "build" / "versions.lock.json"
+PLACEHOLDER_SHA256 = "0" * 64
+
+
+class SnapshotError(Exception):
+    """A catalog or pin that must not become a bundled snapshot."""
+
+
 def _tar_filter(info: tarfile.TarInfo) -> tarfile.TarInfo | None:
     parts = Path(info.name).parts
     if any(part in EXCLUDED_NAMES for part in parts):
         return None
+    # v2.17.0 T047 (DF-81): a catalog holds only regular files and directories.
+    # Packing a link would ship a pointer into the build host (or a hardlink
+    # alias), so refuse instead of packing it.
+    if info.issym() or info.islnk():
+        raise SnapshotError(
+            f"catalog entry is a link, refusing to pack it: {info.name}"
+        )
+    if not (info.isfile() or info.isdir()):
+        raise SnapshotError(
+            f"catalog entry is not a regular file or directory: {info.name}"
+        )
     # Normalize ownership so the archive is reproducible across build hosts.
     info.uid = info.gid = 0
     info.uname = info.gname = ""
     return info
 
 
-def build_snapshot(catalog: Path, out_dir: Path, *, require_latest: bool = True) -> int:
+def load_hub_pin(lock: Path = LOCK_PATH) -> dict[str, str]:
+    """The pinned Hub release (`common.nexus_hub`: tag, url, sha256)."""
+    data = json.loads(lock.read_text(encoding="utf-8"))
+    pin = data.get("common", {}).get("nexus_hub")
+    if not isinstance(pin, dict) or not all(
+        isinstance(pin.get(k), str) for k in ("tag", "url", "sha256")
+    ):
+        raise SnapshotError(
+            f"{lock} has no complete common.nexus_hub pin (tag, url, sha256)"
+        )
+    sha = pin["sha256"].lower()
+    if (
+        len(sha) != 64
+        or any(c not in "0123456789abcdef" for c in sha)
+        or sha == PLACEHOLDER_SHA256
+    ):
+        raise SnapshotError(
+            "the Nexus-Hub pin has a placeholder or malformed sha256; "
+            "pin the real release archive"
+        )
+    return {"tag": pin["tag"], "url": pin["url"], "sha256": sha}
+
+
+def verify_pinned_archive(pin: dict[str, str]) -> None:
+    """Download the pinned release archive and require its sha256 to match."""
+    digest = hashlib.sha256()
+    req = urllib.request.Request(
+        pin["url"], headers={"User-Agent": "nexus-hub-snapshot"}
+    )
+    with urllib.request.urlopen(req, timeout=300) as resp:
+        for chunk in iter(lambda: resp.read(1024 * 1024), b""):
+            digest.update(chunk)
+    actual = digest.hexdigest()
+    if actual != pin["sha256"]:
+        raise SnapshotError(
+            f"pinned Nexus-Hub archive {pin['tag']} does not match its pin "
+            f"(expected {pin['sha256'][:12]}..., got {actual[:12]}...)"
+        )
+
+
+def build_snapshot(
+    catalog: Path,
+    out_dir: Path,
+    *,
+    require_latest: bool = True,
+    pin: dict[str, str] | None = None,
+    verify_archive: bool = False,
+) -> int:
     if not catalog.is_dir():
         print(f"ERROR: catalog directory not found: {catalog}", file=sys.stderr)
         print(
@@ -154,6 +220,24 @@ def build_snapshot(catalog: Path, out_dir: Path, *, require_latest: bool = True)
         return 1
 
     tag = _read_tag(catalog)
+    # v2.17.0 T047 (DF-191): the snapshot must be the pinned release. The
+    # catalog itself comes from a scanned `nexus skills sync` of that tag (so
+    # the injection scan and quarantine still apply); the pin ties it to the
+    # exact release archive.
+    if pin is not None:
+        if normalize_tag(tag) != normalize_tag(pin["tag"]):
+            print(
+                f"ERROR: catalog tag {tag or 'unknown'} is not the pinned Nexus-Hub "
+                f"release {pin['tag']}. Sync the pinned tag, then pack.",
+                file=sys.stderr,
+            )
+            return 1
+        if verify_archive:
+            try:
+                verify_pinned_archive(pin)
+            except (SnapshotError, OSError, urllib.error.URLError, TimeoutError) as exc:
+                print(f"ERROR: {exc}", file=sys.stderr)
+                return 1
     if require_latest:
         latest = resolve_latest_tag()
         if not latest:
@@ -182,13 +266,17 @@ def build_snapshot(catalog: Path, out_dir: Path, *, require_latest: bool = True)
     os.close(fd)
     tmp_path = Path(tmp_name)
     try:
-        with tarfile.open(tmp_path, "w:gz") as tar:
+        # PAX keeps paths over 100 bytes intact for any reader.
+        with tarfile.open(tmp_path, "w:gz", format=tarfile.PAX_FORMAT) as tar:
             for entry in sorted(catalog.iterdir(), key=lambda p: p.name):
                 if entry.name in EXCLUDED_NAMES:
                     continue
                 tar.add(entry, arcname=entry.name, filter=_tar_filter)
         digest = _sha256(tmp_path)
         os.replace(tmp_path, archive)
+    except SnapshotError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
     finally:
         tmp_path.unlink(missing_ok=True)
 
@@ -200,10 +288,17 @@ def build_snapshot(catalog: Path, out_dir: Path, *, require_latest: bool = True)
         "builtAt": datetime.now(UTC).isoformat(),
         "sourceCatalog": str(catalog),
         "sizeBytes": archive.stat().st_size,
+        **(
+            {"pinnedTag": pin["tag"], "pinnedArchiveSha256": pin["sha256"]}
+            if pin
+            else {}
+        ),
     }
-    (out_dir / MANIFEST_NAME).write_text(
-        json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
-    )
+    # Atomic like the archive: an interrupted build never leaves a manifest
+    # that names a digest for a different (or missing) archive.
+    manifest_tmp = out_dir / f".{MANIFEST_NAME}.tmp"
+    manifest_tmp.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    os.replace(manifest_tmp, out_dir / MANIFEST_NAME)
     print(
         f"built {archive} ({manifest['sizeBytes'] / 1024:.0f} KB), "
         f"tag={tag or 'unknown'}, sha256={digest[:12]}..."
@@ -226,11 +321,30 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Pack even when the catalog tag is not the latest Hub release.",
     )
+    parser.add_argument(
+        "--pin",
+        action="store_true",
+        help="Require the catalog tag to equal the versions.lock.json Nexus-Hub pin.",
+    )
+    parser.add_argument(
+        "--verify-archive",
+        action="store_true",
+        help="With --pin, download the pinned release archive and verify its sha256.",
+    )
     args = parser.parse_args(argv)
+    pin = None
+    if args.pin:
+        try:
+            pin = load_hub_pin()
+        except (SnapshotError, OSError, json.JSONDecodeError) as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 1
     return build_snapshot(
         args.catalog or default_catalog_dir(),
         args.out,
         require_latest=not args.allow_stale,
+        pin=pin,
+        verify_archive=args.verify_archive,
     )
 
 

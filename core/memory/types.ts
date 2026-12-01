@@ -88,6 +88,12 @@ export function parseProvenance(value: string | null | undefined): LifecycleProv
  * NULL rather than the literal string "null".
  */
 export function serializeProvenance(p: LifecycleProvenance | null | undefined): string | null {
-  if (!p) return null;
-  return JSON.stringify(p);
+  if (p === null || p === undefined) return null;
+  if (!isLifecycleProvenance(p)) throw new TypeError("Invalid lifecycle memory provenance.");
+  return JSON.stringify({
+    sessionId: p.sessionId,
+    hookKind: p.hookKind,
+    ...(p.toolName !== undefined ? { toolName: p.toolName } : {}),
+    ...(p.parentSpanId !== undefined ? { parentSpanId: p.parentSpanId } : {}),
+  });
 }

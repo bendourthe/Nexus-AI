@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-12T19:07:11.534261Z",
+  "task": "T046",
+  "requirements": [
+    "DF-8",
+    "DF-24",
+    "DF-47",
+    "WN-23",
+    "DF-236",
+    "WN-25",
+    "DF-263"
+  ],
+  "supportTier": "internal-compatible",
+  "localConstruction": "PASS: every upstream obligation was checked against the actual current Nexus-Hub release (v4.14.8) that `nexus skills sync` consumes. Released bodies satisfy DF-8, DF-24, DF-47, WN-23 and DF-236 and are invoked through Nexus's real dispatch; WN-25 and DF-263 are satisfied by upstream rule changes, with two small upstream residues named below. No sibling repository was edited.",
+  "consumed": {
+    "upstream": "bendourthe/Nexus-Hub (owner: bendourthe)",
+    "tag": "v4.14.8",
+    "commit": "befcbfabae6d9042c3437d617af3724416644696 (2026-11-04)",
+    "archive": "https://codeload.github.com/bendourthe/Nexus-Hub/tar.gz/refs/tags/v4.14.8",
+    "archiveSha256": "42a1e80d1288fdbef0163b3b329e545ef38db7eeaa6cb965220f33f1742ca3d4",
+    "skills": 340,
+    "commands": 24,
+    "liveSync": "v2.17.0-hubsync-evidence.json: the same tag synced over git and over the archive, MANIFEST.sha256 1570 files, 0 mismatches"
+  },
+  "source": {
+    "branch": "codex/v217-local-agent-completion",
+    "baseHead": "bb6b660bf71cf04d8eacf33b506d9a5d5c9ce18f",
+    "uncommitted": true,
+    "files": {
+      "tests/integration/hub-upstream-consumed.test.ts": "393a8fc264f00ab7c2e82925c66b09475e62955b575e2633de3dc42c3b891e4d"
+    }
+  },
+  "obligations": {
+    "DF-8": "agent-presets (with the morning-briefing preset), browser-testing-with-devtools present in v4.14.8; invoked through Hub commands in the real headless dispatch; builtin negative check: none of them is vendored in modules/coding/skills/catalog",
+    "DF-24": "the four v1.19.1 edits are in released bodies: deep-research-compilation (quote verification and fact-check pass), persona cards in prompt-engineering/creative-generation, avatar-prep guidance and 'Transcript-reasoning prompt patterns' in creative-generation; historical branch feat/v1.19.1-skill-native-wins is superseded by the release; no duplicate vendored",
+    "DF-47": "the security-audit workflow shipped upstream in v4.9.0 (scope, evidence, coverage and health, closure gate, SARIF output); v4.14.8 includes it; in Nexus `/review security` resolves the released review command whose security lens is the audit entry; upstream's own receipts are fixture-level (closure-gate on a fixture) and do not verify a live target",
+    "WN-23": "data/skills.json 340 entries = SKILL_INDEX.md 340 rows = 340 SKILL.md files; hallmark-design and html-output-conventions present; no sibling writes",
+    "DF-236": "the current tag resolves and syncs (T040); both skills are in the released manifest and catalog; this is release proof, not a local manifest-only proof",
+    "WN-25": "upstream made the secret scan fence-aware ('Generic secret assignment' exempt inside code fences); the four skills that held the seven snippets now report 0 findings; a seeded real secret outside a fence still errors; the description allowlist is a separate mechanism",
+    "DF-263": "upstream replaced the 250-character cap with the agentskills.io 1024-character limit (v4.13, AR-06); 0 of 340 descriptions exceed it; the historical count of 137 is provenance, not a current measurement"
+  },
+  "upstreamResidue": [
+    {
+      "owner": "bendourthe/Nexus-Hub (owner: bendourthe)",
+      "artifact": "scripts/validate_skills.allowlist.json still lists 157 grandfathered entries and the --allow-existing flag remains, though no current description violates the rule; the drain end state (remove the file and flag) is not done",
+      "requirement": "DF-263 #5"
+    },
+    {
+      "owner": "bendourthe/Nexus-Hub (owner: bendourthe)",
+      "artifact": "catalog/skills/orchestration/agent-access-policy/scripts/capability-grant-broker.py line 33 (`USE_SECRET = \"use_secret\"`, an enum member) is reported by the release's own full secret scan as a 'Generic secret assignment'; a new false positive outside the seven historical snippets",
+      "requirement": "WN-25 #3"
+    }
+  ],
+  "tests": {
+    "consumed": "NEXUS_HUB_RELEASE_DIR=<extracted v4.14.8> tests/integration/hub-upstream-consumed.test.ts 11 passed",
+    "validatorProbe": "the release's own validate_skills.py functions, imported by path and run isolated (python -I) from outside the extracted tree"
+  },
+  "open": [
+    "The two upstream residues above belong to Nexus-Hub and are not changed under this repository's authority."
+  ]
+}

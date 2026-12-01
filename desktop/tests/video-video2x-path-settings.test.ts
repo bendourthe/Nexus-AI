@@ -32,7 +32,7 @@ describe("video.video2xPath settings IPC", () => {
       )) as { settingPath: string; configurationSource: string };
       expect(saved.settingPath).toBe(ABSOLUTE);
       expect(saved.configurationSource).toBe("setting");
-      expect(await settings.get<string>(VIDEO2X_SETTING_KEY)).toBe(ABSOLUTE);
+      expect(await settings.get(VIDEO2X_SETTING_KEY)).toBe(ABSOLUTE);
 
       process.env[VIDEO2X_ENV_KEY] = ABSOLUTE;
       const envWins = (await dispatch("video.video2xPath.get", {}, ctx)) as {

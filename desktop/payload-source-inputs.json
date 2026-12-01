@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "paths": [
+    "core", "modules", "src", "assets", "runtimes", "configs",
+    "desktop/src", "desktop/sidecar/src", "desktop/src-tauri",
+    "package.json", "package-lock.json", "tsconfig.json",
+    "desktop/package.json", "desktop/tsconfig.json", "desktop/vite.config.ts",
+    "desktop/sidecar/esbuild.config.mjs", "desktop/payload-source-inputs.json",
+    "scripts/build-shared-styles.mjs", "scripts/desktop-source-stamp.mjs",
+    "scripts/build-desktop-shell.mjs", "scripts/installer/src",
+    "scripts/installer/pyproject.toml", "scripts/installer/uv.lock",
+    "scripts/installer/build/nexus-installer.spec",
+    "scripts/installer/build/build-windows.ps1",
+    "scripts/installer/build/stage-desktop-payload.py"
+  ],
+  "extensions": [
+    ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".rs", ".json",
+    ".toml", ".lock", ".css", ".py", ".sql", ".md", ".txt", ".yaml", ".yml",
+    ".wasm", ".png", ".ico", ".icns", ".svg", ".jpg", ".jpeg", ".webp",
+    ".woff", ".woff2", ".ttf", ".spec", ".ps1", ".qss", ".ui", ".qrc"
+  ],
+  "skipDirs": [
+    "node_modules", "target", "dist", ".git", "__pycache__", "coverage",
+    ".venv", "venv", ".pytest_cache", ".ruff_cache", ".mypy_cache", "desktop/src-tauri/gen"
+  ]
+}

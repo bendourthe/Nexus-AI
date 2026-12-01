@@ -6,7 +6,7 @@ import {
   deserializeEmbeddingF32,
   sanitizeFtsQuery,
   serializeEmbedding,
-} from "../../../src/storage/embeddingUtils.js";
+} from "../../../core/storage/embeddingUtils.js";
 
 describe("embeddingUtils", () => {
   describe("cosineSimilarity", () => {

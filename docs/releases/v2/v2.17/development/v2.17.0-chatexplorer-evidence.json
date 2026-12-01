@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-13T01:53:43.395114Z",
+  "task": "T057",
+  "requirements": [
+    "DF-85",
+    "DF-86",
+    "DF-169",
+    "DF-172",
+    "NI-4"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "Model titling actually runs (it never did); rail rows move by keyboard; the persistent IPC store, title lifecycle, real replies, cancel, concurrent sessions and restart continuation observed through the built sidecar."
+    },
+    "qualification": {
+      "state": "sidecar-process-boundary-observed",
+      "owner": "T057",
+      "laterQualificationOwners": [
+        "T068",
+        "T124",
+        "T131"
+      ]
+    },
+    "originalAcceptance": {
+      "state": "OPEN",
+      "note": "Packaged-app restart and the rendered rail (New chat primary, collapse) are observed in later installed qualification; this receipt covers the sidecar process, its SQLite store and the renderer components under test."
+    }
+  },
+  "defectsFixed": [
+    "Model titling never ran: titleGenerator's production port called ChatSessionManager.completeOnce, which did not exist, so every chat title was the prompt-derived fallback. completeOnce now runs one turn through the production runner with reasoning off; the handler runs it in the GPU scheduler slot; the Chat page names the chat's model, which it never sent.",
+    "Rail rows could only move by mouse drag. Ctrl+X marks rows, Ctrl+V moves them into the focused folder (or the focused chat's folder), Ctrl+Shift+V moves them to the top level, Escape cancels; a polite live region announces each step and a refused cycle says why. Drag uses the same move path."
+  ],
+  "storeProcess": {
+    "method": "desktop/sidecar/dist/main.js (rebuilt from this source) on the installer-provisioned Node 22.11.0, newline JSON-RPC over stdio, USERPROFILE pointed at a disposable folder, so the default store path resolves to <home>/.nexus/chat/explorer.db",
+    "pids": [
+      35832,
+      23408
+    ],
+    "dbSha256AfterRun": "da63a52bdf62b3fc863995d79f497584be3ba97c1de4c55d1d301afbafab6cfc",
+    "steps": {
+      "empty tree": {
+        "roots": {
+          "folders": 0,
+          "chats": 0
+        }
+      },
+      "create": {
+        "rootChat": "3d025274-e8e0-4c37-82c6-7af8e71264f4",
+        "rootChatFolder": null,
+        "projA": "aa2d41f2-ec6e-48f4-bf74-2b249b3a9471",
+        "sub": "718a5e12-f110-44ef-9925-d4a137d757df",
+        "inFolder": "0824d436-3691-48d7-96d9-83d33fe4e84c"
+      },
+      "move and reject": {
+        "cycle": "cannot move folder into its own descendant",
+        "selfCycle": "cannot move folder into itself",
+        "badParent": "parent folder not found: no-such-folder",
+        "malformed": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"title\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+      },
+      "titles": {
+        "machine": {
+          "title": "How do tide pools form along",
+          "source": "fallback"
+        },
+        "machineMs": 1,
+        "rootChatTitleInTree": "How do tide pools form along",
+        "pinnedGenerate": {
+          "title": "Summarize rocky shore ecology",
+          "source": "fallback"
+        },
+        "messages": [
+          "user:How do tide pools form along rocky coast",
+          "assistant:Tide pools form where waves leave water "
+        ],
+        "searchHits": 1
+      },
+      "restart": {
+        "treesEqual": true,
+        "messagesAfterRestart": [
+          "user:How do tide pools form along rocky coast",
+          "assistant:Tide pools form where waves leave water "
+        ],
+        "pinnedTitleAfterRestart": "My pinned name",
+        "pinnedUserRenamed": true,
+        "pinnedTitleAfterGenerate": "My pinned name",
+        "rootChatFolder": null,
+        "pinnedAgainSource": "fallback"
+      },
+      "delete folder": {
+        "result": {
+          "ok": true
+        },
+        "subChatStillExists": false,
+        "rootChatStillExists": true,
+        "topFolders": []
+      }
+    },
+    "deleteFolderSemantics": "deleting a folder deletes its subfolders and their chats; this matches the confirmation the rail shows ('Contents of the selected folder will be deleted too.')"
+  },
+  "liveModel": {
+    "model": "gemma4:e2b",
+    "runtime": "local Ollama 0.32.15 started for this phase with default settings; no model pulled or changed",
+    "steps": {
+      "first turn": {
+        "sessionId": "a27016bd-ba0a-468c-a0ae-3adc63adea69",
+        "ms": 29021,
+        "eventKinds": [
+          "started",
+          "reasoning_delta",
+          "token",
+          "done"
+        ],
+        "streamedFrames": 171,
+        "replyText": "PLUM",
+        "reasoningChars": 733,
+        "isEcho": false
+      },
+      "model title": {
+        "title": {
+          "title": "Purple Fruit Reply",
+          "source": "model"
+        }
+      },
+      "cancel": {
+        "cancel": {
+          "sessionId": "a11c9e23-9f4b-47de-acdb-c9358245d583",
+          "cancelled": true
+        },
+        "sendOutcome": "ok, 6 events",
+        "framesAtResolve": 6,
+        "framesLater": 6,
+        "partialText": ""
+      },
+      "two sessions": {
+        "a": {
+          "text": "ALPHA ALPHA ALPHA",
+          "frameSessions": [
+            "6353d07e-f50f-4397-a5e0-53f331ad12db"
+          ],
+          "expected": "6353d07e-f50f-4397-a5e0-53f331ad12db"
+        },
+        "b": {
+          "text": "OMEGA OMEGA OMEGA",
+          "frameSessions": [
+            "d2ce75ad-a6e2-49c5-85d2-030f4cfb2ff2"
+          ],
+          "expected": "d2ce75ad-a6e2-49c5-85d2-030f4cfb2ff2"
+        }
+      },
+      "restart continuation": {
+        "storedMessages": 2,
+        "answer": "PLUM",
+        "firstReply": "PLUM"
+      }
+    }
+  },
+  "verification": {
+    "desktopTests": "FolderTree (51, three new keyboard-move cases), chat-explorer-phase5 (three new completeOnce cases), chat-title-persist (model id asserted), chat-gaps-phase8, ChatPage, chatExplorerAdapter, explorer-ipc-contracts, chatIpcClients.coverage, chat-session, chat-stream-ownership, chatTurns: all passed",
+    "harnessSha256": {
+      "sidecar-driver.mjs": "9a67aeef9ea8cd620869ebee06ed7a45ed4b3dcbf256e1cbdecb5ba207463f29",
+      "t057_run.mjs": "b92917ea16d88d048e1aab7c17d86fa49eea137273095aff56d852aeb5166d5a",
+      "t057_live.mjs": "fb291c71807c21d6cbb05564670c1b23f1d6bd0d31f424c8a02e5b8cdcc3686c"
+    }
+  },
+  "reconciliation": {
+    "projects": "The rail has root chats and optional nested folders; no separate Projects section exists. Folders are the optional structure and nothing requires one. The historical 'optional Projects section' request is recorded as not built, not claimed.",
+    "dragDrop": "Native HTML drag-drop is retained (NI-4); no new canvas or timeline exists, so the dependency-swap trigger has not occurred."
+  },
+  "notProvenHere": [
+    "packaged app restart and rendered rail at supported widths (installed qualification)",
+    "title latency against a cold model: a 5 s budget falls back if the model must load first"
+  ],
+  "source": {
+    "baseHead": "e38dadecd35e452eebecbd2c1f68171115fb5771",
+    "files": {
+      "desktop/sidecar/src/chat/sessionManager.ts": "b00edb4adf57a107e3834fb56de416305de9a77aeac2c7dcd023d94ff80b9c74",
+      "desktop/sidecar/src/chat/titleGenerator.ts": "a083549ee2c72c1edd70660243b671862ebff3b8ba7cec197cbe96b4559d9bc2",
+      "desktop/sidecar/src/chat/chatMessageHandler.ts": "1eac97b733c419711242a26fee44b25bff13571520c96b9d0d9f6e0bc4e4c848",
+      "desktop/sidecar/src/handlers.ts": "71391c9bb7d7b5f3d6775890bb4409bf822900e479f5964101c61fdd8841d066",
+      "desktop/src/modules/chat/ChatPage.tsx": "49556db59bc09729350f38013dd9ef773e43d7c66fdb3f7981c5c3790c556dc5",
+      "desktop/src/modules/chat/FolderTree.tsx": "2cfd3ac2ac21f710bd8b5c22bb7d2db77f6e626bf90ec3f711b1d9ad640c82f7",
+      "desktop/src/modules/chat/ipcChatExplorerClient.ts": "5e87186f0ddc75aba165ad98aede955f7b9990156aaaf7c5133cacf79c82e4d6",
+      "desktop/src/modules/chat/chatExplorerClient.ts": "941ddf2326d715f7f7fb3c3d8bc7697702e76e703cba19909ee90390d44ba659",
+      "modules/chat/storage/ChatExplorerStore.ts": "853734f8f2e7d80344eb1f5762756135e90a6c9e2d6d97e696dc2650b0d3dd66"
+    }
+  }
+}

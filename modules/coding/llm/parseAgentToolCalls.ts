@@ -8,6 +8,7 @@
 
 import { lookupAlias, toSidecarRuntime } from "../../../core/registry/modelAliases.js";
 import { randomUUID } from "crypto";
+import { redactSecrets } from "../../../core/observability/redactSecrets.js";
 import {
   ModelCatalog,
   type ToolFormatName,
@@ -16,8 +17,8 @@ import {
   parseToolCalls as parseGemma,
   stripToolCalls as stripGemma,
   type ParseResult,
-} from "../../../src/tools/Gemma4ToolFormat.js";
-import type { ToolName } from "../../../src/tools/types.js";
+} from "../tools/Gemma4ToolFormat.js";
+import type { ToolName } from "../tools/types.js";
 import { getToolCallFormat } from "./ToolCallFormat.js";
 import type { LLMToolCall } from "./types.js";
 
@@ -91,14 +92,13 @@ export function parseAgentToolCalls(
   format: ToolFormatName = "gemma4-xml",
   nativeCalls: readonly LLMToolCall[] = [],
 ): { results: ParseResult[]; hasAny: boolean } {
-  const native: ParseResult[] = nativeCalls.map((c) => ({
-    ok: true,
-    call: {
-      tool: c.function.name as ToolName,
-      id: randomUUID(),
-      parameters: c.function.arguments,
-    },
-  }));
+  const seen = new Set<string>();
+  const native: ParseResult[] = nativeCalls.map(c => {
+    const id = c.id ?? randomUUID();
+    if (!id || id.length > 200 || /[\u0000-\u001f]/.test(id) || redactSecrets(id) !== id || seen.has(id)) throw new Error("Invalid or duplicate native tool-call id; no calls in this batch were accepted.");
+    seen.add(id);
+    return { ok: true, call: { tool: c.function.name as ToolName, id, parameters: c.function.arguments } };
+  });
   if (native.length > 0) return { results: native, hasAny: true };
   return parseTextToolCalls(text, format);
 }

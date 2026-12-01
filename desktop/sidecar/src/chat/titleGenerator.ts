@@ -90,6 +90,8 @@ export interface TitleModelPort {
 export interface TitleContext {
   chat?: unknown;
   titleModel?: TitleModelPort;
+  /** v2.17.0 T057: a caller's cancel (the GPU scheduler slot) ends the request too. */
+  signal?: AbortSignal;
 }
 
 /**
@@ -108,11 +110,14 @@ export async function generateChatTitle(
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const signal = ctx?.signal
+    ? AbortSignal.any([ctx.signal, controller.signal])
+    : controller.signal;
   try {
     const raw = await port.complete(
       PROMPT(input.firstMessage),
       input.modelId,
-      controller.signal,
+      signal,
     );
     if (!raw) return { title: fallback, source: "fallback" };
     const title = sanitizeTitle(raw);
@@ -136,15 +141,21 @@ export async function generateChatTitle(
  */
 function defaultTitleModel(ctx?: TitleContext): TitleModelPort | null {
   const chat = ctx?.chat as unknown as
-    | { completeOnce?: (prompt: string, modelId?: string) => Promise<string> }
+    | {
+        completeOnce?: (
+          prompt: string,
+          modelId?: string,
+          signal?: AbortSignal,
+        ) => Promise<string>;
+      }
     | undefined;
-  const completeOnce = chat?.completeOnce;
-  if (typeof completeOnce !== "function") return null;
+  if (typeof chat?.completeOnce !== "function") return null;
   return {
     async complete(prompt, modelId, signal) {
       if (signal.aborted) return null;
       try {
-        return await completeOnce(prompt, modelId);
+        // Called on the manager: completeOnce reads its runner from `this`.
+        return await chat.completeOnce!(prompt, modelId, signal);
       } catch {
         return null;
       }

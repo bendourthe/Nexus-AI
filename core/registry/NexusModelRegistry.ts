@@ -44,6 +44,8 @@ import {
   loadCatalog,
 } from "./catalog.js";
 import { catalogContextFromSpec } from "./contextWindow.js";
+import { validateWeightsInstall, WeightsInstallRefused } from "./weightsInstallPolicy.js";
+import { assertFamilyAdmitted } from "./familyGuard.js";
 
 export type InstallProgress = (bytes: number, total: number | null) => void;
 
@@ -58,6 +60,13 @@ export interface OllamaPullClient {
    * `hf.co` pull does not match its GGUF digest.
    */
   remove?(modelTag: string): Promise<void>;
+  /**
+   * v2.17.0 T087 (WN-12) -- the pulled model layer's sha256 as Ollama's API
+   * reports it, or null. Works when Ollama runs on another machine.
+   */
+  advertisedModelDigest?(modelTag: string): Promise<string | null>;
+  /** False when Ollama's model store is not this machine's; omitted means local. */
+  readonly local?: boolean;
 }
 
 export interface ExternalModelEntry {
@@ -83,6 +92,7 @@ export interface ListedModel {
   readonly source: "registry" | "catalog-only" | "external";
   readonly sizeBytes?: number;
   readonly vramGB?: number;
+  readonly requiredRamGB?: number;
   readonly license?: string;
   /**
    * v1.19.0 Phase 1 -- catalog `task` (chat | agentic | image | ...). Surfaced
@@ -238,6 +248,7 @@ export class NexusModelRegistry {
         source: "registry",
         sizeBytes: manifest.sizeBytes,
         vramGB: manifest.vramGb ?? spec?.vramGB,
+        requiredRamGB: spec?.requiredRamGB,
         license: manifest.license ?? spec?.license,
         task: spec?.task,
         licenseUrl: spec?.licenseUrl,
@@ -277,6 +288,7 @@ export class NexusModelRegistry {
         source: "catalog-only",
         sizeBytes: spec.sizeGB !== undefined ? Math.round(spec.sizeGB * 1024 * 1024 * 1024) : undefined,
         vramGB: spec.vramGB,
+        requiredRamGB: spec.requiredRamGB,
         license: spec.license,
         task: spec.task,
         licenseUrl: spec.licenseUrl,
@@ -349,7 +361,15 @@ export class NexusModelRegistry {
     const repo = spec.source.repo;
     if (!repo) throw new Error(`NexusModelRegistry: ${spec.id} missing source.repo`);
     const revision = spec.source.revision ?? "main";
-    const files = weights.files ?? [];
+    // v2.17.0 T083 (WN-14b): every destination is validated before any folder
+    // is created or any byte fetched, including for a spec outside the catalog.
+    const dir = weightsDirFor(this._storage.root, spec.id);
+    const partialDir = path.join(path.dirname(dir), `.${path.basename(dir)}.partial`);
+    const files = validateWeightsInstall(spec, partialDir, [MODEL_ID_MARKER]);
+    const owner = await fs.readFile(path.join(dir, MODEL_ID_MARKER), "utf8").then((text) => text.trim(), () => null);
+    if (owner !== null && owner !== spec.id) {
+      throw new WeightsInstallRefused(spec.id, `its weights folder ${path.basename(dir)} already belongs to ${owner}`);
+    }
     const unverifiable = files.filter((f) => !/^[a-f0-9]{64}$/.test(f.sha256) || /^0{64}$/.test(f.sha256));
     if (unverifiable.length > 0) {
       throw new Error(
@@ -361,15 +381,14 @@ export class NexusModelRegistry {
     // place only when every file verified: the weights probes treat any
     // folder under weights/ as installed, and no catalog id starts with a dot.
     // A failed attempt's verified files are kept there for the retry.
-    const dir = weightsDirFor(this._storage.root, spec.id);
     const existed = await fs.stat(dir).then(() => true, () => false);
-    const workDir = existed ? dir : path.join(path.dirname(dir), `.${path.basename(dir)}.partial`);
+    const workDir = existed ? dir : partialDir;
     let bytesDownloaded = 0;
     for (const file of files) {
       const dest = path.join(workDir, ...file.path.split("/"));
       if (await fileHasDigest(dest, file.sha256)) continue;
       await fs.mkdir(path.dirname(dest), { recursive: true });
-      const url = `https://huggingface.co/${repo}/resolve/${revision}/${file.path}`;
+      const url = `https://huggingface.co/${file.repo ?? repo}/resolve/${file.revision ?? revision}/${file.path}`;
       const result = await this._downloader.download(url, file.sha256, {
         signal: opts.signal,
         onProgress: opts.onProgress,
@@ -435,7 +454,10 @@ export class NexusModelRegistry {
     await verifyOllamaPull(spec, tag, async (t) => {
       if (!ollama.remove) throw new Error("this Ollama client cannot remove models");
       await ollama.remove(t);
-    }, this._readOllamaDigest);
+    }, this._readOllamaDigest, {
+      ...(ollama.advertisedModelDigest ? { advertised: (t: string) => ollama.advertisedModelDigest!(t) } : {}),
+      local: ollama.local !== false,
+    });
     const manifest = makeOllamaManifest(spec, this._now());
     await this._storage.linkManifest(spec.family, spec.name, spec.tag, manifest);
     return { id: spec.id, status: "installed", bytesDownloaded: 0, manifestPath: this._storage.manifestPath(spec.family, spec.name, spec.tag) };
@@ -491,6 +513,8 @@ function applyFilter(items: readonly ListedModel[], filter: ListFilter): readonl
 }
 
 function validateSpecOrThrow(catalog: CatalogFile, spec: ModelSpec): void {
+  // v2.17.0 T087 (DF-139): before any pull or write, for catalog and off-catalog specs alike.
+  assertFamilyAdmitted(spec, "NexusModelRegistry");
   const known = findSpec(catalog, spec.id);
   if (!known) {
     // Caller passed an off-catalog spec -- still allow it but check fields.

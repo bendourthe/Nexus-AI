@@ -37,6 +37,14 @@ export interface OcrParseResult {
   readonly markdown: string | null;
   readonly pageCount: number;
   readonly pages: ReadonlyArray<{ readonly index: number; readonly text: string }>;
+  /**
+   * v2.17.0 T093 (DF-147): the document's own page, slide or sheet count,
+   * before any cap. Null when the format has no page boundaries (DOCX) or an
+   * older runtime did not report it.
+   */
+  readonly totalPages: number | null;
+  /** True when the runtime parsed fewer pages than `totalPages`. */
+  readonly truncated: boolean;
 }
 
 export interface OcrParseRequest {
@@ -57,6 +65,8 @@ interface PythonParseEnvelope {
   markdown?: string | null;
   pageCount?: number;
   pages?: Array<{ index: number; text: string }>;
+  totalPages?: number | null;
+  truncated?: boolean;
 }
 
 interface Job {
@@ -119,6 +129,11 @@ export class OcrParseManager {
           markdown: envelope.markdown ?? null,
           pageCount: envelope.pageCount ?? 0,
           pages: envelope.pages ?? [],
+          totalPages:
+            typeof envelope.totalPages === "number" && Number.isInteger(envelope.totalPages) && envelope.totalPages >= 0
+              ? envelope.totalPages
+              : null,
+          truncated: envelope.truncated === true,
         };
         job.events.push({ kind: "complete", jobId: job.id });
       }

@@ -1,4 +1,5 @@
-import { isBlocked } from "../../../src/tools/commandBlocklist.js";
+import { isBlocked } from "../tools/commandBlocklist.js";
+import type { InboundPreScreen } from "../guardrails/toolResultOrigin.js";
 import { htmlToAriaSnapshot, screenSnapshot } from "./snapshot.js";
 import type { BrowserSession } from "./session.js";
 import type { BrowserToolName } from "./types.js";
@@ -7,7 +8,14 @@ export interface BrowserActionResult {
   readonly success: boolean;
   readonly output: string;
   readonly error?: string;
+  /**
+   * v2.17.0 T008: set only when `output` is a snapshot this function screened
+   * with `screenSnapshot`. Callers read this, never the label inside `output`.
+   */
+  readonly preScreenedBy?: InboundPreScreen;
 }
+
+const SNAPSHOT_PRE_SCREEN: InboundPreScreen = "browser-snapshot-heuristic";
 
 function requireString(params: Record<string, unknown>, key: string): string | BrowserActionResult {
   const value = params[key];
@@ -43,6 +51,7 @@ export async function executeBrowserAction(
         return {
           success: true,
           output: labelledSnapshot(state.url, state.title, state.html),
+          preScreenedBy: SNAPSHOT_PRE_SCREEN,
         };
       }
       case "browser_click": {
@@ -52,6 +61,7 @@ export async function executeBrowserAction(
         return {
           success: true,
           output: labelledSnapshot(state.url, state.title, state.html),
+          preScreenedBy: SNAPSHOT_PRE_SCREEN,
         };
       }
       case "browser_type": {
@@ -72,6 +82,7 @@ export async function executeBrowserAction(
         return {
           success: true,
           output: labelledSnapshot(state.url, state.title, state.html),
+          preScreenedBy: SNAPSHOT_PRE_SCREEN,
         };
       }
       case "browser_aria_snapshot": {
@@ -79,6 +90,7 @@ export async function executeBrowserAction(
         return {
           success: true,
           output: labelledSnapshot(state.url, state.title, state.html),
+          preScreenedBy: SNAPSHOT_PRE_SCREEN,
         };
       }
       case "browser_close": {

@@ -30,7 +30,7 @@
 // ---------------------------------------------------------------------------
 
 import { classifyAction } from "../guardrails/ActionClassifier.js";
-import type { ToolCall } from "../../../src/tools/types.js";
+import type { ToolCall } from "../tools/types.js";
 import { highestByHeldOut, lowestByHeldOut, paretoFrontier } from "./pareto.js";
 import type {
   CandidateAdmission,

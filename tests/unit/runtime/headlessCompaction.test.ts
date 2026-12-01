@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { formatToolResult } from "../../../src/tools/ToolCallParser.js";
+import { formatToolResult } from "../../../modules/coding/tools/ToolCallParser.js";
 import type { LLMChatRequest, LLMClient } from "../../../modules/coding/llm/types.js";
 import { toRequestMessages } from "../../../modules/coding/llm/toolHistory.js";
 import { HeadlessAgentSession, type HeadlessAgentEvent } from "../../../modules/coding/runtime/HeadlessAgentSession.js";
@@ -46,10 +46,14 @@ describe("headless result compaction", () => {
   });
 
   it("stops at the 40 percent target with another eligible old body still intact", async () => {
-    const outputs = ["oldest ".repeat(700), "middle ".repeat(200), "recent ".repeat(200), "newest ".repeat(200)];
+    // Sized so the serialized-request estimate stays below 60 percent until the backend reports 2,500.
+    const outputs = ["oldest ".repeat(700), "middle ".repeat(150), "recent ".repeat(150), "newest ".repeat(150)];
     const { session, requests, events } = fixture([100, 100, 100, 2_500, 100], outputs);
     await session.run({ task: "Read four", workdir: process.cwd(), model: "qwen3.5:9b", llmOptions: { num_ctx: 4_096 }, onEvent: (event) => events.push(event) });
-    expect(events.filter((event) => event.kind === "compaction")).toEqual([{ kind: "compaction", elided: 1, charactersSaved: expect.any(Number) }]);
+    // v2.17.0 T044: the event also carries the before/after token estimates.
+    expect(events.filter((event) => event.kind === "compaction")).toEqual([
+      { kind: "compaction", elided: 1, charactersSaved: expect.any(Number), beforeTokens: expect.any(Number), afterTokens: expect.any(Number) },
+    ]);
     const next = requests[4]!.messages;
     expect(next[3]?.content).toContain("result elided");
     expect(next[5]?.content).toContain(outputs[1]);
@@ -64,7 +68,7 @@ describe("headless result compaction", () => {
     expect(loaded.requests).toHaveLength(0);
     expect(probe).toHaveBeenCalledWith("qwen3.5:9b", undefined);
     probe.mockClear();
-    const configured = fixture([], [], true, probe);
+    const configured = fixture([1_600], [], true, probe);
     expect((await configured.session.run({ task: "x".repeat(6_000), workdir: process.cwd(), model: "qwen3.5:9b", llmOptions: { num_ctx: 8_192 } })).finishReason).toBe("done");
     expect(probe).not.toHaveBeenCalled();
   });
@@ -107,7 +111,8 @@ describe("headless result compaction", () => {
     const { session, requests, events } = fixture([4_032], ["newest body".repeat(100)]);
     const result = await session.run({ task: "Read", workdir: process.cwd(), model: "qwen3.5:9b", llmOptions: { num_ctx: 4_096 }, onEvent: (event) => events.push(event) });
     expect(result.finishReason).toBe("error");
-    expect(result.error).toContain("Context window may have truncated");
+    expect(result.error).toContain("Prompt integrity");
+    expect(result.toolCalls).toBe(0);
     expect(requests).toHaveLength(1);
     expect(events.at(-1)).toMatchObject({ kind: "done", finishReason: "error" });
   });
@@ -141,7 +146,8 @@ describe("headless result compaction", () => {
     const session = new HeadlessAgentSession(client, [{ name: "read_file", description: "Read", parameters: {}, execute: async () => ({ success: true, output: "x" }) }]);
     const result = await session.run({ task: "Read", workdir: process.cwd(), model: "qwen3.5:9b", llmOptions: { num_ctx: 4_096 } });
     expect(result.finishReason).toBe("error");
-    expect(result.error).toContain("may have truncated");
+    expect(result.error).toContain("truncation is possible");
+    expect(result.toolCalls).toBe(0);
     expect(calls).toBe(1);
   });
 });

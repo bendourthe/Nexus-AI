@@ -2,9 +2,9 @@ import { describe, it, expect } from "vitest";
 import {
   computeToolActivation,
   type ToolActivationContext,
-} from "../../../src/tools/ToolActivationRules.js";
-import type { DynamicToolMetadata } from "../../../src/tools/ToolCatalog.js";
-import type { BuiltinToolName, McpToolName } from "../../../src/tools/types.js";
+} from "../../../modules/coding/tools/ToolActivationRules.js";
+import type { DynamicToolMetadata } from "../../../modules/coding/tools/ToolCatalog.js";
+import type { BuiltinToolName, McpToolName } from "../../../modules/coding/tools/types.js";
 
 // ---------------------------------------------------------------------------
 // Helpers

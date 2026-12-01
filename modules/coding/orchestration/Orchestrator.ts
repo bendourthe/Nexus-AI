@@ -12,7 +12,7 @@ import type { SubAgentManager } from "../agents/SubAgentManager.js";
 import type { HardwareTierConfig } from "../config/HardwareTier.types.js";
 import type { OllamaClient, OllamaOptions } from "../llm/types.js";
 import type { ExtensionToWebviewMessage } from "../../../src/panels/messages.js";
-import type { MemoryStore } from "../../../src/storage/MemoryStore.js";
+import type { MemoryStore } from "../storage/MemoryStore.js";
 import { Tracer } from "../observability/Tracer.js";
 import { DAGExecutor } from "./DAGExecutor.js";
 import type { DAGExecutionResult, DAGRoutingContext, SwarmTraceContext } from "./DAGExecutor.js";

@@ -2,7 +2,7 @@
 
 After the model picker the wizard offers to install the Nexus Coding VS Code
 extension from the bundled VSIX. The checkbox stays visible. It is enabled
-when Microsoft stable `code` reports 1.134 through 1.137 (Electron 42 ABI).
+when Microsoft stable `code` reports 1.139 through 1.148 (Electron 43 ABI).
 """
 
 from __future__ import annotations
@@ -70,6 +70,21 @@ def detect_vscode_cli(which_fn=shutil.which, run_fn=None) -> VsCodeCliStatus:
         supported=False,
         reason="not-found",
     )
+
+
+def _show_detection(label: QLabel, status: VsCodeCliStatus) -> None:
+    """Set the detection message so a long CLI path can wrap.
+
+    v2.17.0 T107: the supported message names the CLI path, and word wrap
+    breaks only at spaces, so the default per-user install path set the
+    Welcome page's minimum width past its viewport (the T091 Python-path
+    overflow). A zero-width space after each separator lets it wrap; the full
+    text stays in the tooltip.
+    """
+    text = _detection_text(status)
+    zwsp = chr(0x200B)
+    label.setText(text.replace("\\", "\\" + zwsp).replace("/", "/" + zwsp))
+    label.setToolTip(text)
 
 
 def _detection_text(status: VsCodeCliStatus) -> str:
@@ -162,7 +177,8 @@ class VsCodeExtensionPage(QWidget):
         self._checkbox.stateChanged.connect(self._on_toggled)
         self._apply_replace_label(detected.path)
 
-        self._detection_label = QLabel(_detection_text(detected))
+        self._detection_label = QLabel()
+        _show_detection(self._detection_label, detected)
         self._detection_label.setStyleSheet(
             f"color: {ACCENT if detected.supported else TEXT_SECONDARY}; "
             "font-size: 14px; background: transparent;"
@@ -238,7 +254,7 @@ class VsCodeExtensionPage(QWidget):
         self._checkbox.setChecked(selected)
         self._checkbox.setEnabled(detected.supported)
         self._checkbox.blockSignals(previous_block)
-        self._detection_label.setText(_detection_text(detected))
+        _show_detection(self._detection_label, detected)
         self._detection_label.setStyleSheet(
             f"color: {ACCENT if detected.supported else TEXT_SECONDARY}; "
             "font-size: 14px; background: transparent;"

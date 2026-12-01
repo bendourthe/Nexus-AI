@@ -37,7 +37,7 @@ Write-Host "[2/5] Building Nexus-Hub catalog snapshot..." -ForegroundColor Cyan
 $HubCatalog = Join-Path $env:USERPROFILE ".nexus-ai\catalog"
 $SnapshotOut = Join-Path $PSScriptRoot "hub-snapshot"
 if (Test-Path $HubCatalog) {
-    python (Join-Path $PSScriptRoot "build-hub-snapshot.py") --catalog $HubCatalog --out $SnapshotOut
+    python (Join-Path $PSScriptRoot "build-hub-snapshot.py") --catalog $HubCatalog --out $SnapshotOut --pin --verify-archive
     if ($LASTEXITCODE -ne 0) {
         Write-Host "  Snapshot pack refused (catalog is not latest, or latest tag unresolved). Clearing any stale snapshot." -ForegroundColor Yellow
         if (Test-Path $SnapshotOut) { Remove-Item $SnapshotOut -Recurse -Force }
@@ -167,6 +167,15 @@ Pop-Location
 
 if ($PyiExit -ne 0) {
     Write-Host "ERROR: PyInstaller exited with code $PyiExit. See $BuildLog." -ForegroundColor Red
+    exit 1
+}
+
+Push-Location $InstallerRoot
+uv run python (Join-Path $PSScriptRoot "stage-desktop-payload.py") --source $DesktopBundle --dest $PayloadDir --version $Version --repo-root $RepoRoot --verify-only > $StageLog 2>&1
+$VerifyExit = $LASTEXITCODE
+Pop-Location
+if ($VerifyExit -ne 0) {
+    Write-Host "ERROR: payload or source changed during freezing. Rebuild the desktop and installer. See $StageLog." -ForegroundColor Red
     exit 1
 }
 

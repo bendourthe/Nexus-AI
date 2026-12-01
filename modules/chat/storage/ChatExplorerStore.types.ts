@@ -11,6 +11,8 @@ import type {
   MessageTokenUsageV1,
   RequestTokenUsageV1,
 } from "../../../core/chat/tokenUsage.js";
+import type { TurnStreamStateV1 } from "../../../core/chat/turnStreamState.js";
+import type { TranscriptNativeMessage, TranscriptOwner } from "../../../core/chat/transcript.js";
 
 /** Identifier used for the synthetic root folder (parentId === null). */
 export const ROOT_FOLDER_ID = null;
@@ -86,10 +88,14 @@ export interface ChatMessageRecord {
   tokensEstimated?: boolean;
   requestUsage?: RequestTokenUsageV1;
   messageUsage?: MessageTokenUsageV1;
+  turnState?: TurnStreamStateV1;
+  /** Complete validated native groups; never an orphaned partial tool batch. */
+  nativeHistory?: readonly TranscriptNativeMessage[];
 }
 
 export interface AppendMessageInput {
   chatId: string;
+  expectedOwner?: TranscriptOwner;
   role: "user" | "assistant";
   content: string;
   attachments?: readonly string[];
@@ -103,6 +109,26 @@ export interface AppendMessageInput {
   tokensEstimated?: boolean;
   requestUsage?: RequestTokenUsageV1;
   messageUsage?: MessageTokenUsageV1;
+  turnState?: TurnStreamStateV1;
+  nativeHistory?: readonly TranscriptNativeMessage[];
+}
+
+export interface DurableTranscript {
+  readonly owner: TranscriptOwner;
+  readonly messages: readonly ChatMessageRecord[];
+  readonly undoSnapshotId?: string;
+}
+
+export type TranscriptMutationResult =
+  | { readonly state: "committed"; readonly transcript: DurableTranscript; readonly snapshotId?: string }
+  | { readonly state: "conflict"; readonly transcript: DurableTranscript };
+
+/** Construction port reused by the session manager and later compaction UI. */
+export interface DurableTranscriptPort {
+  readTranscript(chatId: string): DurableTranscript;
+  appendTranscript(owner: TranscriptOwner, messages: readonly AppendMessageInput[]): TranscriptMutationResult;
+  replaceTranscript(owner: TranscriptOwner, messages: readonly AppendMessageInput[]): TranscriptMutationResult;
+  undoTranscript(owner: TranscriptOwner, snapshotId: string): TranscriptMutationResult;
 }
 
 /** Tree node returned by `listTree()`; children are folders, with chats as a sibling list. */
@@ -115,11 +141,28 @@ export interface FolderTreeNode {
 }
 
 export interface ChatExplorerSearchHit {
-  kind: "folder" | "chat";
+  /** v2.17.0 T060: "message" is a hit inside a chat's transcript. */
+  kind: "folder" | "chat" | "message";
+  /** The folder id, or the chat (continuation) id for chat and message hits. */
   id: string;
+  /** The folder name, or the chat title. */
   name: string;
-  /** For chats: their `folderId`; for folders: their `parentId`. */
+  /** For chats and messages: the chat's `folderId`; for folders: their `parentId`. */
   parentId: string | null;
+  /** Chat and message hits: the parent chat when this continuation is a branch. */
+  forkedFromChatId?: string | null;
+  /** Chat and message hits: that parent's title, for the branch label. */
+  parentTitle?: string | null;
+  /** Message hits: the matching message. */
+  messageId?: string;
+  role?: "user" | "assistant";
+  /** Message hits: the matched text with a little context. */
+  snippet?: string;
+}
+
+/** v2.17.0 T060: limit a search to one folder and its subfolders. */
+export interface ChatExplorerSearchScope {
+  folderId: string;
 }
 
 export interface CreateFolderInput {

@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-13T03:54:39.054307Z",
+  "task": "T067",
+  "requirements": [
+    "DF-165",
+    "MT-50"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "The desktop composer's slash list now comes from the shared projection (core/coding/SlashAutocomplete) that the command router uses, instead of a private copy."
+    },
+    "qualification": {
+      "state": "projection-parity-observed",
+      "owner": "T067",
+      "laterQualificationOwners": [
+        "T124",
+        "T131"
+      ]
+    },
+    "originalAcceptance": {
+      "state": "OPEN",
+      "note": "MT-50 rendered DOM/webview parity of the two shells and an installed activation turn are not proven by projector equality; they stay with installed qualification."
+    }
+  },
+  "defectFixed": "two skills sharing a display name (for example user/code-quality and nexus-hub/code-quality) both inserted '/code-quality ' in the desktop composer, so the user could not choose which ran; the shared projection inserts '/user/code-quality ' and '/nexus-hub/code-quality '",
+  "staleReference": "DF-165 names modules/coding/chat/SlashCommandRouter.ts, which no longer exists; the shared slash projection today is core/coding/SlashAutocomplete.autocompleteSlashCommands",
+  "verification": {
+    "desktop": "slash-projection-parity (13 inputs x both preferences: identical entries, templates, namespaces and order), slashCommands, slash-namespace-resolution, CodingInput, CodingPage: 85 of 85",
+    "root": "tests/integration/extension-desktop-parity.test.ts (Plan-Mode artifact and rendered text, Auto-Mode folded state across split deliveries): passed"
+  },
+  "hostDifferences": {
+    "transport": "desktop sends turns over the Tauri sidecar IPC; the extension runs them in process, or through the desktop editor bridge when nexus.coding.desktopProxy is on (T066)",
+    "permission": "desktop approvals arrive as coding approval events in the app; the extension raises them through ConfirmationGate in the editor",
+    "cancel": "desktop cancels with coding.session.cancel over IPC; the extension aborts its in-process loop (or calls coding.session.cancel through the bridge in proxy mode)"
+  },
+  "notProvenHere": [
+    "tool-card DOM equivalence between the React desktop and the extension webview (different renderers; MT-50)",
+    "sidecar coding.chat.autocomplete is still declared NotImplemented; the desktop computes the projection in the renderer"
+  ],
+  "source": {
+    "baseHead": "e38dadecd35e452eebecbd2c1f68171115fb5771",
+    "files": {
+      "desktop/src/modules/coding/slashCommands.ts": "62be5d9c1586b582fac7c57277f564b22bcbdcfe8de7d15fbe9a2e7409e9a7ec",
+      "core/coding/SlashAutocomplete.ts": "fcc8853550094c186a14bc4a0a2915bdcc2b7661fb535f6ad1acfd35c7140ea1",
+      "desktop/tests/slash-projection-parity.test.ts": "d47c041906f132f9540e72c34f735464ce939ae7ac4f880deda1f2f34a4a84ee",
+      "tests/integration/extension-desktop-parity.test.ts": "2b33a71ca14f9cca18eddafae3a44944325e167c926637462c1a607b255f229a"
+    }
+  }
+}

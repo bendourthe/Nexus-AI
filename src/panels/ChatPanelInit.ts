@@ -1,10 +1,10 @@
 import * as path from "path";
 import * as vscode from "vscode";
-import { ChatHistoryStore } from "../storage/ChatHistoryStore.js";
-import { MemorySubsystem } from "../storage/MemorySubsystem.js";
-import { MemoryFiles, deriveWorkspaceId } from "../storage/MemoryFiles.js";
-import { ToolOutputCache } from "../storage/ToolOutputCache.js";
-import { WebResponseCache } from "../tools/handlers/webCache.js";
+import { ChatHistoryStore } from "../../modules/coding/storage/ChatHistoryStore.js";
+import { MemorySubsystem } from "../../modules/coding/storage/MemorySubsystem.js";
+import { MemoryFiles, deriveWorkspaceId } from "../../modules/coding/storage/MemoryFiles.js";
+import { ToolOutputCache } from "../../modules/coding/storage/ToolOutputCache.js";
+import { WebResponseCache } from "../../modules/coding/tools/handlers/webCache.js";
 import { OperationLog } from "../../modules/coding/observability/OperationLog.js";
 import type { GemmaCodeSettings } from "../../modules/coding/config/settings.js";
 import type { LLMClient } from "../../modules/coding/llm/types.js";
@@ -104,8 +104,11 @@ export function buildMemorySubsystem(
   // were registered -- the reported "command not found" + forever-loading views.
   try {
     const dbPath = path.join(globalStorageUri.fsPath, "memory.db");
-    return new MemorySubsystem({
+    const subsystem = new MemorySubsystem({
       dbPath,
+      scopeId: vscode.workspace.workspaceFolders?.[0]?.uri.fsPath
+        ? deriveWorkspaceId(vscode.workspace.workspaceFolders[0].uri.fsPath)
+        : null,
       llmClient,
       embeddingModel: settings.embeddingModel ?? null,
       toolOutputCache,
@@ -117,6 +120,8 @@ export function buildMemorySubsystem(
           }
         : undefined,
     });
+    if (subsystem.failureReason) getLogger().warn("[ChatPanelInit] Memory unavailable:", subsystem.failureReason);
+    return subsystem;
   } catch (err) {
     getLogger().warn(
       `[ChatPanelInit] Memory subsystem init failed; continuing with memory disabled:`,

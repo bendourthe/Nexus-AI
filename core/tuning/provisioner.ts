@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import * as path from "node:path";
 import { nexusHome } from "../storage/paths.js";
 import { evaluateTrainingHardware, type TrainingHost } from "./hardwareGate.js";
-import { argvIncludesForbiddenExtra, pipInstallArgs } from "./licensePins.js";
+import { argvIncludesForbiddenExtra, pipInstallArgs, UNSLOTH_PINS } from "./licensePins.js";
 
 export type ProvisionStatus = "pending" | "ready" | "failed" | "unsupported";
 
@@ -90,7 +90,7 @@ export class TuningProvisioner {
         return next;
       }
     }
-    const argv = ["uv", "pip", "install", "--python", py, ...args];
+    const argv = ["uv", "pip", "install", "--python", py, "--torch-backend=auto", "--reinstall-package", "torch", "--reinstall-package", "torchvision", "--reinstall-package", "torchaudio", ...args];
     if (argvIncludesForbiddenExtra(argv)) {
       const next: ProvisionState = { status: "failed", error: "refusing AGPL studio/cli extra" };
       this.write(next);
@@ -104,6 +104,12 @@ export class TuningProvisioner {
       this.write(next);
       return next;
     }
+    const smoke = await this.preflight();
+    if (!smoke.ok) {
+      const next: ProvisionState = { status: "failed", error: smoke.message };
+      this.write(next);
+      return next;
+    }
     const next: ProvisionState = { status: "ready", packages: args };
     this.write(next);
     return next;
@@ -114,8 +120,11 @@ export class TuningProvisioner {
     if (!existsSync(py)) {
       return { ok: false, message: "tuning venv python is missing; re-provision from Settings." };
     }
-    const result = await this.runner([py, "-c", "import unsloth; print('ok')"]);
+    const smoke = "import importlib.metadata as metadata,json,sys; pins=json.loads(sys.argv[1]); assert all(metadata.version(p['name']) == p['version'] for p in pins), 'training-runtime-pin-mismatch'; import torch; assert torch.cuda.is_available(), 'training-accelerator-unavailable'; probe=torch.ones(1,device='cuda'); probe.add_(1); torch.cuda.synchronize(); import unsloth; print('ok')";
+    const result = await this.runner([py, "-c", smoke, JSON.stringify(UNSLOTH_PINS.provisioned)]);
     if (result.returncode !== 0) {
+      if ((result.stderr + result.stdout).includes("training-runtime-pin-mismatch")) return { ok: false, message: "Training runtime does not match its pinned versions. Re-provision from Settings." };
+      if ((result.stderr + result.stdout).includes("training-accelerator-unavailable")) return { ok: false, message: "Training runtime cannot access the GPU. Re-provision from Settings." };
       return { ok: false, message: (result.stderr || result.stdout || "import unsloth failed").trim() };
     }
     return { ok: true, message: "ok" };

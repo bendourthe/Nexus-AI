@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-13T04:05:37.759484Z",
+  "task": "T068",
+  "requirements": [],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "Phase 5 gate: full suites against the Phase 4 run, static checks, live and installed boundary runs, known gaps, history and one local commit."
+    },
+    "qualification": {
+      "state": "local-boundaries-observed",
+      "owner": "T068",
+      "laterQualificationOwners": [
+        "T124",
+        "T126",
+        "T131"
+      ]
+    },
+    "originalAcceptance": {
+      "state": "OPEN",
+      "note": "Human visual qualification and packaged-app observations stay with phase 10."
+    }
+  },
+  "staticChecks": [
+    "root tsc -b and eslint src modules: pass",
+    "desktop tsc and lint: pass",
+    "dependency-cruiser: 0 errors, 17 warnings (unchanged)",
+    "security:check: in sync",
+    "feature drift: 29 entries agree",
+    "docs/index.md regenerated"
+  ],
+  "fullSuites": {
+    "root": {
+      "passed": 7211,
+      "total": 7264,
+      "failed": 19,
+      "reportSha256": "dee72e0d8f17196904df37513aa37aaa7d1f3a5c680bbfbde691fb1edfe2c7f9"
+    },
+    "desktop": {
+      "passed": 2695,
+      "total": 2699,
+      "failed": 1,
+      "reportSha256": "82322a6360b98ad83ae89a13024a25b6ca7779ac20fc6fd6e82249b8c5de732b"
+    },
+    "rootNote": "versus the Phase 4 run (7205 of 7248): 11 tests that failed in the full parallel run (git worktree, tag and snapshot integration tests, an MCP HTTP test) all passed when rerun alone, 30 of 30; every other failure was already failing before the phase",
+    "desktopNote": "one new failure: sidecar-handlers listed every declared method not in its implemented list as expected-NotImplemented; coding.folders.read/write (T061) were added to that list and the file passes 27 of 27"
+  },
+  "boundaryRuns": [
+    "content-only search hit with continuation labels and folder scope through the sidecar (T060)",
+    "continuation opened after restart with a real model (T057)",
+    "four-pillar archive, restore, delete, cancel and restart through the sidecar (T064)",
+    "installed VSIX proxy and standalone paths on one VSIX (T066)"
+  ],
+  "ciImpact": [
+    "new tests sit under existing ci.yml Vitest globs (root tests/**, desktop tests/**); no pipeline file is changed",
+    "scripts/verify-vsix-runtime.mjs gained opt-in --desktop-home and --expect-mode; the default run is unchanged",
+    "no remote run started"
+  ],
+  "limits": [
+    "the private console-window fix stays uncommitted and outside the phase commit",
+    "docs/DEVLOG.md is untouched",
+    "Ollama was started for the live checks and stopped afterwards"
+  ],
+  "source": {
+    "baseHead": "e38dadecd35e452eebecbd2c1f68171115fb5771",
+    "files": {
+      "docs/releases/v2/v2.17/known-gaps.md": "109143f4a560427adbef759fea366a37413d133c4624d1ba466dd289e76ec51a",
+      "docs/releases/v2/v2.17/development/history/2026-11-12_phase5-chat-vsix.md": "1907ef4d0b8f88b458bc79df5ea9ca5baa90c744ccfc9b3734e6e604369e1f5f",
+      "docs/index.md": "0e4201ce27122e784b697214b6fdbac3ce30a855410c570a1596c8338efa3e81",
+      "desktop/tests/sidecar-handlers.test.ts": "f65ba5b38d286702271dc48fc9820cd02f7fa507d78bea1e78f01d51d583ede4"
+    }
+  }
+}

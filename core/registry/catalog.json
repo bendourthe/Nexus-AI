@@ -1672,7 +1672,8 @@
         "protocol": "huggingface",
         "repo": "facebook/sam2-hiera-tiny",
         "url": "https://huggingface.co/facebook/sam2-hiera-tiny",
-        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "revision": "7c218beaf0bb87874785f32b582f640134fc1c09"
       },
       "weights": {
         "layoutVersion": 1,
@@ -1838,8 +1839,8 @@
       ],
       "whyRecommended": "Only if Hardware classifies as diffusion-pro (about 20 GB+ VRAM) and you want a local talking-head. Never a per-VRAM default.",
       "differentiators": "The catalog's only audio2video entry: official INT8 shards under meituan-longcat, gated to diffusion-pro, with provenance metadata on saved output.",
-      "provenance": "Published by Meituan (meituan-longcat) at huggingface.co/meituan-longcat/LongCat-Video-Avatar-1.5. INT8 files live under base_model_int8/. Community FP8 re-uploads are rejected. License verified 2026-08-19 from the first-party card (MIT). Nexus does not redistribute weights.",
-      "sizeGB": 15.9,
+      "provenance": "Published by Meituan (meituan-longcat) at huggingface.co/meituan-longcat/LongCat-Video-Avatar-1.5. INT8 files live under base_model_int8/; the tokenizer, UMT5 text encoder and VAE it runs with are pinned from the sibling meituan-longcat/LongCat-Video repo (MIT). Community FP8 re-uploads are rejected. License verified 2026-08-19 from the first-party card (MIT). Nexus does not redistribute weights.",
+      "sizeGB": 42.3,
       "vramGB": 20,
       "requiredVramGB": 20,
       "releaseDate": "2026-05-21",
@@ -1850,7 +1851,8 @@
       "source": {
         "protocol": "huggingface",
         "repo": "meituan-longcat/LongCat-Video-Avatar-1.5",
-        "url": "https://huggingface.co/meituan-longcat/LongCat-Video-Avatar-1.5/resolve/main/base_model_int8/quantized_model-00001-of-00004.safetensors",
+        "revision": "92016c71d5d318d0f5d84e4db30015a571484ab6",
+        "url": "https://huggingface.co/meituan-longcat/LongCat-Video-Avatar-1.5/resolve/92016c71d5d318d0f5d84e4db30015a571484ab6/base_model_int8/quantized_model-00001-of-00004.safetensors",
         "sha256": "ccf575d8cdf8e762272e2d4e52ae1a7c0b5d1fa81e26dfa4592867de4dd9a4fd"
       },
       "weights": {
@@ -1862,7 +1864,7 @@
             "precision": "int8",
             "official": true,
             "quant": "INT8",
-            "sizeGB": 15.9,
+            "sizeGB": 42.3,
             "vramGB": 20,
             "files": [
               {
@@ -1892,6 +1894,116 @@
               {
                 "path": "base_model_int8/quantized_model.safetensors.index.json",
                 "sha256": "480ca179ba2d53fa1c28b7c403ce4ba1f159bb708a584499d6645024bf12acff"
+              },
+              {
+                "path": "scheduler/scheduler_config.json",
+                "sha256": "853cc585fa05aadcd91dac89743db59fba6d0eb4062fb7de636a90f3fff3e969"
+              },
+              {
+                "path": "whisper-large-v3/config.json",
+                "sha256": "ad0e8d1e46f4d01f7861a21509e5d0f977d6cc1f367a370603c92541d819807b"
+              },
+              {
+                "path": "whisper-large-v3/model.safetensors",
+                "sha256": "a8e94b85976e5864ba3e9525c7e6c83b2a1eca42d4b797a0c7c24d778e40fd95"
+              },
+              {
+                "path": "whisper-large-v3/preprocessor_config.json",
+                "sha256": "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711"
+              },
+              {
+                "path": "vocal_separator/Kim_Vocal_2.onnx",
+                "sha256": "ce74ef3b6a6024ce44211a07be9cf8bc6d87728cc852a68ab34eb8e58cde9c8b"
+              },
+              {
+                "path": "vocal_separator/download_checks.json",
+                "sha256": "2fcb8e7f28cc7720a59fd373e7482163a88451ecdc0034e0bc97a410b889f1df"
+              },
+              {
+                "path": "vocal_separator/mdx_model_data.json",
+                "sha256": "7b5bcc54884cf2a68c9857c0a3bfb0e0a86dc2d56188ced2ed7b9e17311eb0b8"
+              },
+              {
+                "path": "vocal_separator/vr_model_data.json",
+                "sha256": "6a2021b9aa355c10f845b68c73944d47bd9e1fdf37b8a584b14ce8f88b09bb2f"
+              },
+              {
+                "path": "tokenizer/special_tokens_map.json",
+                "sha256": "456b58fd240a06c743a7c2cf8008bec501240d68ebd1fc4018ea569505fea270",
+                "repo": "meituan-longcat/LongCat-Video",
+                "revision": "03b55529b1d1d4045f5fbe14d65c8c6e8116b278"
+              },
+              {
+                "path": "tokenizer/spiece.model",
+                "sha256": "e3909a67b780650b35cf529ac782ad2b6b26e6d1f849d3fbb6a872905f452458",
+                "repo": "meituan-longcat/LongCat-Video",
+                "revision": "03b55529b1d1d4045f5fbe14d65c8c6e8116b278"
+              },
+              {
+                "path": "tokenizer/tokenizer.json",
+                "sha256": "20a46ac256746594ed7e1e3ef733b83fbc5a6f0922aa7480eda961743de080ef",
+                "repo": "meituan-longcat/LongCat-Video",
+                "revision": "03b55529b1d1d4045f5fbe14d65c8c6e8116b278"
+              },
+              {
+                "path": "tokenizer/tokenizer_config.json",
+                "sha256": "1d8d2a216bf8e70ac15b7ddcea566c4dd0433c024b39a58ca5e4c66bd78defbd",
+                "repo": "meituan-longcat/LongCat-Video",
+                "revision": "03b55529b1d1d4045f5fbe14d65c8c6e8116b278"
+              },
+              {
+                "path": "text_encoder/config.json",
+                "sha256": "4087b6192155a4643f6d29fd326c4610103130674011ef4d0a53f8bce5de967d",
+                "repo": "meituan-longcat/LongCat-Video",
+                "revision": "03b55529b1d1d4045f5fbe14d65c8c6e8116b278"
+              },
+              {
+                "path": "text_encoder/model-00001-of-00005.safetensors",
+                "sha256": "c0ef3a140898e228a3520c9adec60743d2e8e5b3d229651bb37f1a3921919f99",
+                "repo": "meituan-longcat/LongCat-Video",
+                "revision": "03b55529b1d1d4045f5fbe14d65c8c6e8116b278"
+              },
+              {
+                "path": "text_encoder/model-00002-of-00005.safetensors",
+                "sha256": "481c7b2b39771c44df6dd8d13ee12ed072d731b4a650bd092885d4d52db229ad",
+                "repo": "meituan-longcat/LongCat-Video",
+                "revision": "03b55529b1d1d4045f5fbe14d65c8c6e8116b278"
+              },
+              {
+                "path": "text_encoder/model-00003-of-00005.safetensors",
+                "sha256": "f93148bcc04052a169e1e49bfcf6125df6cf9bf243cb9c627da75266cf8e35c3",
+                "repo": "meituan-longcat/LongCat-Video",
+                "revision": "03b55529b1d1d4045f5fbe14d65c8c6e8116b278"
+              },
+              {
+                "path": "text_encoder/model-00004-of-00005.safetensors",
+                "sha256": "a451792c739c05bca4606190cc2dd16731411bac03b4cf6aacc5767321f857c9",
+                "repo": "meituan-longcat/LongCat-Video",
+                "revision": "03b55529b1d1d4045f5fbe14d65c8c6e8116b278"
+              },
+              {
+                "path": "text_encoder/model-00005-of-00005.safetensors",
+                "sha256": "7e76e18d224531b8197a46231cb53daf7f2f6ca707130252becf933026ac4eea",
+                "repo": "meituan-longcat/LongCat-Video",
+                "revision": "03b55529b1d1d4045f5fbe14d65c8c6e8116b278"
+              },
+              {
+                "path": "text_encoder/model.safetensors.index.json",
+                "sha256": "8af791f24a6447aa30c95786f40adf23d3c9df97470d2f36159c8f1113f120b4",
+                "repo": "meituan-longcat/LongCat-Video",
+                "revision": "03b55529b1d1d4045f5fbe14d65c8c6e8116b278"
+              },
+              {
+                "path": "vae/config.json",
+                "sha256": "f0c1cc1d7decb5badc384f54691746a27a9aeff49f7ebca974e583389342d527",
+                "repo": "meituan-longcat/LongCat-Video",
+                "revision": "03b55529b1d1d4045f5fbe14d65c8c6e8116b278"
+              },
+              {
+                "path": "vae/diffusion_pytorch_model.safetensors",
+                "sha256": "d6e524b3fffede1787a74e81b30976dce5400c4439ba64222168e607ed19e793",
+                "repo": "meituan-longcat/LongCat-Video",
+                "revision": "03b55529b1d1d4045f5fbe14d65c8c6e8116b278"
               }
             ]
           }
@@ -1947,7 +2059,8 @@
         "protocol": "huggingface",
         "repo": "Efficient-Large-Model/SANA-Video_2B_720p_diffusers",
         "url": "https://huggingface.co/Efficient-Large-Model/SANA-Video_2B_720p_diffusers/resolve/main/model_index.json",
-        "sha256": "2f3858741befc03ca24bca27c5357100e71cffe79bdf0f323f1c51abd6e9a198"
+        "sha256": "2f3858741befc03ca24bca27c5357100e71cffe79bdf0f323f1c51abd6e9a198",
+        "revision": "82de0b2398cd16435d3f6621778f9e89ffa096cb"
       },
       "weights": {
         "layoutVersion": 2,
@@ -2056,7 +2169,7 @@
       ],
       "whyRecommended": "The strongest local video quality that fits a single 24 GB GPU, under a fully permissive Apache-2.0 license.",
       "differentiators": "The high-compression Wan2.2-VAE makes true 720p24 practical on one consumer card; among the fastest 720p open models.",
-      "provenance": "Published by Alibaba (Wan-AI) at huggingface.co/Wan-AI/Wan2.2-TI2V-5B; original release, not a fine-tune. Uncensored basis: no safety filter in the released weights (content filtering in the hosted service is pipeline-level). License verified 2026-07-03 from the HF model card.",
+      "provenance": "Published by Alibaba (Wan-AI); installed from the official diffusers-format release at huggingface.co/Wan-AI/Wan2.2-TI2V-5B-Diffusers (pinned commit b8fff7315c76), the same model as huggingface.co/Wan-AI/Wan2.2-TI2V-5B; original release, not a fine-tune. Uncensored basis: no safety filter in the released weights (content filtering in the hosted service is pipeline-level). License verified 2026-07-03 from the HF model card.",
       "sizeGB": 34.2,
       "vramGB": 24,
       "requiredVramGB": 24,
@@ -2067,32 +2180,93 @@
       "license": "Apache-2.0",
       "source": {
         "protocol": "huggingface",
-        "repo": "Wan-AI/Wan2.2-TI2V-5B",
-        "url": "https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B/resolve/main/diffusion_pytorch_model-00001-of-00003.safetensors",
-        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        "repo": "Wan-AI/Wan2.2-TI2V-5B-Diffusers",
+        "revision": "b8fff7315c768468a5333511427288870b2e9635",
+        "url": "https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B-Diffusers/resolve/b8fff7315c768468a5333511427288870b2e9635/model_index.json",
+        "sha256": "6a72faeb564b0e894aea8fc4ef27241106eb739e8584e869b61589a65473add7"
       },
       "weights": {
-        "layoutVersion": 1,
+        "layoutVersion": 2,
         "files": [
           {
-            "path": "diffusion_pytorch_model-00001-of-00003.safetensors",
-            "sha256": "720b06c4ade5e87c1246bba8ac95b664c638749cd9b102cf84d823bb44c026a1"
+            "path": "model_index.json",
+            "sha256": "6a72faeb564b0e894aea8fc4ef27241106eb739e8584e869b61589a65473add7"
           },
           {
-            "path": "diffusion_pytorch_model-00002-of-00003.safetensors",
-            "sha256": "09ec5ef720d8396f6cfa51fbdcbdb2327e37722afd6e89fd38f1e7e5e782c283"
+            "path": "scheduler/scheduler_config.json",
+            "sha256": "571a3eed68bcd943a61b9fea8efa9e141472216ada59f928c8b5128ce24b32e0"
           },
           {
-            "path": "diffusion_pytorch_model-00003-of-00003.safetensors",
-            "sha256": "6306f7894c345de9093ad588771c2abfaeb668a81f7a6d9a918bd26ba3568e49"
+            "path": "text_encoder/config.json",
+            "sha256": "a2bcb24699f6c009a2427432bdd483ef8b2b42a712abc9503759cdc77d171f07"
           },
           {
-            "path": "models_t5_umt5-xxl-enc-bf16.pth",
-            "sha256": "7cace0da2b446bbbbc57d031ab6cf163a3d59b366da94e5afe36745b746fd81d"
+            "path": "text_encoder/model-00001-of-00003.safetensors",
+            "sha256": "a8e861969c7433e707cc5a74065d795d36cca07ec96eb6763eb4083df7248f58"
           },
           {
-            "path": "Wan2.2_VAE.pth",
-            "sha256": "20eb789667fa5e60e7516bf509512f6cb61f01b0aa0695eadaea930c13892b36"
+            "path": "text_encoder/model-00002-of-00003.safetensors",
+            "sha256": "d57d948ece4837d850b7a859a4415121d57cacf8b9ee1d4db200c67f592902d7"
+          },
+          {
+            "path": "text_encoder/model-00003-of-00003.safetensors",
+            "sha256": "0da9ee284e21d1406df708788db1d502d95d75f69faa25cd26151bf8829b7c5f"
+          },
+          {
+            "path": "text_encoder/model.safetensors.index.json",
+            "sha256": "31c4c7bcce679eaa0dd4667462394ddb013dc2f748e0bffc893dc9146a320dab"
+          },
+          {
+            "path": "tokenizer/special_tokens_map.json",
+            "sha256": "456b58fd240a06c743a7c2cf8008bec501240d68ebd1fc4018ea569505fea270"
+          },
+          {
+            "path": "tokenizer/spiece.model",
+            "sha256": "e3909a67b780650b35cf529ac782ad2b6b26e6d1f849d3fbb6a872905f452458"
+          },
+          {
+            "path": "tokenizer/tokenizer.json",
+            "sha256": "20a46ac256746594ed7e1e3ef733b83fbc5a6f0922aa7480eda961743de080ef"
+          },
+          {
+            "path": "tokenizer/tokenizer_config.json",
+            "sha256": "1d8d2a216bf8e70ac15b7ddcea566c4dd0433c024b39a58ca5e4c66bd78defbd"
+          },
+          {
+            "path": "transformer/config.json",
+            "sha256": "dc00d9866e72cf77db6b531aaa33be4dc7148fef9338442bd0ae9181f7075e9b"
+          },
+          {
+            "path": "transformer/diffusion_pytorch_model-00001-of-00005.safetensors",
+            "sha256": "511bec832a201caa410d09c5ce7dbbf8ad2708c345d82038f684fc74cce982be"
+          },
+          {
+            "path": "transformer/diffusion_pytorch_model-00002-of-00005.safetensors",
+            "sha256": "7c42724912b1911429125dc50c0e9a49ccbada5a601b657d4ed2e15e7597c193"
+          },
+          {
+            "path": "transformer/diffusion_pytorch_model-00003-of-00005.safetensors",
+            "sha256": "e9c3d0c76de786566382f8258101fea973ae37681c6e9fe0e5fe1fb93b806424"
+          },
+          {
+            "path": "transformer/diffusion_pytorch_model-00004-of-00005.safetensors",
+            "sha256": "a331121771790939678db6f585553fd5184609f7d02593c699a4d241b0d834c5"
+          },
+          {
+            "path": "transformer/diffusion_pytorch_model-00005-of-00005.safetensors",
+            "sha256": "78b655685c47efdb2349f36826bb101264e9f212a16325d584aeb5f53c88e719"
+          },
+          {
+            "path": "transformer/diffusion_pytorch_model.safetensors.index.json",
+            "sha256": "d6c1f72d86fbddef8fb5ef1c03f5b56b2bfdb6ae58032db98c6019fd1dae9021"
+          },
+          {
+            "path": "vae/config.json",
+            "sha256": "d996c340fe9a7df5d7371f76a7d8d6956f6c98256080074d8434fa5eeac11360"
+          },
+          {
+            "path": "vae/diffusion_pytorch_model.safetensors",
+            "sha256": "62cd18f19438e35b32ac63020e2852f566e9b02f46b6cdbd87972a356e3c6f4b"
           }
         ]
       },
@@ -2432,6 +2606,30 @@
           {
             "path": "modeling_deepseekv2.py",
             "sha256": "74e36e6bd0ba7bc565ef76464a99baa8e6bccb710ae9c1007b54ac30b855fa4c"
+          },
+          {
+            "path": "tokenizer.json",
+            "sha256": "a02f8fd5228c90256bb4f6554c34a579d48f909e5beb232dc4afad870b55a8b4"
+          },
+          {
+            "path": "special_tokens_map.json",
+            "sha256": "ab4bd57ce17d62e39e0a39e739de1e407484f090f0b2c7e391312bca7a5b061a"
+          },
+          {
+            "path": "processor_config.json",
+            "sha256": "92588cffb1d7032ec83d0a06c3a5171b41df5cbf432d68765441139a57899328"
+          },
+          {
+            "path": "configuration_deepseek_v2.py",
+            "sha256": "b8470dd616ba8745fce6e27b093aef73a098863cc891b2477dcf9326a36000f7"
+          },
+          {
+            "path": "conversation.py",
+            "sha256": "ec7b6ce89bcda643de1f43269ffa66a7b2e65dc3ed30e427958f776546b4ba03"
+          },
+          {
+            "path": "deepencoder.py",
+            "sha256": "0ae2fb6d1e5ae8cf100fc32f854830acd08c821a0a1f23a94a76588c222ddcf2"
           }
         ]
       },
@@ -2523,7 +2721,8 @@
         "protocol": "huggingface",
         "repo": "mit-han-lab/dc-ae-f32c32-sana-1.1",
         "url": "https://huggingface.co/mit-han-lab/dc-ae-f32c32-sana-1.1/resolve/main/model.safetensors",
-        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "revision": "64547fd6e83db7bec338319d05ac9fe26d449ec2"
       },
       "weights": {
         "layoutVersion": 1,
@@ -2545,129 +2744,49 @@
       ]
     },
     {
-      "id": "sana-controlnet-canny",
-      "family": "sana",
-      "name": "sana-controlnet",
+      "id": "sdxl-controlnet-canny",
+      "family": "sdxl",
+      "name": "sdxl-controlnet",
       "tag": "canny",
       "type": "controlnet",
-      "displayName": "SANA-ControlNet Canny",
-      "origin": "USA",
-      "description": "Canny-edge-conditioning ControlNet for SANA. Pairs with the OpenCV Canny preprocessor.",
-      "sizeGB": 0.7,
-      "vramGB": 2,
-      "requiredVramGB": 2,
-      "releaseDate": "2025-09-20",
+      "displayName": "SDXL ControlNet Canny",
+      "origin": "Community",
+      "description": "Canny-edge ControlNet for SDXL 1.0 and its fine-tunes (RealVisXL, Juggernaut XL). Pairs with the OpenCV Canny preprocessor.",
+      "provenance": "Diffusers-team SDXL 1.0 ControlNet trained on Canny edge maps; published at huggingface.co/diffusers/controlnet-canny-sdxl-1.0 (fp16 safetensors only). Admitted in v2.17.0 T075 by owner decision, replacing three SANA ControlNet entries whose repositories do not exist. License verified 2026-11-21 from the HF model card.",
+      "sizeGB": 2.33,
+      "vramGB": 3,
+      "requiredVramGB": 3,
+      "releaseDate": "2023-08-01",
       "uncensored": false,
       "multimodal": false,
       "contextWindow": null,
-      "linkedFamily": "sana",
-      "license": "Apache-2.0",
+      "linkedFamily": "sdxl",
+      "license": "OpenRAIL++",
+      "licenseNote": "OpenRAIL++ carries use-based restrictions; it is not offered as a pre-ticked default.",
       "source": {
         "protocol": "huggingface",
-        "repo": "Efficient-Large-Model/SANA-ControlNet-Canny",
-        "url": "https://huggingface.co/Efficient-Large-Model/SANA-ControlNet-Canny/resolve/main/diffusion_pytorch_model.safetensors",
-        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        "repo": "diffusers/controlnet-canny-sdxl-1.0",
+        "revision": "eb115a19a10d14909256db740ed109532ab1483c",
+        "url": "https://huggingface.co/diffusers/controlnet-canny-sdxl-1.0/resolve/eb115a19a10d14909256db740ed109532ab1483c/diffusion_pytorch_model.fp16.safetensors",
+        "sha256": "b2e7d3921058a442cc80430d1ec8847f42599c705e2451c95e77cf4dcf8d6c25"
       },
       "weights": {
         "layoutVersion": 1,
         "files": [
           {
-            "path": "diffusion_pytorch_model.safetensors",
-            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+            "path": "config.json",
+            "sha256": "81f9bfed178f666c332892cd568a78ed8918fe08aaee994d05428a75ab44f2ca"
+          },
+          {
+            "path": "diffusion_pytorch_model.fp16.safetensors",
+            "sha256": "b2e7d3921058a442cc80430d1ec8847f42599c705e2451c95e77cf4dcf8d6c25"
           }
         ]
       },
       "tags": [
         "controlnet",
-        "phase-12",
-        "sana",
+        "sdxl",
         "canny"
-      ],
-      "modalities": [
-        "image"
-      ]
-    },
-    {
-      "id": "sana-controlnet-depth",
-      "family": "sana",
-      "name": "sana-controlnet",
-      "tag": "depth",
-      "type": "controlnet",
-      "displayName": "SANA-ControlNet Depth",
-      "origin": "USA",
-      "description": "Depth-conditioning ControlNet for SANA. Pairs with the MiDaS preprocessor (controlnet_aux).",
-      "sizeGB": 0.7,
-      "vramGB": 2,
-      "requiredVramGB": 2,
-      "releaseDate": "2025-09-20",
-      "uncensored": false,
-      "multimodal": false,
-      "contextWindow": null,
-      "linkedFamily": "sana",
-      "license": "Apache-2.0",
-      "source": {
-        "protocol": "huggingface",
-        "repo": "Efficient-Large-Model/SANA-ControlNet-Depth",
-        "url": "https://huggingface.co/Efficient-Large-Model/SANA-ControlNet-Depth/resolve/main/diffusion_pytorch_model.safetensors",
-        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
-      },
-      "weights": {
-        "layoutVersion": 1,
-        "files": [
-          {
-            "path": "diffusion_pytorch_model.safetensors",
-            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
-          }
-        ]
-      },
-      "tags": [
-        "controlnet",
-        "phase-12",
-        "sana",
-        "depth"
-      ],
-      "modalities": [
-        "image"
-      ]
-    },
-    {
-      "id": "sana-controlnet-pose",
-      "family": "sana",
-      "name": "sana-controlnet",
-      "tag": "pose",
-      "type": "controlnet",
-      "displayName": "SANA-ControlNet Pose",
-      "origin": "USA",
-      "description": "Pose-conditioning ControlNet for SANA. Pairs with the OpenPose preprocessor (controlnet_aux).",
-      "sizeGB": 0.7,
-      "vramGB": 2,
-      "requiredVramGB": 2,
-      "releaseDate": "2025-09-20",
-      "uncensored": false,
-      "multimodal": false,
-      "contextWindow": null,
-      "linkedFamily": "sana",
-      "license": "Apache-2.0",
-      "source": {
-        "protocol": "huggingface",
-        "repo": "Efficient-Large-Model/SANA-ControlNet-Pose",
-        "url": "https://huggingface.co/Efficient-Large-Model/SANA-ControlNet-Pose/resolve/main/diffusion_pytorch_model.safetensors",
-        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
-      },
-      "weights": {
-        "layoutVersion": 1,
-        "files": [
-          {
-            "path": "diffusion_pytorch_model.safetensors",
-            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
-          }
-        ]
-      },
-      "tags": [
-        "controlnet",
-        "phase-12",
-        "sana",
-        "pose"
       ],
       "modalities": [
         "image"
@@ -2690,7 +2809,8 @@
       ],
       "differentiators": "A separate opt-in NVIDIA CUDA splat job. It does not replace the 2D image models.",
       "license": "MIT",
-      "licenseNote": "Opt-in NVIDIA CUDA generate only. Not pre-ticked. source.sha256 is the all-zero placeholder the digest contract requires. File SHA-256 pins were not downloaded. source.revision is the Hugging Face repo commit observed on 2026-09-23.",
+      "licenseNote": "Opt-in NVIDIA CUDA generate only. Not pre-ticked. weights.files pins the five files the official inference code reads (the unused VAE encoder is not downloaded) by sha256 at the source.revision commit, observed on 2026-09-23 and re-read on 2026-11-21.",
+      "sizeGB": 3.78,
       "releaseDate": "2026-05-31",
       "uncensored": false,
       "multimodal": false,
@@ -2702,9 +2822,34 @@
       "source": {
         "protocol": "huggingface",
         "repo": "VAST-AI/TripoSplat",
-        "url": "https://huggingface.co/VAST-AI/TripoSplat",
-        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "url": "https://huggingface.co/VAST-AI/TripoSplat/resolve/56a96e603204ec410c4da60c13ea4fa09a2169a9/diffusion_models/triposplat_fp16.safetensors",
+        "sha256": "c870b97ac1d6bc9177608a5ec625e19ef9f3c5019aa68f64b0fb7803abcd6d20",
         "revision": "56a96e603204ec410c4da60c13ea4fa09a2169a9"
+      },
+      "weights": {
+        "layoutVersion": 1,
+        "files": [
+          {
+            "path": "background_removal/birefnet.safetensors",
+            "sha256": "9ab37426bf4de0567af6b5d21b16151357149139362e6e8992021b8ce356a154"
+          },
+          {
+            "path": "clip_vision/dino_v3_vit_h.safetensors",
+            "sha256": "a29ef35101a16966972a0d50732a6f3a608ff7cfffb2afa9bbe9007cb842cc53"
+          },
+          {
+            "path": "diffusion_models/triposplat_fp16.safetensors",
+            "sha256": "c870b97ac1d6bc9177608a5ec625e19ef9f3c5019aa68f64b0fb7803abcd6d20"
+          },
+          {
+            "path": "vae/flux2-vae.safetensors",
+            "sha256": "d64f3a68e1cc4f9f4e29b6e0da38a0204fe9a49f2d4053f0ec1fa1ca02f9c4b5"
+          },
+          {
+            "path": "vae/triposplat_vae_decoder_fp16.safetensors",
+            "sha256": "ed0d0c3d43b599e326845d0ec70f3cf77be9a55e2d97627ac3b34d2830763cc8"
+          }
+        ]
       },
       "tags": [
         "opt-in",

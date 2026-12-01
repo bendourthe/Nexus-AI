@@ -6,7 +6,9 @@
 import { assertLocalSplatPath, isRemoteSplatLocation } from "./GaussianSplat.js";
 
 export const SPLAT_GENERATE_JOB_TYPE = "splat_generate";
-export const SPLAT_GENERATE_TIMEOUT_MS = 30_000;
+// v2.17.0 T074: a real TripoSplat job took 60 s on an RTX 3080 Ti (10 s load,
+// 43 s sampling, first-use weight hashing); the limit is five times that.
+export const SPLAT_GENERATE_TIMEOUT_MS = 300_000;
 export const SPLAT_GENERATE_STAGES = ["preflight", "scheduled", "writing", "promoting"] as const;
 export type SplatGenerateStage = (typeof SPLAT_GENERATE_STAGES)[number];
 

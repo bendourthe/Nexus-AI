@@ -1,0 +1,27 @@
+{
+  "status": "PROPOSED_FOR_ONE_GENUINE_UPFRONT_APPROVAL_NOT_YET_APPROVED",
+  "allow": "Only necessary free pinned asset/runtime provisioning for existing admitted job holders after current license, hardware, compatibility and hash verification.",
+  "require": [
+    "Trace each provision to an existing admitted job and mandatory reviewed task.",
+    "Use exact selected sources, versions, hashes and managed destination roots, with mismatch refusal.",
+    "Validate actual current license/access terms and hardware fit before installation.",
+    "Respect missing host, credential, access or signature prerequisites; report mandatory misses as blockers."
+  ],
+  "exclude": [
+    "Study, optional candidate or judge downloads.",
+    "New model admission or default changes.",
+    "Paid charges or paid inference.",
+    "Global Ollama upgrade or unrelated runtime upgrades.",
+    "Secret/key export, new certificate procurement or invented gated-repository access.",
+    "Speculative downloads merely to fill an evidence table."
+  ],
+  "planOwners": [
+    "T027",
+    "T075",
+    "T088",
+    "T091",
+    "T092",
+    "T093"
+  ],
+  "limits": "Necessary free provisioning does not prove installed functionality, licensing, availability or completed qualification; those require actual observations."
+}

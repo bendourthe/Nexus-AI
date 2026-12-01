@@ -41,7 +41,7 @@ module.exports = {
       comment:
         'Tool handlers must not depend on the webview/panel layer. ' +
         'Panels consume tool results via the runtime, not vice-versa.',
-      from: { path: '^src/tools/' },
+      from: { path: '^modules/coding/tools/' },
       to: { path: '^src/panels/' },
     },
     {
@@ -50,8 +50,8 @@ module.exports = {
       comment:
         'Storage modules must not depend on tool handlers. Storage is a ' +
         'foundation layer; tools sit on top of it.',
-      from: { path: '^src/storage/' },
-      to: { path: '^src/tools/' },
+      from: { path: '^modules/coding/storage/' },
+      to: { path: '^modules/coding/tools/' },
     },
     {
       name: 'no-storage-from-panels',
@@ -93,7 +93,7 @@ module.exports = {
           '^src/panels/MemoryPanel\\.ts$',
         ],
       },
-      to: { path: '^src/storage/' },
+      to: { path: '^modules/coding/storage/' },
     },
     {
       name: 'no-circular',
@@ -246,8 +246,8 @@ module.exports = {
           graph: { rankdir: 'TD', splines: 'ortho' },
           modules: [
             { criteria: { source: '^modules/coding/llm/' }, attributes: { fillcolor: '#ffe4b5' } },
-            { criteria: { source: '^src/tools/' }, attributes: { fillcolor: '#d4f1d4' } },
-            { criteria: { source: '^src/storage/' }, attributes: { fillcolor: '#d4e4f7' } },
+            { criteria: { source: '^modules/coding/tools/' }, attributes: { fillcolor: '#d4f1d4' } },
+            { criteria: { source: '^modules/coding/storage/' }, attributes: { fillcolor: '#d4e4f7' } },
             { criteria: { source: '^src/panels/' }, attributes: { fillcolor: '#f7d4e4' } },
             { criteria: { source: '^modules/coding/guardrails/' }, attributes: { fillcolor: '#f7e4d4' } },
           ],

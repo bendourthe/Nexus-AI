@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { EditFileTool } from "../../../src/tools/handlers/filesystem.js";
-import type { ConfirmationGate } from "../../../src/tools/ConfirmationGate.js";
-import type { EditMode } from "../../../src/tools/types.js";
+import { EditFileTool } from "../../../modules/coding/tools/handlers/filesystem.js";
+import type { ConfirmationGate } from "../../../modules/coding/tools/ConfirmationGate.js";
+import type { EditMode } from "../../../modules/coding/tools/types.js";
 import { mockFs } from "../../setup.js";
 import { mockOf } from "../../helpers/factories.js";
 

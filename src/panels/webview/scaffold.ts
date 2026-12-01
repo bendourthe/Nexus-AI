@@ -1,4 +1,5 @@
 import { STYLES } from "./styles.js";
+import { SHARED_UTILITIES } from "./sharedUtilities.generated.js";
 import { getBodyMarkup } from "./bodyMarkup.js";
 import { RUNTIME_SCRIPT } from "./runtime.js";
 
@@ -41,7 +42,7 @@ export function getChatWebviewHtml(
     content="default-src 'none'; style-src ${cspSource} 'nonce-${nonce}'; script-src 'nonce-${nonce}'; img-src 'none'; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script';" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Nexus Code</title>
-  <style nonce="${nonce}">${STYLES}</style>
+  <style nonce="${nonce}">${SHARED_UTILITIES}${STYLES}</style>
 </head>
 ${getBodyMarkup(modelName, displayName)}
   <script nonce="${nonce}">${RUNTIME_SCRIPT}</script>

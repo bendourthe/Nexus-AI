@@ -12,7 +12,7 @@ import type {
   OllamaMessage,
   OllamaOptions,
 } from "../llm/types.js";
-import type { MemoryStore } from "../../../src/storage/MemoryStore.js";
+import type { MemoryStore } from "../storage/MemoryStore.js";
 import type { TaskNode } from "./TaskDAG.js";
 
 // ---------------------------------------------------------------------------

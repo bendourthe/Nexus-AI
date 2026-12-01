@@ -14,6 +14,7 @@
  */
 
 import type { ChatMessage } from "../../shared/chat/types";
+import type { TranscriptOwner } from "../../../../core/chat/transcript";
 
 export interface InFlightTurn {
   readonly chatId: string;
@@ -21,6 +22,7 @@ export interface InFlightTurn {
   /** The pending assistant bubble to restore when the chat is re-hydrated. */
   readonly pending: ChatMessage;
   readonly startedAt: number;
+  readonly transcriptOwner?: TranscriptOwner;
 }
 
 export interface CompletedTurn {
@@ -35,11 +37,15 @@ type Listener = (turn: CompletedTurn) => void;
 const inFlight = new Map<string, InFlightTurn>();
 const epochs = new Map<string, number>();
 const listeners = new Set<Listener>();
+const updateListeners = new Set<(turn: InFlightTurn) => void>();
+const cancellations = new Map<string, { epoch: number; controller: AbortController }>();
 
 /** Start a turn for `chatId`; returns its epoch for `isCurrentTurn`. */
 export function beginTurn(chatId: string, pending: ChatMessage): number {
   const epoch = (epochs.get(chatId) ?? 0) + 1;
   epochs.set(chatId, epoch);
+  cancellations.get(chatId)?.controller.abort();
+  cancellations.set(chatId, { epoch, controller: new AbortController() });
   inFlight.set(chatId, {
     chatId,
     assistantId: pending.id,
@@ -57,11 +63,30 @@ export function isCurrentTurn(chatId: string, epoch: number): boolean {
 /** Stop the current turn for one chat (the Stop button); others keep going. */
 export function cancelTurn(chatId: string): void {
   epochs.set(chatId, (epochs.get(chatId) ?? 0) + 1);
+  cancellations.get(chatId)?.controller.abort();
+  cancellations.delete(chatId);
   inFlight.delete(chatId);
+}
+
+export function turnSignal(chatId: string, epoch: number): AbortSignal {
+  const active = cancellations.get(chatId);
+  return active?.epoch === epoch ? active.controller.signal : AbortSignal.abort();
+}
+
+export function subscribeTurnUpdates(listener: (turn: InFlightTurn) => void): () => void {
+  updateListeners.add(listener);
+  return () => { updateListeners.delete(listener); };
 }
 
 export function inFlightTurn(chatId: string): InFlightTurn | null {
   return inFlight.get(chatId) ?? null;
+}
+
+/** Keep the durable lease with the owned turn, including across page remounts. */
+export function bindTranscriptOwner(chatId: string, epoch: number, owner: TranscriptOwner): void {
+  const current = inFlight.get(chatId);
+  if (!current || !isCurrentTurn(chatId, epoch) || owner.chatId !== chatId) return;
+  inFlight.set(chatId, { ...current, transcriptOwner: Object.freeze({ ...owner }) });
 }
 
 /** Update the stored pending bubble (e.g. model-loading progress). */
@@ -71,7 +96,9 @@ export function patchInFlight(
 ): void {
   const current = inFlight.get(chatId);
   if (!current) return;
-  inFlight.set(chatId, { ...current, pending: { ...current.pending, ...patch } });
+  const updated = { ...current, pending: { ...current.pending, ...patch } };
+  inFlight.set(chatId, updated);
+  for (const listener of updateListeners) listener(updated);
 }
 
 /**
@@ -93,6 +120,7 @@ export function completeTurn(turn: CompletedTurn): void {
       };
     }
     inFlight.delete(turn.chatId);
+    cancellations.delete(turn.chatId);
   }
   const stamped: CompletedTurn = { ...turn, message };
   for (const listener of listeners) listener(stamped);
@@ -107,7 +135,10 @@ export function subscribeCompletedTurns(listener: Listener): () => void {
 
 /** Test seam. */
 export function resetChatTurns(): void {
+  for (const active of cancellations.values()) active.controller.abort();
+  cancellations.clear();
   inFlight.clear();
   epochs.clear();
   listeners.clear();
+  updateListeners.clear();
 }

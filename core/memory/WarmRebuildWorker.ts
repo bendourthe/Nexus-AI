@@ -30,7 +30,7 @@
 import type { HookBus } from "../lifecycle/HookBus.js";
 import type { Embedder } from "./LocalEmbedder.js";
 import { Bm25Index } from "./Bm25Index.js";
-import { DenseIndex } from "./DenseIndex.js";
+import type { DenseIndex } from "./DenseIndex.js";
 
 export interface MemoryRow {
   readonly entryId: string;
@@ -53,6 +53,9 @@ export interface WarmRebuildSource {
 }
 
 export interface WarmRebuildOptions {
+  readonly signal?: AbortSignal;
+  /** Production indexes require complete real vectors and fail without publishing. */
+  readonly requireDense?: boolean;
   /** Embedding batch size. Default 32. */
   readonly batchSize?: number;
   /** Optional HookBus for progress notifications. */
@@ -82,12 +85,15 @@ export async function warmRebuild(
   source: WarmRebuildSource,
   embedder: Embedder,
   bm25: Bm25Index,
-  dense: DenseIndex,
+  dense: Pick<DenseIndex, "clear" | "add">,
   opts: WarmRebuildOptions = {},
 ): Promise<WarmRebuildResult> {
   const startedAt = Date.now();
   const batchSize = opts.batchSize ?? 32;
   const hookBus = opts.hookBus ?? null;
+  if (!Number.isSafeInteger(batchSize) || batchSize < 1 || batchSize > 1024) throw new Error("Memory rebuild batch size is invalid");
+  const checkCancelled = () => { if (opts.signal?.aborted) throw new Error("Memory rebuild cancelled"); };
+  checkCancelled();
 
   const fingerprint = source.fingerprint ? await source.fingerprint() : null;
   if (
@@ -108,10 +114,11 @@ export async function warmRebuild(
   try {
     rows = await source.loadAll();
   } catch (err) {
-    _notify(hookBus, "error", `warm-rebuild loadAll failed: ${(err as Error).message}`);
+    _notify(hookBus, "error", `warm-rebuild loadAll failed: ${err instanceof Error ? err.message : "unknown error"}`);
     throw err;
   }
   const total = rows.length;
+  checkCancelled();
   _notify(
     hookBus,
     "info",
@@ -123,9 +130,15 @@ export async function warmRebuild(
 
   let indexed = 0;
   for (let i = 0; i < rows.length; i += batchSize) {
+    checkCancelled();
     const batch = rows.slice(i, i + batchSize);
     try {
       const vecs = await embedder.embedBatch(batch.map((r) => r.text));
+      checkCancelled();
+      if (opts.requireDense && (!["transformers", "configured"].includes(embedder.backend) || vecs.length !== batch.length ||
+        vecs.some(vector => !(vector instanceof Float32Array) || vector.length !== embedder.dim || vector.length < 1 || vector.some(value => !Number.isFinite(value)) || !vector.some(value => value !== 0)))) {
+        throw new Error("Real complete local embeddings are required for memory rebuild; no hash fallback was indexed");
+      }
       for (let j = 0; j < batch.length; j++) {
         const row = batch[j]!;
         const vec = vecs[j];
@@ -134,10 +147,15 @@ export async function warmRebuild(
         indexed++;
       }
     } catch (err) {
+      checkCancelled();
+      if (opts.requireDense) {
+        _notify(hookBus, "error", "memory.warm-rebuild failed; no complete dense index was produced");
+        throw err;
+      }
       _notify(
         hookBus,
         "warning",
-        `memory.warm-rebuild batch ${i / batchSize} skipped: ${(err as Error).message}`,
+        `memory.warm-rebuild batch ${i / batchSize} skipped: ${err instanceof Error ? err.message : "unknown error"}`,
       );
       for (const row of batch) {
         bm25.add(row.entryId, row.text);
@@ -149,6 +167,9 @@ export async function warmRebuild(
       _notify(hookBus, "info", `memory.warm-rebuild ${pct}% (${indexed}/${total})`);
     }
   }
+
+  checkCancelled();
+  if (opts.requireDense && fingerprint !== null && source.fingerprint && await source.fingerprint() !== fingerprint) throw new Error("Memory changed during rebuild; retry against the current revision");
 
   _notify(
     hookBus,
@@ -180,27 +201,22 @@ export function createWarmRebuildTask(args: {
   readonly idleThresholdMs?: number;
   readonly cadenceMs?: number;
   readonly fingerprintRef?: { current: string | null };
+  readonly requireDense?: boolean;
 }): {
   readonly id: string;
   readonly idleThresholdMs: number;
   readonly cadenceMs: number;
-  run(): Promise<void>;
+  run(signal?: AbortSignal): Promise<void>;
 } {
   const fingerprintRef = args.fingerprintRef ?? { current: null };
   return {
     id: args.id ?? "memory.warm-rebuild",
     idleThresholdMs: args.idleThresholdMs ?? 5_000,
     cadenceMs: args.cadenceMs ?? 24 * 60 * 60 * 1000,
-    async run(): Promise<void> {
-      const opts: {
-        batchSize?: number;
-        hookBus?: HookBus | null;
-        previousFingerprint?: string | null;
-      } = {};
-      if (args.hookBus) opts.hookBus = args.hookBus;
-      if (fingerprintRef.current !== null) {
-        opts.previousFingerprint = fingerprintRef.current;
-      }
+    async run(signal?: AbortSignal): Promise<void> {
+      const opts: WarmRebuildOptions = { signal, requireDense: args.requireDense,
+        ...(args.hookBus ? { hookBus: args.hookBus } : {}),
+        ...(fingerprintRef.current !== null ? { previousFingerprint: fingerprintRef.current } : {}) };
       const result = await warmRebuild(
         args.source,
         args.embedder,

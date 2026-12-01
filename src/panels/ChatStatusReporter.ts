@@ -3,8 +3,8 @@ import type { ContextCompactor } from "../../modules/coding/chat/ContextCompacto
 import type { Message } from "../../modules/coding/chat/types.js";
 import type { McpManager } from "../../modules/coding/mcp/McpManager.js";
 import type { GemmaCodeSettings } from "../../modules/coding/config/settings.js";
-import type { MemoryStore } from "../storage/MemoryStore.js";
-import type { DynamicToolMetadata } from "../tools/ToolCatalog.js";
+import type { MemoryStore } from "../../modules/coding/storage/MemoryStore.js";
+import type { DynamicToolMetadata } from "../../modules/coding/tools/ToolCatalog.js";
 import { renderMarkdown } from "../../modules/coding/utils/MarkdownRenderer.js";
 import type { ExtensionToWebviewMessage } from "./messages.js";
 

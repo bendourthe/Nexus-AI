@@ -19,11 +19,14 @@ import {
   collectUsage,
   doneUsageFields,
   newUsage,
+  reasoningSplitOf,
   turnUsageFromCollected,
 } from "../serving/chatCore.js";
 import type { VoiceJob } from "./voiceJobs.js";
 
 export interface ChatRunnerInput {
+  readonly runId?: string;
+  readonly onEvent?: (event: ChatSessionEventT) => void;
   readonly sessionId: string;
   readonly model: SidecarModelEntry;
   /** Full conversation so far (system + prior turns + the new user message). */
@@ -31,6 +34,8 @@ export interface ChatRunnerInput {
   readonly signal?: AbortSignal;
   /** v2.14.0 T008 -- speak the reply sentence by sentence while it streams. */
   readonly voice?: VoiceJob;
+  /** v2.17.0 T057 -- skip the model's reasoning pass (one-shot titling). */
+  readonly think?: false;
 }
 
 
@@ -55,6 +60,7 @@ export function createChatMessageHandler(
   const llm = options.llm ?? createHeadlessOllamaClient();
   return async (input) => {
     const events: ChatSessionEventT[] = [];
+    const emit = (event: ChatSessionEventT): void => { events.push(event); input.onEvent?.(event); };
     const usage = newUsage();
     let thinking = "";
     // v2.4.8 Phase 1 (T002): the visible reply is accumulated so the provider
@@ -75,20 +81,22 @@ export function createChatMessageHandler(
       thinking += text;
       const safeDelta = redactSecrets(text).slice(0, Math.max(MAX_REASONING_TEXT_CHARS - reasoningCaptured, 0));
       if (safeDelta) {
-        events.push({ kind: "reasoning_delta", text: safeDelta });
+        emit({ kind: "reasoning_delta", text: safeDelta });
         reasoningCaptured += safeDelta.length;
       }
     };
     const addVisible = (text: string): void => {
       if (!text) return;
       reply += text;
-      events.push({ kind: "token", text });
+      emit({ kind: "token", text });
       if (projector) speak(projector.push(speechSplitter ? speechSplitter.push(text).visible : text));
     };
     const speak = (sentences: readonly string[]): void => {
       for (const sentence of sentences) voice?.pushSentence(sentence);
     };
     try {
+      let providerDone = false;
+      if (input.signal?.aborted) throw new Error("aborted");
       for await (const chunk of llm.streamChat(
         {
           model: input.model.id,
@@ -97,11 +105,13 @@ export function createChatMessageHandler(
           // v2.14.0 (owner decision, Phase 2 rework): a spoken reply skips the
           // model's hidden reasoning pass, which delayed the first visible
           // token by 16-21 s on the 16 GB tier. Typed turns are unchanged.
-          ...(voice ? { think: false } : {}),
+          ...(voice || input.think === false ? { think: false } : {}),
         },
         input.signal,
       )) {
+        if (input.signal?.aborted) throw new Error("aborted");
         collectUsage(chunk, usage);
+        if (chunk.message?.tool_calls?.length) throw new Error("A non-agentic Chat reply cannot invoke tools");
         const thinkDelta = chunk.message?.thinking ?? "";
         if (thinkDelta) addReasoning(thinkDelta);
         const delta = chunk.message?.content ?? "";
@@ -114,8 +124,13 @@ export function createChatMessageHandler(
             addVisible(delta);
           }
         }
-        if (chunk.done) break;
+        if (chunk.done) {
+          if (chunk.done_reason === "length") throw new Error("Chat reply reached the provider output limit");
+          providerDone = true; break;
+        }
       }
+      if (input.signal?.aborted) throw new Error("aborted");
+      if (!providerDone) throw new Error("Chat response ended without terminal metadata");
       if (display) {
         const rest = display.end();
         if (rest.reasoning) addReasoning(rest.reasoning);
@@ -126,20 +141,22 @@ export function createChatMessageHandler(
         speak(projector.end());
         voice?.endReply();
       }
-      events.push({
+      emit({
         kind: "done",
         finishReason: "stop",
         ...doneUsageFields(turnUsageFromCollected(usage, thinking, reply)),
+        ...reasoningSplitOf(usage, thinking),
       });
     } catch (err) {
       // A cancelled turn stops synthesis and further sentences; any other
       // failure ends the voice job with a terminal error.
       if (input.signal?.aborted) voice?.cancel();
       else voice?.fail("the reply failed before it finished");
-      events.push({
+      emit({
         kind: "done",
-        finishReason: `error: ${err instanceof Error ? err.message : String(err)}`,
+        finishReason: input.signal?.aborted ? "aborted" : `error: ${redactSecrets(err instanceof Error ? err.message : String(err))}`,
         ...doneUsageFields(turnUsageFromCollected(usage, thinking, reply)),
+        ...reasoningSplitOf(usage, thinking),
       });
     }
     return events;

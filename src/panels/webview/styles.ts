@@ -51,7 +51,6 @@ export const STYLES = String.raw`
       font-size: 13px;
       font-weight: 600;
       flex: 1;
-      min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;

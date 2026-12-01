@@ -13,7 +13,8 @@ import { pipInstallArgs as fromIndex } from "../../../../core/tuning/index.js";
 describe("Unsloth pins", () => {
   it("pins Apache unsloth and LGPL zoo, never AGPL studio", () => {
     const pins = loadUnslothPins();
-    expect(pins.provisioned.map((p) => p.name)).toEqual(["unsloth", "unsloth-zoo"]);
+    expect(pins.provisioned.map((p) => p.name)).toEqual(["unsloth", "unsloth-zoo", "gguf"]);
+    expect(pins.provisioned[2]?.license).toBe("MIT");
     expect(pins.provisioned[0]?.license).toBe("Apache-2.0");
     expect(pins.provisioned[0]?.version).toMatch(/^\d{4}\.\d+\.\d+$/);
     expect(pins.provisioned[1]?.license).toBe("LGPL-3.0-or-later");

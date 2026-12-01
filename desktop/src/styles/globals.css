@@ -1,8 +1,7 @@
 @import "./tokens.css";
+@import "./tailwind.css";
 
-/* Utility classes that are referenced before Tailwind v4 lands; trimmed to
- * what Phase 1 needs so we do not block on the Tailwind pipeline. Tailwind v4
- * will be wired in Phase 2 once the rebrand carves the build pipeline. */
+/* Existing component classes remain alongside the compiled shared utilities. */
 
 .nx-stack {
   display: flex;

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { TOOL_CATALOG } from "../../../src/tools/ToolCatalog.js";
-import { buildToolRegistry } from "../../../src/tools/ToolRegistryBuilder.js";
-import { BUILTIN_TOOL_NAMES } from "../../../src/tools/types.js";
+import { TOOL_CATALOG } from "../../../modules/coding/tools/ToolCatalog.js";
+import { buildToolRegistry } from "../../../modules/coding/tools/ToolRegistryBuilder.js";
+import { BUILTIN_TOOL_NAMES } from "../../../modules/coding/tools/types.js";
 afterEach(() => vi.unstubAllEnvs());
 describe("outline retirement in extension composition", () => {
   it("does not advertise or register either tool despite stale opt-ins", () => {

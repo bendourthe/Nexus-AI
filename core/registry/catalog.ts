@@ -12,6 +12,8 @@
 import { promises as fs } from "node:fs";
 import * as path from "node:path";
 
+import { assertFamilyAdmitted } from "./familyGuard.js";
+
 export type ModelType =
   | "llm"
   | "embed"
@@ -76,10 +78,16 @@ export interface ModelSpecSource {
  * repo-relative path under `https://huggingface.co/{repo}/resolve/main/` and
  * the destination path under `<models_root>/weights/<model-id>/`. An all-zero
  * `sha256` is a placeholder pin (see `_meta.comment` in catalog.json).
+ *
+ * v2.17 -- a component that only exists in a sibling repo names that `repo`
+ * and the 40-hex commit `revision` it is pinned to; both or neither. It still
+ * lands at `path` under the model's own weights folder.
  */
 export interface ModelWeightsFile {
   readonly path: string;
   readonly sha256: string;
+  readonly repo?: string;
+  readonly revision?: string;
 }
 
 /**
@@ -178,6 +186,7 @@ export interface ModelSpec {
   readonly sizeGB?: number;
   readonly vramGB?: number;
   readonly requiredVramGB?: number;
+  readonly requiredRamGB?: number;
   readonly license?: string;
   /**
    * v1.14.0 -- first-party license page. On gated opt-ins this is the Hugging
@@ -403,6 +412,15 @@ function validateWeightsFile(modelId: string, file: ModelWeightsFile): void {
   if (!/^[a-f0-9]{64}$/.test(file.sha256)) {
     throw new Error(`ModelCatalog: ${modelId} weights file ${file.path} has malformed sha256`);
   }
+  if ((file.repo === undefined) !== (file.revision === undefined)) {
+    throw new Error(`ModelCatalog: ${modelId} weights file ${file.path} must pin repo and revision together`);
+  }
+  if (file.repo !== undefined && !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(file.repo)) {
+    throw new Error(`ModelCatalog: ${modelId} weights file ${file.path} has a malformed repo`);
+  }
+  if (file.revision !== undefined && !/^[a-f0-9]{40}$/.test(file.revision)) {
+    throw new Error(`ModelCatalog: ${modelId} weights file ${file.path} has a malformed revision (expected a 40-hex commit sha)`);
+  }
 }
 
 function validateWeightsManifest(modelId: string, weights: ModelWeightsManifest): void {
@@ -478,6 +496,7 @@ export function validateSpec(spec: ModelSpec): void {
   if (!spec.source || !spec.source.protocol) {
     throw new Error(`ModelCatalog: entry missing source for ${spec.id}`);
   }
+  assertFamilyAdmitted(spec, "ModelCatalog");
   if (spec.source.protocol !== "ollama" && !spec.source.url) {
     throw new Error(`ModelCatalog: ${spec.id} requires source.url for ${spec.source.protocol}`);
   }
@@ -600,6 +619,12 @@ export function validateSpec(spec: ModelSpec): void {
     }
   }
   // v2.1.0 Phase 1 -- capability flags, visibility floors, eval metadata.
+  if (spec.agentic !== undefined && typeof spec.agentic !== "boolean") {
+    throw new Error(`ModelCatalog: ${spec.id} agentic must be a boolean`);
+  }
+  if (spec.requiredRamGB !== undefined && (typeof spec.requiredRamGB !== "number" || !Number.isFinite(spec.requiredRamGB) || spec.requiredRamGB < 0)) {
+    throw new Error(`ModelCatalog: ${spec.id} requiredRamGB must be a non-negative number`);
+  }
   if (spec.diffusion !== undefined && typeof spec.diffusion !== "boolean") {
     throw new Error(`ModelCatalog: ${spec.id} diffusion must be a boolean`);
   }

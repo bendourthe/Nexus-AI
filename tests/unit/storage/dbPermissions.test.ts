@@ -2,8 +2,8 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
-import { secureDbPermissions } from "../../../src/storage/dbPermissions.js";
-import { ToolOutputCache } from "../../../src/storage/ToolOutputCache.js";
+import { secureDbPermissions } from "../../../modules/coding/storage/dbPermissions.js";
+import { ToolOutputCache } from "../../../modules/coding/storage/ToolOutputCache.js";
 
 /**
  * Phase 4 (v0.5.0) -- dbPermissions chmod tests.

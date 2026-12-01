@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import Database from "better-sqlite3";
-import { MemoryConsolidator } from "../../../src/storage/MemoryConsolidator.js";
-import { MemoryStore } from "../../../src/storage/MemoryStore.js";
-import { EpisodicMemory } from "../../../src/storage/EpisodicMemory.js";
-import { GraphMemory } from "../../../src/storage/GraphMemory.js";
-import { EntityExtractor } from "../../../src/storage/EntityExtractor.js";
-import type { EpisodicEntry, WriteGate, MemoryProvenance } from "../../../src/storage/MemoryLayers.types.js";
+import { MemoryConsolidator } from "../../../modules/coding/storage/MemoryConsolidator.js";
+import { MemoryStore } from "../../../modules/coding/storage/MemoryStore.js";
+import { EpisodicMemory } from "../../../modules/coding/storage/EpisodicMemory.js";
+import { GraphMemory } from "../../../modules/coding/storage/GraphMemory.js";
+import { EntityExtractor } from "../../../modules/coding/storage/EntityExtractor.js";
+import type { EpisodicEntry, WriteGate, MemoryProvenance } from "../../../modules/coding/storage/MemoryLayers.types.js";
 
 function makeProvenance(overrides?: Partial<MemoryProvenance>): MemoryProvenance {
   return {

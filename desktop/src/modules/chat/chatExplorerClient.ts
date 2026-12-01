@@ -19,6 +19,9 @@ import type {
   FolderTreeNode,
 } from "./types";
 
+import type { DurableTranscript, TranscriptMutationResult } from "../../../../modules/chat/storage/ChatExplorerStore.types";
+import type { TranscriptOwner } from "../../../../core/chat/transcript";
+
 /** A value that may arrive synchronously (in-memory client) or via IPC. */
 export type MaybeAsync<T> = T | Promise<T>;
 export type ExplorerResult<T, Mode extends "sync" | "async"> = Mode extends "sync"
@@ -52,11 +55,19 @@ export interface ChatExplorerClient<Mode extends "sync" | "async"> {
   ancestors(folderId: string | null): ExplorerResult<readonly Folder[], Mode>;
   search(query: string, limit?: number): ExplorerResult<readonly ChatExplorerSearchHit[], Mode>;
   /** OPTIONAL: only the sidecar-backed adapter can title from a model. */
-  generateTitle?(chatId: string, firstMessage: string): Promise<{ title: string; source: string }>;
+  /** `modelId` is the chat's model; without it the sidecar returns the local fallback. */
+  generateTitle?(
+    chatId: string,
+    firstMessage: string,
+    modelId?: string,
+  ): Promise<{ title: string; source: string }>;
   /** OPTIONAL: persisted per-chat persona (sidecar-backed adapter only). */
   setPersona?(id: string, persona: string | null): Promise<void>;
   /** OPTIONAL: durable transcript methods exposed by the sidecar adapter. */
   appendMessage?(input: AppendMessageInput): ExplorerResult<ChatMessageRecord, Mode>;
+  readTranscript?(chatId: string): ExplorerResult<DurableTranscript, Mode>;
+  replaceTranscript?(owner: TranscriptOwner, messages: readonly AppendMessageInput[]): ExplorerResult<TranscriptMutationResult, Mode>;
+  undoTranscript?(owner: TranscriptOwner, snapshotId: string): ExplorerResult<TranscriptMutationResult, Mode>;
   listMessages?(chatId: string, limit?: number): ExplorerResult<readonly ChatMessageRecord[], Mode>;
 }
 

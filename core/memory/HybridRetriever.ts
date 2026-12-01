@@ -24,13 +24,13 @@
 
 import type { MemoryHit, ScopeId } from "./MemoryHub.js";
 import { isVisibleFromScope } from "./MemoryHub.js";
+import { normalizeMemoryScopeId, visibleMemoryScopes } from "./scope.js";
 import type { Embedder } from "./LocalEmbedder.js";
 import { Bm25Index } from "./Bm25Index.js";
 import { DenseIndex, type DenseHit } from "./DenseIndex.js";
 import { PrunedDenseIndex } from "./PrunedDenseIndex.js";
 import { RrfFuser, DEFAULT_RRF_K } from "./RrfFuser.js";
 import { AstChunker, type Chunk, type ChunkFileInput } from "./chunkers/index.js";
-import type { MemoryStorageTierId } from "../config/MemoryStorageTier.js";
 import {
   defaultIgnorePatterns,
   matchesIgnore,
@@ -72,6 +72,8 @@ export interface HybridRetrieveOpts {
 }
 
 export interface HybridRetrieverDeps {
+  /** Live persisted search must surface an unavailable dense dependency. */
+  readonly requireDense?: boolean;
   readonly embedder: Embedder;
   readonly bm25: Bm25Index;
   /**
@@ -119,6 +121,7 @@ export interface IngestFileResult {
  * on every `retrieve` call.
  */
 export class HybridRetriever {
+  private readonly _requireDense: boolean;
   private readonly _embedder: Embedder;
   private readonly _bm25: Bm25Index;
   private readonly _dense: DenseIndex | PrunedDenseIndex;
@@ -129,6 +132,7 @@ export class HybridRetriever {
   private _ignorePatterns: IgnorePatterns;
 
   constructor(deps: HybridRetrieverDeps) {
+    this._requireDense = deps.requireDense ?? false;
     this._embedder = deps.embedder;
     this._bm25 = deps.bm25;
     this._dense = deps.dense;
@@ -227,15 +231,27 @@ export class HybridRetriever {
    * `limit`.
    */
   async retrieve(query: string, opts: HybridRetrieveOpts = {}): Promise<MemoryHit[]> {
+    opts = { ...opts, scopeId: normalizeMemoryScopeId(opts.scopeId), visibleScopes: visibleMemoryScopes(opts) };
     const limit = opts.limit ?? 10;
     const stageLimit = opts.stageLimit ?? DEFAULT_STAGE_LIMIT;
     if (!query || stageLimit <= 0) return [];
 
-    const [denseRanking, graphRanking] = await Promise.all([
-      this._runDense(query, stageLimit),
-      this._runGraph(query, stageLimit),
+    // Rank eligible entries before the per-stage cap. Global top-k results
+    // can otherwise be filled entirely by another project's entries.
+    const eligible = (ranking: Map<string, number>): Map<string, number> => new Map(
+      [...ranking].filter(([id]) => {
+        const row = this._entryProvider(id);
+        return row !== undefined && isVisibleFromScope(row.scopeId, opts);
+      }).slice(0, stageLimit),
+    );
+
+    const [denseCandidates, graphCandidates] = await Promise.all([
+      this._runDense(query, this._dense.size),
+      this._runGraph(query, Number.MAX_SAFE_INTEGER),
     ]);
-    const bm25Ranking = this._runBm25(query, stageLimit);
+    const denseRanking = eligible(denseCandidates);
+    const graphRanking = eligible(graphCandidates);
+    const bm25Ranking = eligible(this._runBm25(query, Infinity));
 
     const rankings: Array<ReadonlyMap<string, number>> = [];
     if (bm25Ranking.size > 0) rankings.push(bm25Ranking);
@@ -265,9 +281,11 @@ export class HybridRetriever {
     let vec: Float32Array;
     try {
       vec = await this._embedder.embed(query);
-    } catch {
+    } catch (error) {
+      if (this._requireDense) throw new Error("Memory semantic search is unavailable; repair the local embedding runtime and retry.", { cause: error });
       return new Map();
     }
+    if (this._requireDense && (!["transformers", "configured"].includes(this._embedder.backend) || !(vec instanceof Float32Array) || vec.length !== this._embedder.dim || vec.some(value => !Number.isFinite(value)) || !vec.some(value => value !== 0))) throw new Error("Memory query embedding is invalid. Repair the local embedding runtime and retry.");
     const hits = await this._dense.search(vec, stageLimit);
     const out = new Map<string, number>();
     for (const hit of hits) out.set(hit.entryId, hit.score);

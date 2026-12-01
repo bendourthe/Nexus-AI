@@ -6,12 +6,19 @@ import type {
   LLMEmbedResult,
   LLMModel,
   LLMStreamChunk,
+  NativeToolSupport,
 } from "./types.js";
 import { LLMError, LLMStreamChunkSchema } from "./types.js";
 import { OllamaHttp } from "./OllamaHttp.js";
 import { instrumentStream } from "./instrumentStream.js";
 import { toRequestMessages } from "./toolHistory.js";
 import { createOllamaMemoryProbe } from "./ollamaMemory.js";
+import {
+  createToolCapabilityProbe,
+  isNativeToolsRejection,
+  readErrorBody,
+  type ToolCapabilityProbe,
+} from "./ollamaToolCapability.js";
 
 /**
  * Options threaded in from the composition root. When omitted, the client
@@ -41,10 +48,12 @@ class OllamaClientImpl implements LLMClient {
   private readonly _embeddingModelAvailability = new Map<string, boolean>();
   /** v1.16.0 Phase 2.1: cached, synchronous `/api/ps` resident-size reader. */
   private readonly _memoryProbe: (model: string) => number | null;
+  private readonly _toolCapability: ToolCapabilityProbe;
 
   constructor(http: OllamaHttp) {
     this.http = http;
     this._memoryProbe = createOllamaMemoryProbe(http);
+    this._toolCapability = createToolCapabilityProbe(http);
   }
 
   async checkHealth(): Promise<boolean> {
@@ -172,15 +181,43 @@ class OllamaClientImpl implements LLMClient {
     });
   }
 
+  nativeToolSupport(model: string, signal?: AbortSignal): Promise<NativeToolSupport> {
+    return this._toolCapability.probe(model, signal);
+  }
+
+  /**
+   * v2.17.0 T087 (WN-21): the extension's loops hand this client a fixed tool
+   * list, so the client decides. A model the runtime reports without `tools`
+   * is sent none (its prompt still declares them and text calls are parsed);
+   * an "unknown" model keeps them and is retried once without them if Ollama
+   * refuses.
+   */
+  private async _postChat(request: LLMChatRequest, signal?: AbortSignal): Promise<Response> {
+    const send = (body: LLMChatRequest): Promise<Response> => this.http.postJson(
+      "/api/chat",
+      JSON.stringify({ ...body, messages: toRequestMessages(body.messages, "ollama"), stream: true }),
+      signal,
+    );
+    if (!request.tools?.length) return send(request);
+    const withoutTools: LLMChatRequest = { ...request };
+    delete withoutTools.tools;
+    if ((await this._toolCapability.probe(request.model, signal)) === "unsupported") return send(withoutTools);
+    const response = await send(request);
+    if (response.ok) return response;
+    const body = await readErrorBody(response);
+    if (!isNativeToolsRejection(response.status, body)) {
+      throw new LLMError(`Ollama chat request failed: ${response.statusText}`, response.status);
+    }
+    this._toolCapability.markUnsupported(request.model);
+    getLogger().warn(`[OllamaClient] ${request.model} refused native tools; retrying with prompt-declared tools.`);
+    return send(withoutTools);
+  }
+
   private async *_streamChatRaw(
     request: LLMChatRequest,
     signal?: AbortSignal,
   ): AsyncGenerator<LLMStreamChunk> {
-    const response = await this.http.postJson(
-      "/api/chat",
-      JSON.stringify({ ...request, messages: toRequestMessages(request.messages, "ollama"), stream: true }),
-      signal,
-    );
+    const response = await this._postChat(request, signal);
 
     if (!response.ok) {
       throw new LLMError(

@@ -65,6 +65,12 @@ export interface SkillAuditOptions {
    * omitted, the Unused report stays empty.
    */
   skillsRoot?: string;
+  /**
+   * v2.17.0 T050 (DF-261): scan session logs for every root the injected
+   * catalog loaded (namespaced ids), instead of one `skillsRoot`. The CLI
+   * sets this unless `--skills-root` narrows the scan to one folder.
+   */
+  scanLoadedRoots?: boolean;
   /** Session-log root for the usage scan. Defaults to `~/.nexus/sessions/` inside `scanUsage`. */
   sessionsRoot?: string;
   /**
@@ -131,7 +137,24 @@ export interface SkillUnusedCandidate {
   id: string;
   lastSeen: string | null;
   confidence: UnusedConfidence;
+  /** v2.17.0 T050: the root the skill lives in (builtin, user or nexus-hub). */
+  source?: SkillProvenance["source"];
 }
+
+/**
+ * v2.17.0 T050 (DF-262): the similarity pass measured on its own. The exact
+ * O(N^2) Jaccard pass stays until the recorded reopen gate is met: the
+ * catalog roughly doubling past the ~213-skill scale (426 skills), or the
+ * pass becoming the audit's cost driver.
+ */
+export interface SimilarityCost {
+  skills: number;
+  comparisons: number;
+  ms: number;
+  minhashReopen: { triggered: boolean; reason: string };
+}
+export const MINHASH_REOPEN_SKILLS = 426;
+export const MINHASH_REOPEN_MS = 1_000;
 
 export interface SkillAuditReport {
   budget: SkillBudgetReport;
@@ -139,6 +162,8 @@ export interface SkillAuditReport {
   duplicates: {
     byName: SkillNameDuplicate[];
     bySimilarity: SimilarPair[];
+    /** v2.17.0 T050: measured cost of the similarity pass. */
+    similarityCost?: SimilarityCost;
   };
   unused: SkillUnusedCandidate[];
   roots: SkillRootSummary[];
@@ -288,11 +313,30 @@ export async function auditSkills(opts: SkillAuditOptions): Promise<SkillAuditRe
 
   // --- Content-similarity duplicates (insight I-08; T011) ---
   const similarityThreshold = opts.similarityThreshold ?? DEFAULT_SIMILARITY_THRESHOLD;
+  const simStart = process.hrtime.bigint();
   const bySimilarity = findSimilarPairs(skills, similarityThreshold);
+  const simMs = Number(process.hrtime.bigint() - simStart) / 1e6;
+  const comparisons = (skills.length * (skills.length - 1)) / 2;
+  const reopenBySize = skills.length >= MINHASH_REOPEN_SKILLS;
+  const reopenByTime = simMs >= MINHASH_REOPEN_MS;
+  const similarityCost: SimilarityCost = {
+    skills: skills.length,
+    comparisons,
+    ms: Math.round(simMs * 100) / 100,
+    minhashReopen: {
+      triggered: reopenBySize || reopenByTime,
+      reason: reopenBySize
+        ? `catalog has ${skills.length} skills (gate ${MINHASH_REOPEN_SKILLS})`
+        : reopenByTime
+          ? `similarity pass took ${Math.round(simMs)} ms (gate ${MINHASH_REOPEN_MS} ms)`
+          : `below both gates (${skills.length} < ${MINHASH_REOPEN_SKILLS} skills, ${Math.round(simMs)} ms < ${MINHASH_REOPEN_MS} ms); exact pass kept`,
+    },
+  };
 
   // --- Unused candidates (insight I-10 + I-12 framing; T012) ---
   const months = opts.months ?? DEFAULT_MONTHS;
-  const usage = await resolveUsage(opts, months);
+  const usage = await resolveUsage(opts, months, records, skills);
+  const sourceById = new Map(records.map((r) => [r.id, r.provenance.source] as const));
   const confidence = unusedConfidence(months);
   // When `--by-root` is active, the usage Map may still carry skills from other
   // sources (the scan walks a directory, not a source); restrict the Unused
@@ -302,10 +346,12 @@ export async function auditSkills(opts: SkillAuditOptions): Promise<SkillAuditRe
   for (const [id, evidence] of usage) {
     if (evidence.matchCount !== 0) continue;
     if (allowedUnusedKeys && !allowedUnusedKeys.has(id)) continue;
+    const source = sourceById.get(id);
     unused.push({
       id,
       lastSeen: evidence.lastSeen ? evidence.lastSeen.toISOString() : null,
       confidence,
+      ...(source ? { source } : {}),
     });
   }
   unused.sort((a, b) => a.id.localeCompare(b.id));
@@ -313,7 +359,7 @@ export async function auditSkills(opts: SkillAuditOptions): Promise<SkillAuditRe
   const report: SkillAuditReport = {
     budget: { contextTokens, budgetTokens, usedTokens, pressurePct, renderRung, renderOmittedCount },
     descriptions,
-    duplicates: { byName, bySimilarity },
+    duplicates: { byName, bySimilarity, similarityCost },
     unused,
     roots,
   };
@@ -352,6 +398,8 @@ function unusedKeysFor(
 async function resolveUsage(
   opts: SkillAuditOptions,
   months: number,
+  records: ReturnType<SkillCatalog["list"]>,
+  skills: readonly Skill[],
 ): Promise<ReadonlyMap<string, SkillUsage>> {
   if (opts.usage) return opts.usage;
   if (opts.skillsRoot) {
@@ -362,7 +410,25 @@ async function resolveUsage(
       deepLogs: opts.deepLogs,
     });
   }
-  return new Map<string, SkillUsage>();
+  // v2.17.0 T050 (DF-261): span every loaded root. The universe is the
+  // (possibly --by-root filtered) catalog itself, with namespaced ids so a
+  // same-name skill in two roots is reported per root. Opt-in, like the
+  // single-root scan: the library never reads session logs unasked.
+  if (!opts.scanLoadedRoots) return new Map<string, SkillUsage>();
+  const names = new Map(skills.map((s) => [s.id, s.frontmatter?.name] as const));
+  const universe = records.map((r) => ({
+    id: r.id,
+    name: typeof names.get(r.id) === "string" && names.get(r.id) ? String(names.get(r.id)) : r.displayName,
+    path: r.path,
+  }));
+  if (universe.length === 0) return new Map<string, SkillUsage>();
+  return scanUsage({
+    skillsRoot: [],
+    universe,
+    sessionsRoot: opts.sessionsRoot,
+    months,
+    deepLogs: opts.deepLogs,
+  });
 }
 
 /**
@@ -417,6 +483,12 @@ export function formatAuditReport(report: SkillAuditReport): string {
       lines.push(`- ${p.a} <-> ${p.b} (Jaccard ${round2(p.score)})`);
     }
   }
+  const cost = report.duplicates.similarityCost;
+  if (cost) {
+    lines.push(
+      `_Similarity pass: ${cost.comparisons} comparisons over ${cost.skills} skills in ${cost.ms} ms; MinHash pre-filter ${cost.minhashReopen.triggered ? "warranted" : "not warranted"} (${cost.minhashReopen.reason})._`,
+    );
+  }
   lines.push("");
 
   lines.push("## Unused candidates");
@@ -426,7 +498,7 @@ export function formatAuditReport(report: SkillAuditReport): string {
   } else {
     for (const u of report.unused) {
       const seen = u.lastSeen ?? "never";
-      lines.push(`- ${u.id} (confidence: ${u.confidence}, last seen: ${seen})`);
+      lines.push(`- ${u.id}${u.source ? ` [${u.source}]` : ""} (confidence: ${u.confidence}, last seen: ${seen})`);
     }
   }
   lines.push("");

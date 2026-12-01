@@ -98,19 +98,74 @@ export async function readOllamaModelDigest(modelTag: string, modelsDir: string 
 }
 
 /**
+ * v2.17.0 T087 (WN-12): the pulled model's identity could not be read, which
+ * is not proof of a mismatch. Nothing is deleted and nothing is recorded as
+ * installed; the user decides.
+ */
+export class OllamaDigestUnverifiableError extends Error {
+  constructor(
+    readonly modelTag: string,
+    readonly expected: string,
+    readonly reason: string,
+  ) {
+    super(
+      `pulled ${modelTag} could not be checked against the catalog pin ${expected} (${reason}). ` +
+        `Nexus did not record it as installed and did not delete it; remove it with "ollama rm ${modelTag}" ` +
+        `or install from an Ollama whose model store or API reports the model layer.`,
+    );
+    this.name = "OllamaDigestUnverifiableError";
+  }
+}
+
+/**
+ * The model layer's sha256 as Ollama itself advertises it: the first `FROM`
+ * line of `/api/show`'s modelfile names the model blob `sha256-<hex>`. This
+ * works for a remote or containerized Ollama, whose disk Nexus cannot read.
+ */
+export function advertisedModelDigest(show: unknown): string | null {
+  const modelfile = show && typeof show === "object" ? (show as { modelfile?: unknown }).modelfile : undefined;
+  if (typeof modelfile !== "string") return null;
+  const from = modelfile.split(/\r?\n/).find((line) => /^FROM\s/i.test(line.trim()));
+  const match = from ? /sha256[-:]([a-f0-9]{64})(?![a-f0-9])/i.exec(from) : null;
+  return match ? match[1]!.toLowerCase() : null;
+}
+
+export interface VerifyOllamaPullSources {
+  /** Digest Ollama reports through its API (null when it reports none). */
+  readonly advertised?: (modelTag: string) => Promise<string | null>;
+  /** True only when Ollama's model store is this machine's (loopback URL). */
+  readonly local?: boolean;
+}
+
+/**
  * Check a completed pull. Resolves when the entry pins nothing or the digest
- * matches; otherwise removes the pulled model and throws, failing closed.
+ * matches. A digest that is read and differs removes the pulled model and
+ * throws. When no digest can be read (an API without it, and a model store
+ * that is not this machine's or is unreadable) it throws
+ * {@link OllamaDigestUnverifiableError} without deleting anything.
  */
 export async function verifyOllamaPull(
   spec: Pick<ModelSpec, "source" | "weights">,
   modelTag: string,
   remove: (modelTag: string) => Promise<void>,
   readDigest: (modelTag: string) => Promise<string | null> = (tag) => readOllamaModelDigest(tag),
+  sources: VerifyOllamaPullSources = {},
 ): Promise<void> {
   const expected = pinnedGgufDigest(spec);
   if (!expected) return;
-  const actual = await readDigest(modelTag);
+  const advertised = sources.advertised ? await sources.advertised(modelTag).catch(() => null) : null;
+  const local = sources.local !== false;
+  const actual = advertised ?? (local ? await readDigest(modelTag) : null);
   if (actual === expected) return;
+  if (actual === null) {
+    throw new OllamaDigestUnverifiableError(
+      modelTag,
+      expected,
+      local
+        ? "Ollama's API reported no model layer and its manifest on this machine was unreadable"
+        : "Ollama runs elsewhere and its API reported no model layer",
+    );
+  }
   const removed = await remove(modelTag).then(
     () => true,
     () => false,

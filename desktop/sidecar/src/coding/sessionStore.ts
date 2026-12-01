@@ -21,7 +21,7 @@
 // this change (schema v1, all inline strings) loads unchanged because
 // `hydrateMessages` passes plain strings through verbatim.
 
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import * as path from "node:path";
 import { nexusHome } from "../../../../core/storage/paths.js";
 import { ArtifactStore } from "../../../../core/memory/ArtifactStore.js";
@@ -31,6 +31,7 @@ import {
   hydrateMessages,
   type PersistedMessage,
 } from "../../../../core/memory/sessionArtifacts.js";
+import { parseCodingToolHistory, type CodingToolHistory } from "../../../../core/chat/codingToolHistory.js";
 import type { SidecarModelEntry } from "./models.js";
 import type {
   MessageTokenUsageV1,
@@ -39,8 +40,13 @@ import type {
 
 /** One persisted user prompt plus the assistant text that exists for that turn. */
 export interface PersistedTurn {
+  readonly toolHistory?: CodingToolHistory;
   readonly prompt: string;
   readonly assistantText: string;
+  readonly turnId?: string;
+  readonly runId?: string;
+  readonly status?: "running" | "complete" | "interrupted" | "error";
+  readonly finishReason?: string;
   readonly inputTokens?: number | null;
   readonly reasoningTokens?: number | null;
   readonly reasoningText?: string | null;
@@ -97,13 +103,13 @@ interface DiskSession extends Omit<PersistedSession, "messages"> {
 }
 
 interface SessionsFile {
-  /** Schema version: 1 = inline-only; 2 = dehydration; 3 = reasoning; 4 = workspace scope; 5 = usage provenance. */
+  /** Schema version: 1 = inline-only; 2 = dehydration; 3 = reasoning; 4 = workspace scope; 5 = usage provenance; 6 = bounded tool history. */
   readonly version: number;
   readonly sessions: readonly DiskSession[];
 }
 
 /** Older schemas remain readable because every added turn field is optional. */
-const SCHEMA_VERSION = 5;
+const SCHEMA_VERSION = 6;
 
 /** Default path for the shared session store: `<nexusHome>/sessions.json`. */
 export function defaultSessionStorePath(homeDirFn?: () => string): string {
@@ -137,6 +143,7 @@ export class JsonFileSessionStore implements SessionStore {
   private readonly _sessions = new Map<string, PersistedSession>();
   private readonly _artifacts: ArtifactStore;
   private readonly _thresholdBytes: number;
+  private _diskSource: string | null = null;
 
   constructor(
     filePath: string = defaultSessionStorePath(),
@@ -155,26 +162,36 @@ export class JsonFileSessionStore implements SessionStore {
     try {
       const raw = readFileSync(this._filePath, "utf8");
       const parsed = JSON.parse(raw) as SessionsFile;
-      if (!parsed || !Array.isArray(parsed.sessions)) return;
+      if (!parsed || !Number.isInteger(parsed.version) || parsed.version < 1 || parsed.version > SCHEMA_VERSION || !Array.isArray(parsed.sessions)) throw new Error("Unsupported session-file schema");
       for (const s of parsed.sessions) {
-        if (!s || typeof s.id !== "string") continue;
+        if (!s || typeof s.id !== "string" || !s.id || !Array.isArray(s.messages)) throw new Error("Invalid persisted session identity or messages");
         // Rehydrate dehydration markers back to full text. Plain strings (a
         // pre-v2 file) pass through unchanged -- the tolerant read path.
         const messages = hydrateMessages(
           Array.isArray(s.messages) ? s.messages : [],
           this._artifacts,
         );
-        this._sessions.set(s.id, { ...s, messages });
+        const turns = s.turns?.map((turn: PersistedTurn) => ({ ...turn, ...(turn.toolHistory ? { toolHistory: parseCodingToolHistory(turn.toolHistory) } : {}) }));
+        this._sessions.set(s.id, { ...s, messages, ...(turns ? { turns } : {}) });
       }
-    } catch {
-      // Corrupt file: start empty rather than crash the daemon.
+      this._diskSource = raw;
+    } catch (error) {
+      throw new Error("Session storage could not be read. Existing data was retained; restore a supported session file before retrying.", { cause: error });
     }
   }
 
-  private _persist(): void {
-    const dir = path.dirname(this._filePath);
-    mkdirSync(dir, { recursive: true });
-    const sessions: DiskSession[] = Array.from(this._sessions.values()).map((s) => ({
+  private _persist(next: ReadonlyMap<string, PersistedSession>): void {
+    mkdirSync(path.dirname(this._filePath), { recursive: true });
+    const lockPath = this._filePath + ".write-lock";
+    let lock: number;
+    try { lock = openSync(lockPath, "wx", 0o600); }
+    catch (error) { throw new Error("Session storage is busy or a previous write was interrupted. Existing data was retained. Close other Nexus windows and retry; inspect " + lockPath + " before recovering an interrupted write.", { cause: error }); }
+    try {
+      writeFileSync(lock, String(process.pid));
+    const current = existsSync(this._filePath) ? readFileSync(this._filePath, "utf8") : null;
+    if (current !== this._diskSource) throw new Error("Session storage changed outside this owner. Reload before retrying; existing sessions were retained.");
+
+    const sessions: DiskSession[] = Array.from(next.values()).map((s) => ({
       ...s,
       messages: dehydrateMessages(s.messages, this._artifacts, {
         thresholdBytes: this._thresholdBytes,
@@ -182,8 +199,21 @@ export class JsonFileSessionStore implements SessionStore {
     }));
     const payload: SessionsFile = { version: SCHEMA_VERSION, sessions };
     const tmp = `${this._filePath}.${process.pid}.tmp`;
-    writeFileSync(tmp, JSON.stringify(payload, null, 2), { encoding: "utf8", mode: 0o600, flag: "wx" });
-    renameSync(tmp, this._filePath);
+    const serialized = JSON.stringify(payload, null, 2);
+    let staged = false;
+    try {
+      const descriptor = openSync(tmp, "wx", 0o600);
+      staged = true;
+      try { writeFileSync(descriptor, serialized, { encoding: "utf8" }); }
+      finally { closeSync(descriptor); }
+      renameSync(tmp, this._filePath);
+      staged = false;
+    } finally { if (staged) unlinkSync(tmp); }
+    this._diskSource = serialized;
+    this._sessions.clear();
+    for (const [id, session] of next) this._sessions.set(id, session);
+
+    } finally { closeSync(lock); unlinkSync(lockPath); }
   }
 
   list(): readonly PersistedSession[] {
@@ -195,21 +225,23 @@ export class JsonFileSessionStore implements SessionStore {
   }
 
   upsert(session: PersistedSession): void {
-    this._sessions.set(session.id, session);
-    this._persist();
+    const prepared = { ...session, ...(session.turns ? { turns: session.turns.map(turn => ({ ...turn, ...(turn.toolHistory ? { toolHistory: parseCodingToolHistory(turn.toolHistory) } : {}) })) } : {}) };
+    const next = new Map(this._sessions); next.set(session.id, prepared);
+    this._persist(next);
   }
 
   delete(id: string): void {
-    if (!this._sessions.delete(id)) return;
-    this._persist();
+    if (!this._sessions.has(id)) return;
+    const next = new Map(this._sessions); next.delete(id);
+    this._persist(next);
   }
 
   archive(id: string, archivedAt = new Date().toISOString()): PersistedSession {
     const existing = this._sessions.get(id);
     if (!existing) throw new Error(`session not found: ${id}`);
     const archived = { ...existing, archivedAt };
-    this._sessions.set(id, archived);
-    this._persist();
+    const next = new Map(this._sessions); next.set(id, archived);
+    this._persist(next);
     return archived;
   }
 
@@ -217,8 +249,8 @@ export class JsonFileSessionStore implements SessionStore {
     const existing = this._sessions.get(id);
     if (!existing || !existing.archivedAt) throw new Error(`archived session not found: ${id}`);
     const restored = { ...existing, archivedAt: null };
-    this._sessions.set(id, restored);
-    this._persist();
+    const next = new Map(this._sessions); next.set(id, restored);
+    this._persist(next);
     return restored;
   }
 

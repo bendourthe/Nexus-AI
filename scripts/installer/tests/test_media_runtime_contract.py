@@ -87,6 +87,32 @@ def test_sana_video_uses_complete_pinned_diffusers_pipeline() -> None:
     assert sana["source"]["repo"] != wan["source"]["repo"]
 
 
+def test_wan22_uses_complete_pinned_diffusers_pipeline() -> None:
+    """v2.17.0 T070: the admitted Wan 2.2 entry once pointed at the original
+    release (.pth encoder and VAE), which the diffusers runtime refuses as
+    model-layout-invalid after a 31.8 GB download."""
+    catalog = _json(REPO_ROOT / "core" / "registry" / "catalog.json")
+    wan = next(model for model in catalog["models"] if model["id"] == "wan2.2-ti2v-5b")
+    assert wan["source"]["repo"] == "Wan-AI/Wan2.2-TI2V-5B-Diffusers"
+    assert len(wan["source"]["revision"]) == 40
+    assert wan["weights"]["layoutVersion"] == 2
+    files = {item["path"]: item["sha256"] for item in wan["weights"]["files"]}
+    assert {
+        "model_index.json",
+        "scheduler/scheduler_config.json",
+        "text_encoder/config.json",
+        "text_encoder/model.safetensors.index.json",
+        "tokenizer/tokenizer.json",
+        "transformer/config.json",
+        "transformer/diffusion_pytorch_model.safetensors.index.json",
+        "vae/config.json",
+        "vae/diffusion_pytorch_model.safetensors",
+    }.issubset(files)
+    assert not any(path.endswith(".pth") for path in files)
+    assert all(len(digest) == 64 and digest != "0" * 64 for digest in files.values())
+    assert wan["source"]["sha256"] == files["model_index.json"]
+
+
 def test_default_images_use_complete_pinned_fp16_pipelines() -> None:
     catalog = _json(REPO_ROOT / "core" / "registry" / "catalog.json")
     by_id = {model["id"]: model for model in catalog["models"]}

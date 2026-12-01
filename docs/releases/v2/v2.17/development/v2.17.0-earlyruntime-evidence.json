@@ -1,0 +1,882 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-05T17:17:54.978Z",
+  "task": "T018",
+  "originalTaskId": "T006",
+  "requirements": [
+    "DF-50",
+    "DF-60",
+    "DF-68",
+    "DF-74",
+    "DF-93"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "Retain approved installer-owned runtime chain; strengthen the actual sidecar build ABI check to open SQLite; construct and exercise canonical local Windows candidate resources."
+    },
+    "qualification": {
+      "owner": "T018",
+      "state": "local-boundary-observed",
+      "scope": "Actual release-mode shell, installer manifest API, canonical staged resources, Node/ABI/architecture/cwd identity, clean-PATH success and negative controls on this Windows host. Original clean-host/global predicates remain OPEN."
+    },
+    "globalAcceptance": {
+      "state": "OPEN",
+      "scope": "No fresh independent OS, installed final artifact, other native architectures or publication acceptance. Unselected SEA/externalBin conditions are not silently counted as passed."
+    }
+  },
+  "source": {
+    "branch": "codex/v217-local-agent-completion",
+    "baseHead": "0ae0908d880bb4ae44ada2abb08fedd37cc97059",
+    "files": {
+      "desktop/sidecar/esbuild.config.mjs": "5a76ff2c07ecd01830ad80c35f82d8c19664ad96298b1b390352481deac12db9",
+      "desktop/src-tauri/src/sidecar.rs": "fcce75e416934985740a34cd783148a275f296d5139e3a82e855dd1502b23394",
+      "desktop/src-tauri/src/lib.rs": "0767a5e526aa7b2fbc0d8091ce065ce8b640f8757eb3fd2702ce3acd5715cabe",
+      "desktop/src-tauri/src/main.rs": "5602428e490349bef0196da2aeb86a418d72a8783b0dfdfe00cd614ea19553ca",
+      "desktop/src-tauri/tauri.conf.json": "d7810ac8410912e40bf2c2cf82c889bd30c00f2f99eb64eff6db6cf82832d72b",
+      "desktop/src-tauri/Cargo.toml": "054ce545b858daf00c523c82de1da4df21fc07f6737a4845cf3a168a093c8012",
+      "desktop/src-tauri/Cargo.lock": "a20fe39ab7afce5b839ee313405741cc5ecc4437f59c27693de7a8ba3506d27b",
+      "scripts/installer/src/nexus_installer/engine/runtime_provisioner.py": "fa255bc1fec82901e1ef4728b666db8a83ebaca71c71df1e41b14877d46ec60d",
+      "scripts/installer/src/nexus_installer/engine/node_provisioner.py": "4fb2d16616d66c7016c1a149ee29922402899579c66546d4af6567260cf8b856",
+      ".github/workflows/release.yml": "af75130dd562f172799b090fec2193c7b795b4dcaa4dd6a2a4c4da6e43d2c457",
+      "docs/reference/desktop-runtime-packaging.md": "855c92f571146e2fd2b04ea6324941db8058cabb5bb6a5580f7253a9a7e3af6b"
+    },
+    "candidate": {
+      "executable": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-runtime-candidate-Dza7Y9\\app\\nexus-shell.exe",
+      "executableSha256": "e84a8d2bf46edee8030f1c994c083e70d06d4411bb8156e104b440387d5882e7",
+      "script": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-runtime-candidate-Dza7Y9\\app\\sidecar\\dist\\main.js",
+      "scriptSha256": "8f07ae7996826bbd3f828936f79c67d50405cbbb397025b8659478fcf68525c6",
+      "resourceMap": {
+        "../sidecar/dist": "sidecar/dist"
+      },
+      "node": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-runtime-candidate-Dza7Y9\\installer-managed-custom\\node.exe",
+      "nodeSha256": "7447c4ece014aa41fb2ff866c993c708e5a8213a00913cc2ac5049ea3ffc230d",
+      "originalNodeSha256": "7447c4ece014aa41fb2ff866c993c708e5a8213a00913cc2ac5049ea3ffc230d",
+      "native": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-runtime-candidate-Dza7Y9\\app\\sidecar\\dist\\node_modules\\better-sqlite3\\build\\Release\\better_sqlite3.node",
+      "nativeSha256": "c4b95a94a963258a9ef41b12fd3bb86f0b08a2ac5c5b499fe94de57a5443682d"
+    },
+    "stagedResourceCount": 74,
+    "stagedResources": {
+      "catalog.json": {
+        "sha256": "3ebf1e0df78657545384893c7caeaadfd6fd65b89f136e74928bb03e1da2f040",
+        "bytes": 113862
+      },
+      "hub-catalog.js": {
+        "sha256": "690324dd1478d799349b577c746bd2b4d8524839393878c4a00950b3f3803dc9",
+        "bytes": 38678
+      },
+      "main.js": {
+        "sha256": "8f07ae7996826bbd3f828936f79c67d50405cbbb397025b8659478fcf68525c6",
+        "bytes": 2653748
+      },
+      "node_modules/better-sqlite3/binding.gyp": {
+        "sha256": "2a48a110d17a692e769e4747dfea3b4471842ba86501db7cdcda33f8dfcb2921",
+        "bytes": 942
+      },
+      "node_modules/better-sqlite3/build/Release/better_sqlite3.node": {
+        "sha256": "c4b95a94a963258a9ef41b12fd3bb86f0b08a2ac5c5b499fe94de57a5443682d",
+        "bytes": 1918976
+      },
+      "node_modules/better-sqlite3/deps/common.gypi": {
+        "sha256": "e71a565cd7733e05efc3a2792b54e260126f03f490325aa2a201202acbbdb315",
+        "bytes": 1584
+      },
+      "node_modules/better-sqlite3/deps/copy.js": {
+        "sha256": "05a2bd41dbd96e33e2fc6cf4bcbc722b4bc8c529813b882f92113d7dbbbece67",
+        "bytes": 897
+      },
+      "node_modules/better-sqlite3/deps/defines.gypi": {
+        "sha256": "029426d3d6528d56ea75682a67a49e48747ccb7439faa75107601d4e2cafabc3",
+        "bytes": 1160
+      },
+      "node_modules/better-sqlite3/deps/download.sh": {
+        "sha256": "cc2c1539a4c906bd0ec38104264f9bc1d45120e79de8cc595c29a2319d5c4628",
+        "bytes": 3913
+      },
+      "node_modules/better-sqlite3/deps/patches/1208.patch": {
+        "sha256": "5d1f22d69fee3551b70a7b7b9b14be43fcfd04dbc8683233667abfa75905011a",
+        "bytes": 597
+      },
+      "node_modules/better-sqlite3/deps/sqlite3/sqlite3.c": {
+        "sha256": "60d2f39a3726cd6b9021da6f4e868608d66fbb6528a9f513dc8ffcc640493422",
+        "bytes": 9507980
+      },
+      "node_modules/better-sqlite3/deps/sqlite3/sqlite3.h": {
+        "sha256": "9e69a1353a4288450b0d5239ede11fc7f1f4c8e5eb07491fc8317eacb5b7de7e",
+        "bytes": 690725
+      },
+      "node_modules/better-sqlite3/deps/sqlite3/sqlite3ext.h": {
+        "sha256": "ac9645e5c9ff0cf176efdd6e75cb5e98f46295d38e02db5c4d208826a39ab4be",
+        "bytes": 39175
+      },
+      "node_modules/better-sqlite3/deps/sqlite3.gyp": {
+        "sha256": "a009b8f80cf0a944eacaf71a84e590504f353fbd8f8b341138d0c3094e372d18",
+        "bytes": 2542
+      },
+      "node_modules/better-sqlite3/deps/test_extension.c": {
+        "sha256": "948af88dbf356835f5496c1a3d047fdbcc58f3717aa9bc94d0943d7de2b7cf5b",
+        "bytes": 587
+      },
+      "node_modules/better-sqlite3/lib/database.js": {
+        "sha256": "02ea23bdd23d7ac5de0675a2f32fc686e76d5c6a32bd3e3891f360e72e07f61f",
+        "bytes": 4149
+      },
+      "node_modules/better-sqlite3/lib/index.js": {
+        "sha256": "82db11c4ee43a41d859988c5db42c3771dff565371f94bacbd1e4d8d6ceb47cd",
+        "bytes": 110
+      },
+      "node_modules/better-sqlite3/lib/methods/aggregate.js": {
+        "sha256": "e9f74eb919ec93fe089c95ddf25a98f1f631c80418fa34fb2346ca1bc29f1b82",
+        "bytes": 1932
+      },
+      "node_modules/better-sqlite3/lib/methods/backup.js": {
+        "sha256": "ea29d34992bb02e006d0fdeda9675ac5d2bb227aaf57468decd997e9fc9c7dbf",
+        "bytes": 2380
+      },
+      "node_modules/better-sqlite3/lib/methods/function.js": {
+        "sha256": "f431d49303b8bbdc044b1f1b455bdad21fc9b74b007de0acb22f08f25b4febd3",
+        "bytes": 1396
+      },
+      "node_modules/better-sqlite3/lib/methods/inspect.js": {
+        "sha256": "4975a78daee850adee62ba98719d0f223819a0ec135a07c0e302994bd8dbff61",
+        "bytes": 174
+      },
+      "node_modules/better-sqlite3/lib/methods/pragma.js": {
+        "sha256": "8b1c54475bd4340b15e25c50d53d06308be65f8f919ecbe4aa9d285ca859ad5a",
+        "bytes": 536
+      },
+      "node_modules/better-sqlite3/lib/methods/serialize.js": {
+        "sha256": "7a10ee5c2735384b7f0c361811bc6d017db29f62b203fd3c68a35f667e2c2605",
+        "bytes": 625
+      },
+      "node_modules/better-sqlite3/lib/methods/table.js": {
+        "sha256": "97c42d9ded1aa96c7d916b5b92f96b4e59581d50eaf629cd2c7afb78ff26a9ea",
+        "bytes": 7144
+      },
+      "node_modules/better-sqlite3/lib/methods/transaction.js": {
+        "sha256": "bc8624a3ef689d8f78e5669020ad121e17acbc93b1d5ee5afe26860b1084c66c",
+        "bytes": 2792
+      },
+      "node_modules/better-sqlite3/lib/methods/wrappers.js": {
+        "sha256": "a150a6271d23f4e5f8953b129f370ff096c7cdc4b812afbf080a6cf4ab741bcf",
+        "bytes": 1145
+      },
+      "node_modules/better-sqlite3/lib/sqlite-error.js": {
+        "sha256": "2582d61c27680dead168543f392eb102be621dfbef282a4ca4c7c21aa5e7c75d",
+        "bytes": 717
+      },
+      "node_modules/better-sqlite3/lib/util.js": {
+        "sha256": "92b2e39e2151b43a2252e10b6d6de876ecaf0008336a4fa1dfe1317b20f1916f",
+        "bytes": 331
+      },
+      "node_modules/better-sqlite3/LICENSE": {
+        "sha256": "09856b52897c91ab67e7456ef43067019f31dfd3b87fda72e655736b1ebdee55",
+        "bytes": 1078
+      },
+      "node_modules/better-sqlite3/package.json": {
+        "sha256": "4665126292eff5dffe6c0ffabf98c4de18e479aa0b53edd775028eb567b3ecc1",
+        "bytes": 1436
+      },
+      "node_modules/better-sqlite3/README.md": {
+        "sha256": "647a90bd246a10fdd1d827f6ca7aa391f142e3322068470be07220941d953386",
+        "bytes": 5666
+      },
+      "node_modules/better-sqlite3/src/addon.cpp": {
+        "sha256": "20f19f480ce060900521cf9510922e5ca1c8e76936f07ac2916f316e549a0190",
+        "bytes": 1283
+      },
+      "node_modules/better-sqlite3/src/better_sqlite3.cpp": {
+        "sha256": "01b2333517538a24919cc0b916c5a436561d7f712bac7befb6850e9f4b042dc5",
+        "bytes": 2851
+      },
+      "node_modules/better-sqlite3/src/objects/backup.cpp": {
+        "sha256": "16a67102c49c9312eb1deecd08c27064325840df51d6957fe134b871f5d8798c",
+        "bytes": 4146
+      },
+      "node_modules/better-sqlite3/src/objects/backup.hpp": {
+        "sha256": "02d57e03a1a03b3f8bb2fc503fc1704d4143b76d939fe37230fbb3b44177c44a",
+        "bytes": 705
+      },
+      "node_modules/better-sqlite3/src/objects/database.cpp": {
+        "sha256": "081c514fb0a472a0e0962f0619149c187b6cf424e09baa7f39cc5246c17f75aa",
+        "bytes": 14198
+      },
+      "node_modules/better-sqlite3/src/objects/database.hpp": {
+        "sha256": "f47ab5d6bb775cadd0b2b73c4fcb6faf5cb2ae783a049ff4691fafc5d29a0bca",
+        "bytes": 3129
+      },
+      "node_modules/better-sqlite3/src/objects/statement-iterator.cpp": {
+        "sha256": "6ac791fbb786fc498450e843f2a043eddeb03093eb6b31012a04ae7b84a8d7ab",
+        "bytes": 3339
+      },
+      "node_modules/better-sqlite3/src/objects/statement-iterator.hpp": {
+        "sha256": "c064f10ad6bca99154d4f5325e187978d4c6d6cc6fedaa047a4d2f3b4b4f9655",
+        "bytes": 1391
+      },
+      "node_modules/better-sqlite3/src/objects/statement.cpp": {
+        "sha256": "4875a4d1942b89b1dc715b50f3f01e0899530a0772d0fef6f26c358d7e3d12a3",
+        "bytes": 13173
+      },
+      "node_modules/better-sqlite3/src/objects/statement.hpp": {
+        "sha256": "3dca186418c62d81f4b9170904fdc02e624c3d76a0c0c61e6aa95486799808e9",
+        "bytes": 1373
+      },
+      "node_modules/better-sqlite3/src/util/bind-map.cpp": {
+        "sha256": "7026e107a7f662b6460fbd05e91d9594f5114ffa69de7a8ddb082911f6e90876",
+        "bytes": 1587
+      },
+      "node_modules/better-sqlite3/src/util/binder.cpp": {
+        "sha256": "64e2ebe910f2efc1d7a847672565745da2c4f5656d951033d99567e7593409d8",
+        "bytes": 6060
+      },
+      "node_modules/better-sqlite3/src/util/constants.cpp": {
+        "sha256": "bbf4a3f983631f01f723627ee0e897f92b12cd6ca3e8b8b965318931bba0f2b4",
+        "bytes": 9068
+      },
+      "node_modules/better-sqlite3/src/util/custom-aggregate.cpp": {
+        "sha256": "742d03187a7b8483c9f42bb7b77ed29d0f6877450584fba2662164d2b8dd11b6",
+        "bytes": 3952
+      },
+      "node_modules/better-sqlite3/src/util/custom-function.cpp": {
+        "sha256": "6a1f826df2cc2c402d8a3dd747a57dbcedb52fe9220a2bbda6a5e01f038b13d1",
+        "bytes": 1550
+      },
+      "node_modules/better-sqlite3/src/util/custom-table.cpp": {
+        "sha256": "7549b38f24b7e69e78d407534a5cde8814a8a08628a421b122644a43940e0aaf",
+        "bytes": 14960
+      },
+      "node_modules/better-sqlite3/src/util/data-converter.cpp": {
+        "sha256": "3cb73d0911e92893abf840752e9cfd6baded604d49b39ec4000599eec7c8c594",
+        "bytes": 460
+      },
+      "node_modules/better-sqlite3/src/util/data.cpp": {
+        "sha256": "74de42f9a0fa68277d8ea9cbaf8ee5f455bbd99cc41297696546c0ec8408c882",
+        "bytes": 9639
+      },
+      "node_modules/better-sqlite3/src/util/helpers.cpp": {
+        "sha256": "7b763d2caa40f70bf6726c0f70ea50c1db69c7fa453b3bc2ec19577e99800984",
+        "bytes": 4439
+      },
+      "node_modules/better-sqlite3/src/util/macros.cpp": {
+        "sha256": "09d5605bb65c8d43c0e235f878cbbffc98d79b1e35ee05b7c33766ce114a13a4",
+        "bytes": 4574
+      },
+      "node_modules/better-sqlite3/src/util/query-macros.cpp": {
+        "sha256": "0dcf68c3ff527398ebe0a6b874b38aa23b3fb87f285b9701636c3b19282dde8c",
+        "bytes": 4138
+      },
+      "node_modules/better-sqlite3/src/util/row-builder.cpp": {
+        "sha256": "d5b352ac4959a07db22a825019286e085910310d6363c61fbdf037e3f32d56fc",
+        "bytes": 1017
+      },
+      "node_modules/bindings/bindings.js": {
+        "sha256": "8e32a0d37f20bd6f7d5bdbf99d041aa27be47cbbe5172ac13ebf7380a10b3bf6",
+        "bytes": 5986
+      },
+      "node_modules/bindings/LICENSE.md": {
+        "sha256": "85fde19744c84cfacb04aed732c0392ba221231b26090d3271d2ed865bfc0792",
+        "bytes": 1108
+      },
+      "node_modules/bindings/package.json": {
+        "sha256": "a87721fe406e1f1798fef44d697b46ea1efe346fda118010334713346ee4207c",
+        "bytes": 660
+      },
+      "node_modules/bindings/README.md": {
+        "sha256": "a5552f138725ba2768610c9362f5c7387c8ac80c61fc68477a4f97b7412bba86",
+        "bytes": 3476
+      },
+      "node_modules/file-uri-to-path/.npmignore": {
+        "sha256": "bfb16fc2dc3b7f24e20981aa586e31d66293c81eb7c2e5d0a9bbb252b13c6271",
+        "bytes": 14
+      },
+      "node_modules/file-uri-to-path/.travis.yml": {
+        "sha256": "14cfedcd0d39a797fb56787bc06b46d09aa2786084bb0dec49467b9720fb2979",
+        "bytes": 472
+      },
+      "node_modules/file-uri-to-path/History.md": {
+        "sha256": "0b06e981a4318af1daef8b6ef0c6ff794e9b18a0a3e0738a65c9063988016d2e",
+        "bytes": 433
+      },
+      "node_modules/file-uri-to-path/index.d.ts": {
+        "sha256": "46eb38b4f992126135e00159041a6e69e46402e56613bdc891d7b0d28fc31e37",
+        "bytes": 77
+      },
+      "node_modules/file-uri-to-path/index.js": {
+        "sha256": "e62293e871bdd5a7449ff3c7956c9536ec1d2ea7369461de77322b5256bb93e7",
+        "bytes": 1723
+      },
+      "node_modules/file-uri-to-path/LICENSE": {
+        "sha256": "75070206e4ee2a749be52444cecc05101ca8d314c9d6d335ff914046cbf086a0",
+        "bytes": 1083
+      },
+      "node_modules/file-uri-to-path/package.json": {
+        "sha256": "71eb1e24bb9694f89c613fa0aa307f977dd43f41d11794c7b48fabf6c55f66b0",
+        "bytes": 717
+      },
+      "node_modules/file-uri-to-path/README.md": {
+        "sha256": "a801a028d69327433eb397e69fd0aea3f58b80a76222ffbae129d8808913251a",
+        "bytes": 2073
+      },
+      "node_modules/file-uri-to-path/test/test.js": {
+        "sha256": "223c25dba6fefbb7cb491b026a32f070b1425475d3cd2d04627be5d71a07fd38",
+        "bytes": 666
+      },
+      "node_modules/file-uri-to-path/test/tests.json": {
+        "sha256": "b48c50c1328ab8522fc0bf91923ea42fb59e63e847b967dac88123cb5e5b185d",
+        "bytes": 810
+      },
+      "package.json": {
+        "sha256": "8005a3491db7d92f36ac66369861589f9c47123d3a7c71e643fc2c06168cd45a",
+        "bytes": 25
+      },
+      "unsloth-pins.json": {
+        "sha256": "94e4ebd9227e3c8009a21671744d175dc9b61e7fe5186f644039a36462780245",
+        "bytes": 1391
+      },
+      "wasm/tree-sitter-go.wasm": {
+        "sha256": "9963ca89b616eaf04b08a43bc1fb0f07b85395bec313330851f1f1ead2f755b6",
+        "bytes": 235957
+      },
+      "wasm/tree-sitter-python.wasm": {
+        "sha256": "9056d0fb0c337810d019fae350e8167786119da98f0f282aceae7ab89ee8253b",
+        "bytes": 476105
+      },
+      "wasm/tree-sitter-rust.wasm": {
+        "sha256": "4409921a70d0aa5bec7d1d7ce809a557a8ee1cf6ace901e3ac6a76e62cfea903",
+        "bytes": 818756
+      },
+      "wasm/tree-sitter-typescript.wasm": {
+        "sha256": "8515404dceed38e1ed86aa34b09fcf3379fff1b4ff9dd3967bcd6d1eb5ac3d8f",
+        "bytes": 2342690
+      },
+      "wasm/tree-sitter.wasm": {
+        "sha256": "f38dcc4b43b818f9a0785bc1c6d5611a75ac4cdd428ff3f02757c34ca4e46d7f",
+        "bytes": 205488
+      }
+    },
+    "allCanonicalResourcesByteIdenticalAfterGuardRestoration": true,
+    "buildCommand": "From desktop: node ../node_modules/@tauri-apps/cli/tauri.js build --no-bundle -- --offline",
+    "buildExit": 0,
+    "buildLog": {
+      "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t018-candidate-build.log",
+      "sha256": "79efa26ebcb8d355cd2f8e608019c6c36784aa0cf449a92add3f9113415a88de"
+    },
+    "candidateVersionScope": "Local v2.17 source candidate retains current existing version fields; this is not a v2.17 release artifact or final-byte receipt."
+  },
+  "decisions": {
+    "selected": "Installer-owned Node resolution is the explicit bounded default in approved T018.",
+    "retained": [
+      "NEXUS_NODE_PATH override",
+      "Actual installer-written ~/.nexus/runtime.json nodePath",
+      "Per-OS provisioned runtime path",
+      "PATH development fallback"
+    ],
+    "notSelected": [
+      "Node SEA",
+      "Tauri externalBin or per-target Node resource embedded in a standalone raw bundle"
+    ],
+    "publication": "Existing release workflow attaches only platform VSIXes, NexusSetup.exe and checksums. No raw standalone desktop assets are enabled or published by this task.",
+    "conditionalScope": "The repeated if-selected bundled-runtime predicates are not triggered by the approved installer-only default. DF-93 remains independently accountable; no supersession or standalone support claim."
+  },
+  "predicateObservations": [
+    {
+      "address": "DF-50#predicate-1",
+      "requirementId": "DF-50",
+      "rawPredicateRef": "frozen-map#/requirements/55/acceptanceAssignments/0/predicate",
+      "rawPredicateSha256": "1222ac8aa6e918510cee3c981e00bd0b957af3d976c2049a5b637a1cd4751342",
+      "implementationOwner": "T018",
+      "implementationRole": "conditional-disposition",
+      "qualificationOwner": "T018",
+      "finalByteOwner": null,
+      "interpretationRef": null,
+      "localImplementationExit": "Contract/control proof only; does not satisfy an assigned later installed/hardware predicate.",
+      "globalClosureRule": "Required acceptance remains unresolved until the designated qualification succeeds; original opt-in/retirement conditions govern interpretation.",
+      "observation": "Observed at the exact local candidate/installer/runtime boundary in this receipt.",
+      "nativeState": "OPEN pending final reconciliation and any required clean-host qualification"
+    },
+    {
+      "address": "DF-50#predicate-2",
+      "requirementId": "DF-50",
+      "rawPredicateRef": "frozen-map#/requirements/55/acceptanceAssignments/1/predicate",
+      "rawPredicateSha256": "76693069b4b1e1018c4ec8d323f9488ef80ab85ab79ced66c1e9dfac130aae05",
+      "implementationOwner": "T018",
+      "implementationRole": "conditional-disposition",
+      "qualificationOwner": "T018",
+      "finalByteOwner": null,
+      "interpretationRef": null,
+      "localImplementationExit": "Contract/control proof only; does not satisfy an assigned later installed/hardware predicate.",
+      "globalClosureRule": "Required acceptance remains unresolved until the designated qualification succeeds; original opt-in/retirement conditions govern interpretation.",
+      "observation": "Explicit installer default and retained unselected alternatives documented.",
+      "nativeState": "OPEN pending final reconciliation and any required clean-host qualification"
+    },
+    {
+      "address": "DF-50#predicate-3",
+      "requirementId": "DF-50",
+      "rawPredicateRef": "frozen-map#/requirements/55/acceptanceAssignments/2/predicate",
+      "rawPredicateSha256": "8800eae841296229cabfaca1b702d880ebb485c96c380d392a168d7df07dcd65",
+      "implementationOwner": "T018",
+      "implementationRole": "conditional-disposition",
+      "qualificationOwner": "T018",
+      "finalByteOwner": null,
+      "interpretationRef": null,
+      "localImplementationExit": "Contract/control proof only; does not satisfy an assigned later installed/hardware predicate.",
+      "globalClosureRule": "Required acceptance remains unresolved until the designated qualification succeeds; original opt-in/retirement conditions govern interpretation.",
+      "observation": "Conditional per-target bundled runtime not selected; installer default observed, not an unconditional bundled-runtime pass.",
+      "nativeState": "OPEN pending final reconciliation and any required clean-host qualification"
+    },
+    {
+      "address": "DF-60#predicate-1",
+      "requirementId": "DF-60",
+      "rawPredicateRef": "frozen-map#/requirements/67/acceptanceAssignments/0/predicate",
+      "rawPredicateSha256": "1222ac8aa6e918510cee3c981e00bd0b957af3d976c2049a5b637a1cd4751342",
+      "implementationOwner": "T018",
+      "implementationRole": "conditional-disposition",
+      "qualificationOwner": "T018",
+      "finalByteOwner": null,
+      "interpretationRef": null,
+      "localImplementationExit": "Contract/control proof only; does not satisfy an assigned later installed/hardware predicate.",
+      "globalClosureRule": "Required acceptance remains unresolved until the designated qualification succeeds; original opt-in/retirement conditions govern interpretation.",
+      "observation": "Observed at the exact local candidate/installer/runtime boundary in this receipt.",
+      "nativeState": "OPEN pending final reconciliation and any required clean-host qualification"
+    },
+    {
+      "address": "DF-60#predicate-2",
+      "requirementId": "DF-60",
+      "rawPredicateRef": "frozen-map#/requirements/67/acceptanceAssignments/1/predicate",
+      "rawPredicateSha256": "76693069b4b1e1018c4ec8d323f9488ef80ab85ab79ced66c1e9dfac130aae05",
+      "implementationOwner": "T018",
+      "implementationRole": "conditional-disposition",
+      "qualificationOwner": "T018",
+      "finalByteOwner": null,
+      "interpretationRef": null,
+      "localImplementationExit": "Contract/control proof only; does not satisfy an assigned later installed/hardware predicate.",
+      "globalClosureRule": "Required acceptance remains unresolved until the designated qualification succeeds; original opt-in/retirement conditions govern interpretation.",
+      "observation": "Explicit installer default and retained unselected alternatives documented.",
+      "nativeState": "OPEN pending final reconciliation and any required clean-host qualification"
+    },
+    {
+      "address": "DF-60#predicate-3",
+      "requirementId": "DF-60",
+      "rawPredicateRef": "frozen-map#/requirements/67/acceptanceAssignments/2/predicate",
+      "rawPredicateSha256": "8800eae841296229cabfaca1b702d880ebb485c96c380d392a168d7df07dcd65",
+      "implementationOwner": "T018",
+      "implementationRole": "conditional-disposition",
+      "qualificationOwner": "T018",
+      "finalByteOwner": null,
+      "interpretationRef": null,
+      "localImplementationExit": "Contract/control proof only; does not satisfy an assigned later installed/hardware predicate.",
+      "globalClosureRule": "Required acceptance remains unresolved until the designated qualification succeeds; original opt-in/retirement conditions govern interpretation.",
+      "observation": "Conditional per-target bundled runtime not selected; installer default observed, not an unconditional bundled-runtime pass.",
+      "nativeState": "OPEN pending final reconciliation and any required clean-host qualification"
+    },
+    {
+      "address": "DF-68#predicate-1",
+      "requirementId": "DF-68",
+      "rawPredicateRef": "frozen-map#/requirements/75/acceptanceAssignments/0/predicate",
+      "rawPredicateSha256": "1222ac8aa6e918510cee3c981e00bd0b957af3d976c2049a5b637a1cd4751342",
+      "implementationOwner": "T018",
+      "implementationRole": "conditional-disposition",
+      "qualificationOwner": "T018",
+      "finalByteOwner": null,
+      "interpretationRef": null,
+      "localImplementationExit": "Contract/control proof only; does not satisfy an assigned later installed/hardware predicate.",
+      "globalClosureRule": "Required acceptance remains unresolved until the designated qualification succeeds; original opt-in/retirement conditions govern interpretation.",
+      "observation": "Observed at the exact local candidate/installer/runtime boundary in this receipt.",
+      "nativeState": "OPEN pending final reconciliation and any required clean-host qualification"
+    },
+    {
+      "address": "DF-68#predicate-2",
+      "requirementId": "DF-68",
+      "rawPredicateRef": "frozen-map#/requirements/75/acceptanceAssignments/1/predicate",
+      "rawPredicateSha256": "76693069b4b1e1018c4ec8d323f9488ef80ab85ab79ced66c1e9dfac130aae05",
+      "implementationOwner": "T018",
+      "implementationRole": "conditional-disposition",
+      "qualificationOwner": "T018",
+      "finalByteOwner": null,
+      "interpretationRef": null,
+      "localImplementationExit": "Contract/control proof only; does not satisfy an assigned later installed/hardware predicate.",
+      "globalClosureRule": "Required acceptance remains unresolved until the designated qualification succeeds; original opt-in/retirement conditions govern interpretation.",
+      "observation": "Explicit installer default and retained unselected alternatives documented.",
+      "nativeState": "OPEN pending final reconciliation and any required clean-host qualification"
+    },
+    {
+      "address": "DF-68#predicate-3",
+      "requirementId": "DF-68",
+      "rawPredicateRef": "frozen-map#/requirements/75/acceptanceAssignments/2/predicate",
+      "rawPredicateSha256": "8800eae841296229cabfaca1b702d880ebb485c96c380d392a168d7df07dcd65",
+      "implementationOwner": "T018",
+      "implementationRole": "conditional-disposition",
+      "qualificationOwner": "T018",
+      "finalByteOwner": null,
+      "interpretationRef": null,
+      "localImplementationExit": "Contract/control proof only; does not satisfy an assigned later installed/hardware predicate.",
+      "globalClosureRule": "Required acceptance remains unresolved until the designated qualification succeeds; original opt-in/retirement conditions govern interpretation.",
+      "observation": "Conditional per-target bundled runtime not selected; installer default observed, not an unconditional bundled-runtime pass.",
+      "nativeState": "OPEN pending final reconciliation and any required clean-host qualification"
+    },
+    {
+      "address": "DF-74#predicate-1",
+      "requirementId": "DF-74",
+      "rawPredicateRef": "frozen-map#/requirements/81/acceptanceAssignments/0/predicate",
+      "rawPredicateSha256": "1222ac8aa6e918510cee3c981e00bd0b957af3d976c2049a5b637a1cd4751342",
+      "implementationOwner": "T018",
+      "implementationRole": "conditional-disposition",
+      "qualificationOwner": "T018",
+      "finalByteOwner": null,
+      "interpretationRef": null,
+      "localImplementationExit": "Contract/control proof only; does not satisfy an assigned later installed/hardware predicate.",
+      "globalClosureRule": "Required acceptance remains unresolved until the designated qualification succeeds; original opt-in/retirement conditions govern interpretation.",
+      "observation": "Observed at the exact local candidate/installer/runtime boundary in this receipt.",
+      "nativeState": "OPEN pending final reconciliation and any required clean-host qualification"
+    },
+    {
+      "address": "DF-74#predicate-2",
+      "requirementId": "DF-74",
+      "rawPredicateRef": "frozen-map#/requirements/81/acceptanceAssignments/1/predicate",
+      "rawPredicateSha256": "76693069b4b1e1018c4ec8d323f9488ef80ab85ab79ced66c1e9dfac130aae05",
+      "implementationOwner": "T018",
+      "implementationRole": "conditional-disposition",
+      "qualificationOwner": "T018",
+      "finalByteOwner": null,
+      "interpretationRef": null,
+      "localImplementationExit": "Contract/control proof only; does not satisfy an assigned later installed/hardware predicate.",
+      "globalClosureRule": "Required acceptance remains unresolved until the designated qualification succeeds; original opt-in/retirement conditions govern interpretation.",
+      "observation": "Explicit installer default and retained unselected alternatives documented.",
+      "nativeState": "OPEN pending final reconciliation and any required clean-host qualification"
+    },
+    {
+      "address": "DF-74#predicate-3",
+      "requirementId": "DF-74",
+      "rawPredicateRef": "frozen-map#/requirements/81/acceptanceAssignments/2/predicate",
+      "rawPredicateSha256": "8800eae841296229cabfaca1b702d880ebb485c96c380d392a168d7df07dcd65",
+      "implementationOwner": "T018",
+      "implementationRole": "conditional-disposition",
+      "qualificationOwner": "T018",
+      "finalByteOwner": null,
+      "interpretationRef": null,
+      "localImplementationExit": "Contract/control proof only; does not satisfy an assigned later installed/hardware predicate.",
+      "globalClosureRule": "Required acceptance remains unresolved until the designated qualification succeeds; original opt-in/retirement conditions govern interpretation.",
+      "observation": "Conditional per-target bundled runtime not selected; installer default observed, not an unconditional bundled-runtime pass.",
+      "nativeState": "OPEN pending final reconciliation and any required clean-host qualification"
+    },
+    {
+      "address": "DF-93#predicate-1",
+      "requirementId": "DF-93",
+      "rawPredicateRef": "frozen-map#/requirements/106/acceptanceAssignments/0/predicate",
+      "rawPredicateSha256": "599530ced14cec2d98dcccc23c64343dcf4600d353d828d50e4fe4a8929319b3",
+      "implementationOwner": "T018",
+      "implementationRole": "implementation-contract",
+      "qualificationOwner": "T018",
+      "finalByteOwner": null,
+      "interpretationRef": null,
+      "localImplementationExit": "Contract/control proof only; does not satisfy an assigned later installed/hardware predicate.",
+      "globalClosureRule": "Required acceptance remains unresolved until the designated qualification succeeds; original opt-in/retirement conditions govern interpretation.",
+      "observation": "Installer-only alternative explicitly retained by approved T018; no bundled-first implementation claimed.",
+      "nativeState": "OPEN pending final reconciliation and any required clean-host qualification"
+    },
+    {
+      "address": "DF-93#predicate-2",
+      "requirementId": "DF-93",
+      "rawPredicateRef": "frozen-map#/requirements/106/acceptanceAssignments/1/predicate",
+      "rawPredicateSha256": "d2b32fbccd2ae850a416791615228c3e1e5472cba7c76c1df0266e62c48ba694",
+      "implementationOwner": "T018",
+      "implementationRole": "implementation-contract",
+      "qualificationOwner": "T018",
+      "finalByteOwner": null,
+      "interpretationRef": null,
+      "localImplementationExit": "Contract/control proof only; does not satisfy an assigned later installed/hardware predicate.",
+      "globalClosureRule": "Required acceptance remains unresolved until the designated qualification succeeds; original opt-in/retirement conditions govern interpretation.",
+      "observation": "Observed at the exact local candidate/installer/runtime boundary in this receipt.",
+      "nativeState": "OPEN pending final reconciliation and any required clean-host qualification"
+    },
+    {
+      "address": "DF-93#predicate-3",
+      "requirementId": "DF-93",
+      "rawPredicateRef": "frozen-map#/requirements/106/acceptanceAssignments/2/predicate",
+      "rawPredicateSha256": "52cf2b05448ee7bbcfa5115bf74b3fc58b27688be0daa223bdc604406aa8548d",
+      "implementationOwner": "T018",
+      "implementationRole": "implementation-contract",
+      "qualificationOwner": "T018",
+      "finalByteOwner": null,
+      "interpretationRef": null,
+      "localImplementationExit": "Contract/control proof only; does not satisfy an assigned later installed/hardware predicate.",
+      "globalClosureRule": "Required acceptance remains unresolved until the designated qualification succeeds; original opt-in/retirement conditions govern interpretation.",
+      "observation": "Temporary clean PATH with no system Node observed on this host; an independent fresh OS remains unqualified.",
+      "nativeState": "OPEN pending final reconciliation and any required clean-host qualification"
+    },
+    {
+      "address": "DF-93#predicate-4",
+      "requirementId": "DF-93",
+      "rawPredicateRef": "frozen-map#/requirements/106/acceptanceAssignments/3/predicate",
+      "rawPredicateSha256": "0c8949cdfe2795b6260ef59987c7aa01ef0919e2048d9e1d544d4c0d31eb110c",
+      "implementationOwner": "T018",
+      "implementationRole": "implementation-contract",
+      "qualificationOwner": "T018",
+      "finalByteOwner": null,
+      "interpretationRef": null,
+      "localImplementationExit": "Contract/control proof only; does not satisfy an assigned later installed/hardware predicate.",
+      "globalClosureRule": "Required acceptance remains unresolved until the designated qualification succeeds; original opt-in/retirement conditions govern interpretation.",
+      "observation": "Existing installer/VSIX-only attachment policy inspected; no remote publication performed.",
+      "nativeState": "OPEN pending final reconciliation and any required clean-host qualification"
+    }
+  ],
+  "checks": {
+    "rootTests": {
+      "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t018-root-tests.json",
+      "sha256": "55faf7cf0d6e8c03c3234f6556294560a2931e62ba6b232f4899f3472a6366bb",
+      "passed": 15,
+      "skipped": 0,
+      "failed": 0,
+      "exit": 0
+    },
+    "rust": {
+      "passed": 28,
+      "failed": 0,
+      "ignored": 0,
+      "exit": 0,
+      "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t018-rust-all-tests.log",
+      "sha256": "1ed95cf93fc637ff2aff3a6b6a5bb2d4f42fe9d667d5c48c7cdecd774a3ba434"
+    },
+    "installer": {
+      "passed": 123,
+      "skipped": 1,
+      "failed": 0,
+      "exit": 0,
+      "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t018-installer-tests.xml",
+      "sha256": "90bc694f98e79a39cebbc6a1bbf54523882f4b3875af388e9ca9428e91eaf052",
+      "skipReason": "Existing Windows-only T104 fixture integration requires NEXUS_DESKTOP_FIXTURE_TEST=1; no installer-fixture acceptance claimed."
+    },
+    "builderSyntaxExit": 0,
+    "actualGuardedSidecarBuildExit": 0,
+    "actualWrongAbiBuildExit": 1,
+    "actualRestoredSidecarBuildExit": 0,
+    "diffCheckExit": 0
+  },
+  "functional": {
+    "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t018-packaged-receipt.json",
+    "sha256": "601d27a17fa46ef3e36ee9827c2ea7405839f50f6c5b596d976bc045f621c718",
+    "nodeOnPathExit": 1,
+    "cleanPath": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-runtime-candidate-Dza7Y9\\empty-path;C:\\WINDOWS\\System32",
+    "native": {
+      "version": "v22.11.0",
+      "abi": "127",
+      "arch": "x64",
+      "sqlite": "3.53.2"
+    },
+    "peArchitecture": {
+      "shell": "0x8664/x64",
+      "node": "0x8664/x64",
+      "sqliteAddon": "0x8664/x64"
+    },
+    "cases": [
+      {
+        "name": "configured-installer-node-clean-PATH",
+        "exit": 0,
+        "verdict": {
+          "catalogRows": 41,
+          "catalogStatus": "ok",
+          "exitCode": null,
+          "hubCatalog": "absent",
+          "nodePath": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-runtime-candidate-Dza7Y9\\installer-managed-custom\\node.exe",
+          "scriptPath": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-runtime-candidate-Dza7Y9\\app\\sidecar/dist/main.js",
+          "sidecar": "ok",
+          "stderrTail": [
+            "[nexus-sidecar] runtime.json applied: NEXUS_DIFFUSION_NOT_READY, NEXUS_MODELS_ROOT",
+            "[nexus-sidecar] ready",
+            "[nexus-sidecar] local control surface listening on http://127.0.0.1:11500",
+            "[nexus-sidecar] local serving gateway idle on http://127.0.0.1:11500/v1 (token ****LAb4)",
+            "[nexus-sidecar] local serving gateway: JSON CLI on listening"
+          ]
+        },
+        "stderr": "",
+        "timedOut": false
+      },
+      {
+        "name": "configured-node-observed",
+        "exit": 0,
+        "verdict": {
+          "catalogRows": 41,
+          "catalogStatus": "ok",
+          "exitCode": null,
+          "hubCatalog": "absent",
+          "nodePath": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-runtime-candidate-Dza7Y9\\installer-managed-custom\\node.exe",
+          "scriptPath": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-runtime-candidate-Dza7Y9\\app\\sidecar/dist/main.js",
+          "sidecar": "ok",
+          "stderrTail": [
+            "[nexus-sidecar] runtime.json applied: NEXUS_DIFFUSION_NOT_READY, NEXUS_MODELS_ROOT",
+            "[nexus-sidecar] ready",
+            "[nexus-sidecar] local control surface listening on http://127.0.0.1:11500",
+            "[nexus-sidecar] local serving gateway idle on http://127.0.0.1:11500/v1 (token ****LAb4)",
+            "[nexus-sidecar] local serving gateway: JSON CLI on listening"
+          ]
+        },
+        "stderr": "",
+        "timedOut": false,
+        "runtime": {
+          "pid": 38896,
+          "execPath": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-runtime-candidate-Dza7Y9\\installer-managed-custom\\node.exe",
+          "version": "v22.11.0",
+          "arch": "x64",
+          "abi": "127",
+          "cwd": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-runtime-candidate-Dza7Y9\\app\\sidecar\\dist",
+          "argv": [
+            "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-runtime-candidate-Dza7Y9\\installer-managed-custom\\node.exe",
+            "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-runtime-candidate-Dza7Y9\\app\\sidecar\\dist\\main.js"
+          ]
+        }
+      },
+      {
+        "name": "malformed-config-provisioned-repair-fallback",
+        "exit": 0,
+        "verdict": {
+          "catalogRows": 41,
+          "catalogStatus": "ok",
+          "exitCode": null,
+          "hubCatalog": "absent",
+          "nodePath": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-runtime-candidate-Dza7Y9\\LocalAppData\\Nexus\\runtime\\node\\node.exe",
+          "scriptPath": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-runtime-candidate-Dza7Y9\\app\\sidecar/dist/main.js",
+          "sidecar": "ok",
+          "stderrTail": [
+            "[nexus-sidecar] ready",
+            "[nexus-sidecar] local control surface listening on http://127.0.0.1:11500",
+            "[nexus-sidecar] local serving gateway idle on http://127.0.0.1:11500/v1 (token ****iqw4)",
+            "[nexus-sidecar] local serving gateway: JSON CLI on listening"
+          ]
+        },
+        "stderr": "",
+        "timedOut": false,
+        "runtime": {
+          "pid": 39848,
+          "execPath": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-runtime-candidate-Dza7Y9\\LocalAppData\\Nexus\\runtime\\node\\node.exe",
+          "version": "v22.11.0",
+          "arch": "x64",
+          "abi": "127",
+          "cwd": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-runtime-candidate-Dza7Y9\\app\\sidecar\\dist",
+          "argv": [
+            "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-runtime-candidate-Dza7Y9\\LocalAppData\\Nexus\\runtime\\node\\node.exe",
+            "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-runtime-candidate-Dza7Y9\\app\\sidecar\\dist\\main.js"
+          ]
+        }
+      },
+      {
+        "name": "missing-runtime-clean-PATH",
+        "exit": 1,
+        "verdict": {
+          "candidatesRejected": [
+            "runtime.json not readable: C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-runtime-candidate-Dza7Y9\\profile-missing-node\\.nexus\\runtime.json",
+            "provisioned node not found: C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-runtime-candidate-Dza7Y9\\no-installed-runtime\\Nexus\\runtime\\node\\node.exe"
+          ],
+          "catalogRows": 0,
+          "exitCode": null,
+          "hubCatalog": "unknown",
+          "nodePath": "node",
+          "scriptPath": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-runtime-candidate-Dza7Y9\\app\\sidecar/dist/main.js",
+          "sidecar": "fail: sidecar spawn failed: program not found (node)",
+          "stderrTail": []
+        },
+        "stderr": "",
+        "timedOut": false
+      },
+      {
+        "name": "incompatible-native-ABI",
+        "exit": 1,
+        "verdict": {
+          "candidatesRejected": [],
+          "catalogRows": 0,
+          "exitCode": 1,
+          "hubCatalog": "unknown",
+          "nodePath": "C:\\Program Files\\nodejs\\node.exe",
+          "scriptPath": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-runtime-candidate-Dza7Y9\\app\\sidecar/dist/main.js",
+          "sidecar": "fail: sidecar-exited:1",
+          "stderrTail": [
+            "",
+            "Error: The module '\\\\?\\C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-runtime-candidate-Dza7Y9\\app\\sidecar\\dist\\node_modules\\better-sqlite3\\build\\Release\\better_sqlite3.node'",
+            "was compiled against a different Node.js version using",
+            "NODE_MODULE_VERSION 127. This version of Node.js requires",
+            "NODE_MODULE_VERSION 137. Please try re-compiling or re-installing",
+            "the module (for instance, using `npm rebuild` or `npm install`).",
+            "    at Object..node (node:internal/modules/cjs/loader:1920:18)",
+            "    at Module.load (node:internal/modules/cjs/loader:1481:32)",
+            "    at Module._load (node:internal/modules/cjs/loader:1300:12)",
+            "    at TracingChannel.traceSync (node:diagnostics_channel:328:14)",
+            "    at wrapModuleLoad (node:internal/modules/cjs/loader:245:24)",
+            "    at Module.require (node:internal/modules/cjs/loader:1504:12)",
+            "    at require (node:internal/modules/helpers:152:16)",
+            "    at bindings (C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-runtime-candidate-Dza7Y9\\app\\sidecar\\dist\\node_modules\\bindings\\bindings.js:112:48)",
+            "    at new Database (C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-runtime-candidate-Dza7Y9\\app\\sidecar\\dist\\node_modules\\better-sqlite3\\lib\\database.js:48:64)",
+            "    at new GenerationDatabase (C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-runtime-candidate-Dza7Y9\\app\\sidecar\\dist\\main.js:52673:16) {",
+            "  code: 'ERR_DLOPEN_FAILED'",
+            "}",
+            "",
+            "Node.js v24.13.0"
+          ]
+        },
+        "stderr": "",
+        "timedOut": false
+      },
+      {
+        "name": "missing-canonical-resources",
+        "exit": 1,
+        "verdict": {
+          "candidatesRejected": [],
+          "catalogRows": 0,
+          "exitCode": null,
+          "hubCatalog": "unknown",
+          "nodePath": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-runtime-candidate-Dza7Y9\\installer-managed-custom\\node.exe",
+          "scriptPath": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-runtime-candidate-Dza7Y9\\missing-resources\\sidecar/dist/main.js",
+          "sidecar": "fail: sidecar binary not found at C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-runtime-candidate-Dza7Y9\\missing-resources\\sidecar/dist/main.js",
+          "stderrTail": []
+        },
+        "stderr": "",
+        "timedOut": false
+      }
+    ],
+    "processCleanup": "CIM inspection found zero running processes whose executable path starts with the owned candidate directory.",
+    "instrumentation": "First successful healthcheck has no preload. Separate diagnostic runs use a child-only read-only NODE_OPTIONS observer to record interpreter, ABI, argv and cwd. No business API or native loader is replaced.",
+    "boundary": "Production Rust --healthcheck launches the actual packaged sidecar from the canonical resource location, outside the source cwd, with explicit isolated homes and PATH containing only an empty directory plus System32. Actual Python runtime_provisioner.write_runtime_config writes the private manifest. Health invokes models.list and skills.status, not inference."
+  },
+  "nativeGuard": {
+    "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t018-build-guard-receipt.json",
+    "sha256": "96ca36e77c48b2a7ea3772c42a8e5122159e04a72b5b939e2afdf7a9f4d028d6",
+    "observations": {
+      "beforeWrapperImportExit": 0,
+      "actualBuildWrongAbiExit": 1,
+      "actualRestoredBuildExit": 0,
+      "wrongRuntime": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-runtime-candidate-Dza7Y9\\incompatible-build-LocalAppData\\Nexus\\runtime\\node\\node.exe",
+      "expectedInstallerRuntime": "22.11.0 / ABI 127",
+      "inferenceCalls": 0
+    },
+    "before": "Importing the native wrapper under Node 24/ABI137 succeeded even with ABI127 addon.",
+    "after": "Actual builder under incompatible provisioned Node fails with both native ABI numbers; normal actual build succeeds afterward.",
+    "negativeLog": {
+      "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t018-build-guard-negative.log",
+      "sha256": "b3284b72caa7271f0ce9b949a322155e06d6ddddf27885b3792c2557a0418c21"
+    },
+    "restoredLog": {
+      "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t018-build-guard-restored.log",
+      "sha256": "77eca792493209a6a6d6f196c4c6bd9c508e5a3f2516cf0b315e91145c8fceee"
+    }
+  },
+  "scope": {
+    "paidInferenceCalls": 0,
+    "inferenceRoutesRequested": 0,
+    "modelAdmissionsOrDefaultsChanged": 0,
+    "runtimeSettingsAdded": 0,
+    "globalHooksOrKeysChanged": 0,
+    "signedApprovalEdits": 0,
+    "remoteCIOrPublication": 0,
+    "existingRuntimeRestarted": false,
+    "private11567Used": false,
+    "userFilesChanged": false,
+    "devlogTouched": false,
+    "existingNodeProvenance": "Copied observed installer-owned Node22 binary with recorded SHA256; no new runtime download or fresh archive-verification claim."
+  },
+  "limitations": [
+    "Single existing Windows x64 host with temporary clean PATH; no fresh OS or other-architecture acceptance.",
+    "Canonical Tauri resource mapping assembled beside the built shell; this is a local no-bundle candidate, not a completed provisioning-installer run.",
+    "One optional T104 fixture test remains skipped explicitly; final installer gates are still required.",
+    "No installed editor/desktop agent or inference behavior exercised by this packaging task."
+  ],
+  "constructionDebt": "One build-probe statement now opens and closes native SQLite; existing Node chain, resources, installers and runtime defaults retained. No alternative runtime artifact or launcher framework added."
+}

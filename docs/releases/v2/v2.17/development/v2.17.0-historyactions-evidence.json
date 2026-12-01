@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-13T02:51:35.080868Z",
+  "task": "T064",
+  "requirements": [
+    "DF-102",
+    "DF-110",
+    "MT-31",
+    "MT-41"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "No code change was needed: the existing session actions behaved correctly across all four pillars at the real sidecar boundary."
+    },
+    "qualification": {
+      "state": "sidecar-process-boundary-observed",
+      "owner": "T064",
+      "laterQualificationOwners": [
+        "T068",
+        "T124",
+        "T131"
+      ]
+    },
+    "originalAcceptance": {
+      "state": "OPEN",
+      "note": "Packaged quit and reopen, generated media hashes, and the rendered Sessions titles and History chrome at supported widths are installed qualification."
+    }
+  },
+  "matrix": {
+    "method": "the built sidecar on the installer-provisioned Node, USERPROFILE pointed at a disposable folder so every pillar used its default store there; live turns on gemma4:e2b through local Ollama; three process starts",
+    "steps": [
+      {
+        "name": "created",
+        "ids": {
+          "chatbot": "5b852532-b48f-4218-9db7-5e675de6bad9",
+          "agents": "9e85c718-34b5-45e8-9a5c-6c7091d2e1a6",
+          "images": "41ad2226-33f2-4caf-987d-327bfce890a2",
+          "videos": "de8c3ba9-7270-4dba-a5e7-ecb735569a00"
+        },
+        "agentTurn": "READY"
+      },
+      {
+        "name": "archive and restore",
+        "archived": {
+          "chatbot": true,
+          "agents": true,
+          "images": true,
+          "videos": true
+        },
+        "listedPillars": [
+          "agents",
+          "chatbot",
+          "images",
+          "videos"
+        ],
+        "listErrors": [],
+        "restored": {
+          "chatbot": true,
+          "agents": true,
+          "images": true,
+          "videos": true
+        },
+        "archivedAfterRestore": 0
+      },
+      {
+        "name": "cancel active runs",
+        "agentCancel": {
+          "sessionId": "9e85c718-34b5-45e8-9a5c-6c7091d2e1a6",
+          "cancelled": true
+        },
+        "agentOutcome": {
+          "kind": "done",
+          "finishReason": "aborted"
+        },
+        "chatCancel": {
+          "sessionId": "00c4db6a-5831-4139-8778-23fb757cb41a",
+          "cancelled": true
+        },
+        "chatOutcome": {
+          "kind": "done",
+          "finishReason": "aborted"
+        },
+        "noLateFrames": true
+      },
+      {
+        "name": "delete descendants",
+        "deleteFolder": {
+          "ok": true
+        },
+        "childGone": true,
+        "rootSessionKept": true
+      },
+      {
+        "name": "restart",
+        "chatbot": true,
+        "agents": true,
+        "images": true,
+        "videos": true,
+        "imageTurns": 1,
+        "stores": [
+          "audit",
+          "chat",
+          "coding-traces.sqlite",
+          "coding-traces.sqlite-shm",
+          "coding-traces.sqlite-wal",
+          "generations",
+          "memory.db",
+          "memory.db-shm",
+          "memory.db-wal",
+          "reflections",
+          "sessions.json",
+          "settings.sqlite",
+          "workspaces.json"
+        ]
+      },
+      {
+        "name": "delete then restart",
+        "errors": {
+          "chatbot": null,
+          "agents": null,
+          "images": null,
+          "videos": null
+        },
+        "chatbotGone": true,
+        "agentsGone": true,
+        "imagesGone": true,
+        "videosGone": true
+      }
+    ],
+    "model": "gemma4:e2b"
+  },
+  "visualChrome": "desktop FolderTree and StudioHistoryPane tests pin the Sessions header, left create actions, centered hairline gaps, Session nouns and the unchanged Chatbot tab label: 59 of 59 passed (component scope only)",
+  "notProvenHere": [
+    "generated media hashes: the disposable home has no installed diffusion weights, so the Images and Videos sessions held prompt turns only",
+    "packaged app quit and reopen (DF-102) and rendered titles at supported widths (MT-31, MT-41)"
+  ],
+  "harnessSha256": "4fcb53d265f644e99f1aeaaa64f571353339bf0dc894b84f18d462561d1718c0",
+  "source": {
+    "baseHead": "e38dadecd35e452eebecbd2c1f68171115fb5771",
+    "files": {
+      "desktop/sidecar/src/handlers.ts": "71391c9bb7d7b5f3d6775890bb4409bf822900e479f5964101c61fdd8841d066",
+      "desktop/src/shared/explorer/StudioHistoryPane.tsx": "028ae5d9c1cea6701a8b16713b2935e2e271752bf1147673269a6a0d721cd19a",
+      "desktop/src/modules/chat/FolderTree.tsx": "2cfd3ac2ac21f710bd8b5c22bb7d2db77f6e626bf90ec3f711b1d9ad640c82f7"
+    }
+  }
+}

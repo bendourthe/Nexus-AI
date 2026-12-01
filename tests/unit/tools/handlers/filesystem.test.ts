@@ -25,8 +25,8 @@ import {
   EditFileTool,
   ListDirectoryTool,
   GrepCodebaseTool,
-} from "../../../../src/tools/handlers/filesystem.js";
-import { ConfirmationGate } from "../../../../src/tools/ConfirmationGate.js";
+} from "../../../../modules/coding/tools/handlers/filesystem.js";
+import { ConfirmationGate } from "../../../../modules/coding/tools/ConfirmationGate.js";
 import { mockFs, mockFindTextInFiles, MOCK_WORKSPACE_ROOT } from "../../../setup.js";
 import { mockOf } from "../../../helpers/factories.js";
 

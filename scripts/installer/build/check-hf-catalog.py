@@ -34,7 +34,11 @@ def hf_file_urls(entry: dict[str, Any]) -> list[str]:
     for item in files:
         if not isinstance(item, dict) or not item.get("path"):
             continue
-        url = f"https://huggingface.co/{repo}/resolve/{revision}/{item['path']}"
+        file_repo = str(item.get("repo") or repo)
+        file_revision = str(item.get("revision") or revision)
+        url = (
+            f"https://huggingface.co/{file_repo}/resolve/{file_revision}/{item['path']}"
+        )
         if url not in seen:
             seen.add(url)
             urls.append(url)

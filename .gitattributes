@@ -38,3 +38,15 @@ docs/**/v2.16/development/evidence/bolt-e4b/* -text
 docs/**/v2.16/development/evidence/cli-shutdown-proposal/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 # Unified patches retain their required space-prefixed blank context lines.
 docs/**/v2.16/development/evidence/cli-shutdown-proposal/**/*.patch -whitespace
+
+# Keep frozen v2.17 requirement and approval evidence byte-identical on every host.
+docs/**/v2.17/development/v2.17.0-source-assessment-snapshot.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+docs/**/v2.17/development/v2.17.0-source-dependency-audit.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+docs/**/v2.17/development/v2.17.0-requirements-matrix.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+docs/**/v2.17/development/v2.17.0-criteria-annex.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+docs/**/v2.17/development/v2.17.0-task-contract.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+docs/**/v2.17/development/v2.17.0-approval-scope-proposal.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+# This captured draft is raw evidence, including its original whitespace.
+docs/**/v2.17/development/v2.17.0-initial-plan-snapshot.txt -text -whitespace
+docs/**/v2.17/development/v2.17.0-conditional-carry-scope.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+docs/**/v2.17/development/v2.17.0-asset-scope.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

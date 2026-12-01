@@ -21,12 +21,13 @@ import contextlib
 
 import os
 import re
+import threading
 import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Dict, Optional
 
-from .. import budget, device
+from .. import budget, device, vram_lifecycle
 from . import params, workflow_metadata
 
 
@@ -42,6 +43,41 @@ class RuntimeNotReady(RuntimeError):
         super().__init__(message)
         self.error = "runtime-not-ready"
         self.kind = kind
+
+
+class JobCancelled(RuntimeNotReady):
+    """The sidecar cancelled this job; stop sampling and give the GPU back.
+
+    v2.17.0 T069: a cancelled image job used to run to the end on the GPU
+    while the queue already showed it cancelled. The step callback now raises
+    this at the next step, and `image_execute` re-raises it untouched.
+    """
+
+    def __init__(self, job_id: str) -> None:
+        super().__init__(f"job {job_id} was cancelled", kind="cancelled")
+        self.error = "cancelled"
+
+
+_CANCELLED_JOBS: set[str] = set()
+_CANCEL_LOCK = threading.Lock()
+
+
+def request_cancel(job_id: str) -> None:
+    """Mark `job_id` cancelled; the running job stops at its next check."""
+    with _CANCEL_LOCK:
+        _CANCELLED_JOBS.add(job_id)
+
+
+def clear_cancel(job_id: str) -> None:
+    with _CANCEL_LOCK:
+        _CANCELLED_JOBS.discard(job_id)
+
+
+def raise_if_cancelled(job_id: str) -> None:
+    with _CANCEL_LOCK:
+        cancelled = job_id in _CANCELLED_JOBS
+    if cancelled:
+        raise JobCancelled(job_id)
 
 
 @dataclass(frozen=True)
@@ -116,20 +152,34 @@ class PipelineRunner:
             params=parsed,
             offload_strategy=decision.strategy,
         )
+        failure: Optional[Dict[str, Any]] = None
         try:
             output = self.execute(ctx)
         except RuntimeNotReady as exc:
-            return {
+            # v2.17.0 T076 (DF-92): the typed reason travels beside the
+            # readable message instead of only inside it.
+            failure = {
                 "ok": False,
                 "error": getattr(exc, "error", "runtime-not-ready"),
+                "kind": getattr(exc, "kind", "runtime-not-ready"),
                 "message": str(exc),
             }
         except Exception as exc:  # noqa: BLE001 - surface as JSON-RPC error
-            return {
+            failure = {
                 "ok": False,
                 "error": "execution-failed",
                 "message": f"{type(exc).__name__}: {exc}",
             }
+        finally:
+            clear_cancel(job_id)
+        if failure is not None:
+            # v2.17.0 T069: an exception raised mid-sampling (a cancel, an OOM)
+            # carries a traceback whose frames still hold the pipeline, so the
+            # executor's own sweep ran while the weights were alive (7.3 GB
+            # stayed reserved after a live cancel). The exception is gone once
+            # its `except` block ends; sweep again now.
+            vram_lifecycle.release_vram()
+            return failure
         workflow = workflow_metadata.build_workflow(
             mode=self.mode, params_obj=parsed, timestamp=_iso_timestamp()
         )
@@ -320,6 +370,8 @@ def step_progress_callback(job_id: str, total_steps: int) -> Callable:
     """
 
     def on_step_end(_pipe, step_index, _timestep, callback_kwargs):
+        # Raising here aborts the diffusers loop before the next step.
+        raise_if_cancelled(job_id)
         emit_stage(
             job_id,
             "generating",

@@ -145,8 +145,13 @@ class TestRuntimeProvisionerStep:
         )
         assert data["nodePath"] == str(node)
 
+    @pytest.mark.parametrize("media_ready", [True, False])
     def test_selected_media_provisions_and_persists_ready_smoke(
-        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, log: MagicMock
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        log: MagicMock,
+        media_ready: bool,
     ) -> None:
         monkeypatch.setattr(Path, "home", staticmethod(lambda: tmp_path))
         node = tmp_path / "node.exe"
@@ -185,8 +190,11 @@ class TestRuntimeProvisionerStep:
                 )
 
         monkeypatch.setattr(rp, "DiffusionVenvProvisioner", FakeProvisioner)
+        monkeypatch.setattr(
+            rp, "provision_media_tools", lambda _payload, _log: media_ready
+        )
         state = InstallerState(gpu_vendor="nvidia", selected_model_ids=["image"])
-        assert rp.RuntimeProvisioner().install(state, log) is True
+        assert rp.RuntimeProvisioner().install(state, log) is media_ready
         data = json.loads(
             (tmp_path / ".nexus" / "runtime.json").read_text(encoding="utf-8")
         )
@@ -418,6 +426,7 @@ class TestRecommendedByTask:
             "agentic": "gemma-4-12b-it-gguf",
             "image": "juggernaut-xl-v9",
             "video": "sana-video-2b-720p",
+            "document": "unlimited-ocr-3b",
         }
 
     def test_embedding_models_are_never_a_chat_recommendation(

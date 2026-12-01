@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { TOOL_CATALOG } from "../../../src/tools/ToolCatalog.js";
-import { TOOL_NAMES } from "../../../src/tools/types.js";
+import { TOOL_CATALOG } from "../../../modules/coding/tools/ToolCatalog.js";
+import { TOOL_NAMES } from "../../../modules/coding/tools/types.js";
 
 describe("TOOL_CATALOG", () => {
   it("contains exactly 32 entries (advertised tools only)", () => {

@@ -66,6 +66,8 @@ fn is_inference_rpc(method: &str) -> bool {
             | "diffusion.video.text2video"
             | "diffusion.video.image2video"
             | "diffusion.video.audio2video"
+            // v2.17.0 T076: ends itself after 4 minutes, well inside this cap.
+            | "diffusion.job.stream"
     )
 }
 
@@ -144,7 +146,23 @@ struct JsonRpcError {
     message: String,
 }
 
-type PendingMap = Arc<Mutex<HashMap<u64, oneshot::Sender<Result<Value, String>>>>>;
+pub type EventSink = Arc<dyn Fn(Value) -> Result<(), String> + Send + Sync>;
+struct PendingCall {
+    sender: oneshot::Sender<Result<Value, String>>,
+    on_event: Option<EventSink>,
+}
+type PendingMap = Arc<Mutex<HashMap<u64, PendingCall>>>;
+struct PendingRequestGuard {
+    id: u64,
+    pending: PendingMap,
+    stdin: Arc<Mutex<Option<ChildStdin>>>,
+}
+impl Drop for PendingRequestGuard {
+    fn drop(&mut self) {
+        let abandoned = self.pending.lock().map(|mut map| map.remove(&self.id).is_some()).unwrap_or(false);
+        if abandoned { Sidecar::cancel_request(&self.stdin, self.id); }
+    }
+}
 type StderrTail = Arc<Mutex<VecDeque<String>>>;
 type StderrHead = Arc<Mutex<Vec<String>>>;
 
@@ -525,12 +543,13 @@ impl Sidecar {
         }
 
         let pending: PendingMap = Arc::new(Mutex::new(HashMap::new()));
-        Self::spawn_reader(stdout, pending.clone());
+        let stdin = Arc::new(Mutex::new(Some(stdin)));
+        Self::spawn_reader(stdout, pending.clone(), stdin.clone());
 
         status.running = true;
         let handle = SidecarHandle {
             child: Arc::new(Mutex::new(Some(child))),
-            stdin: Arc::new(Mutex::new(Some(stdin))),
+            stdin,
             next_id: Arc::new(AtomicU64::new(1)),
             pending,
             stderr_tail,
@@ -551,7 +570,43 @@ impl Sidecar {
         Ok((handle, status))
     }
 
-    fn spawn_reader(stdout: ChildStdout, pending: PendingMap) {
+    fn cancel_request(stdin: &Arc<Mutex<Option<ChildStdin>>>, id: u64) {
+        if let Ok(mut guard) = stdin.lock() {
+            if let Some(stdin) = guard.as_mut() {
+                let _ = writeln!(stdin, "{}", serde_json::json!({"jsonrpc":"2.0","method":"$/cancelRequest","params":{"id":id}}));
+                let _ = stdin.flush();
+            }
+        }
+    }
+
+    /// Route only notifications owned by an outstanding request. The response
+    /// retires its channel, so a late frame cannot target a later request.
+    fn deliver_line(line: &str, pending: &PendingMap) -> Option<u64> {
+        let value: Value = serde_json::from_str(line).ok()?;
+        // v2.17.0 T076: `media.job.event` carries image and video job frames.
+        if matches!(value.get("method").and_then(Value::as_str), Some("coding.session.event") | Some("chat.session.event") | Some("media.job.event")) {
+            let id = value.get("requestId")?.as_u64()?;
+            let sink = pending.lock().ok()?.get(&id)?.on_event.clone()?;
+            if sink(value.get("params")?.clone()).is_err() {
+                if let Ok(mut map) = pending.lock() {
+                    if let Some(call) = map.get_mut(&id) { call.on_event = None; }
+                }
+                return Some(id);
+            }
+            return None;
+        }
+        let resp: JsonRpcResponse = serde_json::from_value(value).ok()?;
+        let id = resp.id?;
+        let call = pending.lock().ok()?.remove(&id)?;
+        let payload = match resp.error {
+            Some(err) => Err(err.message),
+            None => Ok(resp.result.unwrap_or(Value::Null)),
+        };
+        let _ = call.sender.send(payload);
+        None
+    }
+
+    fn spawn_reader(stdout: ChildStdout, pending: PendingMap, stdin: Arc<Mutex<Option<ChildStdin>>>) {
         thread::spawn(move || {
             let reader = BufReader::new(stdout);
             for line in reader.lines() {
@@ -559,23 +614,10 @@ impl Sidecar {
                 if line.trim().is_empty() {
                     continue;
                 }
-                let parsed: Result<JsonRpcResponse, _> = serde_json::from_str(&line);
-                let Ok(resp) = parsed else { continue };
-                let Some(id) = resp.id else { continue };
-                let sender = {
-                    let mut map = match pending.lock() {
-                        Ok(m) => m,
-                        Err(_) => continue,
-                    };
-                    map.remove(&id)
-                };
-                if let Some(sender) = sender {
-                    let payload = match resp.error {
-                        Some(err) => Err(err.message),
-                        None => Ok(resp.result.unwrap_or(Value::Null)),
-                    };
-                    let _ = sender.send(payload);
-                }
+                if let Some(id) = Self::deliver_line(&line, &pending) { Self::cancel_request(&stdin, id); }
+            }
+            if let Ok(mut map) = pending.lock() {
+                for (_, call) in map.drain() { let _ = call.sender.send(Err("sidecar-disconnected".to_string())); }
             }
         });
     }
@@ -584,6 +626,15 @@ impl Sidecar {
         handle: &SidecarHandle,
         method: &str,
         params: Value,
+    ) -> Result<Value, SidecarError> {
+        Self::request_stream(handle, method, params, None).await
+    }
+
+    pub async fn request_stream(
+        handle: &SidecarHandle,
+        method: &str,
+        params: Value,
+        on_event: Option<EventSink>,
     ) -> Result<Value, SidecarError> {
         // Never write JSON-RPC to a child that has already exited: that is
         // the 2026-08-22 Complete-page 232 (ERROR_NO_DATA on a closed pipe).
@@ -604,8 +655,9 @@ impl Sidecar {
                 .pending
                 .lock()
                 .map_err(|e| SidecarError::Request(e.to_string()))?;
-            map.insert(id, tx);
+            map.insert(id, PendingCall { sender: tx, on_event });
         }
+        let _pending_guard = PendingRequestGuard { id, pending: handle.pending.clone(), stdin: handle.stdin.clone() };
         let req = JsonRpcRequest {
             jsonrpc: "2.0",
             id,
@@ -642,6 +694,7 @@ impl Sidecar {
             Ok(Ok(Err(msg))) => Err(SidecarError::Request(msg)),
             Ok(Err(_)) => Err(SidecarError::Request("channel-dropped".to_string())),
             Err(_) => {
+                Self::cancel_request(&handle.stdin, id);
                 if let Ok(mut map) = handle.pending.lock() {
                     map.remove(&id);
                 }
@@ -828,6 +881,72 @@ mod tests {
 
     /// Tests below mutate the process-wide NEXUS_NODE_PATH; serialize them.
     static ENV_LOCK: Mutex<()> = Mutex::new(());
+
+    #[test]
+    fn stream_routes_only_to_owned_request_and_retires_on_response() {
+        let pending: PendingMap = Arc::new(Mutex::new(HashMap::new()));
+        let received = Arc::new(Mutex::new(Vec::new()));
+        let sink = received.clone();
+        let (tx, mut rx) = oneshot::channel();
+        pending.lock().unwrap().insert(7, PendingCall { sender: tx, on_event: Some(Arc::new(move |frame| {
+            sink.lock().unwrap().push(frame); Ok(())
+        })) });
+        for request_id in [9, 7] {
+            Sidecar::deliver_line(&serde_json::json!({"jsonrpc":"2.0","method":"coding.session.event","requestId":request_id,"params":{"sequence":0}}).to_string(), &pending);
+        }
+        assert_eq!(received.lock().unwrap().len(), 1);
+        Sidecar::deliver_line(r#"{"jsonrpc":"2.0","id":7,"result":{"ok":true}}"#, &pending);
+        assert_eq!(rx.try_recv().unwrap().unwrap(), serde_json::json!({"ok":true}));
+        Sidecar::deliver_line(r#"{"method":"coding.session.event","requestId":7,"params":{"sequence":1}}"#, &pending);
+        assert_eq!(received.lock().unwrap().len(), 1);
+        assert!(pending.lock().unwrap().is_empty());
+    }
+
+    #[test]
+    fn disconnected_stream_requests_cancellation_once() {
+        let pending: PendingMap = Arc::new(Mutex::new(HashMap::new()));
+        let (tx, _rx) = oneshot::channel();
+        pending.lock().unwrap().insert(4, PendingCall { sender: tx, on_event: Some(Arc::new(|_| Err("closed".to_string()))) });
+        let line = r#"{"method":"coding.session.event","requestId":4,"params":{"sequence":0}}"#;
+        assert_eq!(Sidecar::deliver_line(line, &pending), Some(4));
+        assert_eq!(Sidecar::deliver_line(line, &pending), None);
+    }
+
+    #[test]
+    fn chat_stream_uses_the_same_owned_notification_route() {
+        let pending: PendingMap = Arc::new(Mutex::new(HashMap::new()));
+        let received = Arc::new(Mutex::new(Vec::new()));
+        let sink = received.clone();
+        let (tx, _rx) = oneshot::channel();
+        pending.lock().unwrap().insert(3, PendingCall { sender: tx, on_event: Some(Arc::new(move |frame| {
+            sink.lock().unwrap().push(frame); Ok(())
+        })) });
+        Sidecar::deliver_line(r#"{"method":"chat.session.event","requestId":3,"params":{"version":1,"sequence":0}}"#, &pending);
+        assert_eq!(*received.lock().unwrap(), vec![serde_json::json!({"version":1,"sequence":0})]);
+    }
+
+    // v2.17.0 T076: image/video job frames ride the same owned route, reach
+    // only their own request in order, and stop once that request settles.
+    #[test]
+    fn media_job_frames_reach_only_their_request_in_order() {
+        let pending: PendingMap = Arc::new(Mutex::new(HashMap::new()));
+        let received = Arc::new(Mutex::new(Vec::new()));
+        let sink = received.clone();
+        let (tx, _rx) = oneshot::channel();
+        pending.lock().unwrap().insert(9, PendingCall { sender: tx, on_event: Some(Arc::new(move |frame| {
+            sink.lock().unwrap().push(frame); Ok(())
+        })) });
+        Sidecar::deliver_line(r#"{"method":"media.job.event","requestId":9,"params":{"seq":1}}"#, &pending);
+        Sidecar::deliver_line(r#"{"method":"media.job.event","requestId":8,"params":{"seq":99}}"#, &pending);
+        Sidecar::deliver_line(r#"{"method":"media.job.event","requestId":9,"params":{"seq":2}}"#, &pending);
+        Sidecar::deliver_line(r#"{"jsonrpc":"2.0","id":9,"result":{"terminal":true}}"#, &pending);
+        Sidecar::deliver_line(r#"{"method":"media.job.event","requestId":9,"params":{"seq":3}}"#, &pending);
+        assert_eq!(
+            *received.lock().unwrap(),
+            vec![serde_json::json!({"seq":1}), serde_json::json!({"seq":2})]
+        );
+        assert_eq!(rpc_timeout_for("diffusion.job.stream"), RPC_TIMEOUT_INFERENCE);
+    }
 
     fn env_lock() -> std::sync::MutexGuard<'static, ()> {
         ENV_LOCK

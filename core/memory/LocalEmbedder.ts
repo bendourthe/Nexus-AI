@@ -33,6 +33,7 @@
 
 import * as os from "node:os";
 import * as path from "node:path";
+import { statSync } from "node:fs";
 
 /** Output dimensionality of `all-MiniLM-L6-v2`. */
 export const EMBEDDING_DIM = 384;
@@ -41,6 +42,8 @@ export const EMBEDDING_DIM = 384;
 export const DEFAULT_MODEL_ID = "Xenova/all-MiniLM-L6-v2";
 
 export interface LocalEmbedderOptions {
+  /** Live memory search refuses missing local weights and sketch fallback. */
+  readonly localOnly?: boolean;
   /**
    * Absolute path to a directory containing the unpacked ONNX weights. When
    * omitted, defaults to `~/.nexus/runtimes/embedder/all-MiniLM-L6-v2/`. If
@@ -85,7 +88,7 @@ export interface Embedder {
    * `@xenova/transformers` pipeline is loaded; `"hash-fallback"` when the
    * deterministic sketch is active.
    */
-  readonly backend: "transformers" | "hash-fallback";
+  readonly backend: "transformers" | "configured" | "hash-fallback";
 }
 
 interface TransformersPipelineFn {
@@ -109,6 +112,8 @@ export class LocalEmbedder implements Embedder {
   private readonly _weightsPath: string;
   private readonly _modelId: string;
   private readonly _forceFallback: boolean;
+  private readonly _localOnly: boolean;
+  private _loading: Promise<void> | null = null;
   private _pipeline: TransformersPipelineFn | null = null;
   private _loadAttempted = false;
   private _backend: "transformers" | "hash-fallback" = "hash-fallback";
@@ -117,6 +122,8 @@ export class LocalEmbedder implements Embedder {
     this._weightsPath = opts.weightsPath ?? defaultWeightsPath();
     this._modelId = opts.modelId ?? DEFAULT_MODEL_ID;
     this._forceFallback = opts.forceFallback ?? false;
+    this._localOnly = opts.localOnly ?? false;
+    if (this._localOnly && this._forceFallback) throw new TypeError("Local-only memory embedding cannot use the hash fallback.");
   }
 
   /**
@@ -163,10 +170,17 @@ export class LocalEmbedder implements Embedder {
   }
 
   private async _ensurePipeline(): Promise<void> {
-    if (this._loadAttempted) return;
+    if (this._loading) return this._loading;
+    if (this._loadAttempted && (!this._localOnly || this._pipeline)) return;
+    this._loading = this._loadPipeline();
+    try { await this._loading; } finally { this._loading = null; }
+  }
+
+  private async _loadPipeline(): Promise<void> {
     this._loadAttempted = true;
     if (this._forceFallback) return;
     try {
+      if (this._localOnly && !statSync(this._weightsPath).isDirectory()) throw new Error("Local memory embedding weights must be a directory.");
       const mod: unknown = await dynamicImport("@huggingface/transformers");
       const env = (mod as { env?: Record<string, unknown> }).env;
       if (env) {
@@ -174,22 +188,28 @@ export class LocalEmbedder implements Embedder {
         env["localModelPath"] = path.dirname(this._weightsPath);
       }
       const pipelineFactory = (mod as { pipeline?: TransformersPipelineFactory }).pipeline;
-      if (!pipelineFactory) return;
+      if (!pipelineFactory) {
+        if (this._localOnly) throw new Error("The installed local embedding runtime has no pipeline factory.");
+        return;
+      }
       // transformers.js v3 renamed the `quantized: true` option to
       // `dtype: "q8"`; the bundled installer payload is the quantized ONNX
       // model (`model_quantized.onnx`), so request the int8 weights.
-      this._pipeline = await pipelineFactory("feature-extraction", this._modelId, {
+      this._pipeline = await pipelineFactory("feature-extraction", this._localOnly ? this._weightsPath : this._modelId, {
         dtype: "q8",
+        ...(this._localOnly ? { local_files_only: true } : {}),
       });
       this._backend = "transformers";
-    } catch {
+    } catch (error) {
       this._pipeline = null;
       this._backend = "hash-fallback";
+      if (this._localOnly) throw new Error(`Local memory embeddings are unavailable at ${this._weightsPath}. Repair the installed embedding runtime and weights, then retry.`, { cause: error });
     }
   }
 
   private _normalize(vec: Float32Array): Float32Array {
     if (vec.length !== this.dim) {
+      if (this._localOnly) throw new Error("Local memory embedding dimensions do not match the installed model.");
       const padded = new Float32Array(this.dim);
       const n = Math.min(vec.length, this.dim);
       for (let i = 0; i < n; i++) padded[i] = vec[i] ?? 0;
@@ -197,6 +217,7 @@ export class LocalEmbedder implements Embedder {
     }
     let sumSq = 0;
     for (let i = 0; i < vec.length; i++) sumSq += vec[i]! * vec[i]!;
+    if (!Number.isFinite(sumSq) || (this._localOnly && sumSq === 0)) throw new Error("Local memory embedding vector is invalid.");
     if (sumSq === 0) return vec;
     const inv = 1 / Math.sqrt(sumSq);
     const out = new Float32Array(this.dim);

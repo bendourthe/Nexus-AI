@@ -17,7 +17,7 @@ import { describe, it, expect } from "vitest";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { PromptBuilder } from "../../../modules/coding/chat/PromptBuilder.js";
-import { TOOL_CATALOG, toDynamicMetadata } from "../../../src/tools/ToolCatalog.js";
+import { TOOL_CATALOG, toDynamicMetadata } from "../../../modules/coding/tools/ToolCatalog.js";
 import {
   buildSubAgentContextMessage,
   getSubAgentInstructions,

@@ -6,14 +6,14 @@
  */
 
 import { describe, it, expect, beforeEach } from "vitest";
-import { ToolRegistry } from "../../src/tools/ToolRegistry.js";
+import { ToolRegistry } from "../../modules/coding/tools/ToolRegistry.js";
 import {
   DEFAULT_MAX_BYTES,
   TRUNCATION_MARKER,
   resetTruncationStats,
   getTruncationStats,
-} from "../../src/tools/OutputRedirector.js";
-import type { ToolHandler, ToolName, ToolResult } from "../../src/tools/types.js";
+} from "../../modules/coding/tools/OutputRedirector.js";
+import type { ToolHandler, ToolName, ToolResult } from "../../modules/coding/tools/types.js";
 
 class FixedOutputHandler implements ToolHandler {
   constructor(private readonly _payload: string) {}

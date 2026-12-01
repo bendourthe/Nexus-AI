@@ -20,6 +20,7 @@ import { createWorkspaceScope } from "../../../../core/project/WorkspaceScope.js
 import { WorkspaceScopeStore } from "../../../../core/project/WorkspaceScopeStore.js";
 import { redactSecrets } from "../../../../core/observability/redactSecrets.js";
 import { handleImageEditRoute } from "./imageEditRoutes.js";
+import { CaptureAccessError, type CaptureAccess, type CaptureGrantRef } from "./captureAccess.js";
 import type { ImageEditOps } from "../studio/imageEditRuntime.js";
 import * as nodePath from "node:path";
 
@@ -112,6 +113,13 @@ export interface JsonCliRouteDeps {
   readonly redactLiterals?: readonly string[];
   /** v2.13.0: the sidecar's image-edit runtime, shared with the desktop viewer. */
   readonly imageEdit?: () => Promise<ImageEditOps>;
+  /** v2.17.0 T078: human-approved capture grants; without it every capture is refused. */
+  readonly captureAccess?: CaptureAccess;
+}
+
+function captureGrant(body: Record<string, unknown>): CaptureGrantRef {
+  const field = (key: string): string => (typeof body[key] === "string" ? (body[key] as string) : "");
+  return { callerId: field("callerId"), runId: field("runId"), grantId: field("grantId") };
 }
 
 function queryId(path: string): string | null {
@@ -215,18 +223,41 @@ export function createJsonCliRoute(deps: JsonCliRouteDeps): ControlSurfaceRoute 
         return write(200, snapshotContext(deps));
       }
 
-      if (ctx.method === "GET" && path === `${prefix}/screenshot`) {
-        return write(200, await captureNexusWindow(deps, { kind: "screenshot", route: null }));
+      // v2.17.0 T078 (WN-15 a): every window capture names a human-approved capture grant.
+      if (path === `${prefix}/capture/access` || path === `${prefix}/capture/access/status` || path === `${prefix}/capture/release`) {
+        if (ctx.method !== "POST") return write(405, { error: { code: "method", message: "capture access routes accept POST only" } });
+        if (!deps.captureAccess) {
+          return write(503, { error: { code: "APPROVAL_UNAVAILABLE", message: "window capture approval is not available in this sidecar" } });
+        }
+        const body = parseJsonBody(await readLimitedBody(ctx.req, ctx.maxBodyBytes)) as Record<string, unknown>;
+        if (path.endsWith("/access")) {
+          return write(202, deps.captureAccess.request({ callerId: body.callerId, runId: body.runId }));
+        }
+        if (path.endsWith("/status")) {
+          return write(200, deps.captureAccess.status({ requestId: body.requestId, callerId: body.callerId, runId: body.runId }));
+        }
+        return write(200, deps.captureAccess.release(captureGrant(body)));
       }
 
-      if (ctx.method === "POST" && path === `${prefix}/capture`) {
+      if (ctx.method === "GET" && path === `${prefix}/screenshot`) {
+        return write(403, {
+          error: { code: "FORBIDDEN", message: "Window capture needs an approved capture grant. POST /nexus/screenshot with callerId, runId and grantId." },
+        });
+      }
+
+      if (ctx.method === "POST" && (path === `${prefix}/screenshot` || path === `${prefix}/capture`)) {
         const raw = await readLimitedBody(ctx.req, ctx.maxBodyBytes);
         const body = raw.length === 0 ? {} : (parseJsonBody(raw) as Record<string, unknown>);
-        const route = parseCaptureRoute(body.route);
+        const kind = path.endsWith("/screenshot") ? "screenshot" : "capture";
+        const route = kind === "capture" ? parseCaptureRoute(body.route) : null;
         if (route === "invalid") {
           return write(400, { error: { code: "schema", message: "route is not a Nexus window route" } });
         }
-        return write(200, await captureNexusWindow(deps, { kind: "capture", route }));
+        if (!deps.captureAccess) {
+          return write(503, { error: { code: "APPROVAL_UNAVAILABLE", message: "window capture approval is not available in this sidecar" } });
+        }
+        deps.captureAccess.authorize(captureGrant(body));
+        return write(200, await captureNexusWindow(deps, { kind, route }));
       }
 
       if (ctx.method === "GET" && pathOnly(ctx.path) === `${prefix}/logs`) {
@@ -288,6 +319,9 @@ export function createJsonCliRoute(deps: JsonCliRouteDeps): ControlSurfaceRoute 
     } catch (err) {
       if (err instanceof WindowCaptureError) {
         return write(err.status, { error: { code: err.code, message: err.message } });
+      }
+      if (err instanceof CaptureAccessError) {
+        return write(err.code === "FORBIDDEN" ? 403 : 503, { error: { code: err.code, message: err.message.slice(err.code.length + 2) } });
       }
       const message = err instanceof Error ? err.message : String(err);
       return write(400, { error: { code: "sidecar", message } });

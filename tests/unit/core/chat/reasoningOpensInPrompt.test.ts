@@ -19,7 +19,7 @@ import { ModelCatalog, type LlmCatalogEntry } from "../../../../core/registry/Mo
 import type { LLMClient, OllamaClient } from "../../../../modules/coding/llm/types.js";
 import { HeadlessAgentSession, type HeadlessAgentEvent } from "../../../../modules/coding/runtime/HeadlessAgentSession.js";
 import { createHeadlessTools } from "../../../../modules/coding/runtime/headlessTools.js";
-import { AgentLoop } from "../../../../src/tools/AgentLoop.js";
+import { AgentLoop } from "../../../../modules/coding/tools/AgentLoop.js";
 import { collectMessages, makeToolRegistry } from "../../../helpers/factories.js";
 
 const { ConversationManager } = await import("../../../../modules/coding/chat/ConversationManager.js");
@@ -50,7 +50,7 @@ function llm(): LLMClient & OllamaClient {
     listModels: vi.fn(async () => []),
     streamChat: vi.fn(async function* () {
       for (const content of FIXTURE.chunks) yield { message: { role: "assistant", content }, done: false };
-      yield { message: { role: "assistant", content: "" }, done: true };
+      yield { message: { role: "assistant", content: "" }, done: true, prompt_eval_count: 1_000 };
     }),
   } as unknown as LLMClient & OllamaClient;
 }
@@ -71,6 +71,8 @@ describe("headless loop", () => {
       task: "What is the answer?",
       workdir,
       model,
+      // The scripted client reports no context metadata, so the run names its window explicitly.
+      llmOptions: { num_ctx: 8_192 },
       onEvent: (e) => events.push(e),
     });
     const tokens = events.filter((e) => e.kind === "token").map((e) => (e as { text: string }).text).join("");

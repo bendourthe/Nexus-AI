@@ -74,6 +74,7 @@ class VoiceJob {
 
   /** The reply failed: end with a terminal error and speak nothing more. */
   fail(message: string): void {
+    if (this.state !== "running") return;
     this.finish("error", message);
     this.stopRuntime();
   }
@@ -106,7 +107,10 @@ class VoiceJob {
 
   private stopRuntime(): void {
     const runtimeJob = this.activeRuntimeJob;
-    if (runtimeJob) void this.audio().cancelSpeak(runtimeJob);
+    if (runtimeJob) void Promise.resolve().then(() => this.audio().cancelSpeak(runtimeJob)).catch(() => {
+      this.state = "error";
+      this.error ??= "Speech cancellation could not be confirmed";
+    });
   }
 
   private onSegment(segment: AudioSpeakSegment): void {

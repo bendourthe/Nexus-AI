@@ -107,3 +107,33 @@ describe("ToolActivationContext.buildPromptContext -- harness overlay (v1.18 OI-
     expect(prompt.systemPromptBudgetPercent).toBe(12);
   });
 });
+
+describe("ToolActivationContext -- tool cap notice and reasons (v2.17.0 T051 DF-241)", () => {
+  it("puts the one-line cap notice in the prompt and exposes per-tool reasons", () => {
+    const enabled = new Map<string, boolean>();
+    const registry = {
+      setEnabled: (name: string, on: boolean) => { enabled.set(name, on); },
+      getEnabledToolMetadata: (all: { name: string }[]) => all.filter((t) => enabled.get(t.name) !== false),
+    };
+    const ctx = new ToolActivationContext({
+      planMode: mockOf({ active: false }),
+      getSettings: () => settings(),
+      getRegistry: () => registry as never,
+      getMcpTools: () => [],
+      getOllamaReachable: () => true,
+      getTierConfig: () => undefined,
+      getWorkingMemory: () => null,
+      getUnifiedRetriever: () => null,
+    });
+    const prompt = ctx.buildPromptContext();
+    expect(prompt.toolCapNotice).toMatch(/^Tool limit \(20\): \d+ tool\(s\) left out this turn: /);
+    expect(prompt.toolCapNotice).not.toContain("\n");
+    const reasons = ctx.getActivationReasons();
+    const trimmed = [...enabled].filter(([, on]) => !on).map(([name]) => name);
+    expect(trimmed.length).toBeGreaterThan(0);
+    for (const name of trimmed) {
+      expect(reasons.get(name as never)).toMatch(/Exceeds 20-tool limit/);
+      expect(prompt.toolCapNotice).toContain(name);
+    }
+  });
+});

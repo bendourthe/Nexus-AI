@@ -25,6 +25,10 @@ All file paths are relative to the workspace root.
         "type": "number",
         "description": "Exclusive byte offset for paginated reads. Must be > range_start; window <= 1 MB."
       },
+      "start_line": {
+        "type": "number",
+        "description": "Only for the raw-output file a compressed run_terminal result names: first line to read (1-based), 400 lines per page."
+      },
       "max_bytes": {
         "type": "number",
         "description": "Override the universal 64 KB output cap for this call (ceiling: 1 MB)."

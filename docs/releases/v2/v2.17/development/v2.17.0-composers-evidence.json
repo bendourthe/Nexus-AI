@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-13T01:58:34.315133Z",
+  "task": "T058",
+  "requirements": [
+    "DF-6",
+    "DF-53",
+    "DF-63",
+    "DF-87",
+    "DF-88"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "Retained boundaries recorded per historical condition; one-composer-per-page and the alias contract now asserted on rendered pages and in a real engine. No composer or token was merged, renamed or deleted."
+    },
+    "qualification": {
+      "state": "rendered-component-and-engine-observed",
+      "owner": "T058",
+      "laterQualificationOwners": [
+        "T065",
+        "T124"
+      ]
+    },
+    "originalAcceptance": {
+      "state": "OPEN",
+      "note": "DF-88 keeps an owner disposition; the approved v2.17 plan prefers retaining the canonical aliases with an explicit disposition, which this receipt records without claiming the call-site sweep happened."
+    }
+  },
+  "conditions": [
+    {
+      "id": "DF-6",
+      "condition": "text-only ChatInput send remains valid",
+      "observed": "sharedChat.test.tsx <ChatInput> cases pass (submit, Enter, disabled); ChatInput is exported from shared/chat and mounted by no page",
+      "disposition": "retained text-only twin; removal needs an explicit retirement"
+    },
+    {
+      "id": "DF-6",
+      "condition": "no second composer on a page",
+      "observed": "Chat, Coding, Image and Video page render tests now assert exactly one composer field in the rendered DOM",
+      "disposition": "held"
+    },
+    {
+      "id": "DF-53/DF-63/DF-87",
+      "condition": "shared surface styles",
+      "observed": "CodingInput and MediaComposer both import composerSurfaceStyle, rightControlsStyle, clusterIconStyle, docChipStyle and removeBtnStyle from shared/chat/composerSurfaceStyles; CodingInput defines none of its own",
+      "disposition": "shared-style extraction in place"
+    },
+    {
+      "id": "DF-53/DF-63/DF-87",
+      "condition": "slash dropdown preserved",
+      "observed": "CodingInput tests: dropdown on '/', hidden otherwise, suggestion fills template, still shown with attachments",
+      "disposition": "held"
+    },
+    {
+      "id": "DF-53/DF-87",
+      "condition": "attachments preserved",
+      "observed": "CodingInput tests: dropped PDF and Word file, PDF drop, pasted image",
+      "disposition": "held"
+    },
+    {
+      "id": "DF-53",
+      "condition": "audio state",
+      "observed": "CodingInput has never had audio (no history for audio or Mic in the file); the mic cluster belongs to MediaComposer and only Chat enables it (composer-surface-phase5: absent when audio is off, voice modes behind the chevron)",
+      "disposition": "no audio contract lost; difference recorded"
+    },
+    {
+      "id": "DF-53/DF-87",
+      "condition": "coding controls and streaming",
+      "observed": "CodingInput keeps Stop while streaming, the traveling beam and Hub command entries",
+      "disposition": "held"
+    },
+    {
+      "id": "DF-53/DF-87",
+      "condition": "renderer convergence",
+      "observed": "not done: the two composers still differ (slash overlay and Hub commands on Coding; mic, media and generate on the others)",
+      "disposition": "accepted boundary: shared styles, separate markup, until the interaction contracts converge"
+    },
+    {
+      "id": "DF-88",
+      "condition": "aliases or migration",
+      "observed": "--border-1 (58 uses), --accent-primary (8), --accent-danger (8), --accent-warning (6) remain one var() step from --border-subtle, --accent-chatbot, --status-err and --status-warn; a new test pins that shape",
+      "disposition": "retained canonical alias contract; the 80 call sites were not migrated"
+    }
+  ],
+  "verification": {
+    "desktopTests": "ChatPage, ImageStudioPage, VideoLabPage, CodingPage (one-composer assertions), shell-phase6 (alias shape), CodingInput, composer-surface-phase5, sharedChat, MediaComposer, slashCommands: 247 of 247 passed",
+    "realEngineTokens": {
+      "rows": [
+        {
+          "alias": "--border-1",
+          "canonical": "--border-subtle",
+          "aliasValue": "rgba(255, 255, 255, 0.06)",
+          "canonicalValue": "rgba(255, 255, 255, 0.06)"
+        },
+        {
+          "alias": "--accent-primary",
+          "canonical": "--accent-chatbot",
+          "aliasValue": "#22d3ee",
+          "canonicalValue": "#22d3ee"
+        },
+        {
+          "alias": "--accent-danger",
+          "canonical": "--status-err",
+          "aliasValue": "#ef4444",
+          "canonicalValue": "#ef4444"
+        },
+        {
+          "alias": "--accent-warning",
+          "canonical": "--status-warn",
+          "aliasValue": "#f59e0b",
+          "canonicalValue": "#f59e0b"
+        }
+      ],
+      "renderedAlias": "rgba(255, 255, 255, 0.06)",
+      "renderedCanonical": "rgba(255, 255, 255, 0.06)",
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36 Edg/157.0.0.0"
+    }
+  },
+  "notProvenHere": [
+    "visual parity of the composers at supported widths and zooms (T065)"
+  ],
+  "source": {
+    "baseHead": "e38dadecd35e452eebecbd2c1f68171115fb5771",
+    "files": {
+      "desktop/src/modules/coding/CodingInput.tsx": "58e67c5b7fc1434a3cae6301e3022122e0f98099f91efe948c2f244ceb58d431",
+      "desktop/src/shared/chat/MediaComposer.tsx": "94b3006583c9c0d8378ee27022ce612028ea4c176ee7d74da09e8a4f912c85c2",
+      "desktop/src/shared/chat/ChatInput.tsx": "77109bf0e3912b6d856744a7c23f765936619a09926a16680164c1c18ec0d0f2",
+      "desktop/src/shared/chat/composerSurfaceStyles.ts": "ed1459c52f500db21eb60b4949352829aa34a09e2db846ce146c138822695a09",
+      "desktop/src/styles/tokens.css": "cdaf8e02817b5a8d2fc82cd48b3848228350b9bf15b08075e5fe61567cb932d3",
+      "desktop/tests/shell-phase6.test.tsx": "66403b0623a3c9c1c3097411a4d1751e001761526285d01bc37f3e1ed25531b2"
+    }
+  }
+}

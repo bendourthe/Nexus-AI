@@ -1,0 +1,17 @@
+2026-11-27T00:21:58Z start runs=5 budget=36000s
+2026-11-27T00:21:58Z frozen d3d6b60889ceb925afd32e1944c514ad7f214a9e9b927cb7d4c4962939c974df *docs/releases/v2/v2.17/development/evidence/lfm-ab/preregistration.md 3bc6b6b7e7ab06789e077990135e92d6bcea4e676ba20ead43bdda85cd15bb2c *docs/releases/v2/v2.17/development/evidence/lfm-ab/run-ab.sh 31bddbbc58ee4b46a1fa39e62fd726969a4f86043f225662687e089fed3c23a3 *docs/releases/v2/v2.17/development/evidence/lfm-ab/judge-ab.mjs f241b625890cb49292393fe7d6f5526530353cea9cc368638fb0765ca581ff35 *docs/releases/v2/v2.17/development/evidence/lfm-ab/sampler-lfm.json e52ac4d7fe67f9f8783753f58cfb2c9944fc85a8450bd6f4187e7c08e5311e3a *docs/releases/v2/v2.17/development/evidence/lfm-ab/sampler-nemotron.json 
+2026-11-27T00:21:59Z models hf.co/LiquidAI/LFM2.5-24B-A2B-GGUF:QAD-Q4_0=a805c1dd225b nemotron-3.5-lightning:30b=e7a64ff15fb1 
+2026-11-27T00:21:59Z begin arm=lfm run=1
+nexus golden run: 0/28 passed (live mode)
+2026-11-27T00:28:33Z end arm=lfm run=1 seconds=393 passed=0
+2026-11-27T00:28:33Z begin arm=nemotron run=1
+nexus golden run: 2/28 passed (live mode)
+2026-11-27T00:55:36Z end arm=nemotron run=1 seconds=1623 passed=2
+2026-11-27T00:55:36Z begin arm=lfm run=2
+nexus golden run: 0/28 passed (live mode)
+2026-11-27T01:02:02Z end arm=lfm run=2 seconds=386 passed=0
+2026-11-27T01:02:02Z begin arm=nemotron run=2
+2026-11-27T01:07:03Z stopped by operator after nemotron run=2 began: both arms near zero (lfm 0,0; nemotron 2), harness fault under investigation
+2026-11-27T01:07:03Z end arm=nemotron run=2 seconds=301 passed=0
+2026-11-27T01:07:03Z begin arm=lfm run=3
+2026-11-27T01:10:14Z runner processes terminated; lfm run=3 aborted; attempt void

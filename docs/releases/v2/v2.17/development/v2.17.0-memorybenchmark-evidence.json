@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-27T06:55:00+00:00",
+  "task": "T103",
+  "requirements": ["DF-211", "DF-243", "MT-52", "WN-4"],
+  "supportTier": "internal-compatible",
+  "results": "docs/releases/v2/v2.17/development/v2.17.0-memorybenchmark-results.json",
+  "runner": "docs/releases/v2/v2.17/development/evidence/memory-bench/run-memory-bench.mjs (frozen hash and compiled-module hashes in evidence/memory-bench/run.log, logged before the run)",
+  "roles": {
+    "implementation": {
+      "state": "guard-added",
+      "change": "core/memory/PrunedDenseIndex.ts: ALLPAIRS_MAX_NODES (10000) and an injectable loadHnsw option. compact() chooses its build path before any state change or embedding; with native hnswlib-node unavailable and more than 10000 live nodes it throws an actionable error instead of running the O(N^2) all-pairs scan. The only product caller, migrateDenseToPruned, calls compact() before save and before the backup copy, so a refusal leaves the Standard index untouched. The existing HNSW path, lastBuildMethod and on-disk format are unchanged.",
+      "tests": "tests/unit/core/memory/PrunedDenseIndex.hnsw.test.ts adds two guard tests (refusal above the limit with zero embed calls, tombstones kept, lastBuildMethod none; all-pairs still used within the limit). 5 of 5 pass; with the guard condition disabled the refusal test fails, and the restored file is byte-identical. PrunedDenseIndex, migrateDenseToPruned and both memory-tier benchmark suites pass (33 tests); root tsc -b passes."
+    },
+    "qualification": {
+      "state": "FAIL (storage gate); other predicates met",
+      "verdict": "FAIL under the preregistered gates: stored Pruned bytes are 24.99% of Standard (38658787 of 154688902) against the 20% gate. Recall@10 98.6% (minimum per query 0.5) against the 80% gate passes; build path hnsw passes.",
+      "embedder": "LocalEmbedder({ localOnly: true }) with backend transformers (asserted after the first batch; localOnly makes a hash fallback impossible), Xenova/all-MiniLM-L6-v2 q8 ONNX at Hugging Face revision 751bff37182d3f1213fa05d7196b954e230abad9 with per-file sha256 asserted, @huggingface/transformers 4.3.1, 384 dimensions. Weights were fetched into a session scratch directory; ~/.nexus was not modified.",
+      "corpus": "100000 chunks from typescript@5.9.3 (package-lock integrity sha512-jl1vZzPD...), 4 non-blank lines per chunk; 100 derived queries. Corpus and query sha256 are in the results file.",
+      "host": "Windows 11 (10.0.26300), Intel i9-12900H (20 logical cores), 34 GB RAM, Node v24.13.0, CPU-only embedding.",
+      "cost": "Standard build 519 s; Pruned compact 744 s (re-embeds every node, then hnswlib-node 3.0.0); peak RSS 1.20 GB. Pruned search re-embeds visited nodes on the CPU: mean 6.66 s per query warm and 5.46 s after reload, about 1280 embeddings per query with a 512-entry cache (hit rate 0.14%). Standard search is an exact scan over stored vectors.",
+      "roundTrip": "Pruned save/load: 100 of 100 queries return the same top-10; the loaded index starts with an empty cache and recomputes 127818 embeddings on demand. DenseIndex save/load: 100 of 100 identical.",
+      "guardLive": "With loadHnsw returning null over the same 100000 chunks, compact() refused in 4 ms with 0 embed calls and lastBuildMethod none.",
+      "reading": "The storage gate fails on real code text because the Pruned format stores each chunk's text (about 150-500 bytes here) plus 32 edges, against 1536 bytes per Standard vector; the original 18.68% figure came from short synthetic chunks. Query latency with the CPU embedder is the larger practical limit. MemoryStorageTier stays Standard by default; no tier default changed.",
+      "WN-4": "PASS: tests/fixtures/memory-tier-benchmark-results/2026-05-26/results.json sha256 933ce8d4599f7c7effb637a2b2c63e0afa85e874c49ac29c86a61a7f5be7c518 before and after running storage-benchmark and phase-7-storage-size-extended (2 of 2 pass); the file stays git-clean. Both suites write to os.tmpdir() unless NEXUS_BENCH_RESULTS_DIR is set.",
+      "finding": "scripts/installer/build/versions.lock.json pins embedder_minilm_l6_v2 by URL to the moving 'main' revision with an all-zeros sha256 placeholder, so the installer cannot verify that download. Outside T103's scope; recorded for the installer phase."
+    }
+  }
+}

@@ -46,9 +46,12 @@ function scriptedLlm(responses: string[]): LLMClient {
     async listModels() {
       return [];
     },
+    async inspectContextWindow(model) {
+      return { model, loadedContextTokens: 8_192, maximumContextTokens: 32_768, configuredContextTokens: null };
+    },
     async *streamChat() {
       const text = responses[i++] ?? "Done.";
-      yield { message: { role: "assistant", content: text }, done: true };
+      yield { message: { role: "assistant", content: text }, done: true, prompt_eval_count: 1_000 };
     },
   };
 }
@@ -62,6 +65,7 @@ describe("createHeadlessAgentRunner", () => {
   });
   it("maps a real agent turn onto the CodingSessionEvent IPC union, scoped to the session workspace", async () => {
     const runner = createHeadlessAgentRunner({
+      confirm: async () => true,
       llm: scriptedLlm([
         toolCall("write_file", { path: "note.txt", content: "hello" }),
         "Wrote it. Done.",
@@ -103,7 +107,10 @@ describe("createHeadlessAgentRunner", () => {
         return [];
       },
       // eslint-disable-next-line require-yield
-      async *streamChat() {
+      async inspectContextWindow(model) {
+      return { model, loadedContextTokens: 8_192, maximumContextTokens: 32_768, configuredContextTokens: null };
+    },
+    async *streamChat() {
         throw new Error(`stream down at /private/workspace/secret.txt ghp_${"a".repeat(36)}`);
       },
     };

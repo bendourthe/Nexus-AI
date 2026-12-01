@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-22T19:25:59.043569+00:00",
+  "task": "T081",
+  "requirements": [
+    "BG-1",
+    "NI-13"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "Intake already resolves intermediate OS path aliases of a regular-file leaf to its realpath (830ec50b), but its tests canonicalized the temp directory first and never passed an alias. New lifecycle cases hand intake a source through a directory junction and through its 8.3 short path and require the canonical identity back (ffprobe only recognizes the canonical path), and require a symbolic-link leaf to be refused before probing. tests/python/README.md documents tests/python/diffusion as the canonical diffusion test home and supersedes the archived Phase 13 runtimes/diffusion/tests path."
+    },
+    "qualification": {
+      "state": "windows-observed",
+      "owner": "T081",
+      "host": "Windows 11 (NTFS with 8.3 short names enabled on the temp volume), desktop suite on system Node 24, Python 3.12 pytest",
+      "laterQualificationOwners": [
+        "T124",
+        "T126"
+      ],
+      "notQualifiedHere": "macOS /var -> /private/var aliasing and the macOS/Windows shell-build CI matrix; the symbolic-link leaf refusal (this account cannot create symlinks)"
+    },
+    "originalAcceptance": {
+      "state": "MET-ON-WINDOWS-EXCEPT-MACOS",
+      "predicates": {
+        "BG-1.1 Regular-file aliases consistent": "MET on Windows: a source reached through a directory junction and through its 8.3 short path verifies and returns its realpath; NOT PROVEN for a symbolic-link leaf refusal (skipped: no symlink privilege) and for macOS /private/var",
+        "BG-1.2 Current affected platform cases pass": "MET on Windows: the five suites that failed on the v2.3.0 tag (117 passed, 0 failed, 2 skipped); macOS NOT PROVEN (no host)",
+        "BG-1.3 No retag of v2.3.0/v2.3.1": "MET: both annotated tags keep their 2026-08-28/29 objects locally and on origin, and neither contains the alias fix, so the original failure provenance stands",
+        "NI-13.1 Canonical tests/python/diffusion documented": "MET: tests/python/README.md",
+        "NI-13.2 Root discovers SANA-Video regression shape": "MET: CI's command (python -m pytest tests/python) collects 471 tests collected in 0.49s, including 18 test_sana_video.py cases",
+        "NI-13.3 Reference updated without case loss": "MET: every one of the 18 cases in the file's first commit (1dabb27b) is still collected; missing: []; the archived v1.1 plan is left unedited and superseded by the README"
+      }
+    }
+  },
+  "verification": {
+    "bg1WindowsSuites": {
+      "tests/video-enhancement-integration.test.ts": {
+        "passed": 5,
+        "skipped": [],
+        "failed": []
+      },
+      "tests/video-enhancement-media-adapter.test.ts": {
+        "passed": 5,
+        "skipped": [],
+        "failed": []
+      },
+      "tests/video-enhancement-media-lifecycle.test.ts": {
+        "passed": 18,
+        "skipped": [
+          "refuses a source whose leaf is a symbolic link"
+        ],
+        "failed": []
+      },
+      "tests/video2x-adapter.test.ts": {
+        "passed": 68,
+        "skipped": [
+          "rejects a permissive pre-existing staging root"
+        ],
+        "failed": []
+      },
+      "tests/windows-video-process-host.test.ts": {
+        "passed": 21,
+        "skipped": [],
+        "failed": []
+      }
+    },
+    "tags": {
+      "v2.3.0": {
+        "object": "1180621ec4044a258af09c000238af2ea037a8bf",
+        "commit": "8630d1b556b9620cc9256c40f3e8f41426d3cbd9",
+        "created": "2026-08-28 22:03:59 -0700",
+        "containsAliasFix830ec50b": false
+      },
+      "v2.3.1": {
+        "object": "69c93e813bacb02728da0a28334b943aa14b66fa",
+        "commit": "54ee769037f5933ac8d1320476e4a5b72ddfe12f",
+        "created": "2026-08-29 10:04:39 -0700",
+        "containsAliasFix830ec50b": false
+      }
+    },
+    "pytestCollection": {
+      "command": "python -m pytest tests/python --collect-only -q",
+      "summary": "471 tests collected in 0.49s",
+      "sanaVideoCases": 18
+    }
+  },
+  "retainedArtifacts": {
+    "root": "Nexus-AI-retained-evidence/v2.17/t081-mediaregression",
+    "files": {
+      "bg1-windows-suites.json": "944c3fd92b00d488c603c6f2aa16a62d8ff1310f9ee561519c00a1e8de3482a0"
+    }
+  },
+  "blockers": [
+    "macOS alias cases and the cross-platform shell-build matrix are not observed here (no macOS host; CI is the final-phase publication gate)",
+    "Symbolic-link leaf refusal is not observed: this Windows account cannot create symbolic links"
+  ],
+  "source": {
+    "baseHead": "29f2c4af96b65905b1437d86c6150bafb892d93a",
+    "files": {
+      "desktop/sidecar/src/video/VideoEnhancementMediaLifecycle.ts": "e898acb34c6e7c1d8af378519d7d4cd582038a008b93f78614936ee74baf5780"
+    },
+    "tests": {
+      "desktop/tests/video-enhancement-media-lifecycle.test.ts": "e513d0b5a6f12ef37fdc4525dee35cebed5ea8de550cdfa152c175681d6b7294",
+      "tests/python/README.md": "a4447ba77e2bd66a922fe768d93a5d87d2a8e2e4030631985e571fc3b65578e0"
+    }
+  }
+}

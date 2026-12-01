@@ -43,6 +43,44 @@ class TestDispatcher:
         assert "tts" in result
         assert "available" in result["stt"]
 
+    # v2.17.0 T092 (WN-10): readiness needs the engine package, not only weights.
+    @pytest.mark.parametrize(
+        ("weights", "packages", "stt", "tts"),
+        [
+            (False, True, (False, "STT_UNAVAILABLE"), (False, "TTS_UNAVAILABLE")),
+            (True, False, (False, "STT_PACKAGE_MISSING"), (False, "TTS_PACKAGE_MISSING")),
+            (True, True, (True, "installed"), (True, "installed")),
+        ],
+    )
+    def test_health_is_honest_about_weights_and_packages(
+        self, handlers, capsys, monkeypatch, tmp_path, weights, packages, stt, tts
+    ):
+        import importlib.util
+
+        from runtimes.audio import engines, version
+
+        monkeypatch.delenv("NEXUS_AUDIO_STUB", raising=False)
+        monkeypatch.setenv("NEXUS_MODELS_ROOT", str(tmp_path))
+        if weights:
+            for model_id in (version.STT_MODEL_ID, version.TTS_MODEL_ID):
+                (tmp_path / "weights" / model_id).mkdir(parents=True)
+        real_find_spec = importlib.util.find_spec
+
+        def find_spec(name, *args, **kwargs):
+            if name in {"faster_whisper", "kokoro"}:
+                return object() if packages else None
+            return real_find_spec(name, *args, **kwargs)
+
+        monkeypatch.setattr(importlib.util, "find_spec", find_spec)
+        result = call({"jsonrpc": "2.0", "id": 7, "method": "health"}, handlers, capsys)["result"]
+
+        def expected(pair):
+            available, reason = pair
+            return {"available": available, "reason": getattr(engines, reason, reason)}
+
+        assert result["stt"] == expected(stt)
+        assert result["tts"] == expected(tts)
+
     def test_unknown_method_is_method_not_found(self, handlers, capsys):
         payload = call({"jsonrpc": "2.0", "id": 3, "method": "nope"}, handlers, capsys)
         assert payload["error"]["code"] == main.METHOD_NOT_FOUND

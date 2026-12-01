@@ -4,7 +4,7 @@ import * as path from "node:path";
 import { pathToFileURL } from "node:url";
 import { fileURLToPath } from "node:url";
 
-import { isBlocked } from "../../../src/tools/commandBlocklist.js";
+import { isBlocked } from "../../../modules/coding/tools/commandBlocklist.js";
 import { LoopGuards } from "../../../modules/coding/guardrails/LoopGuards.js";
 import { originForTool } from "../../../modules/coding/guardrails/toolResultOrigin.js";
 import {
@@ -34,14 +34,14 @@ import {
   PLAYWRIGHT_MISSING_MESSAGE,
   BROWSER_TOOL_NAMES,
 } from "../../../modules/coding/browser/index.js";
-import type { ToolCall } from "../../../src/tools/types.js";
+import type { ToolCall } from "../../../modules/coding/tools/types.js";
 import {
   BrowserNavigateTool,
   BrowserClickTool,
   BrowserTypeTool,
   BrowserAriaSnapshotTool,
   BrowserCloseTool,
-} from "../../../src/tools/handlers/browser.js";
+} from "../../../modules/coding/tools/handlers/browser.js";
 
 const FIXTURES = path.join(
   fileURLToPath(new URL(".", import.meta.url)),

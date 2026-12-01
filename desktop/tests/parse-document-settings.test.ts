@@ -25,7 +25,7 @@ describe("coding.parseDocument settings IPC", () => {
       ctx,
     )) as { enabled: boolean };
     expect(after.enabled).toBe(true);
-    expect(await settings.get<boolean>(PARSE_DOCUMENT_SETTING_KEY)).toBe(true);
+    expect(await settings.get(PARSE_DOCUMENT_SETTING_KEY)).toBe(true);
     const status = (await dispatch("coding.parseDocument.status", {}, ctx)) as { enabled: boolean };
     expect(status.enabled).toBe(true);
   });

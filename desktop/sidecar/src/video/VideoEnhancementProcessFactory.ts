@@ -47,12 +47,14 @@ class GuardedMediaToolPort
     private readonly cwd: string,
     private readonly env: NodeJS.ProcessEnv,
     private readonly timeoutMs: number,
+    private readonly verifyResources?: () => Promise<void>,
   ) {}
 
   async run(
     args: readonly string[],
     signal?: AbortSignal,
   ): Promise<VideoMediaToolExecutionResult> {
+    await this.verifyResources?.();
     const result = await this.processRunner.run({
       executable: this.executable,
       args,
@@ -125,6 +127,7 @@ export function createVideoEnhancementProcessDependencies(
     cwd,
     env,
     options.ffprobeTimeoutMs ?? DEFAULT_FFPROBE_TIMEOUT_MS,
+    options.ffmpeg.verifyResources,
   );
   const ffmpeg = new GuardedMediaToolPort(
     options.ffmpeg.ffmpegPath,
@@ -132,6 +135,7 @@ export function createVideoEnhancementProcessDependencies(
     cwd,
     env,
     options.ffmpegTimeoutMs ?? DEFAULT_FFMPEG_TIMEOUT_MS,
+    options.ffmpeg.verifyResources,
   );
   return {
     processRunner,

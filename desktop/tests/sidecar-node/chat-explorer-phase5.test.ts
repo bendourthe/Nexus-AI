@@ -12,6 +12,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { ChatExplorerStore } from "../../../modules/chat/storage/ChatExplorerStore.js";
 import { createChatExplorerOps } from "../../sidecar/src/chat/explorerRuntime.js";
+import { ChatSessionManager } from "../../sidecar/src/chat/sessionManager.js";
 import {
   fallbackTitle,
   generateChatTitle,
@@ -220,5 +221,66 @@ describe("generateChatTitle", () => {
     const prompt = String(complete.mock.calls[0]?.[0] ?? "");
     // Titling is a cheap side request; it must not become a large prompt.
     expect(prompt.length).toBeLessThan(1000);
+  });
+
+  // v2.17.0 T057: the production context has no titleModel; the manager's
+  // completeOnce was missing, so every title fell back without asking a model.
+  describe("through ChatSessionManager.completeOnce", () => {
+    type Runner = ConstructorParameters<typeof ChatSessionManager>[0] extends infer O
+      ? O extends { runner?: infer R }
+        ? NonNullable<R>
+        : never
+      : never;
+    const manager = (runner: Runner) => new ChatSessionManager({ runner });
+
+    it("asks the runner with reasoning off and keeps only the visible text", async () => {
+      const seen: unknown[] = [];
+      const chat = manager(async (run) => {
+        seen.push({ think: run.think, model: run.model.id, messages: run.messages });
+        return [
+          { kind: "started" },
+          { kind: "reasoning_delta", text: "hidden plan" },
+          { kind: "token", text: "Tide Pool " },
+          { kind: "token", text: "Formation" },
+          { kind: "done", finishReason: "stop" },
+        ] as never;
+      });
+      const result = await generateChatTitle(
+        { chatId: "c", firstMessage: "How do tide pools form?", modelId: "gemma4:e4b" },
+        { chat },
+      );
+      expect(result).toEqual({ title: "Tide Pool Formation", source: "model" });
+      expect(seen).toEqual([
+        expect.objectContaining({ think: false, model: "gemma4:e4b" }),
+      ]);
+    });
+
+    it("falls back when the turn ends in an error or without a model id", async () => {
+      const chat = manager(async () =>
+        [{ kind: "token", text: "partial" }, { kind: "done", finishReason: "error: boom" }] as never,
+      );
+      expect(
+        (await generateChatTitle({ chatId: "c", firstMessage: "hello there", modelId: "gemma4:e4b" }, { chat })).source,
+      ).toBe("fallback");
+      expect(
+        (await generateChatTitle({ chatId: "c", firstMessage: "hello there" }, { chat })).source,
+      ).toBe("fallback");
+    });
+
+    it("passes a caller cancel through to the runner", async () => {
+      const caller = new AbortController();
+      let runnerSignal: AbortSignal | undefined;
+      const chat = manager(async (run) => {
+        runnerSignal = run.signal;
+        caller.abort();
+        return [{ kind: "done", finishReason: "aborted" }] as never;
+      });
+      const result = await generateChatTitle(
+        { chatId: "c", firstMessage: "hello there", modelId: "gemma4:e4b" },
+        { chat, signal: caller.signal },
+      );
+      expect(result.source).toBe("fallback");
+      expect(runnerSignal?.aborted).toBe(true);
+    });
   });
 });

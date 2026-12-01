@@ -1,16 +1,19 @@
 import * as fs from "fs";
+import type { ModelPinRegistry } from "../../core/registry/ModelPinRegistry.js";
 import * as path from "path";
 import * as vscode from "vscode";
-import { parsePermissionsDeny } from "../../core/storage/PermissionsDeny.js";
 import { createHookBus } from "../../core/lifecycle/HookBus.js";
 import { attachSessionReflectionHook } from "../../core/lifecycle/SessionReflectionHook.js";
 import { attachPreCompactWipHook } from "../../core/lifecycle/PreCompactHook.js";
-import { matchPathScope } from "../../core/skills/SkillCatalog.js";
+import * as os from "os";
+import { ScopedSkillCatalog } from "../../core/skills/ScopedSkillCatalog.js";
+import { SkillsReloader } from "../../core/skills/SkillsReloader.js";
+import { registerCuratorIdleTask } from "../../modules/coding/agents/curatorIdleTask.js";
 import { catalogRoot, hubLayoutDir } from "../../core/storage/paths.js";
 import { readHubVersionManifest, resolveHubLayout } from "../../core/storage/hubVersionManifest.js";
 import { resolveLanguageRules } from "../../modules/coding/chat/LanguageRuleBuilder.js";
 import { createCredentialVault } from "../../core/security/CredentialVault.js";
-import type { PathScopedSkillSource } from "../tools/AgentLoop.js";
+import type { PathScopedSkillSource } from "../../modules/coding/tools/AgentLoop.js";
 import { ConversationManager } from "../../modules/coding/chat/ConversationManager.js";
 import type { ContextCompactor } from "../../modules/coding/chat/ContextCompactor.js";
 import { CompressionState } from "../../modules/coding/chat/state/CompressionState.js";
@@ -43,23 +46,23 @@ import {
   buildMemorySubsystem,
   buildMemoryFiles,
 } from "./ChatPanelInit.js";
-import type { ChatHistoryStore } from "../storage/ChatHistoryStore.js";
-import type { MemoryStore } from "../storage/MemoryStore.js";
-import type { MemorySubsystem } from "../storage/MemorySubsystem.js";
-import type { MemoryFiles } from "../storage/MemoryFiles.js";
-import { MemorySnapshot } from "../storage/MemorySnapshot.js";
-import { PlanArchive } from "../storage/PlanArchive.js";
-import type { ToolOutputCache } from "../storage/ToolOutputCache.js";
-import type { WebResponseCache } from "../tools/handlers/webCache.js";
+import type { ChatHistoryStore } from "../../modules/coding/storage/ChatHistoryStore.js";
+import type { MemoryStore } from "../../modules/coding/storage/MemoryStore.js";
+import type { MemorySubsystem } from "../../modules/coding/storage/MemorySubsystem.js";
+import type { MemoryFiles } from "../../modules/coding/storage/MemoryFiles.js";
+import { MemorySnapshot } from "../../modules/coding/storage/MemorySnapshot.js";
+import { PlanArchive } from "../../modules/coding/storage/PlanArchive.js";
+import type { ToolOutputCache } from "../../modules/coding/storage/ToolOutputCache.js";
+import type { WebResponseCache } from "../../modules/coding/tools/handlers/webCache.js";
 import type { OperationLog } from "../../modules/coding/observability/OperationLog.js";
-import type { WorkingMemory } from "../storage/WorkingMemory.js";
-import type { EpisodicMemory } from "../storage/EpisodicMemory.js";
-import type { GraphMemory } from "../storage/GraphMemory.js";
-import type { MemoryConsolidator } from "../storage/MemoryConsolidator.js";
-import type { UnifiedMemoryRetriever } from "../storage/UnifiedMemoryRetriever.js";
+import type { WorkingMemory } from "../../modules/coding/storage/WorkingMemory.js";
+import type { EpisodicMemory } from "../../modules/coding/storage/EpisodicMemory.js";
+import type { GraphMemory } from "../../modules/coding/storage/GraphMemory.js";
+import type { MemoryConsolidator } from "../../modules/coding/storage/MemoryConsolidator.js";
+import type { UnifiedMemoryRetriever } from "../../modules/coding/storage/UnifiedMemoryRetriever.js";
 import type { GemmaCodeSettings } from "../../modules/coding/config/settings.js";
-import { TOOL_CATALOG } from "../tools/ToolCatalog.js";
-import type { DynamicToolMetadata } from "../tools/ToolCatalog.js";
+import { TOOL_CATALOG } from "../../modules/coding/tools/ToolCatalog.js";
+import type { DynamicToolMetadata } from "../../modules/coding/tools/ToolCatalog.js";
 import type { HardwareTierConfig } from "../../modules/coding/config/HardwareTier.types.js";
 import { getTierConfig } from "../../modules/coding/config/HardwareTier.js";
 import { GitSafetyNet } from "../../modules/coding/guardrails/GitSafetyNet.js";
@@ -69,17 +72,17 @@ import type { PanelRouter } from "../../modules/coding/llm/PanelRouter.js";
 import type { SubAgentManager } from "../../modules/coding/agents/SubAgentManager.js";
 import { WorktreeManager } from "../../modules/coding/agents/WorktreeManager.js";
 import { HubAgentPersonaLoader } from "../../modules/coding/agents/HubAgentPersonaLoader.js";
-import type { AgentLoop } from "../tools/AgentLoop.js";
-import { ConfirmationGate } from "../tools/ConfirmationGate.js";
+import type { AgentLoop } from "../../modules/coding/tools/AgentLoop.js";
+import { ConfirmationGate } from "../../modules/coding/tools/ConfirmationGate.js";
 import { defaultPermissionOptions } from "./webview/render/permissionPrompt.js";
-import type { ToolRegistry } from "../tools/ToolRegistry.js";
-import { buildToolRegistry } from "../tools/ToolRegistryBuilder.js";
-import { buildParseDocumentDeps } from "../tools/parseDocumentWiring.js";
-import { TodoState } from "../tools/handlers/todos.js";
+import type { ToolRegistry } from "../../modules/coding/tools/ToolRegistry.js";
+import { buildToolRegistry } from "../../modules/coding/tools/ToolRegistryBuilder.js";
+import { buildParseDocumentDeps } from "../../modules/coding/tools/parseDocumentWiring.js";
+import { TodoState } from "../../modules/coding/tools/handlers/todos.js";
 import { renderMarkdown } from "../../modules/coding/utils/MarkdownRenderer.js";
 import { getLogger } from "../../modules/coding/utils/logger.js";
 import type { NexusCodingRuntime } from "../../modules/coding/runtime/NexusCodingRuntime.js";
-import type { EditMode } from "../tools/types.js";
+import type { EditMode } from "../../modules/coding/tools/types.js";
 import type {
   WebviewToExtensionMessage,
   ExtensionToWebviewMessage,
@@ -113,6 +116,11 @@ export interface ChatPanelBootstrapInput {
   readonly workspaceState?: vscode.Memento;
   readonly hooks: ChatPanelHooks;
   readonly hostPostMessage: (msg: ExtensionToWebviewMessage) => void;
+  /**
+   * v2.17.0 T051 (DF-174): the extension's pin registry. Every inference is
+   * sent its keep-alive (-1 for a pinned model) and records the load.
+   */
+  readonly modelPins?: ModelPinRegistry;
 }
 
 export interface BootstrappedPanel {
@@ -143,6 +151,10 @@ export interface BootstrappedPanel {
   readonly agentLoop: AgentLoop;
   readonly pipeline: StreamingPipeline;
   readonly skillLoader: SkillLoader;
+  /** v2.17.0 T045: ACTIVE-pointer watcher for path-scoped skills; stopped with the panel. */
+  readonly scopedSkillsReloader: SkillsReloader;
+  /** v2.17.0 T044: reflection and pre-compact hook subscriptions, disposed with the panel. */
+  readonly lifecycleHooks: readonly { dispose(): void }[];
   readonly skillMetrics: SkillMetrics;
   readonly curationLoop: CurationLoop;
   readonly commandRouter: CommandRouter;
@@ -289,20 +301,12 @@ export function bootstrapChatPanel(input: ChatPanelBootstrapInput): Bootstrapped
   // the completion-report renderer (Phase 4.7) consumes the latest snapshot.
   const todoState = new TodoState();
 
-  // v1.4.0 Phase 8 (gap 5.3.P2.R): load the operator `.nexus/permissions.deny`
-  // file (if present) so the registry can refuse write-capable tool calls whose
-  // subject matches a deny rule. Missing file -> undefined -> deny-gating off.
-  const denyRoot = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
-  let permissionsDeny;
-  if (denyRoot) {
-    try {
-      permissionsDeny = parsePermissionsDeny(
-        fs.readFileSync(path.join(denyRoot, ".nexus", "permissions.deny"), "utf-8"),
-      );
-    } catch {
-      // No deny file (or unreadable) -- leave deny-gating off.
-    }
-  }
+  // v1.4.0 Phase 8 (gap 5.3.P2.R) + v2.17.0 T006 (WN-24): the operator
+  // `.nexus/permissions.deny` of every open workspace folder is re-read on each
+  // tool call, so edits and folder changes apply at once. A missing file allows;
+  // an unreadable or malformed file denies the call.
+  const permissionsDenyRoots = (): readonly string[] =>
+    (vscode.workspace.workspaceFolders ?? []).map((folder) => folder.uri.fsPath);
 
   registry = buildToolRegistry({
     gate: confirmationGate,
@@ -311,7 +315,9 @@ export function bootstrapChatPanel(input: ChatPanelBootstrapInput): Bootstrapped
     permissionOverrides: settings.permissionOverrides,
     toolOutputCache,
     webResponseCache,
-    permissionsDeny,
+    permissionsDenyRoots,
+    // v2.17.0 T007: browser sessions are isolated per workspace project.
+    browserProjectId: () => vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? "vscode-no-workspace",
     compress: {
       deps: {
         conversation: manager,
@@ -369,6 +375,15 @@ export function bootstrapChatPanel(input: ChatPanelBootstrapInput): Bootstrapped
     subAgentManager.setWorktreeManager(new WorktreeManager(workspacePath));
   }
 
+  // v2.17.0 T006 (DF-247, WN-24): child registries enforce the same operator
+  // deny files as the parent, and explore children read the operator's
+  // read-only command and trusted MCP settings live on every dispatch.
+  subAgentManager.setPermissionsDenyRoots(permissionsDenyRoots);
+  subAgentManager.setExploreConfig(() => ({
+    readOnlyCommands: runtime.settings.subAgentExploreReadOnlyCommands,
+    trustedMcpTools: runtime.settings.subAgentExploreTrustedMcpTools,
+  }));
+
   // v1.5.0 Phase 7 (HUB.P3.AGENT): expose the Nexus-Hub agent personas from the
   // synced catalog so a sub-agent can be dispatched with a persona name. Inert
   // when the catalog is not synced (the agents dir simply does not exist).
@@ -422,7 +437,9 @@ export function bootstrapChatPanel(input: ChatPanelBootstrapInput): Bootstrapped
   // `lifecycle.session.reflection` at session end (see AgentLoop._emitSessionStop),
   // so the hook drafts <nexusHome>/reflections/<sessionId>.md for human review.
   const hookBus = createHookBus();
-  attachSessionReflectionHook(hookBus);
+  // v2.17.0 T044 (DF-251): keep the disposables so the panel detaches both
+  // hooks when it closes (they were discarded, leaking a listener per panel).
+  const lifecycleHooks = [attachSessionReflectionHook(hookBus)];
 
   // v1.5.0 Phase 4 (T013, closes v1.4.0 T016.P3.A): now that a session HookBus
   // exists, attach the A8 PreCompact WIP hook alongside the reflection hook and
@@ -431,7 +448,7 @@ export function bootstrapChatPanel(input: ChatPanelBootstrapInput): Bootstrapped
   // then detects uncommitted edits, persists a restorable checkpoint, and warns
   // (non-blocking) before the compaction buries in-flight work. The git probe is
   // rooted at the workspace so it sees the right working tree.
-  attachPreCompactWipHook(hookBus, workspacePath ? { cwd: workspacePath } : {});
+  lifecycleHooks.push(attachPreCompactWipHook(hookBus, workspacePath ? { cwd: workspacePath } : {}));
   compactor.setHookBus(hookBus);
 
   // v1.4.0 Phase 8 (gap 5.2.P3.Q): a path-scoped skill source backed by the
@@ -439,12 +456,30 @@ export function bootstrapChatPanel(input: ChatPanelBootstrapInput): Bootstrapped
   // (via activeEditPathProvider) so path-scoped skills activate / deactivate as
   // the editing focus changes. Skills with no `pathScope` frontmatter stay
   // global. Provenance is reported as `user` (the loader's user/catalog dirs).
+  // v2.17.0 T045 (DF-249/DF-195): the same core catalog the desktop sidecar
+  // uses, over the bundled, user and synced Hub roots (each its own
+  // namespace), reloaded by the ACTIVE-pointer watcher after a sync-apply.
+  // AgentLoop re-selects before every request and places the active bodies
+  // in that request's system message.
+  const scopedCatalog = new ScopedSkillCatalog([
+    { source: "builtin", dir: catalogDir },
+    { source: "user", dir: path.join(os.homedir(), ".nexus", "skills") },
+    { source: "nexus-hub", dir: path.join(catalogRoot(), "skills") },
+  ]);
+  const scopedSkillsReloader = new SkillsReloader({
+    catalogRoot: catalogRoot(),
+    catalog: scopedCatalog,
+    onError: (err) => getLogger().warn("[SkillsReloader] reload failed; keeping the previous set:", err),
+  });
+  scopedSkillsReloader.start();
   const skillCatalog: PathScopedSkillSource = {
     reevaluatePathScope(currentPath) {
-      return skillLoader
-        .listSkills()
-        .filter((s) => matchPathScope(s.metadata.pathScope, currentPath))
-        .map((s) => ({ id: s.name, provenance: { source: "user" as const } }));
+      return scopedCatalog
+        .select(currentPath)
+        .ids.map((id) => ({ id, provenance: { source: id.split("/")[0] as "builtin" | "user" | "nexus-hub" } }));
+    },
+    scopedText(currentPath) {
+      return scopedCatalog.select(currentPath).text;
     },
   };
   const activeEditPathProvider = (): string | null => {
@@ -455,6 +490,16 @@ export function bootstrapChatPanel(input: ChatPanelBootstrapInput): Bootstrapped
     return rel.replace(/\\/g, "/");
   };
 
+  // v2.17.0 T051 (DF-174): one resolver for the agent loop (the real
+  // inference path) and the pipeline; each request records the model's load
+  // so the Memory panel's Models tab lists it.
+  const modelPins = input.modelPins;
+  const resolveKeepAlive = modelPins
+    ? (model: string): number | string => {
+        modelPins.recordLoad(model);
+        return modelPins.keepAliveFor(model);
+      }
+    : undefined;
   const agentLoop = ChatController.buildAgentLoop({
     client,
     manager,
@@ -474,6 +519,7 @@ export function bootstrapChatPanel(input: ChatPanelBootstrapInput): Bootstrapped
     hookBus,
     skillCatalog,
     activeEditPathProvider,
+    ...(resolveKeepAlive ? { resolveKeepAlive } : {}),
   });
 
   const pipeline = ChatController.buildStreamingPipeline({
@@ -483,6 +529,7 @@ export function bootstrapChatPanel(input: ChatPanelBootstrapInput): Bootstrapped
     agentLoop,
     ollamaOptions,
     ollamaTools,
+    ...(resolveKeepAlive ? { resolveKeepAlive } : {}),
   });
 
   // v0.8.0 Phase 5 sub-task 5.1: per-skill rolling 30-day metrics. The recorder
@@ -505,6 +552,16 @@ export function bootstrapChatPanel(input: ChatPanelBootstrapInput): Bootstrapped
     settings.curatorWorkerEnabled,
   );
   subAgentManager.setCurationLoop(curationLoop);
+  // v2.17.0 T044 (DF-163/MT-49): the idle scheduler is the curator's only
+  // production entry; registering again replaces the previous scheduler.
+  registerCuratorIdleTask({
+    enabled: settings.curatorWorkerEnabled,
+    subAgentManager,
+    activitySource: {
+      onDidChangeTextDocument: (listener) => vscode.workspace.onDidChangeTextDocument(() => listener()),
+      onDidChangeActiveTextEditor: (listener) => vscode.window.onDidChangeActiveTextEditor(() => listener()),
+    },
+  });
 
   // v1.5.0 Phase 7 (HUB.P3.CMD): expose the Nexus-Hub command catalog from the
   // synced catalog. Inert when the catalog is not synced.
@@ -521,6 +578,7 @@ export function bootstrapChatPanel(input: ChatPanelBootstrapInput): Bootstrapped
         argumentHint: s.argumentHint || undefined,
       })),
     () => hubCommandLoader.descriptors(),
+    () => hooks.getSettings().skillsPreferUpstream,
   );
 
   const statusReporter = new ChatStatusReporter({
@@ -619,6 +677,8 @@ export function bootstrapChatPanel(input: ChatPanelBootstrapInput): Bootstrapped
       undefined,
       credentialVault,
     );
+    // v2.17.0 T006 (DF-248): explore children may receive trusted MCP tools.
+    subAgentManager.setMcpToolSource(mcpManager.subAgentToolSource());
     void mcpManager
       .initialize()
       .then(() => {
@@ -666,6 +726,8 @@ export function bootstrapChatPanel(input: ChatPanelBootstrapInput): Bootstrapped
     agentLoop,
     pipeline,
     skillLoader,
+    scopedSkillsReloader,
+    lifecycleHooks,
     skillMetrics,
     curationLoop,
     commandRouter,

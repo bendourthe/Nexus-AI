@@ -30,6 +30,95 @@ import * as vscode from "vscode";
 import type { DaemonDiscoveryResult } from "../desktop/daemonDiscovery.js";
 import { NoopIpcClient, type IpcClient } from "../desktop/ipcClient.js";
 import { registerOwnedAgenticModelSurface } from "./ownedAgenticPicker.js";
+import * as fs from "node:fs";
+import * as path from "node:path";
+import { hookFilePath } from "../../modules/coding/chat/ImprovementHook.js";
+import { getSettings } from "../../modules/coding/config/settings.js";
+import { ProxyChatViewProvider, ProxyMemoryViewProvider, ProxyTraceViewProvider } from "./proxyPanels.js";
+
+/**
+ * v2.17.0 T066 (DF-224, DF-225, DF-227): the six commands and three panels
+ * acting through the desktop client.
+ */
+function registerLiveProxy(
+  context: vscode.ExtensionContext,
+  channel: vscode.OutputChannel,
+  client: IpcClient,
+): void {
+  const chat = new ProxyChatViewProvider(
+    client,
+    () => getSettings().modelName,
+    () => vscode.workspace.workspaceFolders?.[0]?.uri.fsPath,
+  );
+  const [chatViewId, memoryViewId, traceViewId] = PHASE_11_VIEW_IDS;
+  context.subscriptions.push(
+    vscode.window.registerWebviewViewProvider(chatViewId!, chat),
+    vscode.window.registerWebviewViewProvider(memoryViewId!, new ProxyMemoryViewProvider(client)),
+    vscode.window.registerWebviewViewProvider(traceViewId!, new ProxyTraceViewProvider(client)),
+  );
+  const report = (err: unknown): void => {
+    const message = err instanceof Error ? err.message : String(err);
+    channel.appendLine(`[Nexus Code] Proxy: ${message}`);
+    void vscode.window.showErrorMessage(message);
+  };
+  const handlers: Record<string, () => Promise<unknown>> = {
+    "nexus.coding.ping": async () => {
+      const pong = await client.call<{ ok?: boolean; pid?: number }>("ping");
+      void vscode.window.showInformationMessage(`Nexus desktop app is reachable (pid ${pong.pid ?? "unknown"}).`);
+    },
+    "nexus.coding.newChat": async () => {
+      chat.newChat();
+      await vscode.commands.executeCommand(`${chatViewId}.focus`);
+    },
+    "nexus.coding.focusSidebar": async () => {
+      await vscode.commands.executeCommand("workbench.view.extension.nexus-coding-sidebar");
+    },
+    "nexus.coding.openSession": async () => {
+      const list = await client.call<{ sessions?: Array<{ sessionId: string; title?: string }> }>("coding.session.list");
+      const pick = await vscode.window.showQuickPick(
+        (list.sessions ?? []).map((s) => ({ label: s.title || s.sessionId, sessionId: s.sessionId })),
+        { placeHolder: "Open a Nexus desktop session" },
+      );
+      if (!pick) return;
+      await vscode.commands.executeCommand(`${chatViewId}.focus`);
+      await chat.openSession(pick.sessionId);
+    },
+    "nexus.coding.detectGpu": async () => {
+      const sample = await client.call<Record<string, unknown>>("gpu.sample");
+      void vscode.window.showInformationMessage(`Nexus desktop GPU: ${JSON.stringify(sample).slice(0, 300)}`);
+    },
+    // The hook file is shared by both engines through the same ~/.nexus home.
+    "nexus.coding.hooks.editPlanModeHook": async () => {
+      const filePath = hookFilePath("enterplanmode-improve");
+      fs.mkdirSync(path.dirname(filePath), { recursive: true });
+      if (!fs.existsSync(filePath)) fs.writeFileSync(filePath, "# Plan-mode improvement rules\n\n", { mode: 0o600 });
+      await vscode.window.showTextDocument(await vscode.workspace.openTextDocument(filePath), { preview: false });
+    },
+  };
+  // Contributed outside the six: index the open folder's code in the desktop app.
+  handlers["nexus.memory.ingestWorkspaceCode"] = async () => {
+    const workspacePath = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
+    if (!workspacePath) {
+      void vscode.window.showWarningMessage("Open a folder to index its code.");
+      return;
+    }
+    await client.call("memory.code.ingest", { workspacePath });
+    void vscode.window.showInformationMessage("The Nexus desktop app indexed this folder's code.");
+  };
+  for (const commandId of [...PROXIED_COMMAND_IDS, "nexus.memory.ingestWorkspaceCode"]) {
+    const handler = handlers[commandId];
+    if (!handler) continue;
+    context.subscriptions.push(
+      vscode.commands.registerCommand(commandId, async () => {
+        try {
+          await handler();
+        } catch (err) {
+          report(err);
+        }
+      }),
+    );
+  }
+}
 
 export const PROXIED_COMMAND_IDS: ReadonlyArray<string> = Object.freeze([
   "nexus.coding.ping",
@@ -110,12 +199,13 @@ export function activateProxy(
   context: vscode.ExtensionContext,
   channel: vscode.OutputChannel,
   discovery: DaemonDiscoveryResult,
+  client?: IpcClient,
 ): void {
   channel.appendLine(
     `[Nexus Code] Proxy mode: forwarding to daemon at ${discovery.probedPath}.`,
   );
 
-  const ipcClient = installNexusIpcClient();
+  const ipcClient = client ?? installNexusIpcClient();
   // Tear the client down on extension deactivation so any future
   // socket-backed implementation closes its handle cleanly.
   context.subscriptions.push({
@@ -135,7 +225,17 @@ export function activateProxy(
   // Snapshot lives on disk either way; the picker does not need the daemon.
   registerOwnedAgenticModelSurface(context);
 
-  for (const commandId of PROXIED_COMMAND_IDS) {
+  // v2.17.0 T066: with a live desktop client, the six commands and three
+  // panels act through it; the pipe path has no transport yet and keeps the hint.
+  if (client) {
+    registerLiveProxy(context, channel, client);
+    channel.appendLine(
+      `[Nexus Code] Proxy mode ready over the desktop control surface. ${PROXIED_COMMAND_IDS.length} commands and ${PHASE_11_VIEW_IDS.length} panels are live.`,
+    );
+    return;
+  }
+
+  for (const commandId of [...PROXIED_COMMAND_IDS, "nexus.memory.ingestWorkspaceCode"]) {
     const disposable = vscode.commands.registerCommand(commandId, async () => {
       channel.appendLine(
         `[Nexus Code] Proxy: '${commandId}' would forward through the daemon. ` +

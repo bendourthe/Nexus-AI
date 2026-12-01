@@ -10,10 +10,10 @@
  */
 
 import { describe, it, expect, vi } from "vitest";
-import { FetchPageTool } from "../../../src/tools/handlers/webSearch.js";
+import { FetchPageTool } from "../../../modules/coding/tools/handlers/webSearch.js";
 import { isSsrfBlockedSync } from "../../../modules/coding/utils/ssrf.js";
-import { RunTerminalTool } from "../../../src/tools/handlers/terminal.js";
-import { ReadFileTool } from "../../../src/tools/handlers/filesystem.js";
+import { RunTerminalTool } from "../../../modules/coding/tools/handlers/terminal.js";
+import { ReadFileTool } from "../../../modules/coding/tools/handlers/filesystem.js";
 import { ConversationManager } from "../../../modules/coding/chat/ConversationManager.js";
 import { ContextCompactor } from "../../../modules/coding/chat/ContextCompactor.js";
 

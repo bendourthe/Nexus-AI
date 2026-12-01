@@ -1,20 +1,26 @@
 """ControlNet preprocessors.
 
-Each preprocessor reduces an arbitrary RGB image to the conditioning
-representation expected by the matching ControlNet checkpoint:
+Each preprocessor reduces an encoded RGB image to the conditioning map a
+ControlNet reads, returned as PNG bytes:
 
-    - `pose`  -> OpenPose keypoints (via `controlnet_aux.OpenposeDetector`)
-    - `depth` -> midas depth map (via `controlnet_aux.MidasDetector`)
-    - `canny` -> Canny edge map (via OpenCV's Canny)
+    - `canny` -> Canny edge map (OpenCV, real)
+    - `depth` -> refuses: no depth estimator is admitted
+    - `pose`  -> refuses: no pose estimator is admitted
 
-The real preprocessors are imported lazily on first use so the runtime
-can boot without `controlnet_aux` / `cv2` available. CI verifies the
-parameter wiring with stub preprocessors that simply tag the output
-buffer.
+A preprocessor never fetches a model and never returns placeholder bytes; it
+returns a PNG or raises a `PreprocessorError` with a typed `kind`.
 """
 
 from .canny import canny_edges
-from .pose import pose_keypoints
 from .depth import depth_map
+from .errors import ConditionImageInvalid, PreprocessorError, PreprocessorUnavailable
+from .pose import pose_keypoints
 
-__all__ = ["canny_edges", "pose_keypoints", "depth_map"]
+__all__ = [
+    "ConditionImageInvalid",
+    "PreprocessorError",
+    "PreprocessorUnavailable",
+    "canny_edges",
+    "depth_map",
+    "pose_keypoints",
+]

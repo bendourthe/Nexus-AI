@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-13T02:33:18.428985Z",
+  "task": "T062",
+  "requirements": [
+    "DF-96",
+    "DF-97",
+    "DF-99",
+    "DF-109",
+    "DF-125",
+    "WN-6"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "The reasoning / output split now says where it came from: the done event carries reasoningSplit, an inferred split is stored as estimated message usage, and the tooltip keeps the exact total while marking the inferred parts."
+    },
+    "qualification": {
+      "state": "live-provider-boundary-observed",
+      "owner": "T062",
+      "laterQualificationOwners": [
+        "T065",
+        "T124",
+        "T131"
+      ]
+    },
+    "originalAcceptance": {
+      "state": "OPEN",
+      "note": "Packaged rendering of the chips, transcript chrome and the reasoning disclosure (collapsed and expanded captures) is installed qualification."
+    }
+  },
+  "defectFixed": "ChatPage marked message usage exact whenever the provider sent an output count, so a reasoning / output split that the sidecar computed by text proportion (Ollama reports only eval_count) was shown as exact. DF-125's unlabelled estimate.",
+  "liveProvider": {
+    "model": "gemma4:e2b",
+    "provider": {
+      "finalChunk": {
+        "done": true,
+        "done_reason": "stop",
+        "prompt_eval_count": 60,
+        "eval_count": 194
+      },
+      "thinkingChars": 776,
+      "contentChars": 72,
+      "separateThinkingField": true
+    },
+    "sidecarDone": {
+      "kind": "done",
+      "finishReason": "stop",
+      "inputTokens": 60,
+      "reasoningTokens": 178,
+      "outputTokens": 16,
+      "reasoningSplit": "inferred"
+    },
+    "compare": {
+      "inputEqualsPromptEval": true,
+      "partsSumToEvalCount": true,
+      "reasoningFramesEqualProviderThinking": true,
+      "answerFramesEqualProviderContent": true,
+      "reasoningNotInAnswer": true
+    },
+    "answer": "The sky is blue because sunlight is scattered by the Earth's atmosphere.",
+    "persistedAfterRestart": {
+      "id": true,
+      "requestUsage": {
+        "version": 1,
+        "inputTokens": 60,
+        "reasoningTokens": 178,
+        "outputTokens": 16,
+        "provenance": {
+          "accuracy": "exact",
+          "source": "provider"
+        },
+        "raw": {
+          "inputTokens": 60,
+          "reasoningTokens": 178,
+          "outputTokens": 16,
+          "reasoningSplit": "inferred"
+        }
+      },
+      "messageUsage": {
+        "version": 1,
+        "inputTokens": null,
+        "reasoningTokens": 178,
+        "outputTokens": 16,
+        "provenance": {
+          "accuracy": "estimated",
+          "source": "provider"
+        }
+      },
+      "reasoningTextMatches": true,
+      "contentMatches": true
+    }
+  },
+  "liveNotes": [
+    "Ollama 0.32.15 returned thinking in a separate message.thinking field and only a total eval_count; the sidecar kept 60 input exact, split 194 into 178 reasoning and 16 output by text proportion, and marked the split inferred.",
+    "Request-wide usage (whole request: system, history, prompt) is stored exact with the raw split flag; message-attributed usage is stored estimated because its parts are inferred."
+  ],
+  "fixture": "the 63 / 9 of 72 case is unchanged and now asserted inferred; doubling the same thinking text against the same total raises the reasoning share",
+  "formatterParity": "WN-6: desktop/tests/modelPills.test.ts and scripts/installer/tests/test_model_pills.py already read one golden fixture (tests/fixtures/v2.2.9-model-pills.json: 128k, 262k, 2k, 512 tokens); both passed (TypeScript 32, Python 10 with the 128k and 32k / 8k chip cases). The old 'Context: 32k / 8k' chip grammar remains only in Python with no caller, superseded on the desktop by the shared pill grammar.",
+  "historicalReconciliation": {
+    "DF-96": "docs/archive/v2/v2.2/plans/v2.2.9-field-chrome-catalog-and-generate.md records Screenshot 8 (installer Models) and Screenshot 9 (Settings Models) from the 2026-08-25 field session; the image files are not archived. Historical scope only: the chip grammar they show was superseded by the shared 'Context window: Nk tokens' pills.",
+    "DF-99": "the same plan records Screenshot 2 (first packaged Chatbot reply with clock and '75 think + 96 out' chrome); superseded by the full-word meta above the bubble, '(N tokens)' with the reasoning / output tooltip."
+  },
+  "verification": {
+    "desktopTests": "serving-chatCore (63 / 9 inferred, longer reasoning raises its share), transcriptChrome (inferred split tooltip, exact split plain), chat-session (done event carries reasoningSplit), chatIpcClients.coverage, ChatPage.streaming, ChatPage.persistence, transcript-v2.4.2-honesty, sidecar-node: all passed",
+    "harnessSha256": "d6ce0ce23062fe49304b57020b4062000a81d03afe4decef9e7fd61167d3d458"
+  },
+  "notProvenHere": [
+    "packaged chip widths and the rendered disclosure states (T065, T124)",
+    "coding pillar turns: their done events are not changed by this task"
+  ],
+  "source": {
+    "baseHead": "e38dadecd35e452eebecbd2c1f68171115fb5771",
+    "files": {
+      "desktop/sidecar/src/serving/chatCore.ts": "fe559cadb04a7c144e2e12d1e7a7e61a7505e6b2a2ec6e19591ddef8f5e3df40",
+      "desktop/sidecar/src/chat/chatMessageHandler.ts": "05c29493b9e6d51e9fc158ffff679e88d02ed2e3693d170fa1a6dc0d0760d312",
+      "desktop/sidecar/src/protocol.ts": "e6709652ebed69afb40af42ca5d23a533acfbb9e1b48c7fdd419cdd396668370",
+      "desktop/src/modules/chat/chatIpcClient.ts": "f351e5701ba579eb5b08eb5a4e54ffa9257679cd17a2c240565abef8cfcf9e63",
+      "desktop/src/modules/chat/ChatPage.tsx": "8fbe0673d422bdcc912eca87c69c782347db14e8ccf475628f2a1e91cc227262",
+      "desktop/src/shared/chat/transcriptChrome.ts": "7c438923abf5466964d697241e268d0a94d1ed0f6ecea6c07e72ddd0c410cba9",
+      "desktop/src/shared/models/modelPills.ts": "329140ad8ed677344647612bf013e252c8f3a589b3917ce74e94ba9d10a5d4e2",
+      "scripts/installer/src/nexus_installer/pages/typed_catalog.py": "bc6e273d3cda20b3e8a384fdff97955a3e9908e4a181f9b1d1964c10fd89cb2e"
+    }
+  }
+}

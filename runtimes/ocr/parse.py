@@ -25,6 +25,7 @@ from .documents import (
     DocumentError,
     decode_payload,
     detect_kind,
+    pdf_page_count,
 )
 from .engines.base import ParsedDocument, resolve_engine, resolve_office_engine
 
@@ -113,6 +114,13 @@ def run_parse(params: Dict[str, Any], emit: Optional[EmitFn] = None) -> Dict[str
             max_pages=max_pages if isinstance(max_pages, int) else MAX_PAGES,
             progress=progress,
         )
+        # v2.17.0 T093 (DF-147): the true total, separate from the parsed cap.
+        # It stays None where the format has no page boundaries (DOCX).
+        total_pages = parsed.total_pages
+        if total_pages is None and kind == "pdf":
+            total_pages = pdf_page_count(data)
+        elif total_pages is None and kind == "image":
+            total_pages = 1
     except DocumentError as exc:
         return _error(job_id, exc.code, exc.message)
     except Exception as exc:  # pragma: no cover - defensive
@@ -125,6 +133,9 @@ def run_parse(params: Dict[str, Any], emit: Optional[EmitFn] = None) -> Dict[str
         "text": parsed.text,
         "markdown": parsed.markdown,
         "pageCount": len(parsed.pages),
+        "parsedPages": len(parsed.pages),
+        "totalPages": total_pages,
+        "truncated": total_pages is not None and len(parsed.pages) < total_pages,
         "pages": [{"index": p.index, "text": p.text} for p in parsed.pages],
         "warnings": list(parsed.warnings),
     }

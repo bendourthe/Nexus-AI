@@ -8,6 +8,7 @@ import type { GoldenSuccessCriterion } from "../../../modules/coding/evaluation/
 import { runGoldenTask } from "../../../modules/coding/evaluation/GoldenTaskRunner.js";
 import type { GoldenTaskSpec } from "../../../modules/coding/evaluation/goldenTaskLoader.js";
 import type { LLMClient } from "../../../modules/coding/llm/types.js";
+import { createHeadlessTools } from "../../../modules/coding/runtime/headlessTools.js";
 import { HeadlessAgentDriver } from "../../../modules/coding/runtime/HeadlessAgentDriver.js";
 
 let snapshotRoot: string;
@@ -57,9 +58,12 @@ function scriptedLlm(responses: string[]): LLMClient {
     async listModels() {
       return [];
     },
+    async inspectContextWindow(model) {
+      return { model, loadedContextTokens: 8_192, maximumContextTokens: 32_768, configuredContextTokens: null };
+    },
     async *streamChat() {
       const text = responses[i++] ?? "Done.";
-      yield { message: { role: "assistant", content: text }, done: true };
+      yield { message: { role: "assistant", content: text }, done: true, prompt_eval_count: 1_000 };
     },
   };
 }
@@ -74,7 +78,7 @@ describe("HeadlessAgentDriver end-to-end via runGoldenTask", () => {
       }),
       "Created answer.ts. Done.",
     ]);
-    const driver = new HeadlessAgentDriver({ llm, model: "test-model" });
+    const driver = new HeadlessAgentDriver({ llm, model: "test-model", tools: createHeadlessTools({ guards: { confirm: async () => true } }) });
 
     const result = await runGoldenTask(
       makeSpec([{ type: "file_contains", target: "answer.ts", pattern: "answer = 42" }]),
@@ -93,7 +97,7 @@ describe("HeadlessAgentDriver end-to-end via runGoldenTask", () => {
       toolCall("create_file", { path: "answer.ts", content: "export const answer = 7;" }),
       "Done (wrong value).",
     ]);
-    const driver = new HeadlessAgentDriver({ llm, model: "test-model" });
+    const driver = new HeadlessAgentDriver({ llm, model: "test-model", tools: createHeadlessTools({ guards: { confirm: async () => true } }) });
 
     const result = await runGoldenTask(
       makeSpec([{ type: "file_contains", target: "answer.ts", pattern: "answer = 42" }]),

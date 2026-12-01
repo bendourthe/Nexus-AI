@@ -1,0 +1,321 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-04T01:22:44.220Z",
+  "task": "T005",
+  "supportTier": "internal-compatible",
+  "localConstruction": "PASS for one request-budget contract shared by enrichment, provider serialization, runner and the Coding page, with actual cold and loaded 4K/8K enriched journeys and a zero-inference oversize refusal on a real local runtime.",
+  "source": {
+    "branch": "codex/v217-local-agent-completion",
+    "baseHead": "a3c45025af113602835bb8e33a53645617f9d5e3",
+    "files": {
+      "modules/coding/runtime/HeadlessAgentSession.ts": "2e8491e756a63f2f870ecab121e4973696cef3fa44d4efff109b60bbbc524339",
+      "modules/coding/runtime/outputBudget.ts": "91c8a92ee316735b2cced8bd94f32c7cd7d97e5b788fbfada89d6721036fe009",
+      "modules/coding/llm/types.ts": "1f5808b2129d7575f00fcb94b6b57a5fea3d9f3ff4c51493e96824f13c4a9075",
+      "modules/coding/llm/headlessOllamaClient.ts": "fdba19de2b0274e410eb67930f83cb505e532a6fdaec1c76e3cefacce58c6f0b",
+      "modules/coding/llm/headlessOpenAiClient.ts": "b1cd23f43a6687d6304fc49c82f4039a420189f3b4641a427ad38866a8e3db8f",
+      "modules/coding/skilloptimizer/HeadlessOptimizerRollout.ts": "ee618b9d0d7f5cbcd34cfa9684ed07bb12ef83304d84c632314fc9cc2190dd7f",
+      "desktop/sidecar/src/coding/headlessAgentRunner.ts": "a03bccce824c18f9a7a345abc1943feeb1d7357067626f5c493f97ef797e3788",
+      "desktop/sidecar/src/coding/headlessRunEnrichment.ts": "72eff9749a26fc079515aa7b5318d7fea200d521e236c05dbe49a522d159374a",
+      "desktop/sidecar/src/coding/sessionManager.ts": "29e9b9baace3c9ed78258d4332ba2db0f3deff7132e20f26ba21a56eb5ef30d3",
+      "desktop/sidecar/src/protocol.ts": "6586e7ff2b6827526633f2ec0720e8d19bfcdcd35606f1232e28acd9afb18877",
+      "desktop/src/modules/coding/CodingPage.tsx": "bc1a13a386c4391c8e8e293200279995549255b17e3e8c0af2a23fe96671ebdf"
+    }
+  },
+  "implementation": [
+    "The whole serialized provider request (system policy, project instructions, rules, selected skill, memory, durable history, task, native tool schemas) is allocated before inference, with an explicit reply reserve (num_predict, default 1024) and a framing reserve.",
+    "Context comes from a configured num_ctx, else the loaded window, else the model's configured num_ctx, else an explicit cold bound of min(4096, model maximum). An unknown, nonpositive or out-of-range window refuses before inference; the advertised maximum is never assumed to be loaded.",
+    "Oversize requests refuse with zero inference and zero tool effects, naming input, reply reserve, framing and window, and suggesting a smaller optional context or a larger supported window or model. Mandatory policy, history and tool contracts are never dropped.",
+    "Input or tool-contract changes after accounting abort before dispatch and require reallocation; the dispatched request is the frozen allocated snapshot.",
+    "Provider stop reasons survive parsing (Ollama done_reason, OpenAI finish_reason). A reply ended by the reply limit is refused, with its text and any tool calls rejected, instead of being reported as done.",
+    "Compaction scales the backend count against the same serialized estimate it applies to, so fixed request overhead is no longer inflated when choosing how much history to elide.",
+    "The Coding page shows the shared allocation (input, reply reserve, window, active or requested)."
+  ],
+  "rootCauseOfEarlierLoaded8kFailure": "lfm2.5:2.6b reasons by default on this runtime and think:false does not suppress it. The qualification fixture capped replies at 64 tokens; passing runs used 62 of 64, and loaded 8K used 64 of 64 in reasoning, returning empty text with done_reason length, which was stripped by the stream schema and reported as done. Both the cap choice and the false success were corrected; the BUDGET_OK assertion was kept.",
+  "qualificationChange": "Live journeys use the product default reply reserve (RESERVE_TOKENS 1024) instead of the earlier 64-token fixture cap. Recorded deliberately; no threshold was lowered.",
+  "live": {
+    "runtime": {
+      "url": "http://127.0.0.1:11567",
+      "ollamaVersion": "0.40.13",
+      "pid": 37284,
+      "owner": "private worktree runtime, verified by executable path before use, never restarted"
+    },
+    "model": "lfm2.5:2.6b",
+    "boundary": "actual enrichment -> HeadlessAgentSession -> full default guarded tool schemas -> real local Ollama, CPU (num_gpu 0)",
+    "journeys": {
+      "cold4k": {
+        "receipt": "budget-live-r4-cold4k-receipt.json",
+        "window": 4096,
+        "modelResidentBefore": false,
+        "loadedContextAfter": 4096,
+        "inferenceCalls": 1,
+        "toolEffects": 0,
+        "finishReason": "done",
+        "finalText": "BUDGET_OK",
+        "providerCounts": [
+          {
+            "prompt": 2441,
+            "output": 62,
+            "doneReason": "stop"
+          }
+        ],
+        "budget": {
+          "estimatedInputTokens": 2440,
+          "reservedOutputTokens": 1024,
+          "framingReserveTokens": 184,
+          "totalReservedTokens": 3648,
+          "contextWindowTokens": 4096,
+          "contextSource": "configured",
+          "fits": true,
+          "serializedNativeToolsBytes": 3104,
+          "accuracy": "estimated"
+        },
+        "retainedCanaries": true,
+        "nativeTools": 10
+      },
+      "warm4k": {
+        "receipt": "budget-live-r4-warm4k-receipt.json",
+        "window": 4096,
+        "modelResidentBefore": true,
+        "loadedContextAfter": 4096,
+        "inferenceCalls": 1,
+        "toolEffects": 0,
+        "finishReason": "done",
+        "finalText": "BUDGET_OK",
+        "providerCounts": [
+          {
+            "prompt": 2444,
+            "output": 62,
+            "doneReason": "stop"
+          }
+        ],
+        "budget": {
+          "estimatedInputTokens": 2440,
+          "reservedOutputTokens": 1024,
+          "framingReserveTokens": 184,
+          "totalReservedTokens": 3648,
+          "contextWindowTokens": 4096,
+          "contextSource": "configured",
+          "fits": true,
+          "serializedNativeToolsBytes": 3104,
+          "accuracy": "estimated"
+        },
+        "retainedCanaries": true,
+        "nativeTools": 10
+      },
+      "cold8k": {
+        "receipt": "budget-live-r4-cold8k-receipt.json",
+        "window": 8192,
+        "modelResidentBefore": false,
+        "loadedContextAfter": 8192,
+        "inferenceCalls": 1,
+        "toolEffects": 0,
+        "finishReason": "done",
+        "finalText": "BUDGET_OK",
+        "providerCounts": [
+          {
+            "prompt": 2441,
+            "output": 62,
+            "doneReason": "stop"
+          }
+        ],
+        "budget": {
+          "estimatedInputTokens": 2440,
+          "reservedOutputTokens": 1024,
+          "framingReserveTokens": 184,
+          "totalReservedTokens": 3648,
+          "contextWindowTokens": 8192,
+          "contextSource": "configured",
+          "fits": true,
+          "serializedNativeToolsBytes": 3104,
+          "accuracy": "estimated"
+        },
+        "retainedCanaries": true,
+        "nativeTools": 10
+      },
+      "warm8k": {
+        "receipt": "budget-live-r4-warm8k-receipt.json",
+        "window": 8192,
+        "modelResidentBefore": true,
+        "loadedContextAfter": 8192,
+        "inferenceCalls": 1,
+        "toolEffects": 0,
+        "finishReason": "done",
+        "finalText": "BUDGET_OK",
+        "providerCounts": [
+          {
+            "prompt": 2441,
+            "output": 62,
+            "doneReason": "stop"
+          }
+        ],
+        "budget": {
+          "estimatedInputTokens": 2440,
+          "reservedOutputTokens": 1024,
+          "framingReserveTokens": 184,
+          "totalReservedTokens": 3648,
+          "contextWindowTokens": 8192,
+          "contextSource": "configured",
+          "fits": true,
+          "serializedNativeToolsBytes": 3104,
+          "accuracy": "estimated"
+        },
+        "retainedCanaries": true,
+        "nativeTools": 10
+      },
+      "oversize": {
+        "receipt": "budget-live-r4-oversize-receipt.json",
+        "window": 4096,
+        "modelResidentBefore": true,
+        "loadedContextAfter": 8192,
+        "inferenceCalls": 0,
+        "toolEffects": 0,
+        "finishReason": "error",
+        "finalText": "",
+        "providerCounts": [],
+        "budget": {
+          "estimatedInputTokens": 52440,
+          "reservedOutputTokens": 1024,
+          "framingReserveTokens": 184,
+          "totalReservedTokens": 53648,
+          "contextWindowTokens": 4096,
+          "contextSource": "configured",
+          "fits": false,
+          "serializedNativeToolsBytes": 3104,
+          "accuracy": "estimated"
+        },
+        "retainedCanaries": null,
+        "nativeTools": 0,
+        "error": "Context window is full: estimated input 52440, reply reserve 1024, framing reserve 184, window 4096. Reduce optional context or select a supported larger window or model and retry; mandatory policy, history and tool contracts were retained."
+      }
+    }
+  },
+  "tests": {
+    "focused": "HeadlessAgentSession, headless Ollama/OpenAI clients, compaction, document budget loops, optimizer rollout, golden-run metrics, reasoning-in-prompt, parse_document parity, headless browser",
+    "relatedSweep": {
+      "files": 180,
+      "passed": 2139,
+      "failed": 2,
+      "skipped": 10,
+      "failuresClassified": "toolHistory and dry_run adversarial timed out under full-sweep load; both pass twice in isolation"
+    },
+    "desktop": {
+      "files": 13,
+      "passed": 201,
+      "failed": 0
+    },
+    "redControls": [
+      "Empty reply cut off by the reply limit refuses instead of reporting done",
+      "A tool call inside a cut-off reply never executes",
+      "OpenAI finish_reason length reaches the terminal chunk as done_reason",
+      "Ollama done_reason survives schema parsing",
+      "Optimizer rollout without approved tools refuses snapshot writes (T004 decision)"
+    ],
+    "legacyCorrections": "Eleven fixtures missed by T004 now approve their own disposable actions or name an explicit window; one browser test now asserts the fail-closed refusal. The compaction fixture was resized for the serialized estimate while keeping its single-compaction assertions."
+  },
+  "checks": {
+    "rootTypecheck": 0,
+    "desktopTypecheck": 0,
+    "eslintChangedSource": 0
+  },
+  "qualification": {
+    "requirement": "BG-12",
+    "state": "OPEN",
+    "implementationOwner": "T005",
+    "qualificationOwner": "T097 and T118 (installed/hardware); T009 owns broader response-integrity rejection",
+    "installedV217Observed": false
+  },
+  "limits": [
+    "No GPU inference, installed v2.17 acceptance, 128K fill, release or remote CI is claimed.",
+    "The VS Code extension loop sets no reply limit and does not yet refuse a length-ended reply; that channel is outside BG-12 construction and is recorded for T009/T118.",
+    "Production optimizer and golden composition still refuse unapproved writes until a later composition supplies approved tools (T004 recorded decision).",
+    "Token counts here are estimates labelled as such; provider prompt counts are recorded beside them.",
+    "Task construction remains uncommitted until phase2 T013."
+  ],
+  "rawReceiptRoot": ".nexus-hub/work/v216-release-source/v217-phase2/",
+  "rawEvidence": {
+    "budget-live-r4-cold4k-receipt.json": {
+      "sha256": "1bdb1feeb6705d3b049f37005b36666439c2244e3c5396ea58bcf9b2bfa6c244",
+      "bytes": 4798
+    },
+    "budget-live-r4-warm4k-receipt.json": {
+      "sha256": "f939f9844d86c7da8f8f29d5c5d69b698627773c9bb1b1b011e3f068f5297b28",
+      "bytes": 5392
+    },
+    "budget-live-r4-cold8k-receipt.json": {
+      "sha256": "455220481d131405993edbbfd5746358980e7d89733a24d6f753348bec390493",
+      "bytes": 4798
+    },
+    "budget-live-r4-warm8k-receipt.json": {
+      "sha256": "7385a50fe1650beb31b421f91710385c9805856e44522b90f91d7d025b023708",
+      "bytes": 5392
+    },
+    "budget-live-r4-oversize-receipt.json": {
+      "sha256": "97790fdbae0329d46ef73f4f77f3840c17f31b9b00cfce589c3344077813609a",
+      "bytes": 4763
+    },
+    "budget-live-r3-cold4k-receipt.json": {
+      "sha256": "931ca5561b027b794552639e009243995865a46b6becef95c281c4f1a4056e27",
+      "bytes": 4798
+    },
+    "budget-live-r3-warm4k-receipt.json": {
+      "sha256": "720110aafe700a8118a099d0b58291888ff7405a625cacbb77c71b544fe50ed8",
+      "bytes": 5392
+    },
+    "budget-live-r3-cold8k-receipt.json": {
+      "sha256": "4de6d03401f73501cbe43134e21808161ffaf86f2c1fd480d823144d130bde81",
+      "bytes": 4797
+    },
+    "budget-live-r3-warm8k-receipt.json": {
+      "sha256": "db47897ef70dbc9691e8dc529b7b6107920b0f215c097e5f62dde756dc813372",
+      "bytes": 5391
+    },
+    "budget-live-r3-oversize-receipt.json": {
+      "sha256": "52dd87ac0e131a249b07e6c3b0a1728cb52e84803b38e7954cb0293eda3d17e6",
+      "bytes": 4763
+    },
+    "budget-live-final-cold4k-receipt.json": {
+      "sha256": "8f1e025f60539fbc2bdadc0d3bc19fc225b0fe0c6a35eaefc3ea6c1efbc7f254",
+      "bytes": 4654
+    },
+    "budget-live-final-warm4k-receipt.json": {
+      "sha256": "eb6f32ac5d11a0eeaa92d08d6c98c6d21f06d16e90b5036bd20d0d6afad10c81",
+      "bytes": 5248
+    },
+    "budget-live-final-cold8k-receipt.json": {
+      "sha256": "7a03b7fce8151833ac9fc02356f693d198ba3ab6ff524107653ac81a8f1e7e68",
+      "bytes": 4654
+    },
+    "budget-live-final-warm8k-receipt.json": {
+      "sha256": "4e9af7a11f36152195fb2a794a59359e798c5170dd6b05f07da8664b9def1d08",
+      "bytes": 5239
+    },
+    "budget-live-r4-main.ts": {
+      "sha256": "875aaef625bc3af1573dfd9123bb4b0bd01c66a3c524026e4739a56079e18ba2",
+      "bytes": 5508
+    },
+    "budget-live-r4.cjs": {
+      "sha256": "f47c92edb170022dfdf7fa4318487318d89f053addb94e65de197d3d1a1d2f5b",
+      "bytes": 1161151
+    },
+    "budget-live-r3-main.ts": {
+      "sha256": "04357f742451670e2f25bb3c8dec14deea6a779e9b82e57c2fed00e9ceef52d5",
+      "bytes": 5439
+    },
+    "budget-live-final-main.ts": {
+      "sha256": "e0689fdfa8d13144825c53117c844deaec6b758b4bf895e037ed529ae40395a6",
+      "bytes": 4633
+    },
+    "diag-loaded8k-20261103/diagnosis.md": {
+      "sha256": "2d8ad968839304fbef168c6a90865fc36f31880f97d7d1d7b08fc6436f1c529e",
+      "bytes": 2693
+    },
+    "diag-loaded8k-20261103/probe-short-out.json": {
+      "sha256": "bcd717053ef96468fa23f77d09b140df6604177618cb6331246ef21aa5dfdfbc",
+      "bytes": 427
+    },
+    "diag-loaded8k-20261103/probe-nothink-out.json": {
+      "sha256": "e6bcabc9305676e5992a87b390d87720b642f2d4d0016093b62ff874d89cfd93",
+      "bytes": 534
+    }
+  }
+}

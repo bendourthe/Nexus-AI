@@ -19,6 +19,8 @@ import { describe, expect, it } from "vitest";
 
 import {
   analyze,
+  analyzeCli,
+  cliCommandsInRegion,
   namesInRegion,
   sliceRegion,
 } from "../../../scripts/check-feature-drift.mjs";
@@ -277,6 +279,201 @@ describe("analyze", () => {
   });
 });
 
+// v2.17.0 T096 (DF-117 owner decision): the shipped-CLI region and its inventory.
+// LEVEL3_README is the original fenced ### region, kept for the slicing and
+// fenced-line cases; CLI_README mirrors the v2.16.2 README command table.
+const LEVEL3_README = [
+  "## Quick Start (developer workflow)",
+  "",
+  "### CLI tools (already shipped)",
+  "",
+  "```bash",
+  "# Sync the catalog:",
+  "nexus skills sync [--tag <tag>] [--apply]",
+  "nexus check ...",
+  "nexus doctor [--json]             # never mutates disk",
+  "```",
+  "",
+  "Prose naming nexus skills frontier does not count.",
+  "",
+  "---",
+  "",
+  "## Roadmap",
+  "",
+  "```bash",
+  "nexus teleport now",
+  "```",
+].join("\n");
+
+const CLI_README = [
+  "## Developer Quick Start",
+  "",
+  "```bash",
+  "npm ci                       # install dependencies",
+  "npm run test",
+  "```",
+  "",
+  "**Command line**",
+  "",
+  "| Command | Purpose |",
+  "| --- | --- |",
+  "| `nexus skills sync [--tag <tag>] [--apply]` | Sync the catalog |",
+  "| `nexus check ...` | Deterministic source checks |",
+  "| `nexus doctor [--json]` | Read-only inventory |",
+  "",
+  "Prose naming nexus skills frontier does not count.",
+  "",
+  "## Roadmap",
+  "",
+  "```bash",
+  "nexus teleport now",
+  "```",
+].join("\n");
+
+const DISPATCHER =
+  'return runSkillsSync(args.flags);\nconst mod = resolvePath(__dirname, "nexus-check.mjs");\nreturn runDoctor(args.flags);';
+
+const CLI_COMMANDS = [
+  { id: "cli001", name: "nexus skills sync", evidence: "bin/nexus.mjs", dispatch: "return runSkillsSync(" },
+  { id: "cli002", name: "nexus check", evidence: "bin/nexus-check.mjs", dispatch: 'resolvePath(__dirname, "nexus-check.mjs")' },
+  { id: "cli003", name: "nexus doctor", evidence: "bin/nexus.mjs", dispatch: "return runDoctor(" },
+];
+
+function cliInventory(commands: unknown[]) {
+  return JSON.stringify({ commands });
+}
+
+function readTextWith(dispatcher: string | null, missing: string[] = []) {
+  return (path: string) => {
+    if (missing.includes(path)) return null;
+    return path === "bin/nexus.mjs" ? dispatcher : "content";
+  };
+}
+
+describe("sliceRegion for a level-three heading", () => {
+  it("stops at the next ## or ### heading but not at a # comment inside the block", () => {
+    const slice = sliceRegion(LEVEL3_README.split("\n"), "### CLI tools (already shipped)");
+    expect(slice?.some((l: string) => l.startsWith("# Sync"))).toBe(true);
+    expect(slice?.some((l: string) => l.includes("teleport"))).toBe(false);
+  });
+});
+
+describe("cliCommandsInRegion", () => {
+  it("reads nexus commands from fenced lines and drops flags and placeholders", () => {
+    const slice = sliceRegion(LEVEL3_README.split("\n"), "### CLI tools (already shipped)");
+    expect(cliCommandsInRegion(slice ?? [])).toStrictEqual([
+      "nexus skills sync",
+      "nexus check",
+      "nexus doctor",
+    ]);
+  });
+
+  it("reads table rows, ignores prose and non-nexus fences, and drops flags", () => {
+    const slice = sliceRegion(CLI_README.split("\n"), "## Developer Quick Start");
+    expect(cliCommandsInRegion(slice ?? [])).toStrictEqual([
+      "nexus skills sync",
+      "nexus check",
+      "nexus doctor",
+    ]);
+  });
+
+  it("expands later bare spans in a row into sibling subcommands of the same group", () => {
+    const rows = [
+      "| `nexus memory audit` / `export` / `import` / `decay --now` | Memory |",
+      "| `nexus skills optimize` / `frontier` | Optimizer |",
+      "| `npm run test` | Not a nexus command |",
+    ];
+    expect(cliCommandsInRegion(rows)).toStrictEqual([
+      "nexus memory audit",
+      "nexus memory export",
+      "nexus memory import",
+      "nexus memory decay",
+      "nexus skills optimize",
+      "nexus skills frontier",
+    ]);
+  });
+});
+
+describe("analyzeCli", () => {
+  it("passes when the region, the inventory and the dispatcher agree", () => {
+    const result = analyzeCli({
+      cliInventoryRaw: cliInventory(CLI_COMMANDS),
+      readmeRaw: CLI_README,
+      readText: readTextWith(DISPATCHER),
+    });
+    expect(result.errors).toStrictEqual([]);
+    expect(result.summary.regions["readme:cli-tools"]).toBe(3);
+  });
+
+  it("fails when the dispatcher no longer routes a stated command", () => {
+    const result = analyzeCli({
+      cliInventoryRaw: cliInventory(CLI_COMMANDS),
+      readmeRaw: CLI_README,
+      readText: readTextWith(DISPATCHER.replace("return runDoctor(args.flags);", "")),
+    });
+    expect(result.ok).toBe(false);
+    expect(result.errors.join("\n")).toContain('"nexus doctor": bin/nexus.mjs no longer contains its dispatch');
+  });
+
+  it("fails when the README states a command the inventory does not carry", () => {
+    const result = analyzeCli({
+      cliInventoryRaw: cliInventory(CLI_COMMANDS.slice(0, 2)),
+      readmeRaw: CLI_README,
+      readText: readTextWith(DISPATCHER),
+    });
+    expect(result.ok).toBe(false);
+    expect(result.errors.join("\n")).toContain('states "nexus doctor", which has no entry');
+  });
+
+  it("does not accept a command named only in prose or in the Roadmap block", () => {
+    const result = analyzeCli({
+      cliInventoryRaw: cliInventory([
+        ...CLI_COMMANDS,
+        { id: "cli004", name: "nexus skills frontier", evidence: "bin/nexus.mjs", dispatch: "return runSkillsSync(" },
+        { id: "cli005", name: "nexus teleport now", evidence: "bin/nexus.mjs", dispatch: "return runSkillsSync(" },
+      ]),
+      readmeRaw: CLI_README,
+      readText: readTextWith(DISPATCHER),
+    });
+    expect(result.ok).toBe(false);
+    const joined = result.errors.join("\n");
+    expect(joined).toContain('"nexus skills frontier": not stated in README region');
+    expect(joined).toContain('"nexus teleport now": not stated in README region');
+  });
+
+  it("fails on a missing evidence path, a duplicate id and a missing field", () => {
+    const result = analyzeCli({
+      cliInventoryRaw: cliInventory([
+        ...CLI_COMMANDS,
+        { id: "cli001", name: "nexus check", evidence: "bin/nexus.mjs", dispatch: "return runDoctor(" },
+        { id: "cli009", name: "nexus doctor" },
+      ]),
+      readmeRaw: CLI_README,
+      readText: readTextWith(DISPATCHER, ["bin/nexus-check.mjs"]),
+    });
+    expect(result.ok).toBe(false);
+    const joined = result.errors.join("\n");
+    expect(joined).toContain("evidence path does not exist: bin/nexus-check.mjs");
+    expect(joined).toContain("duplicate id `cli001`");
+    expect(joined).toContain("duplicate command `nexus check`");
+    expect(joined).toContain("`dispatch`");
+  });
+
+  it("fails closed on a missing heading, an empty block, a missing dispatcher and bad JSON", () => {
+    const base = { cliInventoryRaw: cliInventory(CLI_COMMANDS), readmeRaw: CLI_README, readText: readTextWith(DISPATCHER) };
+    expect(analyzeCli({ ...base, readmeRaw: CLI_README.replace("## Developer Quick Start", "## Quick Start") }).errors.join("\n")).toContain(
+      "region heading not found",
+    );
+    expect(
+      analyzeCli({ ...base, readmeRaw: CLI_README.replace(/nexus (skills sync|check|doctor)/g, "run") }).errors.join("\n"),
+    ).toContain("yielded zero commands");
+    expect(analyzeCli({ ...base, readText: readTextWith(null) }).errors.join("\n")).toContain("CLI dispatcher not found");
+    expect(analyzeCli({ ...base, cliInventoryRaw: "{" }).errors.join("\n")).toContain("not valid JSON");
+    expect(analyzeCli({ ...base, cliInventoryRaw: null }).ok).toBe(false);
+    expect(analyzeCli({ ...base, cliInventoryRaw: cliInventory([]) }).errors.join("\n")).toContain("no `commands` array");
+  });
+});
+
 describe("the repository's own inventory", () => {
   it("agrees with README.md right now", () => {
     const result = analyze({
@@ -285,5 +482,15 @@ describe("the repository's own inventory", () => {
       exists: (p: string) => existsSync(join(REPO_ROOT, p)),
     });
     expect(result.errors).toStrictEqual([]);
+  });
+
+  it("states every shipped CLI command the dispatcher still routes", () => {
+    const result = analyzeCli({
+      cliInventoryRaw: readFileSync(join(REPO_ROOT, "configs/cli-inventory.json"), "utf8"),
+      readmeRaw: readFileSync(join(REPO_ROOT, "README.md"), "utf8"),
+      readText: (p: string) => (existsSync(join(REPO_ROOT, p)) ? readFileSync(join(REPO_ROOT, p), "utf8") : null),
+    });
+    expect(result.errors).toStrictEqual([]);
+    expect(result.summary.regions["readme:cli-tools"]).toBeGreaterThan(0);
   });
 });

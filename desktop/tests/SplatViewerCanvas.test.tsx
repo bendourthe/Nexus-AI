@@ -49,6 +49,7 @@ function stubGl(): WebGL2RenderingContext {
     viewport: () => undefined,
     enable: () => undefined,
     blendFunc: () => undefined,
+    blendFuncSeparate: () => undefined,
     clearColor: () => undefined,
     clear: () => undefined,
     useProgram: () => undefined,

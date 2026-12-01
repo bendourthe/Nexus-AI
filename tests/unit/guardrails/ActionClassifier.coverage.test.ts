@@ -3,7 +3,7 @@ import {
   classifyAction,
   ActionRisk,
 } from "../../../modules/coding/guardrails/ActionClassifier.js";
-import type { ToolCall } from "../../../src/tools/types.js";
+import type { ToolCall } from "../../../modules/coding/tools/types.js";
 
 // Targeted regression tests for v0.7.0 known-gaps Section 4.2 (108
 // surviving mutants in ActionClassifier.ts after the v0.6.0 focused

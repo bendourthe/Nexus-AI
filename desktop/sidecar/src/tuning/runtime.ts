@@ -2,7 +2,7 @@
  * v2.1.0 Phase 5 -- sidecar fine-tuning runtime.
  *
  * Orchestration is Nexus-owned. Unsloth is invoked only through the trainer
- * (stub by default; live subprocess when NEXUS_TUNING_LIVE=1).
+ * (bounded local subprocess when NEXUS_TUNING_LIVE=1, refusal otherwise).
  */
 
 import { randomUUID } from "node:crypto";
@@ -10,12 +10,14 @@ import * as path from "node:path";
 import { TuningJobStore, type TuningJob } from "../../../../core/tuning/jobStore.js";
 import { TuningProvisioner, type ProvisionState } from "../../../../core/tuning/provisioner.js";
 import { buildDataset, type DatasetBuildResult } from "../../../../core/tuning/datasetBuilder.js";
-import { runTuningJob, stubTrainer, type OllamaImportPort, type Trainer } from "../../../../core/tuning/orchestrator.js";
+import { runTuningJob, type OllamaImportPort, type Trainer, type ImportedModelRegistrar } from "../../../../core/tuning/orchestrator.js";
 import { type EvalPort } from "../../../../core/tuning/evalGate.js";
-import { createGoldenEvalPort } from "./goldenEvalPort.js";
+import { createLiveTrainer } from "./liveTrainer.js";
 import { createOllamaCreatePort } from "./ollamaImport.js";
+import { trainedModelRegistrar } from "./registerTrainedModel.js";
+import { runTuningCommand } from "./commandRunner.js";
 import { recipeForVram } from "../../../../core/tuning/recipes.js";
-import { filterTuningBaseModels, type TuningBaseModel } from "../../../../core/tuning/baseModels.js";
+import { admittedTuningGguf, filterTuningBaseModels, type TuningBaseModel } from "../../../../core/tuning/baseModels.js";
 import { evaluateTrainingHardware, type TrainingHost } from "../../../../core/tuning/hardwareGate.js";
 import { UNSLOTH_PINS } from "../../../../core/tuning/licensePins.js";
 import { GpuScheduler } from "../../../../core/scheduler/GpuScheduler.js";
@@ -74,6 +76,7 @@ export interface TuningRuntimeOptions {
   readonly trainer?: Trainer;
   readonly evalPort?: EvalPort;
   readonly ollama?: OllamaImportPort;
+  readonly registerImported?: ImportedModelRegistrar;
   readonly extractPdf?: (path: string) => string | null | Promise<string | null>;
   readonly catalogModels?: readonly ModelSpec[];
   readonly now?: () => Date;
@@ -81,17 +84,9 @@ export interface TuningRuntimeOptions {
 }
 
 function defaultEvalPort(): EvalPort {
-  if (process.env.NEXUS_TUNING_EVAL === "golden") {
-    return createGoldenEvalPort({
-      tasksDir: process.env.NEXUS_GOLDEN_TASKS_DIR,
-      snapshotRoot: process.env.NEXUS_GOLDEN_SNAPSHOT_ROOT,
-    });
-  }
-  const base = Number(process.env.NEXUS_TUNING_EVAL_BASE ?? "0.5");
-  const adapter = Number(process.env.NEXUS_TUNING_EVAL_ADAPTER ?? "0.5");
   return {
-    async score(id: string) {
-      return id.includes("#adapter") ? adapter : base;
+    async score() {
+      throw new Error("tuning-real-evaluation-required");
     },
   };
 }
@@ -113,6 +108,7 @@ export function createTuningRuntime(opts: TuningRuntimeOptions = {}): TuningRunt
       host,
       root,
       homeDirFn,
+      runner: runTuningCommand,
     });
   const scheduler =
     opts.scheduler ??
@@ -120,7 +116,10 @@ export function createTuningRuntime(opts: TuningRuntimeOptions = {}): TuningRunt
       telemetry: opts.telemetry ?? new InProcessTelemetryBus(),
       vramProvider: () => host.vramGB || 24,
     });
-  const trainer = opts.trainer ?? stubTrainer(path.join(root, "runs"));
+  const trainer = opts.trainer ?? createLiveTrainer(root, async (id) => {
+    const models = opts.catalogModels ?? (await loadCatalog()).models;
+    return admittedTuningGguf(models, id, { hostVramGB: host.vramGB });
+  },() => recipeForVram(host.vramGB), (id, checkpointPath) => { store.patch(id, { checkpointPath }); });
   const evalPort = opts.evalPort ?? defaultEvalPort();
   const ollama =
     opts.ollama !== undefined
@@ -129,6 +128,8 @@ export function createTuningRuntime(opts: TuningRuntimeOptions = {}): TuningRunt
         ? undefined
         : createOllamaCreatePort();
   const aborts = new Map<string, AbortController>();
+  const registerImported = opts.registerImported ?? (opts.trainer === undefined && opts.ollama === undefined && ollama ? trainedModelRegistrar(async () => opts.catalogModels ?? (await loadCatalog()).models, homeDirFn) : undefined);
+  const cancels = new Map<string, () => void>();
 
   function applyHardware(hardware?: TuningHardwareOverride): void {
     if (!hardware) return;
@@ -184,6 +185,13 @@ export function createTuningRuntime(opts: TuningRuntimeOptions = {}): TuningRunt
     },
     async startJob(params) {
       const id = params.id ?? `tune-${randomUUID()}`;
+      const existing = store.get(id);
+      if (existing) {
+        if (existing.baseModelId !== params.baseModelId || existing.datasetId !== params.datasetId || existing.datasetPath !== params.datasetPath) throw new Error("tuning-job-inputs-changed");
+        if (aborts.has(id)) return existing;
+        if (existing.state === "failed" && existing.checkpointPath) store.patch(id, { state: "queued", error: null });
+        else if (existing.state !== "queued") return existing;
+      }
       const job = store.enqueue({
         id,
         baseModelId: params.baseModelId,
@@ -206,6 +214,7 @@ export function createTuningRuntime(opts: TuningRuntimeOptions = {}): TuningRunt
             const onAbort = () => linked.abort();
             ctl.signal.addEventListener("abort", onAbort);
             signal.addEventListener("abort", onAbort);
+            if (ctl.signal.aborted || signal.aborted) linked.abort();
             try {
               return await runTuningJob({
                 store,
@@ -213,6 +222,7 @@ export function createTuningRuntime(opts: TuningRuntimeOptions = {}): TuningRunt
                 trainer,
                 evalPort,
                 ollama,
+                registerImported,
                 signal: linked.signal,
               });
             } finally {
@@ -222,7 +232,14 @@ export function createTuningRuntime(opts: TuningRuntimeOptions = {}): TuningRunt
             }
           },
         });
-        await handle.completion;
+        cancels.set(id, handle.cancel);
+        if (ctl.signal.aborted) handle.cancel();
+        void handle.completion.catch((error: unknown) => {
+          store.patch(id, { state: "failed", error: ctl.signal.aborted ? "cancelled" : error instanceof Error ? error.message : String(error) });
+        }).finally(() => {
+          cancels.delete(id);
+          aborts.delete(id);
+        });
       } catch (err) {
         aborts.delete(id);
         return (
@@ -236,7 +253,7 @@ export function createTuningRuntime(opts: TuningRuntimeOptions = {}): TuningRunt
     },
     cancelJob(id) {
       aborts.get(id)?.abort();
-      aborts.delete(id);
+      cancels.get(id)?.();
       return store.cancel(id);
     },
     async listBaseModels(hostVramGB) {

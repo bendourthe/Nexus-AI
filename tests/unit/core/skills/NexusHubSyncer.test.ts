@@ -295,17 +295,31 @@ describe("NexusHubSyncer.sync (single-root catalog model)", () => {
     expect(result.applied).toBe(true);
   });
 
-  it("reports a MANIFEST.sha256 mismatch but does NOT block --apply (advisory)", async () => {
+  // v2.17.0 T040: fail closed (HUB310.4.2.ADV resolved -- the Hub manifest is
+  // line-ending deterministic). A differing file refuses the release and the
+  // installed catalog stays exactly as it was.
+  it("refuses a release whose file differs from MANIFEST.sha256 and keeps the installed catalog", async () => {
+    const syncer = makeSyncer();
+    await syncer.sync({ tag: "v1.0.0", apply: true });
+    const before = readHubVersionManifest(catalogRoot)?.version;
     const alphaRel = "catalog/skills/developer-experience/alpha/SKILL.md";
     const betaRel = "catalog/skills/developer-experience/beta/SKILL.md";
     writeReleaseManifest(upstreamFixture, [
       [alphaRel, "0".repeat(64)],
       [betaRel, sha256File(path.join(upstreamFixture, betaRel))],
     ]);
-    const result = await makeSyncer().sync({ tag: "v1.0.0", apply: true });
-    expect(result.manifestVerification.present).toBe(true);
-    expect(result.manifestVerification.mismatched).toEqual([alphaRel]);
-    expect(result.applied).toBe(true);
+    await expect(syncer.sync({ tag: "v1.0.1", apply: true })).rejects.toThrow(
+      /release v1\.0\.1 failed verification: 1 file\(s\) differ from MANIFEST\.sha256 \(first: catalog\/skills\/developer-experience\/alpha\/SKILL\.md\); the installed catalog is unchanged/,
+    );
+    expect(readHubVersionManifest(catalogRoot)?.version).toBe(before);
+    expect(fs.existsSync(path.join(path.dirname(catalogRoot), ".tmp-catalog-v1.0.1"))).toBe(false);
+  });
+
+  it("refuses a malformed MANIFEST.sha256 with no usable entry", async () => {
+    fs.writeFileSync(path.join(upstreamFixture, "MANIFEST.sha256"), "this is not a sha256sum listing\n");
+    await expect(makeSyncer().sync({ tag: "v1.0.0", apply: true })).rejects.toThrow(
+      /MANIFEST\.sha256 has no entry that matches a fetched file; the installed catalog is unchanged/,
+    );
   });
 
   it("does not block on an allowlisted Hub security skill", async () => {

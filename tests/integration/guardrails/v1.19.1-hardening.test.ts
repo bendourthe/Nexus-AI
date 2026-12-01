@@ -7,16 +7,16 @@ import { describe, it, expect, vi } from "vitest";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
-import { AgentLoop } from "../../../src/tools/AgentLoop.js";
+import { AgentLoop } from "../../../modules/coding/tools/AgentLoop.js";
 import { LoopGuards } from "../../../modules/coding/guardrails/LoopGuards.js";
-import { OutputRedirector } from "../../../src/tools/OutputRedirector.js";
-import { classifyEditApply } from "../../../src/tools/handlers/editNoop.js";
-import { nearMissToken, takeNearMisses } from "../../../src/tools/handlers/nearMiss.js";
+import { OutputRedirector } from "../../../modules/coding/tools/OutputRedirector.js";
+import { classifyEditApply } from "../../../modules/coding/tools/handlers/editNoop.js";
+import { nearMissToken, takeNearMisses } from "../../../modules/coding/tools/handlers/nearMiss.js";
 import { confirmationRequiredForPosture } from "../../../modules/coding/guardrails/SecurityPosture.js";
 import { PermissionTier } from "../../../modules/coding/guardrails/permissionTierMap.js";
 import type { ConversationManager } from "../../../modules/coding/chat/ConversationManager.js";
-import type { ToolRegistry } from "../../../src/tools/ToolRegistry.js";
-import type { ToolCall, ToolResult } from "../../../src/tools/types.js";
+import type { ToolRegistry } from "../../../modules/coding/tools/ToolRegistry.js";
+import type { ToolCall, ToolResult } from "../../../modules/coding/tools/types.js";
 import {
   collectMessages,
   makeConversationManager,

@@ -56,7 +56,7 @@ export type GpuSwitchPrompt = { readonly holder: GpuHolder } & (
 );
 
 /** Ollama tags carry a `:tag`; compare on the bare name so `gemma4:12b` matches. */
-function sameModel(a: string, b: string): boolean {
+export function sameModel(a: string, b: string): boolean {
   const bare = (id: string): string => id.toLowerCase().split(":")[0] ?? id.toLowerCase();
   return bare(a) === bare(b);
 }

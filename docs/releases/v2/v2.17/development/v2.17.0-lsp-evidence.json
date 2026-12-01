@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-12T17:05:42.124512Z",
+  "task": "T039",
+  "requirements": [
+    "DF-255",
+    "DF-256"
+  ],
+  "supportTier": "internal-compatible",
+  "localConstruction": "PASS for the scoped production contract: real initialize/didOpen/definition/references/shutdown against TypeScript, Python and Rust servers; a missing or non-starting server is reported once per language with its install command and never replaced by a text search.",
+  "source": {
+    "branch": "codex/v217-local-agent-completion",
+    "baseHead": "bb6b660bf71cf04d8eacf33b506d9a5d5c9ce18f",
+    "uncommitted": true,
+    "files": {
+      "core/coding/lsp/LspClient.ts": "43d79037d9460022a630dfbc674712bc35e6d97b81311a68ec7dcdae813fb117",
+      "tests/unit/coding/lsp/LspClient.availability.test.ts": "66a1d7bc71bb637104f4ecc9a324e9eac2ba1541b34502c5a380116d3ef17b0e",
+      "tests/integration/lsp-live.test.ts": "1dad4b6456beeb609ba23a1a9b24634b003559b6b5cf1bbacba7834cb2b95a32",
+      "docs/reference/lsp-tools.md": "99d90db5776ac6b9c1a8438ffb980170177b1d8581ebd20efefbd8340f193f7f"
+    }
+  },
+  "inspectionFindings": [
+    "Host check: typescript-language-server and pylsp are not installed; rust-analyzer on PATH is a rustup proxy that fails with \"Unknown binary 'rust-analyzer.exe' in official toolchain\".",
+    "Defect fixed: a missing binary was spawned anyway; ENOENT arrived asynchronously after the availability check, so the request waited for the 10 s timeout and the missing-server warning never fired.",
+    "Defect fixed: on Windows the npm-installed .cmd shim could not be started by spawn without a shell.",
+    "Defect fixed: a server that exited before answering initialize produced a generic error instead of an unavailable report with its stderr.",
+    "Defect fixed: the workspace root was the file's own folder although the code comment promised the nearest project marker, so rust-analyzer found no Cargo.toml for src/lib.rs.",
+    "Defect fixed: shutdown killed only the direct child, orphaning the server behind a cmd shell and cargo children; the next cleanup failed with EPERM on the locked workspace.",
+    "Defect fixed: writing to a closed stdin raised an unhandled EPIPE error event."
+  ],
+  "liveServers": {
+    "provisioning": "Pinned copies in a temporary folder outside the repository; nothing installed globally; removed after the run.",
+    "servers": {
+      "typescript": {
+        "package": "typescript-language-server@4.3.4 with typescript@5.6.3",
+        "entry": "ts/node_modules/.bin/typescript-language-server.cmd"
+      },
+      "python": {
+        "package": "python-lsp-server==1.12.0 in a venv",
+        "entry": "py/Scripts/pylsp.exe"
+      },
+      "rust": {
+        "package": "rust-analyzer release 2024-11-25 (x86_64-pc-windows-msvc)",
+        "entry": "ra/rust-analyzer.exe",
+        "sha256": "ac9f9046371c480b73f5ae91b1bfe59dcf635c9f5dcc383c84b6987638584d14"
+      }
+    }
+  },
+  "tests": {
+    "liveCommand": "NEXUS_LSP_LIVE_DIR=<provisioned folder> npx vitest run tests/integration/lsp-live.test.ts",
+    "liveResult": "3 passed: TypeScript, Python and Rust each resolved a cross-file definition and references including the declaration and the caller file, then shut down; no rust-analyzer process remained and every temporary project folder was removed.",
+    "focused": "npx vitest run tests/unit/coding/lsp tests/integration/lsp-live.test.ts -> 4 files, 19 tests passed",
+    "availability": [
+      "An absent command returns 'is not installed. Install it with: npm install -g typescript-language-server' in under 1.5 s and warns once for two requests.",
+      "A process that prints the rustup 'Unknown binary' message and exits is reported as 'could not start: error: Unknown binary ...' with 'rustup component add rust-analyzer', warned once.",
+      "resolveLspCommand finds a .cmd shim through PATHEXT and returns null for an absent name or missing path."
+    ]
+  },
+  "documentation": "docs/reference/lsp-tools.md",
+  "limitations": [
+    "Pinned opt-in provisioning scripts were not added: the asset policy has not been expanded to authorize them, so installation stays manual (DF-255 predicate 3 remains as written).",
+    "Completion, diagnostics, version negotiation, document symbols, semantic tokens and server-to-client requests stay unclaimed until a real consumer triggers them (DF-256 predicates 2-3)."
+  ],
+  "checks": {
+    "rootTypecheck": "npx tsc -b exit 0"
+  },
+  "qualification": {
+    "requirements": [
+      "DF-255",
+      "DF-256"
+    ],
+    "state": "OPEN",
+    "implementationOwner": "T039",
+    "qualificationOwner": "not designated in the task contract; installed-product acceptance remains OPEN",
+    "installedV217Observed": false
+  }
+}

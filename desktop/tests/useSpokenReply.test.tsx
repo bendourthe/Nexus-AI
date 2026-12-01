@@ -7,7 +7,13 @@ import { render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import type { AudioClient, SpokenDrainResult } from "../src/modules/chat/audioClient";
-import { SpokenReplyController, useSpokenReply } from "../src/modules/chat/useSpokenReply";
+import {
+  BARGE_IN_MARK,
+  BARGE_IN_TO_SILENCE,
+  SILENCE_MARK,
+  SpokenReplyController,
+  useSpokenReply,
+} from "../src/modules/chat/useSpokenReply";
 import {
   INITIAL_VOICE_LOOP,
   reduceVoiceLoop,
@@ -62,6 +68,15 @@ function harness(script: SpokenDrainResult[], play?: (url: string, signal: Abort
 const types = (events: VoiceLoopEvent[]) => events.map((e) => e.type);
 
 describe("SpokenReplyController", () => {
+  it("a stop for another session cannot abort the current playback", () => {
+    const h = harness([{ state: "running", segments: [] }]);
+    h.controller.begin("current-session");
+    const signal = h.abortRef.current!.signal;
+    h.controller.abort("other-session");
+    expect(signal.aborted).toBe(false);
+    h.controller.abort("current-session");
+    expect(signal.aborted).toBe(true);
+  });
   it("plays segments in order across several drains, then ends once", async () => {
     const h = harness([
       { state: "running", segments: [] },
@@ -115,6 +130,43 @@ describe("SpokenReplyController", () => {
     release?.();
     await vi.waitFor(() => expect(h.cancels).toEqual(["job-1"]));
     expect(types(h.events)).not.toContain("queue-drained");
+  });
+
+  // v2.17.0 T092 (QG-10): the V-5 timing anchors.
+  it("measures barge-in to silence across the stop of the sounding segment", async () => {
+    performance.clearMarks();
+    performance.clearMeasures();
+    const h = harness([{ state: "running", segments: [seg(0), seg(1)] }], (_url, signal) =>
+      new Promise<void>((resolve) => {
+        // The player needs 30 ms to go quiet after the abort.
+        signal.addEventListener("abort", () => setTimeout(resolve, 30), { once: true });
+      }),
+    );
+    h.controller.begin("s1");
+    await vi.waitFor(() => expect(types(h.events)).toContain("segment-queued"));
+    await new Promise((r) => setTimeout(r, 5));
+    h.abortRef.current!.abort();
+    await vi.waitFor(() => expect(performance.getEntriesByName(BARGE_IN_TO_SILENCE, "measure")).toHaveLength(1));
+    const [bargeIn] = performance.getEntriesByName(BARGE_IN_MARK, "mark");
+    const [silence] = performance.getEntriesByName(SILENCE_MARK, "mark");
+    const [measure] = performance.getEntriesByName(BARGE_IN_TO_SILENCE, "measure");
+    expect(silence!.startTime).toBeGreaterThan(bargeIn!.startTime);
+    expect(measure!.duration).toBeGreaterThanOrEqual(25);
+    // The second segment never starts, so no second silence is recorded.
+    await new Promise((r) => setTimeout(r, 20));
+    expect(performance.getEntriesByName(SILENCE_MARK, "mark")).toHaveLength(1);
+  });
+
+  it("records silence at once when barge-in finds nothing playing", async () => {
+    performance.clearMarks();
+    performance.clearMeasures();
+    const h = harness([{ state: "running", segments: [] }]);
+    h.controller.begin("s1");
+    await vi.waitFor(() => expect(h.drains.length).toBeGreaterThan(0));
+    h.abortRef.current!.abort();
+    const measures = performance.getEntriesByName(BARGE_IN_TO_SILENCE, "measure");
+    expect(measures).toHaveLength(1);
+    expect(measures[0]!.duration).toBeLessThan(5);
   });
 
   it("a new turn cancels the previous job before starting", async () => {

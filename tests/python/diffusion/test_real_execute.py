@@ -118,6 +118,45 @@ def test_fail_closed_executor_returns_runtime_not_ready_envelope(
     assert out["ok"] is False
     assert out["error"] == "runtime-not-ready"
     assert "not ready" in out["message"]
+    # v2.17.0 T076 (DF-92): the typed reason rides beside the message.
+    assert out["kind"] == "cuda-torch-missing"
+
+
+def test_typed_kind_survives_the_json_rpc_wire(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+):
+    """v2.17.0 T076 (DF-92): Python -> stdout JSON-RPC keeps `kind`."""
+    import json
+
+    from runtimes.diffusion import main
+
+    monkeypatch.setattr(base, "torch_cuda_state", lambda: "no-gpu")
+    runner = base.PipelineRunner(
+        mode="txt2img", execute=base.fail_closed_execute("txt2img")
+    )
+    request = {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "method": "txt2img",
+        "params": {
+            "jobId": "job-wire",
+            "request": {
+                "modelId": "sana-1.6b-1024",
+                "prompt": "a fox",
+                "width": 64,
+                "height": 64,
+                "steps": 1,
+                "cfgScale": 1.0,
+                "sampler": "euler_a",
+                "seed": 1,
+            },
+        },
+    }
+    main.dispatch(json.dumps(request), {"txt2img": runner.run})
+    line = [ln for ln in capsys.readouterr().out.splitlines() if '"id": 7' in ln][-1]
+    result = json.loads(line)["result"]
+    assert result["kind"] == "gpu-not-available"
+    assert result["message"].startswith("image runtime is not ready: GPU not available")
 
 
 def test_video_select_executor_fail_closes_when_stub_disallowed(
@@ -362,20 +401,22 @@ def test_sdxl_single_checkpoint_uses_from_single_file(
 def test_sdxl_fp16_diffusers_layout_requests_variant(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ):
-    (tmp_path / "model_index.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "model_index.json").write_text(
+        '{"_class_name": "StableDiffusionXLPipeline"}', encoding="utf-8"
+    )
     unet = tmp_path / "unet"
     unet.mkdir()
     (unet / "diffusion_pytorch_model.fp16.safetensors").write_bytes(b"weights")
     calls: list[tuple[str, dict[str, object]]] = []
 
-    class FakeAuto:
+    class FakeSdxl:
         @staticmethod
         def from_pretrained(path: str, **kwargs):
             calls.append((path, kwargs))
             return "pipe"
 
     fake = types.ModuleType("diffusers")
-    fake.AutoPipelineForText2Image = FakeAuto
+    fake.StableDiffusionXLPipeline = FakeSdxl
     monkeypatch.setitem(sys.modules, "diffusers", fake)
     monkeypatch.setattr(real_execute, "_torch_dtype", lambda: "bf16")
 
@@ -652,6 +693,108 @@ def test_sana_video_complete_fixture_does_not_call_wan_pipeline(
     assert calls["load"][1]["local_files_only"] is True
     assert result.extra["pipeline"] == "sana"
     assert not list(tmp_path.glob("*.partial.mp4"))
+
+
+def test_sana_video_image2video_conditions_on_the_source_frame(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """v2.17.0 T079: a continuation segment runs SanaImageToVideoPipeline on the same weights."""
+    import base64
+    import io
+
+    from PIL import Image
+
+    models = tmp_path / "models"
+    weights = models / "weights" / "sana-video-2b-720p"
+    weights.mkdir(parents=True)
+    _write_sana_video_layout(weights)
+    monkeypatch.setenv("NEXUS_MODELS_ROOT", str(models))
+    monkeypatch.setattr(real_execute, "gpu_ready", lambda: True)
+    monkeypatch.setattr(real_execute, "_torch_dtype", lambda: "bf16")
+    calls: dict[str, object] = {}
+
+    class FakeGenerator:
+        def __init__(self, device: str):
+            pass
+
+        def manual_seed(self, seed: int):
+            return self
+
+    torch = types.ModuleType("torch")
+    torch.Generator = FakeGenerator
+    torch.cuda = types.SimpleNamespace(is_available=lambda: True)
+
+    class FakePipe:
+        def to(self, device: str):
+            pass
+
+        def __call__(self, **kwargs):
+            calls["kwargs"] = kwargs
+            return types.SimpleNamespace(frames=[[object(), object()]])
+
+    class FakeSanaImageToVideoPipeline:
+        @staticmethod
+        def from_pretrained(path: str, **kwargs):
+            calls["load"] = path
+            return FakePipe()
+
+    class FakeSanaVideoPipeline:
+        @staticmethod
+        def from_pretrained(path: str, **kwargs):
+            raise AssertionError(
+                "text-to-video must not load for an image-conditioned segment"
+            )
+
+    diffusers = types.ModuleType("diffusers")
+    diffusers.SanaImageToVideoPipeline = FakeSanaImageToVideoPipeline
+    diffusers.SanaVideoPipeline = FakeSanaVideoPipeline
+    utils = types.ModuleType("diffusers.utils")
+    utils.export_to_video = lambda _frames, path, fps: Path(path).write_bytes(
+        b"\x00\x00\x00\x18ftypisomdata"
+    )
+    monkeypatch.setitem(sys.modules, "torch", torch)
+    monkeypatch.setitem(sys.modules, "diffusers", diffusers)
+    monkeypatch.setitem(sys.modules, "diffusers.utils", utils)
+
+    buffer = io.BytesIO()
+    Image.new("RGB", (64, 36), (200, 40, 10)).save(buffer, format="PNG")
+    frame = "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode()
+    output = tmp_path / "segment-2.mp4"
+    ctx = video_base.VideoExecutionContext(
+        job_id="j2",
+        params=video_params.parse(
+            "image2video",
+            {
+                "modelId": "sana-video-2b-720p",
+                "prompt": "x",
+                "width": 854,
+                "height": 480,
+                "durationSeconds": 1,
+                "fps": 24,
+                "steps": 8,
+                "cfgScale": 3.5,
+                "sampler": "flow-dpm-solver",
+                "seed": 0,
+                "sourceImage": frame,
+                "continueFrom": {
+                    "priorJobId": "j1",
+                    "segmentIndex": 1,
+                    "segmentCount": 3,
+                },
+            },
+        ),
+        offload_strategy="cpu",
+        output_path=str(output),
+    )
+    result = real_execute.video_execute(ctx)
+
+    assert calls["load"] == str(weights)
+    assert result.extra["pipeline"] == "sana-image"
+    image = calls["kwargs"]["image"]
+    assert image.size == (calls["kwargs"]["width"], calls["kwargs"]["height"])
+    assert image.getpixel((0, 0)) == (200, 40, 10)
+    assert "frames" in calls["kwargs"] and "num_frames" not in calls["kwargs"]
+    assert isinstance(calls["kwargs"]["negative_prompt"], str)
 
 
 def test_sana_video_missing_class_is_runtime_not_ready(

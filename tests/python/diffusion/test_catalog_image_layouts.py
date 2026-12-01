@@ -37,9 +37,11 @@ CATALOG = REPO_ROOT / "core" / "registry" / "catalog.json"
 KNOWN_UNLOADABLE: frozenset[str] = frozenset()
 
 #: Models that do NOT go through `_load_text_pipe`, so its layout rules do not
-#: describe them: SAM2 is a segmentation utility with its own loader, and the
-#: INT4 variant is loaded by nunchaku from a single quantized file.
-EXEMPT_PREFIXES: tuple[str, ...] = ("sam2",)
+#: describe them: SAM2 is a segmentation utility with its own loader, the
+#: INT4 variant is loaded by nunchaku from a single quantized file, and
+#: TripoSplat is loaded by `splat_triposplat`, which requires its own five
+#: pinned files (tested in test_splat_triposplat.py).
+EXEMPT_PREFIXES: tuple[str, ...] = ("sam2", "triposplat")
 EXEMPT_SUFFIXES: tuple[str, ...] = ("-int4",)
 
 

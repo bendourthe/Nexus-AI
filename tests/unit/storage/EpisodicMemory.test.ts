@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { EpisodicMemory, recordToolEvent, recordDecisionEvent } from "../../../src/storage/EpisodicMemory.js";
-import type { EmbeddingClient } from "../../../src/storage/EmbeddingClient.js";
-import type { MemoryProvenance } from "../../../src/storage/MemoryLayers.types.js";
+import { EpisodicMemory, recordToolEvent, recordDecisionEvent } from "../../../modules/coding/storage/EpisodicMemory.js";
+import type { EmbeddingClient } from "../../../modules/coding/storage/EmbeddingClient.js";
+import type { MemoryProvenance } from "../../../modules/coding/storage/MemoryLayers.types.js";
 import { mockOf } from "../../helpers/factories.js";
 
 function makeProvenance(overrides?: Partial<MemoryProvenance>): MemoryProvenance {

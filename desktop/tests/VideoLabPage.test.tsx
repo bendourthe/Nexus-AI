@@ -24,6 +24,17 @@ import { STUDIO_PENDING_CAPTIONS } from "../src/components/agentState/captionRot
 
 const NO_MODELS = { list: async (): Promise<ListedModelDto[]> => [] };
 
+/**
+ * v2.17.0 T080 (WN-1): let the page's async loads (model list, explorer,
+ * enhancement polls) settle inside act before a test ends, so their state
+ * updates neither escape act nor land after the assertions they belong to.
+ */
+async function settle(): Promise<void> {
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(50);
+  });
+}
+
 function videoModels(extra: ListedModelDto[] = []): {
   lastSelection: {
     schemaVersion: 1;
@@ -93,7 +104,7 @@ describe("VideoLabPage (chat)", () => {
   beforeEach(() => vi.useFakeTimers({ shouldAdvanceTime: true }));
   afterEach(() => vi.useRealTimers());
 
-  it("renders the model selector, empty state, composer, and Advanced panel", () => {
+  it("renders the model selector, empty state, composer, and Advanced panel", async () => {
     render(
       <VideoLabPage
         client={new InMemoryVideoClient()}
@@ -102,6 +113,12 @@ describe("VideoLabPage (chat)", () => {
       />,
     );
     expect(screen.getByTestId("video-lab-page")).toBeInTheDocument();
+    // v2.17.0 T058: exactly one composer on the page.
+    expect(
+      document.querySelectorAll(
+        '[data-testid="media-composer-textarea"], [data-testid="coding-input-textarea"], [data-testid="chat-input-textarea"]',
+      ),
+    ).toHaveLength(1);
     expect(screen.getByTestId("video-model-select")).toBeInTheDocument();
     expect(
       screen
@@ -109,6 +126,8 @@ describe("VideoLabPage (chat)", () => {
         .querySelector('[data-testid="video-model-select"]'),
     ).toBeTruthy();
     // v2.2.9 Phase 3.1 (T007): no header at all until it has visible children.
+    // Initial render, before the model list answers: no empty chrome. The
+    // settled no-models and installed-models states are the next two tests.
     expect(
       screen.getByTestId("video-lab-page").querySelector(":scope > header"),
     ).toBeNull();
@@ -122,6 +141,7 @@ describe("VideoLabPage (chat)", () => {
         .querySelector('[data-testid="video-advanced-settings"]'),
     ).toBeTruthy();
     expect(screen.getByTestId("video-history-pane")).toBeInTheDocument();
+    await settle();
   });
 
   // v2.2.9 Phase 3.1 (T007): with models installed the top bar would be empty
@@ -171,13 +191,15 @@ describe("VideoLabPage (chat)", () => {
     expect(onGetMoreModels).toHaveBeenCalledTimes(1);
   });
 
-  it("drops the mode select (intent is attachment-inferred)", () => {
+  it("drops the mode select (intent is attachment-inferred)", async () => {
     render(
       <VideoLabPage
         client={new InMemoryVideoClient()}
         modelsClient={NO_MODELS}
       />,
     );
+    expect(screen.queryByTestId("video-mode")).toBeNull();
+    await settle();
     expect(screen.queryByTestId("video-mode")).toBeNull();
   });
 
@@ -531,7 +553,7 @@ describe("VideoLabPage (chat)", () => {
     expect(client.lastExtractInput).toBe("/tmp/clip.mp4");
   });
 
-  it("the selector's 'Get more models' entry fires the callback", () => {
+  it("the selector's 'Get more models' entry fires the callback", async () => {
     const onGetMoreModels = vi.fn();
     render(
       <VideoLabPage
@@ -544,6 +566,7 @@ describe("VideoLabPage (chat)", () => {
       target: { value: "__get_more_models__" },
     });
     expect(onGetMoreModels).toHaveBeenCalled();
+    await settle();
   });
 
   it("shows the shaping orb while a clip is pending", async () => {
@@ -897,7 +920,7 @@ describe("VideoLabPage (chat)", () => {
   // that previewer, so the round-trip they fed no longer has an entry point;
   // the prompt suffix stays wired for a future previewer.
 
-  it("lists an injected video session in the history pane", () => {
+  it("lists an injected video session in the history pane", async () => {
     const explorer = new InMemoryStudioExplorerClient("video");
     explorer.createSession({
       folderId: null,
@@ -912,6 +935,8 @@ describe("VideoLabPage (chat)", () => {
       />,
     );
     expect(screen.getByTestId("video-history-pane")).toBeInTheDocument();
+    expect(screen.getByText("Fox clip")).toBeInTheDocument();
+    await settle();
     expect(screen.getByText("Fox clip")).toBeInTheDocument();
   });
 
@@ -970,9 +995,12 @@ describe("VideoLabPage (chat)", () => {
     expect(
       (client.lastRequest?.request as { continueFrom?: { priorJobId: string } })
         .continueFrom,
-    ).toMatchObject({
+    ).toEqual({
+      // v2.17.0 T079: no MP4 path posing as a frame; the sidecar extracts the
+      // real last frame from the prior job's verified output.
       priorJobId: "mem-video-1",
-      lastFramePath: "/tmp/clip.mp4",
+      segmentIndex: 1,
+      segmentCount: 2,
     });
     await waitFor(() => {
       const session = explorer.listTree().sessions[0];
@@ -1063,6 +1091,7 @@ describe("VideoLabPage (chat)", () => {
   it("opens Enhance for an eligible clip and keeps original and enhanced downloads distinct", async () => {
     const client = new InMemoryVideoClient();
     const enhancement = new InMemoryVideoEnhancementClient();
+    const seenNames: string[] = [];
     render(
       <VideoLabPage
         client={client}
@@ -1071,6 +1100,16 @@ describe("VideoLabPage (chat)", () => {
         drainIntervalMs={20}
         enhancementPollIntervalMs={20}
         resolveMp4Url={(path) => `mock://${path}`}
+        chooseVideoDestination={async (name) => {
+          seenNames.push(name);
+          return {
+            requestId: seenNames.length,
+            capability: "video-export",
+            kind: "save-file",
+            state: "selected",
+            paths: [`C:\\Exports\\${name}`],
+          };
+        }}
       />,
     );
     client.scriptEvents("mem-video-1", [
@@ -1121,33 +1160,35 @@ describe("VideoLabPage (chat)", () => {
       ).toBeInTheDocument(),
     );
     expect(
-      screen.getByRole("button", { name: /download original video/i }),
+      screen.getByRole("button", { name: /save original video as/i }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: /download enhanced video/i }),
+      screen.getByRole("button", { name: /save enhanced video as/i }),
     ).toBeInTheDocument();
     expect(
       screen.queryByTestId(
         `video-enhance-video-enhancement-${queued!.childJobId}`,
       ),
     ).toBeNull();
-    const seen: string[] = [];
-    const originalClick = HTMLAnchorElement.prototype.click;
-    HTMLAnchorElement.prototype.click = function click() {
-      seen.push(this.download);
-    };
-    try {
+    // v2.17.0 T077: Save As (not an anchor download) keeps the two distinct.
+    expect(seenNames[0]).toBeUndefined();
+    await act(async () => {
       fireEvent.click(
-        screen.getByRole("button", { name: /download original video/i }),
+        screen.getByRole("button", { name: /save original video as/i }),
       );
+    });
+    await act(async () => {
       fireEvent.click(
-        screen.getByRole("button", { name: /download enhanced video/i }),
+        screen.getByRole("button", { name: /save enhanced video as/i }),
       );
-    } finally {
-      HTMLAnchorElement.prototype.click = originalClick;
-    }
-    expect(seen[0]).toMatch(/^nexus-video-original-/);
-    expect(seen[1]).toMatch(/^nexus-video-enhanced-/);
+    });
+    await waitFor(() => expect(client.saves).toHaveLength(2));
+    expect(seenNames[0]).toMatch(/^nexus-video-original-/);
+    expect(seenNames[1]).toMatch(/^nexus-video-enhanced-/);
+    expect(client.saves.map((save) => save.mp4Path)).toEqual([
+      "/tmp/clip.mp4",
+      "/tmp/enhanced.mp4",
+    ]);
     expect(screen.getAllByTestId(/^message-media-/)[0]).toHaveAttribute(
       "src",
       "mock:///tmp/clip.mp4",
@@ -1164,6 +1205,7 @@ describe("VideoLabPage (chat)", () => {
         ),
       ).toHaveAccessibleName("Copy workflow and provenance"),
     );
+    await settle();
   });
 
   it("still publishes a successful enhancement after the panel is closed", async () => {
@@ -1216,6 +1258,7 @@ describe("VideoLabPage (chat)", () => {
         screen.getByText(/separate synthesized file/i),
       ).toBeInTheDocument(),
     );
+    await settle();
   });
 
   it("shows enhancement children in the generation queue bar", async () => {

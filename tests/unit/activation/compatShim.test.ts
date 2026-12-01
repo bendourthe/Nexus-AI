@@ -1,10 +1,109 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import * as vscode from "vscode";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import {
   COMPAT_COMMAND_MAP,
+  LEGACY_VIEW_COMMAND_MAP,
   NEXUS_CODE_ALIAS_MAP,
   installCompatShim,
 } from "../../../src/activation/compatShim.js";
+
+/**
+ * Contributed IDs of the last pre-rename manifest (package.json at the parent
+ * of de219a58, gemma-code 0.32.1). Pinned here because CI clones are shallow
+ * and cannot read that commit.
+ */
+const PRE_RENAME = {
+  container: "gemma-code-sidebar",
+  views: ["gemma-code.chatView", "gemma-code.memoryPanel", "gemma-code.traceDashboard"],
+  commands: [
+    "gemma-code.ping",
+    "gemma-code.newChat",
+    "gemma-code.focusSidebar",
+    "gemma-code.openSession",
+    "gemma-code.detectGpu",
+    "gemma-code.hooks.editPlanModeHook",
+  ],
+} as const;
+
+interface Manifest {
+  contributes: {
+    commands: Array<{ command: string }>;
+    viewsContainers: { activitybar: Array<{ id: string }> };
+    views: Record<string, Array<{ id: string }>>;
+  };
+}
+
+describe("pre-rename manifest coverage", () => {
+  const manifest = JSON.parse(
+    readFileSync(resolve(__dirname, "../../../package.json"), "utf-8"),
+  ) as Manifest;
+  const contributedCommands = new Set(
+    manifest.contributes.commands.map((c) => c.command),
+  );
+  const containers = manifest.contributes.viewsContainers.activitybar.map((c) => c.id);
+  const views = Object.values(manifest.contributes.views).flatMap((v) =>
+    v.map((x) => x.id),
+  );
+  // Commands VS Code generates for the contributed container and views.
+  const generated = new Set([
+    ...containers.map((id) => `workbench.view.extension.${id}`),
+    ...views.map((id) => `${id}.focus`),
+  ]);
+  const forwards = new Map([...COMPAT_COMMAND_MAP, ...LEGACY_VIEW_COMMAND_MAP]);
+
+  it("forwards every pre-rename contributed command to a contributed command", () => {
+    for (const id of PRE_RENAME.commands) {
+      const target = forwards.get(id);
+      expect(target, id).toBeDefined();
+      expect(contributedCommands.has(target!), `${id} -> ${target}`).toBe(true);
+    }
+  });
+
+  it("forwards every pre-rename generated view and container command to a live one", () => {
+    const legacyGenerated = [
+      `workbench.view.extension.${PRE_RENAME.container}`,
+      ...PRE_RENAME.views.map((id) => `${id}.focus`),
+    ];
+    for (const id of legacyGenerated) {
+      const target = forwards.get(id);
+      expect(target, id).toBeDefined();
+      expect(generated.has(target!), `${id} -> ${target}`).toBe(true);
+    }
+  });
+
+  it("no longer contributes any pre-rename container, view or command id", () => {
+    expect(containers).not.toContain(PRE_RENAME.container);
+    for (const id of PRE_RENAME.views) expect(views).not.toContain(id);
+    for (const id of PRE_RENAME.commands) expect(contributedCommands.has(id)).toBe(false);
+  });
+
+  it("a legacy view focus command forwards and logs one deprecation line", () => {
+    const execMock = vi.fn().mockResolvedValue(undefined);
+    (vscode.commands as unknown as { executeCommand: typeof execMock }).executeCommand =
+      execMock;
+    const context = { subscriptions: [] as Array<{ dispose: () => void }> };
+    const channel = { appendLine: vi.fn() };
+    installCompatShim(
+      context as unknown as vscode.ExtensionContext,
+      channel as unknown as vscode.OutputChannel,
+    );
+    const calls = (vscode.commands.registerCommand as ReturnType<typeof vi.fn>).mock
+      .calls as ReadonlyArray<[string, (...args: unknown[]) => unknown]>;
+    const handler = calls.find(([id]) => id === "gemma-code.chatView.focus")?.[1];
+    expect(handler).toBeDefined();
+
+    handler!();
+    handler!();
+
+    expect(execMock).toHaveBeenCalledTimes(2);
+    expect(execMock).toHaveBeenCalledWith("nexus.coding.chatView.focus");
+    expect(channel.appendLine.mock.calls.map((c) => c[0])).toEqual([
+      "[deprecation] gemma-code.chatView.focus -> nexus.coding.chatView.focus",
+    ]);
+  });
+});
 
 describe("installCompatShim", () => {
   let context: { subscriptions: Array<{ dispose: () => void }> };
@@ -107,7 +206,9 @@ describe("installCompatShim", () => {
     // v1.15.0 Phase 7: the legacy gemma-code.* forwarders plus the new
     // nexus.code.* rename aliases.
     expect(context.subscriptions.length).toBe(
-      COMPAT_COMMAND_MAP.length + NEXUS_CODE_ALIAS_MAP.length,
+      COMPAT_COMMAND_MAP.length +
+        LEGACY_VIEW_COMMAND_MAP.length +
+        NEXUS_CODE_ALIAS_MAP.length,
     );
   });
 

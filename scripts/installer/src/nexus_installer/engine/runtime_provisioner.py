@@ -31,7 +31,7 @@ import sys
 import tarfile
 import tempfile
 import zipfile
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -315,41 +315,20 @@ def selection_snapshot_path() -> Path:
 
 
 def _ordered_selected_ids(state: InstallerState) -> list[str]:
-    raw = list(getattr(state, "selected_model_ids", None) or [])
-    selected = getattr(state, "selected_model", "") or ""
-    if not raw and selected:
-        raw = [selected]
-    ordered: list[str] = []
-    seen: set[str] = set()
-    for model_id in raw:
-        if model_id and model_id not in seen:
-            seen.add(model_id)
-            ordered.append(model_id)
-    return ordered
+    from nexus_installer.engine.model_router import resolve_selected_models
+
+    return resolve_selected_models(state)
 
 
 #: The picker tasks the sidecar snapshot carries a recommendation for.
-_SNAPSHOT_TASKS: tuple[str, ...] = ("chat", "agentic", "image", "video")
-
-# Mirror of the picker's `TASK_TO_TAB` / `CATALOG_TYPE_TO_TAB`; embeddings are
-# their own tab and never a chat recommendation.
-_SNAPSHOT_TASK_TO_TAB: dict[str, str] = {
-    "chat": "chat",
-    "agentic": "agentic",
-    "embed": "embeddings",
-    "image": "image",
-    "video": "video",
-    "audio": "audio",
-    "document": "document",
-}
-_SNAPSHOT_TYPE_TO_TAB: dict[str, str] = {
-    "llm": "chat",
-    "embed": "embeddings",
-    "image": "image",
-    "video": "video",
-    "audio": "audio",
-    "document": "document",
-}
+_SNAPSHOT_TASKS: tuple[str, ...] = (
+    "chat",
+    "agentic",
+    "image",
+    "video",
+    "audio",
+    "document",
+)
 
 
 def _snapshot_entry_tabs(entry: dict[str, object]) -> set[str]:
@@ -358,20 +337,20 @@ def _snapshot_entry_tabs(entry: dict[str, object]) -> set[str]:
     A chat model with ``agentic: true`` also sits on the Agentic tab, exactly
     as the picker (and desktop ``catalogTabsFor``) place it.
     """
-    tab = _SNAPSHOT_TASK_TO_TAB.get(str(entry.get("task") or ""))
-    if tab is None:
-        tab = _SNAPSHOT_TYPE_TO_TAB.get(str(entry.get("type") or ""))
-    if tab is None:
-        return set()
-    tabs = {tab}
-    if tab == "chat" and bool(entry.get("agentic")):
-        tabs.add("agentic")
-    return tabs
+    from nexus_installer.catalog_facts import model_task_tabs
+
+    if "agentic" in entry and not isinstance(entry["agentic"], bool):
+        raise ValueError("Invalid Agentic flag; repair the model catalog.")
+    return set(model_task_tabs(entry))
 
 
 def _snapshot_recommendation_tier(entry: dict[str, object]) -> int:
     """0 required, 1 recommended, 2 otherwise -- the picker's card tiers."""
     tags = entry.get("tags") or ()
+    if not isinstance(tags, (list, tuple)) or any(
+        not isinstance(tag, str) for tag in tags
+    ):
+        raise ValueError("Invalid catalog tags; repair the catalog before retrying.")
     if "required" in tags:
         return 0
     if "recommended" in tags:
@@ -391,7 +370,9 @@ def _recommended_by_task(ordered_ids: list[str]) -> dict[str, str]:
     recommended, other), then newest release, then selection order. Embedding
     models are never a chat recommendation.
     """
-    catalog: dict[str, object] = {}
+    if not ordered_ids:
+        return {}
+    catalog: Mapping[str, dict[str, object]] = {}
     try:
         from nexus_installer.engine.model_router import (
             default_catalog_path,
@@ -399,8 +380,12 @@ def _recommended_by_task(ordered_ids: list[str]) -> dict[str, str]:
         )
 
         catalog = load_catalog_index(default_catalog_path())
-    except (OSError, ImportError, TypeError, ValueError):
-        catalog = {}
+        if not catalog:
+            raise ValueError("Model catalog is missing, invalid, or empty.")
+    except (OSError, ImportError, TypeError, ValueError) as error:
+        raise ValueError(
+            "Model catalog unavailable; repair it before writing model ownership."
+        ) from error
     from nexus_installer.catalog_tab_sort import release_ordinal
 
     recommended: dict[str, str] = {}
@@ -408,7 +393,7 @@ def _recommended_by_task(ordered_ids: list[str]) -> dict[str, str]:
         best_id: str | None = None
         best_key: tuple[int, int, int] | None = None
         for index, model_id in enumerate(ordered_ids):
-            entry = catalog.get(model_id) if isinstance(catalog, dict) else None
+            entry = catalog.get(model_id)
             if not isinstance(entry, dict) or task not in _snapshot_entry_tabs(entry):
                 continue
             key = (
@@ -425,27 +410,121 @@ def _recommended_by_task(ordered_ids: list[str]) -> dict[str, str]:
 
 def write_selection_snapshot(state: InstallerState, log: LogFn) -> bool:
     """Atomically write the installer selection snapshot the sidecar reads."""
-    ordered = _ordered_selected_ids(state)
-    payload = {
-        "schemaVersion": 1,
-        "orderedIds": ordered,
-        "recommendedByTask": _recommended_by_task(ordered),
-        "downloadedSinceInstall": [],
-    }
     target = selection_snapshot_path()
+    tmp_name: str | None = None
+    lock_path = target.with_name(f"{target.name}.lock")
+    lock_fd: int | None = None
     try:
+        ordered = _ordered_selected_ids(state)
+        recommendations = _recommended_by_task(ordered)
         target.parent.mkdir(parents=True, exist_ok=True)
+        lock_fd = os.open(lock_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        before = target.read_bytes() if target.exists() else None
+        downloads: list[str] = []
+        if before is not None:
+            existing: object = json.loads(before)
+            if (
+                not isinstance(existing, dict)
+                or type(existing.get("schemaVersion")) is not int
+                or existing.get("schemaVersion") != 1
+                or not set(existing).issubset(
+                    {
+                        "schemaVersion",
+                        "orderedIds",
+                        "recommendedByTask",
+                        "downloadedSinceInstall",
+                    }
+                )
+            ):
+                raise ValueError(
+                    "Invalid selected-models.json; restore valid ownership first."
+                )
+            previous_recommendations = existing.get("recommendedByTask", {})
+            if not isinstance(previous_recommendations, dict) or any(
+                key not in _SNAPSHOT_TASKS
+                or not isinstance(value, str)
+                or not value
+                or value != value.strip()
+                or "\x00" in value
+                for key, value in previous_recommendations.items()
+            ):
+                raise ValueError(
+                    "Invalid ownership recommendations; existing bytes were preserved."
+                )
+            for field in ("orderedIds", "downloadedSinceInstall"):
+                values = existing.get(
+                    field, [] if field == "downloadedSinceInstall" else None
+                )
+                if not isinstance(values, list) or any(
+                    not isinstance(value, str)
+                    or not value
+                    or value != value.strip()
+                    or "\x00" in value
+                    for value in values
+                ):
+                    raise ValueError(
+                        f"Invalid ownership field {field}; bytes were preserved."
+                    )
+                if field == "downloadedSinceInstall":
+                    downloads = list(values)
+        payload = {
+            "schemaVersion": 1,
+            "orderedIds": ordered,
+            "recommendedByTask": recommendations,
+            "downloadedSinceInstall": downloads,
+        }
         fd, tmp_name = tempfile.mkstemp(
             prefix="selected-models-", suffix=".json.tmp", dir=str(target.parent)
         )
         with os.fdopen(fd, "w", encoding="utf-8") as fh:
             json.dump(payload, fh, indent=2)
             fh.write("\n")
+            fh.flush()
+            os.fsync(fh.fileno())
+        current = target.read_bytes() if target.exists() else None
+        if current != before:
+            raise ValueError(
+                "Model ownership changed; newer bytes preserved. Reload and retry."
+            )
         os.replace(tmp_name, target)
         log(f"Selection snapshot written to {target}", "success")
         return True
-    except OSError as e:
+    except FileExistsError:
+        log(
+            "Model ownership is busy; wait and retry. Existing bytes were preserved.",
+            "error",
+        )
+        return False
+    except (OSError, ValueError, TypeError) as e:
         log(f"Could not write selected-models.json: {e}", "error")
+        return False
+    finally:
+        if tmp_name is not None:
+            Path(tmp_name).unlink(missing_ok=True)
+        if lock_fd is not None:
+            os.close(lock_fd)
+            lock_path.unlink(missing_ok=True)
+
+
+def provision_media_tools(payload_dir: Path | None, log: LogFn) -> bool:
+    """The current wizard's managed encoder path, independent of system PATH."""
+    from nexus_installer.engine.ffmpeg_provisioner import (
+        FfmpegProvisioner,
+        runtime_ffmpeg_root,
+    )
+    from nexus_installer.engine.media_resources import verify_media_resources
+
+    if payload_dir is not None:
+        provisioner = FfmpegProvisioner(payload_dir)
+        return provisioner.install(log) and provisioner.verify(log)
+    try:
+        verify_media_resources(runtime_ffmpeg_root())
+        return True
+    except (OSError, ValueError) as exc:
+        log(
+            f"Managed media tools are not ready: {exc}. Reinstall the bundled runtime.",
+            "warn",
+        )
         return False
 
 
@@ -500,6 +579,7 @@ class RuntimeProvisioner:
         progress: Callable[[float], None] | None = None,
     ) -> bool:
         node = provision_node(self._payload_dir, log)
+        media_ok = provision_media_tools(self._payload_dir, log)
         diffusion_cwd = provision_runtimes_sources(log)
         diffusion = DiffusionProvisionResult(
             status="not_requested",
@@ -542,9 +622,9 @@ class RuntimeProvisioner:
         snapshot_ok = write_selection_snapshot(state, log)
         if not snapshot_ok:
             log(
-                "Selection snapshot was not written; pickers may show leftover "
-                "models from a previous install until this file exists.",
-                "warn",
+                "Model ownership was not saved; pickers cannot use this selection. "
+                "Retry after repairing the snapshot error above.",
+                "error",
             )
         if node is None:
             log(
@@ -558,7 +638,17 @@ class RuntimeProvisioner:
             # Node and runtime.json still exist so chat can start. Selected
             # image/video capability is a required failure, not a successful run.
             return False
-        return wrote
+        return (
+            wrote
+            and snapshot_ok
+            and (
+                media_ok
+                or (
+                    self._payload_dir is None
+                    and not self._selection_requires_diffusion(state)
+                )
+            )
+        )
 
 
 __all__ = [

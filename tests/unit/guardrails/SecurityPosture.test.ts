@@ -12,7 +12,7 @@ import {
 import { shouldRequireConfirmation } from "../../../modules/coding/guardrails/PermissionTiers.js";
 import { HARD_DENIALS } from "../../../modules/coding/guardrails/policy.js";
 import { classifyAction, ActionRisk } from "../../../modules/coding/guardrails/ActionClassifier.js";
-import type { ToolCall } from "../../../src/tools/types.js";
+import type { ToolCall } from "../../../modules/coding/tools/types.js";
 
 describe("SecurityPosture", () => {
   it("parses known ids and defaults unknown to standard", () => {

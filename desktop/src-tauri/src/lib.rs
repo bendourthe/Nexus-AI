@@ -9,6 +9,7 @@
 
 pub mod sidecar;
 mod export;
+mod dialog_paths;
 mod window_capture;
 
 use serde_json::{json, Value};
@@ -33,6 +34,25 @@ async fn ipc_call(
     method: String,
     params: Value,
 ) -> Result<Value, String> {
+    ipc_request(&state, method, params, None).await
+}
+
+#[tauri::command]
+async fn ipc_stream(
+    state: tauri::State<'_, AppState>,
+    method: String,
+    params: Value,
+    on_event: tauri::ipc::Channel<Value>,
+) -> Result<Value, String> {
+    ipc_request(&state, method, params, Some(on_event)).await
+}
+
+async fn ipc_request(
+    state: &AppState,
+    method: String,
+    params: Value,
+    on_event: Option<tauri::ipc::Channel<Value>>,
+) -> Result<Value, String> {
     let handle = {
         let guard = state.sidecar.lock().map_err(|e| e.to_string())?;
         guard.clone()
@@ -40,7 +60,9 @@ async fn ipc_call(
     let Some(handle) = handle else {
         return Err("sidecar-not-running".to_string());
     };
-    Sidecar::request(&handle, &method, params)
+    Sidecar::request_stream(&handle, &method, params, on_event.map(|channel| {
+        std::sync::Arc::new(move |value| channel.send(value).map_err(|e| e.to_string())) as sidecar::EventSink
+    }))
         .await
         .map_err(|e| e.to_string())
 }
@@ -376,9 +398,11 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             ipc_call,
+            ipc_stream,
             sidecar_status,
             sidecar_restart,
             canonicalize_workspace_roots,
+            dialog_paths::canonicalize_dialog_selection,
             default_workspace_root,
             export::export_diagram
         ])

@@ -31,6 +31,7 @@ import { foldModelId } from "../../../../core/registry/modelAliases";
 import { planVideoContinuation } from "../../../../core/video/continuation";
 import type { DiffusionTierId } from "../../../../core/config/DiffusionTier";
 import { defaultMemoryBudget, validateMemoryBudget } from "../../../../core/config/diffusionBudget";
+import { runtimeSampler, videoTierDefaults } from "../../shared/studio/tierDefaults";
 import type { VideoMode } from "./videoClient";
 
 export interface VideoFormValues {
@@ -164,6 +165,7 @@ export function VideoPromptForm({
 }: VideoPromptFormProps): JSX.Element {
   const [values, setValues] = useState<VideoFormValues>({
     ...DEFAULT_VIDEO_FORM_VALUES,
+    ...videoTierDefaults(diffusionTier, initial?.modelId ?? availableModels[0]?.id ?? DEFAULT_VIDEO_FORM_VALUES.modelId),
     ...initial,
   });
   const skipFirstEffect = useRef(true);
@@ -415,7 +417,7 @@ export function VideoPromptForm({
               disabled={disabled}
               onChange={(e) => update("sampler", e.target.value)}
             >
-              {(caps.samplers.length > 0 ? caps.samplers : SAMPLERS).map((s) => (
+              {(caps.samplers.length > 0 ? caps.samplers.map(runtimeSampler) : SAMPLERS).map((s) => (
                 <option key={s} value={s}>
                   {s}
                 </option>

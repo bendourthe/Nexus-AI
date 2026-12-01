@@ -1,0 +1,327 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-05T16:19:03.648Z",
+  "task": "T016",
+  "originalTaskId": "T003",
+  "requirements": [
+    "DF-154",
+    "DF-155",
+    "BG-4"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "Qualify already-migrated active storage owners, retain explicit compatibility helpers truthfully, correct all legacy UI/runtime sunset hints and unsupported doctor copy claims, and preserve secret protection for the legacy storage alias."
+    },
+    "qualification": {
+      "owner": "T016",
+      "state": "observed",
+      "scope": "Eight assigned source/compatibility predicates, actual compiled filesystem/alias/tool/hook/doctor controls, source inventory and meaningful existing owner suites."
+    },
+    "globalAcceptance": {
+      "state": "OPEN",
+      "scope": "Original/native requirement states retained for final reconciliation; no installed UI, native POSIX host or final release acceptance implied."
+    }
+  },
+  "source": {
+    "branch": "codex/v217-local-agent-completion",
+    "baseHead": "0ae0908d880bb4ae44ada2abb08fedd37cc97059",
+    "files": {
+      "core/storage/StorageMigration.ts": "8112d53fcaa0c5f0957be8a48c653fbaf13024c5771a79b803a7b84ee47b2f8f",
+      "core/storage/paths.ts": "881c52c980e6a49aa6836256aebfa8fa4a33cc020a3a1827095ccda7eca30de7",
+      "core/diagnostics/DoctorReport.ts": "71deaa077c9ce1a3680ec5c2cf5945a1ebcc9b763df43fc3f3ed835b572abf9b",
+      "modules/coding/config/SettingsCompat.ts": "c1396623ee9bd47f06b726149da10ff60b4a0d04fb292e6842119833f741083c",
+      "modules/coding/config/settingsKeyMap.ts": "90593f987f36fb69bef77cd022ec692932ebd7d2386cd0a7eab832b47a4e1393",
+      "modules/coding/utils/secretPaths.ts": "647a6bd0b885a628dbd93e2f1690ac72f5d52707d59c37a6bf75314c44fe7a9a",
+      "scripts/hooks/lib/secret-paths.mjs": "b0f0c0d98942312a435c53af87afb020f0db871c56142317abbde565e9d8b5ed",
+      "scripts/installer/src/nexus_installer/engine/storage_migration.py": "377e5d598c690818f7f12e72442eac1600b60285523df3a282351a3c11c71cf2",
+      "package.json": "6bc8bac1725e59b3dd047b07def15546b2fa796d7758a02d25320fae1ed79f5e",
+      "tests/unit/config/SettingsCompat.test.ts": "7f5ef8c8221f45a3f2a7a083dc356b9cf3e20b74b54bec3bf40a09c249b37c9c",
+      "tests/integration/storage/legacy-path-compatibility.test.ts": "eb532fcfefd22edba58a0a293739a17fdd7e53f51a6957bbaabfe786bf3512b8",
+      "docs/reference/storage-compatibility.md": "ee42b8751398930a0a4be81514f752f0743aeebe5e75068e3b8126f1ad65810f",
+      "docs/reference/cli/doctor.md": "7b013d216d6da5ebcc94964fcec17e812c1488dba1e3a6b9e46b51d1d17c353c"
+    },
+    "historicOwnerHashes": {
+      "src/storage/MemoryFiles.ts": "789e4566f941cb761b170dfcca4770cfa4914fad58c8076631fd5d50f9e38bd4",
+      "modules/coding/skills/SkillLoader.ts": "d6295b8cd5e73fca689d63a2ba77563ba265994fb807755e8de786edf4469fc5",
+      "modules/coding/skills/SkillMetrics.ts": "cbbbe6b0123c4436528e85a92f84e303e1271abb1f486f01202ece0b0758906d",
+      "modules/coding/skills/CurationLoop.ts": "49fae98c4201d5dc43073da417093f194defa79388c2a47cc4fba67bc6d73bb1",
+      "modules/coding/skills/WorkflowDetector.ts": "ea2a1086aff0af560d793501f6406bec5c7685d66e2e1fd668dbd7cfc7a2bdf7",
+      "modules/coding/mcp/McpManager.ts": "378b1452cb294b7465b18f2fc07256f20fb5c64859929a74574ab3bece60dbd2",
+      "modules/coding/chat/ImprovementHook.ts": "89da6cc0c2e661c601159c9904517574cb98ccf358b2a822119ee3ddb768926f",
+      "modules/coding/observability/TraceFile.ts": "32707cd77669329b5fec15316b0e785e99ae611d32d5e7f1ddc002c6bad5adcd",
+      "src/storage/PlanArchive.ts": "5e34364041567d33bb5897177db96f3397b1073dde518ba2c51151801be0f7e6",
+      "src/panels/webview/render/quickLabels.ts": "56cd4f15788d2853271acdf74dcb31a5dcdd407bdefd7d1258a742fb66870448",
+      "src/tools/handlers/webCache.ts": "b71faefb23de5555b5642902a5fcb2230bc7c89c1d8b30ee9c04c6acf05146bd",
+      "src/storage/MemoryHealthCheck.ts": "5ec462a035e0f8c5f3a723a4a286667aa4912528d44b04ec3e213cf967a1e26f",
+      "src/tools/OutputRedirector.ts": "27ce6422756246bb9fcac2a0c9fb3119e73625f2f420cb865bfc386a58286204",
+      "src/storage/dbPermissions.ts": "b861f429d38538e265a29d1a82180e82f02f7bce83f1798f81334a61257f4163"
+    },
+    "sidecarBundle": {
+      "path": "desktop/sidecar/dist/main.js",
+      "sha256": "d61416570f0c39dfa8c39ea49f6e6d41c039b73c13fd63c41ad3dd7f70bf747a"
+    }
+  },
+  "inventory": {
+    "activeOwners": "The 14 historical owners already use canonical home/workspace paths or documented purpose-specific outputs/delegated stores. No legacy-root default writer was found in the literal/helper-call inventory. No adjacent canonical-path refactor was performed.",
+    "retainedReferences": [
+      "Explicit TS/Python legacy filesystem import APIs and path helpers",
+      "Read-only Doctor inventory and CLI legacy-home override",
+      "NexusIgnore legacy directory exclusion",
+      "Legacy extension identifier compatibility detection",
+      "Runtime/repository-hook storage-alias secret classification",
+      "Compatibility tests and historical documentation"
+    ],
+    "retentionDecision": "Keep both explicit filesystem helpers and their tests. Neither is wired into current startup. Supported-upgrade removal criteria have not been established; no helper or user legacy directory was removed.",
+    "settings": {
+      "mappedRuntimeAliases": 65,
+      "legacyManifestProperties": 58,
+      "hintsCorrected": 58,
+      "canonicalPathDescriptionsCorrected": 3,
+      "propertyNamesTypesDefaultsAndMappingUnchanged": true,
+      "note": "Existing canonical names without separate Settings UI properties were not turned into new settings."
+    },
+    "secretProtection": "Retain the generated canonical secret list unchanged; classify the .gemma-code directory alias against canonical protections while also checking original user deny patterns. No nexus.security.toml edit or global-hook installation."
+  },
+  "predicateObservations": [
+    {
+      "address": "BG-4#predicate-1",
+      "requirementId": "BG-4",
+      "rawPredicateRef": "frozen-map#/requirements/165/acceptanceAssignments/0/predicate",
+      "rawPredicateSha256": "223d4130b4538afa4d5ccc4e3e0f2c6ab805d8f0c335d314d42492eabbfdc889",
+      "implementationOwner": "T016",
+      "implementationRole": "implementation-contract",
+      "qualificationOwner": "T016",
+      "finalByteOwner": null,
+      "interpretationRef": null,
+      "localImplementationExit": "Contract/control proof only; does not satisfy an assigned later installed/hardware predicate.",
+      "globalClosureRule": "Required acceptance remains unresolved until the designated qualification succeeds; original opt-in/retirement conditions govern interpretation.",
+      "state": "observed",
+      "evidence": "Current source inventory plus exact compiled receipt and regression/owner suites."
+    },
+    {
+      "address": "BG-4#predicate-2",
+      "requirementId": "BG-4",
+      "rawPredicateRef": "frozen-map#/requirements/165/acceptanceAssignments/1/predicate",
+      "rawPredicateSha256": "07764a2e4a1a8dfd6c05e5699c62d161fac98e1ac99f4278b5e469915b55c6a7",
+      "implementationOwner": "T016",
+      "implementationRole": "implementation-contract",
+      "qualificationOwner": "T016",
+      "finalByteOwner": null,
+      "interpretationRef": null,
+      "localImplementationExit": "Contract/control proof only; does not satisfy an assigned later installed/hardware predicate.",
+      "globalClosureRule": "Required acceptance remains unresolved until the designated qualification succeeds; original opt-in/retirement conditions govern interpretation.",
+      "state": "observed",
+      "evidence": "Current source inventory plus exact compiled receipt and regression/owner suites."
+    },
+    {
+      "address": "DF-154#predicate-1",
+      "requirementId": "DF-154",
+      "rawPredicateRef": "frozen-map#/requirements/251/acceptanceAssignments/0/predicate",
+      "rawPredicateSha256": "b8218607ba8ed0740a4859220cda842895af9c8ad8379403fe7e03892f457832",
+      "implementationOwner": "T016",
+      "implementationRole": "implementation-contract",
+      "qualificationOwner": "T016",
+      "finalByteOwner": null,
+      "interpretationRef": null,
+      "localImplementationExit": "Contract/control proof only; does not satisfy an assigned later installed/hardware predicate.",
+      "globalClosureRule": "Required acceptance remains unresolved until the designated qualification succeeds; original opt-in/retirement conditions govern interpretation.",
+      "state": "observed",
+      "evidence": "Current source inventory plus exact compiled receipt and regression/owner suites."
+    },
+    {
+      "address": "DF-154#predicate-2",
+      "requirementId": "DF-154",
+      "rawPredicateRef": "frozen-map#/requirements/251/acceptanceAssignments/1/predicate",
+      "rawPredicateSha256": "9daa58f28917b9e72152267e0041644c5c21f34395a001d3cd2d2600910b0f27",
+      "implementationOwner": "T016",
+      "implementationRole": "implementation-contract",
+      "qualificationOwner": "T016",
+      "finalByteOwner": null,
+      "interpretationRef": null,
+      "localImplementationExit": "Contract/control proof only; does not satisfy an assigned later installed/hardware predicate.",
+      "globalClosureRule": "Required acceptance remains unresolved until the designated qualification succeeds; original opt-in/retirement conditions govern interpretation.",
+      "state": "observed",
+      "evidence": "Current source inventory plus exact compiled receipt and regression/owner suites."
+    },
+    {
+      "address": "DF-154#predicate-3",
+      "requirementId": "DF-154",
+      "rawPredicateRef": "frozen-map#/requirements/251/acceptanceAssignments/2/predicate",
+      "rawPredicateSha256": "daf51958d0377f1681c10e4a536338211c33e6af959657718c4341100349ac44",
+      "implementationOwner": "T016",
+      "implementationRole": "implementation-contract",
+      "qualificationOwner": "T016",
+      "finalByteOwner": null,
+      "interpretationRef": null,
+      "localImplementationExit": "Contract/control proof only; does not satisfy an assigned later installed/hardware predicate.",
+      "globalClosureRule": "Required acceptance remains unresolved until the designated qualification succeeds; original opt-in/retirement conditions govern interpretation.",
+      "state": "observed",
+      "evidence": "Current source inventory plus exact compiled receipt and regression/owner suites."
+    },
+    {
+      "address": "DF-155#predicate-1",
+      "requirementId": "DF-155",
+      "rawPredicateRef": "frozen-map#/requirements/252/acceptanceAssignments/0/predicate",
+      "rawPredicateSha256": "7783f6aa198762b2c5f6019d2fc679074631e4ccea70c789c95d7f5051375155",
+      "implementationOwner": "T016",
+      "implementationRole": "implementation-contract",
+      "qualificationOwner": "T016",
+      "finalByteOwner": null,
+      "interpretationRef": null,
+      "localImplementationExit": "Contract/control proof only; does not satisfy an assigned later installed/hardware predicate.",
+      "globalClosureRule": "Required acceptance remains unresolved until the designated qualification succeeds; original opt-in/retirement conditions govern interpretation.",
+      "state": "observed",
+      "evidence": "Current source inventory plus exact compiled receipt and regression/owner suites."
+    },
+    {
+      "address": "DF-155#predicate-2",
+      "requirementId": "DF-155",
+      "rawPredicateRef": "frozen-map#/requirements/252/acceptanceAssignments/1/predicate",
+      "rawPredicateSha256": "5863d5fa5b6a952bf7b6b562b145d21160915e991b955a679590baae079fff10",
+      "implementationOwner": "T016",
+      "implementationRole": "implementation-contract",
+      "qualificationOwner": "T016",
+      "finalByteOwner": null,
+      "interpretationRef": null,
+      "localImplementationExit": "Contract/control proof only; does not satisfy an assigned later installed/hardware predicate.",
+      "globalClosureRule": "Required acceptance remains unresolved until the designated qualification succeeds; original opt-in/retirement conditions govern interpretation.",
+      "state": "observed",
+      "evidence": "Current source inventory plus exact compiled receipt and regression/owner suites."
+    },
+    {
+      "address": "DF-155#predicate-3",
+      "requirementId": "DF-155",
+      "rawPredicateRef": "frozen-map#/requirements/252/acceptanceAssignments/2/predicate",
+      "rawPredicateSha256": "f6acfda3b874c49dfe0172560bd79950ad560f683991bf396b78a541e27f66ce",
+      "implementationOwner": "T016",
+      "implementationRole": "implementation-contract",
+      "qualificationOwner": "T016",
+      "finalByteOwner": null,
+      "interpretationRef": null,
+      "localImplementationExit": "Contract/control proof only; does not satisfy an assigned later installed/hardware predicate.",
+      "globalClosureRule": "Required acceptance remains unresolved until the designated qualification succeeds; original opt-in/retirement conditions govern interpretation.",
+      "state": "observed",
+      "evidence": "Current source inventory plus exact compiled receipt and regression/owner suites."
+    }
+  ],
+  "checks": {
+    "tests": {
+      "compat-security-green": {
+        "path": "C:/Users/bdour/AppData/Local/Temp/v217-t016-compat-security-green.json",
+        "sha256": "1ab1ced7225b3790870f8e21152e0da5670189011bf24bbcdb558344b096a11d",
+        "passed": 144,
+        "skipped": 0,
+        "failed": 0,
+        "exit": 0
+      },
+      "storage-related": {
+        "path": "C:/Users/bdour/AppData/Local/Temp/v217-t016-storage-related.json",
+        "sha256": "f352a844ebfef9a17abbd1f7165eed7e9d272a562c86d669c261801031db1b08",
+        "passed": 173,
+        "skipped": 2,
+        "failed": 0,
+        "exit": 0
+      }
+    },
+    "totalTypeScriptPassed": 317,
+    "totalTypeScriptSkipped": 2,
+    "python": {
+      "command": "From scripts/installer: python -m pytest -q -o pythonpath=src tests/test_storage_migration.py",
+      "passed": 5,
+      "failed": 0,
+      "exit": 0,
+      "log": "C:/Users/bdour/AppData/Local/Temp/v217-t016-python-final.log",
+      "sha256": "2bd983f10757d6bec98ecfdc8652ce75d3a839eca08d8392732e9fac90139a9b"
+    },
+    "rootBuildExit": 0,
+    "desktopTypeExit": 0,
+    "sidecarBuildExit": 0,
+    "moduleEslintExit": 0,
+    "pythonRuffExit": 0,
+    "safetySurfaceSyncExit": 0,
+    "diffCheckExit": 0,
+    "scope": "Core and tests are outside the existing root ESLint selection; TypeScript builds and direct controls cover those paths. No current whole-tree coverage claim after the phase-2 checkpoint."
+  },
+  "functional": {
+    "path": "C:/Users/bdour/AppData/Local/Temp/v217-t016-compiled-receipt.json",
+    "sha256": "36f2c56f9f53a2b2ef9fe508bf4f7d06429105fcd0826817ed542875bfbb00fd",
+    "boundary": "Actual compiled filesystem compatibility helper/default PlanArchive, compiled SettingsCompat, default guarded read_file, repository hook subprocess and public doctor JSON CLI; isolated HOME/USERPROFILE only, no VS Code substitute",
+    "observations": {
+      "canonicalRoot": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t016-owned-profile-czIaCP\\.nexus",
+      "legacyRoot": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t016-owned-profile-czIaCP\\.gemma-code",
+      "legacyBytesPreserved": true,
+      "retryPreservedNewCanonicalBytes": true,
+      "archiveVersionPath": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t016-owned-profile-czIaCP\\.nexus\\plans\\storage-contract\\path-proof\\0001.md",
+      "aliasesVerified": 65,
+      "settingKeysTypesDefaultsUnchanged": true,
+      "secretRefusals": [
+        {
+          "directory": ".nexus",
+          "toolSuccess": false,
+          "output": "",
+          "hookTool": "Write",
+          "hookExit": 2,
+          "hookReason": "BLOCKED: Write target matches the secret-path denylist: .nexus/mcp.json",
+          "canaryNotReturned": true
+        },
+        {
+          "directory": ".gemma-code",
+          "toolSuccess": false,
+          "output": "",
+          "hookTool": "Write",
+          "hookExit": 2,
+          "hookReason": "BLOCKED: Write target matches the secret-path denylist: .gemma-code/mcp.json",
+          "canaryNotReturned": true
+        }
+      ],
+      "ordinaryReadAllowed": true,
+      "doctorExit": 0,
+      "doctorFinding": {
+        "category": "legacy-state",
+        "severity": "warn",
+        "title": "Legacy ~/.gemma-code/ data root still present",
+        "detail": "A real ~/.gemma-code/ directory remains (250 B, 3 file(s)). Its presence does not prove a complete migration to ~/.nexus/.",
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t016-owned-profile-czIaCP\\.gemma-code",
+        "sizeBytes": 250,
+        "suggestion": "Keep this directory until its contents have been compared with ~/.nexus/ and any external readers have been checked."
+      },
+      "doctorReadOnly": true
+    }
+  },
+  "negativeControls": [
+    {
+      "path": "C:/Users/bdour/AppData/Local/Temp/v217-t016-compat-red.json",
+      "sha256": "bb3609efb49a735423717f6062590ca70e6d79ea518016a67fc7a7f2388b5f68",
+      "passed": 1,
+      "failed": 68,
+      "reason": "Expired runtime/schema sunset claims and unsupported doctor already-copied claim reproduced; the original Windows retention control already passed."
+    },
+    {
+      "path": "C:/Users/bdour/AppData/Local/Temp/v217-t016-secret-red.json",
+      "sha256": "3a4492e3cfd60b1ba5e26a44afa3f6fd6cc59ab398f3794c2da792a5f3ab5054",
+      "failed": 1,
+      "reason": "Actual runtime matcher did not protect the legacy MCP storage alias before correction; other cases were not selected for this focused red run."
+    }
+  ],
+  "retainedExecutionFindings": [
+    "First Python invocations lacked installer source import configuration; corrected with the existing pytest pythonpath option. No dependency installed.",
+    "The first compiled hook probe used Read, outside that optional hook's Bash/Write/Edit scope. The second used Write with a repository workspace root instead of the disposable profile. Both logs are retained; the final scoped Write probe passed on secret-deny grounds. Read protection was separately observed through the actual default runtime read_file tool.",
+    "Ruff initially found three new long Python lines; corrected with separate short header paragraphs and adjacent string literals, with no warning suppression.",
+    "MemoryFiles imports the VS Code host. Its existing real-filesystem suite uses the documented test adapter; standalone compiled proof uses host-independent PlanArchive/core APIs without replacing VS Code."
+  ],
+  "scope": {
+    "paidCalls": 0,
+    "modelAdmissionsOrDefaultsChanged": 0,
+    "runtimeSettingsAdded": 0,
+    "globalHooksOrKeysChanged": 0,
+    "userDataDeletedOrOverwritten": 0,
+    "automaticMigrationAdded": false,
+    "signedApprovalEdits": 0,
+    "remoteCIOrPublication": 0,
+    "devlogTouched": false,
+    "unobserved": "Native Settings UI, installed candidate and actual POSIX host behavior are not qualified here."
+  },
+  "constructionDebt": "Existing canonical writers retained; compatibility text corrected; a small directory-alias classification correction in the two established matchers; no replacement migrator or settings system."
+}

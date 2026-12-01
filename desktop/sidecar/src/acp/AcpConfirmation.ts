@@ -18,7 +18,7 @@ import { createParkingConfirm } from "../../../../modules/coding/autonomy/parkin
 import { ActionRisk, classifyAction } from "../../../../modules/coding/guardrails/ActionClassifier.js";
 import type { HeadlessConfirmFn } from "../../../../modules/coding/runtime/headlessGuards.js";
 import { PermissionTier, resolveTier } from "../../../../modules/coding/runtime/headlessGuards.js";
-import type { ToolCall } from "../../../../src/tools/types.js";
+import type { ToolCall } from "../../../../modules/coding/tools/types.js";
 import { isExecSandboxEnabled } from "../../../../modules/coding/sandbox/index.js";
 
 export const ACP_FAIL_CLOSED_REASON =

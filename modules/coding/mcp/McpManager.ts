@@ -3,9 +3,9 @@ import * as path from "path";
 import * as os from "os";
 import * as vscode from "vscode";
 import { z } from "zod";
-import type { DynamicToolMetadata, ToolParameterSchema } from "../../../src/tools/ToolCatalog.js";
-import type { ToolRegistry } from "../../../src/tools/ToolRegistry.js";
-import type { McpToolName } from "../../../src/tools/types.js";
+import type { DynamicToolMetadata, ToolParameterSchema } from "../tools/ToolCatalog.js";
+import type { ToolRegistry } from "../tools/ToolRegistry.js";
+import type { McpToolName, ToolHandler } from "../tools/types.js";
 import { McpClient } from "./McpClient.js";
 import { McpToolHandler } from "./McpToolHandler.js";
 import { getLogger } from "../utils/logger.js";
@@ -14,6 +14,7 @@ import type { CredentialVault } from "../../../core/security/CredentialVault.js"
 import type {
   McpServerConfig,
   McpServerState,
+  McpToolInfo,
 } from "./McpTypes.js";
 import {
   filterHubRegistry,
@@ -108,6 +109,18 @@ async function defaultWorkspaceConfirmation(
     "Decline",
   );
   return answer === "Approve";
+}
+
+/**
+ * v2.17.0 T006 (DF-248) -- live view of the parent's exposed MCP tools for
+ * sub-agent dispatch. Every call reads the current connections, so a tool that
+ * was disconnected, denied or re-described is seen as it is now, not as it was
+ * when the child started.
+ */
+export interface SubAgentMcpToolSource {
+  listTools(): readonly McpToolInfo[];
+  handlerFor(qualifiedName: string): ToolHandler | undefined;
+  metadataFor(qualifiedName: string): DynamicToolMetadata | undefined;
 }
 
 export class McpManager {
@@ -228,6 +241,37 @@ export class McpManager {
       for (const tool of client.tools) {
         if (!exposed.has(tool.name)) continue;
         result.push(this._toToolMetadata(tool.qualifiedName, tool.description, tool.inputSchema));
+      }
+    }
+    return result;
+  }
+
+  /** v2.17.0 T006: live exposed MCP tools for sub-agent dispatch (see SubAgentMcpToolSource). */
+  subAgentToolSource(): SubAgentMcpToolSource {
+    const find = (qualifiedName: string): { client: McpClient; tool: McpToolInfo } | undefined =>
+      this._liveExposedTools().find((entry) => entry.tool.qualifiedName === qualifiedName);
+    return {
+      listTools: () => this._liveExposedTools().map((entry) => entry.tool),
+      handlerFor: (qualifiedName) => {
+        const entry = find(qualifiedName);
+        return entry ? new McpToolHandler(entry.client, entry.tool.name) : undefined;
+      },
+      metadataFor: (qualifiedName) => {
+        const entry = find(qualifiedName);
+        return entry
+          ? this._toToolMetadata(entry.tool.qualifiedName, entry.tool.description, entry.tool.inputSchema)
+          : undefined;
+      },
+    };
+  }
+
+  private _liveExposedTools(): Array<{ client: McpClient; tool: McpToolInfo }> {
+    const result: Array<{ client: McpClient; tool: McpToolInfo }> = [];
+    for (const [serverName, client] of this._clients.entries()) {
+      if (client.status !== "connected") continue;
+      const exposed = this._exposedToolNames(serverName, client.tools.map((t) => t.name));
+      for (const tool of client.tools) {
+        if (exposed.has(tool.name)) result.push({ client, tool });
       }
     }
     return result;

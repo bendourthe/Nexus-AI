@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ARCEvictor } from "../../../../src/storage/eviction/ARCEvictor.js";
+import { ARCEvictor } from "../../../../modules/coding/storage/eviction/ARCEvictor.js";
 
 describe("ARCEvictor", () => {
   it("evicts a recency-only key first", () => {

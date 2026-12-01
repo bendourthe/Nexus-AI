@@ -30,12 +30,14 @@ export function createUnconfinedBackend(
         extraEnv: {},
       };
     },
-    spawn(_prepared: SandboxPrepared, request: SandboxSpawnRequest): ChildProcess {
+    spawn(_prepared: SandboxPrepared, request: SandboxSpawnRequest): ChildProcess { // nexus: console-window-ok method declaration, not a launch
       return spawn(request.command, [], {
+        windowsHide: true,
         shell: true,
         cwd: request.cwd,
         env: request.env,
         signal: request.signal,
+        detached: request.detached,
       });
     },
     teardown(): void {

@@ -71,6 +71,12 @@ describe("ImageStudioPage (chat)", () => {
         .getByTestId("composer-context-row")
         .querySelector('[data-testid="image-model-select"]'),
     ).toBeTruthy();
+    // v2.17.0 T058: exactly one composer on the page.
+    expect(
+      document.querySelectorAll(
+        '[data-testid="media-composer-textarea"], [data-testid="coding-input-textarea"], [data-testid="chat-input-textarea"]',
+      ),
+    ).toHaveLength(1);
     // v2.2.9 Phase 3.1 (T007): no header at all until it has visible children.
     expect(
       screen.getByTestId("image-studio-page").querySelector(":scope > header"),

@@ -43,22 +43,45 @@ export interface DenyList {
 
 const EMPTY_DENYLIST: DenyList = Object.freeze({ rules: Object.freeze([]) });
 
+/**
+ * Split one rule line into tool name and pattern. The separator is the first
+ * colon followed by whitespace, so a dynamic tool name that itself contains a
+ * colon (`mcp:server/tool: pattern`) keeps its full name; a line with no such
+ * colon falls back to the first colon. Returns null for a line that is not a
+ * rule (blank, comment) or is malformed.
+ */
+export function splitDenyRuleLine(line: string): { toolName: string; pattern: string } | null {
+  const trimmed = line.trim();
+  if (trimmed.length === 0 || trimmed.startsWith("#")) return null;
+  const spaced = /:\s/u.exec(trimmed);
+  const colonIdx = spaced ? spaced.index : trimmed.indexOf(":");
+  if (colonIdx <= 0) return null;
+  const toolName = trimmed.slice(0, colonIdx).trim();
+  const pattern = trimmed.slice(colonIdx + 1).trim();
+  if (toolName.length === 0 || pattern.length === 0) return null;
+  return { toolName, pattern };
+}
+
+/** First 1-based line that is neither blank, a comment, nor a valid rule; null when every line is valid. */
+export function findMalformedDenyLine(content: string): number | null {
+  const lines = content.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i += 1) {
+    const trimmed = (lines[i] ?? "").trim();
+    if (trimmed.length === 0 || trimmed.startsWith("#")) continue;
+    if (splitDenyRuleLine(trimmed) === null) return i + 1;
+  }
+  return null;
+}
+
 /** Parse a `.nexus/permissions.deny` body. */
 export function parsePermissionsDeny(content: string | null | undefined): DenyList {
   if (!content) return EMPTY_DENYLIST;
   const rules: DenyRule[] = [];
   const lines = content.split(/\r?\n/);
   for (let i = 0; i < lines.length; i += 1) {
-    const raw = lines[i] ?? "";
-    const trimmed = raw.trim();
-    if (trimmed.length === 0) continue;
-    if (trimmed.startsWith("#")) continue;
-    const colonIdx = trimmed.indexOf(":");
-    if (colonIdx === -1) continue;
-    const toolName = trimmed.slice(0, colonIdx).trim();
-    const pattern = trimmed.slice(colonIdx + 1).trim();
-    if (toolName.length === 0 || pattern.length === 0) continue;
-    rules.push({ toolName, pattern, line: i + 1 });
+    const rule = splitDenyRuleLine(lines[i] ?? "");
+    if (rule === null) continue;
+    rules.push({ ...rule, line: i + 1 });
   }
   return Object.freeze({ rules: Object.freeze(rules) });
 }

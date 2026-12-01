@@ -12,9 +12,8 @@
  * in a module the test suite can actually reach.
  */
 
-import * as path from "node:path";
-import { JsonFileSettingsStore, type SettingsStore } from "../../../../core/storage/SettingsStore.js";
-import { nexusHome } from "../../../../core/storage/paths.js";
+import type { SettingsStore } from "../../../../core/storage/SettingsStore.js";
+import { settingsRuntime } from "../runtime/settingsRuntime.js";
 import type { AskInbox } from "../../../../modules/coding/autonomy/AskInbox.js";
 import { createHeadlessOllamaClient } from "../../../../modules/coding/llm/headlessOllamaClient.js";
 import type { LLMClient } from "../../../../modules/coding/llm/types.js";
@@ -80,7 +79,7 @@ function envFlag(raw: string | undefined): boolean | undefined {
 export function createServingRuntime(opts: CreateServingRuntimeOptions = {}): ServingRuntime {
   const settings =
     opts.settings ??
-    new JsonFileSettingsStore({ filePath: path.join(nexusHome(), "settings.json") });
+    settingsRuntime().store;
 
   let modelsPromise: Promise<ModelsRuntime> | null = null;
   const resolveModels = async (): Promise<ModelsRuntime> => {
@@ -118,7 +117,7 @@ export function createServingRuntime(opts: CreateServingRuntimeOptions = {}): Se
     resolveServingConfig({ settings, env: opts.env });
 
   const readAcpEnabled = async (): Promise<boolean> => {
-    const stored = await settings.get<boolean>(ACP_KEYS.enabled);
+    const stored = await settings.get(ACP_KEYS.enabled);
     if (typeof stored === "boolean") return stored;
     return envFlag(opts.env?.NEXUS_ACP_ENABLED ?? process.env.NEXUS_ACP_ENABLED) ?? false;
   };

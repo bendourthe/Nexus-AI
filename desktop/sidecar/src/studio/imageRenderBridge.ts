@@ -6,9 +6,16 @@
  * `claim` and answers with `complete`. A request nobody claims and answers
  * within the deadline fails as RENDERER_UNAVAILABLE; a response for a dead
  * request id, or one that is not a PNG of the requested size, is refused.
+ *
+ * v2.17.0 T078 (WN-15 d): a response is bound to the exact request and action.
+ * `claim` hands the claiming window a one-time secret token, and every request
+ * carries a binding digest over its id, purpose (preview or export), revision,
+ * source hash, size, adjustments and marks. `complete` must echo both: a caller
+ * without the token cannot answer or fail the request, and an answer whose
+ * binding differs fails it.
  */
 
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import { crc32 } from "node:zlib";
 
 import { ImageEditError, PNG_SIGNATURE } from "../../../../core/image/ImageEditRecipe.js";
@@ -47,7 +54,11 @@ export function isWellFormedPng(png: Buffer, width: number, height: number): boo
   return false;
 }
 
+/** Why the image is rendered; part of the binding, so a preview answer cannot serve an export. */
+export type RenderPurpose = "preview" | "export";
+
 export interface RenderInput {
+  readonly purpose: RenderPurpose;
   readonly revision: number;
   readonly sourceSha256: string;
   readonly width: number;
@@ -60,11 +71,18 @@ export interface RenderInput {
 
 export interface RenderRequest extends RenderInput {
   readonly requestId: string;
+  /** sha256 over the request's identity and content; the answer echoes it. */
+  readonly binding: string;
+}
+
+/** What `claim` returns: the request plus the token only the claimant learns. */
+export interface ClaimedRenderRequest extends RenderRequest {
+  readonly claimToken: string;
 }
 
 interface Pending {
   readonly request: RenderRequest;
-  claimed: boolean;
+  claimToken: string | null;
   readonly resolve: (png: Buffer) => void;
   readonly reject: (error: ImageEditError) => void;
   readonly timer: ReturnType<typeof setTimeout>;
@@ -72,9 +90,37 @@ interface Pending {
 
 export interface RenderCompletion {
   readonly requestId: string;
+  readonly claimToken: string;
+  readonly binding: string;
   readonly ok: boolean;
   readonly png?: string;
   readonly message?: string;
+}
+
+/** Key-sorted JSON, so the same request always hashes the same. */
+function canonical(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
+  if (value && typeof value === "object") {
+    const entries = Object.entries(value as Record<string, unknown>)
+      .filter(([, v]) => v !== undefined)
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+    return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${canonical(v)}`).join(",")}}`;
+  }
+  return JSON.stringify(value) ?? "null";
+}
+
+/** The binding digest for one request (everything except the source bytes, which `sourceSha256` names). */
+export function renderBinding(request: Omit<RenderRequest, "binding">): string {
+  const { requestId, purpose, revision, sourceSha256, width, height, adjustments, marks } = request;
+  return createHash("sha256")
+    .update(canonical({ requestId, purpose, revision, sourceSha256, width, height, adjustments, marks }))
+    .digest("hex");
+}
+
+function sameSecret(a: string, b: string): boolean {
+  const left = Buffer.from(a);
+  const right = Buffer.from(b);
+  return left.length === right.length && timingSafeEqual(left, right);
 }
 
 export class ImageRenderBridge {
@@ -100,27 +146,40 @@ export class ImageRenderBridge {
           ));
         }
       }, this.deadlineMs);
-      this.pending.set(requestId, { request: { ...input, requestId }, claimed: false, resolve, reject, timer });
+      const request: RenderRequest = { ...input, requestId, binding: renderBinding({ ...input, requestId }) };
+      this.pending.set(requestId, { request, claimToken: null, resolve, reject, timer });
     });
   }
 
-  /** The oldest unclaimed request, marked claimed; null when there is none. */
-  claim(): RenderRequest | null {
+  /** The oldest unclaimed request with a fresh claim token; null when there is none. */
+  claim(): ClaimedRenderRequest | null {
     for (const entry of this.pending.values()) {
-      if (!entry.claimed) {
-        entry.claimed = true;
-        return entry.request;
+      if (entry.claimToken === null) {
+        entry.claimToken = randomUUID();
+        return { ...entry.request, claimToken: entry.claimToken };
       }
     }
     return null;
   }
 
-  /** Accepts a response only for a live request; a refused response fails that request. */
+  /**
+   * Accepts a response only from the claimant of a live request (its token)
+   * and only for that exact request (its binding). A response without the
+   * token changes nothing; the claimant's mismatched or invalid answer fails
+   * the request.
+   */
   complete(response: RenderCompletion): { accepted: boolean } {
     const entry = this.pending.get(response.requestId);
-    if (!entry || !entry.claimed) return { accepted: false };
+    if (!entry || entry.claimToken === null || typeof response.claimToken !== "string"
+      || !sameSecret(response.claimToken, entry.claimToken)) {
+      return { accepted: false };
+    }
     this.pending.delete(response.requestId);
     clearTimeout(entry.timer);
+    if (typeof response.binding !== "string" || !sameSecret(response.binding, entry.request.binding)) {
+      entry.reject(new ImageEditError("RENDER_FAILED", "The renderer answered a different render request."));
+      return { accepted: false };
+    }
     if (!response.ok) {
       entry.reject(new ImageEditError("RENDER_FAILED", response.message?.slice(0, 300) || "The renderer could not render the image."));
       return { accepted: true };

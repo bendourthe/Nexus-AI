@@ -1,36 +1,14 @@
-// v1.0.0 Phase 3.5 -- panel-data providers for Memory / Trace / Sessions.
-//
-// RETAINED, NOT DEAD (v1.16.0 Phase 6 refactor triage): `traceSubscribe()` still
-// returns two hardcoded PLACEHOLDER trace events (known gap LSO.P2.A). The
-// per-model analytics section above the event list is real (Phase 2); replacing
-// this list needs a sidecar-side TraceStore, which this cycle did not build.
-// Delete the placeholders only when that store exists, or if LSO.P2.A is closed
-// as won't-do.
-//
-// The desktop Coding module's left-rail tabs (`Memory`, `Trace`, `Sessions`)
-// each consume a dedicated IPC method. Phase 3 ships deterministic
-// placeholder data so the frontend, tests, and the trace dashboard's
-// secret-path redaction can be exercised end-to-end without a live session.
+// Live persistent Memory and Activity panel projections.
 
 import type {
   CodingMemorySnapshotResponseT,
   CodingTraceSubscribeResponseT,
   MemorySnapshotT,
-  TraceEventT,
+  MemoryEntryProvenanceT,
 } from "../protocol.js";
+import type { MemoryRecordsSnapshotT } from "../../../../core/memory/records.js";
 
-const PLACEHOLDER_SNAPSHOT: MemorySnapshotT = Object.freeze({
-  layers: {
-    core: ["Project: Nexus", "Goal: pass Phase 3 stability gate"],
-    recent: ["Edited modules/coding/llm/PromptFormat.ts"],
-    working: [],
-    project: ["Owner: Benjamin Dourthe", "License: see LICENSE"],
-  },
-  anticipated: [
-    "Likely next ask: add Qwen 2.5 tool-format coverage",
-  ],
-  proposedSkills: ["nexus-hub/python-cleanup"],
-});
+import { redactSecrets as redactSharedSecrets } from "../../../../core/observability/redactSecrets.js";
 
 const REDACTED_TOKEN = "<redacted>";
 const SECRET_PATTERNS: readonly RegExp[] = [
@@ -40,55 +18,25 @@ const SECRET_PATTERNS: readonly RegExp[] = [
 ];
 
 export function redactSecrets(input: string): string {
-  let out = input;
+  let out = redactSharedSecrets(input);
   for (const re of SECRET_PATTERNS) {
     out = out.replace(re, REDACTED_TOKEN);
   }
   return out;
 }
 
-export function memorySnapshot(): CodingMemorySnapshotResponseT {
-  return { snapshot: PLACEHOLDER_SNAPSHOT };
+export function memorySnapshot(records: MemoryRecordsSnapshotT): CodingMemorySnapshotResponseT {
+  const layers: MemorySnapshotT["layers"] = { core: [], recent: [], working: [], project: [] };
+  const provenance: Record<keyof MemorySnapshotT["layers"], Array<MemoryEntryProvenanceT | null>> = { core: [], recent: [], working: [], project: [] };
+  const keys = { working: "working", episodic: "recent", semantic: "core", graph: "project" } as const;
+  for (const record of records.records) {
+    const key = keys[record.ref.layer], source = record.provenance;
+    layers[key].push(record.content);
+    provenance[key].push(source ? { hookKind: source.hookKind, sessionId: source.sessionId, ...(source.toolName !== undefined ? { toolName: source.toolName } : {}) } : null);
+  }
+  return { snapshot: { layers, anticipated: [], proposedSkills: [], provenance, recordSnapshot: records } };
 }
 
-const PLACEHOLDER_TRACE: readonly TraceEventT[] = Object.freeze([
-  {
-    id: "t-001",
-    timestamp: "2026-05-17T11:30:00.000Z",
-    kind: "skill",
-    summary: "Loaded skill nexus-hub/python-cleanup",
-  },
-  {
-    id: "t-002",
-    timestamp: "2026-05-17T11:30:02.123Z",
-    kind: "tool",
-    summary: "read_file invoked",
-    payload: { path: "modules/coding/llm/PromptFormat.ts" },
-  },
-  // v2.1.0 Phase 2 -- fixture so a replayed session renders a routing story
-  // until LSO.P2.A ships a sidecar TraceStore.
-  {
-    id: "t-003",
-    timestamp: "2026-05-17T11:30:08.000Z",
-    kind: "scheduler",
-    summary: "routing.decision escalate lightning -> muse",
-    payload: {
-      kind: "routing.decision",
-      turn: 4,
-      role: "worker",
-      modelId: "muse-glimmer:30b",
-      previousModelId: "nemotron-lightning:30b-a3b",
-      action: "escalate",
-      reason: "tool-error-streak",
-      modelInstalled: true,
-    },
-  },
-]);
-
-export function traceSubscribe(): CodingTraceSubscribeResponseT {
-  const events: TraceEventT[] = PLACEHOLDER_TRACE.map((e) => ({
-    ...e,
-    summary: redactSecrets(e.summary),
-  }));
+export function traceSubscribe(events: CodingTraceSubscribeResponseT["events"] = []): CodingTraceSubscribeResponseT {
   return { events };
 }

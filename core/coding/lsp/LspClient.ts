@@ -39,8 +39,10 @@
  * runtime. The plan's "warn when missing" requirement is enforced here.
  */
 
-import { spawn, type ChildProcess } from "node:child_process";
+import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { EventEmitter } from "node:events";
+import * as fs from "node:fs";
+import * as path from "node:path";
 
 export type LspLanguage = "typescript" | "python" | "rust";
 
@@ -137,12 +139,56 @@ export interface LspChildProcessLauncher {
   ): ChildProcess | null;
 }
 
+/**
+ * v2.17.0 T039: resolve a server command to an existing file before any
+ * spawn. A bare name is searched on PATH (with PATHEXT on Windows, so the
+ * `.cmd` shims npm installs are found); a path must exist. Returns `null`
+ * when nothing is found, so a missing server is reported up front instead of
+ * surfacing later as an asynchronous ENOENT and a request timeout.
+ */
+export function resolveLspCommand(
+  command: string,
+  env: NodeJS.ProcessEnv = process.env,
+  platform: NodeJS.Platform = process.platform,
+): string | null {
+  const isFile = (p: string): boolean => {
+    try {
+      return fs.statSync(p).isFile();
+    } catch {
+      return false;
+    }
+  };
+  if (path.isAbsolute(command) || command.includes("/") || command.includes("\\")) {
+    return isFile(command) ? command : null;
+  }
+  const exts =
+    platform === "win32"
+      ? ["", ...(env["PATHEXT"] ?? ".COM;.EXE;.BAT;.CMD").split(";").filter(Boolean)]
+      : [""];
+  const dirs = (env["PATH"] ?? env["Path"] ?? "").split(path.delimiter).filter(Boolean);
+  for (const dir of dirs) {
+    for (const ext of exts) {
+      const candidate = path.join(dir, command + ext.toLowerCase());
+      if (isFile(candidate)) return candidate;
+      const upper = path.join(dir, command + ext);
+      if (upper !== candidate && isFile(upper)) return upper;
+    }
+  }
+  return null;
+}
+
 export class DefaultLspLauncher implements LspChildProcessLauncher {
   launch(language: LspLanguage, config: LspServerConfig): ChildProcess | null {
+    const resolved = resolveLspCommand(config.command);
+    if (!resolved) return null;
+    // Node can only start a Windows .cmd/.bat shim through a shell; the
+    // command is a resolved path (quoted) and the args are fixed config.
+    const isShim = process.platform === "win32" && /\.(cmd|bat)$/i.test(resolved);
     try {
-      const child = spawn(config.command, [...config.args], {
+      const child = spawn(isShim ? `"${resolved}"` : resolved, [...config.args], {
         stdio: ["pipe", "pipe", "pipe"],
         windowsHide: true,
+        shell: isShim,
       });
       // child.spawnargs is set even when the binary is missing; the
       // ENOENT only surfaces via the `error` event asynchronously.
@@ -176,6 +222,8 @@ interface ManagedServer {
   readBuf: Buffer;
   nextId: number;
   stderr: string;
+  /** v2.17.0 T039: set when the process failed to start (for example ENOENT). */
+  spawnError: string | null;
 }
 
 export interface LspClientOptions {
@@ -262,11 +310,12 @@ export class LspClient {
         } catch {
           // best-effort
         }
-        try {
-          m.child.kill();
-        } catch {
-          // already dead
-        }
+        // v2.17.0 T039: give the server a moment to exit on its own, then end
+        // the whole tree. Killing only the direct child orphaned the real
+        // server behind a Windows .cmd shell and cargo children of
+        // rust-analyzer, which kept the workspace files locked.
+        await waitForExit(m.child, 3_000);
+        killProcessTree(m.child);
         delete this._managed[lang];
       }),
     );
@@ -290,7 +339,17 @@ export class LspClient {
     }
     try {
       if (!server.initialized) {
-        await this._initialize(server, req.filePath);
+        try {
+          await this._initialize(server, req.filePath);
+        } catch (err) {
+          // v2.17.0 T039: a server that cannot start or exits before
+          // answering initialize (for example a rustup proxy without the
+          // component) is unavailable, reported once, never a silent retry.
+          if (server.spawnError !== null || server.child.exitCode !== null) {
+            return this._unavailable(req.language, server, err);
+          }
+          throw err;
+        }
       }
       this._didOpenIfNeeded(server, req.filePath, req.fileContents, req.language);
       const raw = (await this._send(server, method, params)) as
@@ -306,6 +365,23 @@ export class LspClient {
         error: err instanceof Error ? err.message : String(err),
       });
     }
+  }
+
+  private _unavailable(language: LspLanguage, server: ManagedServer, err: unknown): LspResult<LspLocation> {
+    delete this._managed[language];
+    const config = this._servers[language];
+    if (!this._warnedMissing.has(language)) {
+      this._warnedMissing.add(language);
+      this._onServerMissing(language, config);
+    }
+    const reason = (server.spawnError ?? server.stderr.trim().split(/\r?\n/).pop() ?? "").slice(0, 200) ||
+      (err instanceof Error ? err.message : String(err));
+    return Object.freeze({
+      ok: false,
+      error:
+        `LSP server for ${language} (${config.displayName}) could not start: ${reason}. ` +
+        `Install it with: ${lspInstallInstructions(language)}.`,
+    });
   }
 
   private _ensureServer(language: LspLanguage): ManagedServer | null {
@@ -333,6 +409,7 @@ export class LspClient {
       readBuf: Buffer.alloc(0),
       nextId: 1,
       stderr: "",
+      spawnError: null,
     };
     this._wireStdio(server);
     this._managed[language] = server;
@@ -341,6 +418,20 @@ export class LspClient {
 
   private _wireStdio(server: ManagedServer): void {
     const { child } = server;
+    // v2.17.0 T039: writing to a server whose pipe already closed (EPIPE,
+    // typically during shutdown) must not become an unhandled error event;
+    // pending requests are rejected by the close handler below.
+    child.stdin?.on("error", (err: Error) => {
+      server.stderr += `\n[stdin] ${err.message}`;
+    });
+    child.on("error", (err: Error) => {
+      server.spawnError = err.message;
+      for (const pending of server.pending.values()) {
+        clearTimeout(pending.timer);
+        pending.reject(new Error(`LSP server (${server.language}) failed to start: ${err.message}`));
+      }
+      server.pending.clear();
+    });
     child.stdout?.on("data", (chunk: Buffer) => {
       server.readBuf = Buffer.concat([server.readBuf, chunk]);
       this._drainBuffer(server);
@@ -539,12 +630,50 @@ function pathToUri(absPath: string): string {
   return `file://${encodeURI(normalised.startsWith("/") ? normalised : `/${normalised}`)}`;
 }
 
+function waitForExit(child: ChildProcess, ms: number): Promise<void> {
+  if (child.exitCode !== null || child.signalCode !== null) return Promise.resolve();
+  return new Promise((resolve) => {
+    const timer = setTimeout(resolve, ms);
+    child.once("close", () => {
+      clearTimeout(timer);
+      resolve();
+    });
+  });
+}
+
+/** End a server and everything it started; on Windows that needs taskkill /T. */
+function killProcessTree(child: ChildProcess): void {
+  const pid = child.pid;
+  if (pid === undefined) return;
+  if (process.platform === "win32") {
+    try {
+      spawnSync("taskkill", ["/PID", String(pid), "/T", "/F"], { windowsHide: true, stdio: "ignore", timeout: 10_000 });
+    } catch {
+      // already gone
+    }
+    return;
+  }
+  try {
+    child.kill();
+  } catch {
+    // already dead
+  }
+}
+
+const WORKSPACE_MARKERS = ["package.json", "tsconfig.json", "pyproject.toml", "setup.py", "Cargo.toml"];
+
 function workspaceRoot(filePath: string): string {
-  // Heuristic: the workspace root is the closest ancestor that *contains*
-  // either `package.json` / `pyproject.toml` / `Cargo.toml`. For
-  // diagnostic purposes we just walk up the directory chain by one;
-  // the LSP server will fall back to its own discovery rules.
-  const idx = filePath.replace(/\\/g, "/").lastIndexOf("/");
-  if (idx <= 0) return "/";
-  return filePath.slice(0, idx);
+  // v2.17.0 T039: the workspace root is the closest ancestor that contains a
+  // project marker (the previous code took the file's own folder, so a
+  // `src/lib.rs` request sent `src/` and rust-analyzer found no Cargo.toml).
+  // Falls back to the file's folder when no marker exists.
+  const start = path.dirname(filePath);
+  let dir = start;
+  for (let depth = 0; depth < 32; depth += 1) {
+    if (WORKSPACE_MARKERS.some((m) => fs.existsSync(path.join(dir, m)))) return dir;
+    const parent = path.dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+  return start;
 }

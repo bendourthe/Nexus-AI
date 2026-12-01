@@ -10,7 +10,7 @@ vi.mock("node:dns/promises", () => ({
 import {
   WebResponseCache,
   DEFAULT_TTL_SECONDS,
-} from "../../../../src/tools/handlers/webCache.js";
+} from "../../../../modules/coding/tools/handlers/webCache.js";
 
 describe("WebResponseCache", () => {
   let cache: WebResponseCache;

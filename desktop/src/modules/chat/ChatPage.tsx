@@ -15,6 +15,8 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { DurableTranscript, TranscriptMutationResult } from "../../../../modules/chat/storage/ChatExplorerStore.types";
+import type { TranscriptOwner } from "../../../../core/chat/transcript";
 import {
   addPersona,
   findPersona,
@@ -88,7 +90,7 @@ import { redactSecrets } from "../../../../core/observability/redactSecrets";
 import { estimatedMessageUsage } from "../../../../core/chat/tokenUsage";
 import { foldModelId } from "../../../../core/registry/modelAliases";
 import { DEFAULT_MODEL_ID, FRONTEND_MODELS } from "../coding/models";
-import { createIpcDocumentClient, type DocumentClient } from "./documentClient";
+import { createIpcDocumentClient, parsedDocumentHeader, type DocumentClient } from "./documentClient";
 import { createIpcAudioClient, type AudioClient } from "./audioClient";
 import { useSpokenReply } from "./useSpokenReply";
 import {
@@ -118,7 +120,6 @@ import {
   recommendOrderForTask,
   resolveDefaultId,
   snapshotForOwnedIds,
-  writeFavorite,
   type SelectionSnapshot,
 } from "../../shared/models/selectionPolicy";
 import { createIpcModelsClient } from "../../pages/settings/ipcModelsClient";
@@ -144,7 +145,7 @@ import { ModelSwitchDialog } from "../../shared/models/ModelSwitchDialog";
 import {
   busyContextFromScheduler,
   modelVramEstimate,
-  residentModelsFromScheduler,
+  residentModelsForSwitch,
   type ResidencySessionMemory,
   type SchedulerActiveJob,
 } from "../../shared/models/schedulerResidency";
@@ -214,6 +215,8 @@ export interface ChatPageProps {
   hostVramGB?: number | null;
   activeSchedulerJob?: SchedulerActiveJob | null;
   residencyMemory?: ResidencySessionMemory;
+  /** v2.17.0 T060: open this chat (continuation) on arrival, e.g. from a search hit. */
+  openChatId?: string;
 }
 
 export function ChatPage({
@@ -233,6 +236,7 @@ export function ChatPage({
   hostVramGB = null,
   activeSchedulerJob = null,
   residencyMemory,
+  openChatId,
 }: ChatPageProps = {}): JSX.Element {
   // The client survives re-renders but is recreated per ChatPage instance.
   // Tests can inject one via the prop so they observe state changes.
@@ -256,6 +260,7 @@ export function ChatPage({
   );
   // Per-chat sidecar session id, lazily started on first message.
   const sessionIdsRef = useRef<Map<string, string>>(new Map());
+  const pendingSavesRef = useRef<Map<string, Promise<void>>>(new Map());
   const messagesByChatRef = useRef<Map<string, ChatMessage[]>>(new Map());
   const hydrationPromisesRef = useRef<Map<string, Promise<void>>>(new Map());
   const hydrationVersionRef = useRef<Map<string, number>>(new Map());
@@ -580,8 +585,10 @@ export function ChatPage({
       }),
     [contextUsage, pickerModel],
   );
-  const compactionSnapshotRef = useRef<ChatMessage[] | null>(null);
-  const [canUndoCompaction, setCanUndoCompaction] = useState(false);
+  const transcriptMutationsRef = useRef(new Set<string>());
+  const [compactionBusy, setCompactionBusy] = useState<string | null>(null);
+  const [undoSnapshots, setUndoSnapshots] = useState<Record<string, string | undefined>>({});
+  const canUndoCompaction = Boolean(activeChat && undoSnapshots[activeChat.id] && compactionBusy !== activeChat.id);
 
   const imageGate = imageAttachmentAffordance(selectedListedModel);
   const audioHint = audioAttachmentCopy(selectedListedModel);
@@ -623,14 +630,20 @@ export function ChatPage({
       if (listedModels.some((m) => m.id === sessionModel && m.installed)) {
         setModelId(sessionModel);
       }
-      if (!client.listMessages) return;
+      if (transcriptMutationsRef.current.has(chat.id)) return;
+      if (!client.listMessages && !client.readTranscript) return;
 
       const version = (hydrationVersionRef.current.get(chat.id) ?? 0) + 1;
       hydrationVersionRef.current.set(chat.id, version);
-      const hydration = Promise.resolve(client.listMessages(chat.id, 500)).then(
-        (records) => {
+      const loaded = client.readTranscript
+        ? Promise.resolve(client.readTranscript(chat.id))
+        : Promise.resolve(client.listMessages!(chat.id, 500)).then(records => ({ messages: records }));
+      const hydration = loaded.then(
+        (transcript) => {
           if (hydrationVersionRef.current.get(chat.id) !== version) return;
-          const hydrated = records.map(chatMessageFromRecord);
+          const snapshotId = "undoSnapshotId" in transcript ? (transcript as DurableTranscript).undoSnapshotId : undefined;
+          setUndoSnapshots(previous => ({ ...previous, [chat.id]: snapshotId }));
+          const hydrated = transcript.messages.map(chatMessageFromRecord);
           // v2.4.8 follow-up: a reply still being written for this chat keeps
           // its pending bubble across a session switch or a tab change.
           const inFlight = chatTurns.inFlightTurn(chat.id);
@@ -662,44 +675,54 @@ export function ChatPage({
     [client, listedModels, modelOverrideByChat],
   );
 
+  // v2.17.0 T060: a search hit names one continuation; open exactly that chat
+  // once per requested id. A chat that no longer exists is said so, not opened.
+  const openedRequestRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!openChatId || openedRequestRef.current === openChatId) return;
+    openedRequestRef.current = openChatId;
+    void Promise.resolve(client.getChat(openChatId)).then(
+      (chat) => {
+        if (chat) handleOpenChat(chat);
+        else setTranscriptError("That chat no longer exists.");
+      },
+      () => setTranscriptError("That chat could not be opened."),
+    );
+  }, [client, handleOpenChat, openChatId]);
+
   const persistMessage = useCallback(
-    async (chatId: string, message: ChatMessage): Promise<void> => {
-      if (!client.appendMessage || message.pending) return;
-      try {
-        await Promise.resolve(
-          client.appendMessage({
+    async (chatId: string, message: ChatMessage, expectedOwner?: TranscriptOwner): Promise<void> => {
+      const append = client.appendMessage;
+      if (!append || message.pending) return;
+      const write = (pendingSavesRef.current.get(chatId) ?? Promise.resolve()).catch(() => undefined).then(() =>
+        Promise.resolve(append.call(client, {
+            id: message.id,
+            ...(expectedOwner ? { expectedOwner } : {}),
             chatId,
             role: message.role === "user" ? "user" : "assistant",
             content: message.content,
-            ...(message.attachments
-              ? { attachments: message.attachments }
-              : {}),
-            ...(message.inputTokens !== undefined
-              ? { inputTokens: message.inputTokens }
-              : {}),
-            ...(message.reasoningTokens !== undefined
-              ? { reasoningTokens: message.reasoningTokens }
-              : {}),
-            ...(message.reasoningText !== undefined
-              ? { reasoningText: message.reasoningText }
-              : {}),
-            ...(message.outputTokens !== undefined
-              ? { outputTokens: message.outputTokens }
-              : {}),
+            ...(message.attachments ? { attachments: message.attachments } : {}),
+            ...(message.inputTokens !== undefined ? { inputTokens: message.inputTokens } : {}),
+            ...(message.reasoningTokens !== undefined ? { reasoningTokens: message.reasoningTokens } : {}),
+            ...(message.reasoningText !== undefined ? { reasoningText: message.reasoningText } : {}),
+            ...(message.outputTokens !== undefined ? { outputTokens: message.outputTokens } : {}),
             ...(message.tokensEstimated ? { tokensEstimated: true } : {}),
-            ...(message.requestUsage
-              ? { requestUsage: message.requestUsage }
-              : {}),
-            ...(message.messageUsage
-              ? { messageUsage: message.messageUsage }
-              : {}),
-          }),
-        );
+            ...(message.requestUsage ? { requestUsage: message.requestUsage } : {}),
+            ...(message.messageUsage ? { messageUsage: message.messageUsage } : {}),
+            ...(message.turnState ? { turnState: message.turnState } : {}),
+          })),
+      ).then(() => undefined);
+      pendingSavesRef.current.set(chatId, write);
+      try {
+        await write;
+        setUndoSnapshots(previous => ({ ...previous, [chatId]: undefined }));
         setTranscriptError(null);
       } catch (err) {
         setTranscriptError(
           `Message is visible but was not saved: ${err instanceof Error ? err.message : String(err)}`,
         );
+      } finally {
+        if (pendingSavesRef.current.get(chatId) === write) pendingSavesRef.current.delete(chatId);
       }
     },
     [client],
@@ -712,50 +735,55 @@ export function ChatPage({
     setMessagesByChat(next);
   }, []);
 
-  const compactActiveChat = useCallback(() => {
-    if (!activeChat) return;
-    const current = messagesByChatRef.current.get(activeChat.id) ?? [];
-    const mapped = current.map((message) => ({
-      id: message.id,
-      role: message.role,
-      content: message.content,
-    }));
-    const result = compactThread({
-      messages: mapped,
-      baseline: mapped,
-      streaming: current.some((message) => message.pending),
-      lease: sharedCompactionLease,
-      actor: `chat:${activeChat.id}`,
-      summarise: (older) => `Compacted ${older.length} earlier turns.`,
-    });
-    if (!result.ok) {
-      setTranscriptError(result.reason);
+  const mutateActiveTranscript = useCallback(async (undo: boolean): Promise<void> => {
+    if (!activeChat || transcriptMutationsRef.current.has(activeChat.id)) return;
+    const chatId = activeChat.id;
+    if (!client.readTranscript || !client.replaceTranscript || !client.undoTranscript) {
+      setTranscriptError("Durable compaction is unavailable. Connect the Chat storage service and retry.");
       return;
     }
-    compactionSnapshotRef.current = current;
-    setCanUndoCompaction(true);
-    const byId = new Map(current.map((message) => [message.id, message]));
-    replaceTranscript(
-      activeChat.id,
-      result.messages.map((message) => {
-        const existing = byId.get(message.id);
-        if (existing) return existing;
-        return {
-          id: message.id,
-          role: "assistant",
-          content: message.content,
-          timestamp: new Date().toISOString(),
-        };
-      }),
-    );
-  }, [activeChat, replaceTranscript]);
-
-  const undoActiveCompaction = useCallback(() => {
-    if (!activeChat || !compactionSnapshotRef.current) return;
-    replaceTranscript(activeChat.id, compactionSnapshotRef.current);
-    compactionSnapshotRef.current = null;
-    setCanUndoCompaction(false);
-  }, [activeChat, replaceTranscript]);
+    transcriptMutationsRef.current.add(chatId);
+    setCompactionBusy(chatId);
+    try {
+      await hydrationPromisesRef.current.get(chatId);
+      await pendingSavesRef.current.get(chatId);
+      const current = messagesByChatRef.current.get(chatId) ?? [];
+      if (chatTurns.inFlightTurn(chatId) || current.some(message => message.pending)) throw new Error("A reply is still streaming. Stop it before compacting.");
+      const baseline = JSON.stringify(current.map(message => [message.id, message.content, message.attachments ?? []]));
+      const transcript = await client.readTranscript(chatId);
+      const stored = JSON.stringify(transcript.messages.map(message => [message.id, message.content, message.attachments]));
+      if (baseline !== stored) throw new Error("The visible transcript differs from saved history. Reopen the chat before compacting.");
+      let result: TranscriptMutationResult;
+      if (undo) {
+        const snapshotId = undoSnapshots[chatId];
+        if (!snapshotId || transcript.undoSnapshotId !== snapshotId) throw new Error("This compaction can no longer be undone because the transcript changed. Reopen the chat.");
+        result = await client.undoTranscript(transcript.owner, snapshotId);
+      } else {
+        const mapped = transcript.messages.map(({ id, role, content }) => ({ id, role, content }));
+        const compacted = compactThread({
+          messages: mapped, baseline: mapped, streaming: false, lease: sharedCompactionLease,
+          actor: "chat:" + chatId, summarise: older => "Compacted " + older.length + " earlier turns.",
+        });
+        if (!compacted.ok) throw new Error(compacted.reason);
+        const byId = new Map(transcript.messages.map(message => [message.id, message]));
+        result = await client.replaceTranscript(transcript.owner, compacted.messages.map(message =>
+          byId.get(message.id) ?? { chatId, id: message.id, role: "assistant", content: message.content, createdAt: transcript.messages[0]?.createdAt ?? Date.now() },
+        ));
+      }
+      if (result.state !== "committed") throw new Error("The transcript changed during compaction. Reopen the chat before retrying.");
+      // Retire old hydration callbacks; only committed rows become visible.
+      hydrationVersionRef.current.set(chatId, (hydrationVersionRef.current.get(chatId) ?? 0) + 1);
+      replaceTranscript(chatId, result.transcript.messages.map(chatMessageFromRecord));
+      setUndoSnapshots(previous => ({ ...previous, [chatId]: result.transcript.undoSnapshotId }));
+      setTranscriptError(null);
+      setTreeVersion(value => value + 1);
+    } catch (error) {
+      setTranscriptError("Chat compaction was not applied: " + (error instanceof Error ? error.message : String(error)));
+    } finally {
+      transcriptMutationsRef.current.delete(chatId);
+      setCompactionBusy(previous => previous === chatId ? null : previous);
+    }
+  }, [activeChat, client, replaceTranscript, undoSnapshots]);
 
   /** Append locally first, then persist non-pending rows without blocking UI. */
   const appendMessage = useCallback(
@@ -810,13 +838,17 @@ export function ChatPage({
   const handleStopTurn = useCallback((): void => {
     const chatId = activeChat?.id;
     if (!chatId) return;
+    const transcriptOwner = chatTurns.inFlightTurn(chatId)?.transcriptOwner;
     chatTurns.cancelTurn(chatId);
+    const stoppedSession = sessionIdsRef.current.get(chatId);
+    if (stoppedSession) spokenReply.abort(stoppedSession);
     const pending = [...(messagesByChatRef.current.get(chatId) ?? [])]
       .reverse()
       .find((m) => m.pending && m.role === "assistant");
     if (!pending) return;
     const stopped = {
       pending: false,
+      ...(pending.turnState ? { turnState: { ...pending.turnState, status: "interrupted" as const, finishReason: "aborted" } } : {}),
       content: pending.content.trim().length > 0 ? pending.content : "Stopped.",
       messageUsage: estimatedMessageUsage(
         "assistant",
@@ -824,8 +856,8 @@ export function ChatPage({
       ),
     };
     patchMessage(chatId, pending.id, stopped);
-    void persistMessage(chatId, { ...pending, ...stopped });
-  }, [activeChat, patchMessage, persistMessage]);
+    void persistMessage(chatId, { ...pending, ...stopped }, transcriptOwner);
+  }, [activeChat, patchMessage, persistMessage, spokenReply]);
 
   const sendChatTurn = useCallback(
     async (
@@ -851,11 +883,34 @@ export function ChatPage({
         outputTokens: null as number | null,
       };
       let reasoningText: string | null = null;
+      let completed = true;
+      const signal = chatTurns.turnSignal(chatId, turn);
+      let streamedContent = "";
+      let streamedReasoning = "";
+      let turnState: ChatMessage["turnState"];
+      const stream = {
+        signal,
+        onEvent: (frame: import("../../../sidecar/src/protocol").ChatSessionEnvelopeT): void => {
+          if (!chatTurns.isCurrentTurn(chatId, turn)) return;
+          const event = frame.event;
+          if (frame.transcriptOwner) chatTurns.bindTranscriptOwner(chatId, turn, frame.transcriptOwner);
+          if (event.kind === "token") streamedContent += event.text;
+          if (event.kind === "reasoning_delta") streamedReasoning += event.text;
+          const reason = event.kind === "done" ? event.finishReason ?? "stop" : undefined;
+          turnState = { version: 1, sessionId: frame.sessionId, runId: frame.runId, turnId: frame.turnId, sequence: frame.sequence,
+            status: reason === undefined ? "running" : reason === "aborted" ? "interrupted" : reason.startsWith("error") ? "error" : "complete",
+            ...(reason !== undefined ? { finishReason: reason } : {}),
+          };
+          chatTurns.patchInFlight(chatId, { content: streamedContent, reasoningText: streamedReasoning || null, pending: event.kind !== "done", turnState });
+        },
+      };
       try {
+        await pendingSavesRef.current.get(chatId);
         const chat = activeChat;
         let sessionId = sessionIdsRef.current.get(chatId);
         if (!sessionId) {
           const started = await chatSession.start({
+            chatId,
             modelId: foldModelId(
               modelOverrideByChat[chatId] ?? chat?.modelId ?? modelId,
             ),
@@ -883,16 +938,18 @@ export function ChatPage({
         try {
           reply = await chatSession.sendMessage({
             sessionId,
+            userMessageId: `${baseId}-user`,
             message: outbound,
             ...(voiceEnabled ? { voice: { jobId: spokenReply.begin(sessionId) } } : {}),
             ...(images.length > 0
               ? { images: images.map(stripDataUrlPrefix) }
               : {}),
-          });
+          }, stream);
         } catch (err) {
-          if (!isUnknownChatSessionError(err)) throw err;
+          if (!isUnknownChatSessionError(err) || streamedContent.length > 0 || signal.aborted) throw err;
           sessionIdsRef.current.delete(chatId);
           const restarted = await chatSession.start({
+            chatId,
             modelId: foldModelId(
               modelOverrideByChat[chatId] ?? chat?.modelId ?? modelId,
             ),
@@ -903,30 +960,52 @@ export function ChatPage({
             ),
           });
           sessionIdsRef.current.set(chatId, restarted.sessionId);
+          sessionId = restarted.sessionId;
           reply = await chatSession.sendMessage({
             sessionId: restarted.sessionId,
+            userMessageId: `${baseId}-user`,
             message: outbound,
             ...(voiceEnabled ? { voice: { jobId: spokenReply.begin(restarted.sessionId) } } : {}),
             ...(images.length > 0
               ? { images: images.map(stripDataUrlPrefix) }
               : {}),
-          });
+          }, stream);
         }
-        content = joinChatReply(reply.events) || "(no reply)";
+        if (reply.transcriptOwner) chatTurns.bindTranscriptOwner(chatId, turn, reply.transcriptOwner);
+        const terminal = reply.events.filter((event) => event.kind === "done").at(-1);
+        const finishReason = terminal?.kind === "done" ? terminal.finishReason ?? "stop" : "error: Chat reply did not finish";
+        completed = finishReason !== "aborted" && !finishReason.startsWith("error");
+        content = joinChatReply(reply.events) || (finishReason.startsWith("error") ? formatChatTurnError(new Error(finishReason)) : "(no reply)");
         reasoningText = joinChatReasoning(reply.events) || null;
         usage = usageFromChatEvents(reply.events);
+        if (turnState) turnState = { ...turnState, sequence: reply.events.length - 1, status: finishReason === "aborted" ? "interrupted" : finishReason.startsWith("error") ? "error" : "complete", finishReason };
+        if (finishReason.startsWith("error")) {
+          spokenReply.abort(sessionId);
+          if (content.length > 0) setTranscriptError(`Reply interrupted: ${formatChatTurnError(new Error(finishReason))}`);
+        }
       } catch (err) {
-        content = formatChatTurnError(err);
+        completed = false;
+        content = streamedContent || formatChatTurnError(err);
+        reasoningText = streamedReasoning || null;
+        if (turnState) turnState = { ...turnState, status: signal.aborted ? "interrupted" : "error", finishReason: signal.aborted ? "aborted" : "error" };
+        const failedSession = sessionIdsRef.current.get(chatId);
+        if (failedSession) spokenReply.abort(failedSession);
       }
       if (!chatTurns.isCurrentTurn(chatId, turn)) return "";
+      // v2.17.0 T062 (DF-125): the provider total is exact, but a split it
+      // did not report is a text proportion. Keep that fact on the turn.
+      const { reasoningSplit, ...counts } = usage as typeof usage & {
+        reasoningSplit?: "provider" | "inferred";
+      };
       const requestUsage = {
         version: 1 as const,
-        ...usage,
+        ...counts,
         provenance: { accuracy: "exact" as const, source: "provider" as const },
         raw: {
           inputTokens: usage.inputTokens,
           reasoningTokens: usage.reasoningTokens,
           outputTokens: usage.outputTokens,
+          ...(reasoningSplit ? { reasoningSplit } : {}),
         },
       };
       const estimated = estimatedMessageUsage(
@@ -940,9 +1019,11 @@ export function ChatPage({
         reasoningTokens: usage.reasoningTokens ?? estimated.reasoningTokens,
         outputTokens: usage.outputTokens ?? estimated.outputTokens,
         provenance:
-          usage.outputTokens !== null
-            ? { accuracy: "exact" as const, source: "provider" as const }
-            : estimated.provenance,
+          usage.outputTokens === null
+            ? estimated.provenance
+            : reasoningSplit === "inferred"
+              ? { accuracy: "estimated" as const, source: "provider" as const }
+              : { accuracy: "exact" as const, source: "provider" as const },
       };
       patchMessage(chatId, assistantId, {
         content,
@@ -950,6 +1031,7 @@ export function ChatPage({
         reasoningText,
         requestUsage,
         messageUsage,
+        ...(turnState ? { turnState } : {}),
       });
       const finished: ChatMessage = {
         id: assistantId,
@@ -958,10 +1040,11 @@ export function ChatPage({
         reasoningText,
         requestUsage,
         messageUsage,
+        ...(turnState ? { turnState } : {}),
       };
-      void persistMessage(chatId, finished);
+      void persistMessage(chatId, finished, chatTurns.inFlightTurn(chatId)?.transcriptOwner);
       chatTurns.completeTurn({ chatId, assistantId, message: finished });
-      return content;
+      return completed ? content : "";
     },
     [
       activeChat,
@@ -976,6 +1059,10 @@ export function ChatPage({
       voiceEnabled,
     ],
   );
+
+  useEffect(() => chatTurns.subscribeTurnUpdates(({ chatId, assistantId, pending }) => {
+    if (messagesByChatRef.current.get(chatId)?.some((message) => message.id === assistantId)) patchMessage(chatId, assistantId, pending);
+  }), [patchMessage]);
 
   /**
    * v1.16.0 Phase 3 (adoption item A5) -- the parse-document chat action.
@@ -1016,10 +1103,7 @@ export function ChatPage({
         );
         const result = await handle.done;
         const body = (result.markdown ?? result.text).trim();
-        const header =
-          result.pageCount > 1
-            ? `Parsed ${result.pageCount} pages with ${result.engine}:`
-            : `Parsed with ${result.engine}:`;
+        const header = parsedDocumentHeader(result);
         const content =
           body.length > 0
             ? `${header}\n\n${body}`
@@ -1066,6 +1150,10 @@ export function ChatPage({
       attachments: readonly string[] = [],
       residencyApproved = false,
     ) => {
+      if (activeChat && transcriptMutationsRef.current.has(activeChat.id)) {
+        setTranscriptError("Wait for the transcript change to finish before sending.");
+        return;
+      }
       stickNow();
       let chat = activeChat;
       if (!chat) {
@@ -1082,6 +1170,7 @@ export function ChatPage({
       } else {
         await hydrationPromisesRef.current.get(chat.id);
       }
+      if (transcriptMutationsRef.current.has(chat.id)) return;
       const groups = partitionAttachments(attachments);
       // Document parse does not load the chat LLM. Gate residency only when
       // this turn will actually start or send to the selected chat model.
@@ -1093,7 +1182,7 @@ export function ChatPage({
           targetModelId: modelId,
           targetVramGB: modelVramEstimate(selectedModel?.vramGB),
           requestingModule: "chat",
-          resident: residentModelsFromScheduler(activeSchedulerJob),
+          resident: await residentModelsForSwitch(activeSchedulerJob, modelId),
           freeVramGB: hostVramFreeGB,
           activeJob: busyContextFromScheduler(activeSchedulerJob),
           installed: Boolean(selectedModel?.installed),
@@ -1146,6 +1235,8 @@ export function ChatPage({
               id: `${baseId}-stt`,
               content: redactSecrets(prompt),
               source: "chat-stt",
+              scopeId: chat.contextScopeId,
+              sourceSessionId: chat.id,
             })
             .catch(() => undefined);
         }
@@ -1216,6 +1307,8 @@ export function ChatPage({
           id: `${baseId}-mm`,
           prompt: text,
           kinds,
+          scopeId: chat.contextScopeId,
+          sourceSessionId: chat.id,
         }).catch(() => undefined);
       }
 
@@ -1295,6 +1388,7 @@ export function ChatPage({
         prompt,
         imageGate.enabled ? sendImages : [],
       );
+      if (reply === "") return;
       // v2.2.9 Phase 1.5 (T005): refine the fallback title with the model
       // AFTER the first assistant turn completes, so the title RPC never
       // contends with the live reply. The sidecar persists the generated
@@ -1302,8 +1396,14 @@ export function ChatPage({
       // rename (byUser) from ever being overwritten locally.
       if (isFirstTitledSend && client.generateTitle) {
         const chatId = chat.id;
+        // v2.17.0 T057: name the chat's model so the sidecar asks it; without
+        // a model id the sidecar can only return the local fallback.
         void client
-          .generateTitle(chat.id, prompt)
+          .generateTitle(
+            chat.id,
+            prompt,
+            foldModelId(modelOverrideByChat[chat.id] ?? chat.modelId ?? modelId),
+          )
           .then(async (result: { title: string }) => {
             const current = await Promise.resolve(client.getChat(chatId)).catch(
               () => null,
@@ -1330,6 +1430,7 @@ export function ChatPage({
             content: redactSecrets(`User: ${prompt}\nAssistant: ${reply}`),
             source: "chat-turn",
             scopeId: chat.contextScopeId,
+            sourceSessionId: chat.id,
           })
           .catch(() => undefined);
       }
@@ -1600,7 +1701,6 @@ export function ChatPage({
               setPendingModelSwitch(null);
               userChangedModelRef.current = true;
               setModelId(next);
-              writeFavorite("chat", next);
               setModelOverrideByChat((prev) => ({ ...prev, [chatId]: next }));
               // The next message restarts the sidecar session with the
               // replayed history, so the context carries over.
@@ -1877,11 +1977,12 @@ export function ChatPage({
               <>
                 <ContextUsage account={pressureAccount} />
                 <CompactControl
-                  visible={pressureAccount.visible}
+                  visible={pressureAccount.visible || canUndoCompaction}
                   streaming={messages.some((message) => message.pending)}
                   turnsToSummarise={Math.max(0, messages.length - 10)}
-                  onCompact={compactActiveChat}
-                  onUndo={undoActiveCompaction}
+                  disabledReason={compactionBusy === activeChat?.id ? "the transcript change is being saved" : !client.readTranscript || !client.replaceTranscript || !client.undoTranscript ? "durable Chat storage is unavailable" : null}
+                  onCompact={() => void mutateActiveTranscript(false)}
+                  onUndo={() => void mutateActiveTranscript(true)}
                   canUndo={canUndoCompaction}
                 />
               </>
@@ -1912,7 +2013,6 @@ export function ChatPage({
                 }
                 userChangedModelRef.current = true;
                 setModelId(nextModelId);
-                writeFavorite("chat", nextModelId);
               }}
               onGetMoreModels={onGetMoreModels}
               disabled={messages.some((m) => m.pending)}
@@ -1948,6 +2048,7 @@ function chatMessageFromRecord(record: ChatMessageRecord): ChatMessage {
     tokensEstimated: record.tokensEstimated,
     requestUsage: record.requestUsage,
     messageUsage: record.messageUsage,
+    ...(record.turnState ? { turnState: record.turnState } : {}),
   };
 }
 

@@ -81,8 +81,8 @@ export function CodingInput({
   const discovered = useHubCommands(hubCommands);
   const suggestions = useMemo(() => {
     if (!value.startsWith("/")) return [];
-    return filterSlashCommandsWithHub(value, discovered.commands);
-  }, [value, discovered.commands]);
+    return filterSlashCommandsWithHub(value, discovered.commands, discovered.preferUpstream === true);
+  }, [value, discovered.commands, discovered.preferUpstream]);
 
   const canSubmit =
     !disabled && (value.trim().length > 0 || attachments.length > 0);

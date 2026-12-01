@@ -32,6 +32,7 @@ from pathlib import Path
 from nexus_installer.engine import shortcuts
 from nexus_installer.engine.desktop_payload import (
     StageError,
+    verify_embedded_payload,
     write_desktop_payload_identity,
 )
 from nexus_installer.engine.platform_utils import (
@@ -88,19 +89,11 @@ def embedded_payload_dir() -> Path | None:
 
 
 def load_payload_manifest(payload_dir: Path) -> dict[str, str] | None:
-    """Read + validate the payload manifest. Returns None when malformed."""
+    """Validate the embedded build stamp and actual bytes before installation."""
     try:
-        data = json.loads(
-            (payload_dir / "manifest.json").read_text(encoding="utf-8-sig")
-        )
-    except (OSError, json.JSONDecodeError):
+        return verify_embedded_payload(payload_dir)
+    except (OSError, StageError):
         return None
-    if not isinstance(data, dict):
-        return None
-    for key in ("filename", "version", "sha256"):
-        if not isinstance(data.get(key), str) or not data[key]:
-            return None
-    return {str(k): str(v) for k, v in data.items()}
 
 
 class DesktopProvisioner:
@@ -193,10 +186,15 @@ class DesktopProvisioner:
         if manifest is None:
             state.record_step_failure(
                 "desktop",
-                "The desktop app package inside the installer is unreadable.",
+                "The desktop app package inside the installer failed "
+                "its integrity check.",
                 REDOWNLOAD_SUGGESTION,
             )
-            log(f"Malformed desktop payload manifest in {payload_dir}.", "error")
+            log(
+                f"Desktop payload metadata or checksum mismatch in {payload_dir}. "
+                "Rebuild or download the complete installer.",
+                "error",
+            )
             return None
 
         bundle = payload_dir / manifest["filename"]
@@ -585,7 +583,7 @@ def first_run_health_check(
         return False
 
     try:
-        proc = subprocess.Popen(
+        proc = subprocess.Popen(  # nexus: console-window-ok no_window_kwargs()
             [exe, "--healthcheck"],
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,

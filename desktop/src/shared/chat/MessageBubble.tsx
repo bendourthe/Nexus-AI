@@ -342,6 +342,11 @@ export function MessageBubble({
             ) : null}
           </>
         ) : null}
+        {message.turnState && (message.turnState.status === "interrupted" || message.turnState.status === "error") && (
+          <p role="status" data-testid={`message-turn-status-${message.id}`} style={{ color: "var(--fg-muted)", margin: "var(--space-1) 0 0" }}>
+            {message.turnState.finishReason === "aborted" ? "Stopped" : "Reply interrupted"}
+          </p>
+        )}
         {enableTools && message.toolCards && message.toolCards.length > 0 && (
           <ul
             data-testid={`message-bubble-tools-${message.id}`}
@@ -830,8 +835,19 @@ function ToolCardView({ card }: { card: ToolCard }): JSX.Element {
     >
       <header>
         <strong>{card.name}</strong>
+        {card.status === "interrupted" ? <span> Interrupted before a result was saved.</span> : card.status === "error" ? <span> Tool failed.</span> : null}
       </header>
       <pre style={{ whiteSpace: "pre-wrap", margin: 0 }}>{card.args}</pre>
+      {card.progress && card.progress.length > 0 && (
+        <ul
+          data-testid={`tool-card-progress-${card.callId}`}
+          style={{ margin: "var(--space-1) 0 0", paddingLeft: "var(--space-4)", color: "var(--fg-muted)" }}
+        >
+          {card.progress.map((line, index) => (
+            <li key={index}>{line}</li>
+          ))}
+        </ul>
+      )}
       {card.result !== null && (
         <p style={{ margin: "var(--space-1) 0 0", color: "var(--fg-muted)" }}>
           -&gt; {card.result}

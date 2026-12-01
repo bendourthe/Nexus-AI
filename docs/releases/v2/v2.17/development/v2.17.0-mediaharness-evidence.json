@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-22T18:07:14.134079+00:00",
+  "task": "T080",
+  "requirements": [
+    "MT-2",
+    "MT-3",
+    "MT-47",
+    "MT-28",
+    "WN-1"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete-with-open-predicate",
+      "scope": "Image Studio and Video Lab take the same sidecarStatus seam as Chat and Coding, and page tests drive the real useSidecarStatus hook through backend down, up, restart success and restart failure. The diffusion IPC client is tested over the real ipc.ts, including the native @tauri-apps/api/core branch (module replaced at its import boundary). Video Lab's stop, cancelled-elsewhere and backend-lost paths gained page tests. Four Video Lab tests that ended before the page settled now settle inside act. The Video2X hanging-probe test reports an early probe result instead of hanging to the test timeout. Full-load runs exposed a Windows defect in model-ownership saving (EPERM on a delete-pending lock lost a concurrent update), fixed and covered."
+    },
+    "qualification": {
+      "state": "local-suite-observed",
+      "owner": "T080",
+      "host": "Windows 11, 16 logical cores, desktop suite under the repository vitest 4.1.11 on system Node 24 (the bundled Node 22.11 cannot start jsdom workers)",
+      "notQualifiedHere": "Installed-shell backend-down banner and native IPC inside the packaged Tauri window."
+    },
+    "originalAcceptance": {
+      "state": "MET-EXCEPT-MT-28-CAUSE",
+      "predicates": {
+        "MT-3.1 Page-level backend-down/up tests through a supported seam, banner versus no-model button": "MET: studio-backend-status.test.tsx, 8 passed (both pages: down shows the banner and no button; up with no models shows the button and no banner; restart success moves from banner to button; restart failure keeps the banner with its reason)",
+        "MT-3.2 Requirement-specific fresh behavioral evidence": "MET at the page boundary with the real hook; the packaged window is not observed here",
+        "MT-47.1 IPC unwrap/error/cancel tests meaningful": "MET: diffusion-ipc-native.test.ts asserts exact method and params for every call, a typed segment refusal returned as a value, the bridge's reason thrown, ipc-unavailable outside Tauri, a cancelled job delivered over the stream with foreign and post-unsubscribe frames dropped, and the stream's rejection",
+        "MT-47.2 Native import boundary exercised": "MET: with __TAURI_INTERNALS__ set and no override, calls and streams go through the module's invoke and Channel, the channel is retired after settlement, and a module without invoke reports ipc-unavailable; ipc.ts line coverage 97.56%",
+        "MT-47.3 No mirror tests solely inflating metrics": "MET: every assertion drives the production client and ipc.ts; no InMemoryDiffusionClient method-calling test was added",
+        "MT-2.1 Meaningful success/error/cancel coverage": "MET: video-lab-stop-and-failure.test.tsx covers user stop (exact queue job cancelled, 'Stopped.' kept, late completion ignored), a job cancelled elsewhere, and a backend lost mid-job (exact failure text kept), which no page test reached",
+        "MT-2.2 Fresh applicable coverage gate passes": "MET: full desktop coverage run, 2829 passed, 0 failed; statements 81.6%, branches 74.1%, functions 82.16%, lines 84.76% against 80/70/80/80",
+        "MT-2.3 No threshold reduction or mirror tests": "MET: thresholds unchanged in desktop/vitest.config.ts",
+        "MT-28.1 Named reproducible case": "PARTIAL: the case is 'Video2X staged execution bounds a hanging probe runner that ignores cancellation'; it failed at the 5 s test timeout (5037 ms) in a full suite this cycle, but did not recur in 6 later full runs, 8 file runs under CPU load or 8 under disk plus CPU load",
+        "MT-28.2 Resource/timing cause corrected": "OPEN (NOT PROVEN): the earlier clock hypothesis is disproven -- under vitest 4 fake timers performance.now() and Date.now() are both frozen, so the probe deadline cannot expire on real time in this test. Every pre-runner early return (staging, readdir, executable re-hash) would leave the test awaiting a runner call; the test now races that await against the probe result so a recurrence prints the actual reason instead of a bare timeout",
+        "MT-28.3 Repeated representative load passes without weaker assertions": "MET for the observed runs: 6 of 6 full runs and every loaded file run passed the case; no assertion, threshold or timeout was weakened",
+        "WN-1.1 Notices distinguished from failed assertions": "MET: notices attributed per test; before cleanup {'react-act': 10, 'jsdom-canvas-getContext': 5}, after {'react-act': 5, 'jsdom-canvas-getContext': 2}, all from VideoLabPage.test.tsx; every test passed in both runs",
+        "WN-1.2 No suppression masks defect": "MET: tests/setup.ts installs no console spies; no notice was silenced. Four tests that ended before the page settled now settle inside act. The remaining act notices come from two enhancement tests whose poll timers fire on real time (shouldAdvanceTime) during waitFor; the canvas notices come from AgentStateOrb, which skips drawing when jsdom returns no 2D context",
+        "WN-1.3 Reproducible real-render failure reopened": "MET: none found; no notice maps to a failing render path"
+      }
+    }
+  },
+  "additionalFinding": {
+    "defect": "Model ownership snapshot lost a concurrent update on Windows",
+    "observed": "Error: EPERM: operation not permitted, open 'C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-model-ownership-YLzXl3\\.nexus\\selected-models.json.lock'",
+    "test": "actual model ownership repair serializes concurrent repair and Settings ownership updates without losing either",
+    "cause": "Opening the lock file while the previous holder's delete is pending fails with EPERM on Windows; the lock loop retried only EEXIST",
+    "fix": "desktop/sidecar/src/models/selectionSnapshot.ts treats EPERM on the lock open as a held lock on Windows only, within the same 25 bounded retries",
+    "proof": "model-ownership-lock-windows.test.ts (Windows waits and saves; other platforms still fail on EPERM); 6 later full runs passed the concurrency test"
+  },
+  "retainedArtifacts": {
+    "root": "Nexus-AI-retained-evidence/v2.17/t080-mediaharness",
+    "files": {
+      "coverage-summary.json": "a63e62bfbbbb205723deeaec4d1d96b8bc5d7d321b9e40f28f468918acab9538",
+      "first-full-run-t079.json": "bea4983b4af5bed87d583c30acd9e0e9c4a5939b8f9760e068bd87b8b95e4e3d",
+      "full-suite-runs-1.json": "cc41470b4ac3cac16552ec747af59dc0f810578b6f9c55b2a8895a12cb71edec",
+      "full-suite-runs-2.json": "14021ec96940eea903ced590f9b2b33a8980298ef8c6897f27c2cc55b31aab4b",
+      "stress-cpu-before.json": "a2333eee32c3a1b611a363a276aebd79357425b8cf2cdc7e41110bf2ed445971",
+      "stress-io-before.json": "889d15b2e0fc1a01450ee30ebba4c5c00307d4da411bd3614b9e31ad44b8513b",
+      "wn1-census-after.json": "877ccae2af9939162ac7458e826284972a6e29eb99e5056aec5aec7f4aa03389",
+      "wn1-census-before.json": "ac71cfd77579c98e4fb28c19ebe480d180036711065b9781162d61d00ddff8cb"
+    }
+  },
+  "blockers": [
+    "MT-28 cause not identified: the case did not recur after the first full run; the test now surfaces the probe's early result if it does",
+    "Packaged-window backend-down banner and native IPC are not observed here (later installed qualification)",
+    "Five act notices and two canvas notices remain in two Video Lab enhancement tests, attributed and not suppressed"
+  ],
+  "source": {
+    "baseHead": "29f2c4af96b65905b1437d86c6150bafb892d93a",
+    "files": {
+      "desktop/src/modules/image/ImageStudioPage.tsx": "d45557f23cf71aaae7c4f833145c114b7f4a4b1b843b0808cce9b9fb2c32d81f",
+      "desktop/src/modules/video/VideoLabPage.tsx": "3c51a0a8fad252ada82208721e64f8cfd6007057d2f11899441c180fe7732217",
+      "desktop/sidecar/src/models/selectionSnapshot.ts": "ad1bc906006725e23567d9954a8ffce71e004bbc2d8ca0e7f91cff1303092ab7"
+    },
+    "tests": {
+      "desktop/tests/studio-backend-status.test.tsx": "3863a3ad00bd3e0e3b3a1444ccb591100a2f231020387d49cfda194faf6334a9",
+      "desktop/tests/diffusion-ipc-native.test.ts": "2bcf2047dc9ec0dc1990a1a5c36ab02510b99ac4a75584176dcdeaae31d2d04a",
+      "desktop/tests/video-lab-stop-and-failure.test.tsx": "c5960b43ca90eabaa3f7991c5e18af3ade6afcd7a52a9e4b7f50c912f1dbf8b0",
+      "desktop/tests/VideoLabPage.test.tsx": "e9c47eb820813b492b3ea9bd04d4dae274b6e5e50812a75acdaaf30efd1e48d1",
+      "desktop/tests/video2x-adapter.test.ts": "1708ff4c0a73d7a1a819c79cb6a4b1269d0d81d1471e0f93a415e206a25039a0",
+      "desktop/tests/model-ownership-lock-windows.test.ts": "703c3fc581fc71a4b965a35f130b2de9c0f924a9ea4fb46979e0e8bb241077f0"
+    }
+  }
+}

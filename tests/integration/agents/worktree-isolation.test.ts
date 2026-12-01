@@ -4,7 +4,7 @@ import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 import { WorktreeManager } from "../../../modules/coding/agents/WorktreeManager.js";
-import { RunTerminalTool } from "../../../src/tools/handlers/terminal.js";
+import { RunTerminalTool } from "../../../modules/coding/tools/handlers/terminal.js";
 import { SubAgentManager } from "../../../modules/coding/agents/SubAgentManager.js";
 import { PromptBuilder } from "../../../modules/coding/chat/PromptBuilder.js";
 import {

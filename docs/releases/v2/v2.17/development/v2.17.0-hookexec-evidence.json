@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-12T17:57:34.714518Z",
+  "task": "T041",
+  "requirements": [
+    "DF-59",
+    "DF-237"
+  ],
+  "supportTier": "internal-compatible",
+  "localConstruction": "PASS for the scoped production contract: workspace-selected, user-granted Nexus-Hub hooks run as guarded processes before side-effecting tool calls in both the desktop sidecar and the VS Code extension; the repo's deterministic ASCII, attribution, destructive-git, shell-description and dependency-boundary rules are enforced by local hooks with reject-bad and allow-good proof.",
+  "source": {
+    "branch": "codex/v217-local-agent-completion",
+    "baseHead": "bb6b660bf71cf04d8eacf33b506d9a5d5c9ce18f",
+    "uncommitted": true,
+    "files": {
+      "core/skills/HubHookRunner.ts": "9015da641c1b4923170400eb1b1ae6234ed5c7ba4227b9bc786d0b75761493c4",
+      "modules/coding/runtime/headlessTools.ts": "5bf4b0b8db6546f9c538be37d632db2b64c72d8193783577c66a345c7b675d83",
+      "src/tools/ToolRegistry.ts": "6df3440e748a4ab17596b9ba2aa05c188588aacbc7f03aacc11944d563c66ed6",
+      "bin/nexus.mjs": "6419b52713053087cf09a1a78f25883cb08049ee30093f64ba2674ee6d30ffe3",
+      "scripts/hooks/check-commit-msg.mjs": "988432565c02b976eba48d03e9bf3938a0de55ed6d8761b490ec4c6fbdbcdd02",
+      "scripts/hooks/check-tool-permission.mjs": "b6d03d13a6d7aad507ea86416e23cab692eaa5a53bd946b536583b6214bebe84",
+      "scripts/hooks/check-staged-deps.mjs": "a9072eb4a1df7784b922e735a85d8a13ec1de1e887238ff6f89a4358357f2648",
+      ".husky/pre-commit": "3158866077e316da52b67e3b271375eb764079e46e83c8926ba9cf5f49068cf3",
+      ".claude/agents/hooks-over-prompts-inventory.md": "d02178c1078feeb2e6799790b74095e4486827ca3a6625f893d76af7495ba4e0",
+      "docs/reference/hub-hooks.md": "e15f9aa88d26e1289928d8f9927767827c08da301dcc1056fb4f023ba5516af4",
+      "tests/unit/core/skills/HubHookRunner.test.ts": "12bd0e605d96f671c73428089fed4425f62480411b5fbc0ef2dc281b5367d7b8",
+      "tests/integration/hub-hook-live.test.ts": "880c6fecb2ecfa003c9926241bf5dff5a5c90f88c1a2c90723427027ea18295f",
+      "tests/unit/tools/ToolRegistry.test.ts": "160528e1f7b769454e974b9f48f8bf48d71de896f285314ec5682a820d4cc345",
+      "tests/unit/hooks/check-commit-msg.test.ts": "7fa105b801baec89d47f5cfc8275963d532165b211855223a682f9f62a664be5",
+      "tests/unit/hooks/check-tool-permission.test.ts": "a9c803004875c9c7f7a8185f430c7aa6e6bc297a5c99c4e6121bbf1493737a86",
+      "tests/unit/hooks/check-tool-permission.protocol.test.ts": "77d739e410aa061516055287bc8c4d61bf21d671785da647856ff4c06f25d90c",
+      "tests/unit/hooks/check-staged-deps.test.ts": "85bab4bc953acabd30ec0f2c352ed1b06157c683d54ab7e3a9a9bfb9782a925b"
+    }
+  },
+  "roles": {
+    "implementation": {
+      "DF-59": "core/skills/HubHookRunner.ts (selection, grant, guarded execution, gate), wired in modules/coding/runtime/headlessTools.ts withGuards (sidecar) and src/tools/ToolRegistry.ts execute (extension); grant action `nexus hooks grant|revoke|list` in bin/nexus.mjs; docs/reference/hub-hooks.md.",
+      "DF-237": "scripts/hooks/check-commit-msg.mjs (attribution), scripts/hooks/check-tool-permission.mjs (destructive git, shell description), scripts/hooks/check-staged-deps.mjs + .husky/pre-commit (dependency boundary), .claude/agents/hooks-over-prompts-inventory.md (inventory current)."
+    },
+    "qualification": {
+      "DF-59": [
+        "1 discover selected hooks: .nexus/hooks.json selection read per call; unknown, helper (_-prefixed), traversal and link names refused",
+        "2 trusted provenance/consent: grant written only by `nexus hooks grant`, bound to workspace, file, SHA-256, interpreter and arguments; a grant for another workspace does not apply; bytes changed after the grant are refused before launch",
+        "3 env/workdir clamp: hook cwd is the workspace realpath; a secret environment variable set in the parent is empty inside the hook; CLAUDE_PROJECT_DIR is the workspace",
+        "4 timeout/bounded output: a 4 s timeout blocks and returns in under 20 s; output over the cap blocks",
+        "5 cancellation kills process: abort ends the hook and its grandchild (pid verified dead); timeout also verified to end the grandchild",
+        "6 malicious/failure paths safe: exit 2, JSON deny, exit 3, timeout, overflow, ungranted, tampered and missing hooks all block, before the approval prompt and before the write",
+        "7 actual effect observed: the real synced git-guardrails.ps1 blocked `git push --force origin main` through the sidecar run_terminal tool and allowed `git --version`"
+      ],
+      "DF-237": [
+        "1 commit ASCII/no attribution: non-ASCII and AI co-author, Generated-with and AI-signature lines rejected; a human co-author allowed",
+        "2 destructive git: force push, +refspec, remote delete, reset --hard, branch -d/-D, tag -d, filter-branch/filter-repo, clean -f and reflog expire blocked; push, push -u, reset --soft, branch -vv, clean -n and `echo git push --force` allowed; run_terminal and PowerShell also guarded",
+        "3 shell description: Bash or PowerShell with a missing or blank description blocked; described calls and the product run_terminal allowed",
+        "4 pre-commit dependency check: a staged core/ -> modules/ import is rejected with no-core-from-modules; a clean tree and a docs-only commit are allowed",
+        "5 each guard has reject-bad and allow-good tests",
+        "6 inventory rows updated to the enforced state",
+        "7 all checks are local hooks (husky, PreToolUse); no per-phase remote CI was added and CI still runs deps:check"
+      ]
+    }
+  },
+  "inspectionFindings": [
+    "Defect: HubHookInstaller only listed and copied hook files; nothing in the product ran a Hub hook (DF-59). Fixed by HubHookRunner and the two channel wirings.",
+    "Defect: the commit-msg hook did not reject AI attribution.",
+    "Defect: no hook gated individual destructive git commands or shell calls without a description.",
+    "Defect: the dependency boundary rules ran only in CI, not before a commit.",
+    "Defect fixed during testing: the destructive-git matcher first matched `git` anywhere in a command (`echo git push --force`); it now requires git to be the command word.",
+    "Existing Bash payloads in the tool-permission tests had no description; they were given one and keep their original assertions."
+  ],
+  "liveRun": {
+    "command": "NEXUS_HUB_HOOK_LIVE=1 npx vitest run --config configs/vitest.config.ts tests/integration/hub-hook-live.test.ts",
+    "result": "2 passed",
+    "hook": {
+      "file": "git-guardrails.ps1",
+      "sha256": "6a52f1c472db1e592cb3f4b04dd4b715bc79c611a574ff4e82af94f44eeb3e1c",
+      "interpreter": "powershell.exe"
+    },
+    "forcePush": {
+      "success": false,
+      "error": "hook \"git-guardrails\" blocked the call: [Nexus-Hub: git-guardrails] BLOCKED: 'git push --force origin main' matches dangerous git pattern. Force push overwrites remote history. The user has prevented you from doing this.",
+      "ms": 634
+    },
+    "gitVersion": {
+      "success": true,
+      "ms": 701
+    }
+  },
+  "tests": {
+    "hubHookRunner": "tests/unit/core/skills/HubHookRunner.test.ts 16 passed (real PowerShell processes)",
+    "toolRegistry": "tests/unit/tools/ToolRegistry.test.ts 45 passed",
+    "hooks": "tests/unit/hooks 7 files, 78 passed",
+    "headlessRoot": "16 files, 187 passed, 2 skipped",
+    "headlessDesktop": "3 files, 25 passed",
+    "depsCheck": "0 errors, 20 warnings (baseline)",
+    "typecheck": "root tsc -b and desktop typecheck clean"
+  },
+  "open": [
+    "POSIX execution of .sh hooks uses the same code path but was not run on this Windows host; the Linux CI unit run exercises it.",
+    "The bytes are re-hashed immediately before launch, then the interpreter reads the file by path; a process with write access to the catalog could change the file in that window. The catalog is a user-owned folder, so this is recorded rather than closed.",
+    "Installed-build qualification inside the packaged sidecar is part of the final phase gate."
+  ]
+}

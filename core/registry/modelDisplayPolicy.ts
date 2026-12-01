@@ -10,6 +10,7 @@ export interface ModelDisplayRow {
   readonly installed?: boolean;
   readonly releaseDate?: string;
   readonly vramGB?: number;
+  readonly requiredRamGB?: number;
 }
 
 export type ModelDisplayTier = "required" | "recommended" | "compatible";
@@ -51,13 +52,14 @@ function compareText(a: string, b: string): number {
 
 export interface ModelDisplayOptions {
   readonly hostVramGB?: number | null;
+  readonly hostRamGB?: number | null;
   readonly gpuVendor?: string;
 }
 
-function isIncompatible(row: ModelDisplayRow, options: ModelDisplayOptions): boolean {
-  if (typeof row.vramGB !== "number" || row.vramGB <= 0) return false;
-  if (options.gpuVendor === "none") return true;
-  return typeof options.hostVramGB === "number" && row.vramGB > options.hostVramGB;
+export function isModelIncompatible(row: Pick<ModelDisplayRow, "vramGB" | "requiredRamGB">, options: ModelDisplayOptions): boolean {
+  const vramLimited = typeof row.vramGB === "number" && row.vramGB > 0 && (options.gpuVendor === "none" || (typeof options.hostVramGB === "number" && row.vramGB > options.hostVramGB));
+  const ramLimited = typeof row.requiredRamGB === "number" && row.requiredRamGB > 0 && typeof options.hostRamGB === "number" && row.requiredRamGB > options.hostRamGB;
+  return vramLimited || ramLimited;
 }
 
 function isDownloaded(row: ModelDisplayRow): boolean {
@@ -69,7 +71,7 @@ export function modelAvailabilityBucket(
   options: ModelDisplayOptions = {},
 ): 0 | 1 | 2 {
   if (isDownloaded(row)) return 0;
-  return isIncompatible(row, options) ? 2 : 1;
+  return isModelIncompatible(row, options) ? 2 : 1;
 }
 
 export function compareModelDisplayRows(
@@ -77,7 +79,7 @@ export function compareModelDisplayRows(
   b: ModelDisplayRow,
   options: ModelDisplayOptions = {},
 ): number {
-  const compatibility = Number(isIncompatible(a, options)) - Number(isIncompatible(b, options));
+  const compatibility = Number(isModelIncompatible(a, options)) - Number(isModelIncompatible(b, options));
   if (compatibility !== 0) return compatibility;
   const tier = tierRank(a) - tierRank(b);
   if (tier !== 0) return tier;

@@ -2,10 +2,26 @@
  * v1.15.0 Phase 4 (Issue 3) -- install job manager (start / drain / cancel).
  */
 
-import { describe, it, expect } from "vitest";
+import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
+import { promises as fs } from "node:fs";
+import * as os from "node:os";
+import * as path from "node:path";
 
 import { InstallManager } from "../sidecar/src/models/installManager";
 import type { NexusModelRegistry } from "../../core/registry/NexusModelRegistry";
+import { loadSnapshot } from "../sidecar/src/models/selectionSnapshot";
+
+let privateHome: string;
+beforeEach(async () => {
+  privateHome = await fs.mkdtemp(path.join(os.tmpdir(), "nexus-v217-install-job-"));
+  vi.stubEnv("USERPROFILE", privateHome);
+  vi.stubEnv("HOME", privateHome);
+});
+afterEach(async () => {
+  vi.unstubAllEnvs();
+  if (path.dirname(privateHome) !== path.resolve(os.tmpdir()) || !path.basename(privateHome).startsWith("nexus-v217-install-job-")) throw new Error("Unexpected install job cleanup path");
+  await fs.rm(privateHome, { recursive: true, force: true });
+});
 
 function fakeRegistry(installById: NexusModelRegistry["installById"]): NexusModelRegistry {
   return { installById } as unknown as NexusModelRegistry;
@@ -39,6 +55,7 @@ describe("InstallManager", () => {
     const { kinds } = await drain(mgr, jobId);
     expect(kinds).toContain("progress");
     expect(kinds[kinds.length - 1]).toBe("complete");
+    expect((await loadSnapshot(privateHome))?.downloadedSinceInstall).toEqual([jobId]);
   });
 
   it("surfaces a failure as an error event", async () => {

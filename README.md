@@ -48,7 +48,7 @@ Plan for 5 to 60 GB of downloads, depending on the models you select. No adminis
 
 **VS Code extension (any platform)**
 
-The extension requires Microsoft stable VS Code 1.134 through 1.137. Insiders, Cursor, and Windsurf are not supported. In VS Code, run **Extensions: Install from VSIX...** and select the file for your platform.
+The extension requires Microsoft stable VS Code 1.139 through 1.148 (Electron 43). Insiders, Cursor, and Windsurf are not supported. In VS Code, run **Extensions: Install from VSIX...** and select the file for your platform.
 
 **Verify a download (Windows PowerShell)**
 
@@ -94,7 +94,7 @@ Text-to-image, image-to-image, inpainting, and outpainting on local diffusion pi
 RealVisXL V5 renders a 1024 x 1024 image in about 20 seconds; generation is sped up 8x. [Static preview](assets/readme/nexus-ai-image.png)
 
 - SANA-1.6B is the default 1024 px model (about 2x faster than SDXL Turbo, Apache-2.0 weights), with Sana-Sprint as the "Fast Preview" tier.
-- SANA 2K and 4K sit behind a `DiffusionTier` policy, alongside SANA-ControlNet and the Flow-DPM-Solver sampler.
+- SANA 2K and 4K sit behind a `DiffusionTier` policy, alongside the Flow-DPM-Solver sampler. ControlNet conditioning uses the SDXL canny ControlNet (`sdxl-controlnet-canny`) with an OpenCV edge preprocessor; v2.17.0 dropped the SANA-ControlNet entries because their repositories do not exist.
 - Edits are saved as a versioned recipe with undo and redo; the original image bytes never change.
 
 ### 4. Video Lab

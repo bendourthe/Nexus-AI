@@ -7,16 +7,27 @@
 // PNG workflow extractor that backs the Image Studio "Copy Workflow"
 // action.
 
+import { createManagedFfmpegContext } from "../../../core/video/ManagedMediaResources.js";
 import {
+  SettingsGetRequest,
+  SettingsSetRequest,
   ChatSessionSendMessageRequest,
+  ChatSessionCancelRequest,
   ChatSessionStartRequest,
   EpisodicMemoryRecordRequest,
   EpisodicMemorySearchRequest,
+  MemoryRetrieveRequest,
   CodingMemorySnapshotRequest,
+  CodingMemoryForgetPrepareRequest,
+  CodingMemoryForgetDecisionRequest,
   CodingSessionCancelRequest,
+  CodingApprovalListRequest,
+  CodingApprovalDecisionRequest,
   CodingSessionDeleteRequest,
   CodingSessionListRequest,
   CodingSessionRenameRequest,
+  CodingFoldersReadRequest,
+  CodingFoldersWriteRequest,
   CodingSessionResumeRequest,
   CodingSessionSendMessageRequest,
   CodingSessionStartRequest,
@@ -28,6 +39,8 @@ import {
   CredentialsSetRequest,
   CredentialsStatusRequest,
   DiffusionDrainEventsRequest,
+  DiffusionJobStreamRequest,
+  DiffusionJobUnsubscribeRequest,
   DiffusionEmptyRequest,
   DiffusionImg2ImgRequest,
   DiffusionInpaintRequest,
@@ -38,6 +51,10 @@ import {
   DiffusionVideoImage2VideoRequest,
   DiffusionVideoText2VideoRequest,
   DiffusionVideoWorkflowExtractRequest,
+  VideoAssetInspectRequest,
+  VideoAssetSaveAsRequest,
+  VideoAssetLastFrameRequest,
+  VideoOutputResolveRequest,
   DiffusionWorkflowExtractRequest,
   GenerationQueueCancelRequest,
   GenerationQueueEnqueueRequest,
@@ -65,6 +82,7 @@ import {
   CodingParseDocumentSetEnabledRequest,
   ModelsInstallRequest,
   ModelsRemoveRequest,
+  ModelsPinRequest,
   ModelsInstallDrainRequest,
   ModelsInstallCancelRequest,
   ModelsEmptyRequest,
@@ -108,6 +126,9 @@ import {
   ChatCompactUndoRequest,
   ChatExplorerSetPersonaRequest,
   ChatExplorerAppendMessageRequest,
+  TranscriptReadRequest,
+  TranscriptWriteRequest,
+  TranscriptUndoRequest,
   ChatGenerateTitleRequest,
   StudioSessionCreateFolderRequest,
   StudioSessionCreateSessionRequest,
@@ -130,6 +151,8 @@ import {
   StudioSessionTreeRequest,
   DataExportRequest,
   DataImportRequest,
+  DataRestoreStatusRequest,
+  DataRestoreStatusResponse,
   SkillsSyncRequest,
   SkillsAutoSyncGetRequest,
   SkillsAutoSyncSetRequest,
@@ -158,7 +181,10 @@ import {
   isMethod,
   type Method,
 } from "./protocol.js";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { LocalEmbedder } from "../../../core/memory/LocalEmbedder.js";
+import { WorkspaceCodeIngest, codeIngestIndexDir } from "../../../core/memory/WorkspaceCodeIngest.js";
+import { resolveMemoryStorageTier } from "../../../core/config/MemoryStorageTier.js";
 import * as path from "node:path";
 import { Buffer } from "node:buffer";
 import {
@@ -180,11 +206,15 @@ import {
   DEFAULT_HUB_SOURCE_REPO,
 } from "../../../core/storage/hubVersionManifest.js";
 import { CodingSessionManager } from "./coding/sessionManager.js";
+import { CodingFolderStore } from "./coding/folderStore.js";
 import { SkillOptimizerManager } from "./coding/skillOptimizerManager.js";
 import { sharedCompactionLease } from "../../../core/chat/compactionLease.js";
 import { compactThread, undoCompaction } from "../../../core/chat/compactionSnapshot.js";
 import { ChatSessionManager } from "./chat/sessionManager.js";
 import { memorySnapshot, traceSubscribe } from "./coding/panelData.js";
+import type { PanelTraceReader } from "./coding/panelTraceRuntime.js";
+import { MemoryForgetCoordinator, type MemoryForgetOwner } from "./coding/memoryForget.js";
+import type { MemoryMaintenanceRuntime } from "./runtime/memoryMaintenance.js";
 import {
   type DiffusionEvent,
   type DiffusionRuntimeClient,
@@ -214,6 +244,7 @@ import {
 } from "./models/mediaModelVram.js";
 import {
   IMAGE_RUNTIME_NOT_READY,
+  MediaRuntimeError,
   VIDEO_RUNTIME_NOT_READY,
 } from "./diffusion/resultGuard.js";
 import {
@@ -240,13 +271,15 @@ import {
 } from "../../../core/video/videoEnhancementSupport.js";
 import {
   InMemorySettingsStore,
-  JsonFileSettingsStore,
   type SettingsStore,
 } from "../../../core/storage/SettingsStore.js";
+import { buildSettingsGetHandler, buildSettingsSetHandler, type VersionedSettingsStorePort } from "../../../core/coding/SettingsBridge.js";
+import { parseSettingValue } from "../../../core/storage/SettingsValue.js";
+import { settingsRuntime } from "./runtime/settingsRuntime.js";
 import type { GenerationEnhancementMetadata } from "../../../core/generations/GenerationDatabase.js";
 import { contentHashFile } from "../../../core/generations/contentHash.js";
 import { pumpOnce } from "../../../core/generations/queuePump.js";
-import { SPLAT_GENERATE_JOB_TYPE, prepareSplatGenerate } from "../../../core/image/SplatGenerate.js";
+import { SPLAT_GENERATE_JOB_TYPE, SPLAT_GENERATE_TIMEOUT_MS, prepareSplatGenerate } from "../../../core/image/SplatGenerate.js";
 import { probeSplatHost, promotePreparedSplat, splatJobPaths } from "./image/GaussianSplatRuntime.js";
 import { runTripoSplatAdapter } from "./image/TripoSplatAdapter.js";
 import { persistGeneratedPng } from "./studio/generatedImages.js";
@@ -261,6 +294,13 @@ import {
   createVideoEnhancementRuntimeBundle,
   type VideoEnhancementRuntimeBundle,
 } from "./video/VideoEnhancementRuntimeFactory.js";
+import {
+  extractLastFrame,
+  resolveOwnedVideo,
+  saveVideoAs,
+  VideoAssetError,
+} from "./video/videoAssets.js";
+import { continuationUnsupported, prepareContinuation, resolveVideoOutput } from "./video/videoContinuation.js";
 import type {
   StoredVideoEnhancementJob,
   VideoEnhancementRuntimeIssue,
@@ -275,8 +315,10 @@ import {
 } from "../../../core/security/CredentialVault.js";
 import {
   createModelsRuntime,
+  defaultModelsRoot,
   type ModelsRuntime,
 } from "./models/modelsService.js";
+import { listInstalledLoras } from "./image/loraSources.js";
 import { sampleGpu } from "./telemetry/gpuRuntime.js";
 import { readHubCatalog, readHubCommands } from "./skills/hubSkillReader.js";
 import { readBundledCommandRows } from "./skills/bundledSkills.js";
@@ -310,6 +352,12 @@ import type { ParkedAsk } from "../../../modules/coding/autonomy/types.js";
 export const SIDECAR_VERSION = "1.0.0-alpha.0";
 
 export interface HandlerContext {
+  /** Scoped to one RPC; never installed on the shared composition context. */
+  signal?: AbortSignal;
+  notify?: (
+    method: "coding.session.event" | "chat.session.event" | "media.job.event",
+    params: unknown,
+  ) => void;
   pid: number;
   platform: NodeJS.Platform;
   sessions: CodingSessionManager;
@@ -389,8 +437,22 @@ export interface HandlerContext {
   telemetry?: TelemetryBus;
   /** v2.2.3 Phase 4 -- durable Local Chat episodic memory. */
   chatMemory?: ChatMemoryOps;
+  memoryMaintenance?: MemoryMaintenanceRuntime;
+  /** v2.17.0 T040: re-apply the weekly Hub auto-sync registration after a toggle. */
+  applyHubAutoSync?: () => Promise<boolean>;
+  /** v2.17.0 T051 (DF-174): the pin registry whose keep-alive every coding inference uses. */
+  modelPins?: import("../../../core/registry/ModelPinRegistry.js").ModelPinRegistry;
+  panelTrace?: PanelTraceReader;
+  /** Shared across the per-request context copies made by the stdio host. */
+  memoryConfirmation: {
+    records?: MemoryForgetOwner;
+    coordinator?: MemoryForgetCoordinator;
+    closed: boolean;
+  };
   /** Optional settings store (parse_document toggle, tests). */
   settings?: SettingsStore;
+  /** Versioned settings IPC never falls back to an unpersisted test store. */
+  settingsPort?: VersionedSettingsStorePort;
 }
 
 /** How many individual request records the Traces panel receives per poll. */
@@ -455,10 +517,7 @@ export type HandlerFn = (
 export function defaultFfmpegContext(
   env: NodeJS.ProcessEnv = process.env,
 ): FfmpegContext {
-  return {
-    ffmpegPath: env.NEXUS_FFMPEG_PATH ?? "ffmpeg",
-    ffprobePath: env.NEXUS_FFPROBE_PATH ?? "ffprobe",
-  };
+  return createManagedFfmpegContext(env);
 }
 
 export function createHandlerContext(
@@ -483,7 +542,7 @@ export function createHandlerContext(
   /** v2.0.0 Phase 1 -- left undefined so the STT/TTS child stays unspawned. */
   audio?: AudioRuntime,
 ): HandlerContext {
-  return {
+  const ctx: HandlerContext = {
     ...base,
     sessions,
     chat,
@@ -491,12 +550,19 @@ export function createHandlerContext(
     ffmpeg: ffmpeg ?? defaultFfmpegContext(),
     credentials,
     skillOptimizer,
+    memoryConfirmation: { closed: false },
     serving,
     metrics,
     ocr,
     workspacePath,
     audio,
   };
+  // v2.17.0 T092: built here, not on the first voice turn. main.ts dispatches
+  // each request with a shallow copy of this context, so a registry created on
+  // a copy was lost and every audio.speakDrain answered "unknown". Building it
+  // starts no audio process.
+  ctx.voiceJobs ??= new VoiceJobRegistry(() => resolveAudioRuntime(ctx));
+  return ctx;
 }
 
 function isAbsoluteConfiguredPath(
@@ -544,6 +610,26 @@ function resolveStudio(ctx: HandlerContext): StudioRuntime {
   return ctx.studio;
 }
 
+/**
+ * v2.17.0 T076: move a job's new runtime notifications and studio completions
+ * into its ordered event log. Every reader (the legacy drain, the native
+ * stream, the agent tool) goes through here, so none of them can take events
+ * another reader still needs.
+ */
+function pullJobEvents(ctx: HandlerContext, studio: StudioRuntime, jobId: string): void {
+  studio.events.append(jobId, [...ctx.diffusion.drainEvents(jobId), ...takeCompletions(studio, jobId)]);
+  // Name the wait while the job has not reached the runtime (v2.4.8), once
+  // per change instead of on every read.
+  studio.events.noteQueued(jobId, queuedStageEvent(studio, jobId));
+}
+
+/** v2.17.0 T076: renderer-held stream subscriptions, so unmount can end one. */
+const mediaStreamSubscriptions = new Map<string, AbortController>();
+/** A stream request ends itself well inside the shell's 10-minute RPC cap. */
+export const MEDIA_STREAM_WINDOW_MS = 4 * 60_000;
+/** How long the stream waits for a new frame before it re-reads the sources. */
+const MEDIA_STREAM_POLL_MS = 150;
+
 async function enqueueInference(
   ctx: HandlerContext,
   moduleId: "chat" | "coding",
@@ -576,10 +662,43 @@ function resolveVideoEnhancement(
   return ctx.videoEnhancement;
 }
 
+let _codeIngestEmbedder: LocalEmbedder | null = null;
+function codeIngestEmbedder(): LocalEmbedder {
+  _codeIngestEmbedder ??= new LocalEmbedder();
+  return _codeIngestEmbedder;
+}
+
+/** v2.17.0 T049: installed user skills as composer entries (names and descriptions only). */
+function listUserSkillCommands(): { name: string; description: string; source: "user" }[] {
+  const dir = path.join(nexusHome(), "skills", "user");
+  let entries: import("node:fs").Dirent[];
+  try {
+    entries = readdirSync(dir, { withFileTypes: true });
+  } catch {
+    return [];
+  }
+  const out: { name: string; description: string; source: "user" }[] = [];
+  for (const entry of entries) {
+    if (!entry.isDirectory() || entry.isSymbolicLink()) continue;
+    try {
+      const text = readFileSync(path.join(dir, entry.name, "SKILL.md"), "utf8");
+      const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text)?.[1] ?? "";
+      if (/^name:\s*(.+?)\s*$/m.exec(frontmatter)?.[1] !== entry.name) continue;
+      out.push({ name: entry.name, description: /^description:\s*(.+?)\s*$/m.exec(frontmatter)?.[1] ?? "", source: "user" });
+    } catch {
+      // No readable manifest: not an installed skill.
+    }
+  }
+  return out;
+}
+
 function resolveTuning(ctx: HandlerContext): TuningRuntime {
   if (!ctx.tuning) {
     ctx.tuning = createTuningRuntime({
       telemetry: ctx.telemetry,
+      // v2.17.0 T043 (DF-188): tuning shares the one GPU slot with the four
+      // pillars; it used to build a second scheduler and could overlap them.
+      scheduler: resolveStudio(ctx).scheduler,
       extractPdf: async (file) => {
         try {
           const bytes = readFileSync(file);
@@ -604,11 +723,22 @@ function resolveSettings(ctx: HandlerContext): SettingsStore {
     _settingsStore =
       process.env.VITEST === "true"
         ? new InMemorySettingsStore()
-        : new JsonFileSettingsStore({
-            filePath: path.join(nexusHome(), "settings.json"),
-          });
+        : settingsRuntime().store;
   }
   return _settingsStore;
+}
+
+function resolveSettingsPort(ctx: HandlerContext): VersionedSettingsStorePort {
+  if (ctx.settingsPort) return ctx.settingsPort;
+  if (process.env.VITEST === "true") throw new Error("Inject a persistent settings port for this test; an unpersisted save is unavailable.");
+  return settingsRuntime().port;
+}
+
+let _codingFolders: CodingFolderStore | null = null;
+/** v2.17.0 T061: the Agents folder store, resolved under the current home on first use. */
+function codingFolderStore(): CodingFolderStore {
+  _codingFolders ??= new CodingFolderStore();
+  return _codingFolders;
 }
 
 let _explorerOps: ChatExplorerOps | null = null;
@@ -680,6 +810,21 @@ async function memoryOps(ctx: HandlerContext): Promise<ChatMemoryOps> {
   if (ctx.chatMemory) return ctx.chatMemory;
   const mod = await import("./chat/memoryRuntime.js");
   return mod.chatMemoryRuntime();
+}
+
+async function memoryRecordOps(ctx: HandlerContext): Promise<MemoryForgetOwner> {
+  if (ctx.memoryConfirmation.records) return ctx.memoryConfirmation.records;
+  const { sharedMemoryStorage } = await import("./chat/memoryRuntime.js");
+  ctx.memoryConfirmation.records ??= sharedMemoryStorage();
+  return ctx.memoryConfirmation.records;
+}
+
+async function memoryForgetOps(ctx: HandlerContext): Promise<MemoryForgetCoordinator> {
+  if (ctx.memoryConfirmation.closed) throw new Error("Memory confirmations are unavailable during shutdown");
+  const records = await memoryRecordOps(ctx);
+  if (ctx.memoryConfirmation.closed) throw new Error("Memory confirmations are unavailable during shutdown");
+  ctx.memoryConfirmation.coordinator ??= new MemoryForgetCoordinator(() => records, sessionId => ctx.sessions.memoryContext(sessionId));
+  return ctx.memoryConfirmation.coordinator;
 }
 
 function resolveAudit(ctx: HandlerContext): AuditLog {
@@ -856,7 +1001,7 @@ async function pumpStudio(ctx: HandlerContext): Promise<void> {
             }
             const message = `${prepared.code}: ${prepared.message}`;
             studio.queue.markFailed(claimed.id, message);
-            recordCompletion(studio, { kind: "error", jobId: claimed.id, message });
+            recordCompletion(studio, { kind: "error", jobId: claimed.id, message, errorKind: prepared.code });
             continue;
           }
         }
@@ -903,7 +1048,7 @@ async function pumpStudio(ctx: HandlerContext): Promise<void> {
             if (job.jobType === SPLAT_GENERATE_JOB_TYPE) {
               const prepared = prepareSplatGenerate(job.parameters, probeSplatHost());
               if (!prepared.ok) {
-                throw new Error(`${prepared.code}: ${prepared.message}`);
+                throw new MediaRuntimeError(`${prepared.code}: ${prepared.message}`, prepared.code);
               }
               const root = path.join(nexusHome(), "generations", "splats");
               const paths = splatJobPaths(root, prepared.parameters.outputId);
@@ -916,31 +1061,56 @@ async function pumpStudio(ctx: HandlerContext): Promise<void> {
                 outputPath: paths.outputPath,
                 sourceMessageId: prepared.parameters.sourceMessageId,
                 signal,
-                timeoutMs: 30_000,
+                timeoutMs: SPLAT_GENERATE_TIMEOUT_MS,
                 now: Date.now,
                 backend: (backendSignal) =>
                   runTripoSplatAdapter({
                     modelsRoot: path.join(nexusHome(), "models"),
                     sourcePngPath: sourcePath,
+                    stagingDir: paths.jobDir,
+                    jobId: job.id,
+                    runtime: ctx.diffusion,
                     signal: backendSignal,
                   }),
                 stages: ["preflight", "scheduled"],
               });
-              if (!written.ok) throw new Error(`${written.code}: ${written.message}`);
+              if (!written.ok) {
+                throw new MediaRuntimeError(`${written.code}: ${written.message}`, written.code);
+              }
               return { outputPath: written.outputPath, workflow: written.workflow };
             }
             // v2.4.8 follow-up: hand the GPU over. With the chat model still
             // resident the diffusion runtime lands in CPU offload and an image
             // takes minutes instead of seconds, so evict Ollama's residents
             // when the media model would not fit beside them.
-            await evictOllamaForJob(job.pillar, job.parameters);
+            await evictOllamaForJob(ctx, job.pillar, job.parameters);
             if (job.pillar === "video") {
-              const result = await buildVideoJobRequest(
-                job.jobType as "text2video" | "image2video" | "audio2video",
-                job.parameters,
-                ctx.diffusion,
-                job.id,
-              );
+              signal.throwIfAborted();
+              const forwardCancel = (): void => {
+                void ctx.diffusion.call("job.cancel", { jobId: job.id }).catch(() => undefined);
+              };
+              signal.addEventListener("abort", forwardCancel, { once: true });
+              let result: Awaited<ReturnType<typeof buildVideoJobRequest>>;
+              try {
+                // v2.17.0 T079 (DF-103): a continuation segment starts from the
+                // verified prior clip's real last frame, never a fresh text clip.
+                const prepared = await prepareContinuation(
+                  job.jobType as "text2video" | "image2video" | "audio2video",
+                  job.parameters,
+                  { index: studio.index, ffmpeg: ctx.ffmpeg },
+                );
+                signal.throwIfAborted();
+                try {
+                  result = await buildVideoJobRequest(prepared.mode, prepared.parameters, ctx.diffusion, job.id);
+                } catch (error) {
+                  if (prepared.continuation && /mode-unsupported/.test(error instanceof Error ? error.message : String(error))) {
+                    throw continuationUnsupported(job.parameters["modelId"]);
+                  }
+                  throw error;
+                }
+              } finally {
+                signal.removeEventListener("abort", forwardCancel);
+              }
               if (!result.mp4Path) {
                 throw new Error(VIDEO_RUNTIME_NOT_READY);
               }
@@ -957,12 +1127,23 @@ async function pumpStudio(ctx: HandlerContext): Promise<void> {
               }
               return { outputPath: result.mp4Path, workflow: result.workflow };
             }
-            const result = await buildJobRequest(
-              job.jobType as "txt2img" | "img2img" | "inpaint" | "outpaint",
-              job.parameters,
-              ctx.diffusion,
-              job.id,
-            );
+            // v2.17.0 T069: a cancel reaches the running Python job, which
+            // stops at its next sampling step instead of finishing on the GPU.
+            const forwardCancel = (): void => {
+              void ctx.diffusion.call("job.cancel", { jobId: job.id }).catch(() => undefined);
+            };
+            signal.addEventListener("abort", forwardCancel, { once: true });
+            let result: Awaited<ReturnType<typeof buildJobRequest>>;
+            try {
+              result = await buildJobRequest(
+                job.jobType as "txt2img" | "img2img" | "inpaint" | "outpaint",
+                job.parameters,
+                ctx.diffusion,
+                job.id,
+              );
+            } finally {
+              signal.removeEventListener("abort", forwardCancel);
+            }
             if (!result.pngBase64) {
               throw new Error(IMAGE_RUNTIME_NOT_READY);
             }
@@ -986,6 +1167,7 @@ async function pumpStudio(ctx: HandlerContext): Promise<void> {
 }
 
 async function evictOllamaForJob(
+  ctx: HandlerContext,
   pillar: "image" | "video",
   parameters: Record<string, unknown>,
 ): Promise<void> {
@@ -995,6 +1177,9 @@ async function evictOllamaForJob(
       freeVramGB: sample ? sample.freeVramGB : null,
       modelVramGB: await mediaModelVramGB(pillar, jobModelId(parameters)),
       baseUrl: ollamaBaseUrl(),
+      canEvict: (name) => !(ctx.modelPins?.snapshot().records.some(
+        record => record.pinned && foldModelId(record.model) === foldModelId(name),
+      ) ?? false),
     });
     if (evicted.length > 0) {
       process.stderr.write(
@@ -1043,6 +1228,91 @@ async function enqueueInteractive(
       ? audio2videoProvenance(folded)
       : undefined;
   return { jobId: id, mode: jobType, ...(provenance ? { provenance } : {}) };
+}
+
+/**
+ * v2.17.0 T051 (DF-84): run one Image Studio txt2img job for the coding
+ * agent's `generate_image` tool and resolve when it completes. Uses the
+ * Studio's own defaults for its default model, the same request schema, the
+ * same interactive queue and pump, and the same event drain as the UI;
+ * progress steps are forwarded as lines and an abort cancels the job.
+ */
+export async function generateStudioImageForAgent(
+  ctx: HandlerContext,
+  input: {
+    readonly modelId: string;
+    readonly prompt: string;
+    readonly signal?: AbortSignal;
+    readonly onProgress: (text: string) => void;
+    readonly pollMs?: number;
+  },
+): Promise<{ outputPath?: string; outputId?: string }> {
+  const request = DiffusionTxt2ImgRequest.parse({
+    modelId: input.modelId,
+    prompt: input.prompt,
+    width: 1024,
+    height: 1024,
+    steps: 14,
+    cfgScale: 4.5,
+    sampler: "flow-dpm-solver",
+    seed: 0,
+    latentPreview: false,
+  });
+  const { jobId } = await enqueueInteractive(ctx, "image", "txt2img", request as Record<string, unknown>);
+  const studio = resolveStudio(ctx);
+  const pollMs = input.pollMs ?? 500;
+  let lastStep = -1;
+  for (;;) {
+    if (input.signal?.aborted) {
+      studio.queue.cancel(jobId);
+      studio.activeHandles.get(jobId)?.cancel();
+      studio.events.cancel(jobId);
+      throw new Error("generate_image was cancelled.");
+    }
+    pullJobEvents(ctx, studio, jobId);
+    const events: DiffusionEvent[] = studio.events.takeLegacy(jobId);
+    for (const event of events) {
+      if (event.kind === "complete") return { outputPath: event.outputPath, outputId: event.outputId };
+      if (event.kind === "error") throw new Error(`Image job failed: ${event.message}`);
+      if (event.kind === "cancelled") throw new Error("generate_image was cancelled.");
+      if (event.kind !== "progress") continue;
+      if (typeof event.step === "number" && typeof event.totalSteps === "number" && event.step !== lastStep) {
+        lastStep = event.step;
+        input.onProgress(`Step ${event.step} of ${event.totalSteps}`);
+      } else if (event.stage === "loading" && lastStep < 0) {
+        input.onProgress(`Loading ${input.modelId}`);
+        lastStep = 0;
+      }
+    }
+    await new Promise((resolve) => setTimeout(resolve, pollMs));
+  }
+}
+
+/**
+ * v2.17.0 T051 (DF-84): live ports for `runCrossModelRequest` in the sidecar
+ * (Ollama residency, measured free VRAM, the Studio scheduler's active job,
+ * the models service, and the shared pin registry's keep-alive hold).
+ */
+export function crossModelPortsFor(ctx: HandlerContext): Omit<import("../../../core/scheduler/CrossModelRequest.js").CrossModelPorts, "onProgress"> {
+  return {
+    readResidency: async () => {
+      const [resident, gpu] = await Promise.all([listResidentOllamaModels(ollamaBaseUrl()), sampleGpu()]);
+      const active = resolveStudio(ctx).scheduler.snapshot().active;
+      return {
+        resident: resident.map((model) => ({ modelId: model.name, vramGB: model.sizeVramBytes / 1e9 })),
+        freeVramGB: gpu.sample ? gpu.sample.freeVramGB : null,
+        activeJob: active ? { moduleId: active.moduleId, jobType: active.jobType, ...(active.modelId ? { modelId: active.modelId } : {}) } : null,
+      };
+    },
+    isInstalled: async (modelId) => {
+      const { service } = await resolveModelsRuntime(ctx);
+      return (await service.list()).some((row) => row.id === modelId && row.installed === true);
+    },
+    vramFor: (modelId) => mediaModelVramGB("image", modelId),
+    // The Studio pump already owns the GPU slot for the job it runs.
+    runJob: (job) => job.run(),
+    keepAlive: ctx.modelPins ?? { holdForPanel: () => ({ release: () => undefined }) },
+  };
 }
 
 function parkedAskDto(ask: ParkedAsk) {
@@ -1151,6 +1421,7 @@ export const handlers: Record<Method, HandlerFn> = {
       models,
       catalogStatus: runtime.catalogStatus,
       catalogHash: runtime.service.catalogHash,
+      ...(runtime.service.hostRamGB === undefined ? {} : { hostRamGB: runtime.service.hostRamGB }),
       selection,
     };
   },
@@ -1168,6 +1439,26 @@ export const handlers: Record<Method, HandlerFn> = {
   "models.diskUsage": async (_params, ctx) => {
     const { service } = await resolveModelsRuntime(ctx);
     return service.diskUsage();
+  },
+  // v2.17.0 T051 (DF-174): a pinned model is sent keep_alive -1 on every
+  // coding inference so it stays resident; unpinning returns it to the
+  // default retention on the next request.
+  "models.pin": async (params, ctx) => {
+    const req = ModelsPinRequest.parse(params ?? {});
+    if (!ctx.modelPins) throw new Error("model pin registry is not available");
+    await ctx.modelPins.setPinned(req.id, req.pinned);
+    return { ok: true as const };
+  },
+  "models.pins": async (params, ctx) => {
+    ModelsEmptyRequest.parse(params ?? {});
+    const records = ctx.modelPins?.snapshot().records ?? [];
+    return { pinned: records.filter((r) => r.pinned).map((r) => r.model) };
+  },
+  // v2.17.0 T075 (NI-6): Image Studio lists the LoRA files the media runtime
+  // can actually load, instead of a hard-coded pair of names.
+  "image.loras": async (params) => {
+    ModelsEmptyRequest.parse(params ?? {});
+    return listInstalledLoras(defaultModelsRoot());
   },
   // v2.4.8 follow-up: the renderer polls this while a chat turn waits for its
   // model, and after a model switch, to show "Loading model" honestly.
@@ -1342,12 +1633,20 @@ export const handlers: Record<Method, HandlerFn> = {
       source: "coding",
       payload: { role: "worker", sessionId: req.sessionId },
     });
-    const events = (await enqueueInference(
-      ctx,
-      "coding",
-      ctx.sessions.peekModelId(req.sessionId),
-      () => ctx.sessions.sendMessage(req.sessionId, req.message),
-    )) as Awaited<ReturnType<typeof ctx.sessions.sendMessage>>;
+    const run = (scheduledSignal?: AbortSignal) => ctx.sessions.sendMessage(req.sessionId, req.message, { contextWindowTokens: req.contextWindowTokens, replyTokenLimit: req.replyTokenLimit }, {
+      signal: ctx.signal && scheduledSignal ? AbortSignal.any([ctx.signal, scheduledSignal]) : ctx.signal ?? scheduledSignal,
+      onEvent: (frame) => ctx.notify?.("coding.session.event", frame),
+    });
+    const compression = /^\/memory-compress(?:\s|$)/.test(req.message);
+    const disabledCompression = compression && (!req.message.replace(/^\/memory-compress\s*/, "").trim() || resolveSettingsPort(ctx).get("nexus.memory.compression.enabled") !== true);
+    // v2.17.0 T043 (DF-188): an agent turn is not one GPU job. Each inference
+    // inside it takes the slot through the scheduler-bound client (main.ts),
+    // so tool calls run outside the scheduler. Only an enabled
+    // /memory-compress turn, which runs a model outside that client, is
+    // scheduled as a whole.
+    const events = compression && !disabledCompression
+      ? await enqueueInference(ctx, "coding", ctx.sessions.peekModelId(req.sessionId), run) as Awaited<ReturnType<typeof ctx.sessions.sendMessage>>
+      : await run();
     for (const event of events) {
       if (event.kind === "toolCallHeader") {
         ctx.telemetry?.publish({
@@ -1358,11 +1657,20 @@ export const handlers: Record<Method, HandlerFn> = {
             sessionId: req.sessionId,
             name: event.name,
             callId: event.callId,
+            ...(event.skill ? { skill: event.skill } : {}),
           },
         });
       }
     }
     return { sessionId: req.sessionId, events };
+  },
+  "coding.session.approvals": async (params, ctx) => {
+    const req = CodingApprovalListRequest.parse(params ?? {});
+    return { requests: await ctx.sessions.pendingApprovals(req.sessionId) };
+  },
+  "coding.session.approve": async (params, ctx) => {
+    const req = CodingApprovalDecisionRequest.parse(params ?? {});
+    return ctx.sessions.resolveApproval(req);
   },
   "coding.session.cancel": async (params, ctx) => {
     const req = CodingSessionCancelRequest.parse(params ?? {});
@@ -1379,6 +1687,15 @@ export const handlers: Record<Method, HandlerFn> = {
   "coding.session.rename": async (params, ctx) => {
     const req = CodingSessionRenameRequest.parse(params ?? {});
     return ctx.sessions.rename(req.sessionId, req.title);
+  },
+  // v2.17.0 T061 (DF-94): Agents folders persist in the sidecar.
+  "coding.folders.read": async (params) => {
+    CodingFoldersReadRequest.parse(params ?? {});
+    return codingFolderStore().read();
+  },
+  "coding.folders.write": async (params) => {
+    const req = CodingFoldersWriteRequest.parse(params ?? {});
+    return codingFolderStore().write(req.overlay, req.expectedRevision);
   },
   "coding.session.delete": async (params, ctx) => {
     const req = CodingSessionDeleteRequest.parse(params ?? {});
@@ -1500,13 +1817,43 @@ export const handlers: Record<Method, HandlerFn> = {
       parentFallback: restored.parentFallback,
     };
   },
-  "coding.memory.snapshot": async (params) => {
-    CodingMemorySnapshotRequest.parse(params ?? {});
-    return memorySnapshot();
+  "coding.memory.snapshot": async (params, ctx) => {
+    const request = CodingMemorySnapshotRequest.parse(params ?? {});
+    const scopeId = request.sessionId ? ctx.sessions.memoryContext(request.sessionId).scopeId : null;
+    const result = memorySnapshot((await memoryRecordOps(ctx)).snapshotRecords(scopeId));
+    if (ctx.memoryMaintenance) result.snapshot.maintenance = ctx.memoryMaintenance.snapshot();
+    return result;
   },
-  "coding.trace.subscribe": async (params) => {
-    CodingTraceSubscribeRequest.parse(params ?? {});
-    return traceSubscribe();
+  "coding.memory.forget.prepare": async (params, ctx) => {
+    const request = CodingMemoryForgetPrepareRequest.parse(params ?? {});
+    if (ctx.sessions.memoryContext(request.sessionId).scopeId !== request.ref.scopeId) throw new Error("Memory record does not belong to this session's workspace");
+    return (await memoryForgetOps(ctx)).prepare(request.sessionId, request.ref);
+  },
+  "coding.memory.forget.decide": async (params, ctx) => {
+    const request = CodingMemoryForgetDecisionRequest.parse(params ?? {});
+    if (!ctx.memoryConfirmation.coordinator) return { accepted: false, state: "unavailable", existed: null };
+    return ctx.memoryConfirmation.coordinator.decide(request);
+  },
+  "memory.maintenance.activity": async (_params, ctx) => {
+    ctx.memoryMaintenance?.notifyActivity();
+    return { notified: ctx.memoryMaintenance !== undefined };
+  },
+  "memory.maintenance.status": async (_params, ctx) => ({ status: ctx.memoryMaintenance?.snapshot() ?? null }),
+  // v2.17.0 T048 (DF-245): explicit workspace code ingest. Runs only on
+  // request; the index lives in its own folder, apart from memory rows.
+  "memory.code.ingest": async (params, ctx) => {
+    const req = (params ?? {}) as { workspacePath?: string; tier?: "standard" | "pruned" };
+    const root = path.resolve(req.workspacePath ?? ctx.workspacePath ?? process.cwd());
+    if (!existsSync(root)) throw new Error(`workspace not found: ${root}`);
+    const tier = req.tier ?? resolveMemoryStorageTier(String(resolveSettingsPort(ctx).get("nexus.memory.storageTier") ?? ""));
+    const indexDir = codeIngestIndexDir(root, tier);
+    const ingest = await WorkspaceCodeIngest.open({ root, indexDir, tier, embedder: codeIngestEmbedder() });
+    return { indexDir, report: await ingest.ingestWorkspace() };
+  },
+  "coding.trace.subscribe": async (params, ctx) => {
+    const request = CodingTraceSubscribeRequest.parse(params ?? {});
+    if (request.sessionId) ctx.sessions.memoryContext(request.sessionId);
+    return traceSubscribe([...(ctx.panelTrace?.read(request.sessionId) ?? [])]);
   },
   "coding.sessions.list": async (params, ctx) => {
     CodingSessionListRequest.parse(params ?? {});
@@ -1545,7 +1892,13 @@ export const handlers: Record<Method, HandlerFn> = {
         ctx,
         "chat",
         ctx.chat.peekModelId(req.sessionId),
-        () => ctx.chat.sendMessage(req.sessionId, req.message, req.images, voice),
+        // v2.17.0 T043: the scheduler's cancel (generation.scheduler.cancelActive)
+        // now aborts a running chat reply; it used to be ignored.
+        (scheduledSignal) => ctx.chat.sendMessage(req.sessionId, req.message, req.images, voice, {
+          signal: ctx.signal ? AbortSignal.any([ctx.signal, scheduledSignal]) : scheduledSignal,
+          userMessageId: req.userMessageId,
+          onEvent: (frame) => ctx.notify?.("chat.session.event", frame),
+        }),
       )) as Awaited<ReturnType<typeof ctx.chat.sendMessage>>;
     } catch (err) {
       // A turn rejected or cancelled before it ran must not leave its voice
@@ -1553,16 +1906,27 @@ export const handlers: Record<Method, HandlerFn> = {
       voice?.fail(err instanceof Error ? err.message : String(err));
       throw err;
     }
-    return { sessionId: req.sessionId, events };
+    const transcriptOwner = ctx.chat.peekTranscriptOwner(req.sessionId);
+    return { sessionId: req.sessionId, events, ...(transcriptOwner ? { transcriptOwner } : {}) };
   },
-  "memory.episodic.record": async (params, ctx) =>
-    (await memoryOps(ctx)).record(
-      EpisodicMemoryRecordRequest.parse(params ?? {}),
-    ),
-  "memory.episodic.search": async (params, ctx) =>
-    (await memoryOps(ctx)).search(
-      EpisodicMemorySearchRequest.parse(params ?? {}),
-    ),
+  "chat.session.cancel": async (params, ctx) => {
+    const req = ChatSessionCancelRequest.parse(params ?? {});
+    return ctx.chat.cancel(req.sessionId, req.runId);
+  },
+  "memory.episodic.record": async (params, ctx) => {
+    const request = EpisodicMemoryRecordRequest.parse(params ?? {});
+    return (await memoryOps(ctx)).record(request);
+  },
+  "memory.episodic.search": async (params, ctx) => {
+    const request = EpisodicMemorySearchRequest.parse(params ?? {});
+    return (await memoryOps(ctx)).search(request);
+  },
+  "memory.retrieve": async (params, ctx) => {
+    const request = MemoryRetrieveRequest.parse(params ?? {});
+    const ops = await memoryOps(ctx);
+    if (!ops.retrieve) throw new Error("The live persistent memory retrieval port is unavailable.");
+    return ops.retrieve(request);
+  },
   "coding.chat.autocomplete": async () => {
     throw new NotImplementedError("coding.chat.autocomplete");
   },
@@ -1625,11 +1989,14 @@ export const handlers: Record<Method, HandlerFn> = {
     );
     return { ok: Boolean(schedule), schedule };
   },
-  "settings.get": async () => {
-    throw new NotImplementedError("settings.get");
+  "settings.get": async (params, ctx) => {
+    const request = SettingsGetRequest.parse(params ?? {});
+    return buildSettingsGetHandler(resolveSettingsPort(ctx))(request);
   },
-  "settings.set": async () => {
-    throw new NotImplementedError("settings.set");
+  "settings.set": async (params, ctx) => {
+    const request = SettingsSetRequest.parse(params ?? {});
+    const value = parseSettingValue(request.key, request.value);
+    return buildSettingsSetHandler(resolveSettingsPort(ctx))({ ...request, value });
   },
   // v1.5.0 Phase 5 (item 25) -- credential management over the OS-keychain
   // vault. These route to `ctx.credentials` ONLY; no config file is touched.
@@ -1695,7 +2062,7 @@ export const handlers: Record<Method, HandlerFn> = {
   },
   "skills.autoSync.get": async (params, ctx) => {
     SkillsAutoSyncGetRequest.parse(params ?? {});
-    const stored = await resolveSettings(ctx).get<boolean>(
+    const stored = await resolveSettings(ctx).get(
       NEXUS_HUB_AUTO_SYNC_SETTING_KEY,
     );
     // v2.2.4 Phase 6: missing key defaults ON. An explicit false stays off.
@@ -1707,12 +2074,14 @@ export const handlers: Record<Method, HandlerFn> = {
       NEXUS_HUB_AUTO_SYNC_SETTING_KEY,
       req.enabled,
     );
+    // The scheduler follows the toggle now, not at the next restart.
+    await ctx.applyHubAutoSync?.();
     return { enabled: req.enabled };
   },
   // v2.2.0 Phase 3 (3.3): hub command discovery for the Agentic composer. The
   // desktop app previously had NO harness discovery at all -- only the VS Code
   // extension constructed the loader.
-  "commands.list": async () => {
+  "commands.list": async (_params, ctx) => {
     const root = catalogRoot();
     let commandsDir: string | null = null;
     try {
@@ -1725,9 +2094,12 @@ export const handlers: Record<Method, HandlerFn> = {
     // v2.16.2 D1: bundled built-in skills are offered too; a Hub command of
     // the same name shadows them, matching the run-time precedence.
     const bundled = await readBundledCommandRows(hubCommands.map((c) => c.name));
+    // v2.17.0 T049 (DF-197): user skills join the composer list, and the
+    // preference is re-read on each call so a settings change shows at once.
     return {
-      commands: [...hubCommands, ...bundled],
+      commands: [...hubCommands, ...bundled, ...listUserSkillCommands()],
       catalogPresent: present,
+      preferUpstream: resolveSettingsPort(ctx).get("nexus.skills.preferUpstream") === true,
     };
   },
   // v2.2.0 Phase 5 (5.1): persistent chat explorer. Every op resolves the
@@ -1776,6 +2148,26 @@ export const handlers: Record<Method, HandlerFn> = {
     (await explorerOps()).appendMessage(
       ChatExplorerAppendMessageRequest.parse(params ?? {}),
     ),
+  "chat.transcript.read": async params => {
+    const request = TranscriptReadRequest.parse(params ?? {});
+    return (await explorerOps()).readTranscript(request.chatId);
+  },
+  "chat.transcript.append": async params => {
+    const request = TranscriptWriteRequest.parse(params ?? {});
+    return (await explorerOps()).appendTranscript(request.owner, request.messages);
+  },
+  "chat.transcript.replace": async (params, ctx) => {
+    const request = TranscriptWriteRequest.parse(params ?? {});
+    const result = (await explorerOps()).replaceTranscript(request.owner, request.messages);
+    if (result.state === "committed") ctx.chat.acceptTranscript(result.transcript);
+    return result;
+  },
+  "chat.transcript.undo": async (params, ctx) => {
+    const request = TranscriptUndoRequest.parse(params ?? {});
+    const result = (await explorerOps()).undoTranscript(request.owner, request.snapshotId);
+    if (result.state === "committed") ctx.chat.acceptTranscript(result.transcript);
+    return result;
+  },
   "chat.explorer.listMessages": async (params) =>
     (await explorerOps()).listMessages(
       ChatExplorerListMessagesRequest.parse(params ?? {}),
@@ -1816,7 +2208,13 @@ export const handlers: Record<Method, HandlerFn> = {
   // pinned (userRenamed) is never overwritten.
   "chat.generateTitle": async (params, ctx) => {
     const req = ChatGenerateTitleRequest.parse(params ?? {});
-    const result = await generateChatTitle(req, ctx);
+    // v2.17.0 T057: a model title is an inference, so it takes the GPU slot
+    // like every chat turn; without a model id the local fallback needs none.
+    const result = req.modelId
+      ? ((await enqueueInference(ctx, "chat", req.modelId, (signal) =>
+          generateChatTitle(req, { chat: ctx.chat, signal }),
+        )) as Awaited<ReturnType<typeof generateChatTitle>>)
+      : await generateChatTitle(req, ctx);
     try {
       const ops = await explorerOps();
       const chat = ops.getChat({ id: req.chatId });
@@ -1935,13 +2333,21 @@ export const handlers: Record<Method, HandlerFn> = {
       archivePath: req.archivePath,
       dryRun: req.dryRun === true,
       ...(req.categories ? { categories: req.categories } : {}),
+      includeCredentials: req.includeCredentials === true,
     });
     return {
       applied: result.applied,
       skipped: result.skipped,
       dryRun: result.dryRun,
       backupPath: result.backupPath,
+      restartRequired: result.restartRequired,
+      attemptId: result.attemptId,
     };
+  },
+  "data.restoreStatus": async (params) => {
+    DataRestoreStatusRequest.parse(params ?? {});
+    const { restoreStatus } = await import("./data/transferRuntime.js");
+    return DataRestoreStatusResponse.parse(await restoreStatus());
   },
   "skills.upstreamLatest": async (): Promise<SkillsUpstreamLatestResponseT> => {
     try {
@@ -2054,16 +2460,61 @@ export const handlers: Record<Method, HandlerFn> = {
   },
   "diffusion.job.drainEvents": async (params, ctx) => {
     const req = DiffusionDrainEventsRequest.parse(params ?? {});
-    const runtimeEvents = ctx.diffusion.drainEvents(req.jobId);
-    const extras = ctx.studio ? takeCompletions(ctx.studio, req.jobId) : [];
-    const events: DiffusionEvent[] = [...runtimeEvents, ...extras];
-    if (events.length === 0) {
-      // v2.4.8 follow-up: name the wait while the job has not reached the
-      // runtime, instead of leaving a silence the bubble reads as loading.
-      const queued = queuedStageEvent(ctx.studio, req.jobId);
-      if (queued) events.push(queued);
+    // v2.17.0 T076: read through the shared log with this drain's own cursor,
+    // so a native stream on the same job sees the same events.
+    const studio = resolveStudio(ctx);
+    pullJobEvents(ctx, studio, req.jobId);
+    return { events: studio.events.takeLegacy(req.jobId) };
+  },
+  // v2.17.0 T076 (DF-168 / DF-180 / DF-185): deliver a media job's events over
+  // the native channel as `media.job.event` frames, in order, starting after
+  // `afterSeq`. The request ends on the terminal frame, on unsubscribe or
+  // cancelRequest, or after the stream window; the renderer re-subscribes
+  // from the last sequence it applied, so nothing is dropped or repeated.
+  "diffusion.job.stream": async (params, ctx) => {
+    const req = DiffusionJobStreamRequest.parse(params ?? {});
+    const studio = resolveStudio(ctx);
+    const stop = new AbortController();
+    const onAbort = (): void => stop.abort();
+    ctx.signal?.addEventListener("abort", onAbort, { once: true });
+    mediaStreamSubscriptions.get(req.subscriptionId)?.abort();
+    mediaStreamSubscriptions.set(req.subscriptionId, stop);
+    const deadline = Date.now() + MEDIA_STREAM_WINDOW_MS;
+    let cursor = req.afterSeq;
+    try {
+      for (;;) {
+        pullJobEvents(ctx, studio, req.jobId);
+        for (const frame of studio.events.after(req.jobId, cursor)) {
+          if (stop.signal.aborted) break;
+          ctx.notify?.("media.job.event", { jobId: req.jobId, seq: frame.seq, event: frame.event });
+          cursor = frame.seq;
+        }
+        if (stop.signal.aborted) {
+          return { jobId: req.jobId, lastSeq: cursor, terminal: false, reason: "unsubscribed" as const };
+        }
+        if (studio.events.isTerminal(req.jobId) && cursor >= studio.events.lastSeq(req.jobId)) {
+          return { jobId: req.jobId, lastSeq: cursor, terminal: true, reason: "terminal" as const };
+        }
+        if (!studio.events.has(req.jobId) && !studio.queue.get(req.jobId)) {
+          throw new Error(`unknown-media-job: ${req.jobId} is not a queued, running or recent media job`);
+        }
+        if (Date.now() >= deadline) {
+          return { jobId: req.jobId, lastSeq: cursor, terminal: false, reason: "window" as const };
+        }
+        await studio.events.wait(req.jobId, MEDIA_STREAM_POLL_MS, stop.signal);
+      }
+    } finally {
+      ctx.signal?.removeEventListener("abort", onAbort);
+      if (mediaStreamSubscriptions.get(req.subscriptionId) === stop) {
+        mediaStreamSubscriptions.delete(req.subscriptionId);
+      }
     }
-    return { events };
+  },
+  "diffusion.job.unsubscribe": async (params) => {
+    const req = DiffusionJobUnsubscribeRequest.parse(params ?? {});
+    const subscription = mediaStreamSubscriptions.get(req.subscriptionId);
+    subscription?.abort();
+    return { ok: true as const, active: subscription !== undefined };
   },
   "diffusion.workflow.extract": async (params, ctx) => {
     const req = DiffusionWorkflowExtractRequest.parse(params ?? {});
@@ -2126,6 +2577,41 @@ export const handlers: Record<Method, HandlerFn> = {
     }
     return { workflow };
   },
+  // v2.17.0 T077 (DF-184, MT-24): why a clip cannot play, in words the page
+  // can show. Only the readability checks run; nothing is written.
+  "video.asset.inspect": async (params) => {
+    const req = VideoAssetInspectRequest.parse(params ?? {});
+    try {
+      const owned = await resolveOwnedVideo(req.mp4Path);
+      return { state: "ok" as const, message: "", bytes: owned.bytes };
+    } catch (error) {
+      if (!(error instanceof VideoAssetError)) throw error;
+      const state = error.code;
+      if (
+        state !== "video-asset-missing" &&
+        state !== "video-asset-outside-scope" &&
+        state !== "video-asset-empty" &&
+        state !== "video-asset-invalid"
+      ) {
+        throw error;
+      }
+      return { state, message: error.message.slice(state.length + 2) };
+    }
+  },
+  // v2.17.0 T077 (NI-8): exact copy to the destination chosen in Save As.
+  "video.asset.saveAs": async (params) => {
+    const req = VideoAssetSaveAsRequest.parse(params ?? {});
+    return saveVideoAs(req.mp4Path, req.destinationPath);
+  },
+  // v2.17.0 T077 (NI-8): the clip's final decoded frame as PNG bytes.
+  "video.asset.lastFrame": async (params, ctx) => {
+    const req = VideoAssetLastFrameRequest.parse(params ?? {});
+    return extractLastFrame(req.mp4Path, ctx.ffmpeg);
+  },
+  "video.output.resolve": async (params, ctx) => {
+    const req = VideoOutputResolveRequest.parse(params ?? {});
+    return resolveVideoOutput(req.mp4Path, resolveStudio(ctx).index);
+  },
   "generation.queue.list": async (params, ctx) => {
     const req = GenerationQueueListRequest.parse(params ?? {});
     const jobs = resolveStudio(ctx).queue.list(req.states);
@@ -2173,10 +2659,16 @@ export const handlers: Record<Method, HandlerFn> = {
       await bundle.initialize();
       await bundle.runtime.cancel(req.id);
       const enhancementJob = studio.queue.get(req.id);
+      if (enhancementJob?.state === "failed" && enhancementJob.error === "cancelled") {
+        studio.events.cancel(req.id);
+      }
       return { job: enhancementJob ? jobDto(enhancementJob) : null };
     }
     const job = studio.queue.cancel(req.id);
     studio.activeHandles.get(req.id)?.cancel();
+    // v2.17.0 T076: the stream and the drain both see a terminal `cancelled`
+    // frame; the log ignores it if the job had already ended.
+    if (job?.state === "failed" && job.error === "cancelled") studio.events.cancel(req.id);
     return { job: job ? jobDto(job) : null };
   },
   "generation.queue.reorder": async (params, ctx) => {
@@ -2233,8 +2725,8 @@ export const handlers: Record<Method, HandlerFn> = {
   },
   "video.video2xPath.get": async (_params, ctx) => {
     VideoVideo2xPathGetRequest.parse(_params ?? {});
-    const stored = await resolveSettings(ctx).get<string>(VIDEO2X_SETTING_KEY);
-    return video2xPathSnapshot(stored, process.env);
+    const stored = await resolveSettings(ctx).get(VIDEO2X_SETTING_KEY);
+    return video2xPathSnapshot(typeof stored === "string" ? stored : undefined, process.env);
   },
   "video.video2xPath.set": async (params, ctx) => {
     const req = VideoVideo2xPathSetRequest.parse(params ?? {});
@@ -2247,8 +2739,8 @@ export const handlers: Record<Method, HandlerFn> = {
     const settings = resolveSettings(ctx);
     if (trimmed) await settings.set(VIDEO2X_SETTING_KEY, trimmed);
     else await settings.delete(VIDEO2X_SETTING_KEY);
-    const stored = await settings.get<string>(VIDEO2X_SETTING_KEY);
-    return video2xPathSnapshot(stored, process.env);
+    const stored = await settings.get(VIDEO2X_SETTING_KEY);
+    return video2xPathSnapshot(typeof stored === "string" ? stored : undefined, process.env);
   },
   // v2.4.8 follow-up: clear the GPU so a studio page can load its model now.
   // The running scheduler job is cancelled (a studio job in the queue with its
@@ -2263,6 +2755,7 @@ export const handlers: Record<Method, HandlerFn> = {
       if (active.moduleId === "image" || active.moduleId === "video") {
         studio.queue.cancel(active.id);
         studio.activeHandles.get(active.id)?.cancel();
+        studio.events.cancel(active.id);
         await ctx.diffusion.shutdown();
       } else {
         studio.scheduler.cancelActive();
@@ -2342,10 +2835,10 @@ export const handlers: Record<Method, HandlerFn> = {
   },
   "coding.parseDocument.status": async (params, ctx) => {
     CodingParseDocumentStatusRequest.parse(params ?? {});
-    const stored = await resolveSettings(ctx).get<boolean>(
+    const stored = await resolveSettings(ctx).get(
       PARSE_DOCUMENT_SETTING_KEY,
     );
-    return { enabled: isParseDocumentEnabled({ settingsValue: stored }) };
+    return { enabled: isParseDocumentEnabled({ settingsValue: typeof stored === "boolean" ? stored : undefined }) };
   },
   "coding.parseDocument.setEnabled": async (params, ctx) => {
     const req = CodingParseDocumentSetEnabledRequest.parse(params ?? {});

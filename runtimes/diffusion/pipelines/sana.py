@@ -52,34 +52,6 @@ def resolve_vae(model_id: str, linked_vae: Optional[str] = None) -> str:
     return DEFAULT_VAE_ID
 
 
-# Mapping from SANA-ControlNet variant id to the matching `controlnet_aux`
-# preprocessor name (the Phase 6 v1.0.0 wiring; preprocessors live under
-# `runtimes/diffusion/preprocessors/`). The dispatcher passes the
-# `preprocessor` field through `params.ControlNetRef` into the SANA
-# pipeline; the real diffusers call invokes the listed preprocessor
-# against `conditionImage` and feeds the result into
-# `ControlNetModel.from_pretrained(modelId)`.
-SANA_CONTROLNET_PREPROCESSORS: Dict[str, str] = {
-    "sana-controlnet-pose": "pose",
-    "sana-controlnet-depth": "depth",
-    "sana-controlnet-canny": "canny",
-}
-
-
-def is_sana_controlnet(model_id: str) -> bool:
-    """Return True when `model_id` is one of the SANA-ControlNet weights."""
-    return model_id in SANA_CONTROLNET_PREPROCESSORS
-
-
-def preprocessor_for_controlnet(model_id: str) -> Optional[str]:
-    """Return the preprocessor name linked to a SANA-ControlNet id.
-
-    Returns `None` for non-SANA-ControlNet ids; callers should treat
-    that as "no automatic preprocessor binding, use the user's choice".
-    """
-    return SANA_CONTROLNET_PREPROCESSORS.get(model_id)
-
-
 def is_sana_model(model_id: str) -> bool:
     """Heuristic: a model id belongs to the SANA family.
 

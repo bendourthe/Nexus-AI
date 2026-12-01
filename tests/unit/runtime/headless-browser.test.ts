@@ -21,7 +21,8 @@ describe("createHeadlessTools -- browser family", () => {
 
   it("registers all five tools when enabled and screens a local fixture", async () => {
     const driver = new InMemoryBrowser(() => path.join(os.tmpdir(), "nexus-hl-br"), "hl");
-    const tools = createHeadlessTools({ browserEnabled: true, browserDriver: driver });
+    // Browser tools are DANGEROUS; this fixture approves its local-file navigation explicitly.
+    const tools = createHeadlessTools({ browserEnabled: true, browserDriver: driver, guards: { confirm: async () => true } });
     expect(tools.map((t) => t.name)).toEqual(expect.arrayContaining([
       "browser_navigate",
       "browser_click",
@@ -39,9 +40,10 @@ describe("createHeadlessTools -- browser family", () => {
     expect(result.output).toContain(BROWSER_SNAPSHOT_ORIGIN_LABEL);
   });
 
-  it("allows browser_navigate without confirm (legacy headless) and prompts when confirm is wired", async () => {
+  it("refuses browser_navigate when the host cannot prompt and prompts when confirm is wired", async () => {
     const open = await screenHeadlessCall("browser_navigate", { url: "https://example.com" });
-    expect(open.allowed).toBe(true);
+    expect(open.allowed).toBe(false);
+    expect(open.reason).toMatch(/requires approval/);
     const denied = await screenHeadlessCall(
       "browser_click",
       { selector: "#x" },

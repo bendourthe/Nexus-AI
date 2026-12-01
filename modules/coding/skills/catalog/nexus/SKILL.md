@@ -53,7 +53,7 @@ How to tell the three failures apart:
 
 ## Confirmation boundary
 
-Do not bypass a prompt. `nexus skills sync --apply`, `nexus skills optimize --apply`, and `nexus skills frontier --apply` change files and must stop for the user unless they already passed `--yes`. `nexus skills install`, `nexus skills remove`, `nexus memory import`, `nexus memory decay`, and `nexus memory compress` write or delete local state. `nexus generate queue` spends GPU time. Shell commands that match the blocklist in `src/tools/commandBlocklist.ts` are refused by `src/tools/ConfirmationGate.ts`. Do not rephrase a refused command to sneak it through.
+Do not bypass a prompt. `nexus skills sync --apply`, `nexus skills optimize --apply`, and `nexus skills frontier --apply` change files and must stop for the user unless they already passed `--yes`. `nexus skills install`, `nexus skills remove`, `nexus memory import`, `nexus memory decay`, and `nexus memory compress` write or delete local state. `nexus generate queue` spends GPU time. Shell commands that match the blocklist in `modules/coding/tools/commandBlocklist.ts` are refused by `src/tools/ConfirmationGate.ts`. Do not rephrase a refused command to sneak it through.
 
 ## Worked round trip
 

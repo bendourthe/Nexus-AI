@@ -575,9 +575,12 @@ class ReviewPage(QWidget):
         _clear_layout(self._components_layout)
         self._component_rows = []
         for component in s.components_to_install:
+            label = _COMPONENT_LABELS.get(component, component.capitalize())
+            if component == "ollama" and s.ollama_installed:
+                label += " (already present)"
             row = QLabel(
                 f'<span style="color:{SUCCESS};">{MARK_DOWNLOADED}</span>&nbsp; '
-                f"{_COMPONENT_LABELS.get(component, component.capitalize())}"
+                f"{label}"
             )
             row.setObjectName("review-component")
             row.setTextFormat(Qt.TextFormat.RichText)

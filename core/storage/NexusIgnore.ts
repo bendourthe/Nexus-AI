@@ -19,14 +19,19 @@
  *   - `/path/to/thing` -> literal path-from-root.
  *   - `*.ext` -> file-extension suffix.
  *   - `path/with/slash` -> literal sub-path match.
- *   - `!pattern` -> negation. Currently SKIPPED with a note (the regex
- *     scanner uses negation rarely; the runtime falls back to "include"
- *     for any line starting with `!`). Tracked as a future enhancement.
+ *   - `!pattern` -> negation (v2.17.0 T042): re-includes a path an earlier
+ *     rule excluded, unless a parent directory is excluded.
+ *   - `*`, `?` within one segment, `**` across segments, `[...]` classes;
+ *     a pattern with a leading or inner `/` is anchored at the root and
+ *     also excludes everything below a matching directory.
  *
- * The parser is pure -- no filesystem access. Callers read the file
- * content themselves and pass it in. This keeps the module trivially
- * testable and decouples it from `fs` semantics on different platforms.
+ * The parser and matcher are pure. `loadIgnoreSet` is the one function that
+ * reads `.gitignore` / `.nexusignore` from disk, shared by the codegraph
+ * scanner, the file watcher and the watched rescanner.
  */
+
+import * as fs from "node:fs";
+import * as path from "node:path";
 
 export interface IgnorePatterns {
   /** Directory or file basenames that are excluded wherever they appear. */
@@ -35,6 +40,20 @@ export interface IgnorePatterns {
   readonly literalPaths: ReadonlySet<string>;
   /** File-extension suffixes (`.ext`) that are excluded. */
   readonly suffixPatterns: readonly string[];
+  /**
+   * v2.17.0 T042 (DF-250): every pattern in file order with `.gitignore`
+   * semantics -- negation, `*` / `**` / `?` / `[...]` wildcards, anchoring
+   * and directory-only rules. `matchesIgnore` decides from these; the three
+   * fields above are kept for existing readers.
+   */
+  readonly rules?: readonly IgnoreRule[];
+}
+
+export interface IgnoreRule {
+  readonly pattern: string;
+  readonly negate: boolean;
+  readonly directoryOnly: boolean;
+  readonly regex: RegExp;
 }
 
 /**
@@ -84,14 +103,15 @@ export function parseIgnoreFile(content: string | null | undefined): IgnorePatte
   const directoryNames = new Set<string>();
   const literalPaths = new Set<string>();
   const suffixPatterns: string[] = [];
+  const rules: IgnoreRule[] = [];
 
   for (const rawLine of content.split(/\r?\n/)) {
     const line = rawLine.trim();
     if (line.length === 0) continue;
     if (line.startsWith("#")) continue;
-    // Negation is intentionally out-of-scope for the regex scanner.
-    // Lines starting with `!` are skipped; the runtime treats them as
-    // "include" (i.e. it never excludes them).
+    const rule = compileRule(line);
+    if (rule) rules.push(rule);
+    // The legacy summary fields keep their pre-T042 meaning (no negation).
     if (line.startsWith("!")) continue;
     addPattern(line, directoryNames, literalPaths, suffixPatterns);
   }
@@ -100,7 +120,103 @@ export function parseIgnoreFile(content: string | null | undefined): IgnorePatte
     directoryNames: Object.freeze(directoryNames),
     literalPaths: Object.freeze(literalPaths),
     suffixPatterns: Object.freeze(suffixPatterns),
+    rules: Object.freeze(rules),
   });
+}
+
+/**
+ * Compile one `.gitignore` line. `!` negates, a trailing `/` matches
+ * directories only, a leading or inner `/` anchors the pattern at the root,
+ * `*` and `?` stay within one path segment, `**` spans segments, `[...]` is
+ * a character class (`[!...]` negated) and `\` escapes the next character.
+ * An unanchored pattern matches the last segment at any depth.
+ */
+function compileRule(line: string): IgnoreRule | null {
+  let p = line;
+  const negate = p.startsWith("!");
+  if (negate) p = p.slice(1);
+  if (p.startsWith("\\!") || p.startsWith("\\#")) p = p.slice(1);
+  const directoryOnly = p.endsWith("/");
+  if (directoryOnly) p = p.slice(0, -1);
+  if (p.length === 0) return null;
+  const anchored = p.startsWith("/") || p.includes("/");
+  if (p.startsWith("/")) p = p.slice(1);
+  let body = "";
+  for (let i = 0; i < p.length; i += 1) {
+    const c = p[i]!;
+    if (c === "\\" && i + 1 < p.length) {
+      body += escapeRegex(p[++i]!);
+    } else if (c === "*") {
+      if (p[i + 1] === "*") {
+        i += 1;
+        if (p[i + 1] === "/") {
+          i += 1;
+          body += "(?:.*/)?";
+        } else {
+          body += ".*";
+        }
+      } else {
+        body += "[^/]*";
+      }
+    } else if (c === "?") {
+      body += "[^/]";
+    } else if (c === "[") {
+      const end = p.indexOf("]", i + 2);
+      if (end < 0) {
+        body += "\\[";
+      } else {
+        let cls = p.slice(i + 1, end);
+        if (cls.startsWith("!")) cls = `^${cls.slice(1)}`;
+        body += `[${cls.replace(/\\/g, "\\\\")}]`;
+        i = end;
+      }
+    } else {
+      body += escapeRegex(c);
+    }
+  }
+  const regex = new RegExp(anchored ? `^${body}$` : `^(?:.*/)?${body}$`);
+  return { pattern: line, negate, directoryOnly, regex };
+}
+
+function escapeRegex(c: string): string {
+  return /[.*+?^${}()|[\]\\/]/.test(c) ? `\\${c}` : c;
+}
+
+/** Rules of a pattern set; a hand-built set without `rules` is compiled from its summary fields. */
+function rulesOf(patterns: IgnorePatterns): readonly IgnoreRule[] {
+  if (patterns.rules) return patterns.rules;
+  const lines = [
+    ...[...patterns.directoryNames].map((d) => d),
+    ...[...patterns.literalPaths].map((l) => `/${l}`),
+    ...patterns.suffixPatterns.map((s) => `*${s}`),
+  ];
+  return lines.map(compileRule).filter((r): r is IgnoreRule => r !== null);
+}
+
+/** Last matching rule wins; no match means not ignored. */
+function decide(relPath: string, isDirectory: boolean, rules: readonly IgnoreRule[]): boolean {
+  let ignored = false;
+  for (const rule of rules) {
+    if (rule.directoryOnly && !isDirectory) continue;
+    if (rule.regex.test(relPath)) ignored = !rule.negate;
+  }
+  return ignored;
+}
+
+/**
+ * v2.17.0 T042: is this repo-relative directory ignored? A directory under an
+ * ignored directory is ignored too (git never re-includes below an excluded
+ * parent). Walkers use this to skip a whole subtree.
+ */
+export function isIgnoredDirectory(relativeDir: string, patterns: IgnorePatterns): boolean {
+  const normalised = relativeDir.replace(/\\/g, "/").replace(/^\/+|\/+$/g, "");
+  if (!normalised) return false;
+  const rules = rulesOf(patterns);
+  const parts = normalised.split("/");
+  for (let i = 1; i <= parts.length; i += 1) {
+    if (decide(parts.slice(0, i).join("/"), true, rules)) return true;
+  }
+  return false;
 }
 
 /**
@@ -113,15 +229,19 @@ export function mergeIgnorePatterns(
   const directoryNames = new Set<string>();
   const literalPaths = new Set<string>();
   const suffixPatterns: string[] = [];
+  const rules: IgnoreRule[] = [];
   for (const s of sets) {
     for (const d of s.directoryNames) directoryNames.add(d);
     for (const p of s.literalPaths) literalPaths.add(p);
     for (const sfx of s.suffixPatterns) suffixPatterns.push(sfx);
+    // Order matters: a later set's negation can re-include an earlier match.
+    rules.push(...rulesOf(s));
   }
   return Object.freeze({
     directoryNames: Object.freeze(directoryNames),
     literalPaths: Object.freeze(literalPaths),
     suffixPatterns: Object.freeze(suffixPatterns),
+    rules: Object.freeze(rules),
   });
 }
 
@@ -144,26 +264,45 @@ export function matchesIgnore(
   patterns: IgnorePatterns,
 ): boolean {
   if (!relativePath) return false;
-  const normalised = relativePath.replace(/\\/g, "/");
+  const normalised = relativePath.replace(/\\/g, "/").replace(/^\/+|\/+$/g, "");
+  if (!normalised) return false;
+  // v2.17.0 T042 (DF-250): `.gitignore` semantics. Any ignored ancestor
+  // directory ignores the path (negation cannot re-include below it); then the
+  // last rule matching the path itself decides.
+  const rules = rulesOf(patterns);
+  const parts = normalised.split("/");
+  for (let i = 1; i < parts.length; i += 1) {
+    if (decide(parts.slice(0, i).join("/"), true, rules)) return true;
+  }
+  return decide(normalised, false, rules);
+}
 
-  // Path-segment match against directoryNames -- excludes any path that
-  // contains a segment matching one of the directory names.
-  if (patterns.directoryNames.size > 0) {
-    const parts = normalised.split("/");
-    for (const part of parts) {
-      if (patterns.directoryNames.has(part)) return true;
+/**
+ * v2.17.0 T042 (DF-250/DF-254): the one ignore loader the codegraph scanner,
+ * the file watcher and the watched rescanner share. Reads `.gitignore` then
+ * `.nexusignore` at `rootPath` (a missing file contributes nothing) on top of
+ * `defaults`, then `extraExcludes`. Later sources override earlier ones, so a
+ * `.nexusignore` negation can re-include a file `.gitignore` excluded.
+ */
+export function loadIgnoreSet(
+  rootPath: string,
+  opts: { readonly defaults?: readonly string[]; readonly extraExcludes?: readonly string[] } = {},
+): IgnorePatterns {
+  const sets: IgnorePatterns[] = [parseIgnoreFile((opts.defaults ?? NEXUS_IGNORE_DEFAULTS).join("\n"))];
+  for (const name of [".gitignore", ".nexusignore"]) {
+    let body: string;
+    try {
+      body = fs.readFileSync(path.join(rootPath, name), "utf-8");
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === "ENOENT" || (err as NodeJS.ErrnoException).code === "ENOTDIR") continue;
+      throw new Error(`${name} at ${rootPath} cannot be read: ${(err as Error).message}`);
     }
+    sets.push(parseIgnoreFile(body));
   }
-
-  // Literal-path match (`/path/to/thing`).
-  if (patterns.literalPaths.has(normalised)) return true;
-
-  // Suffix-pattern match (`*.tsbuildinfo` -> `.tsbuildinfo`).
-  for (const suffix of patterns.suffixPatterns) {
-    if (normalised.endsWith(suffix)) return true;
+  if (opts.extraExcludes && opts.extraExcludes.length > 0) {
+    sets.push(parseIgnoreFile(opts.extraExcludes.join("\n")));
   }
-
-  return false;
+  return mergeIgnorePatterns(...sets);
 }
 
 function addPattern(

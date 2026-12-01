@@ -98,10 +98,11 @@ describe("Dashboard", () => {
     });
   });
 
-  it("renders the notification bell with a red-dot badge", () => {
+  it("renders the notification bell with no badge when nothing is pending", () => {
+    // v2.17.0 T059 (DF-173): the dot used to render on the empty state too.
     renderDashboard();
     expect(screen.getByTestId("dashboard-bell")).toBeInTheDocument();
-    expect(screen.getByTestId("dashboard-bell-badge")).toBeInTheDocument();
+    expect(screen.queryByTestId("dashboard-bell-badge")).toBeNull();
   });
 
   it("navigates to the ask inbox from the bell", () => {

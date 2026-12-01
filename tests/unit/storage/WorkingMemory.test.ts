@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { WorkingMemory, createWorkingMemory } from "../../../src/storage/WorkingMemory.js";
+import { WorkingMemory, createWorkingMemory } from "../../../modules/coding/storage/WorkingMemory.js";
 
 describe("WorkingMemory", () => {
   let wm: WorkingMemory;

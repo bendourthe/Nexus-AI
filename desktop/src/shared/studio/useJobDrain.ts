@@ -22,6 +22,21 @@
  */
 
 import { useEffect, useRef } from "react";
+import type { MediaJobStreamFn, MediaJobSubscription } from "./mediaJobStream";
+
+/** One job's stream, already bound to that job's id. */
+export type JobStream<TEvent> = (
+  afterSeq: number,
+  onFrame: (seq: number, event: TEvent) => void,
+) => MediaJobSubscription;
+
+/** Bind a client's stream function to one job, when the client has one. */
+export function bindJobStream<TEvent>(
+  streamEvents: MediaJobStreamFn<TEvent> | undefined,
+  jobId: string,
+): JobStream<TEvent> | undefined {
+  return streamEvents ? (afterSeq, onFrame) => streamEvents(jobId, afterSeq, onFrame) : undefined;
+}
 
 /** What one batch told us about the job it belongs to. */
 export interface DrainOutcome<TJob> {
@@ -43,6 +58,82 @@ export interface JobDrainOptions<TJob, TEvent> {
   onError(error: unknown, job: TJob): void;
   /** Called with the next job (or null) when polling should move or stop. */
   onSettled(next: TJob | null): void;
+  /**
+   * v2.17.0 T076: the client's native-channel stream, when it has one. With
+   * it, events arrive as numbered frames over the channel and no timer runs;
+   * without it (tests, older clients) the poll above is used.
+   */
+  readonly stream?: (job: TJob) => JobStream<TEvent> | undefined;
+  /** Whether an event ends the job (used only by the stream path). */
+  readonly isTerminal?: (event: TEvent) => boolean;
+}
+
+/**
+ * v2.17.0 T076: follow one job over the native channel. Frames are applied one
+ * at a time in sequence order; a repeated or older sequence is ignored. When
+ * the sidecar ends a stream window before the job is over, it re-subscribes
+ * from the last applied sequence, so nothing is skipped or applied twice.
+ */
+function followStream<TJob, TEvent>(
+  job: TJob,
+  stream: JobStream<TEvent>,
+  handlers: { readonly current: JobDrainOptions<TJob, TEvent> },
+): () => void {
+  let stopped = false;
+  let lastSeq = 0;
+  let subscription: { unsubscribe(): void } | null = null;
+  let chain: Promise<void> = Promise.resolve();
+  const settle = (next: TJob | null): void => {
+    if (stopped) return;
+    stopped = true;
+    subscription?.unsubscribe();
+    handlers.current.onSettled(next);
+  };
+  const fail = (error: unknown): void => {
+    if (stopped) return;
+    stopped = true;
+    subscription?.unsubscribe();
+    handlers.current.onError(error, job);
+    handlers.current.onSettled(null);
+  };
+  const onFrame = (seq: number, event: TEvent): void => {
+    if (seq <= lastSeq) return;
+    lastSeq = seq;
+    chain = chain.then(async () => {
+      if (stopped) return;
+      try {
+        const outcome = await handlers.current.apply([event], job);
+        if (outcome.nextJob) settle(outcome.nextJob);
+        else if (outcome.done || handlers.current.isTerminal?.(event)) settle(null);
+      } catch (error) {
+        fail(error);
+      }
+    });
+  };
+  const open = (): void => {
+    if (stopped) return;
+    const current = stream(lastSeq, onFrame);
+    subscription = current;
+    current.done.then(
+      (result) => {
+        void chain.then(() => {
+          if (stopped) return;
+          // A window end, or a stream the shell ended while we still follow
+          // the job, resumes from the last applied frame.
+          if (!result.terminal) open();
+          else settle(null);
+        });
+      },
+      (error: unknown) => {
+        void chain.then(() => fail(error));
+      },
+    );
+  };
+  open();
+  return () => {
+    stopped = true;
+    subscription?.unsubscribe();
+  };
 }
 
 export function useJobDrain<TJob, TEvent>(options: JobDrainOptions<TJob, TEvent>): void {
@@ -52,6 +143,8 @@ export function useJobDrain<TJob, TEvent>(options: JobDrainOptions<TJob, TEvent>
 
   useEffect(() => {
     if (job === null) return;
+    const stream = handlers.current.stream?.(job);
+    if (stream) return followStream(job, stream, handlers);
     let stopped = false;
     // One poll at a time: a slow drain used to let the next tick start a
     // second one, so a failing sidecar reported the same error three times

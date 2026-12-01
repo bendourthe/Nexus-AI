@@ -1,0 +1,307 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-05T15:47:17.123Z",
+  "task": "T015",
+  "originalTaskId": "T005",
+  "requirements": [
+    "QG-4"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "Portable read-only named-skill discovery with documented actual installed/workspace roots, explicit unavailable/ambiguous results and preserved upstream ownership."
+    },
+    "qualification": {
+      "owner": "T015",
+      "state": "observed",
+      "scope": "Actual CLI resolved all six QG-4 procedures and named planning/review delegates (19 total), with readable file identities, negative missing-delegate result and unchanged upstream bytes."
+    },
+    "globalAcceptance": {
+      "state": "OPEN",
+      "scope": "Original/native requirement and predicate states retained for final reconciliation; discovery is not execution or a completed review."
+    }
+  },
+  "source": {
+    "branch": "codex/v217-local-agent-completion",
+    "baseHead": "0ae0908d880bb4ae44ada2abb08fedd37cc97059",
+    "files": {
+      "bin/resolve-skill.mjs": "6d8bdf241967de64754fd6ef08c2258c4e93ced2b45b66f62eb8ddb1138cf531",
+      "bin/README.md": "40052cda5b1b31d42f7f3720203c846d8b15cb9b1ea13c80b9d331be96063080",
+      "AGENTS.md": "3e31d297a7f5f649c27fd9c366696dc6d55262c0b8f46899dc8f09ee9324ae36",
+      "tests/integration/skill-path-resolver.test.ts": "c246805224cc1c9e123d723b9c35dca41231f03ca16c907b193f361a4d4fe25e"
+    }
+  },
+  "reuseDecision": {
+    "inspected": "Installed Hub scripts/lib/integrations/skill_read_paths.py",
+    "result": "Existing upstream helper resolves verified platform root directories, not individual names and required delegates; it is not vendored or modified.",
+    "construction": "Small Node-stdlib CLI; ordered workspace/user roots and flat/category handling only. No installer, catalog mirror, runtime setting or execution engine."
+  },
+  "checks": {
+    "tests": {
+      "passed": 45,
+      "failed": 0,
+      "files": 3,
+      "path": "C:/Users/bdour/AppData/Local/Temp/v217-t015-related-green.json",
+      "sha256": "2578f4bb546e8fbba6d8a5b8412e3c3a874a3dfe08c525567a3e3df5e9386ec3",
+      "exit": 0
+    },
+    "newControls": {
+      "passed": 10,
+      "scope": "Real CLI subprocesses: flat/category paths with spaces, exact/ordered precedence, explicit root isolation, missing required set, ambiguity, empty higher-priority procedure, malformed args and help."
+    },
+    "initialTestFailure": {
+      "path": "C:/Users/bdour/AppData/Local/Temp/v217-t015-resolver-tests.json",
+      "sha256": "8dbaffcae5ede0b48f5a38fd08f261a76fc569aac632e518db611482c8d5527c",
+      "failed": 1,
+      "passed": 9,
+      "classification": "TEST",
+      "reason": "Vitest table spread an empty row into undefined; replaced with named args rows. No product rule or threshold weakened."
+    },
+    "syntaxExit": 0,
+    "diffCheckExit": 0,
+    "readOnlyProof": "Fixture files and real installed procedure content hashes remain identical before/after. No delegated procedure was executed."
+  },
+  "predicateObservations": [
+    {
+      "address": "QG-4#predicate-1",
+      "requirementId": "QG-4",
+      "rawPredicateRef": "frozen-map#/requirements/149/acceptanceAssignments/0/predicate",
+      "rawPredicateSha256": "0fc8d34071dba7b2802ccec210d93a25a261e0618b096d323c480bfda8433a19",
+      "implementationOwner": "T015",
+      "implementationRole": "implementation-contract",
+      "qualificationOwner": "T015",
+      "finalByteOwner": null,
+      "interpretationRef": null,
+      "localImplementationExit": "Contract/control proof only; does not satisfy an assigned later installed/hardware predicate.",
+      "globalClosureRule": "Required acceptance remains unresolved until the designated qualification succeeds; original opt-in/retirement conditions govern interpretation.",
+      "state": "observed",
+      "evidence": "Actual installed CLI receipt and current source hashes; complete required set and negative result explicitly recorded."
+    },
+    {
+      "address": "QG-4#predicate-2",
+      "requirementId": "QG-4",
+      "rawPredicateRef": "frozen-map#/requirements/149/acceptanceAssignments/1/predicate",
+      "rawPredicateSha256": "ac2ec9c5604edf9130c4754066c30affed016ec92ff01869aa205dc3b018617c",
+      "implementationOwner": "T015",
+      "implementationRole": "implementation-contract",
+      "qualificationOwner": "T015",
+      "finalByteOwner": null,
+      "interpretationRef": null,
+      "localImplementationExit": "Contract/control proof only; does not satisfy an assigned later installed/hardware predicate.",
+      "globalClosureRule": "Required acceptance remains unresolved until the designated qualification succeeds; original opt-in/retirement conditions govern interpretation.",
+      "state": "observed",
+      "evidence": "Actual installed CLI receipt and current source hashes; complete required set and negative result explicitly recorded."
+    },
+    {
+      "address": "QG-4#predicate-3",
+      "requirementId": "QG-4",
+      "rawPredicateRef": "frozen-map#/requirements/149/acceptanceAssignments/2/predicate",
+      "rawPredicateSha256": "daf51958d0377f1681c10e4a536338211c33e6af959657718c4341100349ac44",
+      "implementationOwner": "T015",
+      "implementationRole": "implementation-contract",
+      "qualificationOwner": "T015",
+      "finalByteOwner": null,
+      "interpretationRef": null,
+      "localImplementationExit": "Contract/control proof only; does not satisfy an assigned later installed/hardware predicate.",
+      "globalClosureRule": "Required acceptance remains unresolved until the designated qualification succeeds; original opt-in/retirement conditions govern interpretation.",
+      "state": "observed",
+      "evidence": "Actual installed CLI receipt and current source hashes; complete required set and negative result explicitly recorded."
+    }
+  ],
+  "functional": {
+    "path": "C:/Users/bdour/AppData/Local/Temp/v217-t015-installed-receipt.json",
+    "sha256": "b74a650dea1005863a85df2077465313c4e43673d2334d8b12d67a1c21315592",
+    "command": [
+      "bin/resolve-skill.mjs",
+      "--required",
+      "--json"
+    ],
+    "exit": 0,
+    "projectCatalogPresent": false,
+    "resolved": [
+      {
+        "name": "project-refactor",
+        "status": "resolved",
+        "root": "C:\\Users\\bdour\\.agents\\skills",
+        "path": "C:\\Users\\bdour\\.agents\\skills\\project-refactor\\SKILL.md",
+        "realPath": "C:\\Users\\bdour\\.agents\\skills\\project-refactor\\SKILL.md",
+        "sha256": "699d5b4427f9bdcf5b4c6b54233ff85df36c99a657b676b74eb6149a5d1a4cd7"
+      },
+      {
+        "name": "docs-layout-refactor",
+        "status": "resolved",
+        "root": "C:\\Users\\bdour\\.agents\\skills",
+        "path": "C:\\Users\\bdour\\.agents\\skills\\docs-layout-refactor\\SKILL.md",
+        "realPath": "C:\\Users\\bdour\\.agents\\skills\\docs-layout-refactor\\SKILL.md",
+        "sha256": "26bd364e732d12bbb2be900efd3a8183c19dcc485c0d144e4abec66f8df89dd4"
+      },
+      {
+        "name": "known-gaps-tracker",
+        "status": "resolved",
+        "root": "C:\\Users\\bdour\\.agents\\skills",
+        "path": "C:\\Users\\bdour\\.agents\\skills\\known-gaps-tracker\\SKILL.md",
+        "realPath": "C:\\Users\\bdour\\.agents\\skills\\known-gaps-tracker\\SKILL.md",
+        "sha256": "a1dcaca1761d59708d9c2216eb21ad54b745c378495d786049959e0b41370734"
+      },
+      {
+        "name": "cicd-architect",
+        "status": "resolved",
+        "root": "C:\\Users\\bdour\\.agents\\skills",
+        "path": "C:\\Users\\bdour\\.agents\\skills\\cicd-architect\\SKILL.md",
+        "realPath": "C:\\Users\\bdour\\.agents\\skills\\cicd-architect\\SKILL.md",
+        "sha256": "3d1bceddc312e43215db04a7f0167e81d57061e9ae99d01a47598ed9c9dd86bb"
+      },
+      {
+        "name": "verification-before-completion",
+        "status": "resolved",
+        "root": "C:\\Users\\bdour\\.agents\\skills",
+        "path": "C:\\Users\\bdour\\.agents\\skills\\verification-before-completion\\SKILL.md",
+        "realPath": "C:\\Users\\bdour\\.agents\\skills\\verification-before-completion\\SKILL.md",
+        "sha256": "5490c7a4bb4b7bb91e47d6b46fb2814200fe8da6970ba748a76d6736ee472ad5"
+      },
+      {
+        "name": "dev-progress-tracker",
+        "status": "resolved",
+        "root": "C:\\Users\\bdour\\.agents\\skills",
+        "path": "C:\\Users\\bdour\\.agents\\skills\\dev-progress-tracker\\SKILL.md",
+        "realPath": "C:\\Users\\bdour\\.agents\\skills\\dev-progress-tracker\\SKILL.md",
+        "sha256": "3945eaedcf8b24ba4aa056c9b7c90d7b2183925f4fa33d9e72ca4d38a8960898"
+      },
+      {
+        "name": "implementation-plan",
+        "status": "resolved",
+        "root": "C:\\Users\\bdour\\.agents\\skills",
+        "path": "C:\\Users\\bdour\\.agents\\skills\\implementation-plan\\SKILL.md",
+        "realPath": "C:\\Users\\bdour\\.agents\\skills\\implementation-plan\\SKILL.md",
+        "sha256": "bc1bda0d4a2b528b3771ec9f123750951136b1e43b7552012414321c2a068bcb"
+      },
+      {
+        "name": "implement-phase",
+        "status": "resolved",
+        "root": "C:\\Users\\bdour\\.agents\\skills",
+        "path": "C:\\Users\\bdour\\.agents\\skills\\implement-phase\\SKILL.md",
+        "realPath": "C:\\Users\\bdour\\.agents\\skills\\implement-phase\\SKILL.md",
+        "sha256": "cf02e380c3929202862249846f30b0dd7015032784b2384d4eb96030d61be092"
+      },
+      {
+        "name": "plan-review",
+        "status": "resolved",
+        "root": "C:\\Users\\bdour\\.agents\\skills",
+        "path": "C:\\Users\\bdour\\.agents\\skills\\plan-review\\SKILL.md",
+        "realPath": "C:\\Users\\bdour\\.agents\\skills\\plan-review\\SKILL.md",
+        "sha256": "d21e8b5113e14102fca0799ca0e5fdf3c867acdbebf0f10fb1cf3ffd00d5f2b7"
+      },
+      {
+        "name": "review",
+        "status": "resolved",
+        "root": "C:\\Users\\bdour\\.agents\\skills",
+        "path": "C:\\Users\\bdour\\.agents\\skills\\review\\SKILL.md",
+        "realPath": "C:\\Users\\bdour\\.agents\\skills\\review\\SKILL.md",
+        "sha256": "561d9eb92b124010542669dadb229b0ffafd1b575dc85a31bcb6294eaff1617d"
+      },
+      {
+        "name": "context-analysis",
+        "status": "resolved",
+        "root": "C:\\Users\\bdour\\.agents\\skills",
+        "path": "C:\\Users\\bdour\\.agents\\skills\\context-analysis\\SKILL.md",
+        "realPath": "C:\\Users\\bdour\\.agents\\skills\\context-analysis\\SKILL.md",
+        "sha256": "a7d24075216b4549a757202fcdf3bb09351fad625a5b9eabaa326d4ab08d082f"
+      },
+      {
+        "name": "code-quality",
+        "status": "resolved",
+        "root": "C:\\Users\\bdour\\.agents\\skills",
+        "path": "C:\\Users\\bdour\\.agents\\skills\\code-quality\\SKILL.md",
+        "realPath": "C:\\Users\\bdour\\.agents\\skills\\code-quality\\SKILL.md",
+        "sha256": "ca6b39c7082db1d1a595a72845d3837e4982e07f9b5eb5d21d5c3059fce4e861"
+      },
+      {
+        "name": "testing-review",
+        "status": "resolved",
+        "root": "C:\\Users\\bdour\\.agents\\skills",
+        "path": "C:\\Users\\bdour\\.agents\\skills\\testing-review\\SKILL.md",
+        "realPath": "C:\\Users\\bdour\\.agents\\skills\\testing-review\\SKILL.md",
+        "sha256": "c91daa50264a7dcb4cee942d5a915a32a4cef09b3fb1854818467d2520a31209"
+      },
+      {
+        "name": "security-review",
+        "status": "resolved",
+        "root": "C:\\Users\\bdour\\.agents\\skills",
+        "path": "C:\\Users\\bdour\\.agents\\skills\\security-review\\SKILL.md",
+        "realPath": "C:\\Users\\bdour\\.agents\\skills\\security-review\\SKILL.md",
+        "sha256": "ab650ce5324ede7c43fd72beb5e38856957d2e52889196e4d32e7b1c0cd21f04"
+      },
+      {
+        "name": "multi-agent-code-review",
+        "status": "resolved",
+        "root": "C:\\Users\\bdour\\.agents\\skills",
+        "path": "C:\\Users\\bdour\\.agents\\skills\\multi-agent-code-review\\SKILL.md",
+        "realPath": "C:\\Users\\bdour\\.agents\\skills\\multi-agent-code-review\\SKILL.md",
+        "sha256": "d45400f6f6621098d2ad226431da453ae6a2a3fc2826a38c6239d34295981d6c"
+      },
+      {
+        "name": "final-report",
+        "status": "resolved",
+        "root": "C:\\Users\\bdour\\.agents\\skills",
+        "path": "C:\\Users\\bdour\\.agents\\skills\\final-report\\SKILL.md",
+        "realPath": "C:\\Users\\bdour\\.agents\\skills\\final-report\\SKILL.md",
+        "sha256": "7a98e4c3e7044b6a25f3f75a8b678f0f8286b694802424a078d9c5638f2f9ff2"
+      },
+      {
+        "name": "analyze-codebase",
+        "status": "resolved",
+        "root": "C:\\Users\\bdour\\.agents\\skills",
+        "path": "C:\\Users\\bdour\\.agents\\skills\\analyze-codebase\\SKILL.md",
+        "realPath": "C:\\Users\\bdour\\.agents\\skills\\analyze-codebase\\SKILL.md",
+        "sha256": "fe94e7699f16bb7fc927965f9e35180d8249e9bbf96be7ca6716ebf1573c73a5"
+      },
+      {
+        "name": "functional-verification",
+        "status": "resolved",
+        "root": "C:\\Users\\bdour\\.agents\\skills",
+        "path": "C:\\Users\\bdour\\.agents\\skills\\functional-verification\\SKILL.md",
+        "realPath": "C:\\Users\\bdour\\.agents\\skills\\functional-verification\\SKILL.md",
+        "sha256": "2aabfaf282a6f982679c26c2be1a04a2e2645a574c17e7b579920515d3fb0d6b"
+      },
+      {
+        "name": "agent-execution-isolation",
+        "status": "resolved",
+        "root": "C:\\Users\\bdour\\.agents\\skills",
+        "path": "C:\\Users\\bdour\\.agents\\skills\\agent-execution-isolation\\SKILL.md",
+        "realPath": "C:\\Users\\bdour\\.agents\\skills\\agent-execution-isolation\\SKILL.md",
+        "sha256": "8f9255f98684978bb3ccf106d8e8c22f2561db5ac549a0b00cccc56b2ffb0642"
+      }
+    ],
+    "unavailableControl": {
+      "exit": 1,
+      "result": {
+        "name": "nexus-intentionally-unavailable-delegate",
+        "status": "unavailable",
+        "searchedRoots": [
+          "C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\.agents\\skills",
+          "C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\.codex\\skills",
+          "C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\catalog\\skills",
+          "C:\\Users\\bdour\\.agents\\skills",
+          "C:\\Users\\bdour\\.codex\\skills"
+        ],
+        "error": "Required skill is not installed in the searched roots"
+      }
+    },
+    "installedFilesUnchanged": true
+  },
+  "limits": {
+    "requiredSet": "Six QG-4 procedures plus the named top-level planning/review and functional/isolation delegates. Nested delegates are resolved individually when invoked; no all-catalog or all-platform installation claim.",
+    "contentValidation": "Resolver locates readable nonempty files and reports physical paths; consumers still read each full SKILL.md. It does not reconstruct, interpret, validate or execute procedures.",
+    "host": "Actual installed Windows paths and portable disposable-root CLI controls; other OS installations are not observed.",
+    "paidCalls": 0,
+    "modelsOrDefaultsAdded": 0,
+    "runtimeSettingsAdded": 0,
+    "globalHooksOrKeysChanged": 0,
+    "upstreamFilesChanged": 0,
+    "vendoredSkills": 0,
+    "remoteRunsOrPublication": 0,
+    "signedArtifactsEdited": 0,
+    "devlogTouched": false
+  }
+}

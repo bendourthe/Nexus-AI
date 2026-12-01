@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from "vitest";
-import { ModelPinRegistry } from "../../../src/storage/ModelPinRegistry.js";
+import { ModelPinRegistry } from "../../../modules/coding/storage/ModelPinRegistry.js";
 
 describe("ModelPinRegistry", () => {
   const originalKeepAlive = process.env.OLLAMA_KEEP_ALIVE;

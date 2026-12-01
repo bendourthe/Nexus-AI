@@ -1,18 +1,18 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { AgentLoop } from "../../../src/tools/AgentLoop.js";
-import { formatToolResult } from "../../../src/tools/ToolCallParser.js";
+import { AgentLoop } from "../../../modules/coding/tools/AgentLoop.js";
+import { formatToolResult } from "../../../modules/coding/tools/ToolCallParser.js";
 import type { InboundClassifier } from "../../../modules/coding/security/InboundClassifier.js";
 import type { LLMChatRequest } from "../../../modules/coding/llm/types.js";
-import { BudgetMiddleware } from "../../../src/tools/BudgetMiddleware.js";
+import { BudgetMiddleware } from "../../../modules/coding/tools/BudgetMiddleware.js";
 import { LoopGuards } from "../../../modules/coding/guardrails/LoopGuards.js";
 import { toRequestMessages } from "../../../modules/coding/llm/toolHistory.js";
 import { toLlmMessages } from "../../../modules/coding/chat/llmMessages.js";
-import { ParseDocumentTool } from "../../../src/tools/handlers/parseDocument.js";
+import { ParseDocumentTool } from "../../../modules/coding/tools/handlers/parseDocument.js";
 import { mockFs } from "../../setup.js";
 import { ConversationManager } from "../../../modules/coding/chat/ConversationManager.js";
-import type { ToolRegistry } from "../../../src/tools/ToolRegistry.js";
+import type { ToolRegistry } from "../../../modules/coding/tools/ToolRegistry.js";
 import type { OllamaClient } from "../../../modules/coding/llm/types.js";
-import type { ToolCall, ToolResult } from "../../../src/tools/types.js";
+import type { ToolCall, ToolResult } from "../../../modules/coding/tools/types.js";
 import {
   collectMessages,
   makeConversationManager as makeManager,
@@ -36,6 +36,37 @@ describe("AgentLoop", () => {
   beforeEach(() => {
     manager = makeManager();
     registry = makeRegistry();
+  });
+
+  it.each([false, true])("rejects a near-capacity first response before completion or tools (native=%s)", async (native) => {
+    const conversation = new ConversationManager("Mandatory policy.");
+    conversation.addUserMessage("Read safe.txt");
+    const client = mockOf<OllamaClient>({ streamChat: vi.fn(async function* () {
+      yield { message: { role: "assistant", content: native ? "" : "Unverified final answer", ...(native ? { tool_calls: [{ function: { name: "read_file", arguments: { path: "safe.txt" } } }] } : {}) }, done: true, prompt_eval_count: 8_128 };
+    }) });
+    const { posted, postMessage } = collectMessages();
+    await new AgentLoop(client, conversation, registry, "gemma4:e4b", undefined, undefined, { num_ctx: 8_192 }, undefined, { passStateGating: false }).run(postMessage);
+    expect(registry.execute).not.toHaveBeenCalled();
+    expect(posted.some((message) => message.type === "messageComplete")).toBe(false);
+    expect(posted).toContainEqual(expect.objectContaining({ type: "error", text: expect.stringContaining("Prompt integrity") }));
+    expect(conversation.getHistory().some((message) => message.role === "assistant")).toBe(false);
+    conversation.dispose();
+  });
+
+  it.each(["length", "unfinished", "replaced"])("rejects a %s response before accepting its native call", async (boundary) => {
+    const conversation = new ConversationManager("Mandatory policy.");
+    conversation.addUserMessage("Read safe.txt");
+    const client = mockOf<OllamaClient>({ streamChat: vi.fn(async function* () {
+      if (boundary === "replaced") conversation.replaceMessages([makeMessage("replacement", "system", "New session policy.")]);
+      yield { message: { role: "assistant", content: "partial", tool_calls: [{ function: { name: "read_file", arguments: { path: "safe.txt" } } }] }, done: boundary !== "unfinished", ...(boundary === "length" ? { done_reason: "length" } : {}), prompt_eval_count: 800 };
+    }) });
+    const { posted, postMessage } = collectMessages();
+    await new AgentLoop(client, conversation, registry, "gemma4:e4b", undefined, undefined, { num_ctx: 8_192 }, undefined, { passStateGating: false }).run(postMessage);
+    expect(registry.execute).not.toHaveBeenCalled();
+    expect(posted.some((message) => message.type === "messageComplete")).toBe(false);
+    expect(posted.some((message) => message.type === "error")).toBe(true);
+    expect(conversation.getHistory().some((message) => message.role === "assistant")).toBe(false);
+    conversation.dispose();
   });
 
   it("sends exact screened native results and budgets argument bytes without completion counts", async () => {

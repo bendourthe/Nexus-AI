@@ -20,7 +20,7 @@ import {
   evaluateExploreToolCall,
   lintExploreSpecialist,
 } from "../../../core/coding/SubAgentPolicy.js";
-import type { ToolHandler, ToolResult } from "../../../src/tools/types.js";
+import type { ToolHandler, ToolResult } from "../../../modules/coding/tools/types.js";
 
 /**
  * Local copy of the wrapper from `SubAgentManager.ts`. Kept in sync via

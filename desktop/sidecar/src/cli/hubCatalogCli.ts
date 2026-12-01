@@ -6,7 +6,7 @@
 // invokes the sidecar bundle it already provisions:
 //
 //   node main.js --sync-hub-catalog [--tag vX.Y.Z]
-//   node main.js --extract-hub-snapshot <archive.tar.gz> [--sha256 <hex>]
+//   node main.js --extract-hub-snapshot <archive.tar.gz> --sha256 <hex>   (required since v2.17.0)
 //   node main.js --hub-catalog-status
 //
 // Each mode prints newline-delimited JSON progress objects on stdout (so the
@@ -122,17 +122,25 @@ export async function extractHubSnapshot(
   if (!existsSync(archivePath)) {
     return { kind: "error", ok: false, failureClass: "archive", message: `snapshot not found: ${archivePath}` };
   }
-  if (expectedSha256) {
-    emit({ kind: "progress", step: "verify", message: "verifying the catalog snapshot checksum" });
-    const actual = await sha256File(archivePath);
-    if (actual.toLowerCase() !== expectedSha256.toLowerCase()) {
-      return {
-        kind: "error",
-        ok: false,
-        failureClass: "checksum",
-        message: `snapshot checksum mismatch (expected ${expectedSha256.slice(0, 12)}..., got ${actual.slice(0, 12)}...)`,
-      };
-    }
+  // v2.17.0 T047 (DF-80/DF-191): an unverified snapshot cannot back the
+  // offline guarantee, so a missing or placeholder digest is refused.
+  if (!isRealSha256(expectedSha256)) {
+    return {
+      kind: "error",
+      ok: false,
+      failureClass: "checksum",
+      message: "snapshot has no real sha256 (missing or placeholder); refusing to extract an unverified catalog",
+    };
+  }
+  emit({ kind: "progress", step: "verify", message: "verifying the catalog snapshot checksum" });
+  const actual = await sha256File(archivePath);
+  if (actual.toLowerCase() !== expectedSha256.toLowerCase()) {
+    return {
+      kind: "error",
+      ok: false,
+      failureClass: "checksum",
+      message: `snapshot checksum mismatch (expected ${expectedSha256.slice(0, 12)}..., got ${actual.slice(0, 12)}...)`,
+    };
   }
 
   const parent = path.dirname(catalogDir);
@@ -147,9 +155,16 @@ export async function extractHubSnapshot(
     // top-level directory; normalize both to "contents".
     const root = singleChildDir(staging) ?? staging;
     const backup = `${catalogDir}.previous-${process.pid}`;
-    if (existsSync(catalogDir)) renameSync(catalogDir, backup);
+    const hadCatalog = existsSync(catalogDir);
+    if (hadCatalog) renameSync(catalogDir, backup);
     mkdirSync(parent, { recursive: true });
-    renameSync(root, catalogDir);
+    try {
+      renameSync(root, catalogDir);
+    } catch (err) {
+      // v2.17.0 T047: a failed swap restores the previous catalog.
+      if (hadCatalog) renameSync(backup, catalogDir);
+      throw err;
+    }
     rmSync(backup, { recursive: true, force: true });
     return { kind: "done", ok: true, tag: readSnapshotTag(catalogDir), applied: true, source: "snapshot" };
   } catch (err) {
@@ -185,8 +200,37 @@ function readSnapshotTag(catalogDir: string): string | null {
   }
 }
 
-/** Minimal tar.gz extractor (no external dependency in the sidecar bundle). */
-async function extractTarGz(archivePath: string, destDir: string): Promise<void> {
+/** Parse PAX extended-header records (`<len> key=value\n`). */
+function parsePax(data: Buffer): Record<string, string> {
+  const out: Record<string, string> = {};
+  let i = 0;
+  while (i < data.length) {
+    const space = data.indexOf(0x20, i);
+    if (space < 0) break;
+    const len = Number(data.subarray(i, space).toString("utf8"));
+    if (!Number.isInteger(len) || len <= 0 || i + len > data.length) throw new Error("malformed PAX header in the snapshot");
+    const record = data.subarray(space + 1, i + len - 1).toString("utf8");
+    const eq = record.indexOf("=");
+    if (eq > 0) out[record.slice(0, eq)] = record.slice(eq + 1);
+    i += len;
+  }
+  return out;
+}
+
+function cString(field: Buffer): string {
+  const nul = field.indexOf(0);
+  return field.subarray(0, nul < 0 ? field.length : nul).toString("utf8");
+}
+
+/**
+ * Tar.gz extractor for the bundled Hub snapshot (no external dependency in the
+ * sidecar bundle). v2.17.0 T047 (DF-81): honors PAX (`x`/`g`) and GNU long
+ * names (`L`/`K`) instead of truncating paths over 100 bytes; verifies each
+ * header checksum; refuses symlinks, hardlinks, sparse files and any other
+ * entry type rather than skipping them silently; denies absolute paths and
+ * tar-slip. A catalog snapshot only ever holds regular files and directories.
+ */
+export async function extractTarGz(archivePath: string, destDir: string): Promise<void> {
   const { writeFileSync, mkdirSync: mkdir } = await import("node:fs");
   const chunks: Buffer[] = [];
   await new Promise<void>((resolve, reject) => {
@@ -197,32 +241,76 @@ async function extractTarGz(archivePath: string, destDir: string): Promise<void>
       .on("error", reject);
   });
   const buf = Buffer.concat(chunks);
+  const root = path.resolve(destDir);
 
   let offset = 0;
+  let longName: string | null = null;
+  let pax: Record<string, string> = {};
+  let ended = false;
   while (offset + 512 <= buf.length) {
     const header = buf.subarray(offset, offset + 512);
-    if (header.every((b) => b === 0)) break;
-    const rawName = header.subarray(0, 100).toString("utf8").replace(/\0.*$/, "");
-    const prefix = header.subarray(345, 500).toString("utf8").replace(/\0.*$/, "");
-    const name = prefix ? `${prefix}/${rawName}` : rawName;
-    const sizeField = header.subarray(124, 136).toString("utf8").replace(/\0.*$/, "").trim();
-    const size = parseInt(sizeField, 8) || 0;
-    const typeFlag = String.fromCharCode(header[156] ?? 0);
-    offset += 512;
+    if (header.every((b) => b === 0)) {
+      ended = true;
+      break;
+    }
+    // Header checksum: sum of all bytes with the checksum field read as spaces.
+    const stored = parseInt(cString(header.subarray(148, 156)).trim(), 8);
+    let sum = 0;
+    for (let i = 0; i < 512; i += 1) sum += i >= 148 && i < 156 ? 0x20 : header[i]!;
+    if (!Number.isFinite(stored) || stored !== sum) throw new Error(`corrupt tar header at byte ${offset} (checksum mismatch)`);
 
+    const typeFlag = String.fromCharCode(header[156] ?? 0);
+    const sizeField = cString(header.subarray(124, 136)).trim();
+    let size = parseInt(sizeField, 8);
+    if (!Number.isFinite(size) || size < 0) throw new Error(`corrupt tar header at byte ${offset} (size)`);
+    if (pax["size"] !== undefined && (typeFlag === "0" || typeFlag === "\0")) size = Number(pax["size"]);
+    const dataStart = offset + 512;
+    if (dataStart + size > buf.length) throw new Error("truncated snapshot archive");
+    const data = buf.subarray(dataStart, dataStart + size);
+    offset = dataStart + Math.ceil(size / 512) * 512;
+
+    if (typeFlag === "x") {
+      pax = parsePax(data);
+      continue;
+    }
+    if (typeFlag === "g") continue; // global PAX defaults carry no path for us
+    if (typeFlag === "L") {
+      longName = cString(data);
+      continue;
+    }
+    if (typeFlag === "K") continue; // long link name: links are refused below anyway
+
+    const rawName = cString(header.subarray(0, 100));
+    const prefix = cString(header.subarray(345, 500));
+    const name = pax["path"] ?? longName ?? (prefix ? `${prefix}/${rawName}` : rawName);
+    longName = null;
+    pax = {};
+
+    if (typeFlag === "1" || typeFlag === "2") {
+      throw new Error(`snapshot entry is a ${typeFlag === "1" ? "hardlink" : "symlink"}, which a catalog never contains: ${name}`);
+    }
+    if (typeFlag !== "0" && typeFlag !== "\0" && typeFlag !== "5") {
+      throw new Error(`unsupported snapshot entry type '${typeFlag}' for ${name}`);
+    }
+    if (path.isAbsolute(name) || /^[A-Za-z]:/.test(name)) throw new Error(`archive entry has an absolute path: ${name}`);
     // Reject any entry that would escape the destination (tar-slip).
-    const target = path.resolve(destDir, name);
-    if (!target.startsWith(path.resolve(destDir) + path.sep) && target !== path.resolve(destDir)) {
+    const target = path.resolve(root, name);
+    if (target !== root && !target.startsWith(root + path.sep)) {
       throw new Error(`archive entry escapes the destination: ${name}`);
     }
     if (typeFlag === "5") {
       mkdir(target, { recursive: true });
-    } else if (typeFlag === "0" || typeFlag === "\0" || typeFlag === "") {
+    } else {
       mkdir(path.dirname(target), { recursive: true });
-      writeFileSync(target, buf.subarray(offset, offset + size));
+      writeFileSync(target, data);
     }
-    offset += Math.ceil(size / 512) * 512;
   }
+  if (!ended) throw new Error("truncated snapshot archive (no end-of-archive marker)");
+}
+
+/** A real digest: 64 hex characters, not the all-zero placeholder. */
+export function isRealSha256(value: string | null | undefined): value is string {
+  return typeof value === "string" && /^[0-9a-f]{64}$/i.test(value) && !/^0{64}$/.test(value);
 }
 
 /** Run a real sync against the upstream repo. */

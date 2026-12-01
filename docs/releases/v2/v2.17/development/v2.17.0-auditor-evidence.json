@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-12T19:58:51.745480Z",
+  "task": "T050",
+  "requirements": [
+    "DF-261",
+    "DF-262"
+  ],
+  "supportTier": "internal-compatible",
+  "localConstruction": "PASS: the skills audit's Unused scan spans every loaded root with namespaced identity, and the similarity pass is measured on its own; on the real catalog the exhaustive pass was the cost driver, so two exact pre-filters (size bound, early-exit intersection) were added, returning identical pairs at a fraction of the time, and the MinHash/LSH gate stays closed on the measured numbers.",
+  "source": {
+    "branch": "codex/v217-local-agent-completion",
+    "baseHead": "bb6b660bf71cf04d8eacf33b506d9a5d5c9ce18f",
+    "uncommitted": true,
+    "files": {
+      "core/skills/SkillUsageScanner.ts": "e3bab90c56a7608522495e28a5b433263dc09ae3d12203565be2ba7741bff4fd",
+      "core/skills/SkillAuditor.ts": "d6f6b760adf1fca8d898b5d5fbb7a19cc8d6d5f3588ec5c1e06850fea9c51381",
+      "core/skills/SkillSimilarity.ts": "324b2a5b39d95ca76a59f85f5935acc2bad9cf454d3bd17eed267f54586a33ad",
+      "bin/nexus.mjs": "1361726dbbac9a513b696141000e03fbed7df30289177473f686e919b7eee453",
+      "AGENTS.md": "bc89c34cf91c5ee83c7c2bdd5dc7434f4df373b9c335aca98a0998508bc487c8",
+      "tests/integration/skills/audit-all-roots.test.ts": "35c9e0682e73f7fbd8ec920a600897902cce8852330b2c1ee2bb4cc901161132",
+      "tests/unit/core/skills/SkillSimilarity.prefilter.test.ts": "eb284c76fc9779831b83e4404957a2039fb00734cb360925f9ba1c1b8a7aaf4e"
+    }
+  },
+  "qualification": {
+    "DF-261": [
+      "1 builtin-only, user-only and Hub-only unused candidates surfaced, each tagged with its root (real CLI over the bundled catalog, a user fixture and the real Nexus-Hub v4.14.8 catalog: 19 + 2 + 340 skills)",
+      "2 the usage universe is the loaded catalog (all roots, or the --by-root subset) instead of one disk root",
+      "3 duplicate namespace identity kept: user/code-quality and nexus-hub/code-quality are separate entries; a namespaced skill.entry event for the Hub one left the user one unused",
+      "4 window, archive and deep-log options unchanged (passed through to scanUsage)",
+      "5 zero evidence stays a suggestion (UNUSED_FRAMING unchanged); a bare-name mention counts for every same-name entry, so ambiguity never yields a false unused suggestion; the library still reads logs only when asked (scanLoadedRoots, set by the CLI)",
+      "--by-root now accepts nexus-hub (the catalog's source name); devai-hub is a legacy alias and used to match nothing"
+    ],
+    "DF-262": [
+      "1 gate preserved: the original reopen condition (catalog roughly doubling past ~213 skills, i.e. 426) is kept as MINHASH_REOPEN_SKILLS, plus a cost-driver gate of 1000 ms",
+      "2 measured separately: exhaustive pass 6250-6847 ms over 64,261 comparisons (359 skills); with the exact pre-filters 473-499 ms at the default 0.85 threshold, and identical pairs at 0.3 (45 pairs), 0.5, 0.7 and 0.85",
+      "after the change the audit reports 64980 comparisons over 361 skills in 473.6 ms: below both gates (361 < 426 skills, 474 ms < 1000 ms); exact pass kept"
+    ]
+  },
+  "inspectionFindings": [
+    "Defect: the Unused scan walked only the primary root (the bundled catalog), so user-only and Hub-only skills were never candidates.",
+    "Defect: the scanner keyed skills by bare name with first-root-wins, merging same-name skills from different roots.",
+    "Defect: --by-root devai-hub filtered on a source name the catalog no longer uses, so it matched nothing.",
+    "Finding: the exhaustive similarity pass had become the audit's cost driver on the current catalog (about 6.7 s); exact pre-filters were enough, no index was built."
+  ],
+  "tests": {
+    "cli": "tests/integration/skills/audit-all-roots.test.ts 2 passed with NEXUS_HUB_RELEASE_DIR=<v4.14.8>",
+    "prefilter": "tests/unit/core/skills/SkillSimilarity.prefilter.test.ts 6 passed (equivalence at five thresholds)",
+    "existing": "all auditor/scanner/similarity tests: 6 files, 51 passed",
+    "typecheck": "root tsc -b clean"
+  },
+  "open": []
+}

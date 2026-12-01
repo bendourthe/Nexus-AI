@@ -1,10 +1,10 @@
 """v1.1.0 Phase 14.12 -- First-launch storage migration shim.
 
-The canonical migration logic lives in `core/storage/StorageMigration.ts`
-(v1.0.0 Phase 2.2). The cross-OS installer's launch shim calls it via the
-Node sidecar; this Python module is a small detector + idempotent fallback
-that re-implements the basics so the migration runs even when the sidecar
-hasn't been launched yet (e.g. headless installs and CI smoke tests).
+The TypeScript counterpart lives in `core/storage/StorageMigration.ts`.
+
+Neither helper runs at startup. Retain both for explicit legacy upgrades.
+
+Remove only after supported-upgrade analysis. SQLite migrations are separate.
 
 Behavior matches the TS reference:
   - `~/.nexus/` exists -> no-op, returns `"already-migrated"`.
@@ -107,8 +107,8 @@ def run_storage_migration(
     new_root.mkdir(parents=True, exist_ok=True)
     files_copied = _copy_tree(old_root, new_root)
     (new_root / MARKER_FILE).write_text(
-        "This directory was migrated from ~/.gemma-code/ by the Nexus v1.1.0 "
-        "cross-OS installer.\n",
+        "This directory was migrated from ~/.gemma-code/ by the Nexus "
+        "storage compatibility helper.\n",
         encoding="utf-8",
     )
 
@@ -124,8 +124,10 @@ def run_storage_migration(
     else:
         with contextlib.suppress(OSError):
             (old_root / LEGACY_README).write_text(
-                "Nexus data moved to ~/.nexus/. Delete this directory once "
-                "you've verified the new install is working.\n",
+                "Nexus data moved to ~/.nexus/. "
+                "This directory is retained for compatibility. "
+                "Compare its contents with ~/.nexus/ "
+                "before changing either directory.\n",
                 encoding="utf-8",
             )
 

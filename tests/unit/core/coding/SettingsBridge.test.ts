@@ -34,22 +34,26 @@ describe("buildSettingsGetHandler", () => {
     expect(get({ key: "nexus.coding.activeModel" })).toEqual({
       key: "nexus.coding.activeModel",
       value: "gemma4:e4b",
+      exists: true,
+      revision: 0,
     });
   });
 
-  it("returns value=undefined for an unset key", () => {
+  it("distinguishes an unset key from stored null", () => {
     const store = new InMemorySettingsStore();
     const get = buildSettingsGetHandler(store);
     expect(get({ key: "nexus.coding.unset" })).toEqual({
       key: "nexus.coding.unset",
-      value: undefined,
+      value: null,
+      exists: false,
+      revision: 0,
     });
   });
 
   it("rejects non-nexus.* keys", () => {
     const store = new InMemorySettingsStore();
     const get = buildSettingsGetHandler(store);
-    expect(() => get({ key: "gemma-code.legacy" })).toThrow(/must start with 'nexus.'/);
+    expect(() => get({ key: "gemma-code.legacy" })).toThrow(/nexus/);
   });
 });
 
@@ -57,15 +61,31 @@ describe("buildSettingsSetHandler", () => {
   it("writes through and echoes the stored value", () => {
     const store = new InMemorySettingsStore();
     const set = buildSettingsSetHandler(store);
-    const response = set({ key: "nexus.diffusion.tierOverride", value: "diffusion-high" });
-    expect(response.value).toBe("diffusion-high");
+    const response = set({ key: "nexus.diffusion.tierOverride", value: "diffusion-high", expectedRevision: 0 });
+    expect(response).toEqual({ state: "saved", key: "nexus.diffusion.tierOverride", value: "diffusion-high", exists: true, revision: 1 });
     expect(store.get("nexus.diffusion.tierOverride")).toBe("diffusion-high");
   });
 
   it("rejects non-nexus.* keys", () => {
     const store = new InMemorySettingsStore();
     const set = buildSettingsSetHandler(store);
-    expect(() => set({ key: "gemma-code.legacy", value: 1 })).toThrow(/must start with 'nexus.'/);
+    expect(() => set({ key: "gemma-code.legacy", value: 1, expectedRevision: 0 })).toThrow(/nexus/);
+  });
+
+  it("does not overwrite a newer value or increment the revision for equality", () => {
+    const store = new InMemorySettingsStore();
+    const set = buildSettingsSetHandler(store);
+    set({ key: "nexus.test", value: { b: 2, a: 1 }, expectedRevision: 0 });
+    expect(set({ key: "nexus.test", value: { a: 1, b: 2 }, expectedRevision: 1 })).toMatchObject({ state: "unchanged", revision: 1 });
+    expect(set({ key: "nexus.test", value: false, expectedRevision: 0 })).toMatchObject({ state: "conflict", current: { value: { a: 1, b: 2 }, revision: 1 } });
+    expect(store.get("nexus.test")).toEqual({ a: 1, b: 2 });
+  });
+
+  it("keeps serving credentials behind their dedicated controls", () => {
+    const store = new InMemorySettingsStore({ "nexus.serving.token": "private" });
+    expect(() => buildSettingsGetHandler(store)({ key: "nexus.serving.token" })).toThrow(/dedicated/);
+    expect(() => buildSettingsSetHandler(store)({ key: "nexus.serving.token", value: "replace", expectedRevision: 0 })).toThrow(/dedicated/);
+    expect(store.get("nexus.serving.token")).toBe("private");
   });
 });
 

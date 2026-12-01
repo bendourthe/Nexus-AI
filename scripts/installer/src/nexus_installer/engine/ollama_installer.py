@@ -413,7 +413,7 @@ class OllamaInstaller:
         version cannot be determined, treat it as acceptable -- best-effort, do
         not block a working install on an unknowable version.
         """
-        current = self._ollama_version(state)
+        current = self.installed_version(state)
         if current is None:
             log(
                 "Ollama is already installed (version undetermined); skipping install.",
@@ -435,12 +435,19 @@ class OllamaInstaller:
         )
         return False
 
-    def _ollama_version(self, state: InstallerState) -> str | None:
-        """Best-effort detection of the installed Ollama version (API, then CLI)."""
+    def installed_version(self, state: InstallerState) -> str | None:
+        """Best-effort detection of the installed Ollama version (API, then CLI).
+
+        v2.17.0 T088 (DF-79): public so the per-model version gate no longer
+        reaches into a private method. None when neither source answers.
+        """
         try:
             resp = httpx.get(f"{state.ollama_url}/api/version", timeout=3)
             if resp.status_code == 200:
-                version = resp.json().get("version")
+                # v2.17.0 T094 (MT-45): a reply that is JSON but not an object
+                # (a proxy page, an incompatible server) falls back to the CLI.
+                payload = resp.json()
+                version = payload.get("version") if isinstance(payload, dict) else None
                 if isinstance(version, str) and version.strip():
                     return version.strip()
         except (httpx.HTTPError, ValueError):
@@ -488,7 +495,7 @@ def ensure_ollama_supports(
         return OllamaVersionGate(True)
 
     installer = OllamaInstaller()
-    current = installer._ollama_version(state)  # noqa: SLF001 - same package
+    current = installer.installed_version(state)
     if current is None:
         # Unknowable version: do not block. The pull's own 412 handling
         # (classified as `ollama-too-old`) remains the backstop.
@@ -516,7 +523,7 @@ def ensure_ollama_supports(
             "upgrade failed [ollama-too-old]. Install Ollama manually from "
             "ollama.com/download, then retry this model.",
         )
-    after = installer._ollama_version(state)  # noqa: SLF001 - same package
+    after = installer.installed_version(state)
     if after is not None and not _meets_min_version(after, required):
         return OllamaVersionGate(
             False,

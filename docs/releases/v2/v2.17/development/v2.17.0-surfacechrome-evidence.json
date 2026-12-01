@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-13T03:19:30.825897Z",
+  "task": "T065",
+  "requirements": [
+    "MT-8",
+    "MT-9",
+    "MT-15",
+    "MT-16",
+    "MT-21",
+    "MT-22",
+    "MT-29",
+    "MT-30",
+    "MT-18",
+    "MT-33",
+    "MT-40",
+    "MT-43"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "No code change: each original visual predicate is recorded in its own row with the component evidence that pins it; every pixel and packaged predicate stays open."
+    },
+    "qualification": {
+      "state": "component-observed",
+      "owner": "T065",
+      "laterQualificationOwners": [
+        "T124",
+        "T131"
+      ]
+    },
+    "originalAcceptance": {
+      "state": "OPEN",
+      "note": "All twelve rows require rendered or packaged observation; none is claimed here."
+    }
+  },
+  "rows": [
+    {
+      "id": "MT-8",
+      "predicate": "transcript gutters and pill glow",
+      "component": "MessageList keeps TRANSCRIPT_GUTTER_PX (12) as the room the pending pill's glow spreads into; mediaMessageBubble, pendingCaptionRotator, AgentStateOrb tests",
+      "rendered": "OPEN: packaged capture at 100% and 150% zoom (T124)"
+    },
+    {
+      "id": "MT-16",
+      "predicate": "thinking-pill glow pixel containment",
+      "component": "same gutter contract",
+      "rendered": "OPEN: packaged capture at 100% and 150% zoom (T124)"
+    },
+    {
+      "id": "MT-21",
+      "predicate": "thinking-pill pixel containment in layout",
+      "component": "same gutter contract",
+      "rendered": "OPEN: packaged capture at 100% and 150% zoom (T124)"
+    },
+    {
+      "id": "MT-9",
+      "predicate": "hairline centering and title inset",
+      "component": "FolderTree and StudioHistoryPane pin header padding, HISTORY_HAIRLINE_GAP on both sides, left create actions",
+      "rendered": "OPEN: packaged geometry including collapsed folders (T124)"
+    },
+    {
+      "id": "MT-15",
+      "predicate": "hairline pixels and delete-dialog centering",
+      "component": "FolderTree confirm-delete tests (rounded quiet destructive, Escape and Cancel keep the item)",
+      "rendered": "OPEN: packaged geometry (T124)"
+    },
+    {
+      "id": "MT-22",
+      "predicate": "stick-to-bottom on a live pane",
+      "component": "useStickToBottom with a mocked scroller (sharedChat, ChatPage, CodingPage)",
+      "rendered": "OPEN: a live-pane run across Chat, Agents, Image and Video (T124); this task's real-engine harness did not complete (scripted sends did not grow the pane)"
+    },
+    {
+      "id": "MT-29",
+      "predicate": "token label on a real reasoning turn",
+      "component": "transcriptChrome full-word label and tooltip; T062 live Ollama turn persisted 60 input, 178 reasoning, 16 output with the inferred split",
+      "rendered": "OPEN: packaged capture of the label and tooltip (T124)"
+    },
+    {
+      "id": "MT-30",
+      "predicate": "composer dismissal and Persona chrome",
+      "component": "MediaComposer and composer-surface (outside click, Escape, second toggle, voice menu), personaLibrary",
+      "rendered": "OPEN: packaged window (T124)"
+    },
+    {
+      "id": "MT-18",
+      "predicate": "Agents picker order and empty-session default",
+      "component": "QuickModelSwitcher order and owned-id tests",
+      "rendered": "OPEN: packaged empty session after a fresh snapshot (T124)"
+    },
+    {
+      "id": "MT-33",
+      "predicate": "picker order and default after a fresh snapshot",
+      "component": "QuickModelSwitcher recommend-order tests",
+      "rendered": "OPEN: fresh installer snapshot (T124)"
+    },
+    {
+      "id": "MT-40",
+      "predicate": "VS Code owned-agentic picker in the installed VSIX",
+      "component": "the installed VSIX activated in isolated VS Code 1.134.0 (T055) and registered nexus.coding.selectModel",
+      "rendered": "OPEN: the three owned-agentic entry points and a model switch in the installed VSIX (T066, T124)"
+    },
+    {
+      "id": "MT-43",
+      "predicate": "Stop, Send, media captions and GPU indicators reflect real state",
+      "component": "AgentStateOrb, pendingCaptionRotator, ChatPage and CodingPage stop/send tests; T057 live cancel stopped a real reply",
+      "rendered": "OPEN: packaged four-pillar capture (T124)"
+    }
+  ],
+  "verification": {
+    "desktop": "sharedChat, QuickModelSwitcher, personaLibrary, mediaMessageBubble, pendingCaptionRotator, AgentStateOrb, MediaComposer, composer-surface-phase5, FolderTree, StudioHistoryPane, transcriptChrome: 184 of 184 passed"
+  },
+  "attempted": "a headless Edge harness that bundles the real ChatPage did not complete: the scripted Enter did not submit, so the transcript never became scrollable. It produced no measurement and is not evidence. Its launcher kill also left headless Edge processes running, which were stopped.",
+  "source": {
+    "baseHead": "e38dadecd35e452eebecbd2c1f68171115fb5771",
+    "files": {
+      "desktop/src/shared/chat/MessageList.tsx": "5254833fdebca96a197e9c719f80d0813098037ba804b6dad5fe84e81017bed7",
+      "desktop/src/shared/chat/useStickToBottom.ts": "dffab7ea24d4b2634f65fa2437ae05653f7cd38dc27c5f4a29a34c183cd5e2c1",
+      "desktop/src/shared/chat/transcriptChrome.ts": "7c438923abf5466964d697241e268d0a94d1ed0f6ecea6c07e72ddd0c410cba9",
+      "desktop/src/shared/chat/ModelSelector.tsx": "27a808f79010468d02828b3d7b7da4e903f7fad8938cf7ffa28aa2c6a87ac954",
+      "desktop/src/shared/models/QuickModelSwitcher.tsx": "1ba01c6dbf89e0c4d4714261f4b13f863a3731ec54ec4bb8946b3fb94728e2c3",
+      "desktop/src/modules/chat/FolderTree.tsx": "2cfd3ac2ac21f710bd8b5c22bb7d2db77f6e626bf90ec3f711b1d9ad640c82f7"
+    }
+  }
+}

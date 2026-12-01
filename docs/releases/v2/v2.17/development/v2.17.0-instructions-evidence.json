@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-03T01:43:10.453Z",
+  "task": "T003",
+  "supportTier": "internal-compatible",
+  "localConstruction": "PASS: mandatory policy loading fails closed with typed source/recovery errors, strict UTF-8 validation, source snapshot checks, cancellation and multi-root recovery.",
+  "source": {
+    "branch": "codex/v217-local-agent-completion",
+    "baseHead": "a3c45025af113602835bb8e33a53645617f9d5e3",
+    "files": {
+      "desktop/sidecar/src/coding/headlessRunEnrichment.ts": "0e4b1b42e9a82492622ffbef27f82b8b807bcc414d765f7450c9be778fc6338e",
+      "desktop/sidecar/src/coding/headlessAgentRunner.ts": "ba5c4c82bd54561a32da0fcddf37b883c643409ca3d25d2f88ae58577cf2060f",
+      "desktop/tests/headless-run-enrichment.test.ts": "04c058e97d4fb10cb685087b48e42ca83dcb2ea640dcbfd57aacb1dc04aac38f"
+    }
+  },
+  "tests": {
+    "passed": 30,
+    "failed": 0,
+    "files": 2,
+    "enrichmentCases": 23,
+    "runnerCases": 7,
+    "redControl": {
+      "receipt": "instruction-read-red.json",
+      "observed": "Original default runner made two inference requests after an unreadable AGENTS.md; test required zero.",
+      "exit": 1
+    },
+    "firstCorrection": {
+      "receipt": "instruction-read-first-green.json",
+      "exit": 1,
+      "observed": "Inference stopped, but raw EISDIR omitted the source path; corrected with typed InstructionReadError."
+    },
+    "boundaryRed": {
+      "receipt": "instruction-boundaries-red.json",
+      "passed": 13,
+      "failed": 7,
+      "observed": "Invalid bytes, selected directory rule, recovery, snapshot change and pre-start cancellation reproduced remaining defects."
+    },
+    "testCorrection": {
+      "receipt": "instruction-check-tests-1.json",
+      "passed": 22,
+      "failed": 1,
+      "observed": "New-policy insertion correctly invalidated the changed root directory first. The assertion now requires that affected root source; no production safeguard was removed."
+    },
+    "finalReceipt": "instruction-final-tests.json",
+    "covered": [
+      "present unreadable workspace and user instructions",
+      "real default runner with zero inference and no fixture file mutation on failure",
+      "invalid UTF-8 and NUL policy text",
+      "rules directory type errors and selected .md directory",
+      "missing optional sources and valid multilingual UTF-8/BOM",
+      "multi-root error and recovery preserving later policy",
+      "policy changed after read, newly appearing policy and disappearing listed rule",
+      "pre-start and in-read cancellation",
+      "EACCES refusal and same-runner recovery",
+      "existing Hub scanner, command precedence, scheduled and lifecycle/reflection controls"
+    ]
+  },
+  "processSmoke": {
+    "freshBuild": true,
+    "entry": "desktop/sidecar/src/coding/headlessRunEnrichment.ts",
+    "bundleSha256": "a1b32e3e638f5801c858d0e82f398e3b2646cf2183f08b8f0046c866e427d14d",
+    "nodeVersions": [
+      "22.11.0",
+      "24.13.0"
+    ],
+    "observed": "Both real Node processes reject the actual built loader on an unreadable first-root policy, name the source and recovery, and return no partial enrichment.",
+    "scope": "Direct loader boundary only. The standalone probe has no inference/tool port, so its printed zero counts are not independent runner measurements; real runner zero-call/zero-write assertions are in the focused regression suite.",
+    "receipts": [
+      "instruction-final-smoke-node22.json",
+      "instruction-final-smoke-node24.json"
+    ]
+  },
+  "checks": {
+    "lintExit": 0,
+    "typecheckExit": 0,
+    "gitDiffCheckExit": 0,
+    "receipts": [
+      "instruction-final-lint.json",
+      "instruction-check-typecheck-1.json"
+    ]
+  },
+  "authorization": {
+    "origin": "approved-plan",
+    "classes": [
+      "ci-security-change",
+      "ask-first:permissions"
+    ],
+    "exactPaths": [
+      "desktop/sidecar/src/coding/headlessRunEnrichment.ts",
+      "desktop/sidecar/src/coding/headlessAgentRunner.ts"
+    ],
+    "receipts": [
+      "instructions-ci-security-change-authority.txt",
+      "instructions-ask-first-permissions-authority.txt"
+    ],
+    "countersConsumed": false
+  },
+  "qualification": {
+    "requirement": "BG-14",
+    "state": "OPEN",
+    "implementationOwner": "T003",
+    "qualificationOwner": "T118",
+    "finalByteOwner": "T131",
+    "installedV217Observed": false,
+    "globalClosure": "Installed-channel acceptance and final-byte qualification remain required; no requirement or original child is closed here."
+  },
+  "limits": [
+    "Filesystem metadata observations detect the exercised concurrent changes; this is not an atomic filesystem transaction or a guarantee against changes after validation.",
+    "No model inference, GPU, full app startup, installed UI or VSIX qualification is claimed by this loader smoke.",
+    "No full-suite coverage or remote CI ran; this non-final phase remains uncommitted until T013 stabilization.",
+    "Shared user/automatic docs/DEVLOG.md is untouched and unstaged."
+  ],
+  "rawReceiptRoot": ".nexus-hub/work/v216-release-source/v217-phase2/",
+  "rawEvidence": {
+    "instruction-boundaries-green.json": {
+      "sha256": "4048838cfa7f47efb2d1b8d210f5d34aa51e0ff9239a87002cb85194964f4a46",
+      "bytes": 8593
+    },
+    "instruction-boundaries-red.json": {
+      "sha256": "196de93e0841862401dd0d4fd8c316a1899d31efbb5178ba6f82d410a2a5f680",
+      "bytes": 15367
+    },
+    "instruction-check-lint-1.json": {
+      "sha256": "e1f8e973253499af7a280de5206c38249acecea79fd1676e2583adf5d270ed31",
+      "bytes": 65
+    },
+    "instruction-check-tests-1.json": {
+      "sha256": "3f3fe52a87df64bfd83a43364d3a918f68ad02c8d1fea9ee8cda29e472ef6418",
+      "bytes": 10549
+    },
+    "instruction-check-typecheck-1.json": {
+      "sha256": "d7c581a945a9bb80f73cbbc007a96e1eedccc1cae68fdb34153d12b34db72815",
+      "bytes": 70
+    },
+    "instruction-final-lint.json": {
+      "sha256": "e1f8e973253499af7a280de5206c38249acecea79fd1676e2583adf5d270ed31",
+      "bytes": 65
+    },
+    "instruction-final-smoke-node22.json": {
+      "sha256": "de5a777dc55b6b455f757810e6fda8b80c5f569199ca3ed3efc2f31e50bae36a",
+      "bytes": 581
+    },
+    "instruction-final-smoke-node24.json": {
+      "sha256": "0a6f7d2f77dd4871de27c56501ceab5d0980126976f6426da70a49678418b245",
+      "bytes": 581
+    },
+    "instruction-final-tests.json": {
+      "sha256": "18fc281a63834bab942b03c81473f5baee0937d5cba50d692158ab36c758644b",
+      "bytes": 12443
+    },
+    "instruction-read-first-green.json": {
+      "sha256": "071f1e99e472baf853c1d9c5950fb5c13cad3486e15d47715ae98b37b5442695",
+      "bytes": 3490
+    },
+    "instruction-read-green.json": {
+      "sha256": "798281173cb9360ca8ea4ab9de972a5595e7b2f04cbe742b8f94fe870c76d38b",
+      "bytes": 1997
+    },
+    "instruction-read-red.json": {
+      "sha256": "d2f5718f0b36b4c055fbd8d27e24c2137e7f3305f8b3aff686fb3280b30a1dd5",
+      "bytes": 3704
+    },
+    "instruction-smoke-node22.json": {
+      "sha256": "de5a777dc55b6b455f757810e6fda8b80c5f569199ca3ed3efc2f31e50bae36a",
+      "bytes": 581
+    },
+    "instruction-smoke-node24.json": {
+      "sha256": "0a6f7d2f77dd4871de27c56501ceab5d0980126976f6426da70a49678418b245",
+      "bytes": 581
+    },
+    "instructions-ask-first-permissions-authority.txt": {
+      "sha256": "2a5b94e74dadbba89e130b6f7aa57ce1673706fa50d3127d44f4a6613ec5fb11",
+      "bytes": 730
+    },
+    "instructions-ci-security-change-authority.txt": {
+      "sha256": "0c472d5ecb8dca8c5a08e97d64b793f5f348c20bbbdf8ed5e5ba5e1951a942b6",
+      "bytes": 727
+    }
+  }
+}

@@ -12,6 +12,8 @@ import re
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
+import pytest
+
 from nexus_installer.engine.model_router import (
     ModelProgress,
     ModelStepEvents,
@@ -231,8 +233,13 @@ class TestResolveSelectedModels:
         assert resolve_selected_models(state) == ["gemma4:e4b"]
 
     def test_deduplicates_in_order(self) -> None:
-        state = InstallerState(selected_model_ids=["a", "b", "a", "", "b"])
+        state = InstallerState(selected_model_ids=["a", "b", "a", "b"])
         assert resolve_selected_models(state) == ["a", "b"]
+
+    @pytest.mark.parametrize("model_id", ["", " a ", "bad\x00id"])
+    def test_rejects_malformed_ids(self, model_id: str) -> None:
+        with pytest.raises(ValueError, match="Invalid model selection"):
+            resolve_selected_models(InstallerState(selected_model_ids=[model_id]))
 
     def test_empty_selection(self) -> None:
         assert resolve_selected_models(InstallerState()) == []

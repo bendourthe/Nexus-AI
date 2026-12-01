@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { MemoryStore } from "../../../src/storage/MemoryStore.js";
-import type { EmbeddingClient } from "../../../src/storage/EmbeddingClient.js";
+import { MemoryStore } from "../../../modules/coding/storage/MemoryStore.js";
+import type { EmbeddingClient } from "../../../modules/coding/storage/EmbeddingClient.js";
 import { mockOf } from "../../helpers/factories.js";
 
 function makeMockEmbedder(embeddings?: number[][]): EmbeddingClient {

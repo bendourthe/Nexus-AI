@@ -91,6 +91,7 @@ class InstallerState:
     # per-model failures for the complete-page summary; `models_root`
     # overrides the default `~/.nexus/models` weights destination.
     selected_model_ids: list[str] = field(default_factory=list)
+    skip_models: bool = False
     failed_models: list[str] = field(default_factory=list)
     models_root: str = ""
     # v1.19.2 -- official precision-variant override (empty = hardware-aware default).

@@ -1,13 +1,14 @@
-import type { ToolResult } from "../../../src/tools/types.js";
-import type { McpToolName } from "../../../src/tools/types.js";
+import type { ToolResult } from "../tools/types.js";
+import type { McpToolName } from "../tools/types.js";
 import type {
   McpConnectionStatus,
   McpServerConfig,
   McpToolInfo,
 } from "./McpTypes.js";
-import { stripHtmlTags } from "../../../src/tools/handlers/webSearch.js";
+import { stripHtmlTags } from "../tools/handlers/webSearch.js";
 import { getLogger } from "../utils/logger.js";
 import { formatForUser } from "../utils/errors.js";
+import { mcpDescriptorSha256, mcpReadOnlyHint } from "./mcpDescriptor.js";
 
 /**
  * Environment variables that are safely propagated to spawned MCP subprocesses.
@@ -108,6 +109,8 @@ export class McpClient {
           qualifiedName: `mcp:${this._config.name}/${t.name}` as McpToolName,
           description: sanitizeToolDescription(t.description),
           inputSchema: t.inputSchema as Record<string, unknown>,
+          descriptorSha256: mcpDescriptorSha256(t),
+          readOnlyHint: mcpReadOnlyHint(t),
         });
       }
 

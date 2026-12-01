@@ -16,6 +16,11 @@ export type TelemetryEventKind =
   | "job.started"
   | "job.completed"
   | "job.failed"
+  // v2.17.0 T076 (WN-22): a queued or running scheduler job was cancelled.
+  // Before this it was published as `job.failed` with
+  // `payload.schedulerEvent: "job.cancelled"`, which kind-filtered
+  // subscribers could not tell apart from a real failure.
+  | "job.cancelled"
   | "gpu.sample"
   | "vram.sample"
   | "module.activated"

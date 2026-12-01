@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-26T03:30:00+00:00",
+  "task": "T090",
+  "requirements": ["DF-89"],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": {
+        "archive": "desktop/sidecar/src/data/tarStream.ts: streaming tar.gz writer (hashes exactly the bytes written; ustar prefix for names up to 255 bytes) and reader that never buffers the expanded archive. Caps: compressed bytes, expanded bytes, expansion ratio past a floor, entry size, entry count; AbortSignal. Every header validated before its content: strict octal (no sign, no base-256, safe integers), header checksum, ustar magic, regular files only (links, devices, sparse, PAX and GNU extension headers refused), safe relative names, duplicate names, zero padding, two end blocks, no trailing data, no truncation.",
+        "export": "Schema 2. Live SQLite stores (chat explorer, studio, generation sessions, coding traces) exported through SQLite online backup (core/storage/sqliteSnapshot.ts), never by copying a database open in WAL mode. Preferences exported from the validated settings store with public keys only (the serving secret never enters an archive). Categories map to where the data actually lives today (chat/explorer.db, generations/*.db, generations/images, outputs/videos, sessions.json, coding-traces.sqlite, ~/.nexus-ai, credentials/). Credentials only on opt-in. The manifest, written last, lists every entry with size and sha256.",
+        "import": "Every entry must map to a known destination and match its manifest size and sha256; per-category digests checked; the manifest must be the last entry; schema 1 archives (no per-file digests) are refused with an export-again message. Preview verifies the whole archive and writes nothing. Apply: integrity-checks staged databases, refuses while a restore is pending, takes a pre-import backup, restores preferences through the store with revision checks and full rollback, and stages store files under import-staging with a plan. Credentials are restored only with includeCredentials.",
+        "restore": "desktop/sidecar/src/data/pendingRestore.ts, run by restoreBoot.ts as the first import of the sidecar entry, before any store opens: validates the plan (paths confined to Nexus data and the attempt's staging folder), moves each target and a database's -wal/-shm/-journal aside, moves the staged file or folder into place, integrity-checks restored databases, and on any failure reverses every move in order. The plan is consumed either way; last-restore.json records restored / rolled-back / refused.",
+        "ipc": "data.import returns restartRequired and attemptId and accepts includeCredentials; new data.restoreStatus; Settings > Data says a restart finishes the restore and reports how the last one ended. configs/command-capabilities.json binds data.restoreStatus and 24 other v2.17 commands that earlier phases had left unbound (check-command-parity was failing; now PASS 182/27/0)."
+      }
+    },
+    "qualification": {
+      "state": "live-observed",
+      "observed": {
+        "packagedIpc": "Built sidecar (esbuild bundle, installed Node runtime) in a scratch home: data.export, data.import (preview and apply), data.restoreStatus and chat.explorer.* over stdio JSON-RPC.",
+        "previewNonmutating": "Every file under the scratch .nexus folder had the same sha256 before and after the preview.",
+        "restoredAcrossRestart": "Exported chat 'Exported chat'; created 'Local-only chat' afterwards; apply returned restartRequired with a backup; the running sidecar still served both chats; after restart the boot logged 'data restore restored (chats)', the new sidecar served only 'Exported chat' from the restored store and data.restoreStatus reported restored; a second restart did nothing further.",
+        "dialogs": "Native open/save from T086 feed these calls."
+      },
+      "controls": {
+        "readerTests": "desktop/tests/sidecar-node/tar-stream.test.ts 30/30: round trip with a long prefixed name; refusal of negative octal (-1000), base-256, symlink, hard link, PAX, GNU long name, sparse, non-ustar, bad checksum, seven unsafe names, duplicates, non-zero padding, trailing data, missing end marker, truncated gzip; entry-count and entry-size caps; a 256 MiB zero bomb refused by the expanded cap and by the ratio cap and cancelled by AbortSignal, all within 20 s with the event loop never blocked more than 500 ms.",
+        "runtimeTests": "desktop/tests/sidecar-node/data-transfer-phase7.test.ts 12/12: consistent snapshot of an open WAL database whose rows were still in -wal; no serving secret in preferences or anywhere in the archive bytes; credentials opt-in on export and import; preview byte-identical; tampered entry refused with nothing written; schema 1 refused; full apply with live preference restore, pending restore swapped at startup and readable afterwards, second import refused while pending; a failing move rolled back with every store byte-identical.",
+        "uiTests": "desktop/tests/data-restore-status.test.tsx 3/3; Data, dialog and settings suites passing."
+      },
+      "notProvenHere": [
+        "An installed (packaged Tauri) app: the live run used the built sidecar bundle over stdio, not the native shell.",
+        "Restore of the harness, generations and credentials categories against real data (covered by the same code path and unit tests; the live run restored chats).",
+        "Memory is not a transfer category: memory has its own import with stronger scope, vector and provenance checks, which this task does not touch."
+      ],
+      "retainedEvidence": "Nexus-AI-retained-evidence/v2.17/T090: restore-live.json, export.tar.gz, sidecar-a/b/c.log"
+    }
+  },
+  "originalAcceptance": {
+    "Packaged IPC reachable": "MET (built sidecar IPC); native shell observation with installed qualification",
+    "Open/save dialog": "MET via T086 native dialog ports",
+    "Preview nonmutating": "MET (live digest identity and control)",
+    "Selected data restored to actual stores across restart": "MET (live: chat store restored and served after restart)",
+    "Checksums/pathescape/credential opt-in/rollback proven": "MET (controls listed above)"
+  }
+}

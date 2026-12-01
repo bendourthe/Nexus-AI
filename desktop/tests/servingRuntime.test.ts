@@ -64,7 +64,7 @@ describe("createServingRuntime", () => {
     const status = await runtime.setEnabled(true);
     expect(status.enabled).toBe(true);
     expect(status.running).toBe(true);
-    expect(await settings.get<boolean>(SERVING_KEYS.enabled)).toBe(true);
+    expect(await settings.get(SERVING_KEYS.enabled)).toBe(true);
     expect(runtime.gateway.boundPort).toBeGreaterThan(0);
   });
 
@@ -76,7 +76,7 @@ describe("createServingRuntime", () => {
     expect(status.enabled).toBe(false);
     expect(status.running).toBe(true);
     expect(runtime.gateway.running).toBe(true);
-    expect(await settings.get<boolean>(SERVING_KEYS.enabled)).toBe(false);
+    expect(await settings.get(SERVING_KEYS.enabled)).toBe(false);
   });
 
   it("restores a persisted enabled state on sync (relaunch path)", async () => {

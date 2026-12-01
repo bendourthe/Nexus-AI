@@ -9,11 +9,16 @@
  */
 
 import { ipc, type IpcReply } from "../../lib/ipc";
+import { streamMediaJob, type MediaJobStreamFn } from "../../shared/studio/mediaJobStream";
 
 export type VideoMode = "text2video" | "image2video" | "audio2video";
 
 export interface VideoContinueFrom {
   readonly priorJobId: string;
+  /**
+   * Ignored by the sidecar since v2.17.0 T079: it extracts the real last frame
+   * from the prior job's verified output. Kept so older callers still validate.
+   */
   readonly lastFramePath?: string;
   readonly segmentIndex: number;
   readonly segmentCount: number;
@@ -63,7 +68,10 @@ export interface VideoJobAccepted {
 }
 
 export interface VideoProgressEvent {
-  readonly kind: "progress" | "complete" | "error";
+  /** v2.17.0 T076: `cancelled` ends a job that was cancelled. */
+  readonly kind: "progress" | "complete" | "error" | "cancelled";
+  /** v2.17.0 T076 (DF-92): typed refusal reason beside `message`. */
+  readonly errorKind?: string;
   readonly jobId: string;
   readonly stage?: string;
   readonly step?: number;
@@ -93,7 +101,61 @@ export interface VideoClient {
   image2video(req: Image2VideoRequest): Promise<VideoJobAccepted>;
   audio2video(req: Audio2VideoRequest): Promise<VideoJobAccepted>;
   drainEvents(jobId: string): Promise<readonly VideoProgressEvent[]>;
+  /** v2.17.0 T076: native-channel events; absent on clients that only poll. */
+  readonly streamEvents?: MediaJobStreamFn<VideoProgressEvent>;
   extractWorkflow(mp4Path: string): Promise<unknown | null>;
+  /** v2.17.0 T077: why a clip cannot play; absent on clients without assets. */
+  inspectAsset?(mp4Path: string): Promise<VideoAssetInspection>;
+  /** v2.17.0 T077 (NI-8): copy the exact clip to a dialog-chosen path. */
+  saveAs?(mp4Path: string, destinationPath: string): Promise<SavedVideoAsset>;
+  /** v2.17.0 T077 (NI-8): the clip's final frame as PNG bytes. */
+  lastFrame?(mp4Path: string): Promise<VideoLastFrame>;
+  /** v2.17.0 T079 (DF-46, DF-103): a restored clip's verified store identity. */
+  resolveOutput?(mp4Path: string): Promise<VideoOutputIdentity>;
+}
+
+export type VideoOutputIdentity =
+  | {
+      readonly state: "ok";
+      readonly jobId: string;
+      readonly outputId: string;
+      readonly outputHash: string;
+      readonly width: number | null;
+      readonly height: number | null;
+      readonly fps: number | null;
+    }
+  | { readonly state: "missing" | "unknown" | "mismatch"; readonly message: string };
+
+export interface VideoAssetInspection {
+  readonly state:
+    | "ok"
+    | "video-asset-missing"
+    | "video-asset-outside-scope"
+    | "video-asset-empty"
+    | "video-asset-invalid";
+  readonly message: string;
+  readonly bytes?: number;
+}
+
+export interface SavedVideoAsset {
+  readonly path: string;
+  readonly bytes: number;
+  readonly sha256: string;
+}
+
+export interface VideoLastFrame {
+  /** Base64 PNG bytes. */
+  readonly png: string;
+  readonly width: number;
+  readonly height: number;
+  readonly bytes: number;
+}
+
+/** Split a sidecar `video-...: message` refusal into its readable message. */
+export function videoAssetErrorMessage(error: unknown): string {
+  const text = error instanceof Error ? error.message : String(error);
+  const match = /^(video-[a-z-]+): (.+)$/s.exec(text.trim());
+  return match ? (match[2] ?? text) : text;
 }
 
 function unwrap<T>(reply: IpcReply<T>): T {
@@ -138,6 +200,7 @@ export function createIpcVideoClient(): VideoClient {
       );
       return value.events;
     },
+    streamEvents: (jobId, afterSeq, onFrame) => streamMediaJob(jobId, afterSeq, onFrame),
     async extractWorkflow(mp4Path) {
       const value = unwrap(
         await ipc.call<{ workflow: unknown | null }>(
@@ -146,6 +209,29 @@ export function createIpcVideoClient(): VideoClient {
         ),
       );
       return value.workflow;
+    },
+    async inspectAsset(mp4Path) {
+      return unwrap(
+        await ipc.call<VideoAssetInspection>("video.asset.inspect", { mp4Path }),
+      );
+    },
+    async saveAs(mp4Path, destinationPath) {
+      return unwrap(
+        await ipc.call<SavedVideoAsset>("video.asset.saveAs", {
+          mp4Path,
+          destinationPath,
+        }),
+      );
+    },
+    async lastFrame(mp4Path) {
+      return unwrap(
+        await ipc.call<VideoLastFrame>("video.asset.lastFrame", { mp4Path }),
+      );
+    },
+    async resolveOutput(mp4Path) {
+      return unwrap(
+        await ipc.call<VideoOutputIdentity>("video.output.resolve", { mp4Path }),
+      );
     },
   };
 }
@@ -204,6 +290,45 @@ export class InMemoryVideoClient implements VideoClient {
   async extractWorkflow(mp4Path: string): Promise<unknown | null> {
     this.lastExtractInput = mp4Path;
     return this.extractResult;
+  }
+
+  /** v2.17.0 T077 test scripting: per-path inspection, save and frame results. */
+  public inspection: VideoAssetInspection = { state: "ok", message: "" };
+  public readonly saves: Array<{ mp4Path: string; destinationPath: string }> = [];
+  public saveResult: SavedVideoAsset | Error = {
+    path: "",
+    bytes: 1,
+    sha256: "0".repeat(64),
+  };
+  public readonly frameRequests: string[] = [];
+  public frameResult: VideoLastFrame | Error = {
+    png: "iVBORw0KGgo=",
+    width: 1,
+    height: 1,
+    bytes: 8,
+  };
+
+  async inspectAsset(_mp4Path: string): Promise<VideoAssetInspection> {
+    return this.inspection;
+  }
+
+  async saveAs(mp4Path: string, destinationPath: string): Promise<SavedVideoAsset> {
+    this.saves.push({ mp4Path, destinationPath });
+    if (this.saveResult instanceof Error) throw this.saveResult;
+    return { ...this.saveResult, path: this.saveResult.path || destinationPath };
+  }
+
+  async lastFrame(mp4Path: string): Promise<VideoLastFrame> {
+    this.frameRequests.push(mp4Path);
+    if (this.frameResult instanceof Error) throw this.frameResult;
+    return this.frameResult;
+  }
+
+  /** v2.17.0 T079 test scripting: store identities by clip path; anything else is unknown. */
+  public readonly outputIdentities = new Map<string, VideoOutputIdentity>();
+
+  async resolveOutput(mp4Path: string): Promise<VideoOutputIdentity> {
+    return this.outputIdentities.get(mp4Path) ?? { state: "unknown", message: "not in the generation history" };
   }
 }
 

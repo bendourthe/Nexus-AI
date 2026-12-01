@@ -52,9 +52,12 @@ export function matchesSecretPath(
   extraPatterns: readonly string[] = [],
 ): boolean {
   const normalized = normalize(relativePath);
+  // Legacy storage keeps the canonical secret protections during upgrades.
+  const storageAlias = normalized.replace(new RegExp("(^|/)\\.gemma-code(?=/)", process.platform === "win32" ? "gi" : "g"), "$1.nexus");
   const patterns = [...SECRET_PATH_PATTERNS, ...extraPatterns];
   for (const pattern of patterns) {
-    if (getMatcher(pattern).match(normalized)) return true;
+    const matcher = getMatcher(pattern);
+    if (matcher.match(normalized) || matcher.match(storageAlias)) return true;
   }
   return false;
 }

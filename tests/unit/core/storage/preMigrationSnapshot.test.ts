@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import Database from "better-sqlite3";
 import { afterEach, describe, expect, it } from "vitest";
-import { ChatHistoryStore } from "../../../../src/storage/ChatHistoryStore.js";
+import { ChatHistoryStore } from "../../../../modules/coding/storage/ChatHistoryStore.js";
 import {
   HalfMigratedDatabaseError,
   SNAPSHOT_RETAIN,

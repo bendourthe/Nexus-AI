@@ -1,0 +1,19 @@
+{
+  "description": "Shipped nexus commands that README.md states in the **Command line** table under '## Developer Quick Start'. Checked by scripts/check-feature-drift.mjs in both directions against that README region; each 'dispatch' must appear in bin/nexus.mjs. Contract: docs/reference/feature-inventory.md.",
+  "commands": [
+    { "id": "cli001", "name": "nexus skills sync", "evidence": "bin/nexus.mjs", "dispatch": "return runSkillsSync(" },
+    { "id": "cli002", "name": "nexus skills list", "evidence": "bin/nexus.mjs", "dispatch": "return runSkillsList(" },
+    { "id": "cli003", "name": "nexus skills install", "evidence": "bin/nexus.mjs", "dispatch": "return runSkillsInstall(" },
+    { "id": "cli004", "name": "nexus skills remove", "evidence": "bin/nexus.mjs", "dispatch": "return runSkillsRemove(" },
+    { "id": "cli005", "name": "nexus skills audit", "evidence": "core/skills/SkillAuditor.ts", "dispatch": "return runSkillsAudit(" },
+    { "id": "cli006", "name": "nexus skills optimize", "evidence": "bin/nexus.mjs", "dispatch": "return runSkillsOptimize(" },
+    { "id": "cli007", "name": "nexus skills frontier", "evidence": "bin/nexus.mjs", "dispatch": "return runSkillsFrontier(" },
+    { "id": "cli008", "name": "nexus golden run", "evidence": "bin/nexus.mjs", "dispatch": "return runGoldenRun(" },
+    { "id": "cli009", "name": "nexus memory audit", "evidence": "bin/nexus.mjs", "dispatch": "return runMemoryAudit(" },
+    { "id": "cli010", "name": "nexus memory export", "evidence": "bin/nexus.mjs", "dispatch": "return runMemoryExport(" },
+    { "id": "cli011", "name": "nexus memory import", "evidence": "bin/nexus.mjs", "dispatch": "return runMemoryImport(" },
+    { "id": "cli012", "name": "nexus memory decay", "evidence": "bin/nexus.mjs", "dispatch": "return runMemoryDecay(" },
+    { "id": "cli013", "name": "nexus check", "evidence": "bin/nexus-check.mjs", "dispatch": "resolvePath(__dirname, \"nexus-check.mjs\")" },
+    { "id": "cli014", "name": "nexus doctor", "evidence": "bin/nexus.mjs", "dispatch": "return runDoctor(" }
+  ]
+}

@@ -20,7 +20,7 @@
   },
   "mutate": [
     "modules/coding/guardrails/**/*.ts",
-    "src/tools/handlers/**/*.ts",
+    "modules/coding/tools/handlers/**/*.ts",
     "modules/coding/orchestration/**/*.ts",
     "!modules/coding/guardrails/index.ts",
     "!**/*.test.ts",

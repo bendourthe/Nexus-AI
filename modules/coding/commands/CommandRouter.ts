@@ -1,4 +1,5 @@
 import { getLogger } from "../utils/logger.js";
+import { parseSlashInvocation, resolveSlashNamespace } from "../../../core/coding/SlashAutocomplete.js";
 
 export type BuiltinCommandName =
   | "help"
@@ -86,39 +87,39 @@ export class CommandRouter {
   constructor(
     private readonly _skillDescriptors: () => CommandDescriptor[],
     private readonly _hubCommandDescriptors: () => CommandDescriptor[] = () => [],
+    /** v2.17.0 T049: reads `nexus.skills.preferUpstream` on every route. */
+    private readonly _preferUpstream: () => boolean = () => false,
   ) {}
 
   /**
    * Parse a user input string into a Command, or return null if the input is not
    * a slash command, or if the command name is unrecognised.
+   *
+   * v2.17.0 T049 (DF-197/DF-220): the same resolution contract as the desktop
+   * sidecar. `/user/<name>` and `/nexus-hub/<name>` select a namespace; a bare
+   * name that exists as both a skill and a Hub command follows
+   * `nexus.skills.preferUpstream` (false: the skill, true: the Hub command),
+   * read at each call so a settings change applies to the next message.
    */
   route(input: string): Command | null {
     if (!input.startsWith("/")) return null;
+    const invocation = parseSlashInvocation(input);
+    if (!invocation) return null;
+    const { name, args } = invocation;
 
-    const body = input.slice(1);
-    const spaceIdx = body.indexOf(" ");
-    const name = spaceIdx === -1 ? body : body.slice(0, spaceIdx);
-    const args = spaceIdx === -1 ? "" : body.slice(spaceIdx + 1).trim();
-
-    if (!name) return null;
-
-    if (BUILTIN_NAMES.has(name)) {
+    if (invocation.namespace === null && BUILTIN_NAMES.has(name)) {
       return { type: "builtin", name: name as BuiltinCommandName, args };
     }
 
-    const skillNames = new Set(this._skillDescriptors().map((s) => s.name));
-    if (skillNames.has(name)) {
-      return { type: "skill", name, args };
-    }
+    const available = {
+      user: this._skillDescriptors().some((s) => s.name === name),
+      hub: this._hubCommandDescriptors().some((d) => d.name === name),
+    };
+    const chosen = resolveSlashNamespace(invocation, available, this._preferUpstream());
+    if (chosen === "user") return { type: "skill", name, args };
+    if (chosen === "nexus-hub") return { type: "hub-command", name, args };
 
-    // v1.5.0 Phase 7 (HUB.P3.CMD): fall through to Hub commands last, so a
-    // built-in or skill of the same name always wins.
-    const hubNames = new Set(this._hubCommandDescriptors().map((d) => d.name));
-    if (hubNames.has(name)) {
-      return { type: "hub-command", name, args };
-    }
-
-    getLogger().warn(`[CommandRouter] Unknown command: /${name}`);
+    getLogger().warn(`[CommandRouter] Unknown command: ${input.split(/\s/)[0]}`);
     return null;
   }
 

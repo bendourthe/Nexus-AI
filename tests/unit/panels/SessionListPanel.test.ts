@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type * as vscode from "vscode";
 import { SessionListPanel } from "../../../src/panels/SessionListPanel.js";
-import { ChatHistoryStore } from "../../../src/storage/ChatHistoryStore.js";
+import { ChatHistoryStore } from "../../../modules/coding/storage/ChatHistoryStore.js";
 import { mockOf } from "../../helpers/factories.js";
 
 function makeMockWebview() {

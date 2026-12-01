@@ -104,10 +104,12 @@ describe("generation queue IPC", () => {
     process.env.NEXUS_FFMPEG_PATH = "C:\\runtime\\ffmpeg.exe";
     process.env.NEXUS_FFPROBE_PATH = "C:\\runtime\\ffprobe.exe";
     try {
-      expect(makeCtx().ffmpeg).toEqual({
+      const media = makeCtx().ffmpeg;
+      expect(media).toMatchObject({
         ffmpegPath: "C:\\runtime\\ffmpeg.exe",
         ffprobePath: "C:\\runtime\\ffprobe.exe",
       });
+      expect(media.verifyResources).toBeTypeOf("function");
     } finally {
       if (previousFfmpeg === undefined) delete process.env.NEXUS_FFMPEG_PATH;
       else process.env.NEXUS_FFMPEG_PATH = previousFfmpeg;
@@ -557,6 +559,12 @@ describe("generation queue IPC", () => {
       dispatch("generation.queue.cancel", { id: accepted.jobId }, ctx),
     ).resolves.toMatchObject({
       job: { id: accepted.jobId, state: "failed", error: "cancelled" },
+    });
+    // v2.17.0 T069: the cancel reaches the running Python job, so the GPU
+    // stops at the next step instead of finishing a picture nobody gets.
+    expect(runtime.calls).toContainEqual({
+      method: "job.cancel",
+      params: { jobId: accepted.jobId },
     });
     runtime.complete({ pngBase64: createUsablePng().toString("base64") });
     for (

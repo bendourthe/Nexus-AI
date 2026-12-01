@@ -11,7 +11,8 @@
  *     Delete / Change Color).
  *   - Inline rename on F2 or double-click.
  *   - Keyboard navigation: ArrowUp / ArrowDown traverse, ArrowRight expands,
- *     ArrowLeft collapses, Enter opens, Delete deletes (with confirm).
+ *     ArrowLeft collapses, Enter opens, Delete deletes (with confirm),
+ *     Ctrl+X then Ctrl+V moves (the keyboard equivalent of drag-drop).
  *   - Folder color rendered as a 4px left border on the folder row.
  *   - Persisted expanded state in localStorage.
  *   - Empty-state CTA when no folders exist.
@@ -298,6 +299,8 @@ export function FolderTree({
   const [revision, setRevision] = useState(0);
   const [multiKeys, setMultiKeys] = useState<Set<string>>(() => new Set());
   const dragSourceRef = useRef<SelectedNode[] | null>(null);
+  const [pendingMove, setPendingMove] = useState<readonly SelectedNode[] | null>(null);
+  const [moveStatus, setMoveStatus] = useState<string | null>(null);
   const selectionAnchorIdxRef = useRef<number | null>(null);
   const itemNoun = copy.itemNoun ?? "session";
 
@@ -527,10 +530,85 @@ export function FolderTree({
     [client, refresh, renameValue, renamingId],
   );
 
+  /** Move rows into a folder (null = root); drag and keyboard share this path. */
+  const moveNodes = useCallback(
+    (
+      sources: readonly SelectedNode[],
+      targetFolderId: string | null,
+      onDone: (err: unknown) => void,
+    ) => {
+      resolveMaybe(
+        () => {
+          const jobs = sources.map((source) => {
+            if (source.kind === "folder") {
+              if (source.id === null) return undefined;
+              if (source.id === targetFolderId) return undefined;
+              return client.moveFolder(source.id, targetFolderId);
+            }
+            return client.moveChat(source.id, targetFolderId);
+          });
+          return Promise.all(jobs);
+        },
+        () => {
+          refresh();
+          onDone(null);
+        },
+        (err) => {
+          refresh();
+          onDone(err);
+        },
+      );
+    },
+    [client, refresh],
+  );
+
   const handleKeyDown = useCallback(
     (e: KeyboardEvent<HTMLLIElement>, idx: number, node: FlatNode) => {
       // While renaming, the input owns the keystrokes.
       if (renamingId !== null) return;
+      // Keyboard move, the drag equivalent: Ctrl+X marks the row (or the
+      // multi-selection), Ctrl+V on a folder moves it there, Ctrl+V on a chat
+      // moves it into that chat's folder, Ctrl+Shift+V moves it to the top
+      // level (the root row is not rendered), Escape cancels.
+      const mod = e.ctrlKey || e.metaKey;
+      if (mod && (e.key === "x" || e.key === "X")) {
+        if (readOnlyFolders) return;
+        e.preventDefault();
+        const target = nodeAsTarget(node);
+        if (target.kind === "folder" && target.id === null) return;
+        const setTargets = selectedSetTargets();
+        const moving =
+          setTargets.length > 1 && multiKeys.has(nodeKey(target)) ? setTargets : [target];
+        setPendingMove(moving);
+        setMoveStatus(
+          `Moving ${moving.length === 1 ? `"${node.label}"` : `${moving.length} items`}. Focus a folder and press Ctrl+V, press Ctrl+Shift+V for the top level, or Escape to cancel.`,
+        );
+        return;
+      }
+      if (mod && (e.key === "v" || e.key === "V") && pendingMove) {
+        e.preventDefault();
+        const targetFolderId = e.shiftKey
+          ? null
+          : node.kind === "folder"
+            ? node.id
+            : (node.chat?.folderId ?? null);
+        const sources = pendingMove;
+        setPendingMove(null);
+        moveNodes(sources, targetFolderId, (err) =>
+          setMoveStatus(
+            err === null
+              ? `Moved to ${targetFolderId === null ? "the top level" : `"${node.kind === "folder" ? node.label : "this folder"}"`}.`
+              : `Could not move: ${errorMessage(err)}`,
+          ),
+        );
+        return;
+      }
+      if (e.key === "Escape" && pendingMove) {
+        e.preventDefault();
+        setPendingMove(null);
+        setMoveStatus("Move cancelled.");
+        return;
+      }
       if (e.key === "ArrowDown") {
         e.preventDefault();
         const next = flat[idx + 1];
@@ -584,8 +662,10 @@ export function FolderTree({
       flat,
       handleClick,
       handleDoubleClick,
+      moveNodes,
       multiKeys,
       nodeAsTarget,
+      pendingMove,
       readOnlyFolders,
       renamingId,
       requestDelete,
@@ -655,24 +735,9 @@ export function FolderTree({
       dragSourceRef.current = null;
       if (!sources || sources.length === 0) return;
       if (node.kind !== "folder") return;
-      const targetFolderId: string | null = node.id;
-      resolveMaybe(
-        () => {
-          const jobs = sources.map((source) => {
-            if (source.kind === "folder") {
-              if (source.id === null) return undefined;
-              if (source.id === targetFolderId) return undefined;
-              return client.moveFolder(source.id, targetFolderId);
-            }
-            return client.moveChat(source.id, targetFolderId);
-          });
-          return Promise.all(jobs);
-        },
-        () => refresh(),
-        () => refresh(),
-      );
+      moveNodes(sources, node.id, () => undefined);
     },
-    [client, readOnlyFolders, refresh],
+    [moveNodes, readOnlyFolders],
   );
 
   const closeContextMenu = useCallback(() => setContextMenu(null), []);
@@ -1109,6 +1174,22 @@ export function FolderTree({
           }}
         >
           {copy.loadError}: {loadError}
+        </p>
+      ) : null}
+
+      {moveStatus !== null ? (
+        <p
+          data-testid="folder-tree-move-status"
+          role="status"
+          aria-live="polite"
+          style={{
+            margin: 0,
+            padding: "0 var(--space-3)",
+            color: "var(--fg-muted)",
+            fontSize: "var(--text-sm)",
+          }}
+        >
+          {moveStatus}
         </p>
       ) : null}
 

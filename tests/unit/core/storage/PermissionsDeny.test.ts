@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   parsePermissionsDeny,
   evaluateDeny,
+  findMalformedDenyLine,
 } from "../../../../core/storage/PermissionsDeny.js";
 
 describe("parsePermissionsDeny", () => {
@@ -89,5 +90,31 @@ describe("evaluateDeny", () => {
     const v = evaluateDeny("run_terminal", "rm -rf node_modules", list);
     expect(v.denied).toBe(true);
     expect(v.rule?.line).toBe(2);
+  });
+});
+
+// v2.17.0 T006 (WN-24): dynamic tool names contain a colon, so the rule
+// separator is the first colon followed by whitespace.
+describe("dynamic tool names and strict validation", () => {
+  const NL = String.fromCharCode(10);
+  const lines = (...rows: string[]): string => rows.join(NL);
+
+  it("keeps an MCP tool name whole and still accepts the compact form", () => {
+    const list = parsePermissionsDeny(lines("mcp:github/create_issue: *", "run_terminal:git push *", "*: secrets/**"));
+    expect(list.rules.map((r) => [r.toolName, r.pattern])).toEqual([
+      ["mcp:github/create_issue", "*"],
+      ["run_terminal", "git push *"],
+      ["*", "secrets/**"],
+    ]);
+    const args = JSON.stringify({ title: "x" });
+    expect(evaluateDeny("mcp:github/create_issue", args, list).denied).toBe(true);
+    expect(evaluateDeny("mcp:github/get_issue", args, list).denied).toBe(false);
+  });
+
+  it("reports the first malformed line and accepts comments and blanks", () => {
+    expect(findMalformedDenyLine(lines("# c", "", "run_terminal: rm *", ""))).toBeNull();
+    expect(findMalformedDenyLine(lines("run_terminal: rm *", "no separator here"))).toBe(2);
+    expect(findMalformedDenyLine(lines("read_file:"))).toBe(1);
+    expect(findMalformedDenyLine(lines(": pattern"))).toBe(1);
   });
 });

@@ -1,5 +1,5 @@
-import type { ToolCall } from "../../../src/tools/types.js";
-import { isBlocked } from "../../../src/tools/commandBlocklist.js";
+import type { ToolCall } from "../tools/types.js";
+import { isBlocked } from "../tools/commandBlocklist.js";
 import {
   describeSandbox,
   sandboxRequiresEnhancedConfirmation,

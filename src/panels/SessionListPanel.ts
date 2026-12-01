@@ -5,7 +5,7 @@
  */
 import * as vscode from "vscode";
 import { randomUUID } from "node:crypto";
-import type { ChatHistoryStore } from "../storage/ChatHistoryStore.js";
+import type { ChatHistoryStore } from "../../modules/coding/storage/ChatHistoryStore.js";
 import { getWebviewHelpersScript } from "./webview/util.js";
 
 export const SESSION_VIEW_ID = "nexus.coding.chatView";

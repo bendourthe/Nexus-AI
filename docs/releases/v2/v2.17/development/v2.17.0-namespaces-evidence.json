@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-12T19:49:29.559325Z",
+  "task": "T049",
+  "requirements": [
+    "DF-197",
+    "DF-198",
+    "DF-220"
+  ],
+  "supportTier": "internal-compatible",
+  "localConstruction": "PASS for the scoped production contract: one resolution contract (core/coding/SlashAutocomplete: parseSlashInvocation, resolveSlashNamespace, slashTemplate) drives the desktop composer, the sidecar's slash dispatch (interactive and scheduled runs) and the extension's CommandRouter; nexus.skills.preferUpstream is re-read per run or per message; the selected skill's id and namespace are carried on that run's tool spans and on nothing after it.",
+  "source": {
+    "branch": "codex/v217-local-agent-completion",
+    "baseHead": "bb6b660bf71cf04d8eacf33b506d9a5d5c9ce18f",
+    "uncommitted": true,
+    "files": {
+      "core/coding/SlashAutocomplete.ts": "fcc8853550094c186a14bc4a0a2915bdcc2b7661fb535f6ad1acfd35c7140ea1",
+      "desktop/sidecar/src/coding/headlessRunEnrichment.ts": "992372e41d572ec59208c60d200acac56e059b2f3befbe467d34b9cae4729242",
+      "desktop/sidecar/src/coding/headlessAgentRunner.ts": "29bd557f16119a98e832611f77e88258ec34f2b501a4826864c93ca06d0f7c82",
+      "desktop/sidecar/src/coding/scheduledHeadlessRunner.ts": "2bc10299e8f255d95460306ea2ece6964ec245811453a44a63ea221d2c81a9ed",
+      "desktop/sidecar/src/main.ts": "ca3b2b74858a32b2365b1d6582fcb2a11e18478c7246d66e5b43fff6ff476f64",
+      "desktop/sidecar/src/protocol.ts": "dfa975e74166301c292b533949dd2314550f99e90f6f3a1f1c9f88c139b9ab18",
+      "desktop/sidecar/src/handlers.ts": "a974da898589fd2d46a46994a0f353295b09e91a64249e7fcbca5719d9444123",
+      "desktop/src/modules/coding/slashCommands.ts": "86793cc7b41d8758d68df04aede8a0f616480bebbf91ee545a7174160f43aa49",
+      "desktop/src/modules/coding/useHubCommands.ts": "9000e808a5bfab00c7ce7187a8975fc059f2aeb936518955fd7ffc745ffc124d",
+      "desktop/src/modules/coding/CodingInput.tsx": "58e67c5b7fc1434a3cae6301e3022122e0f98099f91efe948c2f244ceb58d431",
+      "modules/coding/commands/CommandRouter.ts": "8b8fc29024acd704cedf1f86e8b0b9118583e9f502db506a2fe89df1ea7f6132",
+      "src/panels/ChatController.ts": "6b33d633d39ac6ac9531c33508f950f1acea49222af7ef602e2937e8624169c2",
+      "src/panels/ChatPanelBootstrap.ts": "67a4aa97041506c1b49443355043becaba5400e97402fcb89e1264bfbb4be8b6",
+      "modules/coding/config/settings.ts": "79f0d9d7a994f604ef2697e70392126a716195574883137cddd93a3092cdc83d",
+      "desktop/tests/slash-namespace-resolution.test.ts": "3c72334cbe773e36c2c4203d7c7fd60895e0acef9e37a89458d0236c0bb20630",
+      "tests/unit/coding/slashNamespaceResolution.test.ts": "f9ac4ef7ccf465452ca90b8fac8a4ce1a16139642160642bc9097e91b6ac855f",
+      "desktop/tests/headless-user-skill-invocation.test.ts": "f3c0959b8f9d3f564fbb03e5e6a90b9a95c8dc0ea400d8ee97c82b879720e189",
+      "desktop/tests/sidecar-handlers.test.ts": "8751df486309cbdeb52c2fd3a62b25b467cde92e03ab9a1f4dffab718e68fab5"
+    }
+  },
+  "qualification": {
+    "DF-197": [
+      "1 same-name variants: commands.list now also lists installed user skills, so a user skill and a Hub command of one name both appear in the desktop composer",
+      "2 false lists the user's skill first, true the Nexus-Hub command first (desktop composer and core autocomplete)",
+      "3 visible change effective: commands.list and the dispatcher re-read the setting on every call or run; switching it changed the next resolution",
+      "4 unambiguous: a same-name pair inserts explicit /user/<name> and /nexus-hub/<name> templates, so the picked variant is the one dispatched; a unique Hub command keeps /name"
+    ],
+    "DF-198": [
+      "1 desktop: every toolCallHeader of a skill run carries skill {id, namespace} (real runner, real read_file call); the tool.call telemetry carries it too. Extension: Hub commands now set and clear the current skill like skills; installed VSIX and desktop are Phase 9",
+      "2 id/namespace from the resolved selection (user/<name> or nexus-hub/<name>)",
+      "3 the next plain run carried no skill on its tool headers",
+      "4 attribution is per run and cleared in finally on the extension, so an error or cancel cannot leave it set",
+      "5 two concurrent runs selecting different variants each carried their own attribution"
+    ],
+    "DF-220": [
+      "1-2 the sidecar dispatcher resolves a bare name by the setting (false: user body, true: Hub body), explicit namespaces override it",
+      "3 the system prompt held exactly the selected body and the tool spans named the same skill",
+      "4 the setting is read per run (interactive and scheduled runners)",
+      "5 no single-file bypass: the extension router, the sidecar dispatcher and the autocomplete all call the same core functions"
+    ]
+  },
+  "inspectionFindings": [
+    "Defect: neither surface read nexus.skills.preferUpstream; the extension router always preferred the skill and the sidecar always preferred the Hub command, so the two channels disagreed.",
+    "Defect: both same-name autocomplete entries inserted the same bare /name, so the user's choice could not reach the dispatcher.",
+    "Defect: the desktop composer listed no user skills at all.",
+    "Defect: extension Hub-command runs were never attributed on tool spans.",
+    "Behavior change, by contract: a bare same-name command with the default setting (false) now runs the user's skill; T037's evidence deferred this preference to T049, and its test was updated to assert both settings."
+  ],
+  "tests": {
+    "desktop": "desktop/tests/slash-namespace-resolution.test.ts 6 passed; headless-user-skill-invocation and sidecar-handlers updated, 39 passed together",
+    "root": "tests/unit/coding/slashNamespaceResolution.test.ts with all router/controller/autocomplete tests: 9 files, 74 passed",
+    "typecheck": "root tsc -b and desktop typecheck clean; eslint clean on changed extension files"
+  },
+  "open": [
+    "The desktop Settings page has no control for nexus.skills.preferUpstream (its per-name 'Use as default' client method is optional and unbacked); the key is honored wherever it is set.",
+    "Installed VSIX and packaged desktop qualification of the spans is part of Phase 9."
+  ]
+}

@@ -100,6 +100,7 @@ PIN_SCRIPT = "scripts/installer/build/pin-hf-weights.py"
 PERMANENT_HTTP_STATUSES = frozenset({401, 403, 404})
 
 _SAFE_DIR_CHAR_RE = re.compile(r"[^A-Za-z0-9._-]")
+_FILE_REPO_RE = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
 
 
 class _DownloadOutcome(Enum):
@@ -116,10 +117,16 @@ class ManifestError(ValueError):
 
 @dataclass(frozen=True)
 class WeightsFile:
-    """One file of a per-model weights manifest."""
+    """One file of a per-model weights manifest.
+
+    `repo`/`revision` name a sibling repo and its pinned commit for a
+    component the model's own repo does not carry; both or neither.
+    """
 
     path: str
     sha256: str
+    repo: str | None = None
+    revision: str | None = None
 
     @property
     def is_placeholder(self) -> bool:
@@ -245,10 +252,29 @@ def _parse_weights_files(
         path = raw.get("path")
         if not isinstance(path, str):
             raise ManifestError(f"{model_id}: weights file entry has no path")
+        repo, revision = raw.get("repo"), raw.get("revision")
+        if (repo is None) != (revision is None):
+            raise ManifestError(
+                f"{model_id}: weights file {path!r} must pin repo and revision together"
+            )
+        if repo is not None and not (
+            isinstance(repo, str) and _FILE_REPO_RE.fullmatch(repo)
+        ):
+            raise ManifestError(
+                f"{model_id}: weights file {path!r} has a malformed repo"
+            )
+        if revision is not None and not (
+            isinstance(revision, str) and _REVISION_RE.fullmatch(revision)
+        ):
+            raise ManifestError(
+                f"{model_id}: weights file {path!r} revision must be a 40-hex commit sha"
+            )
         files.append(
             WeightsFile(
                 path=_validate_file_path(path),
                 sha256=_validate_sha256(raw.get("sha256"), path),
+                repo=repo,
+                revision=revision,
             )
         )
     if not files:
@@ -632,7 +658,9 @@ class HFWeightsPuller:
                 dest.unlink()
 
         url = HF_RESOLVE_URL.format(
-            repo=manifest.repo, revision=manifest.revision, path=weights_file.path
+            repo=weights_file.repo or manifest.repo,
+            revision=weights_file.revision or manifest.revision,
+            path=weights_file.path,
         )
         dest.parent.mkdir(parents=True, exist_ok=True)
         downloaded = False

@@ -1,3 +1,5 @@
+import { stopCuratorIdleTask } from "../../modules/coding/agents/curatorIdleTask.js";
+import type { ModelPinRegistry } from "../../core/registry/ModelPinRegistry.js";
 import * as vscode from "vscode";
 import type { ConversationManager } from "../../modules/coding/chat/ConversationManager.js";
 import type { PlanMode } from "../../modules/coding/chat/PlanMode.js";
@@ -10,27 +12,27 @@ import type { ChatMessageRouter } from "./ChatMessageRouter.js";
 import type { ChatStatusReporter } from "./ChatStatusReporter.js";
 import type { ToolActivationContext } from "./ToolActivationContext.js";
 import { bootstrapChatPanel } from "./ChatPanelBootstrap.js";
-import type { ChatHistoryStore } from "../storage/ChatHistoryStore.js";
-import type { MemorySubsystem } from "../storage/MemorySubsystem.js";
-import type { MemoryStore } from "../storage/MemoryStore.js";
-import type { MemoryFiles } from "../storage/MemoryFiles.js";
-import type { ToolOutputCache } from "../storage/ToolOutputCache.js";
-import type { WebResponseCache } from "../tools/handlers/webCache.js";
+import type { ChatHistoryStore } from "../../modules/coding/storage/ChatHistoryStore.js";
+import type { MemorySubsystem } from "../../modules/coding/storage/MemorySubsystem.js";
+import type { MemoryStore } from "../../modules/coding/storage/MemoryStore.js";
+import type { MemoryFiles } from "../../modules/coding/storage/MemoryFiles.js";
+import type { ToolOutputCache } from "../../modules/coding/storage/ToolOutputCache.js";
+import type { WebResponseCache } from "../../modules/coding/tools/handlers/webCache.js";
 import type { OperationLog } from "../../modules/coding/observability/OperationLog.js";
 import {
   getSettings,
   type GemmaCodeSettings,
 } from "../../modules/coding/config/settings.js";
-import type { DynamicToolMetadata } from "../tools/ToolCatalog.js";
+import type { DynamicToolMetadata } from "../../modules/coding/tools/ToolCatalog.js";
 import type { HardwareTierConfig } from "../../modules/coding/config/HardwareTier.types.js";
 import {
   BudgetMiddleware,
   createSessionBudget,
-} from "../tools/BudgetMiddleware.js";
-import type { AgentLoop } from "../tools/AgentLoop.js";
-import type { ToolRegistry } from "../tools/ToolRegistry.js";
+} from "../../modules/coding/tools/BudgetMiddleware.js";
+import type { AgentLoop } from "../../modules/coding/tools/AgentLoop.js";
+import type { ToolRegistry } from "../../modules/coding/tools/ToolRegistry.js";
 import type { NexusCodingRuntime } from "../../modules/coding/runtime/NexusCodingRuntime.js";
-import type { EditMode } from "../tools/types.js";
+import type { EditMode } from "../../modules/coding/tools/types.js";
 import type {
   WebviewToExtensionMessage,
   ExtensionToWebviewMessage,
@@ -99,6 +101,8 @@ export class NexusCodingPanel implements vscode.WebviewViewProvider {
     runtime: NexusCodingRuntime,
     globalStorageUri?: vscode.Uri,
     workspaceState?: vscode.Memento,
+    /** v2.17.0 T051 (DF-174): keep-alive for every coding inference. */
+    modelPins?: ModelPinRegistry,
   ) {
     const settings = this._getSettings();
     this._currentEditMode = settings.editMode;
@@ -116,6 +120,7 @@ export class NexusCodingPanel implements vscode.WebviewViewProvider {
       globalStorageUri,
       workspaceState,
       hostPostMessage,
+      ...(modelPins ? { modelPins } : {}),
       hooks: {
         getSettings: () => this._getSettings(),
         invalidateSettingsCache: () => {
@@ -155,7 +160,12 @@ export class NexusCodingPanel implements vscode.WebviewViewProvider {
     this._messageRouter = bootstrapped.messageRouter;
     this._mcpManager = bootstrapped.mcpManager;
     this._mcpServer = bootstrapped.mcpServer;
-    this._skillLoaderStop = () => bootstrapped.skillLoader.stopWatching();
+    this._skillLoaderStop = () => {
+      bootstrapped.skillLoader.stopWatching();
+      bootstrapped.scopedSkillsReloader.stop();
+      stopCuratorIdleTask();
+      for (const hook of bootstrapped.lifecycleHooks) hook.dispose();
+    };
 
     this._host = new ChatWebviewHost(
       extensionUri,

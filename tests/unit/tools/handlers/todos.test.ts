@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { TodoState, UpdateTodosTool } from "../../../../src/tools/handlers/todos.js";
+import { TodoState, UpdateTodosTool } from "../../../../modules/coding/tools/handlers/todos.js";
 
 describe("UpdateTodosTool", () => {
   it("posts a renderTodoUpdate message and stores the latest list", async () => {

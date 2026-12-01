@@ -118,4 +118,5 @@ browser_click = 2
 browser_type = 2
 browser_aria_snapshot = 2
 browser_close = 2
+generate_image = 1
 # END:GENERATED-PERMISSIONS

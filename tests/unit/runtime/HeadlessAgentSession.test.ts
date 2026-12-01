@@ -6,12 +6,17 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import type { LLMChatRequest, LLMClient } from "../../../modules/coding/llm/types.js";
 import { createHeadlessTools } from "../../../modules/coding/runtime/headlessTools.js";
-import { formatToolResult } from "../../../src/tools/ToolCallParser.js";
+import { formatToolResult } from "../../../modules/coding/tools/ToolCallParser.js";
 import { InboundClassifier } from "../../../modules/coding/security/InboundClassifier.js";
 import {
   HeadlessAgentSession,
   type HeadlessAgentEvent,
 } from "../../../modules/coding/runtime/HeadlessAgentSession.js";
+
+// These runtime fixtures authorize their disposable file/parser actions explicitly.
+function approvedHeadlessTools(options: Parameters<typeof createHeadlessTools>[0] = {}): ReturnType<typeof createHeadlessTools> {
+  return createHeadlessTools({ guards: { confirm: async () => true }, ...options });
+}
 
 let workdir: string;
 
@@ -50,7 +55,7 @@ function scriptedLlm(responses: string[], opts: { throwOnCall?: boolean; promptC
       if (opts.throwOnCall) throw new Error("stream boom");
       const turn = i++;
       const text = responses[turn] ?? "Done.";
-      const count = opts.promptCounts?.[turn];
+      const count = opts.promptCounts ? opts.promptCounts[turn] : Math.ceil(new TextEncoder().encode(JSON.stringify(request)).length / 4);
       yield { message: { role: "assistant", content: text }, done: true, ...(count === undefined ? {} : { prompt_eval_count: count }) };
     },
   };
@@ -58,21 +63,34 @@ function scriptedLlm(responses: string[], opts: { throwOnCall?: boolean; promptC
 }
 
 describe("HeadlessAgentSession", () => {
-  it("uses the fixed document share when an oversized conversation has no backend count", async () => {
+  it("refuses duplicate native ids before any tool executes", async () => {
+    let executions = 0;
+    const client: LLMClient = {
+      async checkHealth() { return true; }, async listModels() { return []; },
+      async *streamChat() { yield { message: { role: "assistant", content: "", tool_calls: [
+        { id: "duplicate", function: { name: "read_file", arguments: {} } },
+        { id: "duplicate", function: { name: "read_file", arguments: {} } },
+      ] }, done: true }; },
+    };
+    const engine = new HeadlessAgentSession(client, [{ name: "read_file", description: "Boundary control", parameters: {}, execute: async () => { executions++; return { success: true, output: "unexpected" }; } }]);
+    const result = await engine.run({task:"Read",workdir,model:"gemma4:e4b",llmOptions:{num_ctx:32768}});
+    expect(result.finishReason).toBe("error"); expect(result.error).toContain("duplicate native"); expect(executions).toBe(0);
+  });
+
+  it("refuses an oversized conversation without counters before dispatching document tools", async () => {
     await fsp.writeFile(path.join(workdir, "scan.pdf"), "%PDF-1.7 fixture");
-    const { client } = scriptedLlm([toolCall("parse_document", { path: "scan.pdf" }), "Done."]);
-    const session = new HeadlessAgentSession(client, createHeadlessTools({
+    const { client } = scriptedLlm([toolCall("parse_document", { path: "scan.pdf" }), "Done."], { promptCounts: [undefined, undefined] });
+    const session = new HeadlessAgentSession(client, approvedHeadlessTools({
       parseDocumentEnabled: true,
       documentContextTokens: () => 4_096,
       documentParser: { parse: async () => ({ engine: "rapidocr", text: "word ".repeat(8_000), markdown: null, pageCount: 1 }) },
     }));
     const events: HeadlessAgentEvent[] = [];
     const result = await session.run({ task: "Context ".repeat(4_000), workdir, model: "test", llmOptions: { num_ctx: 32_768 }, onEvent: (event) => events.push(event) });
-    expect(result.finishReason).toBe("done");
+    expect(result.finishReason).toBe("error");
+    expect(result.error).toContain("prompt counters are missing");
     const outputs = events.flatMap((event) => event.kind === "toolResult" ? [event.output] : []);
-    expect(outputs).toHaveLength(1);
-    expect(outputs[0]?.length).toBeGreaterThan(4_096);
-    expect(outputs[0]?.length).toBeLessThan(5_000);
+    expect(outputs).toHaveLength(0);
   });
 
   it("shrinks document output across fuller turns and between two calls in one turn", async () => {
@@ -82,7 +100,7 @@ describe("HeadlessAgentSession", () => {
       toolCall("parse_document", { path: "b.pdf" }) + toolCall("parse_document", { path: "c.pdf" }),
       "Done.",
     ], { promptCounts: [0, 13_000, 15_000] });
-    const session = new HeadlessAgentSession(client, createHeadlessTools({
+    const session = new HeadlessAgentSession(client, approvedHeadlessTools({
       parseDocumentEnabled: true,
       documentContextTokens: () => 16_384,
       documentParser: { parse: async () => ({ engine: "rapidocr", text: "word ".repeat(16_000), markdown: null, pageCount: 1 }) },
@@ -102,8 +120,8 @@ describe("HeadlessAgentSession", () => {
       toolCall("write_file", { path: "out.ts", content: "export const x = 1;" }),
       "Wrote the file. Done.",
     ]);
-    const session = new HeadlessAgentSession(client, createHeadlessTools());
-    const result = await session.run({ task: "create out.ts", workdir, model: "test" });
+    const session = new HeadlessAgentSession(client, approvedHeadlessTools());
+    const result = await session.run({ llmOptions: { num_ctx: 8_192 }, task: "create out.ts", workdir, model: "test" });
 
     expect(result.finishReason).toBe("done");
     expect(result.toolCalls).toBe(1);
@@ -120,8 +138,8 @@ describe("HeadlessAgentSession", () => {
       '<tool_call>{"name": "read_file", "arguments": {"path": "a.txt"}}</tool_call>',
       "Read it. Done.",
     ]);
-    const session = new HeadlessAgentSession(client, createHeadlessTools());
-    const result = await session.run({ task: "read a.txt", workdir, model: "qwen3.5:9b" });
+    const session = new HeadlessAgentSession(client, approvedHeadlessTools());
+    const result = await session.run({ llmOptions: { num_ctx: 8_192 }, task: "read a.txt", workdir, model: "qwen3.5:9b" });
 
     const system = String(requests[0]?.messages[0]?.content);
     expect(system).toContain('<tool_call>{"name": "read_file", "arguments": {"path": "src/index.ts"}}</tool_call>');
@@ -152,15 +170,16 @@ describe("HeadlessAgentSession", () => {
               tool_calls: [{ function: { name: "read_file", arguments: { path: "a.txt" } } }],
             },
             done: true,
+            prompt_eval_count: 1_000,
           };
           return;
         }
-        yield { message: { role: "assistant", content: "It says alpha." }, done: true };
+        yield { message: { role: "assistant", content: "It says alpha." }, done: true, prompt_eval_count: 1_200 };
       },
     };
     const events: HeadlessAgentEvent[] = [];
-    const session = new HeadlessAgentSession(client, createHeadlessTools());
-    const result = await session.run({ task: "read a.txt", workdir, model: "test", onEvent: (e) => events.push(e) });
+    const session = new HeadlessAgentSession(client, approvedHeadlessTools());
+    const result = await session.run({ llmOptions: { num_ctx: 8_192 }, task: "read a.txt", workdir, model: "test", onEvent: (e) => events.push(e) });
 
     expect(requests[0]?.tools?.some((t) => t.function.name === "read_file")).toBe(true);
     expect(result.toolCalls).toBe(1);
@@ -188,9 +207,9 @@ describe("HeadlessAgentSession", () => {
         yield { message: { role: "assistant", content: requests.length === 1 ? "" : "Done.", ...(requests.length === 1 ? { tool_calls: [{ function: { name: "parse_document", arguments: { path: "a.pdf" } } }] } : {}) }, done: true };
       },
     };
-    const definition = createHeadlessTools({ documentParser: { parse: async () => ({ text: raw, engine: "rapidocr", pageCount: 1, markdown: null }) } }).find((tool) => tool.name === "parse_document")!;
+    const definition = approvedHeadlessTools({ documentParser: { parse: async () => ({ text: raw, engine: "rapidocr", pageCount: 1, markdown: null }) } }).find((tool) => tool.name === "parse_document")!;
     const session = new HeadlessAgentSession(client, [{ ...definition, execute: async () => ({ success: true, output: raw }) }], classifier);
-    const result = await session.run({ task: "Read a.pdf", workdir, model: "test" });
+    const result = await session.run({ llmOptions: { num_ctx: 8_192 }, task: "Read a.pdf", workdir, model: "test" });
     expect(result.finishReason).toBe("done");
     const messages = requests[1]!.messages;
     const call = messages.find((m) => m.tool_calls?.length)!.tool_calls![0]!;
@@ -199,8 +218,8 @@ describe("HeadlessAgentSession", () => {
 
   it("teaches the Gemma default the <|\"|> string syntax, not JSON arguments", async () => {
     const { client, requests } = scriptedLlm(["Done."]);
-    const session = new HeadlessAgentSession(client, createHeadlessTools());
-    await session.run({ task: "x", workdir, model: "test" });
+    const session = new HeadlessAgentSession(client, approvedHeadlessTools());
+    await session.run({ llmOptions: { num_ctx: 8_192 }, task: "x", workdir, model: "test" });
 
     const system = String(requests[0]?.messages[0]?.content);
     expect(system).toContain('<|tool_call>call:read_file{path:<|"|>src/index.ts<|"|>}<tool_call|>');
@@ -211,8 +230,8 @@ describe("HeadlessAgentSession", () => {
     const { client } = scriptedLlm(
       Array.from({ length: 10 }, () => toolCall("list_directory", {})),
     );
-    const session = new HeadlessAgentSession(client, createHeadlessTools());
-    const result = await session.run({ task: "loop", workdir, model: "test", maxIterations: 3 });
+    const session = new HeadlessAgentSession(client, approvedHeadlessTools());
+    const result = await session.run({ llmOptions: { num_ctx: 8_192 }, task: "loop", workdir, model: "test", maxIterations: 3 });
 
     expect(result.finishReason).toBe("max-iterations");
     expect(result.iterations).toBe(3);
@@ -221,8 +240,8 @@ describe("HeadlessAgentSession", () => {
 
   it("returns aborted when the signal is already aborted", async () => {
     const { client, requests } = scriptedLlm(["Done."]);
-    const session = new HeadlessAgentSession(client, createHeadlessTools());
-    const result = await session.run({
+    const session = new HeadlessAgentSession(client, approvedHeadlessTools());
+    const result = await session.run({ llmOptions: { num_ctx: 8_192 },
       task: "x",
       workdir,
       model: "test",
@@ -236,8 +255,8 @@ describe("HeadlessAgentSession", () => {
 
   it("returns error when the LLM stream throws", async () => {
     const { client } = scriptedLlm([], { throwOnCall: true });
-    const session = new HeadlessAgentSession(client, createHeadlessTools());
-    const result = await session.run({ task: "x", workdir, model: "test" });
+    const session = new HeadlessAgentSession(client, approvedHeadlessTools());
+    const result = await session.run({ llmOptions: { num_ctx: 8_192 }, task: "x", workdir, model: "test" });
 
     expect(result.finishReason).toBe("error");
     expect(result.error).toMatch(/boom/);
@@ -248,8 +267,8 @@ describe("HeadlessAgentSession", () => {
       toolCall("web_search", { query: "anything" }),
       "Recovered without that tool. Done.",
     ]);
-    const session = new HeadlessAgentSession(client, createHeadlessTools());
-    const result = await session.run({ task: "x", workdir, model: "test" });
+    const session = new HeadlessAgentSession(client, approvedHeadlessTools());
+    const result = await session.run({ llmOptions: { num_ctx: 8_192 }, task: "x", workdir, model: "test" });
 
     expect(result.finishReason).toBe("done");
     // web_search parses as a valid ToolName but is not in the headless set,
@@ -260,8 +279,8 @@ describe("HeadlessAgentSession", () => {
 
   it("injects the skill body and tool declarations into the system prompt", async () => {
     const { client, requests } = scriptedLlm(["Done."]);
-    const session = new HeadlessAgentSession(client, createHeadlessTools());
-    await session.run({
+    const session = new HeadlessAgentSession(client, approvedHeadlessTools());
+    await session.run({ llmOptions: { num_ctx: 8_192 },
       task: "x",
       workdir,
       model: "test",
@@ -279,8 +298,8 @@ describe("HeadlessAgentSession", () => {
       "Done.",
     ]);
     const events: HeadlessAgentEvent[] = [];
-    const session = new HeadlessAgentSession(client, createHeadlessTools());
-    await session.run({
+    const session = new HeadlessAgentSession(client, approvedHeadlessTools());
+    await session.run({ llmOptions: { num_ctx: 8_192 },
       task: "x",
       workdir,
       model: "test",
@@ -296,19 +315,201 @@ describe("HeadlessAgentSession", () => {
 
   it("keeps the headless system prompt without a harness overlay by default", async () => {
     const { client, requests } = scriptedLlm(["ok"]);
-    const session = new HeadlessAgentSession(client, createHeadlessTools());
-    await session.run({ task: "x", workdir, model: "test" });
+    const session = new HeadlessAgentSession(client, approvedHeadlessTools());
+    await session.run({ llmOptions: { num_ctx: 8_192 }, task: "x", workdir, model: "test" });
     const system = requests[0]?.messages.find((m) => m.role === "system")?.content ?? "";
     expect(system).not.toContain("Harness overlay is on");
   });
 
   it("appends a harness overlay line when the selector is enabled", async () => {
     const { client, requests } = scriptedLlm(["ok"]);
-    const session = new HeadlessAgentSession(client, createHeadlessTools(), undefined, {
+    const session = new HeadlessAgentSession(client, approvedHeadlessTools(), undefined, {
       harnessSelectorEnabled: true,
     });
-    await session.run({ task: "x", workdir, model: "gemma4:e4b" });
+    await session.run({ llmOptions: { num_ctx: 8_192 }, task: "x", workdir, model: "gemma4:e4b" });
     const system = requests[0]?.messages.find((m) => m.role === "system")?.content ?? "";
     expect(system).toContain("Harness overlay is on");
+  });
+});
+
+
+describe("complete headless request allocation", () => {
+  it("returns a usable refusal when a selected contract has no serializable cost", async () => {
+    const { client, requests } = scriptedLlm(["Done."]);
+    const parameters: Record<string, unknown> = {};
+    parameters.self = parameters;
+    const session = new HeadlessAgentSession(client, [{ name: "invalid_schema", description: "Fixture", parameters: parameters as never, async execute() { throw new Error("Must not execute"); } }]);
+    const result = await session.run({ task: "Small task", workdir, model: "gemma4:e4b", llmOptions: { num_ctx: 4_096 } });
+    expect(result.finishReason).toBe("error");
+    expect(result.error).toMatch(/allocat|contract|serializ/i);
+    expect(requests).toHaveLength(0);
+    expect(result.toolCalls).toBe(0);
+  });
+
+  it("reserves output room before accepting a nearly full mandatory task", async () => {
+    const { client, requests } = scriptedLlm(["Done."]);
+    const session = new HeadlessAgentSession(client, []);
+    const result = await session.run({ task: "mandatory ".repeat(1_400), workdir, model: "gemma4:e4b", llmOptions: { num_ctx: 4_096 } });
+    expect(requests.length).toBe(0);
+    expect(result.llmCalls).toBe(0);
+    expect(result.toolCalls).toBe(0);
+    expect(result.finishReason).toBe("error");
+    expect(result.error).toMatch(/context|budget/i);
+  });
+
+  it("counts native schema serialization as part of the complete request", async () => {
+    const { client, requests } = scriptedLlm(["Done."]);
+    let effects = 0;
+    const session = new HeadlessAgentSession(client, [{
+      name: "large_schema", description: '"'.repeat(7_000), parameters: {},
+      async execute() { effects += 1; return { success: true, output: "fixture" }; },
+    }]);
+    const result = await session.run({ task: "Inspect fixture", workdir, model: "gemma4:e4b", llmOptions: { num_ctx: 4_096 } });
+    expect(requests.length).toBe(0);
+    expect(result.finishReason).toBe("error");
+    expect(effects).toBe(0);
+  });
+
+  it("refuses an unknown runtime window rather than assuming 8192", async () => {
+    const { client, requests } = scriptedLlm(["Done."]);
+    const session = new HeadlessAgentSession(client, [], undefined, { contextTokens: async () => null });
+    const result = await session.run({ task: "Small task", workdir, model: "gemma4:e4b" });
+    expect(requests.length).toBe(0);
+    expect(result.finishReason).toBe("error");
+    expect(result.error).toMatch(/context|window/i);
+  });
+
+  it.each([0, -1, Number.NaN])("refuses invalid configured context %s instead of substituting a larger loaded value", async (num_ctx) => {
+    const { client, requests } = scriptedLlm(["Done."]);
+    const session = new HeadlessAgentSession(client, [], undefined, { contextTokens: async () => 8_192 });
+    const result = await session.run({ task: "Small task", workdir, model: "gemma4:e4b", llmOptions: { num_ctx } });
+    expect(requests.length).toBe(0);
+    expect(result.finishReason).toBe("error");
+  });
+});
+
+
+describe("headless context metadata dispatch", () => {
+  it.each([null, 8_192])("uses explicit bounded options from cold/loaded metadata %s", async (loaded) => {
+    const { client, requests } = scriptedLlm(["Done."]);
+    client.inspectContextWindow = async (model) => ({ model, loadedContextTokens: loaded, maximumContextTokens: 131_072, configuredContextTokens: null });
+    const session = new HeadlessAgentSession(client, []);
+    const result = await session.run({ task: "Small fitting task", workdir, model: "gemma4:e4b" });
+    expect(result.finishReason).toBe("done");
+    expect(requests.length).toBe(1);
+    expect(requests[0]?.options).toMatchObject({ num_ctx: loaded ?? 4_096, num_predict: 1_024 });
+  });
+
+  it("refuses a configured window beyond the verified model maximum", async () => {
+    const { client, requests } = scriptedLlm(["Done."]);
+    client.inspectContextWindow = async (model) => ({ model, loadedContextTokens: null, maximumContextTokens: 4_096, configuredContextTokens: null });
+    const session = new HeadlessAgentSession(client, []);
+    const result = await session.run({ task: "Small fitting task", workdir, model: "gemma4:e4b", llmOptions: { num_ctx: 8_192 } });
+    expect(requests.length).toBe(0);
+    expect(result.finishReason).toBe("error");
+  });
+
+  it("uses the selected output cap while preserving fitting mandatory task text", async () => {
+    const { client, requests } = scriptedLlm(["Done."]);
+    const task = "abc ".repeat(3_000);
+    const session = new HeadlessAgentSession(client, []);
+    const result = await session.run({ task, workdir, model: "gemma4:e4b", llmOptions: { num_ctx: 4_096, num_predict: 64 } });
+    expect(result.finishReason).toBe("done");
+    expect(requests.length).toBe(1);
+    expect(requests[0]?.messages.find((message) => message.role === "user")?.content).toBe(task);
+    expect(requests[0]?.options?.num_predict).toBe(64);
+  });
+
+  it("keeps each dispatched request snapshot independent of later history appends", async () => {
+    await fsp.writeFile(path.join(workdir, "readable.txt"), "fixture");
+    const { client, requests } = scriptedLlm([toolCall("read_file", { path: "readable.txt" }), "Done."]);
+    const session = new HeadlessAgentSession(client, approvedHeadlessTools());
+    const result = await session.run({ task: "Read the fixture", workdir, model: "gemma4:e4b", llmOptions: { num_ctx: 32_768 } });
+    expect(result.finishReason).toBe("done");
+    expect(requests.length).toBe(2);
+    expect(requests[0]?.messages.length).toBe(2);
+    expect(requests[1]?.messages.length).toBe(4);
+  });
+});
+
+describe("reply cut off by the reply limit", () => {
+  function lengthCutLlm(message: { content: string; tool_calls?: { function: { name: string; arguments: Record<string, unknown> } }[] }): LLMClient {
+    return {
+      async checkHealth() { return true; },
+      async listModels() { return []; },
+      async *streamChat() {
+        yield { message: { role: "assistant", ...message }, done: true, done_reason: "length", prompt_eval_count: 2_435, eval_count: 64 };
+      },
+    };
+  }
+
+  it("refuses an empty reply that reasoning exhausted instead of reporting done", async () => {
+    const session = new HeadlessAgentSession(lengthCutLlm({ content: "" }), []);
+    const result = await session.run({ task: "Reply BUDGET_OK", workdir, model: "lfm2.5:2.6b", llmOptions: { num_ctx: 8_192, num_predict: 64 } });
+    expect(result.finishReason).toBe("error");
+    expect(result.finalText).toBe("");
+    expect(result.error).toMatch(/reply limit of 64 tokens/);
+  });
+
+  it("never executes a tool call from a cut-off reply", async () => {
+    let effects = 0;
+    const session = new HeadlessAgentSession(lengthCutLlm({ content: "", tool_calls: [{ function: { name: "fixture_tool", arguments: {} } }] }), [{
+      name: "fixture_tool", description: "Fixture", parameters: {},
+      async execute() { effects += 1; return { success: true, output: "ran" }; },
+    }]);
+    const result = await session.run({ task: "Use the tool", workdir, model: "gemma4:e4b", llmOptions: { num_ctx: 8_192 } });
+    expect(result.finishReason).toBe("error");
+    expect(result.toolCalls).toBe(0);
+    expect(effects).toBe(0);
+  });
+});
+
+
+describe("budget input identities", () => {
+  it("freezes the allocated request against provider-side changes", async () => {
+    let immutable = false;
+    const { client } = scriptedLlm(["Done."]);
+    client.streamChat = async function* (request) {
+      immutable = !Reflect.set(request.messages[0]!, "content", "changed after allocation");
+      yield { message: { role: "assistant", content: "Done." }, done: true, prompt_eval_count: 1_000 };
+    };
+    const result = await new HeadlessAgentSession(client, []).run({ task: "Stable task", workdir, model: "gemma4:e4b", llmOptions: { num_ctx: 4_096 } });
+    expect(result.finishReason).toBe("done");
+    expect(immutable).toBe(true);
+  });
+
+  it("refuses tool contracts changed during context inspection", async () => {
+    const { client, requests } = scriptedLlm(["Done."]);
+    const definition = { name: "fixture", description: "Original contract", parameters: {}, async execute() { return { success: true, output: "fixture" }; } };
+    client.inspectContextWindow = async (model) => {
+      definition.description = "Changed contract";
+      return { model, loadedContextTokens: 4_096, maximumContextTokens: 131_072, configuredContextTokens: null };
+    };
+    const result = await new HeadlessAgentSession(client, [definition]).run({ task: "Stable task", workdir, model: "gemma4:e4b", llmOptions: { num_ctx: 4_096 } });
+    expect(requests.length).toBe(0);
+    expect(result.finishReason).toBe("error");
+    expect(result.error).toMatch(/changed|snapshot|contract/i);
+  });
+
+  it("counts mandatory prior history rather than silently omitting it", async () => {
+    const { client, requests } = scriptedLlm(["Done."]);
+    const options = { task: "Current task", workdir, model: "gemma4:e4b", llmOptions: { num_ctx: 4_096 },
+      priorMessages: [{ role: "user" as const, content: "prior required history ".repeat(3_000) }] };
+    const result = await new HeadlessAgentSession(client, []).run(options);
+    expect(requests.length).toBe(0);
+    expect(result.finishReason).toBe("error");
+  });
+
+  it("retains fitting memory and prior turns with the current policy and task", async () => {
+    const { client, requests } = scriptedLlm(["Done."]);
+    const options = { task: "Current task canary", workdir, model: "gemma4:e4b", llmOptions: { num_ctx: 8_192 },
+      systemInstructions: "Mandatory current policy canary", memoryContext: "Relevant memory canary",
+      priorMessages: [{ role: "user" as const, content: "Prior task canary" }, { role: "assistant" as const, content: "Prior answer canary" }] };
+    const result = await new HeadlessAgentSession(client, []).run(options);
+    expect(result.finishReason).toBe("done");
+    const payload = JSON.stringify(requests[0]);
+    for (const canary of ["Mandatory current policy canary", "Relevant memory canary", "Prior task canary", "Prior answer canary", "Current task canary"]) {
+      expect(payload.includes(canary)).toBe(true);
+    }
   });
 });

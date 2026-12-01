@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { McpToolHandler } from "../../../modules/coding/mcp/McpToolHandler.js";
 import type { McpClient } from "../../../modules/coding/mcp/McpClient.js";
-import type { ToolResult } from "../../../src/tools/types.js";
+import type { ToolResult } from "../../../modules/coding/tools/types.js";
 import { mockOf } from "../../helpers/factories.js";
 
 function makeClient(

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { createHash } from "crypto";
-import { DeleteFileTool } from "../../../../src/tools/handlers/filesystem.js";
+import { DeleteFileTool } from "../../../../modules/coding/tools/handlers/filesystem.js";
 import { mockFs } from "../../../setup.js";
 
 function params(overrides: Record<string, unknown> = {}): Record<string, unknown> {

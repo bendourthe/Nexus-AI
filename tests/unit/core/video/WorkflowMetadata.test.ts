@@ -28,7 +28,7 @@ interface FakeProcess extends EventEmitter {
 }
 
 function fakeSpawn(
-  responses: Array<{ stdout?: string; stderr?: string; code?: number }>,
+  responses: Array<{ stdout?: string; stderr?: string; code?: number; output?: string }>,
   log: SpawnCall[],
 ): SpawnFn {
   const queue = [...responses];
@@ -38,7 +38,8 @@ function fakeSpawn(
     emitter.stdout = new EventEmitter();
     emitter.stderr = new EventEmitter();
     const next = queue.shift() ?? { code: 0 };
-    queueMicrotask(() => {
+    queueMicrotask(async () => {
+      if (next.output !== undefined) await fs.writeFile(args[args.length - 1]!, next.output);
       if (next.stdout) {
         emitter.stdout.emit("data", Buffer.from(next.stdout));
       }
@@ -155,15 +156,13 @@ const SAMPLE_ENHANCEMENT: VideoEnhancementEmbeddedProvenance = {
 describe("video WorkflowMetadata", () => {
   it("embedWorkflow runs ffmpeg with -metadata comment=<sorted-json>", async () => {
     const log: SpawnCall[] = [];
-    const spawnFn = fakeSpawn([{ code: 0 }], log);
+    const spawnFn = fakeSpawn([{ code: 0, output: "FAKEMP4-new" }], log);
     const tmpDir = await fs.mkdtemp(
       path.join(os.tmpdir(), "nexus-video-test-"),
     );
     try {
       const inputPath = path.join(tmpDir, "in.mp4");
-      const tempPath = `${inputPath}.nexus-tmp.mp4`;
       await fs.writeFile(inputPath, Buffer.from("FAKEMP4-orig"));
-      await fs.writeFile(tempPath, Buffer.from("FAKEMP4-new"));
       await embedWorkflow(inputPath, SAMPLE_WORKFLOW, {
         ffmpegPath: "/opt/ffmpeg",
         ffprobePath: "/opt/ffprobe",
@@ -184,6 +183,7 @@ describe("video WorkflowMetadata", () => {
       // After embed, the input has been renamed-from-temp; check contents.
       const after = await fs.readFile(inputPath, "utf8");
       expect(after).toBe("FAKEMP4-new");
+      expect(await fs.readdir(tmpDir)).toEqual(["in.mp4"]);
     } finally {
       await fs.rm(tmpDir, { recursive: true, force: true });
     }
@@ -301,17 +301,16 @@ describe("video WorkflowMetadata", () => {
     const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "nexus-video-rt-"));
     try {
       const inputPath = path.join(tmpDir, "rt.mp4");
-      const tempPath = `${inputPath}.nexus-tmp.mp4`;
       await fs.writeFile(inputPath, Buffer.from("FAKEMP4"));
-      await fs.writeFile(tempPath, Buffer.from("FAKEMP4-after-embed"));
       let recordedJson: string | null = null;
       const spawnFn: SpawnFn = ((command: string, args: readonly string[]) => {
         log.push({ command, args });
         const emitter = new EventEmitter() as FakeProcess;
         emitter.stdout = new EventEmitter();
         emitter.stderr = new EventEmitter();
-        queueMicrotask(() => {
+        queueMicrotask(async () => {
           if (command.endsWith("ffmpeg") || command === "ffmpeg") {
+            await fs.writeFile(args[args.length - 1]!, "FAKEMP4-after-embed");
             const metaIdx = args.indexOf("-metadata");
             recordedJson = args[metaIdx + 1]!.slice("comment=".length);
             emitter.emit("close", 0);
@@ -336,6 +335,20 @@ describe("video WorkflowMetadata", () => {
     } finally {
       await fs.rm(tmpDir, { recursive: true, force: true });
     }
+  });
+
+  it("cleans only its unique partial output when a metadata command fails", async () => {
+    const directory = await fs.mkdtemp(path.join(os.tmpdir(), "nexus-video-failure-"));
+    try {
+      const input = path.join(directory, "original.mp4"), other = path.join(directory, "other.mp4");
+      await fs.writeFile(input, "original");
+      await fs.writeFile(other, "other-job");
+      const log: SpawnCall[] = [];
+      await expect(embedWorkflow(input, SAMPLE_WORKFLOW, { ffmpegPath: "ffmpeg", ffprobePath: "ffprobe", spawnFn: fakeSpawn([{ code: 1, output: "partial", stderr: "controlled failure" }], log) })).rejects.toThrow("controlled failure");
+      expect(await fs.readFile(input, "utf8")).toBe("original");
+      expect(await fs.readFile(other, "utf8")).toBe("other-job");
+      expect((await fs.readdir(directory)).sort()).toEqual(["original.mp4", "other.mp4"]);
+    } finally { await fs.rm(directory, { recursive: true, force: true }); }
   });
 
   it("creates an exact deeply immutable embedded enhancement record", () => {

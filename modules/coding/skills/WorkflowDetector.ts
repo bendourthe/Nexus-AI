@@ -1,6 +1,6 @@
 import * as fs from "fs";
 import * as path from "path";
-import type { EpisodicEntry } from "../../../src/storage/MemoryLayers.types.js";
+import type { EpisodicEntry } from "../storage/MemoryLayers.types.js";
 
 /**
  * v0.8.0 Phase 6.4 (item D4) -- Skill auto-harvest from repeated workflows.

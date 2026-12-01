@@ -90,7 +90,7 @@ class TestOllamaVersionGate:
     def test_skips_when_existing_meets_floor(self) -> None:
         state = InstallerState(ollama_installed=True)
         log = MagicMock()
-        with patch.object(OllamaInstaller, "_ollama_version", return_value="0.32.15"):
+        with patch.object(OllamaInstaller, "installed_version", return_value="0.32.15"):
             result = OllamaInstaller().install(state, log)
         assert result is True
         assert any(
@@ -100,7 +100,7 @@ class TestOllamaVersionGate:
     def test_skips_when_version_undetermined(self) -> None:
         state = InstallerState(ollama_installed=True)
         log = MagicMock()
-        with patch.object(OllamaInstaller, "_ollama_version", return_value=None):
+        with patch.object(OllamaInstaller, "installed_version", return_value=None):
             result = OllamaInstaller().install(state, log)
         assert result is True
         assert any(
@@ -115,7 +115,7 @@ class TestOllamaVersionGate:
         state = InstallerState(ollama_installed=True)
         log = MagicMock()
         with (
-            patch.object(OllamaInstaller, "_ollama_version", return_value="0.32.0"),
+            patch.object(OllamaInstaller, "installed_version", return_value="0.32.0"),
             patch(
                 "nexus_installer.engine.ollama_installer.is_windows",
                 return_value=False,
@@ -135,15 +135,15 @@ class TestOllamaVersionGate:
             "older than" in c.args[0].lower() for c in log.call_args_list if c.args
         )
 
-    def test_ollama_version_from_api(self) -> None:
+    def test_installed_version_from_api(self) -> None:
         resp = MagicMock(status_code=200)
         resp.json.return_value = {"version": "0.32.0"}
         with patch(
             "nexus_installer.engine.ollama_installer.httpx.get", return_value=resp
         ):
-            assert OllamaInstaller()._ollama_version(InstallerState()) == "0.32.0"
+            assert OllamaInstaller().installed_version(InstallerState()) == "0.32.0"
 
-    def test_ollama_version_from_cli_when_api_down(self) -> None:
+    def test_installed_version_from_cli_when_api_down(self) -> None:
         import httpx as _httpx
 
         cli = MagicMock(stdout="ollama version is 0.31.2\n", stderr="")
@@ -157,9 +157,29 @@ class TestOllamaVersionGate:
                 return_value=cli,
             ),
         ):
-            assert OllamaInstaller()._ollama_version(InstallerState()) == "0.31.2"
+            assert OllamaInstaller().installed_version(InstallerState()) == "0.31.2"
 
-    def test_ollama_version_none_when_both_fail(self) -> None:
+    # v2.17.0 T094 (MT-45): seen against a live-shaped server returning a list.
+    @pytest.mark.parametrize("payload", [[1, 2], "0.32.0", None, {"version": 32}])
+    def test_installed_version_falls_back_to_cli_on_an_unexpected_json_shape(
+        self, payload: object
+    ) -> None:
+        resp = MagicMock(status_code=200)
+        resp.json.return_value = payload
+        cli = MagicMock(stdout="ollama version is 0.32.15\n", stderr="")
+        with (
+            patch(
+                "nexus_installer.engine.ollama_installer.httpx.get",
+                return_value=resp,
+            ),
+            patch(
+                "nexus_installer.engine.ollama_installer.subprocess.run",
+                return_value=cli,
+            ),
+        ):
+            assert OllamaInstaller().installed_version(InstallerState()) == "0.32.15"
+
+    def test_installed_version_none_when_both_fail(self) -> None:
         import httpx as _httpx
 
         with (
@@ -172,7 +192,7 @@ class TestOllamaVersionGate:
                 side_effect=OSError("no ollama"),
             ),
         ):
-            assert OllamaInstaller()._ollama_version(InstallerState()) is None
+            assert OllamaInstaller().installed_version(InstallerState()) is None
 
 
 class TestOllamaInstallerWindows:

@@ -277,7 +277,10 @@ function runWithoutAdoptionArm(): WorkloadRun {
 }
 
 describe("Phase 7.1 end-to-end Coding-pillar token-usage benchmark", () => {
-  it("post-adoption arm uses at most 70% of pre-adoption tokens and 70% of tool calls", async () => {
+  // v2.17.0 T053 (DF-260): this measures UTF-8 bytes of what reaches the
+  // model -- a token proxy, not a runtime token count. Real token claims need
+  // the model's own counters (prompt_eval_count) from an installed model.
+  it("post-adoption arm uses at most 70% of pre-adoption output bytes (token proxy) and 70% of tool calls", async () => {
     fs.mkdirSync(RESULTS_DIR, { recursive: true });
     const homeDir = fs.mkdtempSync(path.join(os.tmpdir(), "phase7-token-home-"));
     try {
@@ -301,7 +304,9 @@ describe("Phase 7.1 end-to-end Coding-pillar token-usage benchmark", () => {
         path.join(RESULTS_DIR, "summary.json"),
         JSON.stringify(
           {
-            capturedAt: "2026-05-28",
+            capturedAt: new Date().toISOString().slice(0, 10),
+            measure: "UTF-8 bytes of tool output reaching the model (a token proxy; no runtime token counter was read)",
+            runtimeTokenCounts: "not measured here: real token counts require an installed model's prompt_eval_count",
             workload: [
               "Find all callers of redactSecrets",
               "Run the test suite",

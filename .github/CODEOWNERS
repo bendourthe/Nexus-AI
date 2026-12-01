@@ -17,7 +17,7 @@
 /SECURITY.md                     @bendourthe
 /src/utils/ssrf.ts               @bendourthe
 /src/utils/errors.ts             @bendourthe
-/src/tools/handlers/             @bendourthe
+/modules/coding/tools/handlers/             @bendourthe
 /src/guardrails/                 @bendourthe
 /scripts/installer/              @bendourthe
 /scripts/hooks/                  @bendourthe

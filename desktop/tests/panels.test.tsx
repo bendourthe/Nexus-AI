@@ -46,18 +46,32 @@ describe("MemoryPanel", () => {
     expect(emptyLabels.length).toBeGreaterThanOrEqual(4);
   });
 
-  it("renders a Forget button per row when onForget is supplied (v1.1.0 Phase 6.5)", async () => {
+  it("passes a durable reference for Forget and exposes capped counts", async () => {
     const snapshot: MemorySnapshotT = {
       layers: { core: ["c1", "c2"], recent: [], working: [], project: [] },
       anticipated: [],
       proposedSkills: [],
+      recordSnapshot: { scopeId: "project-a", records: [
+        { ref: { id: "durable-row", layer: "semantic", scopeId: "project-a", generation: 2, revision: 9 }, content: "actual-record", provenance: null },
+      ], totals: { working: 0, episodic: 0, semantic: 5, graph: 0 } },
     };
     const onForget = vi.fn();
     render(<MemoryPanel snapshot={snapshot} onForget={onForget} />);
     const buttons = screen.getAllByText("Forget");
-    expect(buttons.length).toBeGreaterThanOrEqual(2);
+    expect(buttons).toHaveLength(1);
+    expect(screen.getByText("Showing 1 of 5 records.")).toBeInTheDocument();
     await userEvent.click(buttons[0]!);
-    expect(onForget).toHaveBeenCalledWith("core", 0, "c1");
+    expect(onForget).toHaveBeenCalledWith(snapshot.recordSnapshot?.records[0]?.ref);
+    expect(screen.queryByText("c1")).toBeNull();
+  });
+
+  it("hides Forget on legacy text snapshots and shows load failures", () => {
+    const snapshot: MemorySnapshotT = { layers: { core: ["legacy"], recent: [], working: [], project: [] }, anticipated: [], proposedSkills: [] };
+    const { rerender } = render(<MemoryPanel snapshot={snapshot} onForget={vi.fn()} />);
+    expect(screen.queryByText("Forget")).toBeNull();
+    rerender(<MemoryPanel snapshot={null} error="Memory is unavailable" />);
+    expect(screen.getByRole("alert")).toHaveTextContent("Memory is unavailable");
+    expect(screen.queryByText(/Loading memory/)).toBeNull();
   });
 
   it("does not render Forget buttons when onForget is omitted", () => {

@@ -9,8 +9,12 @@
 import { promises as fs } from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
+import { randomUUID } from "node:crypto";
+import { setTimeout as delay } from "node:timers/promises";
+import { z } from "zod";
+import { modelTaskTabs } from "../../../../core/registry/catalogFacts.js";
 
-export type TaskKey = "chat" | "agentic" | "image" | "video";
+export type TaskKey = "chat" | "agentic" | "image" | "video" | "audio" | "document";
 
 export interface SelectionSnapshot {
   schemaVersion: 1;
@@ -20,6 +24,8 @@ export interface SelectionSnapshot {
 }
 
 export const SNAPSHOT_FILENAME = "selected-models.json";
+const Id = z.string().min(1).refine(value => value.trim() === value && !value.includes(String.fromCharCode(0)));
+const Snapshot = z.object({ schemaVersion: z.literal(1), orderedIds: z.array(Id), downloadedSinceInstall: z.array(Id).default([]), recommendedByTask: z.object({ chat: Id.optional(), agentic: Id.optional(), image: Id.optional(), video: Id.optional(), audio: Id.optional(), document: Id.optional() }).strict().default({}) }).strict();
 
 export function selectionSnapshotPath(homeDir: string = os.homedir()): string {
   return path.join(homeDir, ".nexus", SNAPSHOT_FILENAME);
@@ -35,40 +41,21 @@ export function emptySnapshot(): SelectionSnapshot {
 }
 
 export function parseSnapshot(raw: unknown): SelectionSnapshot | null {
-  if (!raw || typeof raw !== "object") return null;
-  const rec = raw as Record<string, unknown>;
-  if (rec.schemaVersion !== 1) return null;
-  if (!Array.isArray(rec.orderedIds)) return null;
-  const orderedIds = rec.orderedIds.filter((id): id is string => typeof id === "string" && id.length > 0);
-  const downloaded = Array.isArray(rec.downloadedSinceInstall)
-    ? rec.downloadedSinceInstall.filter((id): id is string => typeof id === "string" && id.length > 0)
-    : [];
-  const recommendedByTask: SelectionSnapshot["recommendedByTask"] = {};
-  const recMap = rec.recommendedByTask;
-  if (recMap && typeof recMap === "object") {
-    for (const key of ["chat", "agentic", "image", "video"] as const) {
-      const value = (recMap as Record<string, unknown>)[key];
-      if (typeof value === "string" && value.length > 0) recommendedByTask[key] = value;
-    }
-  }
-  return { schemaVersion: 1, orderedIds, recommendedByTask, downloadedSinceInstall: downloaded };
+  const parsed = Snapshot.safeParse(raw);
+  return parsed.success ? parsed.data : null;
 }
 
 export async function loadSnapshot(homeDir?: string): Promise<SelectionSnapshot | null> {
-  try {
-    const text = await fs.readFile(selectionSnapshotPath(homeDir), "utf8");
-    return parseSnapshot(JSON.parse(text));
-  } catch {
-    return null;
-  }
+  const text = await readBytes(selectionSnapshotPath(homeDir));
+  return text === null ? null : decode(text);
 }
 
 export async function saveSnapshot(snapshot: SelectionSnapshot, homeDir?: string): Promise<void> {
-  const file = selectionSnapshotPath(homeDir);
-  await fs.mkdir(path.dirname(file), { recursive: true });
-  const tmp = `${file}.${process.pid}.tmp`;
-  await fs.writeFile(tmp, `${JSON.stringify(snapshot, null, 2)}\n`, "utf8");
-  await fs.rename(tmp, file);
+  const checked = Snapshot.parse(snapshot);
+  await updateSnapshot(homeDir, current => {
+    if (current && JSON.stringify(current) !== JSON.stringify(checked)) throw new Error("Model ownership already exists; reload it before applying a transactional update.");
+    return checked;
+  });
 }
 
 /** First-run reconstruction: every currently installed non-catalog id, in list order. */
@@ -93,26 +80,76 @@ export function migrateFromInstalled(
 }
 
 export async function loadOrMigrate(
-  models: ReadonlyArray<{ id: string; installed: boolean; source: string; type?: string; task?: string; tags?: readonly string[] }>,
+  models: ReadonlyArray<{ id: string; installed: boolean; source: string; type?: string; task?: string; tags?: readonly string[]; agentic?: boolean }>,
   homeDir?: string,
 ): Promise<SelectionSnapshot> {
-  const existing = await loadSnapshot(homeDir);
-  if (existing) return existing;
-  const migrated = migrateFromInstalled(models);
-  try {
-    await saveSnapshot(migrated, homeDir);
-  } catch {
-    // Read path still works even if the write is denied.
-  }
-  return migrated;
+  if (await readBytes(selectionSnapshotPath(homeDir)) === null) return emptySnapshot();
+  return await updateSnapshot(homeDir, current => {
+    if (!current) return null;
+    const owned = new Set([...current.orderedIds, ...current.downloadedSinceInstall]);
+    const recommendations = { ...current.recommendedByTask };
+    for (const task of ["chat", "agentic", "image", "video", "audio", "document"] as const) {
+      const id = recommendations[task];
+      if (!id) continue;
+      const model = models.find(value => value.id === id);
+      if (!owned.has(id) || !model || !modelTaskTabs(model).includes(task)) delete recommendations[task];
+    }
+    return { ...current, recommendedByTask: recommendations };
+  }) ?? emptySnapshot();
 }
 
 export async function appendDownloadedId(id: string, homeDir?: string): Promise<void> {
-  const current = await loadSnapshot(homeDir);
-  if (!current) return;
-  if (current.orderedIds.includes(id) || current.downloadedSinceInstall.includes(id)) return;
-  current.downloadedSinceInstall.push(id);
-  await saveSnapshot(current, homeDir);
+  Id.parse(id);
+  await updateSnapshot(homeDir, previous => {
+    const current = previous ?? emptySnapshot();
+    if (current.orderedIds.includes(id) || current.downloadedSinceInstall.includes(id)) return current;
+    return { ...current, downloadedSinceInstall: [...current.downloadedSinceInstall, id] };
+  });
+}
+
+async function readBytes(file: string): Promise<string | null> {
+  try { return await fs.readFile(file, "utf8"); }
+  catch (error) { if (error && typeof error === "object" && "code" in error && error.code === "ENOENT") return null; throw error; }
+}
+
+function decode(text: string): SelectionSnapshot {
+  try { const value = parseSnapshot(JSON.parse(text)); if (value) return value; } catch { /* Preserve invalid bytes. */ }
+  throw new Error("Invalid selected-models.json; restore a valid ownership snapshot before retrying. Existing bytes were preserved.");
+}
+
+/**
+ * The lock is held by another writer. On Windows, opening a lock file that the
+ * previous holder has just deleted (still delete-pending) fails with EPERM
+ * rather than EEXIST, so a concurrent writer must wait for it the same way.
+ */
+function lockHeld(error: unknown, platform: NodeJS.Platform = process.platform): boolean {
+  if (!error || typeof error !== "object" || !("code" in error)) return false;
+  return error.code === "EEXIST" || (platform === "win32" && error.code === "EPERM");
+}
+
+async function updateSnapshot(homeDir: string | undefined, update: (current: SelectionSnapshot | null) => SelectionSnapshot | null): Promise<SelectionSnapshot | null> {
+  const file = selectionSnapshotPath(homeDir), lockPath = `${file}.lock`;
+  await fs.mkdir(path.dirname(file), { recursive: true });
+  let lock: Awaited<ReturnType<typeof fs.open>> | undefined;
+  for (let attempt = 0; attempt < 25; attempt++) {
+    try { lock = await fs.open(lockPath, "wx", 0o600); break; }
+    catch (error) { if (!lockHeld(error)) throw error; await delay(10); }
+  }
+  if (!lock) throw new Error("Model ownership snapshot is busy; wait for its current update and retry. An abandoned lock needs explicit recovery.");
+  const temporary = `${file}.${process.pid}.${randomUUID()}.tmp`;
+  try {
+    const before = await readBytes(file), current = before === null ? null : decode(before);
+    const next = update(current);
+    if (next === null || JSON.stringify(next) === JSON.stringify(current)) return next;
+    const checked = Snapshot.parse(next);
+    await fs.writeFile(temporary, `${JSON.stringify(checked, null, 2)}\n`, { encoding: "utf8", flag: "wx", mode: 0o600 });
+    if (await readBytes(file) !== before) throw new Error("Model ownership changed during the update; reload and retry. Newer bytes were preserved.");
+    await fs.rename(temporary, file);
+    return checked;
+  } finally {
+    try { await fs.rm(temporary, { force: true }); }
+    finally { try { await lock.close(); } finally { await fs.rm(lockPath); } }
+  }
 }
 
 function taskForModel(model: { type?: string; task?: string }): TaskKey | null {

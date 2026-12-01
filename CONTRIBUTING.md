@@ -112,13 +112,13 @@ Manual dispatch supports `dry_run` and `max_age_days` inputs. Add `WIP:` to a co
 
 ## Code ownership and review
 
-[`.github/CODEOWNERS`](./.github/CODEOWNERS) declares the default owner for the repository plus explicit owners for security-sensitive paths (`SECURITY.md`, `src/utils/ssrf.ts`, `src/tools/handlers/`, `src/guardrails/`, `scripts/installer/`, `scripts/hooks/`, `.github/`, `configs/dependency-cruiser.cjs`, `docs/adr/`). GitHub auto-requests review from the listed owner when a PR touches one of those paths. The repository is single-author today; the file sets the contract for future contributors and can be updated when team aliases are introduced.
+[`.github/CODEOWNERS`](./.github/CODEOWNERS) declares the default owner for the repository plus explicit owners for security-sensitive paths (`SECURITY.md`, `src/utils/ssrf.ts`, `modules/coding/tools/handlers/`, `src/guardrails/`, `scripts/installer/`, `scripts/hooks/`, `.github/`, `configs/dependency-cruiser.cjs`, `docs/adr/`). GitHub auto-requests review from the listed owner when a PR touches one of those paths. The repository is single-author today; the file sets the contract for future contributors and can be updated when team aliases are introduced.
 
 ## Adding a new tool
 
 When you ship a new tool (built-in handler or MCP-side):
 
-- Update [src/tools/ToolCatalog.ts](./src/tools/ToolCatalog.ts) with the schema (name, description with one usage example, parameters with `required` flags).
+- Update [modules/coding/tools/ToolCatalog.ts](./modules/coding/tools/ToolCatalog.ts) with the schema (name, description with one usage example, parameters with `required` flags).
 - Update [docs/archive/versions/v0/v0.5.0/tool-audit.md](docs/archive/v0/v0.5/tool-audit.md) with a row classifying the tool against the severity rubric (`blocker | friction | optimization`).
 - Ensure every error returned by the handler contains the failing parameter name and a `Usage:` hint per the actionability convention. Property-based tests in [tests/unit/tools/errors.test.ts](./tests/unit/tools/errors.test.ts) enforce this on every PR.
 

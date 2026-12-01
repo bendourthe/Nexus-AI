@@ -157,6 +157,47 @@ describe("speakable projection", () => {
   });
 });
 
+// v2.17.0 T092 (DF-126): the first clause is spoken before the first sentence ends.
+describe("spoken lead-in", () => {
+  it("emits the first clause as soon as its comma is followed by more text", () => {
+    const projector = createSpeakableProjector();
+    expect(projector.push("A TypeScript interface, in")).toEqual([]);
+    expect(projector.push(" short, describes")).toEqual(["A TypeScript interface,"]);
+    expect(projector.push(" an object shape. It is erased.")).toEqual(["in short, describes an object shape."]);
+    expect(projector.end()).toEqual(["It is erased."]);
+  });
+
+  it("splits only the first sentence, and only a clause of two or more plain words", () => {
+    expect(speakableSentences("One more thing. Then, two, three.", true)).toEqual(["One more thing.", "Then, two, three."]);
+    expect(speakableSentences("Sure, here it is.", true)).toEqual(["Sure, here it is."]);
+    expect(speakableSentences("It took 3,990 ms in total.", true)).toEqual(["It took 3,990 ms in total."]);
+    // Decided on the spoken text: a finished link is already its label.
+    expect(speakableSentences("See the [docs, page](https://x.y) for more.", true)).toEqual([
+      "See the docs,",
+      "page for more.",
+    ]);
+  });
+
+  it("does not start a lead-in inside markup that is still being written", () => {
+    const projector = createSpeakableProjector();
+    expect(projector.push("See the [handbook, chapter")).toEqual([]);
+    expect(projector.push(" two](https://example.com/x) now. Done.")).toEqual([
+      "See the handbook,",
+      "chapter two now.",
+    ]);
+    expect(projector.end()).toEqual(["Done."]);
+  });
+
+  it("streams a lead-in reply identically for any chunking", () => {
+    const text = "Paris is the capital, and the largest city, of France. It sits on the Seine.";
+    const final = speakableSentences(text, true);
+    expect(final[0]).toBe("Paris is the capital,");
+    for (let seed = 1; seed <= 50; seed++) {
+      expect(streamSentences(text, randomChunks(text, seed))).toEqual(final);
+    }
+  });
+});
+
 describe("reasoning splitter", () => {
   it("passes text with no markers through unchanged when the prompt opens nothing", () => {
     const split = createReasoningSplitter({ reasoningOpensInPrompt: false });
@@ -216,5 +257,59 @@ describe("reasoning splitter", () => {
       expect(visible + e.visible).toBe("ace");
       expect(reasoning + e.reasoning).toBe("bd");
     }
+  });
+
+  // v2.17.0 T092 (WN-14(a)): stray closers are dropped; nesting stays explicit.
+  function splitAll(text: string, opensInPrompt: boolean, seed?: number): { visible: string; reasoning: string } {
+    const split = createReasoningSplitter({ reasoningOpensInPrompt: opensInPrompt });
+    const chunks = seed === undefined ? [text] : randomChunks(text, seed);
+    let visible = "";
+    let reasoning = "";
+    for (const c of chunks) {
+      const d = split.push(c);
+      visible += d.visible;
+      reasoning += d.reasoning;
+    }
+    const e = split.end();
+    return { visible: visible + e.visible, reasoning: reasoning + e.reasoning };
+  }
+
+  it("drops a stray closer with no open reasoning block, so it is neither shown nor spoken", () => {
+    const text = "The answer is 4.</think> Anything else?";
+    const { visible, reasoning } = splitAll(text, false);
+    expect(visible).toBe("The answer is 4. Anything else?");
+    expect(reasoning).toBe("");
+    expect(speakableProjection(visible)).toBe("The answer is 4. Anything else?");
+  });
+
+  it("drops a second closer after a prompt-opened block and keeps the reasoning out of speech", () => {
+    const { visible, reasoning } = splitAll("plan the reply</think>Hello.</THINK> Bye.", true);
+    expect(reasoning).toBe("plan the reply");
+    expect(visible).toBe("Hello. Bye.");
+    expect(speakableProjection(visible)).not.toMatch(/think|plan/i);
+  });
+
+  it("still shows the answer when the prompt opens reasoning and the model emits its own opener", () => {
+    const { visible, reasoning } = splitAll("<think>step one</think>Final answer.", true);
+    expect(reasoning).toBe("<think>step one");
+    expect(visible).toBe("Final answer.");
+  });
+
+  it("does not track nesting: the first closer ends reasoning and the outer closer is dropped", () => {
+    const { visible, reasoning } = splitAll("<think>a<think>b</think>c</think>d", false);
+    expect(reasoning).toBe("a<think>b");
+    expect(visible).toBe("cd");
+    expect(visible).not.toContain("</think>");
+  });
+
+  it("drops stray closers identically for any chunking", () => {
+    const text = "x</think>y<think>r</think>z</Think>w";
+    for (let seed = 1; seed <= 100; seed++) {
+      expect(splitAll(text, false, seed)).toEqual({ visible: "xyzw", reasoning: "r" });
+    }
+  });
+
+  it("flushes a partial closer as text when the stream ends", () => {
+    expect(splitAll("Use the </thi", false).visible).toBe("Use the </thi");
   });
 });

@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-25T16:20:00+00:00",
+  "task": "T086",
+  "requirements": [
+    "DF-54",
+    "DF-64",
+    "DF-71",
+    "DF-112"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": {
+        "dataTransfer": "desktop/src/pages/settings/DataSettings.tsx gains Save as... (data-export-choose) and Browse... (data-import-choose), both through the shared native dialog port (desktop/src/lib/nativeDialogs.ts: per-capability supersession, schema-checked request, native canonicalization by canonicalize_dialog_selection). Selected paths replace the field; cancelled and superseded dialogs change nothing; refused and unavailable dialogs show their message and change nothing. Export with a bare file name (the pre-filled default) opens Save As with that name suggested instead of sending it to the backend. A relative import path is refused before the backend is called.",
+        "sidecar": "desktop/sidecar/src/data/transferRuntime.ts refuses a relative export destination or import archive (TransferError relative-path) before collecting, reading or writing anything. Before this, a bare name resolved against the sidecar's working folder.",
+        "workspace": "Unchanged and reused: the workspace chips are chosen through the Tauri dialog plugin, canonicalized natively by canonicalize_workspace_roots, persisted as a multi-root selection, and a stale pick is ignored by request number (WorkspaceSelector)."
+      },
+      "capabilityScope": "desktop/src-tauri/capabilities/default.json grants only dialog:allow-open and dialog:allow-save; the selected path is canonicalized natively and is never authorization for an unguarded write."
+    },
+    "qualification": {
+      "state": "windows-control-observed",
+      "notQualifiedHere": [
+        "DF-112 and the cross-platform part of DF-54/DF-64/DF-71: select, cancel and rapid reopen on native macOS and Linux hosts with the resulting workspace chips recorded. No macOS or Linux host is available here; owned by installed/host qualification.",
+        "The OS dialogs themselves were not opened by a person in an installed app on this host (the desktop app is not installed); the tests replace only the OS dialog and the native path check behind the production port."
+      ]
+    }
+  },
+  "originalAcceptance": {
+    "predicates": {
+      "DF-54/DF-64/DF-71 Workspace selection persists where required": "MET (control): persistence.test.ts round-trips single- and multi-root selections with legacy migration and malformed fallback (21/21)",
+      "DF-54/DF-64/DF-71 Export save/import open work cross-platform": "PARTIAL: wired through the plugin's save/open on every OS; observed on Windows controls only (data-dialogs.test.tsx). macOS and Linux NOT PROVEN here",
+      "DF-54/DF-64/DF-71 Cancel/invalid target/capability scope correct": "MET (control): cancel leaves the field and backend untouched; a natively refused target is reported and leaves the field; unavailable dialogs are reported; relative paths are refused in the page and the sidecar; capabilities limited to dialog open/save",
+      "DF-112 Each OS canonical chips": "NOT PROVEN here: Windows canonicalization only; macOS and Linux need native hosts",
+      "DF-112 rapid reopen/stale result ignored": "MET (control): WorkspaceSelector 'ignores a stale picker result when a newer request is queued'; data-dialogs.test.tsx 'ignores the older answer when Browse is reopened quickly'",
+      "DF-112 cancellation no replacement": "MET (control): WorkspaceSelector 'leaves the workspace unchanged when the native picker is canceled'; data-dialogs.test.tsx 'changes nothing when the dialog is cancelled'"
+    },
+    "separateObligation": "B-IMPORT-APPLY (DF-71's full restore into final destinations) is not part of this task and is not claimed here; imported files still land in import-staging. Owned by T090 (restore actual selected stores through validated transfer IPC)."
+  },
+  "verification": {
+    "desktopTests": "data-dialogs 8/8, data-transfer-ipc-phase8, settings-phase7 (two export tests now give a full destination), nativeDialogs, ipcSettingsClients, WorkspaceSelector, settings-routes, sidecar-node data-transfer-paths 3/3 and data-transfer-phase7: 9 files, 99/99 passing; persistence.test.ts 21/21",
+    "rust": "cargo test --lib dialog_paths: 2/2 passing",
+    "typecheck": "desktop tsc --noEmit exit 0",
+    "lint": "eslint on the changed desktop files: exit 0"
+  },
+  "openItems": [
+    "macOS and Linux native select, cancel and rapid-reopen evidence with recorded workspace chips (DF-112).",
+    "Installed-app observation of Save as... and Browse... on Windows."
+  ]
+}

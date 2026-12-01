@@ -285,6 +285,17 @@ def _render_pdf(data: bytes, dpi: int, max_pages: int) -> list[PageImage]:
         pdf.close()
 
 
+def pdf_page_count(data: bytes) -> int:
+    """The PDF's own page count, independent of any parse cap (DF-147)."""
+    import pypdfium2  # type: ignore[import-not-found]
+
+    pdf = pypdfium2.PdfDocument(data)
+    try:
+        return len(pdf)
+    finally:
+        pdf.close()
+
+
 def _pil_to_png(image) -> bytes:
     """Serialize a PIL image to PNG bytes in memory."""
     import io

@@ -1,10 +1,10 @@
 import { describe, it, expect, vi } from "vitest";
-import { ConfirmationGate } from "../../../src/tools/ConfirmationGate.js";
+import { ConfirmationGate } from "../../../modules/coding/tools/ConfirmationGate.js";
 import {
   buildToolRegistry,
   listEagerToolNames,
   listLazyToolNames,
-} from "../../../src/tools/ToolRegistryBuilder.js";
+} from "../../../modules/coding/tools/ToolRegistryBuilder.js";
 
 /**
  * v0.9.0 Phase 6.6 (from v0.8.0 known-gaps 10.O.Q) -- lazy-import builder

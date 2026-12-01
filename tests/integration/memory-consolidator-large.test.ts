@@ -1,12 +1,12 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import Database from "better-sqlite3";
 import { performance } from "perf_hooks";
-import { MemoryConsolidator } from "../../src/storage/MemoryConsolidator.js";
-import { MemoryStore } from "../../src/storage/MemoryStore.js";
-import { EpisodicMemory } from "../../src/storage/EpisodicMemory.js";
-import { GraphMemory } from "../../src/storage/GraphMemory.js";
-import { EntityExtractor } from "../../src/storage/EntityExtractor.js";
-import type { WriteGate } from "../../src/storage/MemoryLayers.types.js";
+import { MemoryConsolidator } from "../../modules/coding/storage/MemoryConsolidator.js";
+import { MemoryStore } from "../../modules/coding/storage/MemoryStore.js";
+import { EpisodicMemory } from "../../modules/coding/storage/EpisodicMemory.js";
+import { GraphMemory } from "../../modules/coding/storage/GraphMemory.js";
+import { EntityExtractor } from "../../modules/coding/storage/EntityExtractor.js";
+import type { WriteGate } from "../../modules/coding/storage/MemoryLayers.types.js";
 
 const GATE: WriteGate = {
   policy: "pattern_recurring",

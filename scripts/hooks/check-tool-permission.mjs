@@ -219,6 +219,61 @@ function extractBashPaths(command) {
 // Main
 // ---------------------------------------------------------------------------
 
+// ---------------------------------------------------------------------------
+// Destructive git detection (v2.17.0 T041, DF-237)
+// ---------------------------------------------------------------------------
+
+/**
+ * Return the first destructive git invocation in a shell command line, or
+ * null. Covers the AGENTS.md list: force-push and remote deletion, hard reset,
+ * branch deletion, history rewrites, and forced clean / reflog expiry / ref
+ * deletion. Each `;`, `&&`, `||`, `|` or newline-separated segment is checked
+ * on its own; git global options (`-C <dir>`, `-c k=v`, `--git-dir=...`) are
+ * skipped so `git -C repo push --force` is still caught.
+ */
+function findDestructiveGit(command) {
+  for (const segment of command.split(/&&|\|\||[;|\n]/)) {
+    const words = segment.trim().match(/"[^"]*"|'[^']*'|\S+/g) ?? [];
+    // git must be the command itself, not an argument (`echo git push -f`).
+    let i = 0;
+    while (i < words.length && (/^[A-Za-z_][A-Za-z0-9_]*=/.test(words[i]) || ["sudo", "command", "exec", "&", "call"].includes(words[i]))) {
+      i += 1;
+    }
+    if (i >= words.length || !/(^|[\\/])git(\.exe)?$/i.test(words[i].replace(/^["']|["']$/g, ""))) continue;
+    i += 1;
+    while (i < words.length && words[i].startsWith("-")) {
+      i += words[i] === "-C" || words[i] === "-c" ? 2 : 1;
+    }
+    const sub = words[i];
+    const args = words.slice(i + 1);
+    const has = (...flags) => args.some((a) => flags.includes(a));
+    const text = segment.trim();
+    if (sub === "push") {
+      if (
+        has("--force", "-f", "--force-with-lease", "--mirror", "--delete", "-d", "--prune") ||
+        args.some((a) => /^--force-with-lease=/.test(a) || /^\+/.test(a) || /^:[^:]/.test(a) || /^-[a-z]*f[a-z]*$/.test(a))
+      ) {
+        return text;
+      }
+    } else if (sub === "reset") {
+      if (has("--hard")) return text;
+    } else if (sub === "branch") {
+      if (has("-d", "-D", "--delete") || args.some((a) => /^-[a-zA-Z]*[dD][a-zA-Z]*$/.test(a))) return text;
+    } else if (sub === "filter-branch" || sub === "filter-repo") {
+      return text;
+    } else if (sub === "clean") {
+      if (args.some((a) => /^-[a-zA-Z]*f/.test(a) || a === "--force")) return text;
+    } else if (sub === "reflog") {
+      if (args[0] === "expire" || args[0] === "delete") return text;
+    } else if (sub === "update-ref") {
+      if (has("-d")) return text;
+    } else if (sub === "tag") {
+      if (has("-d", "--delete")) return text;
+    }
+  }
+  return null;
+}
+
 function main() {
   const raw = readStdinSync();
   const payload = parsePayload(raw);
@@ -230,8 +285,26 @@ function main() {
   recordConsentIfNeeded(payload.sessionId);
   const { toolName, toolInput } = payload;
 
-  if (toolName === "Bash" || toolName === "bash" || toolName === "run_terminal") {
+  if (
+    toolName === "Bash" ||
+    toolName === "bash" ||
+    toolName === "run_terminal" ||
+    toolName === "PowerShell"
+  ) {
     const command = toolInput["command"] ?? toolInput["cmd"] ?? "";
+    // v2.17.0 T041 (DF-237): a harness shell tool (Bash / PowerShell) must say
+    // what it does. The product's own run_terminal tool has no description
+    // field, so it is not held to this rule.
+    if (toolName === "Bash" || toolName === "PowerShell") {
+      const description = toolInput["description"];
+      if (typeof description !== "string" || description.trim() === "") {
+        block(`${toolName} tool call has no description; give one plain-text sentence saying what the command does`);
+      }
+    }
+    const destructive = findDestructiveGit(typeof command === "string" ? command : "");
+    if (destructive) {
+      block(`destructive git command needs explicit user confirmation and is not run by an agent: ${destructive}`);
+    }
     const paths = extractBashPaths(typeof command === "string" ? command : "");
     for (const p of paths) {
       const rel = toWorkspaceRelative(p);

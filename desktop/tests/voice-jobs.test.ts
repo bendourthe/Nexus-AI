@@ -19,6 +19,7 @@ import type {
 import type { LLMClient } from "../../modules/coding/llm/types";
 import { createChatMessageHandler } from "../sidecar/src/chat/chatMessageHandler";
 import { VoiceJobRegistry } from "../sidecar/src/chat/voiceJobs";
+import { ChatSessionManager } from "../sidecar/src/chat/sessionManager";
 import { requireModel } from "../sidecar/src/coding/models";
 import { createHandlerContext, dispatch } from "../sidecar/src/handlers";
 import { ChatSessionSendMessageRequest } from "../sidecar/src/protocol";
@@ -74,6 +75,46 @@ function scriptedLlm(tokens: string[], opts: { failAfter?: number; thinking?: st
     },
   };
 }
+
+describe("Chat turn voice cancellation", () => {
+  it.each(["confirmed", "rejected", "provider-error"] as const)("stops the real voice job once on %s", async (outcome) => {
+    const audio = new ScriptedAudio();
+    let releaseAudio!: () => void, releaseProvider!: () => void;
+    audio.hold = new Promise<void>((resolve) => { releaseAudio = resolve; });
+    const provider = new Promise<void>((resolve) => { releaseProvider = resolve; });
+    const cancellation = vi.spyOn(audio, "cancelSpeak").mockImplementation(async (jobId) => {
+      audio.cancelled.push(jobId);
+      if (outcome === "rejected") throw new Error("controlled cancellation failure");
+    });
+    let signal: AbortSignal | undefined;
+    const llm: LLMClient = { checkHealth: async () => true, listModels: async () => [], async *streamChat(_request, inputSignal) {
+      signal = inputSignal;
+      yield { message: { role: "assistant", content: "First sentence. Second sentence. " }, done: false };
+      await provider;
+      if (outcome === "provider-error") throw new Error("controlled provider failure");
+      yield { message: { role: "assistant", content: "Late sentence." }, done: true };
+    } };
+    const manager = new ChatSessionManager({ runner: createChatMessageHandler({ llm }) });
+    const { sessionId } = manager.start({ modelId: "gemma4:e4b" });
+    const registry = new VoiceJobRegistry(() => audio);
+    const job = registry.open(sessionId, randomUUID());
+    const run = manager.sendMessage(sessionId, "Speak a reply", undefined, job);
+    try {
+      await vi.waitFor(() => expect(audio.spoken).toHaveLength(1));
+      if (outcome === "provider-error") releaseProvider();
+      else manager.cancel(sessionId);
+      expect((await run).at(-1)).toMatchObject({ kind: "done", finishReason: outcome === "provider-error" ? expect.stringMatching(/^error:/) : "aborted" });
+      expect(signal?.aborted).toBe(true);
+      expect(cancellation).toHaveBeenCalledTimes(1);
+      await vi.waitFor(() => expect(registry.drain(sessionId, job.id, -1).state).toBe(outcome === "confirmed" ? "cancelled" : "error"));
+      if (outcome === "rejected") expect(registry.drain(sessionId, job.id, -1).error).toMatch(/cancellation could not be confirmed/);
+      releaseAudio(); releaseProvider();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(audio.spoken).toHaveLength(1);
+      expect(registry.drain(sessionId, job.id, -1).segments).toHaveLength(0);
+    } finally { releaseAudio(); releaseProvider(); manager.disconnect(); }
+  });
+});
 
 async function runVoiceTurn(tokens: string[], audio: ScriptedAudio, opts: Parameters<typeof scriptedLlm>[1] = {}) {
   const registry = new VoiceJobRegistry(() => audio);
@@ -153,6 +194,33 @@ describe("voice turns in the chat handler", () => {
     expect(all).toContain("<redacted>");
     expect(all).toContain("Code is on screen.");
     expect(all).toContain("the docs");
+  });
+
+  // v2.17.0 T092 (WN-14(a)): a stray closing think tag is neither shown nor spoken.
+  it("drops a prompt-opened model's stray closer from the shown reply and from speech", async () => {
+    const audio = new ScriptedAudio();
+    const registry = new VoiceJobRegistry(() => audio);
+    const job = registry.open("s1", randomUUID());
+    const events = await createChatMessageHandler({
+      llm: scriptedLlm(["plan the reply</think>Hello there", ".</think> Bye now."]),
+    })({
+      sessionId: "s1",
+      model: { ...requireModel("gemma4:e4b"), reasoningOpensInPrompt: true },
+      messages: [{ role: "user", content: "hi" }],
+      voice: job,
+    });
+    await vi.waitFor(() => expect(registry.drain("s1", job.id, -1).state).toBe("completed"));
+    const shown = events.filter((e) => e.kind === "token").map((e) => (e as { text: string }).text).join("");
+    const reasoning = events.filter((e) => e.kind === "reasoning_delta").map((e) => (e as { text: string }).text).join("");
+    expect(shown).toBe("Hello there. Bye now.");
+    expect(reasoning).toBe("plan the reply");
+    expect(audio.spoken).toEqual(["Hello there.", "Bye now."]);
+  });
+
+  it("never speaks a stray closer from a model whose reasoning is not prompt-opened", async () => {
+    const audio = new ScriptedAudio();
+    await runVoiceTurn(["Answer one.</thi", "nk> Answer two."], audio);
+    expect(audio.spoken).toEqual(["Answer one.", "Answer two."]);
   });
 
   it("asks the model to skip reasoning only on voice turns", async () => {
@@ -298,6 +366,27 @@ describe("voice IPC validation", () => {
       dispatch("chat.session.sendMessage", { sessionId, message: "Again.", voice: { jobId } }, ctx),
     ).rejects.toThrow(/already used/);
     await expect(dispatch("audio.speakDrain", { sessionId, jobId: "bad", afterSeq: -1 }, ctx)).rejects.toThrow();
+  });
+
+  // v2.17.0 T092: main.ts dispatches each request with a shallow copy of the
+  // context; a voice job must survive from the send to the drains.
+  it("finds the job when every request gets its own copy of the context, as main.ts dispatches", async () => {
+    const audio = new ScriptedAudio();
+    const ctx = createHandlerContext({ pid: 1, platform: process.platform });
+    ctx.audio = audio;
+    const perRequest = () => ({ ...ctx, signal: new AbortController().signal });
+    const { sessionId } = (await dispatch("chat.session.start", { modelId: "gemma4:e4b" }, perRequest())) as {
+      sessionId: string;
+    };
+    const jobId = randomUUID();
+    await dispatch("chat.session.sendMessage", { sessionId, message: "Hello there.", voice: { jobId } }, perRequest());
+    await vi.waitFor(async () => {
+      // A lost registry answers "unknown" for the job's whole life.
+      const d = (await dispatch("audio.speakDrain", { sessionId, jobId, afterSeq: -1 }, perRequest())) as {
+        state: string;
+      };
+      expect(d.state).toBe("completed");
+    });
   });
 
   // v2.14.0 Phase 5 deep pass (adversarial finding 5).

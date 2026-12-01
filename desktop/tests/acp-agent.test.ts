@@ -24,13 +24,16 @@ function fakeClient(script: (n: number) => readonly string[]): LLMClient {
     async listModels(): Promise<LLMModel[]> {
       return [{ name: "gemma4:e4b", modified_at: "", size: 0 }];
     },
+    async inspectContextWindow(model) {
+      return { model, loadedContextTokens: 8_192, maximumContextTokens: 32_768, configuredContextTokens: null };
+    },
     async *streamChat(_request: LLMChatRequest) {
       n += 1;
       const tokens = script(n);
       for (const t of tokens) {
         yield { message: { role: "assistant", content: t }, done: false } satisfies LLMStreamChunk;
       }
-      yield { message: { role: "assistant", content: "" }, done: true } satisfies LLMStreamChunk;
+      yield { message: { role: "assistant", content: "" }, done: true, prompt_eval_count: 1_000 } satisfies LLMStreamChunk;
     },
   };
 }
@@ -163,6 +166,9 @@ describe("ACP protocol", () => {
         },
         async listModels() {
           return [];
+        },
+        async inspectContextWindow(model) {
+          return { model, loadedContextTokens: 8_192, maximumContextTokens: 32_768, configuredContextTokens: null };
         },
         async *streamChat(_req, signal) {
           yield { message: { role: "assistant", content: "partial" }, done: false };
@@ -310,6 +316,9 @@ describe("ACP protocol", () => {
         },
         async listModels() {
           return [];
+        },
+        async inspectContextWindow(model) {
+          return { model, loadedContextTokens: 8_192, maximumContextTokens: 32_768, configuredContextTokens: null };
         },
         async *streamChat() {
           throw new Error("ollama down");

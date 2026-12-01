@@ -6,14 +6,14 @@ import type {
   LLMToolCall,
 } from "../../modules/coding/llm/types.js";
 import type { ConversationManager } from "../../modules/coding/chat/ConversationManager.js";
-import type { ToolRegistry } from "../../src/tools/ToolRegistry.js";
-import type { ToolCall, ToolResult } from "../../src/tools/types.js";
+import type { ToolRegistry } from "../../modules/coding/tools/ToolRegistry.js";
+import type { ToolCall, ToolResult } from "../../modules/coding/tools/types.js";
 import type { SubAgentManager } from "../../modules/coding/agents/SubAgentManager.js";
 import type { SubAgentResult } from "../../modules/coding/agents/types.js";
 import type { OrchestratorConfig } from "../../modules/coding/orchestration/Orchestrator.js";
 import type { HardwareTierConfig } from "../../modules/coding/config/HardwareTier.types.js";
 import { getTierConfig } from "../../modules/coding/config/HardwareTier.js";
-import type { MemoryStore } from "../../src/storage/MemoryStore.js";
+import type { MemoryStore } from "../../modules/coding/storage/MemoryStore.js";
 import type { TaskNode } from "../../modules/coding/orchestration/TaskDAG.js";
 import type { ExtensionToWebviewMessage } from "../../src/panels/messages.js";
 
@@ -68,7 +68,7 @@ export function makeOllamaClient(responseText = ""): OllamaClient {
   const client: OllamaClient = {
     checkHealth: vi.fn(async () => true),
     listModels: vi.fn(async (): Promise<OllamaModel[]> => []),
-    streamChat: vi.fn().mockReturnValue(gen()),
+    streamChat: vi.fn(() => gen()),
   };
   return client;
 }
