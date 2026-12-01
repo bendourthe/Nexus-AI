@@ -114,3 +114,19 @@ Ubiquitous language only. Architecture lives in `AGENTS.md` and `ARCHITECTURE.md
 **Avoid**: ceiling check, sanity gate, power check
 
 **Relationships**: Runs before measured gates. A headroom stop records Not measurable, which is not the same as a Loss.
+
+## Launch milestone
+
+**Definition**: A named point in a channel's startup (for example `sidecar.ready` or `ui.input_ready`), recorded once as microseconds from that channel's stated clock origin and written only when `NEXUS_LAUNCH_MARKS=1`.
+
+**Avoid**: startup event, boot step, launch metric, trace span
+
+**Relationships**: narrower than a trace event; not written to `TraceStore`; the launch bench reads milestones, a startup budget sets ceilings on them.
+
+## Territory-restricted license
+
+**Definition**: A model license that grants no rights in named countries or regions, as `tencent-hunyuan-community` does for the European Union, the United Kingdom, and South Korea; acceptable only for opt-in entries with a `licenseNote` naming every excluded territory.
+
+**Avoid**: geo-blocked license, regional license, export-restricted license
+
+**Relationships**: a license posture beside permissive, custom-unrestricted, use-restricted, and commercially capped; not the same as a use restriction, which limits what a user may do rather than where.
