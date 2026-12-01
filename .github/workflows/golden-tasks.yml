@@ -21,6 +21,9 @@ concurrency:
   group: golden-tasks-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   run-golden-tasks:
     name: "Golden tasks (${{ matrix.tier }})"

@@ -270,9 +270,20 @@ const SHELL_CONTROL_SEQUENCES: readonly string[] = [";", "|", "&", "<", ">", "`"
 const FORBIDDEN_ARGS: Readonly<Record<string, readonly string[]>> = {
   find: ["-delete", "-exec", "-execdir", "-ok", "-okdir", "-fprint", "-fprint0", "-fprintf", "-fls"],
   tree: ["-o", "--output"],
-  rg: ["--pre"],
+  // --hostname-bin runs a program (v2.17.0 T127, adversarial review).
+  rg: ["--pre", "--hostname-bin"],
+  // -C / --compile writes a compiled magic file (v2.17.0 T127, adversarial review).
+  file: ["-C", "--compile"],
   git: ["--output"],
 };
+
+/**
+ * True when `arg` uses a forbidden single-letter option with its value attached
+ * (`tree -ofile.txt` writes file.txt just like `tree -o file.txt`).
+ */
+function attachedShortOption(arg: string, forbidden: string): boolean {
+  return /^-[A-Za-z]$/u.test(forbidden) && arg.length > 2 && arg.startsWith(forbidden) && !arg.startsWith("--");
+}
 
 const GIT_CONFIG_READ_FLAGS = new Set(["--get", "--get-all", "--get-regexp", "--get-urlmatch", "--list", "-l", "get", "list"]);
 const GIT_CONFIG_WRITE_FLAGS = new Set(["--add", "--unset", "--unset-all", "--replace-all", "--rename-section", "--remove-section", "-e", "--edit", "set", "unset", "rename-section", "remove-section", "edit"]);
@@ -280,22 +291,46 @@ const GIT_BRANCH_WRITE_FLAGS = new Set(["-d", "-D", "--delete", "-m", "-M", "--m
 const GIT_BRANCH_LIST_FLAGS = new Set(["-l", "--list", "--contains", "--no-contains", "--merged", "--no-merged", "--points-at"]);
 const GIT_REMOTE_READ_ARGS = new Set(["-v", "--verbose", "show", "get-url"]);
 
+/**
+ * True when `arg` names `option` as git's option parser reads it: the exact
+ * option, `option=value`, or an abbreviation of a long option (git accepts any
+ * unambiguous prefix, and an ambiguous one is refused here on purpose).
+ * v2.17.0 T127 (adversarial D3): `git branch --set-upstream-t=x` wrote `.git/config`.
+ */
+function namesGitOption(arg: string, option: string): boolean {
+  if (arg === option || arg.startsWith(`${option}=`)) return true;
+  if (!option.startsWith("--") || !arg.startsWith("--")) return false;
+  const name = arg.split("=", 1)[0]!;
+  return name.length >= 4 && option.startsWith(name);
+}
+
+/** Single-letter git branch flags that write; a cluster such as `-df` or `-ufeat` carries them too. */
+const GIT_BRANCH_WRITE_LETTERS = /^-[A-Za-z]*[dDmMcCfut]/u;
+
 function argumentRefusal(head: string, tokens: readonly string[]): string | null {
   const args = tokens.slice(1);
   for (const forbidden of FORBIDDEN_ARGS[head] ?? []) {
-    const hit = args.find((arg) => arg === forbidden || arg.startsWith(`${forbidden}=`));
+    const hit = args.find((arg) =>
+      head === "git"
+        ? namesGitOption(arg, forbidden)
+        : arg === forbidden || arg.startsWith(`${forbidden}=`) || attachedShortOption(arg, forbidden),
+    );
     if (hit) return hit;
   }
   if (head !== "git") return null;
   const sub = args[0];
   const rest = args.slice(1);
   if (sub === "config") {
-    const write = rest.find((arg) => GIT_CONFIG_WRITE_FLAGS.has(arg));
+    const write = rest.find((arg) => [...GIT_CONFIG_WRITE_FLAGS].some((flag) => namesGitOption(arg, flag)));
     if (write) return write;
     return rest.some((arg) => GIT_CONFIG_READ_FLAGS.has(arg)) ? null : "config (without --get or --list)";
   }
   if (sub === "branch") {
-    const write = rest.find((arg) => GIT_BRANCH_WRITE_FLAGS.has(arg) || /^--(set-upstream-to|track)=/u.test(arg));
+    const write = rest.find(
+      (arg) =>
+        [...GIT_BRANCH_WRITE_FLAGS].some((flag) => namesGitOption(arg, flag)) ||
+        (!arg.startsWith("--") && GIT_BRANCH_WRITE_LETTERS.test(arg)),
+    );
     if (write) return write;
     const positional = rest.find((arg) => !arg.startsWith("-"));
     if (positional && !rest.some((arg) => GIT_BRANCH_LIST_FLAGS.has(arg.split("=")[0]!))) return positional;

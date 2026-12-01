@@ -205,6 +205,9 @@ jobs:
           fi
       - name: Safety-surface SSOT drift gate (perm tiers + egress denylist + secret paths)
         run: npm run security:check
+      # v2.17.0 T126 (QG-16): generated handbook HTML must match its Markdown and inputs.
+      - name: Handbook drift gate
+        run: npm run docs:handbooks:check
 
   # ── Coverage gate ──────────────────────────────────────────────────────────
 

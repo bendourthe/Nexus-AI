@@ -102,10 +102,20 @@ function slash(value: string): string {
   return value.replace(/\\/gu, "/");
 }
 
-/** The path itself plus its root-relative form when it is absolute and inside a root. */
+/**
+ * The path itself, its canonical form, and its root-relative form when it is
+ * absolute and inside a root. The canonical form collapses `.`, `..` and empty
+ * segments so a rule judges the file a path names, not its spelling (v2.17.0
+ * T127, adversarial D2: `./docs/a.txt` and `sub/../docs/a.txt` slipped past
+ * `docs/**`). The literal forms stay, so a refusal never weakens.
+ */
 function pathForms(value: string, roots: readonly string[]): string[] {
   const forms = [value];
   if (slash(value) !== value) forms.push(slash(value));
+  if (!path.isAbsolute(value)) {
+    const canonical = path.posix.normalize(slash(value)).replace(/^(?:\.\/)+/u, "");
+    if (canonical && canonical !== "." && !forms.includes(canonical)) forms.push(canonical);
+  }
   if (path.isAbsolute(value)) {
     for (const root of roots) {
       const relative = path.relative(path.resolve(root), path.resolve(value));

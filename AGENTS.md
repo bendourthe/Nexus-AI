@@ -76,8 +76,8 @@ core/                       v1.0.0 shared-core surfaces (Phase 2.3 + 2.6)
                               (v2.1.0 Phase 6)
 
 modules/                    per-pillar code (one folder per pillar)
-  coding/                    Agentic AI Coding (engine still in src/ during the
-                              one-cycle compat window)
+  coding/                    Agentic AI Coding engine (relocated from src/ in
+                              v2.17.0 T052)
   coding/autonomy/           AskInbox + AgentRunScheduler (v1.18.0 Phase 4).
                               Headless/scheduled CONFIRM and DANGEROUS asks
                               park; approve replays classifyAction +
@@ -87,8 +87,8 @@ modules/                    per-pillar code (one folder per pillar)
                               Phase 6): Seatbelt / Landlock+seccomp / Windows
                               job object. vscode-free. Off by default.
 
-src/                        VS Code extension TypeScript source (Coding engine
-                              host during v1.0.0 compat window)
+src/                        VS Code extension shell: activation, panels and
+                              webview (the engine lives in modules/coding/)
 desktop/                    Tauri shell + Node sidecar (Phase 1)
 scripts/installer/     Nexus installer (Python, renamed from gemma_installer)
 bin/nexus-check.mjs         deterministic-checks CLI (renamed from gemma-check)

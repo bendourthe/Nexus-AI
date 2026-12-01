@@ -9,7 +9,7 @@ Gemma 4 chooses tool calls autonomously inside the agent loop. Without a confirm
 
 ## Decision
 
-Classify every tool into one of three permission tiers. The tier determines whether [src/tools/ConfirmationGate.ts](../../src/tools/ConfirmationGate.ts) prompts the user before execution. Tiers are defined in [src/guardrails/PermissionTiers.ts](../../src/guardrails/PermissionTiers.ts) (`PermissionTier` enum) with the static map `TOOL_PERMISSION_MAP`.
+Classify every tool into one of three permission tiers. The tier determines whether [src/tools/ConfirmationGate.ts](../../modules/coding/tools/ConfirmationGate.ts) prompts the user before execution. Tiers are defined in [src/guardrails/PermissionTiers.ts](../../modules/coding/guardrails/PermissionTiers.ts) (`PermissionTier` enum) with the static map `TOOL_PERMISSION_MAP`.
 
 **Tiers**
 
@@ -20,7 +20,7 @@ Classify every tool into one of three permission tiers. The tier determines whet
 **Interactions**
 
 - `gemma-code.editMode` controls Tier 1: `auto` skips the prompt; `ask` always prompts; `plan` produces a numbered plan and prompts before any Tier 1+ action.
-- `gemma-code.toolConfirmationMode` controls Tier 2: `always` prompts every time; `ask` prompts on commands outside the terminal allowlist (see [src/tools/handlers/terminal.ts](../../src/tools/handlers/terminal.ts) `isAllowlisted`); `never` runs without prompts (use with caution; documented in `package.json` description).
+- `gemma-code.toolConfirmationMode` controls Tier 2: `always` prompts every time; `ask` prompts on commands outside the terminal allowlist (see [src/tools/handlers/terminal.ts](../../modules/coding/tools/handlers/terminal.ts) `isAllowlisted`); `never` runs without prompts (use with caution; documented in `package.json` description).
 - `gemma-code.permissionOverrides` allows per-tool tier overrides. Unknown values fall back to the static map.
 - The optional Claude Code-style PreToolUse hook (added in v0.5.0 Phase 1; see `scripts/hooks/check-tool-permission.mjs` and the agent-agnostic harness section of [AGENTS.md](../../AGENTS.md)) is a *belt* over the in-process *suspenders* check. Both fire; either can deny. The hook's purpose is defense in depth: even if the in-process check is later weakened, the hook catches secret-path and out-of-workspace writes.
 
@@ -43,7 +43,7 @@ Classify every tool into one of three permission tiers. The tier determines whet
 
 **Neutral**
 
-- The `getDangerousWarning` helper in [PermissionTiers.ts](../../src/guardrails/PermissionTiers.ts) produces the human-readable confirmation message. UX copy lives here, not in the panel.
+- The `getDangerousWarning` helper in [PermissionTiers.ts](../../modules/coding/guardrails/PermissionTiers.ts) produces the human-readable confirmation message. UX copy lives here, not in the panel.
 
 ## Alternatives considered
 
@@ -54,10 +54,10 @@ Classify every tool into one of three permission tiers. The tier determines whet
 
 ## Links
 
-- Tier definitions: [src/guardrails/PermissionTiers.ts](../../src/guardrails/PermissionTiers.ts)
-- Confirmation gate: [src/tools/ConfirmationGate.ts](../../src/tools/ConfirmationGate.ts)
-- Action classifier: [src/guardrails/ActionClassifier.ts](../../src/guardrails/ActionClassifier.ts)
-- Terminal allowlist: [src/tools/handlers/terminal.ts](../../src/tools/handlers/terminal.ts) (`isAllowlisted`)
-- v0.5.0 Phase 1 hook: routa adoption sub-task 1.1 in [docs/archive/versions/v0/v0.5.0/plans/routa-harness-adoption.md](../v0.5.0/plans/routa-harness-adoption.md)
+- Tier definitions: [src/guardrails/PermissionTiers.ts](../../modules/coding/guardrails/PermissionTiers.ts)
+- Confirmation gate: [src/tools/ConfirmationGate.ts](../../modules/coding/tools/ConfirmationGate.ts)
+- Action classifier: [src/guardrails/ActionClassifier.ts](../../modules/coding/guardrails/ActionClassifier.ts)
+- Terminal allowlist: [src/tools/handlers/terminal.ts](../../modules/coding/tools/handlers/terminal.ts) (`isAllowlisted`)
+- v0.5.0 Phase 1 hook: routa adoption sub-task 1.1 in [docs/archive/versions/v0/v0.5.0/plans/routa-harness-adoption.md](../archive/v0/v0.5/plans/routa-harness-adoption.md)
 - Hook benchmark: [tests/benchmarks/hooks.bench.ts](../../tests/benchmarks/hooks.bench.ts)
 - Sub-agent interaction: [ADR-0004](./0004-sub-agent-isolation-contract.md)

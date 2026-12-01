@@ -156,6 +156,20 @@ describe("SubAgentPolicy.evaluateExploreToolCall", () => {
     "git remote add evil https://example.invalid/x.git",
     "git remote -v add evil https://example.invalid/x.git",
     "git remote set-url origin https://example.invalid/x.git",
+    // v2.17.0 T127 (adversarial D3): git accepts unambiguous option abbreviations.
+    "git branch --set-upstream-t=feat",
+    "git branch --unset-u",
+    "git branch --del main",
+    "git branch --no-t",
+    "git branch -df main",
+    "git branch -ufeat",
+    "git log --outp=leak.txt",
+    "git config --uns user.name",
+    "git config --get user.name --replace-a user.name x",
+    "tree -ofile.txt",
+    "rg --hostname-bin=calc --hyperlink-format=f{host} x",
+    "file -C -m foo",
+    "file --compile -m foo",
   ])("refuses write or execute forms of allowed commands: %j", (command) => {
     const decision = evaluateExploreToolCall({ intent: "explore", toolName: "run_terminal", command });
     expect(decision.allow).toBe(false);
@@ -172,6 +186,10 @@ describe("SubAgentPolicy.evaluateExploreToolCall", () => {
     "git branch -a",
     "git branch --list feature*",
     "git branch --contains HEAD",
+    "git branch -vv",
+    "git branch -av",
+    "git branch --merged main",
+    "git log --oneline --decorate",
     "git remote",
     "git remote -v",
     "git remote show origin",

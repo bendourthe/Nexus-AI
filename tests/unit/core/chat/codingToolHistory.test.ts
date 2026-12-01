@@ -16,6 +16,7 @@ describe("durable coding tool history", () => {
    expect(() => parseCodingToolHistory({ version: 1, cards: [], messages })).toThrow();
  });
  it("redacts stored arguments and results without changing normal ids", () => {
+   // nexus-check-allow-next-line: no-secret-patterns -- AWS's documented example key, used to prove redaction
    const parsed = parseCodingToolHistory({ version: 1, cards: [{ callId: "call-a", name: "read_file", args: "TOKEN=abcdefghijklmnop", result: "AKIAIOSFODNN7EXAMPLE", status: "complete" }], messages: group });
    expect(parsed.cards[0]).toMatchObject({ callId: "call-a", args: "TOKEN=<redacted>", result: "<redacted>" });
  });

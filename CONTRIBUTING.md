@@ -8,10 +8,10 @@ Thanks for your interest in improving Nexus. This document covers the minimum yo
 
 - v1.0.0 shared core under [core/](./core) (`ModelRegistry`, `MemoryHub`, `TelemetryBus`, `SkillCatalog`, `StorageMigration`).
 - Per-pillar modules under [modules/](./modules). The Coding pillar currently lives under [src/](./src) during the one-cycle compat window; wholesale move to [modules/coding/](./modules/coding/) is tracked in [docs/versions/v1/v1.0.0/known-gaps.md](docs/archive/v1/v1.0/known-gaps.md) under code `MV`.
-- Composition root: [src/extension.ts](./src/extension.ts) -> [src/runtime/NexusCodingRuntime.ts](./src/runtime/NexusCodingRuntime.ts) -> [src/panels/NexusCodingPanel.ts](./src/panels/NexusCodingPanel.ts).
-- Vendor-neutral LLM port at [src/llm/types.ts](./src/llm/types.ts); the Ollama adapter at [src/llm/OllamaClient.ts](./src/llm/OllamaClient.ts).
-- Pre-execution safety layer at [src/guardrails/](./src/guardrails) (action classification, loop detection, git checkpoints, permission tiers).
-- Local trace store + dashboard at [src/observability/](./src/observability).
+- Composition root: [src/extension.ts](./src/extension.ts) -> [modules/coding/runtime/NexusCodingRuntime.ts](modules/coding/runtime/NexusCodingRuntime.ts) -> [src/panels/NexusCodingPanel.ts](./src/panels/NexusCodingPanel.ts).
+- Vendor-neutral LLM port at [modules/coding/llm/types.ts](modules/coding/llm/types.ts); the Ollama adapter at [modules/coding/llm/OllamaClient.ts](modules/coding/llm/OllamaClient.ts).
+- Pre-execution safety layer at [modules/coding/guardrails/](modules/coding/guardrails) (action classification, loop detection, git checkpoints, permission tiers).
+- Local trace store + dashboard at [modules/coding/observability/](modules/coding/observability).
 - Tauri desktop shell under [desktop/](./desktop) (Phase 1).
 - PyQt5 installer under [scripts/installer/](./scripts/installer/) (`nexus_installer` Python package, renamed from `gemma_installer` in Phase 2.5).
 - Deterministic-checks CLI at [bin/nexus-check.mjs](./bin/nexus-check.mjs) (renamed from `gemma-check` in Phase 2.4; legacy alias kept for one cycle).
@@ -52,9 +52,9 @@ To debug the extension live, press `F5` in VS Code; this launches the Extension 
 ## Conventions
 
 - TypeScript strict mode is on. New code must compile without `any` and without disabling rules.
-- No `console.*` calls inside `src/` -- use [src/utils/logger.ts](./src/utils/logger.ts).
-- User-facing error strings go through [`formatForUser`](./src/utils/errors.ts); developer log strings go through `formatForLog`. The former redacts paths and known secret patterns.
-- Validate external inputs with Zod at the boundary; see [src/llm/types.ts](./src/llm/types.ts) and [src/mcp/McpManager.ts](./src/mcp/McpManager.ts) for examples.
+- No `console.*` calls inside `src/` or `modules/` (ESLint `no-console`) -- use [modules/coding/utils/logger.ts](modules/coding/utils/logger.ts).
+- User-facing error strings go through [`formatForUser`](modules/coding/utils/errors.ts); developer log strings go through `formatForLog`. The former redacts paths and known secret patterns.
+- Validate external inputs with Zod at the boundary; see [modules/coding/llm/types.ts](modules/coding/llm/types.ts) and [modules/coding/mcp/McpManager.ts](modules/coding/mcp/McpManager.ts) for examples.
 - Keep behavioral commits separate from refactor commits.
 - Never weaken pre-commit hooks (`--no-verify`) or skip ESLint rules without an inline `// eslint-disable-next-line ...` comment that explains why.
 

@@ -5,7 +5,7 @@
 
 ## Context
 
-v0.5.0 Phase 12 introduced [src/storage/PredictiveCache.ts](../../src/storage/PredictiveCache.ts) — a pure-JS ARIMA(1,0,1) forecaster (~80 LOC core) that ranks recently-accessed paths by inverse predicted-arrival-delta and exposes a `predict(topK)` API. It was opt-in via `gemma-code.predictiveCacheEnabled`. The intent was a pre-warming layer for the tool-output cache.
+v0.5.0 Phase 12 introduced [src/storage/PredictiveCache.ts](https://github.com/bendourthe/Nexus-AI/blob/126f417e8c664f490401f6d5fd6e003ff48b4619/src/storage/PredictiveCache.ts) — a pure-JS ARIMA(1,0,1) forecaster (~80 LOC core) that ranks recently-accessed paths by inverse predicted-arrival-delta and exposes a `predict(topK)` API. It was opt-in via `gemma-code.predictiveCacheEnabled`. The intent was a pre-warming layer for the tool-output cache.
 
 The cycle review surfaced three converging facts that made the layer indefensible to keep:
 
@@ -19,9 +19,9 @@ The plan offered Option A (wire it; build the consumer in `ToolOutputCache.looku
 
 Delete `PredictiveCache` and the `gemma-code.predictiveCacheEnabled` setting (Option B). Specifically:
 
-- Remove [src/storage/PredictiveCache.ts](../../src/storage/PredictiveCache.ts), `tests/unit/storage/PredictiveCache.test.ts`, `tests/unit/storage/PredictiveCache.budget.test.ts`, and `tests/benchmarks/predictive-cache.bench.ts`.
+- Remove [src/storage/PredictiveCache.ts](https://github.com/bendourthe/Nexus-AI/blob/126f417e8c664f490401f6d5fd6e003ff48b4619/src/storage/PredictiveCache.ts), `tests/unit/storage/PredictiveCache.test.ts`, `tests/unit/storage/PredictiveCache.budget.test.ts`, and `tests/benchmarks/predictive-cache.bench.ts`.
 - Remove the `gemma-code.predictiveCacheEnabled` block from [package.json](../../package.json) `contributes.configuration.properties`.
-- Remove the `+--- Predictive layer ---+` ASCII block from [docs/archive/versions/v0/v0.5.0/architecture.md](../v0.5.0/architecture.md) Section 4 ("Cache stack"). The diagram now ends at `WebResponseCache`.
+- Remove the `+--- Predictive layer ---+` ASCII block from [docs/archive/versions/v0/v0.5.0/architecture.md](../archive/v0/v0.5/architecture.md) Section 4 ("Cache stack"). The diagram now ends at `WebResponseCache`.
 - Remove the four PredictiveCache benchmark entries plus the `"PredictiveCache throughput"` group header from [tests/benchmarks/baselines/v0.6.0.json](../../tests/benchmarks/baselines/v0.6.0.json) so `scripts/check-bench-regressions.mjs` no longer expects benches that do not exist.
 - Record the removal in [CHANGELOG.md](../../CHANGELOG.md) `## [Unreleased]` `### Removed`.
 
@@ -54,10 +54,10 @@ If a future cycle decides predictive pre-warming is the right design, it starts 
 
 ## Links
 
-- v0.5.0 Phase 12 introduction: [docs/archive/versions/v0/v0.5.0/plans/implementation-plan.md](../v0.5.0/plans/implementation-plan.md) Phase 12, "Advanced Fallbacks"
-- v0.6.0 Phase 5 plan entry: [docs/archive/versions/v0/v0.6.0/plans/v0.6.0-cycle.md](../v0.6.0/plans/v0.6.0-cycle.md) sub-task 5.1
-- Phase 5 history: [docs/archive/versions/v0/v0.6.0/development/history/2026-05_phase-5-doc-code-drift.md](../v0.6.0/development/history/2026-05_phase-5-doc-code-drift.md) Section 2.1
-- Pen-test finding: [docs/archive/versions/v0/v0.6.0/review/penetration-test.md](../v0.6.0/review/penetration-test.md) F-008
-- Codebase-review finding: [docs/archive/versions/v0/v0.6.0/review/codebase-review.md](../v0.6.0/review/codebase-review.md) #7
-- Known-gaps entry: [docs/archive/versions/v0/v0.6.0/review/known-gaps.md](../v0.6.0/review/known-gaps.md) Section 4
+- v0.5.0 Phase 12 introduction: [docs/archive/versions/v0/v0.5.0/plans/implementation-plan.md](../archive/v0/v0.5/plans/implementation-plan.md) Phase 12, "Advanced Fallbacks"
+- v0.6.0 Phase 5 plan entry: [docs/archive/versions/v0/v0.6.0/plans/v0.6.0-cycle.md](../archive/v0/v0.6/plans/v0.6.0-cycle.md) sub-task 5.1
+- Phase 5 history: [docs/archive/versions/v0/v0.6.0/development/history/2026-05_phase-5-doc-code-drift.md](../archive/v0/v0.6/development/history/2026-05_phase-5-doc-code-drift.md) Section 2.1
+- Pen-test finding: [docs/archive/versions/v0/v0.6.0/review/penetration-test.md](../archive/v0/v0.6/review/penetration-test.md) F-008
+- Codebase-review finding: [docs/archive/versions/v0/v0.6.0/review/codebase-review.md](../archive/v0/v0.6/review/codebase-review.md) #7
+- Known-gaps entry: [docs/archive/versions/v0/v0.6.0/review/known-gaps.md](../archive/v0/v0.6/review/known-gaps.md) Section 4
 - Companion threshold-elevation decision: [ADR-0010](./0010-threshold-elevation-decision.md)

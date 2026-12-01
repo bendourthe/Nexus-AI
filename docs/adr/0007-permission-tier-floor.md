@@ -13,7 +13,7 @@ The override needed to remain useful (going from DANGEROUS to CONFIRM is legitim
 
 ## Decision
 
-`getPermissionTier()` in [src/guardrails/PermissionTiers.ts](../../src/guardrails/PermissionTiers.ts) clamps any override that would drop a confirmation-class tool below tier 1. Specifically: if the baseline tier of a tool is `CONFIRM` (1) or `DANGEROUS` (2), and the user-supplied override is `AUTO_APPROVE` (0), the clamp returns `CONFIRM` (1) and emits a deduped warning via `getLogger().warn()` describing what was clamped and why.
+`getPermissionTier()` in [src/guardrails/PermissionTiers.ts](../../modules/coding/guardrails/PermissionTiers.ts) clamps any override that would drop a confirmation-class tool below tier 1. Specifically: if the baseline tier of a tool is `CONFIRM` (1) or `DANGEROUS` (2), and the user-supplied override is `AUTO_APPROVE` (0), the clamp returns `CONFIRM` (1) and emits a deduped warning via `getLogger().warn()` describing what was clamped and why.
 
 The floor applies to both built-in CONFIRM tools (`write_file`, `edit_file`, `create_file`, `delete_file`) and to all DANGEROUS tools (`run_terminal`, `web_search`, `fetch_page`, plus any MCP tool, since MCP tools default to DANGEROUS per ADR-0005). It does not apply to AUTO_APPROVE tools: a user can still set `read_file` or `list_directory` to any tier, including 0, because the baseline is already 0.
 
@@ -47,9 +47,9 @@ A regression test at [tests/integration/permission-overrides-clamp.test.ts](../.
 
 ## Links
 
-- Implementation: [src/guardrails/PermissionTiers.ts:49-75](../../src/guardrails/PermissionTiers.ts#L49-L75) (`getPermissionTier`)
+- Implementation: [src/guardrails/PermissionTiers.ts:49-75](../../modules/coding/guardrails/PermissionTiers.ts#L49-L75) (`getPermissionTier`)
 - Regression test: [tests/integration/permission-overrides-clamp.test.ts](../../tests/integration/permission-overrides-clamp.test.ts)
-- Pen-test finding: [docs/archive/versions/v0/v0.6.0/review/penetration-test.md](../v0.6.0/review/penetration-test.md) F-003
+- Pen-test finding: [docs/archive/versions/v0/v0.6.0/review/penetration-test.md](../archive/v0/v0.6/review/penetration-test.md) F-003
 - Companion ADR (symlink leg of Attack Path A): [ADR-0006](./0006-unified-path-guard.md)
 - Tier model: [ADR-0005](./0005-tool-permission-tiers.md)
-- v0.6.0 Phase 1 plan entry: [docs/archive/versions/v0/v0.6.0/plans/v0.6.0-cycle.md](../v0.6.0/plans/v0.6.0-cycle.md) sub-task 1.2
+- v0.6.0 Phase 1 plan entry: [docs/archive/versions/v0/v0.6.0/plans/v0.6.0-cycle.md](../archive/v0/v0.6/plans/v0.6.0-cycle.md) sub-task 1.2

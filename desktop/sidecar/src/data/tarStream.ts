@@ -208,10 +208,18 @@ function checksumOf(header: Buffer): number {
   return sum;
 }
 
+/** Windows device names, with or without an extension (`NUL`, `con.txt`, `COM1`). */
+const WINDOWS_DEVICE_NAME = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?$/iu;
+
 export function safeEntryName(name: string): boolean {
   if (!name || Buffer.byteLength(name, "utf8") > NAME_MAX) return false;
   if (/[\u0000-\u001f\\:]/.test(name) || name.startsWith("/") || name.endsWith("/")) return false;
-  return name.split("/").every((part) => part !== "" && part !== "." && part !== "..");
+  // v2.17.0 T127 (adversarial D4): refuse parts Windows maps to a device or
+  // silently renames (trailing dot or space), and `.git`, which export never writes.
+  return name.split("/").every((part) =>
+    part !== "" && part !== "." && part !== ".." &&
+    !WINDOWS_DEVICE_NAME.test(part) && !/[. ]$/u.test(part) && part.toLowerCase() !== ".git",
+  );
 }
 
 function parseHeader(header: Buffer): TarEntryHeader {
@@ -324,8 +332,11 @@ export async function readTarGz(
         const parsed = parseHeader(header);
         if (parsed.size > caps.maxEntryBytes) throw new TarStreamError("too-large", `archive entry exceeds the size limit: ${parsed.name}`);
         if (++entries > caps.maxEntries) throw new TarStreamError("too-many-entries", "archive has too many entries");
-        if (seen.has(parsed.name)) throw new TarStreamError("duplicate-entry", `archive repeats an entry: ${parsed.name}`);
-        seen.add(parsed.name);
+        // Case-insensitive: on Windows and macOS `Readme` and `readme` are one file,
+        // so the second would silently replace the first (v2.17.0 T127, adversarial D4).
+        const key = parsed.name.toLowerCase();
+        if (seen.has(key)) throw new TarStreamError("duplicate-entry", `archive repeats an entry: ${parsed.name}`);
+        seen.add(key);
         sink = await onEntry(parsed);
         remaining = parsed.size;
         padding = (BLOCK - (parsed.size % BLOCK)) % BLOCK;

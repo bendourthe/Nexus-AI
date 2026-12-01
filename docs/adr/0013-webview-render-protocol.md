@@ -6,11 +6,11 @@
 
 ## Note on numbering
 
-The v0.7.0 cycle plan ([docs/archive/versions/v0/v0.7.0/plans/v0.7.0-cycle.md](../v0.7.0/plans/v0.7.0-cycle.md)) referred to this decision as "ADR-0008", written before ADRs 0006-0012 were assigned during v0.6.0 Phases 5-8 and v0.7.0 Phase 0/3. ADR-0008 (panel decomposition) and ADR-0012 (model-callable compress tool) had already shipped, so this ADR is recorded as 0013. Same deviation pattern as ADR-0011 (OllamaClient injection).
+The v0.7.0 cycle plan ([docs/archive/versions/v0/v0.7.0/plans/v0.7.0-cycle.md](../archive/v0/v0.7/plans/v0.7.0-cycle.md)) referred to this decision as "ADR-0008", written before ADRs 0006-0012 were assigned during v0.6.0 Phases 5-8 and v0.7.0 Phase 0/3. ADR-0008 (panel decomposition) and ADR-0012 (model-callable compress tool) had already shipped, so this ADR is recorded as 0013. Same deviation pattern as ADR-0011 (OllamaClient injection).
 
 ## Context
 
-Phase 4 of the v0.7.0 cycle adopts the Claude-Code-style chat UI primitives observed in S7 of [docs/archive/versions/v0/v0.7.0/comparison-multi-source.md](../v0.7.0/comparison-multi-source.md): inline diff cards, action-type tags, numbered permission prompts, structured todo blocks, "Thought for Ns" meta-rows, queued-message fields during streaming, and end-of-task completion reports.
+Phase 4 of the v0.7.0 cycle adopts the Claude-Code-style chat UI primitives observed in S7 of [docs/archive/versions/v0/v0.7.0/comparison-multi-source.md](../archive/v0/v0.7/comparison-multi-source.md): inline diff cards, action-type tags, numbered permission prompts, structured todo blocks, "Thought for Ns" meta-rows, queued-message fields during streaming, and end-of-task completion reports.
 
 Before Phase 4, the webview rendered tool calls as ad-hoc DOM in [src/panels/webview/runtime.ts](../../src/panels/webview/runtime.ts) (one branch per message type, all written inline as a single ~700-line IIFE string). Adding seven new primitives on the same pattern would push the file past 1500 lines, mix presentational and protocol concerns, and make it impossible to unit-test individual cards without spinning up the whole panel host.
 
@@ -22,7 +22,7 @@ Adopt a typed webview render protocol with three rules:
 
 2. **Single source of truth.** The runtime IIFE in [src/panels/webview/runtime.ts](../../src/panels/webview/runtime.ts) inlines every `_FN_SOURCE` via string concatenation; tests instantiate the same source through `new Function(...)` against jsdom. There is no host-side TS twin to drift against -- the function body is the canonical implementation.
 
-3. **All primitives use `document.createElement` + `textContent`.** No primitive may assign user-supplied text to `innerHTML`. This satisfies the DOMPurify requirement of [src/utils/MarkdownRenderer.ts](../../src/utils/MarkdownRenderer.ts) trivially: untrusted HTML is never interpreted, so DOMPurify is not needed inside the renderer. Each render-primitive test enforces this with a sentinel assertion (`expect(FN_SOURCE.includes("innerHTML")).toBe(false)`).
+3. **All primitives use `document.createElement` + `textContent`.** No primitive may assign user-supplied text to `innerHTML`. This satisfies the DOMPurify requirement of [src/utils/MarkdownRenderer.ts](../../modules/coding/utils/MarkdownRenderer.ts) trivially: untrusted HTML is never interpreted, so DOMPurify is not needed inside the renderer. Each render-primitive test enforces this with a sentinel assertion (`expect(FN_SOURCE.includes("innerHTML")).toBe(false)`).
 
 The wire protocol gains the following message types in [src/panels/messages.ts](../../src/panels/messages.ts):
 
@@ -37,7 +37,7 @@ The wire protocol gains the following message types in [src/panels/messages.ts](
 | `renderThoughtMetaRow` | thoughtMetaRow |
 | `renderPermissionPrompt` | permissionPrompt |
 
-Inbound: `permissionPromptResponse` carries `{ id, value, freeformText? }` so [src/tools/ConfirmationGate.ts](../../src/tools/ConfirmationGate.ts) can resolve the prompt with the user's choice.
+Inbound: `permissionPromptResponse` carries `{ id, value, freeformText? }` so [src/tools/ConfirmationGate.ts](../../modules/coding/tools/ConfirmationGate.ts) can resolve the prompt with the user's choice.
 
 ## Consequences
 
@@ -63,7 +63,7 @@ Inbound: `permissionPromptResponse` carries `{ id, value, freeformText? }` so [s
 
 ## Links
 
-- Cycle plan: [docs/archive/versions/v0/v0.7.0/plans/v0.7.0-cycle.md](../v0.7.0/plans/v0.7.0-cycle.md) (Phase 4)
-- Multi-source comparison report: [docs/archive/versions/v0/v0.7.0/comparison-multi-source.md](../v0.7.0/comparison-multi-source.md) (S7, C21-C27)
+- Cycle plan: [docs/archive/versions/v0/v0.7.0/plans/v0.7.0-cycle.md](../archive/v0/v0.7/plans/v0.7.0-cycle.md) (Phase 4)
+- Multi-source comparison report: [docs/archive/versions/v0/v0.7.0/comparison-multi-source.md](../archive/v0/v0.7/comparison-multi-source.md) (S7, C21-C27)
 - Related ADR: [ADR-0008 -- Panel decomposition](./0008-panel-decomposition.md)
 - Implementation: render helpers under [src/panels/webview/render/](../../src/panels/webview/render/), unit tests under [tests/unit/panels/webview/render/](../../tests/unit/panels/webview/render/)

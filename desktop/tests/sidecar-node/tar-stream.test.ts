@@ -93,6 +93,27 @@ describe("readTarGz", () => {
     await expect(names(archive([Buffer.concat([header, Buffer.from("x"), Buffer.alloc(511)])]))).rejects.toMatchObject({ code: "path-escape" });
   });
 
+  // v2.17.0 T127 (adversarial D4): names Windows maps to a device or silently
+  // renames, and `.git` (which export never writes), are refused.
+  it.each(["chats/NUL", "chats/con.txt", "chats/COM1", "chats/lpt9.log", "chats/a.", "chats/b ", "harness/x/.git/config", ".git/hooks/pre-commit"])(
+    "refuses the platform-unsafe name %j",
+    async (name) => {
+      const header = tarHeader("chats/placeholder", 1);
+      header.fill(0, 0, 100);
+      header.write(name, 0, "utf8");
+      reseal(header);
+      await expect(names(archive([Buffer.concat([header, Buffer.from("x"), Buffer.alloc(511)])]))).rejects.toMatchObject({ code: "path-escape" });
+    },
+  );
+
+  it("refuses entries whose names differ only in case, which would overwrite each other on disk", async () => {
+    await expect(names(archive([entry("chats/Readme", Buffer.from("1")), entry("chats/readme", Buffer.from("2"))]))).rejects.toMatchObject({ code: "duplicate-entry" });
+  });
+
+  it("still accepts ordinary names that only resemble reserved ones", async () => {
+    await expect(names(archive([entry("chats/console.txt", Buffer.from("1")), entry("chats/null-check", Buffer.from("2")), entry("chats/.gitignore", Buffer.from("3"))]))).resolves.toBeDefined();
+  });
+
   it("refuses duplicate entries, non-zero padding, trailing data and a missing end marker", async () => {
     await expect(names(archive([entry("chats/a", Buffer.from("1")), entry("chats/a", Buffer.from("2"))]))).rejects.toMatchObject({ code: "duplicate-entry" });
     const padded = entry("chats/a", Buffer.from("1"));

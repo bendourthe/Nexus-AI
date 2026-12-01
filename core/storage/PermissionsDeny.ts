@@ -163,5 +163,7 @@ function matchDenyGlob(pattern: string, subject: string): boolean {
     i += 1;
   }
   regex += "$";
-  return new RegExp(regex).test(subject);
+  // Windows file names are case-insensitive, so a path rule must be too
+  // (v2.17.0 T127, adversarial D2: `DOCS/a.txt` slipped past `docs/**`).
+  return new RegExp(regex, pathLike && process.platform === "win32" ? "i" : "").test(subject);
 }

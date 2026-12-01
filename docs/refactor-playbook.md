@@ -50,7 +50,7 @@ Do not commit a snapshot regeneration without reading the diff. The diff is the 
 The reference implementation is in [tests/unit/agents/SubAgentManager.characterization.test.ts](../tests/unit/agents/SubAgentManager.characterization.test.ts). The flow:
 
 1. **Lock the existing behavior.** Before any refactor, the test captured the exact system prompt produced by `SubAgentManager.spawn('research', ...)` for each role to a file snapshot, and the tool scope per role to a JSON snapshot. Four sub-agent roles meant five snapshot files (one prompt per role plus the shared tool-scope JSON).
-2. **Refactor.** Move the prompt content from [src/agents/SubAgentPrompts.ts](../src/agents/SubAgentPrompts.ts) into Markdown+YAML-frontmatter files under [assets/specialists/](../assets/specialists/) and add [src/agents/SpecialistLoader.ts](../src/agents/SpecialistLoader.ts) to load them via the priority chain (workspace override -> bundled -> hardcoded fallback).
+2. **Refactor.** Move the prompt content from [src/agents/SubAgentPrompts.ts](../modules/coding/agents/SubAgentPrompts.ts) into Markdown+YAML-frontmatter files under [assets/specialists/](../assets/specialists/) and add [src/agents/SpecialistLoader.ts](../modules/coding/agents/SpecialistLoader.ts) to load them via the priority chain (workspace override -> bundled -> hardcoded fallback).
 3. **Re-run.** The same characterization test, against the refactored loader path, must produce **byte-identical** snapshots. Any diff means the externalization changed behavior; the fix is to align the asset file content with the original hardcoded string, not to update the snapshot.
 4. **Add new tests** for the *new* behavior introduced by the refactor: workspace override loads, bundled load, fallback when both are missing, malformed YAML falls through. These live in [tests/unit/agents/SpecialistLoader.test.ts](../tests/unit/agents/SpecialistLoader.test.ts).
 
@@ -66,6 +66,6 @@ The discipline is the *order*: capture, refactor, re-verify, *then* extend.
 
 ## See also
 
-- [docs/archive/versions/v0/v0.5.0/test-pyramid.md](v0.5.0/test-pyramid.md) — overall testing philosophy and the smoke-test classification rubric.
+- [docs/archive/versions/v0/v0.5.0/test-pyramid.md](archive/v0/v0.5/test-pyramid.md) — overall testing philosophy and the smoke-test classification rubric.
 - [CONTRIBUTING.md](../CONTRIBUTING.md) — daily-loop commands and lint/test gates.
 - ADR-0004 sub-agent isolation contract: [docs/adr/0004-sub-agent-isolation-contract.md](adr/0004-sub-agent-isolation-contract.md) — captures *what* the Phase 8 refactor preserved and *why*.

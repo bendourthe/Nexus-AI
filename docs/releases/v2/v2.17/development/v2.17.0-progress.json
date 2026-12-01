@@ -856,40 +856,67 @@
       "scope": "Candidate p9w frozen (installer 3b069854, shell 6f18f241); no product source changed after its build. Gates: root and desktop type-check and lint clean; root vitest load timeouts pass in isolation and the scope-guard failure is pre-existing on the committed HEAD; desktop vitest green after one DF-320 test expectation; Python and cargo green. Every Phase 9 task maps to its evidence; requirements keep their states (no implicit closure). Blockers OPEN: T109, T110, DF-48, masked SAM2 recolor, WN-40, WN-41, WN-42. 227 binary artifacts retained outside git and pinned by SHA-256. CI impact: no workflow change. One local commit, no push."
     },
     "T122": {
-      "state": "not-started",
-      "evidence": []
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-last-phase-evidence.md"
+      ],
+      "scope": "Read-only scan of 5,600 tracked files quoted (empty dirs, duplicate blobs, nesting, root files, lifespan contradictions []); every finding dispositioned, nothing moved; legacy docs/archive move deferred by owner decision as WN-43. Prompt-rule coverage over the six owned .claude files quoted: BOM, non-ASCII and trailing whitespace pass; five exceed the 800-token on-device budget and stay unchanged (harness prompts, open item 10.N.H). Earlier operator and hardware qualification logs mapped to named v2.17 equivalents; originals unchanged."
     },
     "T123": {
-      "state": "not-started",
-      "evidence": []
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-last-phase-evidence.md"
+      ],
+      "scope": "Every earlier known-gaps file reconciled (v2.14 8, v2.15 63, v2.16 250 open IDs all found in v2.17 or resolved in their own file); 19 v2.17 entries without a disposition dispositioned (DF-62 and DF-70 resolved by the T114 live GPU smoke, nine migrated items carried with next steps, BG-1, QG-3 and DF-109 to DF-114 already covered). Native check quoted: record-tampered from the unbound 2026-11-27 amendment, Codex-bound record retired by owner decision, new record created; tasks before its start read unmet, recorded as WN-44. Requirements and predicates keep their states."
     },
     "T124": {
-      "state": "not-started",
-      "evidence": []
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-last-phase-evidence.md"
+      ],
+      "scope": "Handbooks: generator check quoted (6 sources match), regeneration byte-identical, all six pages measured in headless Edge at 390 and 1280 px from computed geometry; no sideways scroll anywhere (QG-16 overflow does not reproduce); the atlas table's 19 mid-word splits fixed in the shared stylesheet (cells break-word, table scrolls in its own wrapper) and handbooks regenerated. Living links: 170 repaired by proven current, archived or commit-pinned targets plus 4 checked by hand across 21 files; 215 remain, all in documented exemptions (owner's uncommitted DEVLOG, queued v2.19 docs, bundled skills, fixtures, plan text). No docs/testing or docs/validation created. CI wiring of the handbook check stays with T126."
     },
     "T125": {
-      "state": "not-started",
-      "evidence": []
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-last-phase-evidence.md"
+      ],
+      "scope": "check_release_preconditions.py --branches --repo-settings quoted (report only, nothing deleted). Two merged idle branches left for cleanup_merged.py --apply at closeout under the recorded approval; all six worktrees, including the v2.16 source checkout and publication snapshots, kept; delete_branch_on_merge disabled and reported as the owner's choice; description drift unknown."
     },
     "T126": {
-      "state": "not-started",
-      "evidence": []
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-last-phase-evidence.md"
+      ],
+      "scope": "cicd-architect Step 9 comparison over all 23 workflows with live develop/main protection quoted (ci-required only, no force pushes). Applied: read-only permissions on 11 workflows, retention on one upload, handbook drift check in the fast profile and ci.yml catalog-sync with a test assertion and a quoted drift probe (exit 1). Release recipes, pins, aggregate resolution, installer parity gate and advisory allowlist checked. Trigger topology, profile calls, change detector, reports and allowlist expiry recorded as QG-21; plan scope guard (137 out-of-scope paths) handed to T130. Result PARTIAL with evidence per field."
     },
     "T127": {
-      "state": "not-started",
-      "evidence": []
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-last-phase-evidence.md"
+      ],
+      "scope": "Deep pass per functional-verification references/deep-pass.md: blast radius run; candidate p10a built and installed, DF-304/DF-306 dialogs re-exercised (all behaviors pass); earlier phase evidence reused for unchanged source; adversarial pass (20 attacks) confirmed four defects, all fixed in cycle 1 with tests and end-to-end probes (secret-path spelling bypass, permissions.deny spelling and case, explore git abbreviations and tree/rg/file side effects, unsafe or case-duplicate import names); convergence review (96 of 130 implemented, none severe) led to DF-326, QG-22, four corrected T123 dispositions and two resolved gaps; Goal-vs-plan answers recorded; fix cycles used 1 of 3; gate PARTIAL with named gaps."
     },
     "T128": {
-      "state": "not-started",
-      "evidence": []
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-last-phase-evidence.md"
+      ],
+      "scope": "Registered standards judge (.claude/agents/nexus-standards-judge.md, read-only) run as a fresh subagent against pinned a3c45025..b355c179 plus the Phase 10 tree, owner work excluded. Commit hygiene, added-line TypeScript conventions and catalog/acceptance co-update met; two documentation friction findings (CONTRIBUTING labels and pinned folder links from T124, AGENTS.md layout block) fixed; SAM2 digest finding answered with its per-file hash; three suspicions dispositioned. Kept separate from the owner's post-release whole-codebase review."
     },
     "T129": {
-      "state": "not-started",
-      "evidence": []
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-operator-results.json"
+      ],
+      "scope": "Each inherited leaf (OA-01 to OA-12, SANA12A, Marketplace 10A/10B, 15B to 15E, DR-A to DR-D) has its own row with owner, availability, v2.17 coverage, decision, status and next step; no row marked passed without evidence. Owner decisions captured once on 2026-11-30 (ship unsigned, keep current icon, no Marketplace publication, no landing page; all carried). OA-02 is a dated post-publication observation. Eight manual testing suggestions for what automation cannot cover."
     },
     "T130": {
-      "state": "not-started",
-      "evidence": []
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-last-phase-evidence.md"
+      ],
+      "scope": "Command inventory composed; every canonical gate run sequentially (evidence/t130/run-gates.sh). Fixed: nexus-check false focused-test match (rule root cause plus test) and two deliberate fake-secret fixtures marked with reasons. Load-only failures (timeouts, Windows EPERM) pass in isolation; coverage rerun with unchanged thresholds: root lines 87.35, branches 76.89, functions 86.86; desktop lines 85.13, branches 74.49, functions 82.51, statements 81.93; root 7589 passed with only the scope guard failing (QG-23, WN-45); desktop 2978 passed; pytest runtimes 496 passed; installer 1666 passed; cargo test and clippy clean; packaged VSIX passes on Electron ABI 148. Full root suite on the Electron SQLite ABI not claimed (QG-12). Owner machine restored; a full disk left 14 venv files unwritten, completed by hash-checked moves with nothing deleted."
     },
     "T131": {
       "state": "not-started",

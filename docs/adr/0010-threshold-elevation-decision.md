@@ -5,7 +5,7 @@
 
 ## Context
 
-v0.5.0 Phase 12 introduced the heuristic embedder fallback ([src/storage/HeuristicEmbedder.ts](../../src/storage/HeuristicEmbedder.ts)) — a deterministic 128-D embedding from hash + statistical + n-gram features that runs when Ollama is unavailable. Rows produced by the heuristic embedder are tagged `embedding_provenance = 'heuristic'` in the `tool_output_cache` table; rows produced by Ollama are tagged `'ollama'` (or NULL on legacy data, treated conservatively as the higher-quality tier).
+v0.5.0 Phase 12 introduced the heuristic embedder fallback ([src/storage/HeuristicEmbedder.ts](../../modules/coding/storage/HeuristicEmbedder.ts)) — a deterministic 128-D embedding from hash + statistical + n-gram features that runs when Ollama is unavailable. Rows produced by the heuristic embedder are tagged `embedding_provenance = 'heuristic'` in the `tool_output_cache` table; rows produced by Ollama are tagged `'ollama'` (or NULL on legacy data, treated conservatively as the higher-quality tier).
 
 Phase 12 documentation claimed that retrieval applied an *elevated* cosine similarity bar to heuristic rows (the rationale being that the heuristic embedding has lower discriminative power, so its similarity scores should be trusted only when very high). The actual code in `searchByEmbedding` applied a single `DEFAULT_SEMANTIC_THRESHOLD = 0.85` to every row regardless of provenance. The doc/code drift was tracked as pen-test F-007 and known-gaps Section 4.2; an `it.todo` placeholder in [tests/integration/heuristic-fallback.test.ts](../../tests/integration/heuristic-fallback.test.ts) had been waiting since v0.6.0 Phase 2 sub-task 2.5.
 
@@ -15,11 +15,11 @@ The plan offered Option A (implement the elevation) or Option B (retract the doc
 
 Implement Option A — per-provenance threshold elevation.
 
-- Add `DEFAULT_HEURISTIC_SEMANTIC_THRESHOLD = 0.95` next to the existing `DEFAULT_SEMANTIC_THRESHOLD = 0.85` in [src/storage/ToolOutputCache.ts](../../src/storage/ToolOutputCache.ts).
+- Add `DEFAULT_HEURISTIC_SEMANTIC_THRESHOLD = 0.95` next to the existing `DEFAULT_SEMANTIC_THRESHOLD = 0.85` in [src/storage/ToolOutputCache.ts](../../modules/coding/storage/ToolOutputCache.ts).
 - Extend `searchByEmbedding(queryVec, options)` so `options` accepts an optional `heuristicThreshold` field. The existing `threshold` field continues to mean the ollama-tier threshold.
 - The SQL now reads `SELECT absolute_path, embedding, embedding_provenance, content_brotli ...`. The scoring loop checks `row.embedding_provenance === 'heuristic'` to pick the row's threshold; rows tagged `'ollama'` or NULL use the lower 0.85 bar (NULL is conservatively classified as the higher-quality tier, since heuristic rows are always tagged at write time).
-- Plumb `heuristicThreshold` through [src/storage/UnifiedMemoryRetriever.ts](../../src/storage/UnifiedMemoryRetriever.ts) `ToolOutputSearchOptions`. `searchToolOutputs` forwards via spread (`...(heuristicThreshold !== undefined ? { heuristicThreshold } : {})`) to keep the call signature minimal.
-- Expose two settings in [package.json](../../package.json) `contributes.configuration.properties`: `gemma-code.ollamaEmbeddingThreshold` (default 0.85) and `gemma-code.heuristicEmbeddingThreshold` (default 0.95), both clamped to `[0, 1]`. Register in [src/config/settings.ts](../../src/config/settings.ts) `GemmaCodeSettings`.
+- Plumb `heuristicThreshold` through [src/storage/UnifiedMemoryRetriever.ts](../../modules/coding/storage/UnifiedMemoryRetriever.ts) `ToolOutputSearchOptions`. `searchToolOutputs` forwards via spread (`...(heuristicThreshold !== undefined ? { heuristicThreshold } : {})`) to keep the call signature minimal.
+- Expose two settings in [package.json](../../package.json) `contributes.configuration.properties`: `gemma-code.ollamaEmbeddingThreshold` (default 0.85) and `gemma-code.heuristicEmbeddingThreshold` (default 0.95), both clamped to `[0, 1]`. Register in [src/config/settings.ts](../../modules/coding/config/settings.ts) `GemmaCodeSettings`.
 - Replace the three `it.todo` placeholders in [tests/integration/heuristic-fallback.test.ts](../../tests/integration/heuristic-fallback.test.ts) with three real tests: (a) heuristic-tagged rows below 0.95 are filtered out, (b) ollama-tagged rows survive at 0.92 because 0.92 >= 0.85, (c) when no rows clear the elevated threshold, retrieval falls back to FTS5 keyword search.
 
 ## Consequences
@@ -50,12 +50,12 @@ Implement Option A — per-provenance threshold elevation.
 
 ## Links
 
-- Implementation: [src/storage/ToolOutputCache.ts](../../src/storage/ToolOutputCache.ts) (`DEFAULT_HEURISTIC_SEMANTIC_THRESHOLD`, `searchByEmbedding`), [src/storage/UnifiedMemoryRetriever.ts](../../src/storage/UnifiedMemoryRetriever.ts) (`ToolOutputSearchOptions`, `searchToolOutputs`)
-- Settings: [src/config/settings.ts](../../src/config/settings.ts), [package.json](../../package.json) (`gemma-code.ollamaEmbeddingThreshold`, `gemma-code.heuristicEmbeddingThreshold`)
+- Implementation: [src/storage/ToolOutputCache.ts](../../modules/coding/storage/ToolOutputCache.ts) (`DEFAULT_HEURISTIC_SEMANTIC_THRESHOLD`, `searchByEmbedding`), [src/storage/UnifiedMemoryRetriever.ts](../../modules/coding/storage/UnifiedMemoryRetriever.ts) (`ToolOutputSearchOptions`, `searchToolOutputs`)
+- Settings: [src/config/settings.ts](../../modules/coding/config/settings.ts), [package.json](../../package.json) (`gemma-code.ollamaEmbeddingThreshold`, `gemma-code.heuristicEmbeddingThreshold`)
 - Tests: [tests/integration/heuristic-fallback.test.ts](../../tests/integration/heuristic-fallback.test.ts)
-- v0.6.0 Phase 5 plan entry: [docs/archive/versions/v0/v0.6.0/plans/v0.6.0-cycle.md](../v0.6.0/plans/v0.6.0-cycle.md) sub-task 5.2
-- Phase 5 history: [docs/archive/versions/v0/v0.6.0/development/history/2026-05_phase-5-doc-code-drift.md](../v0.6.0/development/history/2026-05_phase-5-doc-code-drift.md) Section 2.6
-- Pen-test finding: [docs/archive/versions/v0/v0.6.0/review/penetration-test.md](../v0.6.0/review/penetration-test.md) F-007
-- Known-gaps entry: [docs/archive/versions/v0/v0.6.0/review/known-gaps.md](../v0.6.0/review/known-gaps.md) Section 4.2
-- Heuristic embedder origin: [src/storage/HeuristicEmbedder.ts](../../src/storage/HeuristicEmbedder.ts), v0.5.0 Phase 12
+- v0.6.0 Phase 5 plan entry: [docs/archive/versions/v0/v0.6.0/plans/v0.6.0-cycle.md](../archive/v0/v0.6/plans/v0.6.0-cycle.md) sub-task 5.2
+- Phase 5 history: [docs/archive/versions/v0/v0.6.0/development/history/2026-05_phase-5-doc-code-drift.md](../archive/v0/v0.6/development/history/2026-05_phase-5-doc-code-drift.md) Section 2.6
+- Pen-test finding: [docs/archive/versions/v0/v0.6.0/review/penetration-test.md](../archive/v0/v0.6/review/penetration-test.md) F-007
+- Known-gaps entry: [docs/archive/versions/v0/v0.6.0/review/known-gaps.md](../archive/v0/v0.6/review/known-gaps.md) Section 4.2
+- Heuristic embedder origin: [src/storage/HeuristicEmbedder.ts](../../modules/coding/storage/HeuristicEmbedder.ts), v0.5.0 Phase 12
 - Companion ADR (predictive-cache decision): [ADR-0009](./0009-predictive-cache-decision.md)

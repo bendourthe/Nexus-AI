@@ -84,4 +84,37 @@ describe("matchesSecretPath", () => {
     expect(matchesSecretPath("config\\.aws\\credentials")).toBe(true);
     expect(matchesSecretPath("config/.aws\\credentials")).toBe(true);
   });
+
+  // v2.17.0 T127 (adversarial D1): the guard must judge the file a path opens,
+  // not how the path is spelled. `./.env` and `sub/../.env` opened .env unguarded.
+  const respelled = [
+    "./.env",
+    "sub/../.env",
+    "sub\\..\\.env",
+    "./config/./.aws/credentials",
+    "a/b/../../.ssh/id_rsa",
+    "keys//api.key",
+  ];
+  it.each(respelled)("matches a respelled secret path in the runtime matcher: %s", (path) => {
+    expect(matchesSecretPath(path)).toBe(true);
+  });
+
+  it.each(respelled)("matches a respelled secret path in the hook matcher: %s", async (path) => {
+    const hook = (await import("../../../scripts/hooks/lib/secret-paths.mjs")) as {
+      matchesSecretPath: (p: string) => boolean;
+    };
+    expect(hook.matchesSecretPath(path)).toBe(true);
+  });
+
+  it("does not turn an ordinary path into a secret by collapsing dot segments", () => {
+    expect(matchesSecretPath("./src/index.ts")).toBe(false);
+    expect(matchesSecretPath("docs/../README.md")).toBe(false);
+  });
+
+  it.runIf(process.platform === "win32")("matches Windows spellings that open the same file", () => {
+    expect(matchesSecretPath("credentials.")).toBe(true);
+    expect(matchesSecretPath("credentials. ")).toBe(true);
+    expect(matchesSecretPath("credentials::$DATA")).toBe(true);
+    expect(matchesSecretPath(".ssh\\id_rsa:stream")).toBe(true);
+  });
 });

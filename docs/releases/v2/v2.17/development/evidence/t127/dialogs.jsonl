@@ -1,0 +1,2 @@
+{"check":"DF-306 search panel","searchOpened":true,"focusedOnOpen":"top-bar-search-input","expectedFocus":"top-bar-search-input","stillOpenAfterBackdropClick":true,"searchClosedByEscape":true,"searchOpenedByShortcut":true,"searchClosedByButton":true}
+{"check":"DF-304 folder memory dialog","folderId":"a605cdf0-4a30-495e-9434-08baa7d18b6f","rowFound":true,"memoryOpened":true,"stillOpenAfterBackdropClick":true,"memoryClosedByEscape":true,"memoryClosedByButton":true,"dialogLabelAfterClose":null}

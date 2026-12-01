@@ -33,6 +33,9 @@ concurrency:
   group: shell-build-${{ github.workflow }}-${{ github.head_ref || github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   shell:
     name: "Shell ${{ matrix.os }}"
@@ -116,3 +119,4 @@ jobs:
           name: shell-coverage
           path: desktop/coverage
           if-no-files-found: ignore
+          retention-days: 7

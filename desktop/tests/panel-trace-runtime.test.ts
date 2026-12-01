@@ -49,6 +49,7 @@ describe("live panel trace", () => {
   it("rejects unknown sessions and never persists prompt text or tool arguments", () => {
     const f = fixture(), runtime = f.open();
     f.hooks.emit({ kind: "lifecycle.user.prompt", sessionId: "unknown", message: "secret prompt", isoTime: new Date().toISOString() });
+    // nexus-check-allow-next-line: no-secret-patterns -- fake token that proves the trace store never keeps it
     f.hooks.emit({ kind: "lifecycle.tool.pre", sessionId: "a", toolName: "ghp_abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ", args: { private: "raw-secret-never-stored" } });
     f.hooks.emit({ kind: "lifecycle.user.prompt", sessionId: "a", message: "prompt-never-stored", isoTime: new Date().toISOString() });
     expect(runtime.read("unknown")).toEqual([]);

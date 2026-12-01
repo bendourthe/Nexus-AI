@@ -115,6 +115,13 @@ describe("no-focused-tests", () => {
     expect(noFocusedTests.scan("src/foo.ts", `it${ONLY}("x", () => {});\n`)).toEqual([]);
   });
 
+  // v2.17.0 T130: a test name containing the word "fit (" was reported as a focused test.
+  it("does not flag focus-like words inside a test name", () => {
+    expect(noFocusedTests.scan(TEST_PATH, `it("grows when the request does not ${FIT} (v2.17.0)", async () => {});\n`)).toEqual([]);
+    expect(noFocusedTests.scan(TEST_PATH, `it('keeps it${ONLY}( in a name', () => {});\n`)).toEqual([]);
+    expect(noFocusedTests.scan(TEST_PATH, `const x = "a"; ${FIT}("x", () => {});\n`)).toHaveLength(1);
+  });
+
   it("respects a nexus-check-allow marker", () => {
     const code = `it${ONLY}("x", () => {}); // nexus-check-allow: no-focused-tests\n`;
     expect(noFocusedTests.scan(TEST_PATH, code)).toEqual([]);
