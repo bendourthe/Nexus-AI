@@ -69,9 +69,23 @@ export function loadContractScope(contractPath) {
   const progress = JSON.parse(readFileSync(resolve(dirname(file), contract.mutableProgressFile), "utf8"));
   if (progress.taskContractSha256 !== hash) throw new Error("task contract hash differs from its bound progress record");
   if (digest(readFileSync(resolve(dirname(file), contract.criteriaAnnexFile))) !== contract.criteriaAnnexSha256) throw new Error("criteria annex hash differs from the frozen contract");
+  const invalidClaim = claim => typeof claim !== "string" || !claim || claim.includes("\\") || isAbsolute(claim) || claim.includes(":") || claim.includes(String.fromCharCode(0)) || claim.split("/").some(part => part === "." || part === "..");
   const claims = contract.writeClaims;
-  if (!Array.isArray(claims) || !claims.length || claims.some(claim => typeof claim !== "string" || !claim || claim.includes("\\") || isAbsolute(claim) || claim.includes(":") || claim.includes(String.fromCharCode(0)) || claim.split("/").some(part => part === "." || part === ".."))) throw new Error("invalid task contract write claims");
-  return { path: file, sha256: hash, claims: Object.freeze([...claims]) };
+  if (!Array.isArray(claims) || !claims.length || claims.some(invalidClaim)) throw new Error("invalid task contract write claims");
+  // v2.17.0 T130 (QG-23): owner-approved amendments add claims without touching the frozen
+  // contract bytes. Each is listed in the progress record by hash and names this contract.
+  const added = [];
+  for (const entry of progress.taskContractAmendments ?? []) {
+    const name = entry?.file;
+    if (typeof name !== "string" || !name || /[\\/\0]/.test(name) || basename(name) !== name) throw new Error("invalid contract amendment reference");
+    const amendmentBytes = readFileSync(resolve(dirname(file), name));
+    if (digest(amendmentBytes) !== entry.sha256) throw new Error("task contract amendment hash differs from its bound progress record");
+    const amendment = JSON.parse(amendmentBytes.toString("utf8"));
+    if (amendment.contractSha256 !== hash) throw new Error("task contract amendment names a different contract");
+    if (!Array.isArray(amendment.addedWriteClaims) || amendment.addedWriteClaims.some(invalidClaim)) throw new Error("invalid task contract amendment claims");
+    added.push(...amendment.addedWriteClaims);
+  }
+  return { path: file, sha256: hash, claims: Object.freeze([...claims, ...added]) };
 }
 
 export function scopePathProblems(changed, scope) {

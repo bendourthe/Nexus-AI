@@ -1079,7 +1079,7 @@
     "check:audit-prod": "node scripts/check-prod-audit.mjs",
     "check:naming": "node scripts/check-no-devai-hub.mjs",
     "check:docs-layout": "node scripts/check-docs-layout.mjs",
-    "check:plan-scope": "node scripts/check-plan-scope-guard.mjs --base a3c45025af113602835bb8e33a53645617f9d5e3 --contract docs/releases/v2/v2.17/development/v2.17.0-task-contract.json",
+    "check:plan-scope": "node scripts/check-plan-scope-guard.mjs --base eb5b98b1bdfe9be4abeb31cfd72436e73d4d3c50 --contract docs/releases/v2/v2.17/development/v2.17.0-task-contract.json",
     "docs:handbooks": "node scripts/generate-handbooks.mjs",
     "docs:handbooks:check": "node scripts/generate-handbooks.mjs --check",
     "mutate": "stryker run configs/stryker.config.json",

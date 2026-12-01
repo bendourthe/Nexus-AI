@@ -33,7 +33,10 @@ interface ScopeGuardResult {
 // violation still fails the suite, and when it does not, the reason is asserted to be
 // the missing base ref and nothing else.
 const contractPath = "docs/releases/v2/v2.17/development/v2.17.0-task-contract.json";
-const result = runScopeGuard({ contractPath, baseRef: "a3c45025af113602835bb8e33a53645617f9d5e3" }) as ScopeGuardResult;
+// v2.17.0 T130 (WN-45): develop was rewritten on 2026-11-28, so the plan was replayed onto
+// eb5b98b1, the rewritten twin of the develop commit it merged; the old base a3c45025 is not
+// in this history and would leave the guard unable to resolve a base.
+const result = runScopeGuard({ contractPath, baseRef: "eb5b98b1bdfe9be4abeb31cfd72436e73d4d3c50" }) as ScopeGuardResult;
 const baseResolved = result.base !== null;
 
 describe("declared plan scope guard", () => {
@@ -62,6 +65,32 @@ describe("declared plan scope guard", () => {
       expect(loadContractScope(file).claims).toEqual(["core/"]);
       writeFileSync(join(dir, "annex.json"), "changed-control");
       expect(() => loadContractScope(file)).toThrow("criteria annex hash differs");
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
+
+  // v2.17.0 T130 (QG-23, owner decision 2026-11-30): an owner-approved amendment adds write
+  // claims without changing the frozen contract bytes. It is bound by hash from the progress
+  // record and names the exact contract hash it amends.
+  it("adds hash-bound amendment claims and rejects a tampered or mismatched amendment", () => {
+    const dir = mkdtempSync(join(tmpdir(), "scope-amendment-control-"));
+    try {
+      const annex = Buffer.from("{}"), file = join(dir, "control.json");
+      const control = { schemaVersion: 2, immutableContract: true, criteriaAnnexPathBase: "contract-directory", criteriaAnnexFile: "annex.json", mutableProgressFile: "progress.json", criteriaAnnexSha256: createHash("sha256").update(annex).digest("hex"), writeClaims: ["core/"] };
+      const bytes = JSON.stringify(control), contractSha = createHash("sha256").update(bytes).digest("hex");
+      writeFileSync(file, bytes);
+      writeFileSync(join(dir, "annex.json"), annex);
+      const amendment = JSON.stringify({ schemaVersion: 1, contractSha256: contractSha, addedWriteClaims: ["docs/adr/", "SECURITY.md"] });
+      const amendmentSha = createHash("sha256").update(amendment).digest("hex");
+      writeFileSync(join(dir, "amendment.json"), amendment);
+      const progress = (sha: string) => JSON.stringify({ taskContractSha256: contractSha, taskContractAmendments: [{ file: "amendment.json", sha256: sha }] });
+      writeFileSync(join(dir, "progress.json"), progress(amendmentSha));
+      expect(loadContractScope(file).claims).toEqual(["core/", "docs/adr/", "SECURITY.md"]);
+      writeFileSync(join(dir, "progress.json"), progress("0".repeat(64)));
+      expect(() => loadContractScope(file)).toThrow("amendment hash differs");
+      const other = JSON.stringify({ schemaVersion: 1, contractSha256: "f".repeat(64), addedWriteClaims: ["x/"] });
+      writeFileSync(join(dir, "amendment.json"), other);
+      writeFileSync(join(dir, "progress.json"), progress(createHash("sha256").update(other).digest("hex")));
+      expect(() => loadContractScope(file)).toThrow("amendment names a different contract");
     } finally { rmSync(dir, { recursive: true, force: true }); }
   });
 

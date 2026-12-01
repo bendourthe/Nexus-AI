@@ -8314,5 +8314,11 @@
         "v2.17.0-stabilize3-evidence.json"
       ]
     }
-  }
+  },
+  "taskContractAmendments": [
+    {
+      "file": "v2.17.0-task-contract-amendment-1.json",
+      "sha256": "3ee12c57f8e0d22f2339a3b305028cef2024ea1a83f9bb82d31d5b6564c0c43d"
+    }
+  ]
 }
