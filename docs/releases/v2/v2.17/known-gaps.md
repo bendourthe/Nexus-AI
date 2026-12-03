@@ -2,8 +2,8 @@
 
 **Project**: Nexus AI Studio
 **Status**: in-progress
-**Last updated**: 2026-11-06
-**Open items**: 391
+**Last updated**: 2026-12-03
+**Open items**: 43
 
 ## v2.17.0
 
@@ -11,16 +11,16 @@
 
 | Category | Open | Resolved |
 |---|---|---|
-| Not implemented (NI) | 14 | 0 |
-| Deferred (DF) | 267 | 0 |
-| Bugs / regressions (BG) | 18 | 0 |
-| Warnings (WN) | 28 | 0 |
-| Missing tests / coverage gaps (MT) | 51 | 1 |
-| Quality-gate gaps (QG) | 20 | 0 |
+| Not implemented (NI) | 1 | 0 |
+| Deferred (DF) | 40 | 55 |
+| Bugs / regressions (BG) | 1 | 1 |
+| Warnings (WN) | 0 | 1 |
+| Missing tests / coverage gaps (MT) | 1 | 1 |
+| Quality-gate gaps (QG) | 0 | 2 |
 
 ### Open Items
 
-#### DF-1 - Tailwind v4 `@theme inline` is source-level, not compiled
+#### DF-1 - Tailwind v4 `@theme inline` is source-level, not compiled - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 1 - Motion Foundation (A4-foundation)
 - **Plan reference**: `docs/archive/v1/v1.17/plans/v1.17.0-adoption-ui-motion-identity.md` (sub-task 1.1)
@@ -33,7 +33,7 @@
 - **Migrated from**: v2.16#DF-1 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-2 - Installer motion is not on the shared desktop hook
+#### DF-2 - Installer motion is not on the shared desktop hook - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 1 - Motion Foundation (A4-foundation)
 - **Plan reference**: `docs/archive/v1/v1.17/plans/v1.17.0-adoption-ui-motion-identity.md` (Overview: shell-only cycle)
@@ -46,7 +46,7 @@
 - **Migrated from**: v2.16#DF-2 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-3 - Chat pending is a batch wait, not live token streaming
+#### DF-3 - Chat pending is a batch wait, not live token streaming - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 2 - Agent-state orbs (A1)
 - **Plan reference**: `docs/archive/v1/v1.17/plans/v1.17.0-adoption-ui-motion-identity.md` (sub-task 2.3: "where `isStreaming` is signalled")
@@ -59,7 +59,7 @@
 - **Migrated from**: v2.16#DF-3 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-4 - On-device multi-effect GPU/battery cost is not proven here
+#### DF-4 - On-device multi-effect GPU/battery cost is not proven here - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 5 - Motion coordination + polish (A4-completion)
 - **Plan reference**: `docs/archive/v1/v1.17/plans/v1.17.0-adoption-ui-motion-identity.md` (sub-task 5.2)
@@ -72,7 +72,7 @@
 - **Migrated from**: v2.16#DF-4 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-5 - gigatoken remains a watch item (N5)
+#### DF-5 - gigatoken remains a watch item (N5) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 6 - Architecture refactor, known-gaps, CI/CD
 - **Plan reference**: `docs/archive/v1/v1.17/plans/v1.17.0-adoption-ui-motion-identity.md` (sub-task 6.2; comparison N5)
@@ -85,7 +85,7 @@
 - **Migrated from**: v2.16#DF-5 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-6 - Shared text-only ChatInput is not mounted by ChatPage
+#### DF-6 - Shared text-only ChatInput is not mounted by ChatPage - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 6 - Architecture refactor, known-gaps, CI/CD
 - **Plan reference**: `docs/archive/v1/v1.17/plans/v1.17.0-adoption-ui-motion-identity.md` (sub-task 6.1)
@@ -98,7 +98,7 @@
 - **Migrated from**: v2.16#DF-6 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-7 - Live llama-server round-trip is not proven here
+#### DF-7 - Live llama-server round-trip is not proven here - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 1 - Skill-native adoptions + llama.cpp recipe (LG-A5)
 - **Plan reference**: `docs/archive/v1/v1.18/plans/v1.18.0-adoption-agent-harness-and-governance.md` (sub-task 1.2)
@@ -111,7 +111,7 @@
 - **Migrated from**: v2.16#DF-7 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-8 - Hub catalog presence is not CI-gated
+#### DF-8 - Hub catalog presence is not CI-gated - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 1 - Skill-native adoptions (OW-B1, OI-A4-web)
 - **Plan reference**: `docs/archive/v1/v1.18/plans/v1.18.0-adoption-agent-harness-and-governance.md` (sub-task 1.1)
@@ -124,7 +124,7 @@
 - **Migrated from**: v2.16#DF-8 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-9 - Deeper scaffold knobs remain off `HarnessProfile` (EM.P1.C remainder)
+#### DF-9 - Deeper scaffold knobs remain off `HarnessProfile` (EM.P1.C remainder) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 2 - Named per-family harness profiles (OI-A2)
 - **Plan reference**: `docs/archive/v1/v1.18/plans/v1.18.0-adoption-agent-harness-and-governance.md` (sub-task 2.2); v1.12 EM.P1.C
@@ -137,7 +137,7 @@
 - **Migrated from**: v2.16#DF-9 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-10 - `gemma4:26b` MoE copy has no published active/total counts
+#### DF-10 - `gemma4:26b` MoE copy has no published active/total counts - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 3 - Catalog schema (LG-A3)
 - **Plan reference**: `docs/archive/v1/v1.18/plans/v1.18.0-adoption-agent-harness-and-governance.md` (sub-task 3.1)
@@ -150,7 +150,7 @@
 - **Migrated from**: v2.16#DF-10 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-11 - ACP is HTTP JSON-RPC on the shared listener, not a stdio subprocess
+#### DF-11 - ACP is HTTP JSON-RPC on the shared listener, not a stdio subprocess - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 5 - ACP agent surface (OI-A3)
 - **Plan reference**: `docs/archive/v1/v1.18/plans/v1.18.0-adoption-agent-harness-and-governance.md` (sub-task 5.1 / 5.2)
@@ -163,7 +163,7 @@
 - **Migrated from**: v2.16#DF-11 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-12 - Windows sandbox does not kernel-enforce filesystem or network
+#### DF-12 - Windows sandbox does not kernel-enforce filesystem or network - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 6 - OS process sandbox (OI-A1)
 - **Plan reference**: `docs/archive/v1/v1.18/plans/v1.18.0-adoption-agent-harness-and-governance.md` (sub-task 6.4)
@@ -176,7 +176,7 @@
 - **Migrated from**: v2.16#DF-12 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-13 - Laguna-S-2.1 catalog entry stays gated (LG-A1)
+#### DF-13 - Laguna-S-2.1 catalog entry stays gated (LG-A1) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 7 - Known-gaps reconciliation (gated this cycle)
 - **Plan reference**: `docs/archive/v1/v1.18/plans/v1.18.0-adoption-agent-harness-and-governance.md` (Deferred and Gated Items)
@@ -189,7 +189,7 @@
 - **Migrated from**: v2.16#DF-13 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-14 - 1M-context budget policy is not built (LG-A4)
+#### DF-14 - 1M-context budget policy is not built (LG-A4) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 7 - Known-gaps reconciliation (gated this cycle)
 - **Plan reference**: `docs/archive/v1/v1.18/plans/v1.18.0-adoption-agent-harness-and-governance.md` (Deferred and Gated Items)
@@ -202,7 +202,7 @@
 - **Migrated from**: v2.16#DF-14 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-15 - Native-app computer-use driver is not built (OI-A4-native)
+#### DF-15 - Native-app computer-use driver is not built (OI-A4-native) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 7 - Known-gaps reconciliation (gated this cycle)
 - **Plan reference**: `docs/archive/v1/v1.18/plans/v1.18.0-adoption-agent-harness-and-governance.md` (Deferred and Gated Items)
@@ -215,7 +215,7 @@
 - **Migrated from**: v2.16#DF-15 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-16 - Harness selector shipped default stays off (EM.P1.B)
+#### DF-16 - Harness selector shipped default stays off (EM.P1.B) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 2 - Live harness activation; recorded in Phase 7
 - **Plan reference**: `docs/archive/v1/v1.18/plans/v1.18.0-adoption-agent-harness-and-governance.md` (sub-task 2.1); v1.12 EM.P1.B
@@ -228,7 +228,7 @@
 - **Migrated from**: v2.16#DF-16 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-17 - LFM is pulled through Ollama's hf.co bridge, not the Hugging Face weights puller
+#### DF-17 - LFM is pulled through Ollama's hf.co bridge, not the Hugging Face weights puller - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 1 - Catalog entry (A1 sourcing)
 - **Plan reference**: `docs/archive/v1/v1.19/plans/v1.19.0-adoption-liquid-lfm-agentic.md` (sub-task 1.1)
@@ -241,7 +241,7 @@
 - **Migrated from**: v2.16#DF-17 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-18 - Catalog `origin` is the country `USA`, not the publisher name Liquid AI
+#### DF-18 - Catalog `origin` is the country `USA`, not the publisher name Liquid AI - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 1 - Catalog entry metadata
 - **Plan reference**: `docs/archive/v1/v1.19/plans/v1.19.0-adoption-liquid-lfm-agentic.md` (sub-task 1.1)
@@ -254,7 +254,7 @@
 - **Migrated from**: v2.16#DF-18 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-19 - LFM2.5-8B-A1B catalog row declined this cycle (win not demonstrated)
+#### DF-19 - LFM2.5-8B-A1B catalog row declined this cycle (win not demonstrated) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 3 - 8B-A1B bake-off (A2)
 - **Plan reference**: `docs/archive/v1/v1.19/plans/v1.19.0-adoption-liquid-lfm-agentic.md` (sub-task 3.1)
@@ -267,7 +267,7 @@
 - **Migrated from**: v2.16#DF-19 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-20 - LFM2.5-VL (and other VL siblings) stay off the catalog
+#### DF-20 - LFM2.5-VL (and other VL siblings) stay off the catalog - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 3 - P3 watchlist
 - **Plan reference**: `docs/archive/v1/v1.19/plans/v1.19.0-adoption-liquid-lfm-agentic.md` (sub-task 3.2)
@@ -280,7 +280,7 @@
 - **Migrated from**: v2.16#DF-20 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-21 - Liquid PII-extract Nano is not wired into redactSecrets
+#### DF-21 - Liquid PII-extract Nano is not wired into redactSecrets - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 3 - P3 watchlist
 - **Plan reference**: `docs/archive/v1/v1.19/plans/v1.19.0-adoption-liquid-lfm-agentic.md` (sub-task 3.2)
@@ -293,7 +293,7 @@
 - **Migrated from**: v2.16#DF-21 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-22 - 128K context is GGUF metadata plus a short-prompt generate, not a full-length fill
+#### DF-22 - 128K context is GGUF metadata plus a short-prompt generate, not a full-length fill - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 2 - context probe; recorded Phase 4
 - **Plan reference**: `docs/archive/v1/v1.19/plans/v1.19.0-adoption-liquid-lfm-agentic.md` (sub-task 2.1)
@@ -306,7 +306,7 @@
 - **Migrated from**: v2.16#DF-22 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-23 - Vendor LFM benchmarks must not appear in catalog copy until corroborated
+#### DF-23 - Vendor LFM benchmarks must not appear in catalog copy until corroborated - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 1 - card copy; standing rule, recorded Phase 4
 - **Plan reference**: `docs/archive/v1/v1.19/plans/v1.19.0-adoption-liquid-lfm-agentic.md` (Overview; Section 9)
@@ -319,7 +319,7 @@
 - **Migrated from**: v2.16#DF-23 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-24 - Hub skill edits are authored but not yet merged or synced
+#### DF-24 - Hub skill edits are authored but not yet merged or synced - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 1 - Skill-native wins (1.1-1.3)
 - **Plan reference**: `docs/archive/v1/v1.19/plans/v1.19.1-adoption-agent-loop-and-guardrail-hardening.md` (sub-tasks 1.1-1.3, 1.5)
@@ -332,7 +332,7 @@
 - **Migrated from**: v2.16#DF-24 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-25 - Pass-state one-shot nudge means the no-action budget rarely trips in production
+#### DF-25 - Pass-state one-shot nudge means the no-action budget rarely trips in production - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 2 - Unified loop guards (2.2)
 - **Plan reference**: `docs/archive/v1/v1.19/plans/v1.19.1-adoption-agent-loop-and-guardrail-hardening.md` (sub-task 2.2)
@@ -345,7 +345,7 @@
 - **Migrated from**: v2.16#DF-25 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-26 - Hermes harness A/B is fixture-only; no live Hermes generate this cycle
+#### DF-26 - Hermes harness A/B is fixture-only; no live Hermes generate this cycle - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 1 - Hermes harness profiles (1.5)
 - **Plan reference**: `docs/archive/v1/v1.19/plans/v1.19.2-adoption-catalog-and-model-expansion.md` (sub-task 1.5)
@@ -358,7 +358,7 @@
 - **Migrated from**: v2.16#DF-26 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-27 - Inkling-Small GGUF is catalogued text-only; native multimodal is unverified at this quant
+#### DF-27 - Inkling-Small GGUF is catalogued text-only; native multimodal is unverified at this quant - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 1 - Inkling-Small patient-tier entry (1.6)
 - **Plan reference**: `docs/archive/v1/v1.19/plans/v1.19.2-adoption-catalog-and-model-expansion.md` (sub-task 1.6)
@@ -371,7 +371,7 @@
 - **Migrated from**: v2.16#DF-27 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-28 - Patient-tier determinism assertion skips when no offload adapter is registered
+#### DF-28 - Patient-tier determinism assertion skips when no offload adapter is registered - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 1 - RAM-budget presets + determinism (1.7)
 - **Plan reference**: `docs/archive/v1/v1.19/plans/v1.19.2-adoption-catalog-and-model-expansion.md` (sub-task 1.7)
@@ -384,7 +384,7 @@
 - **Migrated from**: v2.16#DF-28 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-29 - A4 Docling layout engine deferred; OCR on-device QA incomplete
+#### DF-29 - A4 Docling layout engine deferred; OCR on-device QA incomplete - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 4 - Layout bake-off (4.1 / 4.2)
 - **Plan reference**: `docs/archive/v1/v1.20/plans/v1.20.0-adoption-docling.md` (Phase 4); note `docs/archive/v1/v1.20/development/ocr-layout-bakeoff-2026-08.md`
@@ -397,7 +397,7 @@
 - **Migrated from**: v2.16#DF-29 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-30 - `runtimes/ocr/` not renamed to `runtimes/documents/`
+#### DF-30 - `runtimes/ocr/` not renamed to `runtimes/documents/` - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 5 - Architecture refactor (5.1)
 - **Plan reference**: `docs/archive/v1/v1.20/plans/v1.20.0-adoption-docling.md` (sub-task 5.1)
@@ -410,7 +410,7 @@
 - **Migrated from**: v2.16#DF-30 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-31 - Native audio-token reasoning is not wired
+#### DF-31 - Native audio-token reasoning is not wired - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 1 - Audio attachment + transcribe-then-chat (1.2)
 - **Plan reference**: `docs/archive/v2/v2.0/plans/v2.0.0-adoption-governed-autonomy-multimodal.md` (sub-task 1.2)
@@ -423,7 +423,7 @@
 - **Migrated from**: v2.16#DF-31 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-32 - Playwright is an optional local install, not a lockfile pin
+#### DF-32 - Playwright is an optional local install, not a lockfile pin - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 2 - Browser tool family (2.2)
 - **Plan reference**: `docs/archive/v2/v2.0/plans/v2.0.0-adoption-governed-autonomy-multimodal.md` (sub-task 2.2)
@@ -436,7 +436,7 @@
 - **Migrated from**: v2.16#DF-32 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-33 - LongCat Avatar DiT inference is not vendored
+#### DF-33 - LongCat Avatar DiT inference is not vendored - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 3 - audio2video avatar mode (3.2)
 - **Plan reference**: `docs/archive/v2/v2.0/plans/v2.0.0-adoption-governed-autonomy-multimodal.md` (sub-task 3.2)
@@ -449,7 +449,7 @@
 - **Migrated from**: v2.16#DF-33 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-34 - Continuation seam quality is unmeasured
+#### DF-34 - Continuation seam quality is unmeasured - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 3 - video continuation (3.1)
 - **Plan reference**: `docs/archive/v2/v2.0/plans/v2.0.0-adoption-governed-autonomy-multimodal.md` (sub-task 3.1)
@@ -462,7 +462,7 @@
 - **Migrated from**: v2.16#DF-34 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-35 - Code-as-action sandbox and Query DSL are not built
+#### DF-35 - Code-as-action sandbox and Query DSL are not built - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 4 - Code-as-action sandbox + Query DSL (4.3)
 - **Plan reference**: `docs/archive/v2/v2.0/plans/v2.0.0-adoption-governed-autonomy-multimodal.md` (sub-task 4.3)
@@ -475,7 +475,7 @@
 - **Migrated from**: v2.16#DF-35 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-36 - Fast small-model command router is not built
+#### DF-36 - Fast small-model command router is not built - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 4 - Fast small-model command router (4.4)
 - **Plan reference**: `docs/archive/v2/v2.0/plans/v2.0.0-adoption-governed-autonomy-multimodal.md` (sub-task 4.4)
@@ -488,7 +488,7 @@
 - **Migrated from**: v2.16#DF-36 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-37 - VRM Chat presence pane is not built
+#### DF-37 - VRM Chat presence pane is not built - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 4 - VRM avatar presence layer (4.7)
 - **Plan reference**: `docs/archive/v2/v2.0/plans/v2.0.0-adoption-governed-autonomy-multimodal.md` (sub-task 4.7)
@@ -501,7 +501,7 @@
 - **Migrated from**: v2.16#DF-37 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-38 - Inkling-Small GGUF stays text-only (v1.19.2 DF-2)
+#### DF-38 - Inkling-Small GGUF stays text-only (v1.19.2 DF-2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 5 - Known-gaps reconciliation (5.2); origin v1.19.2 task 1.6
 - **Plan reference**: `docs/archive/v1/v1.19/plans/v1.19.2-adoption-catalog-and-model-expansion.md` (sub-task 1.6)
@@ -514,7 +514,7 @@
 - **Migrated from**: v2.16#DF-38 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-39 - Kimi K3 is not a catalog LLM entry
+#### DF-39 - Kimi K3 is not a catalog LLM entry - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 5 - Known-gaps reconciliation (5.2); origin kimi-k3-in-c K4
 - **Plan reference**: `docs/archive/v2/v2.0/comparisons/v2.0.6-comparison-kimi-k3-in-c.md` (K4)
@@ -527,7 +527,7 @@
 - **Migrated from**: v2.16#DF-39 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-40 - DiffusionGemma is a watch item, not a catalog entry
+#### DF-40 - DiffusionGemma is a watch item, not a catalog entry - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 1 - Unsloth Dynamic quant references + capability flags + watch item (1.4 / A4b)
 - **Plan reference**: `docs/archive/v2/v2.1/plans/v2.1.0-adoption-open-local-ai-wave.md` (sub-task 1.4)
@@ -544,7 +544,7 @@
 - **Migrated from**: v2.16#DF-40 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-41 - Live golden-task re-verification of Muse Glimmer and Nemotron Lightning was not run
+#### DF-41 - Live golden-task re-verification of Muse Glimmer and Nemotron Lightning was not run - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 1 - Local benchmark re-verification (1.5)
 - **Plan reference**: `docs/archive/v2/v2.1/plans/v2.1.0-adoption-open-local-ai-wave.md` (sub-task 1.5)
@@ -557,7 +557,7 @@
 - **Migrated from**: v2.16#DF-41 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-42 - Live 20-job GPU restart soak is unproven
+#### DF-42 - Live 20-job GPU restart soak is unproven - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 3 - Persistent generation job queue (3.2)
 - **Plan reference**: `docs/archive/v2/v2.1/plans/v2.1.0-adoption-open-local-ai-wave.md` (sub-task 3.2)
@@ -570,7 +570,7 @@
 - **Migrated from**: v2.16#DF-42 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-43 - Muse Glimmer hf.co GGUF is gated vision:false
+#### DF-43 - Muse Glimmer hf.co GGUF is gated vision:false - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 4 - Chat attachment ingestion + visual-token budgeting (4.1)
 - **Plan reference**: `docs/archive/v2/v2.1/plans/v2.1.0-adoption-open-local-ai-wave.md` (sub-task 4.1)
@@ -583,7 +583,7 @@
 - **Migrated from**: v2.16#DF-43 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-44 - Live Unsloth QLoRA was not run on GPU
+#### DF-44 - Live Unsloth QLoRA was not run on GPU - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 5 - QLoRA orchestration (5.4 / 5.5)
 - **Plan reference**: `docs/archive/v2/v2.1/plans/v2.1.0-adoption-open-local-ai-wave.md` (sub-task 5.4)
@@ -596,7 +596,7 @@
 - **Migrated from**: v2.16#DF-44 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-45 - Live GPU layer-streaming OOM rescue is unproven
+#### DF-45 - Live GPU layer-streaming OOM rescue is unproven - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 6 - Diffusion VRAM-budget knobs (6.3)
 - **Plan reference**: `docs/archive/v2/v2.1/plans/v2.1.0-adoption-open-local-ai-wave.md` (sub-task 6.3)
@@ -609,7 +609,7 @@
 - **Migrated from**: v2.16#DF-45 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-1 - host_detect.py platform probes stay below 80% line coverage
+#### MT-1 - host_detect.py platform probes stay below 80% line coverage - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 1 - Honest host RAM and disk fields
 - **Plan reference**: `docs/archive/v2/v2.3/plans/v2.3.1-installer-field-repair.md` (1.1, 1.4)
@@ -622,7 +622,7 @@
 - **Migrated from**: v2.16#MT-1 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-46 - Hydrated Video Lab sessions do not restore Enhance eligibility
+#### DF-46 - Hydrated Video Lab sessions do not restore Enhance eligibility - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 4 - Video Lab Enhance Experience
 - **Plan reference**: `docs/archive/v2/v2.3/plans/v2.3.0-adoption-qwen-video2x-openworker.md` (T011, T013)
@@ -648,7 +648,7 @@
 - **Migrated from**: v2.16#DF-47 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-48 - Real Video2X, GPU, and packaged detection remain unmeasured
+#### DF-48 - Real Video2X, GPU, and packaged detection remain unmeasured - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 5 - Quality, Performance, and Packaging Evidence
 - **Plan reference**: `docs/archive/v2/v2.3/plans/v2.3.0-adoption-qwen-video2x-openworker.md` (T014, T015)
@@ -661,7 +661,7 @@
 - **Migrated from**: v2.16#DF-48 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### WN-1 - jsdom canvas and React act notices in Video Lab tests
+#### WN-1 - jsdom canvas and React act notices in Video Lab tests - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 4 - Video Lab Enhance Experience
 - **Plan reference**: `docs/archive/v2/v2.3/plans/v2.3.0-adoption-qwen-video2x-openworker.md` (T013)
@@ -674,7 +674,7 @@
 - **Migrated from**: v2.16#WN-1 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-49 - Release-preconditions helper script is absent
+#### DF-49 - Release-preconditions helper script is absent - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 6 - Architecture Refactor, Known-Gaps Reconciliation, and CI/CD
 - **Plan reference**: `docs/archive/v2/v2.3/plans/v2.3.0-adoption-qwen-video2x-openworker.md` (T020)
@@ -687,7 +687,7 @@
 - **Migrated from**: v2.16#DF-49 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### QG-1 - Named repository-native CI profiles are not present
+#### QG-1 - Named repository-native CI profiles are not present - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 6 - Architecture Refactor, Known-Gaps Reconciliation, and CI/CD
 - **Plan reference**: `docs/archive/v2/v2.3/plans/v2.3.0-adoption-qwen-video2x-openworker.md` (T021)
@@ -700,7 +700,7 @@
 - **Migrated from**: v2.16#QG-1 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### QG-2 - CI workflow lacks least-privilege permissions and an aggregate required check
+#### QG-2 - CI workflow lacks least-privilege permissions and an aggregate required check - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 6 - Architecture Refactor, Known-Gaps Reconciliation, and CI/CD
 - **Plan reference**: `docs/archive/v2/v2.3/plans/v2.3.0-adoption-qwen-video2x-openworker.md` (T021)
@@ -713,7 +713,7 @@
 - **Migrated from**: v2.16#QG-2 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### BG-1 (resolved) - Windows and macOS Shell Build desktop vitest failed after the v2.3.0 tag
+#### BG-1 (resolved) - Windows and macOS Shell Build desktop vitest failed after the v2.3.0 tag -- RESOLVED
 
 - **Source phase**: `/update release` (post-tag `main` Shell Build)
 - **Plan reference**: `docs/archive/v2/v2.3/plans/v2.3.0-adoption-qwen-video2x-openworker.md` (Phase 2-3 adapter/lifecycle); run [33235387928](https://github.com/bendourthe/Nexus-AI/actions/runs/33235387928)
@@ -726,7 +726,7 @@
 - **Migrated from**: v2.16#BG-1 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-2 - VideoLabPage function coverage is below 80% on the focused run
+#### MT-2 - VideoLabPage function coverage is below 80% on the focused run - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 4 - Video Lab Enhance Experience
 - **Plan reference**: `docs/archive/v2/v2.3/plans/v2.3.0-adoption-qwen-video2x-openworker.md` (Phase 4 quality gate)
@@ -739,7 +739,7 @@
 - **Migrated from**: v2.16#MT-2 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-50 - Node SEA / externalBin bundling remains deferred
+#### DF-50 - Node SEA / externalBin bundling remains deferred - MIGRATED to v2.18.0
 
 - **Source phase**: Carried into v2.2.3 Phase 1
 - **Plan reference**: `docs/archive/v2/v2.2/plans/v2.2.3-glass-orbs-and-pillar-runtime.md` (Out of scope)
@@ -752,7 +752,7 @@
 - **Migrated from**: v2.16#DF-50 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-51 - Packaged clean-VM and Explorer-launch acceptance not executed
+#### DF-51 - Packaged clean-VM and Explorer-launch acceptance not executed - MIGRATED to v2.18.0
 
 - **Source phase**: Carried into v2.2.3 Phase 1
 - **Plan reference**: `docs/archive/v2/v2.2/plans/v2.2.3-glass-orbs-and-pillar-runtime.md` (Residual risks)
@@ -765,7 +765,7 @@
 - **Migrated from**: v2.16#DF-51 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-52 - Live-GPU image and video generation soaks not executed
+#### DF-52 - Live-GPU image and video generation soaks not executed - MIGRATED to v2.18.0
 
 - **Source phase**: Carried into v2.2.3 Phase 1
 - **Plan reference**: `docs/archive/v2/v2.2/plans/v2.2.3-glass-orbs-and-pillar-runtime.md` (Residual risks, DF-4)
@@ -778,7 +778,7 @@
 - **Migrated from**: v2.16#DF-52 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-53 - CodingInput retains a separate composer implementation
+#### DF-53 - CodingInput retains a separate composer implementation - MIGRATED to v2.18.0
 
 - **Source phase**: Carried into v2.2.3 Phase 1
 - **Plan reference**: `docs/archive/v2/v2.2/plans/v2.2.3-glass-orbs-and-pillar-runtime.md` (Phase 8.1)
@@ -791,7 +791,7 @@
 - **Migrated from**: v2.16#DF-53 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-54 - Native file dialogs remain unavailable
+#### DF-54 - Native file dialogs remain unavailable -- RESOLVED
 
 - **Source phase**: Carried into v2.2.3 Phase 1
 - **Plan reference**: `docs/archive/v2/v2.2/plans/v2.2.3-glass-orbs-and-pillar-runtime.md` (Phase 6.1, Phase 8.2)
@@ -805,7 +805,7 @@
 - **Migrated from**: v2.16#DF-54 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-55 - Settings tabs are not URL-addressable
+#### DF-55 - Settings tabs are not URL-addressable - MIGRATED to v2.18.0
 
 - **Source phase**: Carried into v2.2.3 Phase 1
 - **Plan reference**: `docs/archive/v2/v2.2/plans/v2.2.3-glass-orbs-and-pillar-runtime.md` (Phase 8.2)
@@ -818,7 +818,7 @@
 - **Migrated from**: v2.16#DF-55 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-56 - Packaged macOS and Linux sidecar native-addon paths are not proven
+#### DF-56 - Packaged macOS and Linux sidecar native-addon paths are not proven - MIGRATED to v2.18.0
 
 - **Source phase**: Carried into v2.2.3 Phase 1
 - **Plan reference**: `docs/archive/v2/v2.2/plans/v2.2.3-glass-orbs-and-pillar-runtime.md` (Phase 8.2)
@@ -831,7 +831,7 @@
 - **Migrated from**: v2.16#DF-56 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-57 - CREATE_NO_WINDOW parity is N/A on macOS and Linux
+#### DF-57 - CREATE_NO_WINDOW parity is N/A on macOS and Linux - MIGRATED to v2.18.0
 
 - **Source phase**: Carried into v2.2.3 Phase 1
 - **Plan reference**: `docs/archive/v2/v2.2/plans/v2.2.3-glass-orbs-and-pillar-runtime.md` (Phase 8.4)
@@ -844,7 +844,7 @@
 - **Migrated from**: v2.16#DF-57 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-58 - Local Chatbot reply transport remains batched
+#### DF-58 - Local Chatbot reply transport remains batched - MIGRATED to v2.18.0
 
 - **Source phase**: v2.2.3 Phase 4
 - **Plan reference**: `docs/archive/v2/v2.2/plans/v2.2.3-glass-orbs-and-pillar-runtime.md` (Phase 4)
@@ -857,7 +857,7 @@
 - **Migrated from**: v2.16#DF-58 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-59 - Workspace Hub hook scripts are not executed by the desktop sidecar
+#### DF-59 - Workspace Hub hook scripts are not executed by the desktop sidecar - MIGRATED to v2.18.0
 
 - **Source phase**: v2.2.3 Phase 8 reconciliation of Phase 6
 - **Plan reference**: `docs/archive/v2/v2.2/plans/v2.2.3-glass-orbs-and-pillar-runtime.md` (Phase 6.3, Phase 8.2)
@@ -870,7 +870,7 @@
 - **Migrated from**: v2.16#DF-59 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### WN-2 - Pre-existing SIM117 in installer Complete test
+#### WN-2 - Pre-existing SIM117 in installer Complete test - MIGRATED to v2.18.0
 
 - **Source phase**: v2.2.3 Phase 7 verification
 - **Plan reference**: `docs/archive/v2/v2.2/plans/v2.2.3-glass-orbs-and-pillar-runtime.md` (7.4)
@@ -883,7 +883,7 @@
 - **Migrated from**: v2.16#WN-2 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### WN-3 - Desktop DOM suites emit known renderer-environment warnings
+#### WN-3 - Desktop DOM suites emit known renderer-environment warnings - MIGRATED to v2.18.0
 
 - **Source phase**: v2.2.3 Phase 8 verification
 - **Plan reference**: `docs/archive/v2/v2.2/plans/v2.2.3-glass-orbs-and-pillar-runtime.md` (Phase 8.5)
@@ -896,7 +896,7 @@
 - **Migrated from**: v2.16#WN-3 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-60 - Node SEA / externalBin bundling not implemented (resolution chain shipped instead)
+#### DF-60 - Node SEA / externalBin bundling not implemented (resolution chain shipped instead) - MIGRATED to v2.18.0
 
 Unchanged. Spawn now also sets `CREATE_NO_WINDOW` on Windows. The Node binary is still resolved from the installer chain, not a Tauri `externalBin`.
 
@@ -907,7 +907,7 @@ Unchanged. Spawn now also sets `CREATE_NO_WINDOW` on Windows. The Node binary is
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 - **Disposition (T123)**: Carried. The resolution chain (bundled Node runtime plus `runtime.json`) is what ships and worked on every v2.17 installed candidate; a single-executable sidecar is only worth doing if a distribution channel needs it. Next step: decide in a future packaging plan whether Node SEA or Tauri `externalBin` replaces the chain; same item as DF-68.
 
-#### DF-61 - Packaged-build acceptance legs not executed (clean-VM smoke)
+#### DF-61 - Packaged-build acceptance legs not executed (clean-VM smoke) - MIGRATED to v2.18.0
 
 A 2026-08-22 Complete-page healthcheck on this Windows host printed sidecar ok. That is not a clean-VM proof, and this coding session did not launch `nexus-shell.exe` from Explorer to confirm zero Node consoles after the flag change. Unit tests cover the flag helper.
 
@@ -918,7 +918,7 @@ A 2026-08-22 Complete-page healthcheck on this Windows host printed sidecar ok. 
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 - **Disposition (T123)**: Partly addressed: T113 exercised the clean Windows installed candidate on the qualification host. Carried for macOS and Linux, which need hosts (T109 blocker). Next step: run the packaged clean-machine smoke on macOS and Linux; same item as DF-69.
 
-#### DF-62 - Live-GPU generation smoke written but not executed
+#### DF-62 - Live-GPU generation smoke written but not executed -- RESOLVED
 
 Unchanged. Out of scope for v2.2.2.
 
@@ -929,7 +929,7 @@ Unchanged. Out of scope for v2.2.2.
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 - **Disposition (T123)**: RESOLVED in v2.17.0 Phase 9 (T114): `NEXUS_LIVE_GPU=1 node scripts/smoke/live-gpu-generation.mjs` ran on the RTX 3080 Ti Laptop host against the built sidecar and installed weights (SANA 1.6B 2K image, 234,217 PNG bytes; Wan 2.1 clip, 122,749 bytes) and printed LIVE GPU SMOKE PASSED; T114 brought the smoke up to the current protocol. Evidence: [v2.17.0-mediaqualification-evidence.json](development/v2.17.0-mediaqualification-evidence.json).
 
-#### DF-63 - CodingInput still has its own composer implementation
+#### DF-63 - CodingInput still has its own composer implementation - MIGRATED to v2.18.0
 
 Unchanged as a shared primitive. v2.2.2 restyled CodingInput to the same in-field + / icon-send contract as MediaComposer (slash autocomplete stays). The duplicated surface style objects were not extracted.
 
@@ -939,7 +939,7 @@ Unchanged as a shared primitive. v2.2.2 restyled CodingInput to the same in-fiel
 - **Migrated from**: v2.16#DF-63 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-64 remaining - no native file dialog for data transfer
+#### DF-64 remaining - no native file dialog for data transfer -- RESOLVED
 
 Unchanged. Settings > Data still takes a path string. Page padding now matches Models.
 
@@ -950,7 +950,7 @@ Unchanged. Settings > Data still takes a path string. Page padding now matches M
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 - **Disposition (T123, corrected in T127)**: Resolved in v2.17.0 by T086 (re-checked in T127): Settings > Data opens the native Save As and Open dialogs through `nativeDialogs.select` (`desktop/src/pages/settings/DataSettings.tsx`); the T123 "carried" disposition was wrong and is corrected here.
 
-#### DF-65 - Settings tabs are not URL-addressable
+#### DF-65 - Settings tabs are not URL-addressable -- RESOLVED
 
 Unchanged. Out of scope.
 
@@ -961,7 +961,7 @@ Unchanged. Out of scope.
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 - **Disposition (T123, corrected in T127)**: Resolved in v2.17.0 by T085 (re-checked in T127): each Settings tab is addressable as `/settings?tab=<id>` (`desktop/src/pages/settings/SettingsPage.tsx`, `useSearchParams`); the T123 "carried" disposition was wrong and is corrected here.
 
-#### DF-66 - Sidecar cwd + native addon on macOS .app and Linux AppImage
+#### DF-66 - Sidecar cwd + native addon on macOS .app and Linux AppImage - MIGRATED to v2.18.0
 
 Unchanged. This session did not execute a macOS `.app` or Linux AppImage install (`not_observed != absent`).
 
@@ -972,7 +972,7 @@ Unchanged. This session did not execute a macOS `.app` or Linux AppImage install
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 - **Disposition (T123)**: Carried; needs macOS and Linux hosts (T109 blocker). Next step: on a macOS .app and a Linux AppImage install, confirm the sidecar's working directory and native addon (better-sqlite3) resolve from the bundle.
 
-#### DF-67 - CREATE_NO_WINDOW / hidden Node console not applicable on macOS or Linux
+#### DF-67 - CREATE_NO_WINDOW / hidden Node console not applicable on macOS or Linux - MIGRATED to v2.18.0
 
 - **Source phase**: v2.2.2 Phase 1 / Phase 6.4
 - **Plan reference**: `docs/archive/v2/v2.2/plans/v2.2.2-ready-shell-and-studio-chrome.md` (1.1, 6.4)
@@ -985,7 +985,7 @@ Unchanged. This session did not execute a macOS `.app` or Linux AppImage install
 - **Migrated from**: v2.16#DF-67 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-68 - Node SEA / externalBin bundling not implemented (resolution chain shipped instead)
+#### DF-68 - Node SEA / externalBin bundling not implemented (resolution chain shipped instead) - MIGRATED to v2.18.0
 
 Unchanged. Spawn now sets cwd to the script directory and waits for liveness; the Node binary is still resolved from the installer chain, not a Tauri `externalBin`.
 
@@ -996,7 +996,7 @@ Unchanged. Spawn now sets cwd to the script directory and waits for liveness; th
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 - **Disposition (T123)**: Carried; same item as DF-60 (migrated twice from different source versions). Next step as DF-60.
 
-#### DF-69 - Packaged-build acceptance legs not executed (clean-VM smoke)
+#### DF-69 - Packaged-build acceptance legs not executed (clean-VM smoke) - MIGRATED to v2.18.0
 
 A 2026-08-22 rebuild of `nexus-shell.exe --healthcheck` on this Windows host printed `"sidecar":"ok"` with `catalogRows: 38` after two packaging fixes: copy `unsloth-pins.json` next to the bundle (import-time ENOENT), and fetch `better-sqlite3` for installer Node 22.11.0 (ABI 127) instead of the developer Node 24 (ABI 137). The Complete-page install of a freshly built `dist/NexusSetup.exe` is still the remaining live-install proof.
 
@@ -1007,7 +1007,7 @@ A 2026-08-22 rebuild of `nexus-shell.exe --healthcheck` on this Windows host pri
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 - **Disposition (T123)**: Carried; same item as DF-61. Next step as DF-61.
 
-#### DF-70 - Live-GPU generation smoke written but not executed
+#### DF-70 - Live-GPU generation smoke written but not executed -- RESOLVED
 
 Unchanged. Out of scope for v2.2.1.
 
@@ -1018,7 +1018,7 @@ Unchanged. Out of scope for v2.2.1.
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 - **Disposition (T123)**: RESOLVED in v2.17.0 Phase 9 (T114): `NEXUS_LIVE_GPU=1 node scripts/smoke/live-gpu-generation.mjs` ran on the RTX 3080 Ti Laptop host against the built sidecar and installed weights (SANA 1.6B 2K image, 234,217 PNG bytes; Wan 2.1 clip, 122,749 bytes) and printed LIVE GPU SMOKE PASSED; T114 brought the smoke up to the current protocol. Evidence: [v2.17.0-mediaqualification-evidence.json](development/v2.17.0-mediaqualification-evidence.json). Same item as DF-62.
 
-#### DF-71 remaining - no native file dialog for data transfer
+#### DF-71 remaining - no native file dialog for data transfer -- RESOLVED
 
 Unchanged. Settings > Data still takes a path string. Preview-and-stage import is not a full restore into final destinations.
 
@@ -1029,7 +1029,7 @@ Unchanged. Settings > Data still takes a path string. Preview-and-stage import i
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 - **Disposition (T123, corrected in T127)**: Resolved in v2.17.0 by T086; same item as DF-64 (see its corrected disposition).
 
-#### DF-72 - Settings tabs are not URL-addressable
+#### DF-72 - Settings tabs are not URL-addressable -- RESOLVED
 
 Unchanged. Out of scope.
 
@@ -1040,7 +1040,7 @@ Unchanged. Out of scope.
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 - **Disposition (T123, corrected in T127)**: Resolved in v2.17.0 by T085; same item as DF-65 (see its corrected disposition).
 
-#### DF-73 - Sidecar cwd + native addon on macOS .app and Linux AppImage
+#### DF-73 - Sidecar cwd + native addon on macOS .app and Linux AppImage - MIGRATED to v2.18.0
 
 - **Source phase**: v2.2.1 Phase 1 / Phase 5.4
 - **Plan reference**: `docs/archive/v2/v2.2/plans/v2.2.1-field-repair-and-chrome-completion.md` (5.4)
@@ -1053,7 +1053,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-73 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-74 - Node SEA / externalBin bundling not implemented (resolution chain shipped instead)
+#### DF-74 - Node SEA / externalBin bundling not implemented (resolution chain shipped instead) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 1 - Sidecar Packaging and Runtime Wiring Repair (1.2)
 - **Plan reference**: `docs/archive/v2/v2.2/plans/v2.2.0-runtime-repair-and-ux-overhaul.md` (sub-task 1.2)
@@ -1066,7 +1066,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-74 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-75 - Packaged-build acceptance legs not executed (clean-VM smoke)
+#### DF-75 - Packaged-build acceptance legs not executed (clean-VM smoke) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 1 (1.1 / 1.2 / 1.4 acceptance criteria)
 - **Plan reference**: sub-tasks 1.1, 1.2, 1.4
@@ -1079,7 +1079,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-75 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-76 - provisioner_dispatch chain remains dead code in the GUI flow
+#### DF-76 - provisioner_dispatch chain remains dead code in the GUI flow - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 1 (discovered during 1.3)
 - **Plan reference**: sub-task 1.3
@@ -1092,7 +1092,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-76 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-77 - Live-GPU generation smoke written but not executed
+#### DF-77 - Live-GPU generation smoke written but not executed - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 2 - Model Availability End to End (2.5)
 - **Plan reference**: `docs/archive/v2/v2.2/plans/v2.2.0-runtime-repair-and-ux-overhaul.md` (sub-task 2.5)
@@ -1105,7 +1105,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-77 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-78 - GPU telemetry reports no queue depth or active model
+#### DF-78 - GPU telemetry reports no queue depth or active model - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 2 (2.4)
 - **Plan reference**: sub-task 2.4
@@ -1118,7 +1118,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-78 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-79 - Ollama upgrade path reaches through to a private helper
+#### DF-79 - Ollama upgrade path reaches through to a private helper - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 2 (2.3)
 - **Plan reference**: sub-task 2.3
@@ -1131,7 +1131,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-79 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-80 [RESOLVED 2026-08-22, Phase 8] - Bundled hub snapshot is not produced by the release build yet
+#### DF-80 [RESOLVED 2026-08-22, Phase 8] - Bundled hub snapshot is not produced by the release build yet -- RESOLVED
 
 - **Source phase**: Phase 3 - Nexus-Hub Harness Provisioning (3.1)
 - **Plan reference**: `docs/archive/v2/v2.2/plans/v2.2.0-runtime-repair-and-ux-overhaul.md` (sub-task 3.1)
@@ -1144,7 +1144,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-80 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-81 - Hub tar extraction uses a minimal in-house reader
+#### DF-81 - Hub tar extraction uses a minimal in-house reader - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 3 (3.1)
 - **Plan reference**: sub-task 3.1
@@ -1157,7 +1157,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-81 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-82 [RESOLVED 2026-08-22, Phase 8] - The switch policy is wired to one submit surface, not four
+#### DF-82 [RESOLVED 2026-08-22, Phase 8] - The switch policy is wired to one submit surface, not four -- RESOLVED
 
 - **Source phase**: Phase 4 - Smart Single-GPU Model Orchestration (4.3)
 - **Plan reference**: `docs/archive/v2/v2.2/plans/v2.2.0-runtime-repair-and-ux-overhaul.md` (sub-task 4.3)
@@ -1170,7 +1170,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-82 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-83 [RESOLVED 2026-08-22, Phase 8] - The policy is not fed live residency or scheduler state
+#### DF-83 [RESOLVED 2026-08-22, Phase 8] - The policy is not fed live residency or scheduler state -- RESOLVED
 
 - **Source phase**: Phase 4 (4.1 / 4.3)
 - **Plan reference**: sub-tasks 4.1, 4.3
@@ -1183,7 +1183,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-83 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-84 [RESOLVED 2026-08-22, Phase 8] - Cross-model orchestration is not wired to the real agent tools
+#### DF-84 [RESOLVED 2026-08-22, Phase 8] - Cross-model orchestration is not wired to the real agent tools -- RESOLVED
 
 - **Source phase**: Phase 4 (4.2)
 - **Plan reference**: sub-task 4.2
@@ -1196,7 +1196,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-84 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-85 [RESOLVED 2026-08-22, Phase 8] - The chat rail is not yet the chat-first session history (5.2)
+#### DF-85 [RESOLVED 2026-08-22, Phase 8] - The chat rail is not yet the chat-first session history (5.2) -- RESOLVED
 
 - **Source phase**: Phase 5 - Local Chatbot Rebuild (5.2)
 - **Plan reference**: `docs/archive/v2/v2.2/plans/v2.2.0-runtime-repair-and-ux-overhaul.md` (sub-task 5.2)
@@ -1209,7 +1209,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-85 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-86 [RESOLVED 2026-08-22, Phase 8] - Auto-titling is implemented end to end but not called on first send
+#### DF-86 [RESOLVED 2026-08-22, Phase 8] - Auto-titling is implemented end to end but not called on first send -- RESOLVED
 
 - **Source phase**: Phase 5 (5.3)
 - **Plan reference**: sub-task 5.3
@@ -1222,7 +1222,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-86 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-87 - CodingInput still has its own composer implementation
+#### DF-87 - CodingInput still has its own composer implementation - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 5 (5.4)
 - **Plan reference**: sub-task 5.4 ("Update CodingInput to reuse the same base composer")
@@ -1235,7 +1235,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-87 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-88 - Token aliases added rather than call sites migrated
+#### DF-88 - Token aliases added rather than call sites migrated - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 6 - Shell UI Modernization (6.4)
 - **Plan reference**: `docs/archive/v2/v2.2/plans/v2.2.0-runtime-repair-and-ux-overhaul.md` (sub-task 6.4)
@@ -1248,7 +1248,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-88 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-89 [PARTIALLY RESOLVED 2026-08-22, Phase 8] - Data transfer has no IPC surface or file dialogs yet
+#### DF-89 [PARTIALLY RESOLVED 2026-08-22, Phase 8] - Data transfer has no IPC surface or file dialogs yet - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 7 - Settings modernization and data transfer (7.4)
 - **Plan reference**: `docs/archive/v2/v2.2/plans/v2.2.0-runtime-repair-and-ux-overhaul.md` (sub-task 7.4)
@@ -1262,7 +1262,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-89 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-90 - Settings tabs are still not URL-addressable
+#### DF-90 - Settings tabs are still not URL-addressable - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 7 (7.2)
 - **Plan reference**: sub-task 7.2
@@ -1275,7 +1275,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-90 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-3 - Studio backend-down banner not covered by a page-level test
+#### MT-3 - Studio backend-down banner not covered by a page-level test - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 2 (2.2)
 - **Plan reference**: sub-task 2.2
@@ -1303,7 +1303,7 @@ Unchanged. Out of scope.
 
 - **Resolution**: Phase 1 adds the real bundled-main process regression. Node 22.11.0 and Node 24.13.0 each observe configured values and the actual boot log before the entry point first runtime constructor; missing/malformed contracts remain unset. Omitting the call site in a private control fails. [Source-bound evidence](development/v2.17.0-stabilize1-evidence.json). Runtime construction, GPU, model quality and complete startup are not claimed by this coverage proof.
 
-#### MT-5 - Complete-page health detail line untested
+#### MT-5 - Complete-page health detail line untested - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 1 (1.4)
 - **Plan reference**: sub-task 1.4
@@ -1316,7 +1316,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#MT-5 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-91 - Packaged v2.2.9 chrome and catalog surfaces are unproven
+#### DF-91 - Packaged v2.2.9 chrome and catalog surfaces are unproven - MIGRATED to v2.18.0
 
 - **Source phase**: v2.2.9 Phases 1-6
 - **Plan reference**: `docs/archive/v2/v2.2/plans/v2.2.9-field-chrome-catalog-and-generate.md` (Operator field checklist)
@@ -1329,7 +1329,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-91 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### WN-4 - Root vitest run mutates the memory-tier benchmark fixture
+#### WN-4 - Root vitest run mutates the memory-tier benchmark fixture - MIGRATED to v2.18.0
 
 - **Source phase**: v2.2.9 Phases 1-6 verification
 - **Plan reference**: `docs/archive/v2/v2.2/plans/v2.2.9-field-chrome-catalog-and-generate.md` (Phase 7.7); commit `f7120ae`
@@ -1342,7 +1342,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#WN-4 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### WN-5 - Desktop suite 5000ms-timeout flakes under host load
+#### WN-5 - Desktop suite 5000ms-timeout flakes under host load - MIGRATED to v2.18.0
 
 - **Source phase**: v2.2.9 Phases 1-6 verification
 - **Plan reference**: WN-2 class (`docs/archive/v2/v2.2/plans/v2.2.3-glass-orbs-and-pillar-runtime.md` Phase 8.5)
@@ -1355,7 +1355,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#WN-5 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-6 - Per-phase line coverage was not measured this cycle
+#### MT-6 - Per-phase line coverage was not measured this cycle - MIGRATED to v2.18.0
 
 - **Source phase**: v2.2.9 Phases 1-6
 - **Plan reference**: `docs/archive/v2/v2.2/plans/v2.2.9-field-chrome-catalog-and-generate.md` (phase stability gates)
@@ -1368,7 +1368,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#MT-6 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-92 - Typed diffusion error kinds are prose-only across the wire
+#### DF-92 - Typed diffusion error kinds are prose-only across the wire - MIGRATED to v2.18.0
 
 - **Source phase**: v2.2.9 Phase 7 (Goal-vs-codebase review finding on Phase 4)
 - **Plan reference**: `docs/archive/v2/v2.2/plans/v2.2.9-field-chrome-catalog-and-generate.md` (Phase 4.1)
@@ -1381,7 +1381,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-92 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-93 - Raw Tauri desktop bundles are not self-contained release artifacts
+#### DF-93 - Raw Tauri desktop bundles are not self-contained release artifacts - MIGRATED to v2.18.0
 
 - **Source phase**: v2.2.9 release preparation
 - **Plan reference**: release packaging audit; carried architectural gap DF-1 from v2.2.0
@@ -1394,7 +1394,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-93 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-7 - Publisher map and Agentic-pill guard have no cross-language parity test
+#### MT-7 - Publisher map and Agentic-pill guard have no cross-language parity test - MIGRATED to v2.18.0
 
 - **Source phase**: v2.2.9 Phase 7 (Goal-vs-codebase review finding on Phase 5)
 - **Plan reference**: `docs/archive/v2/v2.2/plans/v2.2.9-field-chrome-catalog-and-generate.md` (Phase 5.1, WN-7 discipline)
@@ -1407,7 +1407,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#MT-7 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-94 - Agents folders are a local overlay, not sidecar schema
+#### DF-94 - Agents folders are a local overlay, not sidecar schema - MIGRATED to v2.18.0
 
 - **Source phase**: v2.2.8 Phase 2
 - **Plan reference**: `docs/archive/v2/v2.2/plans/v2.2.8-working-local-studio.md` (Phase 2.1, folders optional)
@@ -1420,7 +1420,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-94 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-95 - Packaged Settings vs installer Models identity is unproven
+#### DF-95 - Packaged Settings vs installer Models identity is unproven - MIGRATED to v2.18.0
 
 - **Source phase**: v2.2.8 Phase 4
 - **Plan reference**: `docs/archive/v2/v2.2/plans/v2.2.8-working-local-studio.md` (Phase 4 Stability Gate)
@@ -1433,7 +1433,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-95 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-96 - Packaged Settings and installer Context chips are unproven
+#### DF-96 - Packaged Settings and installer Context chips are unproven - MIGRATED to v2.18.0
 
 - **Source phase**: v2.2.7 Phase 1
 - **Plan reference**: `docs/archive/v2/v2.2/plans/v2.2.7-context-meter-and-transcript-chrome.md` (Phase 1)
@@ -1446,7 +1446,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-96 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-97 - Live Ollama usage and thinking fields are unproven
+#### DF-97 - Live Ollama usage and thinking fields are unproven - MIGRATED to v2.18.0
 
 - **Source phase**: v2.2.7 Phase 2
 - **Plan reference**: `docs/archive/v2/v2.2/plans/v2.2.7-context-meter-and-transcript-chrome.md` (Phase 2)
@@ -1459,7 +1459,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-97 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-98 - Packaged four-tab Context meter and 80% CTA are unproven
+#### DF-98 - Packaged four-tab Context meter and 80% CTA are unproven - MIGRATED to v2.18.0
 
 - **Source phase**: v2.2.7 Phase 3
 - **Plan reference**: `docs/archive/v2/v2.2/plans/v2.2.7-context-meter-and-transcript-chrome.md` (Phase 3)
@@ -1472,7 +1472,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-98 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-99 - Packaged transcript date, time, and token chrome is unproven
+#### DF-99 - Packaged transcript date, time, and token chrome is unproven - MIGRATED to v2.18.0
 
 - **Source phase**: v2.2.7 Phase 4
 - **Plan reference**: `docs/archive/v2/v2.2/plans/v2.2.7-context-meter-and-transcript-chrome.md` (Phase 4)
@@ -1485,7 +1485,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-99 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### WN-6 - Context chip formatters are duplicated across TypeScript and Python
+#### WN-6 - Context chip formatters are duplicated across TypeScript and Python - MIGRATED to v2.18.0
 
 - **Source phase**: v2.2.7 Phase 1
 - **Plan reference**: `docs/archive/v2/v2.2/plans/v2.2.7-context-meter-and-transcript-chrome.md` (T002)
@@ -1498,7 +1498,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#WN-6 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-100 - Packaged Explorer launch is unproven
+#### DF-100 - Packaged Explorer launch is unproven - MIGRATED to v2.18.0
 
 - **Source phase**: carried from v2.2.5
 - **Plan reference**: `docs/archive/v2/v2.2/plans/v2.2.6-session-memory-and-studio-history.md` (Phase 6.2)
@@ -1511,7 +1511,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-100 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-101 - Live GPU image/video generate is unproven
+#### DF-101 - Live GPU image/video generate is unproven - MIGRATED to v2.18.0
 
 - **Source phase**: carried from v2.2.5
 - **Plan reference**: `docs/archive/v2/v2.2/plans/v2.2.6-session-memory-and-studio-history.md` (operator field checklist)
@@ -1524,7 +1524,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-101 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-102 - Packaged session persist (quit/reopen) is unproven
+#### DF-102 - Packaged session persist (quit/reopen) is unproven - MIGRATED to v2.18.0
 
 - **Source phase**: v2.2.6 Phases 1-5
 - **Plan reference**: `docs/archive/v2/v2.2/plans/v2.2.6-session-memory-and-studio-history.md` (Phase 6.2)
@@ -1537,7 +1537,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-102 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-103 - Video remount cannot restore `continueFrom`
+#### DF-103 - Video remount cannot restore `continueFrom` - MIGRATED to v2.18.0
 
 - **Source phase**: v2.2.6 Phase 3
 - **Plan reference**: `docs/archive/v2/v2.2/plans/v2.2.6-session-memory-and-studio-history.md` (Phase 3)
@@ -1550,7 +1550,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-103 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-104 - Agents resume does not restore tool-call cards
+#### DF-104 - Agents resume does not restore tool-call cards - MIGRATED to v2.18.0
 
 - **Source phase**: v2.2.6 Phase 4
 - **Plan reference**: `docs/archive/v2/v2.2/plans/v2.2.6-session-memory-and-studio-history.md` (Phase 4)
@@ -1563,7 +1563,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-104 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-105 - Packaged Explorer launch is unproven
+#### DF-105 - Packaged Explorer launch is unproven - MIGRATED to v2.18.0
 
 - **Source phase**: carried from v2.2.4
 - **Plan reference**: `docs/archive/v2/v2.2/plans/v2.2.5-first-successful-generation.md` (Phase 6.2)
@@ -1576,7 +1576,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-105 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-106 - Live GPU image/video generate is unproven
+#### DF-106 - Live GPU image/video generate is unproven - MIGRATED to v2.18.0
 
 - **Source phase**: v2.2.5 Phase 2
 - **Plan reference**: `docs/archive/v2/v2.2/plans/v2.2.5-first-successful-generation.md` (Phase 2 field gate)
@@ -1589,7 +1589,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-106 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-107 - Packaged Hub Update against a live git clone is not executed
+#### DF-107 - Packaged Hub Update against a live git clone is not executed - MIGRATED to v2.18.0
 
 - **Source phase**: v2.2.4 Phase 6 / 7
 - **Plan reference**: `docs/archive/v2/v2.2/plans/v2.2.4-chatbot-first-and-runtime-honesty.md` (Phase 6 residual, Phase 7.2)
@@ -1602,7 +1602,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-107 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-108 - Unix installer complete-path snapshot write is not proven
+#### DF-108 - Unix installer complete-path snapshot write is not proven - MIGRATED to v2.18.0
 
 - **Source phase**: v2.2.4 Phase 7
 - **Plan reference**: `docs/archive/v2/v2.2/plans/v2.2.4-chatbot-first-and-runtime-honesty.md` (Phase 7.4)
@@ -1615,7 +1615,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-108 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-8 - Packaged transcript gutters and pill glow are not observed
+#### MT-8 - Packaged transcript gutters and pill glow are not observed - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 1 - Transcript Gutters and Thinking Pill
 - **Impact**: The gutter is proven as one `paddingInline` on the list with no downstream inset, and list, row, and pending are all overflow-visible. jsdom does not lay out a packaged transcript, so whether the glow is uncropped at 100% and 150% zoom is not observed here.
@@ -1628,7 +1628,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#MT-8 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-9 - Packaged hairline centering and title inset are not observed
+#### MT-9 - Packaged hairline centering and title inset are not observed - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 2 - History Hairline, Title Inset, and Bulk Actions
 - **Impact**: Tests pin one symmetric `marginBlock` on the rule, zero padding-top on the tree header, and a chat title as the first node after the selection rail. Pixel spacing in a packaged window is not observed here. Archive All and Delete All are proven against an in-memory client, including chats inside collapsed folders, but not against the real IPC store.
@@ -1641,7 +1641,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#MT-9 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-10 - Packaged NVIDIA restyle identity is not observed
+#### MT-10 - Packaged NVIDIA restyle identity is not observed - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 3 - Image Restyle Identity on the GPU
 - **Impact**: Four contributors are fixed and each is pinned by a test: the parser accepts trailing punctuation, the send always resolves to img2img with the identity prompt or fails closed, strength 0 survives, the seed is forwarded, and a pipeline that echoes its source raises `unchanged-output`. Whether a real SANA/SDXL img2img at strength 0.85 produces black fur on this host is not observed here.
@@ -1654,7 +1654,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#MT-10 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-11 - Live SANA import on the 0.36.0 pin is not observed
+#### MT-11 - Live SANA import on the 0.36.0 pin is not observed - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 4 - SANA Family Diffusers Pin
 - **Impact**: 0.36.0 was verified from published wheels to contain the SANA video pipeline modules and to export both class names, and to declare no torch or transformers upper bound. `from diffusers import SanaPipeline, SanaVideoPipeline` has not been executed in a provisioned venv, because Diffusers resolves pipelines lazily and the probe needs the full media runtime.
@@ -1667,7 +1667,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#MT-11 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-12 - Packaged generation liveness is not observed
+#### MT-12 - Packaged generation liveness is not observed - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 5 - Generation Liveness and Studio Captions
 - **Impact**: The reader is proven to answer `health` while a job is inside its handler, heartbeats are proven to emit and stop, and a pending studio orb is proven unpaused. Whether the packaged freeze is fully explained by the blocked reader, or partly by GPU compositor starvation on a 16 GB laptop, is not established. No headroom value was changed, deliberately, because there is no evidence for choosing one.
@@ -1680,7 +1680,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#MT-12 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-13 - Packaged Settings density is not observed
+#### MT-13 - Packaged Settings density is not observed - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 6 - Settings Models Density and Details
 - **Impact**: Tests pin search inside the tab row container, a centered horizontal action row, no card min-height, split pill label/value colours, and Best for as bullets. Real-viewport card height and wrap behaviour at the packaged Settings width are not observed here.
@@ -1693,7 +1693,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#MT-13 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### QG-3 - Develop-targeted pull requests now run the full merge-result gate (resolved)
+#### QG-3 - Develop-targeted pull requests now run the full merge-result gate (resolved) -- RESOLVED
 
 - **Resolved**: 2026-08-31 in Phase 7, with explicit operator approval.
 - **Evidence**: Carried from v2.4.3 QG-5. Every substantive workflow filtered `pull_request` to `main`, so PR 58 (which targets `develop`) ran only commitlint: the push trigger tested the branch head, but the merge result was never tested. `develop` was added to the `pull_request.branches` filter of `ci.yml`, `shell-build.yml`, `installer-tests.yml`, `coverage-diff.yml`, and `pr-quality.yml`; no job logic changed. Confirmed by observation, not assertion: `gh pr checks 58` now reports 42 pass, 1 skipping (path-gated `init.ps1`), 0 fail on head `4b1771da`, against a pull request that previously ran one check.
@@ -1704,7 +1704,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#QG-3 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-14 - Packaged installer two-column layout and Unsloth lock are not observed
+#### MT-14 - Packaged installer two-column layout and Unsloth lock are not observed - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 1 - Installer Two-Column Layout and Unsloth Lock
 - **Plan reference**: [v2.4.3-field-density-identity-and-runtime.md](../../../archive/v2/v2.4/plans/v2.4.3-field-density-identity-and-runtime.md) T001 / 1.1
@@ -1717,7 +1717,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#MT-14 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-15 - Hairline pixels and delete-dialog centering are not proven in jsdom
+#### MT-15 - Hairline pixels and delete-dialog centering are not proven in jsdom - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 2 - History Chrome, Selection, Titles, and Delete Overlay
 - **Plan reference**: [v2.4.3-field-density-identity-and-runtime.md](../../../archive/v2/v2.4/plans/v2.4.3-field-density-identity-and-runtime.md) T007 / 2.1
@@ -1730,7 +1730,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#MT-15 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-16 - Thinking-pill glow pixel containment is not proven in jsdom
+#### MT-16 - Thinking-pill glow pixel containment is not proven in jsdom - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 3 - Thinking Pill Geometry
 - **Plan reference**: [v2.4.3-field-density-identity-and-runtime.md](../../../archive/v2/v2.4/plans/v2.4.3-field-density-identity-and-runtime.md) T013 / 3.1
@@ -1743,7 +1743,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#MT-16 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-17 - Packaged Settings compact-card nowrap and icon colors are not observed
+#### MT-17 - Packaged Settings compact-card nowrap and icon colors are not observed - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 4 - Settings Models Compact Cards
 - **Plan reference**: [v2.4.3-field-density-identity-and-runtime.md](../../../archive/v2/v2.4/plans/v2.4.3-field-density-identity-and-runtime.md) T016 / 4.1
@@ -1756,7 +1756,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#MT-17 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-18 - Packaged Agents picker order and empty-session default are not observed
+#### MT-18 - Packaged Agents picker order and empty-session default are not observed - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 5 - Shared Picker Rank and Default
 - **Plan reference**: [v2.4.3-field-density-identity-and-runtime.md](../../../archive/v2/v2.4/plans/v2.4.3-field-density-identity-and-runtime.md) T020 / 5.1
@@ -1769,7 +1769,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#MT-18 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-19 - Packaged NVIDIA restyle identity is not observed
+#### MT-19 - Packaged NVIDIA restyle identity is not observed - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 6 - Image Restyle Identity
 - **Plan reference**: [v2.4.3-field-density-identity-and-runtime.md](../../../archive/v2/v2.4/plans/v2.4.3-field-density-identity-and-runtime.md) T024 / 6.1
@@ -1782,7 +1782,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#MT-19 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-20 - Packaged NVIDIA SANA-Video clip is not observed
+#### MT-20 - Packaged NVIDIA SANA-Video clip is not observed - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 7 - SANA-Video Layout and Executor
 - **Plan reference**: [v2.4.3-field-density-identity-and-runtime.md](../../../archive/v2/v2.4/plans/v2.4.3-field-density-identity-and-runtime.md) T028 / 7.1
@@ -1795,7 +1795,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#MT-20 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-21 - Thinking-pill pixel containment is not proven in jsdom layout
+#### MT-21 - Thinking-pill pixel containment is not proven in jsdom layout - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 1 - Sidebar History Host and Shared Chrome
 - **Plan reference**: [v2.4.2-field-ui-history-and-generation.md](../../../archive/v2/v2.4/plans/v2.4.2-field-ui-history-and-generation.md) T005 / 1.5
@@ -1808,7 +1808,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#MT-21 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-22 - Composer stick-to-bottom is proven on a mocked scroller, not a live pane
+#### MT-22 - Composer stick-to-bottom is proven on a mocked scroller, not a live pane - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 2 - Transcript Honesty
 - **Plan reference**: [v2.4.2-field-ui-history-and-generation.md](../../../archive/v2/v2.4/plans/v2.4.2-field-ui-history-and-generation.md) T009 / 2.1
@@ -1821,7 +1821,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#MT-22 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-23 - Packaged img2img identity for "Make that puppy black" is not observed
+#### MT-23 - Packaged img2img identity for "Make that puppy black" is not observed - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 3 - Image Follow-up Identity
 - **Plan reference**: [v2.4.2-field-ui-history-and-generation.md](../../../archive/v2/v2.4/plans/v2.4.2-field-ui-history-and-generation.md) T016 / 3.1
@@ -1834,7 +1834,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#MT-23 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-24 - Packaged empty-video fail-closed is not observed
+#### MT-24 - Packaged empty-video fail-closed is not observed - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 4 - Video Fail-Closed Output
 - **Plan reference**: [v2.4.2-field-ui-history-and-generation.md](../../../archive/v2/v2.4/plans/v2.4.2-field-ui-history-and-generation.md) T020 / 4.1
@@ -1847,7 +1847,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#MT-24 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-25 - Settings Models density is not proven on a real viewport
+#### MT-25 - Settings Models density is not proven on a real viewport - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 5 - Settings Models Density
 - **Plan reference**: [v2.4.2-field-ui-history-and-generation.md](../../../archive/v2/v2.4/plans/v2.4.2-field-ui-history-and-generation.md) T024 / 5.1
@@ -1860,7 +1860,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#MT-25 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-26 - Live installer VRAM / Unsloth / VS Code merge is not observed
+#### MT-26 - Live installer VRAM / Unsloth / VS Code merge is not observed - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 6 - Installer VRAM, Unsloth, and VS Code Merge
 - **Plan reference**: [v2.4.2-field-ui-history-and-generation.md](../../../archive/v2/v2.4/plans/v2.4.2-field-ui-history-and-generation.md) T028 / 6.1
@@ -1873,7 +1873,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#MT-26 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-109 - Reasoning disclosure is not observed with a thinking-capable local model
+#### DF-109 - Reasoning disclosure is not observed with a thinking-capable local model - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 3 and Phase 8 human testing
 - **Plan reference**: Phase 8.7 operator item 6
@@ -1886,7 +1886,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-109 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-110 - Archive, delete, reset, and restore are not observed across all four pillars
+#### DF-110 - Archive, delete, reset, and restore are not observed across all four pillars - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 4 and Phase 8 human testing
 - **Plan reference**: Phase 8.7 operator item 7
@@ -1899,7 +1899,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-110 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-111 - Installer/Settings visual parity and live disk-meter change are not observed
+#### DF-111 - Installer/Settings visual parity and live disk-meter change are not observed - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 5 and Phase 8 human testing
 - **Plan reference**: Phase 8.7 operator item 8
@@ -1912,7 +1912,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-111 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-112 - Native folder pickers outside Windows are not observed
+#### DF-112 - Native folder pickers outside Windows are not observed - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 7
 - **Plan reference**: Phase 8.7 operator item 9
@@ -1925,7 +1925,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-112 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-113 - Windows multi-root OS sandbox confinement remains partial
+#### DF-113 - Windows multi-root OS sandbox confinement remains partial - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 6 and Phase 8 human testing
 - **Plan reference**: Phase 8.7 operator item 9
@@ -1938,7 +1938,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-113 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### QG-4 - Indexed skill catalog paths remain absent from this checkout
+#### QG-4 - Indexed skill catalog paths remain absent from this checkout - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 8 architecture, known-gaps, docs layout, and CI reconciliation; generation-recovery Phase 7
 - **Plan reference**: Phase 8.1-8.5 and generation-recovery T089-T093
@@ -1951,7 +1951,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#QG-4 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### QG-5 - Develop-targeted pull requests miss several merge-result workflows
+#### QG-5 - Develop-targeted pull requests miss several merge-result workflows - MIGRATED to v2.18.0
 
 - **Source phase**: Generation-recovery Phase 7 terminal CI comparison
 - **Plan reference**: T093
@@ -1964,7 +1964,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#QG-5 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### QG-6 - Model-prompting freshness helper is absent
+#### QG-6 - Model-prompting freshness helper is absent - MIGRATED to v2.18.0
 
 - **Source phase**: Generation-recovery Phase 7 advisory governance check
 - **Plan reference**: implement-phase 9.0 duty 8
@@ -1977,7 +1977,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#QG-6 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-114 - Packaged Windows clean and repair installer behavior is not observed
+#### DF-114 - Packaged Windows clean and repair installer behavior is not observed - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 1 and Phase 8 human testing
 - **Plan reference**: Phase 8.7 operator items 1-3
@@ -1990,7 +1990,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-114 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-115 - Wan and SDXL are not re-smoked on the new Diffusers pin
+#### DF-115 - Wan and SDXL are not re-smoked on the new Diffusers pin - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 4 - SANA Family Diffusers Pin
 - **Impact**: The pin change touches every Image and Video model on the host, not only SANA. Nothing in the automated suites exercises a real pipeline load, so a regression in Wan or SDXL under 0.36.0 would not be caught locally.
@@ -2003,7 +2003,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-115 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### QG-7 - No end-to-end run against a real GPU job
+#### QG-7 - No end-to-end run against a real GPU job - MIGRATED to v2.18.0
 
 - **Source**: this cycle, all rounds
 - **Impact**: Every change is verified by typecheck, lint, build, unit tests and a rendered screenshot harness. NONE of it has been exercised against a live generation on the operator's hardware. Specifically, the capability caps have not been observed PREVENTING a real failure, only shown to produce the right option lists.
@@ -2016,7 +2016,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#QG-7 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### NI-1 - The two model registries are not tested against each other
+#### NI-1 - The two model registries are not tested against each other - MIGRATED to v2.18.0
 
 - **Source**: v2.4.9 Phase 1 (sub-task 1.1)
 - **Plan reference**: [v2.4.9 plan](../../../archive/v2/v2.4/plans/v2.4.9-adoption-voicestudio-field-discipline.md), Phase 1; recorded as OQ-1 to OQ-4 in [docs/reference/model-acceptance.md](../../../reference/model-acceptance.md)
@@ -2032,7 +2032,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#NI-1 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-27 - The standards judge was never dispatched through the agent registry
+#### MT-27 - The standards judge was never dispatched through the agent registry - MIGRATED to v2.18.0
 
 - **Source**: v2.4.9 Phase 1 (sub-task 1.4)
 - **Plan reference**: [v2.4.9 plan](../../../archive/v2/v2.4/plans/v2.4.9-adoption-voicestudio-field-discipline.md), Phase 1 Verification Expectation
@@ -2047,7 +2047,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#MT-27 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-116 - `prompt-*` budget checks still do not cover `.claude/`
+#### DF-116 - `prompt-*` budget checks still do not cover `.claude/` - MIGRATED to v2.18.0
 
 - **Source**: v2.4.9 Phase 1 (sub-task 1.2), confirming pre-existing gap 10.N.H
 - **Plan reference**: [v2.4.9 plan](../../../archive/v2/v2.4/plans/v2.4.9-adoption-voicestudio-field-discipline.md), Phase 1; required by AGENTS.md "## Claude Code addenda"
@@ -2063,7 +2063,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-116 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### BG-2 - 216 stale relative links in the living `docs/DEVLOG.md`
+#### BG-2 - 216 stale relative links in the living `docs/DEVLOG.md` - MIGRATED to v2.18.0
 
 - **Source**: v2.4.9 Phase 1 (sub-task 1.4 link verification)
 - **Plan reference**: [v2.4.9 plan](../../../archive/v2/v2.4/plans/v2.4.9-adoption-voicestudio-field-discipline.md), Phase 1; surfaced incidentally while verifying this phase's own links
@@ -2079,7 +2079,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#BG-2 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### BG-3 - `npm audit (production deps)` is red, and `sharp` has no fix
+#### BG-3 - `npm audit (production deps)` is red, and `sharp` has no fix - MIGRATED to v2.18.0
 
 - **Source**: v2.4.9 Phase 2 (sub-task 2.5, while selecting required checks)
 - **Plan reference**: [v2.4.9 plan](../../../archive/v2/v2.4/plans/v2.4.9-adoption-voicestudio-field-discipline.md), Phase 2
@@ -2095,7 +2095,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#BG-3 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### QG-8 - Two gating checks are not yet in the required-check set
+#### QG-8 - Two gating checks are not yet in the required-check set - MIGRATED to v2.18.0
 
 - **Source**: v2.4.9 Phase 2 (sub-task 2.5)
 - **Plan reference**: [v2.4.9 plan](../../../archive/v2/v2.4/plans/v2.4.9-adoption-voicestudio-field-discipline.md), Phase 2, D2
@@ -2110,7 +2110,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#QG-8 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### QG-9 - Required checks are 17 individual contexts, not an aggregate gate
+#### QG-9 - Required checks are 17 individual contexts, not an aggregate gate - MIGRATED to v2.18.0
 
 - **Source**: v2.4.9 Phase 2 (sub-task 2.5)
 - **Plan reference**: [v2.4.9 plan](../../../archive/v2/v2.4/plans/v2.4.9-adoption-voicestudio-field-discipline.md), Phase 5.5 terminal CI/CD reconciliation
@@ -2126,7 +2126,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#QG-9 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-117 - The feature inventory covers two README regions, not the whole file
+#### DF-117 - The feature inventory covers two README regions, not the whole file - MIGRATED to v2.18.0
 
 - **Source**: v2.4.9 Phase 3 (sub-task 3.1, decision D3 part B)
 - **Plan reference**: [v2.4.9 plan](../../../archive/v2/v2.4/plans/v2.4.9-adoption-voicestudio-field-discipline.md), Phase 3; contract in [docs/reference/feature-inventory.md](../../../reference/feature-inventory.md)
@@ -2142,7 +2142,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-117 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### NI-2 - Crash classes were not derived from data, because there is no data
+#### NI-2 - Crash classes were not derived from data, because there is no data - MIGRATED to v2.18.0
 
 - **Source**: v2.4.9 Phase 4 (sub-task 4.2)
 - **Plan reference**: [v2.4.9 plan](../../../archive/v2/v2.4/plans/v2.4.9-adoption-voicestudio-field-discipline.md), Phase 4
@@ -2158,7 +2158,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#NI-2 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-118 - The crash-class report is operator-run, not scheduled
+#### DF-118 - The crash-class report is operator-run, not scheduled - MIGRATED to v2.18.0
 
 - **Source**: v2.4.9 Phase 4 (sub-task 4.3)
 - **Plan reference**: [v2.4.9 plan](../../../archive/v2/v2.4/plans/v2.4.9-adoption-voicestudio-field-discipline.md), Phase 4
@@ -2174,7 +2174,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-118 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### BG-4 - `core/storage/StorageMigration.ts` outlived its own removal note
+#### BG-4 - `core/storage/StorageMigration.ts` outlived its own removal note - MIGRATED to v2.18.0
 
 - **Source**: v2.4.9 Phase 5 (sub-task 5.1, architecture refactor)
 - **Plan reference**: [v2.4.9 plan](../../../archive/v2/v2.4/plans/v2.4.9-adoption-voicestudio-field-discipline.md), Phase 5.1, which predicted this finding by name
@@ -2190,7 +2190,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#BG-4 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-28 - `video2x-adapter.test.ts` is flaky under full-suite load
+#### MT-28 - `video2x-adapter.test.ts` is flaky under full-suite load - MIGRATED to v2.18.0
 
 - **Source**: this cycle, observed while re-establishing the test baseline
 - **Impact**: One case in `desktop/tests/video2x-adapter.test.ts` fails intermittently in a FULL `vitest run` (2 of 3 runs) and passes every time the file runs alone. It imports nothing changed this cycle (`node:crypto`, `fs`, `path`, `SettingsStore`, a temp-dir helper), was last touched in v2.3.0, and uses real filesystem temp directories with timing-sensitive waits - consistent with temp-dir or scheduling contention on Windows under parallel load. It is therefore a pre-existing test-quality defect, not a regression, but it means the "36-failure baseline" for this host is really "36 plus an intermittent 37th".
@@ -2203,7 +2203,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#MT-28 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### BG-5 - Two catalog video entries declare an incoherent frame budget
+#### BG-5 - Two catalog video entries declare an incoherent frame budget - MIGRATED to v2.18.0
 
 - **Source**: this cycle, MT-8's new catalog assertion
 - **Impact**: `longcat-video-avatar-1.5` and `sana-video-2b-720p` both declare `maxVideoFrames: 8` with `maxVideoSeconds: 8` - one frame per second, which is not a video. The two Wan entries are coherent by contrast (121/5 is 24 fps, 81/5 is 16 fps), so the field is meaningful where it was filled in properly and a placeholder here. The capability map keeps conservative hand-set values for the two, and the test carries a named allowlist so a correction (or a new model with the same placeholder) fails loudly rather than passing.
@@ -2216,7 +2216,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#BG-5 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### BG-6 - Three SANA ControlNet repos are gated, so they can be neither pinned nor downloaded
+#### BG-6 - Three SANA ControlNet repos are gated, so they can be neither pinned nor downloaded - MIGRATED to v2.18.0
 
 - **Source**: this cycle, BG-12's pin sweep
 - **Impact**: `Efficient-Large-Model/SANA-ControlNet-{Canny,Depth,Pose}` return HTTP 401 on the model-info endpoint itself, not 404, so the repos exist but require Hugging Face credentials. Their three weight files are the last unpinned entries (3 of 107). The wider consequence is not the pin: if a user ever enables one of these ControlNets, the DOWNLOAD will 401 too. They are `type: controlnet` with no `task`, so they do not appear in the model picker and no user has hit this yet.
@@ -2229,7 +2229,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#BG-6 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-29 - Packaged token label is not observed
+#### MT-29 - Packaged token label is not observed - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 1 - Token split
 - **Impact**: Tests pin the screenshot case (215 thinking bytes, 32 reply bytes, `eval_count: 72` -> 63 / 9) and the sum invariant. No packaged turn has been observed since.
@@ -2242,7 +2242,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#MT-29 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-30 - Packaged composer dismissal and Persona chrome are not observed
+#### MT-30 - Packaged composer dismissal and Persona chrome are not observed - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 2
 - **Impact**: jsdom pointer and Escape events prove the hook; a real Tauri webview pointer has not.
@@ -2255,7 +2255,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#MT-30 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-31 - Packaged Sessions title is not observed on all four pillars
+#### MT-31 - Packaged Sessions title is not observed on all four pillars - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 3
 - **Impact**: Tests pin copy and tokens on FolderTree and both studio panes; the packaged Agents pane title is asserted only through CodingPage copy.
@@ -2268,7 +2268,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#MT-31 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-32 - Packaged Settings card is not compared against the packaged installer picker side by side
+#### MT-32 - Packaged Settings card is not compared against the packaged installer picker side by side - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 4
 - **Impact**: Parity is asserted on values (tab order, colors, pill order) and on structure, not on rendered pixels. Font family differs by platform (Qt `FONT_PRIMARY` vs. the app's `--font-sans` stack) and is not asserted.
@@ -2281,7 +2281,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#MT-32 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-33 - Packaged picker order and default are not observed after a fresh snapshot
+#### MT-33 - Packaged picker order and default are not observed after a fresh snapshot - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 5
 - **Impact**: The desktop rule is proven against the stale on-disk snapshot; the installer's corrected writer is proven in pytest. The two have not been observed together on the operator host.
@@ -2294,7 +2294,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#MT-33 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-34 - Packaged Phase 7 card cluster and collapsible groups are not observed
+#### MT-34 - Packaged Phase 7 card cluster and collapsible groups are not observed - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 7 (added 2026-09-07)
 - **Impact**: Tests pin size-then-action in the title row, the absence of star / checkmark / action row, the three headings with counts, collapse per tab, and disabled incompatible cards. None of it has rendered in the packaged desktop.
@@ -2307,7 +2307,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#MT-34 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-35 - Packaged Phase 8 surfaces are not observed
+#### MT-35 - Packaged Phase 8 surfaces are not observed - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 8 (added 2026-09-07)
 - **Impact**: Tests pin the torch floor on three layers, the `loading` / `generating` stages, the `Loading model...` bubble state, the centered composer cluster, and the footer copy. No packaged install has yet reprovisioned the venv to torch 2.5.1 or generated a video on it.
@@ -2320,7 +2320,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#MT-35 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-119 - The stale torch 2.3.0 venv is repaired only by a reinstall or a Settings > Video Repair
+#### DF-119 - The stale torch 2.3.0 venv is repaired only by a reinstall or a Settings > Video Repair - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 8
 - **Impact**: The desktop now reports the stale venv as repairable and offers Repair; the runtime refuses to generate with a typed message. Nothing upgrades the venv automatically. The wheel download is about 2.4 GB on Windows.
@@ -2333,7 +2333,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-119 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-120 - Settings no longer offers a way to set or clear a favorite model
+#### DF-120 - Settings no longer offers a way to set or clear a favorite model - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 7
 - **Impact**: The star was the only Settings control for a favorite. Pickers still write a favorite on every model change and `resolveDefaultId` still honors it, so a favorite once set cannot be cleared from the UI.
@@ -2346,7 +2346,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-120 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-121 - Uncommitted installer wizard-merge state rides in the rebuilt installer
+#### DF-121 - Uncommitted installer wizard-merge state rides in the rebuilt installer - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 6
 - **Impact**: `develop` carries 30 modified and 6 untracked files (installer wizard merge rounds 1-3, recorded only in `docs/todos.md`). This plan neither staged nor reverted them; the rebuilt `NexusSetup.exe` includes them, as did the installer the operator already field-tested.
@@ -2359,7 +2359,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-121 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-122 - Stale `recommendedByTask` on already-installed hosts is only masked, not rewritten
+#### DF-122 - Stale `recommendedByTask` on already-installed hosts is only masked, not rewritten - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 5
 - **Impact**: The desktop rule keeps pickers and defaults correct against the stale snapshot; the file itself still says `chat: embeddinggemma` until the installer runs again. Settings downloads append to it without correcting it.
@@ -2372,7 +2372,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-122 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-36 - The reworked wizard is not observed in the packaged window
+#### MT-36 - The reworked wizard is not observed in the packaged window - MIGRATED to v2.18.0
 
 - **Source phase**: Phases 1-4
 - **Impact**: Tests pin selection-scoped sizing across four consumers, the derived component resolver, the overlaid Browse button, the column-scoped Ollama URL, the hidden VS Code paragraph, one-line storage in the facts column, and the counter row. None of it has rendered in the packaged wizard, and Qt geometry does not resolve headlessly.
@@ -2385,7 +2385,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#MT-36 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-123 - Category labels are not coloured chips
+#### DF-123 - Category labels are not coloured chips - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 4 - Review density and model summary
 - **Impact**: Screenshot 4's mockup colours each category label. The counter row delivers the visual separation the operator asked for; recolouring the labels is cosmetic and carries a palette decision with no correctness content.
@@ -2398,7 +2398,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-123 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-37 - Packaged payload fingerprint and maximized first show are not observed
+#### MT-37 - Packaged payload fingerprint and maximized first show are not observed - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 1 - Packaged delivery and installer window
 - **Impact**: Tests pin stale-bundle refusal, Settings fingerprint copy, and `present_installer_window` calling `showMaximized`. None of it has run in a frozen NexusSetup.exe on the operator host.
@@ -2411,7 +2411,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#MT-37 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-38 - Packaged Setup compactness is not observed
+#### MT-38 - Packaged Setup compactness is not observed - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 2 - Installer Setup compactness
 - **Plan reference**: `docs/archive/v2/v2.4/plans/v2.4.6-field-delivery-density-and-session-identity.md` (sub-tasks 2.1-2.3)
@@ -2424,7 +2424,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#MT-38 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-39 - Packaged Configuration, Review groups, and VS Code 1.136 VSIX load are not observed
+#### MT-39 - Packaged Configuration, Review groups, and VS Code 1.136 VSIX load are not observed - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 3 - Configuration, VS Code host, and Review groups
 - **Plan reference**: `docs/archive/v2/v2.4/plans/v2.4.6-field-delivery-density-and-session-identity.md` (sub-tasks 3.1-3.4)
@@ -2437,7 +2437,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#MT-39 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-40 - Packaged VS Code owned-agentic picker is not observed
+#### MT-40 - Packaged VS Code owned-agentic picker is not observed - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 4 - VS Code Agentic Model Surface
 - **Plan reference**: `docs/archive/v2/v2.4/plans/v2.4.6-field-delivery-density-and-session-identity.md` (sub-tasks 4.1-4.4)
@@ -2450,7 +2450,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#MT-40 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-41 - Packaged Sessions History chrome is not observed
+#### MT-41 - Packaged Sessions History chrome is not observed - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 5 - Sessions History chrome and Session nouns
 - **Plan reference**: `docs/archive/v2/v2.4/plans/v2.4.6-field-delivery-density-and-session-identity.md` (sub-tasks 5.1-5.4)
@@ -2463,7 +2463,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#MT-41 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-42 - Packaged Settings compact cards are not observed
+#### MT-42 - Packaged Settings compact cards are not observed - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 6 - Settings model cards
 - **Plan reference**: `docs/archive/v2/v2.4/plans/v2.4.6-field-delivery-density-and-session-identity.md` (sub-tasks 6.1-6.2)
@@ -2476,7 +2476,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#MT-42 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-43 - Packaged four-tab runtime chrome is not observed
+#### MT-43 - Packaged four-tab runtime chrome is not observed - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 7 - Four-tab runtime chrome
 - **Plan reference**: `docs/archive/v2/v2.4/plans/v2.4.6-field-delivery-density-and-session-identity.md` (sub-tasks 7.1-7.4)
@@ -2489,7 +2489,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#MT-43 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### WN-7 - Mtime freshness cannot catch a freshly copied stale NSIS
+#### WN-7 - Mtime freshness cannot catch a freshly copied stale NSIS - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 1 - Packaged delivery and installer window
 - **Impact**: Staging compares desktop source mtimes to the bundle mtime. Last week's tauri output left in `desktop/src-tauri/target` fails as intended. An old NSIS copied onto disk *after* source last changed gets a new timestamp and can still freeze.
@@ -2502,7 +2502,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#WN-7 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-44 - Packaged installer behavior is not observed
+#### MT-44 - Packaged installer behavior is not observed - MIGRATED to v2.18.0
 
 - **Source phase**: Phases 2-4
 - **Impact**: Tests pin the probe across both stores and every failure mode, the Downloaded pill, first-load auto-selection that defers to user edits, two-column Review with per-model marks, a pending-only estimate, and the guard passing the exact field reproduction while still blocking a 500 GB new selection. None of it has run in the packaged wizard.
@@ -2515,7 +2515,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#MT-44 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-45 - Ollama API detection path is not exercised against a live daemon
+#### MT-45 - Ollama API detection path is not exercised against a live daemon - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 1 - Downloaded-model probe
 - **Impact**: The `/api/tags` branch is covered by an injected fake and the disk-manifest fallback by real fixture files. A live Ollama returning its real payload shape has not been probed. A response shape change would silently fall back to the manifest path, which is correct but slower and would log a `probe_errors` line.
@@ -2528,7 +2528,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#MT-45 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### WN-8 - Electron ABI for VS Code 1.136 is inferred from 1.134/1.135
+#### WN-8 - Electron ABI for VS Code 1.136 is inferred from 1.134/1.135 - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 3 - Configuration, VS Code host, and Review groups
 - **Plan reference**: `docs/archive/v2/v2.4/plans/v2.4.6-field-delivery-density-and-session-identity.md` (sub-task 3.2)
@@ -2541,7 +2541,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#WN-8 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-124 - An already-installed Ollama still reads as "will be installed"
+#### DF-124 - An already-installed Ollama still reads as "will be installed" - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 2 - Configuration scope
 - **Impact**: `state.ollama_installed` could mark the row satisfied rather than pending. The installer step is already idempotent, so this is imprecise wording rather than wrong behavior.
@@ -2554,7 +2554,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-124 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-125 - The inferred reasoning / output split is not flagged in the tooltip
+#### DF-125 - The inferred reasoning / output split is not flagged in the tooltip - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 1
 - **Impact**: When the provider gives only a total, the split is proportional and estimated while the total is exact. No protocol field carries "split inferred", so the tooltip states both numbers plainly.
@@ -2567,7 +2567,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-125 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### WN-9 - jsdom cannot see CSS math functions, so width regressions are untestable in unit tests
+#### WN-9 - jsdom cannot see CSS math functions, so width regressions are untestable in unit tests - MIGRATED to v2.18.0
 
 - **Source**: this cycle, progress bar
 - **Impact**: jsdom's `cssstyle` silently drops `min()` / `clamp()` from inline styles, so a `width: min(22rem, 100%)` is invisible to a test assertion. This is why the SECOND width regression (a `fit-content` parent leaking caption length back into the bar) passed the whole unit suite and was caught only by rendering the component and looking at it. Mitigated in the touched files by using `width` + `max-width` pairs instead of `min()`, but the blind spot remains repo-wide.
@@ -2580,7 +2580,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#WN-9 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-126 - Spoken replies start in 4 s, not the 2.0 s target
+#### DF-126 - Spoken replies start in 4 s, not the 2.0 s target - MIGRATED to v2.18.0
 
 - **Source phase**: v2.14.0 Phase 2 (2026-10-16).
 - **Plan reference**: v2.14.0 T010; gate V-1 in `docs/archives/v2/v2.14/development/gates.md`; results in `docs/archives/v2/v2.14/development/voice-latency-results.md`.
@@ -2593,7 +2593,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-126 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-127 - PersonaPlex full-duplex voice is a v2.15+ candidate
+#### DF-127 - PersonaPlex full-duplex voice is a v2.15+ candidate - MIGRATED to v2.18.0
 
 - **Source phase**: v2.14.0 Phase 2 (2026-10-16).
 - **Plan reference**: v2.14.0 T010 (V3 trigger FIRED); comparison `docs/archives/v2/v2.14/comparisons/v2.14.0-comparison-airllm-digup-mimic-personaplex.md`.
@@ -2606,7 +2606,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-127 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### WN-10 - Hosts without an NVIDIA or Apple GPU still get no voice runtime
+#### WN-10 - Hosts without an NVIDIA or Apple GPU still get no voice runtime - MIGRATED to v2.18.0
 
 - **Source phase**: v2.14.0 Phase 1 (2026-10-16), as v2.14 WN-6.
 - **Plan reference**: v2.14.0 T001 provisioning delta.
@@ -2619,7 +2619,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#WN-10 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### WN-11 - The OCR runtime is not provisioned, and its OpenCV needs numpy 2
+#### WN-11 - The OCR runtime is not provisioned, and its OpenCV needs numpy 2 - MIGRATED to v2.18.0
 
 - **Source phase**: v2.14.0 Phase 5 (2026-10-17), from the v2.14 WN-7 investigation.
 - **Plan reference**: v2.14.0 T019 known-gaps reconciliation.
@@ -2632,7 +2632,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#WN-11 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### WN-12 - The pinned-digest check cannot read a remote or containerized Ollama
+#### WN-12 - The pinned-digest check cannot read a remote or containerized Ollama - MIGRATED to v2.18.0
 
 - **Source phase**: v2.14.0 Phase 5 (2026-10-17), Tier 3 adversarial pass (finding 9).
 - **Plan reference**: v2.14.0 T016; `core/registry/ollamaDigest.ts` `ollamaModelsDir`.
@@ -2645,7 +2645,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#WN-12 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### WN-13 - A hung synthesis call keeps the voice runtime busy
+#### WN-13 - A hung synthesis call keeps the voice runtime busy - MIGRATED to v2.18.0
 
 - **Source phase**: v2.14.0 Phase 5 (2026-10-17), Tier 3 code-vs-plan convergence (item 3).
 - **Plan reference**: v2.14.0 T005, T006; `runtimes/audio/engines.py` `iter_speak_segments`, `core/audio/AudioRuntimeClient.ts` `armIdle`.
@@ -2658,7 +2658,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#WN-13 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### WN-14 - Two low-severity hardening residuals from the adversarial pass
+#### WN-14 - Two low-severity hardening residuals from the adversarial pass - MIGRATED to v2.18.0
 
 - **Source phase**: v2.14.0 Phase 5 (2026-10-17), Tier 3 adversarial pass (finding 10 and one suspicion).
 - **Plan reference**: v2.14.0 T007 (`core/chat/speakable.ts`) and the DF-5 fix (`core/registry/NexusModelRegistry.ts`).
@@ -2671,7 +2671,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#WN-14 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-128 - The LFM2.5 24B-A2B admission rests on a reading of M-3 made after the results
+#### DF-128 - The LFM2.5 24B-A2B admission rests on a reading of M-3 made after the results - MIGRATED to v2.18.0
 
 - **Source phase**: v2.14.0 Phase 3 decision (2026-10-17), recorded by the Phase 5 Goal-vs-codebase review.
 - **Plan reference**: v2.14.0 T014, T016; gate M-3 in `docs/archives/v2/v2.14/development/gates.md`; `docs/archives/v2/v2.14/development/lfm-ab-results.json`.
@@ -2684,7 +2684,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-128 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### QG-10 - Spoken replies have no packaged-app evidence, and V-5 was never timed
+#### QG-10 - Spoken replies have no packaged-app evidence, and V-5 was never timed - MIGRATED to v2.18.0
 
 - **Source phase**: v2.14.0 Phase 5 (2026-10-17), Goal-vs-codebase review.
 - **Plan reference**: v2.14.0 "Delivery done" (packaged Windows behavioral evidence), T009, T010 Verification Expectation; gate V-5 (playback stops within 150 ms).
@@ -2697,7 +2697,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#QG-10 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-129 - Candidate runtime compatibility blocks scoring
+#### DF-129 - Candidate runtime compatibility blocks scoring - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 2.
 - **Plan reference**: T005; embedding-eval-results.json.
@@ -2716,7 +2716,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-129 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-130 - Universal admission evidence is missing
+#### DF-130 - Universal admission evidence is missing - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 2.
 - **Plan reference**: T005 and conditional T007-T010; embedding-eval-results.json.
@@ -2735,7 +2735,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#DF-130 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### WN-15 - Residual image-access hardening items from the adversarial review
+#### WN-15 - Residual image-access hardening items from the adversarial review - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 7 Tier 3 deep pass (adversarial review).
 - **Plan reference**: T018-T020; `image-command-contract.md`.
@@ -2754,7 +2754,7 @@ Unchanged. Out of scope.
 - **Migrated from**: v2.16#WN-15 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### WN-16 - The packaged desktop flows are not automated
+#### WN-16 - The packaged desktop flows are not automated - MIGRATED to v2.18.0
 
 - **Source phase**: Phases 5 and 6.
 - **Plan reference**: Phase 5 and Phase 6 Verification Expectations; T016, T020.
@@ -2775,7 +2775,7 @@ Prior v2.12 and older registers remain authoritative. These new items resolve no
 - **Migrated from**: v2.16#WN-16 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-131 - Live rewrite quality remains unmeasured after pilot format HOLD
+#### DF-131 - Live rewrite quality remains unmeasured after pilot format HOLD - MIGRATED to v2.18.0
 
 - **Source phase**: v2.14.1 Phase 1, T002-T004.
 - **Plan reference**: [local rewrite evaluation](../../../archives/v2/v2.14/plans/v2.14.1-adoption-humanizer-handwired.md), blocked-run continuation.
@@ -2792,7 +2792,7 @@ Prior v2.12 and older registers remain authoritative. These new items resolve no
 - **Migrated from**: v2.16#DF-131 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-132 - Legacy history for OpenAI-compatible backends
+#### DF-132 - Legacy history for OpenAI-compatible backends - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 3 - native tool history.
 - **Plan reference**: [outline-promotion-readiness](../../../archives/v2/v2.12/plans/v2.12.0-outline-promotion-readiness.md), sub-task 3.1.
@@ -2810,7 +2810,7 @@ Prior v2.12 and older registers remain authoritative. These new items resolve no
 - **Migrated from**: v2.16#DF-132 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### WN-17 - Media smoke proof needs separate packaging and installation evidence
+#### WN-17 - Media smoke proof needs separate packaging and installation evidence - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 7 - factual handbook review.
 - **Plan reference**: [outline-promotion-readiness](../../../archives/v2/v2.12/plans/v2.12.0-outline-promotion-readiness.md), packaged installer qualification and final verification.
@@ -2828,7 +2828,7 @@ Prior v2.12 and older registers remain authoritative. These new items resolve no
 - **Migrated from**: v2.16#WN-17 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### QG-11 - Terminal CI reconciliation requires explicit migration decisions
+#### QG-11 - Terminal CI reconciliation requires explicit migration decisions - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 7 - terminal CI/CD comparison.
 - **Plan reference**: [outline-promotion-readiness](../../../archives/v2/v2.12/plans/v2.12.0-outline-promotion-readiness.md), sub-task 7.5 and T025.
@@ -2846,7 +2846,7 @@ Prior v2.12 and older registers remain authoritative. These new items resolve no
 - **Migrated from**: v2.16#QG-11 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### BG-7 - SANA ControlNet SHA-256 pins are still the all-zero placeholder.
+#### BG-7 - SANA ControlNet SHA-256 pins are still the all-zero placeholder. - MIGRATED to v2.18.0
 
 The files were not fetched.
 
@@ -2863,7 +2863,7 @@ The files were not fetched.
 - **Migrated from**: v2.16#BG-7 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-133 - MiniCPM tool tags are stripped by Ollama before Nexus can parse them.
+#### DF-133 - MiniCPM tool tags are stripped by Ollama before Nexus can parse them. - MIGRATED to v2.18.0
 
 - **Archived record**: `docs/archive/v2/v2.4/known-gaps.md`
 
@@ -2878,7 +2878,7 @@ The files were not fetched.
 - **Migrated from**: v2.16#DF-133 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### WN-18 - The bundled MiniCPM template has no tools section.
+#### WN-18 - The bundled MiniCPM template has no tools section. - MIGRATED to v2.18.0
 
 That template is outside this repo.
 
@@ -2895,7 +2895,7 @@ That template is outside this repo.
 - **Migrated from**: v2.16#WN-18 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-134 - Live NVIDIA splat generate was not run.
+#### DF-134 - Live NVIDIA splat generate was not run. - MIGRATED to v2.18.0
 
 - **Archived record**: `docs/archive/v2/v2.4/known-gaps.md`
 
@@ -2910,7 +2910,7 @@ That template is outside this repo.
 - **Migrated from**: v2.16#DF-134 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-135 - TripoSplat weight file hashes were not downloaded.
+#### DF-135 - TripoSplat weight file hashes were not downloaded. -- RESOLVED
 
 `source.sha256` is the all-zero placeholder.
 
@@ -2928,7 +2928,7 @@ That template is outside this repo.
 - **Migrated from**: v2.16#DF-135 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-136 - Older version gap logs still contain operator and hardware items that were not re-tested.
+#### DF-136 - Older version gap logs still contain operator and hardware items that were not re-tested. - MIGRATED to v2.18.0
 
 - **Archived record**: `docs/archive/v1/` and `docs/archive/v2/v2.0` through `v2.3`
 
@@ -2943,7 +2943,7 @@ That template is outside this repo.
 - **Migrated from**: v2.16#DF-136 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### MT-46 - A real WebGL2 framebuffer was not captured.
+#### MT-46 - A real WebGL2 framebuffer was not captured. - MIGRATED to v2.18.0
 
 - **Archived record**: `docs/archive/v2/v2.4/known-gaps.md`
 
@@ -2958,7 +2958,7 @@ That template is outside this repo.
 - **Migrated from**: v2.16#MT-46 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### QG-12 - The full local suite was not run on the Electron `better-sqlite3` ABI.
+#### QG-12 - The full local suite was not run on the Electron `better-sqlite3` ABI. - MIGRATED to v2.18.0
 
 CI Node 22 ran it on the merge.
 
@@ -2975,7 +2975,7 @@ CI Node 22 ran it on the merge.
 - **Migrated from**: v2.16#QG-12 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### QG-13 - `develop` and `main` require only `ci-required`; `installer-required` is not a required context.
+#### QG-13 - `develop` and `main` require only `ci-required`; `installer-required` is not a required context. - MIGRATED to v2.18.0
 
 Narrowed in v2.11.0: the gate now accepts `success` only, so a skipped installer leg fails it. Still open: the maintainer adds `installer-required` to branch protection after the v2.11.0 merge (a repository setting, not a file).
 
@@ -2992,7 +2992,7 @@ Narrowed in v2.11.0: the gate now accepts `success` only, so a skipped installer
 - **Migrated from**: v2.16#QG-13 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-137 - Chat search still matches titles only.
+#### DF-137 - Chat search still matches titles only. - MIGRATED to v2.18.0
 
 A hit is not labelled with the branch it belongs to.
 
@@ -3009,7 +3009,7 @@ A hit is not labelled with the branch it belongs to.
 - **Migrated from**: v2.16#DF-137 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### QG-14 - The packaged offline probe was not re-run after adding Mermaid.
+#### QG-14 - The packaged offline probe was not re-run after adding Mermaid. - MIGRATED to v2.18.0
 
 The v2.6.0 asset build is not that probe.
 
@@ -3026,7 +3026,7 @@ The v2.6.0 asset build is not that probe.
 - **Migrated from**: v2.16#QG-14 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-138 - User compaction is not written back to `chat_chat_messages`, so a restart reloads the pre-compact transcript.
+#### DF-138 - User compaction is not written back to `chat_chat_messages`, so a restart reloads the pre-compact transcript. - MIGRATED to v2.18.0
 
 - **Archived record**: `docs/archive/v2/v2.6/known-gaps.md`
 
@@ -3041,7 +3041,7 @@ The v2.6.0 asset build is not that probe.
 - **Migrated from**: v2.16#DF-138 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-139 - The Qwen3.8 guard matches `id` and `source.url` only.
+#### DF-139 - The Qwen3.8 guard matches `id` and `source.url` only. - MIGRATED to v2.18.0
 
 - **Archived record**: `docs/archive/v2/v2.6/known-gaps.md`
 
@@ -3056,7 +3056,7 @@ The v2.6.0 asset build is not that probe.
 - **Migrated from**: v2.16#DF-139 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-140 - Qwen3.8-27B is not admitted.
+#### DF-140 - Qwen3.8-27B is not admitted. - MIGRATED to v2.18.0
 
 - **Archived record**: `docs/archive/v2/v2.6/known-gaps.md`
 
@@ -3071,7 +3071,7 @@ The v2.6.0 asset build is not that probe.
 - **Migrated from**: v2.16#DF-140 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-141 - No llama.cpp serving path.
+#### DF-141 - No llama.cpp serving path. - MIGRATED to v2.18.0
 
 - **Archived record**: `docs/archive/v2/v2.6/known-gaps.md`
 
@@ -3086,7 +3086,7 @@ The v2.6.0 asset build is not that probe.
 - **Migrated from**: v2.16#DF-141 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-142 - The uncensored-LLM product question is unanswered.
+#### DF-142 - The uncensored-LLM product question is unanswered. - MIGRATED to v2.18.0
 
 - **Archived record**: `docs/archive/v2/v2.6/known-gaps.md`
 
@@ -3101,7 +3101,7 @@ The v2.6.0 asset build is not that probe.
 - **Migrated from**: v2.16#DF-142 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### WN-19 - Release-scoped Qwen3.8 mentions under `docs/archive/` stay as written.
+#### WN-19 - Release-scoped Qwen3.8 mentions under `docs/archive/` stay as written. - MIGRATED to v2.18.0
 
 - **Archived record**: `docs/archive/v2/v2.6/known-gaps.md`
 
@@ -3116,7 +3116,7 @@ The v2.6.0 asset build is not that probe.
 - **Migrated from**: v2.16#WN-19 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### QG-15 - Narrowed in v2.11.0: `ci.yml` now defaults to `permissions: contents: read`, and `package.json` has `fast`, `full`, and `platform` profiles composed from existing commands. Still open: no `report` profile (it needs a summary writer that reads other profiles' output) and no `release` profile (publication belongs to semantic-release), and `ci.yml` still runs its own steps rather than calling the profiles. Owner: the maintainer.
+#### QG-15 - Narrowed in v2.11.0: `ci.yml` now defaults to `permissions: contents: read`, and `package.json` has `fast`, `full`, and `platform` profiles composed from existing commands. Still open: no `report` profile (it needs a summary writer that reads other profiles' output) and no `release` profile (publication belongs to semantic-release), and `ci.yml` still runs its own steps rather than calling the profiles. Owner: the maintainer. - MIGRATED to v2.18.0
 
 - **Archived record**: `docs/archive/v2/v2.7/known-gaps.md`
 
@@ -3131,7 +3131,7 @@ The v2.6.0 asset build is not that probe.
 - **Migrated from**: v2.16#QG-15 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### QG-16 - `docs/handbooks/html/atlas.html` scrolls sideways at 390 px (524 px wide) from a cause other than inline code, and CI does not run `npm run docs:handbooks:check`, which let `atlas.html` go stale until v2.11.0 regenerated it. Owner: the maintainer. Next step: find the wide element in the atlas, and add the handbook check to the `fast` profile and CI.
+#### QG-16 - `docs/handbooks/html/atlas.html` scrolls sideways at 390 px (524 px wide) from a cause other than inline code, and CI does not run `npm run docs:handbooks:check`, which let `atlas.html` go stale until v2.11.0 regenerated it. Owner: the maintainer. Next step: find the wide element in the atlas, and add the handbook check to the `fast` profile and CI. - MIGRATED to v2.18.0
 
 - **Archived record**: `docs/archive/v2/v2.11/development/v2.11.0-last-phase-evidence.md`
 
@@ -3148,7 +3148,7 @@ The v2.6.0 asset build is not that probe.
 - **Disposition (T124)**: Measured on 2026-11-30 with `evidence/t124/measure-handbooks.mjs`: no handbook page scrolls sideways at 390 px or 1280 px (atlas scroll width 390 at 390), so the 524 px overflow no longer reproduces. The atlas table split 19 ordinary words mid-word at 390 px; cells now use `overflow-wrap:break-word` and the table scrolls inside its own wrapper, leaving one normal hyphen break. Still owed: `npm run docs:handbooks:check` is not in a local profile or CI; T126 (terminal CI/CD reconciliation) decides it. Evidence: [v2.17.0-last-phase-evidence.md](development/v2.17.0-last-phase-evidence.md#living-docs-architecture).
 - **Disposition (T126)**: The handbook check now runs in the `fast` profile and in the `ci.yml` `catalog-sync` job, and a drift probe (one word changed in the atlas Markdown) made it exit 1 with `1 generated file(s) are missing or stale`. Both QG-16 obligations are met locally; the first remote run happens at the T131 publication. Evidence: [v2.17.0-last-phase-evidence.md](development/v2.17.0-last-phase-evidence.md#cicd-coverage).
 
-#### QG-17 - The production audit allowlist gained `global-agent`, `roarr`, and `sprintf-js` (GHSA-hp3w-g68c-fv3c, no patched `sprintf-js` release).
+#### QG-17 - The production audit allowlist gained `global-agent`, `roarr`, and `sprintf-js` (GHSA-hp3w-g68c-fv3c, no patched `sprintf-js` release). - MIGRATED to v2.18.0
 
 All three load only from `onnxruntime-node/script/install.js`, its install-time binary download, never at runtime. Fixing them needs a semver-major `global-agent` under a parent that pins `^3.0.0`. Five other advisories in the same audit were fixed in range (`proxy-addr` 2.0.8, `undici` 7.30.0, `fast-uri` 3.1.8, `ip-address` 10.7.3, `source-map-js` 1.2.2). Owner: the maintainer. Next step: remove the three entries when `onnxruntime-node` moves to `global-agent` 4 or a patched `sprintf-js` ships.
 
@@ -3165,7 +3165,7 @@ All three load only from `onnxruntime-node/script/install.js`, its install-time 
 - **Migrated from**: v2.16#QG-17 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### QG-18 - The three OS installers were not executed locally for the avatar plan.
+#### QG-18 - The three OS installers were not executed locally for the avatar plan. - MIGRATED to v2.18.0
 
 The installer matrix workflow already exists.
 
@@ -3182,7 +3182,7 @@ The installer matrix workflow already exists.
 - **Migrated from**: v2.16#QG-18 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-143 - The community Qwen-Image GGUF and Bespoke Nimble are not admitted.
+#### DF-143 - The community Qwen-Image GGUF and Bespoke Nimble are not admitted. - MIGRATED to v2.18.0
 
 No catalog row. The living-bar sentences waited.
 
@@ -3199,7 +3199,7 @@ No catalog row. The living-bar sentences waited.
 - **Migrated from**: v2.16#DF-143 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-144 - CrisperWhisper 2.0 is not admitted.
+#### DF-144 - CrisperWhisper 2.0 is not admitted. - MIGRATED to v2.18.0
 
 The fetched page has no weights, license, or size. No catalog row.
 
@@ -3216,7 +3216,7 @@ The fetched page has no weights, license, or size. No catalog row.
 - **Migrated from**: v2.16#DF-144 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-145 - Hosted Jev, Laya 0.3.20, and Kev 0.8B, 4B, 9B, and 27B are not admitted.
+#### DF-145 - Hosted Jev, Laya 0.3.20, and Kev 0.8B, 4B, 9B, and 27B are not admitted. - MIGRATED to v2.18.0
 
 No catalog row.
 
@@ -3233,7 +3233,7 @@ No catalog row.
 - **Migrated from**: v2.16#DF-145 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-146 - CLM-8B is not admitted, no catalog row.
+#### DF-146 - CLM-8B is not admitted, no catalog row. - MIGRATED to v2.18.0
 
 Its README gives Apache-2.0 code and weights, two frozen Qwen3-8B encoders with 20M-parameter heads, ranking over a closed candidate set, and a serve path of vLLM plus `clm-serve` with no Windows instructions. It does not close DF-11. The v2.10 hosted and license grounds no longer apply to it; the runtime, single-GPU, and job-map grounds still do. The PageIndex package and PageIndex Cloud are not adopted: default models are hosted, local mode asks for an OpenAI key, and OCR and MCP are cloud-only. The local equivalent is PI-1 in the v2.11.0 plan. AIRI was re-checked through 0.12.0-beta.5 with no new adoption.
 
@@ -3250,7 +3250,7 @@ Its README gives Apache-2.0 code and weights, two frozen Qwen3-8B encoders with 
 - **Migrated from**: v2.16#DF-146 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-147 - CPU OCR (RapidOCR, the portable default) costs about 6.8 s per text-dense page on this host: a 60-page PDF takes about 7 minutes on the first `document_outline` call, the same cost `parse_document` already pays. The GPU engine was not measured. The runtime also caps at 200 pages and reports `pageCount: 200`, hiding truncation past that.
+#### DF-147 - CPU OCR (RapidOCR, the portable default) costs about 6.8 s per text-dense page on this host: a 60-page PDF takes about 7 minutes on the first `document_outline` call, the same cost `parse_document` already pays. The GPU engine was not measured. The runtime also caps at 200 pages and reports `pageCount: 200`, hiding truncation past that. - MIGRATED to v2.18.0
 
 - **Archived record**: `docs/archive/v2/v2.11/development/outline-feasibility.md`
 
@@ -3265,7 +3265,7 @@ Its README gives Apache-2.0 code and weights, two frozen Qwen3-8B encoders with 
 - **Migrated from**: v2.16#DF-147 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### WN-20 - No egress from the OCR child process is proven at socket level.
+#### WN-20 - No egress from the OCR child process is proven at socket level. - MIGRATED to v2.18.0
 
 The test traps sockets in the Node process and scans first-party OCR sources for network imports; third-party OCR packages and first-run model downloads are not covered. Not proven here.
 
@@ -3282,7 +3282,7 @@ The test traps sockets in the Node process and scans first-party OCR sources for
 - **Migrated from**: v2.16#WN-20 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### WN-21 - Both agent loops now send `tools` natively to every model whose catalog format is not `none` (the extension already did).
+#### WN-21 - Both agent loops now send `tools` natively to every model whose catalog format is not `none` (the extension already did). - MIGRATED to v2.18.0
 
 A model Ollama reports without the `tools` capability may reject such a request. Not proven here: every chat model installed on this host declares `tools`.
 
@@ -3299,7 +3299,7 @@ A model Ollama reports without the `tools` capability may reject such a request.
 - **Migrated from**: v2.16#WN-21 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-148 - Aleph Alpha's Kolibri-1 (released 2026-10-03, Apache-2.0, 78B total and 3.46B active parameters, about 78 GB in FP8) is not admitted, no catalog row.
+#### DF-148 - Aleph Alpha's Kolibri-1 (released 2026-10-03, Apache-2.0, 78B total and 3.46B active parameters, about 78 GB in FP8) is not admitted, no catalog row. - MIGRATED to v2.18.0
 
 The smallest community GGUF (Q3_K_S, about 3.47 bits per weight) is roughly 34 GB by arithmetic, above the 24 GB top tier. Stock Ollama, llama.cpp, and LM Studio cannot load it; the official path needs vLLM with the vendor `aleph-alpha-inference` package. The trained context is 262,144 tokens; 1M is an extrapolation. It fails gates 3, 4, and 5 of the v2.3.0 admission record. Reopen conditions: BOTH a runtime condition (an official `ollama.com/library` tag, or Kolibri support merged into a released upstream llama.cpp) AND a size condition (a first-party Kolibri variant whose quantized weights plus KV cache at the tier's context fit 24 GB, or a raised top tier in `core/registry/recommended.json`). Meeting both reopens the acceptance bar; neither admits the model. Owner: the maintainer.
 
@@ -3316,7 +3316,7 @@ The smallest community GGUF (Q3_K_S, about 3.47 bits per weight) is roughly 34 G
 - **Migrated from**: v2.16#DF-148 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-149 - No catalog-wide check that every entry's declared size fits its tier; the Kolibri-1 decision keeps a per-model guard instead (decided at the seed plan's grill).
+#### DF-149 - No catalog-wide check that every entry's declared size fits its tier; the Kolibri-1 decision keeps a per-model guard instead (decided at the seed plan's grill). - MIGRATED to v2.18.0
 
 Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adoption-kolibri-1.md`, parked gaps. Owner: the maintainer. Next step: a plan that already edits `core/registry/catalog.json` measures how many current entries such a check would flag before adopting it. Measured in v2.14.0 Phase 5 over 41 entries ([script](../../../archives/v2/v2.14/development/evidence/measure-catalog-size-check.mjs)): a tier-default check flags 1 (`qwen3.5:4b` is a cpu agentic default yet declares `requiredVramGB` 4); a field-consistency check flags 9 (six `hideBelowVramGB` values below the declared need, several apparently deliberate for offload builds; two embedding models with `vramGB` 1 over `requiredVramGB` 0; `triposplat` with no `sizeGB`). Adoption stays an owner decision.
 
@@ -3333,7 +3333,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v2.16#DF-149 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-150 - No catalog field separates a vendor's trained context from its extrapolated maximum (comparison KOL-2).
+#### DF-150 - No catalog field separates a vendor's trained context from its extrapolated maximum (comparison KOL-2). - MIGRATED to v2.18.0
 
 Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adoption-kolibri-1.md`, parked gaps. Owner: the maintainer. Next step: reopen when a second model with an extrapolated context claim reaches review.
 
@@ -3350,7 +3350,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v2.16#DF-150 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### QG-19 - The completion checker's contract conflicts block every minor run here
+#### QG-19 - The completion checker's contract conflicts block every minor run here - MIGRATED to v2.18.0
 
 - **Source phase**: v2.15.0 Phase 4 (2026-10-19), from the v2.14 run and the v2.15 run.
 - **Plan reference**: v2.15.0 T015; [Nexus-Hub checker handoff](../../../archives/v2/v2.15/development/v2.15.0-nexus-hub-checker-handoff.md).
@@ -3363,7 +3363,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v2.16#QG-19 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### BG-8 - Automatic release preparation cannot push its version commit to protected main
+#### BG-8 - Automatic release preparation cannot push its version commit to protected main - MIGRATED to v2.18.0
 
 - **Source phase**: v2.15.1 Phase 4 (T418), publication recovery observed on 2026-10-22; this defect was discovered after the frozen 262-identity triage approval.
 - **Plan reference**: [Archive readiness, T418](../../../archives/v2/v2.15/plans/v2.15.1-archive-readiness.md#phase-4-integration-and-publication); [release recovery](../../../archives/v2/v2.15/development/v2.15.1-release-recovery.md).
@@ -3375,7 +3375,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v2.16#BG-8 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### BG-9 - Release notes extraction ignores configured double-hash changelog headings
+#### BG-9 - Release notes extraction ignores configured double-hash changelog headings - MIGRATED to v2.18.0
 
 - **Source phase**: v2.15.1 Phase 4 (T418), publication recovery observed on 2026-10-22; this defect was discovered after the frozen 262-identity triage approval.
 - **Plan reference**: [Archive readiness, T418](../../../archives/v2/v2.15/plans/v2.15.1-archive-readiness.md#phase-4-integration-and-publication); [release recovery](../../../archives/v2/v2.15/development/v2.15.1-release-recovery.md).
@@ -3397,7 +3397,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-1-P1-A on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-152 - 1.P2.B -- Tailwind v4 wiring deferred (DF, P2)
+#### DF-152 - 1.P2.B -- Tailwind v4 wiring deferred (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 1 (1.2)
 - **Plan reference**: [phase-01-shell-foundation.md](../../../archive/v1/v1.0/plans/phase-01-shell-foundation.md) sub-task 1.2 ("Apply tokens via Tailwind CSS v4 configured to consume CSS variables").
@@ -3407,7 +3407,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-1-P2-B on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### NI-3 - 1.P2.C -- Lucide React icon usage stops at module-default icons (NI, P2)
+#### NI-3 - 1.P2.C -- Lucide React icon usage stops at module-default icons (NI, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 1 (1.3)
 - **Plan reference**: [phase-01-shell-foundation.md](../../../archive/v1/v1.0/plans/phase-01-shell-foundation.md) sub-task 1.3 ("color-coded icons (Chatbot / Agentic AI / Images / Videos)").
@@ -3417,7 +3417,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#NI-1-P2-C on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-153 - 1.P2.D -- Tauri integration / E2E test pending (DF, MT, P2)
+#### DF-153 - 1.P2.D -- Tauri integration / E2E test pending (DF, MT, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 1 (1.8)
 - **Plan reference**: [phase-01-shell-foundation.md](../../../archive/v1/v1.0/plans/phase-01-shell-foundation.md) sub-task 1.8 ("integration test that boots the shell with WebDriver / Playwright (if Tauri-compatible)").
@@ -3447,7 +3447,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-2-P1-H on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-156 - 2.P2.I -- Wholesale physical move of `src/` -> `modules/coding/` deferred (DF, P2)
+#### DF-156 - 2.P2.I -- Wholesale physical move of `src/` -> `modules/coding/` deferred (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 2 (2.3)
 - **Plan reference**: [phase-02-rebrand-and-core-extraction.md](../../../archive/v1/v1.0/plans/phase-02-rebrand-and-core-extraction.md) sub-task 2.3 ("Move `src/llm/` -> `core/llm/`; `src/storage/` -> `core/memory/`; `src/tools/` -> `modules/coding/tools/`...").
@@ -3467,7 +3467,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-2-P1-J on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-158 - 2.P2.K -- VS Code extension npm package name not renamed (DF, P2)
+#### DF-158 - 2.P2.K -- VS Code extension npm package name not renamed (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 2 (rebrand)
 - **Plan reference**: pivot-brief Section 7.
@@ -3477,7 +3477,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-2-P2-K on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-159 - 2.P3.L -- Pre-existing test failures on Windows (DF, BG, P3)
+#### DF-159 - 2.P3.L -- Pre-existing test failures on Windows (DF, BG, P3) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 2 (2.9 test run)
 - **Plan reference**: [phase-02-rebrand-and-core-extraction.md](../../../archive/v1/v1.0/plans/phase-02-rebrand-and-core-extraction.md) sub-task 2.9 acceptance ("Run the test suite, fix all failures").
@@ -3537,7 +3537,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-3-P1-Q on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-165 - 3.P2.R -- Slash-command parity test against VS Code reference deferred (DF, MT, P2)
+#### DF-165 - 3.P2.R -- Slash-command parity test against VS Code reference deferred (DF, MT, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 3 (3.6)
 - **Plan reference**: [phase-03-coding-module.md](../../../archive/v1/v1.0/plans/phase-03-coding-module.md) sub-task 3.6 acceptance ("an integration test runs each of the 12 most-used slash commands... and asserts identical outputs against the VS Code reference").
@@ -3547,7 +3547,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-3-P2-R on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-166 - 3.P2.S -- Frontend / sidecar model catalogs duplicated until shared-core build (DF, P2)
+#### DF-166 - 3.P2.S -- Frontend / sidecar model catalogs duplicated until shared-core build (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 3 (3.2)
 - **Plan reference**: [phase-03-coding-module.md](../../../archive/v1/v1.0/plans/phase-03-coding-module.md) sub-task 3.2 ("add the model to `core/registry/models.json`").
@@ -3557,7 +3557,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-3-P2-S on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-167 - 3.P2.T -- Golden-task validation against live Ollama backends deferred to operator action (DF, MT, P2)
+#### DF-167 - 3.P2.T -- Golden-task validation against live Ollama backends deferred to operator action (DF, MT, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 3 (3.2, 3.7)
 - **Plan reference**: [phase-03-coding-module.md](../../../archive/v1/v1.0/plans/phase-03-coding-module.md) sub-task 3.2 acceptance ("a golden-task run against each of `gemma4:e4b`, `llama3.1:8b`, `qwen2.5-coder:7b` produces the same `read_file` -> `apply_edit` trajectory").
@@ -3567,7 +3567,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-3-P2-T on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-168 - 3.P2.U -- Tauri channel notifications: Tauri-side wiring blocked on Phase 5 IPC widening (DF, P2)
+#### DF-168 - 3.P2.U -- Tauri channel notifications: Tauri-side wiring blocked on Phase 5 IPC widening (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 3 (3.1)
 - **Plan reference**: [phase-03-coding-module.md](../../../archive/v1/v1.0/plans/phase-03-coding-module.md) sub-task 3.1 (event streaming).
@@ -3607,7 +3607,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-4-P1-X on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-171 - 4.P2.Y -- Local memory search adapter not yet wired to MemoryHub (DF, P2)
+#### DF-171 - 4.P2.Y -- Local memory search adapter not yet wired to MemoryHub (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 4 (4.5)
 - **Plan reference**: [phase-04-chat-module.md](../../../archive/v1/v1.0/plans/phase-04-chat-module.md) sub-task 4.5 ("call ... `MemoryHub.retrieve(query, {scopeId: null, limit: 10})`").
@@ -3617,7 +3617,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-4-P2-Y on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-172 - 4.P2.Z -- ChatPage messages are in-memory only (DF, P2)
+#### DF-172 - 4.P2.Z -- ChatPage messages are in-memory only (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 4 (4.4)
 - **Plan reference**: [phase-04-chat-module.md](../../../archive/v1/v1.0/plans/phase-04-chat-module.md) sub-task 4.4 ("Memory hub is wired with the folder's `contextScopeId`").
@@ -3627,7 +3627,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-4-P2-Z on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-173 - 4.P2.AA -- TopBar empty-state badge on Dashboard bell still hard-coded (DF, P2)
+#### DF-173 - 4.P2.AA -- TopBar empty-state badge on Dashboard bell still hard-coded (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 4 (4.5)
 - **Plan reference**: Pivot-brief Section 3.2.
@@ -3637,7 +3637,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-4-P2-AA on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### NI-5 - 5.P2.CC -- Catalog SHA-256 digests for HTTP-sourced models are placeholders (NI, P2)
+#### NI-5 - 5.P2.CC -- Catalog SHA-256 digests for HTTP-sourced models are placeholders (NI, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 5 (5.3)
 - **Plan reference**: [phase-05-model-registry.md](../../../archive/v1/v1.0/plans/phase-05-model-registry.md) sub-task 5.3 ("source: {protocol: 'ollama' | 'huggingface' | 'url', url, sha256}").
@@ -3647,7 +3647,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#NI-5-P2-CC on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-174 - 5.P2.DD -- StreamingPipeline keep-alive resolver hand-wiring is operator-driven (DF, P2)
+#### DF-174 - 5.P2.DD -- StreamingPipeline keep-alive resolver hand-wiring is operator-driven (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 5 (5.6)
 - **Plan reference**: [phase-05-model-registry.md](../../../archive/v1/v1.0/plans/phase-05-model-registry.md) sub-task 5.6 ("inject the `keepAliveFor(modelId)` resolver into the streaming pipeline via the existing `KeepAliveResolver` callback in `StreamingPipeline`").
@@ -3657,7 +3657,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-5-P2-DD on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-175 - 5.P2.EE -- Settings UI per-model "Keep loaded in VRAM" checkbox not yet bound (DF, P2)
+#### DF-175 - 5.P2.EE -- Settings UI per-model "Keep loaded in VRAM" checkbox not yet bound (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 5 (5.6)
 - **Plan reference**: [phase-05-model-registry.md](../../../archive/v1/v1.0/plans/phase-05-model-registry.md) sub-task 5.6 ("Add a Settings UI checkbox per installed LLM: 'Keep loaded in VRAM' toggles the pin.").
@@ -3667,7 +3667,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-5-P2-EE on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-176 - 5.P3.FF -- Pre-existing test failures unchanged on Windows (DF, BG, P3)
+#### DF-176 - 5.P3.FF -- Pre-existing test failures unchanged on Windows (DF, BG, P3) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 5 (5.7 test run)
 - **Plan reference**: [phase-05-model-registry.md](../../../archive/v1/v1.0/plans/phase-05-model-registry.md) sub-task 5.7 ("Run the test suite, fix all failures, iterate").
@@ -3707,7 +3707,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-6-P1-II on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### NI-6 - 6.P2.JJ -- Image Studio UI uses a hard-coded model / LoRA / ControlNet list (NI, P2)
+#### NI-6 - 6.P2.JJ -- Image Studio UI uses a hard-coded model / LoRA / ControlNet list (NI, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 6 (6.5)
 - **Plan reference**: [phase-06-image-studio.md](../../../archive/v1/v1.0/plans/phase-06-image-studio.md) sub-task 6.5 ("Model dropdown, ... collapsible Advanced for LoRAs and ControlNet").
@@ -3717,7 +3717,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#NI-6-P2-JJ on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-180 - 6.P2.KK -- Tauri Channel for diffusion progress events not yet wired (DF, P2)
+#### DF-180 - 6.P2.KK -- Tauri Channel for diffusion progress events not yet wired (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 6 (6.2, 6.5)
 - **Plan reference**: [phase-06-image-studio.md](../../../archive/v1/v1.0/plans/phase-06-image-studio.md) sub-task 6.2 ("streams `diffusion.job.progress` events"), sub-task 6.5 ("Generate button shows a progress bar and the live latent preview").
@@ -3727,7 +3727,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-6-P2-KK on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### MT-47 - 6.P2.LL -- Coverage on `desktop/src/modules/image/diffusionClient.ts` is partial (MT, P2)
+#### MT-47 - 6.P2.LL -- Coverage on `desktop/src/modules/image/diffusionClient.ts` is partial (MT, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 6 (6.7)
 - **Plan reference**: [phase-06-image-studio.md](../../../archive/v1/v1.0/plans/phase-06-image-studio.md) sub-task 6.7 ("coverage gate at lines >= 80, functions >= 80").
@@ -3767,7 +3767,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-7-P1-OO on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### NI-7 - 7.P2.PP -- Video Lab UI uses a hard-coded model list (NI, P2)
+#### NI-7 - 7.P2.PP -- Video Lab UI uses a hard-coded model list (NI, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 7 (7.2)
 - **Plan reference**: [phase-07-video-lab.md](../../../archive/v1/v1.0/plans/phase-07-video-lab.md) sub-task 7.2 ("Model dropdown filtered to video models").
@@ -3777,7 +3777,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#NI-7-P2-PP on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-184 - 7.P2.QQ -- MP4 source-of-truth resolution for the previewer is a placeholder (DF, P2)
+#### DF-184 - 7.P2.QQ -- MP4 source-of-truth resolution for the previewer is a placeholder (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 7 (7.2)
 - **Plan reference**: [phase-07-video-lab.md](../../../archive/v1/v1.0/plans/phase-07-video-lab.md) sub-task 7.2 ("timeline previewer scrubber (HTML5 video element) for completed clips").
@@ -3787,7 +3787,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-7-P2-QQ on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### NI-8 - 7.P2.RR -- Save As / Use Last Frame as Image actions not yet wired (NI, P2)
+#### NI-8 - 7.P2.RR -- Save As / Use Last Frame as Image actions not yet wired (NI, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 7 (7.2)
 - **Plan reference**: [phase-07-video-lab.md](../../../archive/v1/v1.0/plans/phase-07-video-lab.md) sub-task 7.2 ("Output context menu: Open, Save As..., Copy Workflow (workflow embedded in the MP4 via ffmpeg metadata), Use Last Frame as Image (sends to Image Studio)").
@@ -3797,7 +3797,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#NI-7-P2-RR on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-185 - 7.P2.SS -- Tauri Channel for video progress events not yet wired (DF, P2)
+#### DF-185 - 7.P2.SS -- Tauri Channel for video progress events not yet wired (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 7 (7.2)
 - **Plan reference**: [phase-07-video-lab.md](../../../archive/v1/v1.0/plans/phase-07-video-lab.md) sub-task 7.2 ("thumbnail strip updates").
@@ -3807,7 +3807,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-7-P2-SS on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-186 - 7.P3.TT -- Operator acceptance on real GPU rig deferred (DF, MT, P3)
+#### DF-186 - 7.P3.TT -- Operator acceptance on real GPU rig deferred (DF, MT, P3) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 7 (7.5)
 - **Plan reference**: [phase-07-video-lab.md](../../../archive/v1/v1.0/plans/phase-07-video-lab.md) sub-task 7.5 acceptance ("operator-driven acceptance on a real GPU rig... (RTX 4070: LTX-Video 4 s @ 24 fps @ 480p in <= 5 min; SVD image+prompt to 4 s clip in <= 4 min; CogVideoX opt-in works)").
@@ -3837,7 +3837,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-8-P1-VV on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### NI-9 - 8.P2.WW -- Settings UI "Hardware" page does not yet surface DiffusionTier override (NI, P2)
+#### NI-9 - 8.P2.WW -- Settings UI "Hardware" page does not yet surface DiffusionTier override (NI, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 8 (8.4)
 - **Plan reference**: [phase-08-gpu-scheduler-and-telemetry.md](../../../archive/v1/v1.0/plans/phase-08-gpu-scheduler-and-telemetry.md) sub-task 8.4 ("The tier display surfaces in Settings -> Hardware with a 'your GPU classifies as ...' readout and an 'override to ...' dropdown").
@@ -3847,7 +3847,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#NI-8-P2-WW on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-189 - 8.P2.XX -- DiffusionTier defaults not yet read by Image Studio / Video Lab forms (DF, P2)
+#### DF-189 - 8.P2.XX -- DiffusionTier defaults not yet read by Image Studio / Video Lab forms (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 8 (8.4)
 - **Plan reference**: [phase-08-gpu-scheduler-and-telemetry.md](../../../archive/v1/v1.0/plans/phase-08-gpu-scheduler-and-telemetry.md) sub-task 8.4 ("Default form values in Image Studio + Video Lab are derived from the tier").
@@ -3857,7 +3857,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-8-P2-XX on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### WN-22 - 8.P2.YY -- TelemetryBus event union does not yet model `job.cancelled` (WN, P2)
+#### WN-22 - 8.P2.YY -- TelemetryBus event union does not yet model `job.cancelled` (WN, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 8 (8.1)
 - **Plan reference**: [phase-08-gpu-scheduler-and-telemetry.md](../../../archive/v1/v1.0/plans/phase-08-gpu-scheduler-and-telemetry.md) sub-task 8.1 ("The scheduler publishes `scheduler.job.queued`, `scheduler.job.started`, `scheduler.job.completed`, `scheduler.job.cancelled` events on the `TelemetryBus`.").
@@ -3887,7 +3887,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-9-P1-AAA on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-192 - 9.P2.BBB -- Tauri icon assets are functional placeholders (DF, P2)
+#### DF-192 - 9.P2.BBB -- Tauri icon assets are functional placeholders (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 9 (CI-blocker fix)
 - **Plan reference**: [phase-09-installer.md](../../../archive/v1/v1.0/plans/phase-09-installer.md) Phase 9 (collateral CI fix; the missing icons were blocking `shell-build.yml`).
@@ -3907,7 +3907,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-9-P1-CCC on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### NI-10 - 9.P2.DDD -- Recommended-models picker not yet wired into the wizard step flow (NI, P2)
+#### NI-10 - 9.P2.DDD -- Recommended-models picker not yet wired into the wizard step flow (NI, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 9 (9.5)
 - **Plan reference**: [phase-09-installer.md](../../../archive/v1/v1.0/plans/phase-09-installer.md) sub-task 9.5 ("Implement the model picker page in the wizard at `scripts/installer/pyqt/src/nexus_installer/pages/models.py`").
@@ -3917,7 +3917,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#NI-9-P2-DDD on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-194 - 9.P2.EEE -- macOS + Linux installer outer shells deferred to v1.0.1 / v1.0.2 (DF, P2)
+#### DF-194 - 9.P2.EEE -- macOS + Linux installer outer shells deferred to v1.0.1 / v1.0.2 (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 9 (9.8)
 - **Plan reference**: [phase-09-installer.md](../../../archive/v1/v1.0/plans/phase-09-installer.md) sub-task 9.8 ("macOS + Linux installers (one phase behind, scoped to v1.0.1+)").
@@ -3957,7 +3957,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-10-P1-HHH on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### NI-11 - 10.P2.III -- `nexus skills install` / `remove` are stubs (NI, P2)
+#### NI-11 - 10.P2.III -- `nexus skills install` / `remove` are stubs (NI, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 10 (10.2)
 - **Plan reference**: [phase-10-devai-hub-sync.md](../../../archive/v1/v1.0/plans/phase-10-devai-hub-sync.md) sub-task 10.2 (CLI surface includes `nexus skills install <ns>/<name> [--from <url>]` and `nexus skills remove <ns>/<name>`).
@@ -3967,7 +3967,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#NI-10-P2-III on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-197 - 10.P2.JJJ -- `nexus.skills.preferUpstream` setting not yet read by slash-command autocomplete (DF, P2)
+#### DF-197 - 10.P2.JJJ -- `nexus.skills.preferUpstream` setting not yet read by slash-command autocomplete (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 10 (10.6)
 - **Plan reference**: [phase-10-devai-hub-sync.md](../../../archive/v1/v1.0/plans/phase-10-devai-hub-sync.md) sub-task 10.6 ("A setting `nexus.skills.preferUpstream` (default `false`) decides which one is suggested as the default in slash-command autocomplete").
@@ -3977,7 +3977,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-10-P2-JJJ on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-198 - 10.P2.KKK -- Skill-context attribution into AgentLoop tool-call spans not yet wired (DF, P2)
+#### DF-198 - 10.P2.KKK -- Skill-context attribution into AgentLoop tool-call spans not yet wired (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 10 (10.5)
 - **Plan reference**: [phase-10-devai-hub-sync.md](../../../archive/v1/v1.0/plans/phase-10-devai-hub-sync.md) sub-task 10.5 ("when a tool call originates from a skill, the trace record includes `skill: {id, namespace, provenance}`").
@@ -4007,7 +4007,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-11-P1-MMM on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-201 - 11.P2.NNN -- macOS notarization workflow not yet exercised (DF, P2)
+#### DF-201 - 11.P2.NNN -- macOS notarization workflow not yet exercised (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 11 (11.3)
 - **Plan reference**: [release-signing.md](../../../archive/v1/v1.0/release-signing.md) Section 2; [operator-actions.md](../../../archive/v1/v1.0/operator-actions.md) OA-11.
@@ -4017,7 +4017,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-11-P2-NNN on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-202 - 11.P2.OOO -- Direct-download landing page deferred to v1.0.1 (DF, P2)
+#### DF-202 - 11.P2.OOO -- Direct-download landing page deferred to v1.0.1 (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 11 (11.7)
 - **Plan reference**: [distribution.md](../../../archive/v1/v1.0/distribution.md) Section 3; [operator-actions.md](../../../archive/v1/v1.0/operator-actions.md) OA-05.
@@ -4027,7 +4027,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-11-P2-OOO on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-203 - 11.P2.PPP -- semantic-release configuration not yet driven by the v1.0.0 tag (DF, P2)
+#### DF-203 - 11.P2.PPP -- semantic-release configuration not yet driven by the v1.0.0 tag (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 11 (11.5)
 - **Plan reference**: [phase-11-hardening-and-release.md](../../../archive/v1/v1.0/plans/phase-11-hardening-and-release.md) sub-task 11.5 ("semantic-release dry-run produces the expected artifacts").
@@ -4109,7 +4109,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.1#DF-1-11-P1-G on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### MT-49 - 1.12.P2.H -- Phase 1 regression test for curator IdleTimeScheduler exclusivity deferred (MT, P2)
+#### MT-49 - 1.12.P2.H -- Phase 1 regression test for curator IdleTimeScheduler exclusivity deferred (MT, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 1 (1.7)
 - **Plan reference**: [phase-01-shared-core-and-carryforward-closure.md](../../../archive/v1/v1.1/plans/phase-01-shared-core-and-carryforward-closure.md) sub-task 1.7 acceptance ("Add a regression test ... that asserts no curator runs occur outside `IdleTimeScheduler` invocations.").
@@ -4119,7 +4119,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.1#MT-1-12-P2-H on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-209 - 1.12.P2.I -- Operator action items inherited from v1.0.0 (DF, P2)
+#### DF-209 - 1.12.P2.I -- Operator action items inherited from v1.0.0 (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 1 (carryforward)
 - **Plan reference**: [docs/versions/v1/v1.0.0/operator-actions.md](../../../archive/v1/v1.0/operator-actions.md) OA-01 through OA-12; the v1.1.0 cycle plan defers their resolution to Phase 15 (release hardening).
@@ -4139,7 +4139,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.1#DF-4-3-P1-J on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### NI-12 - 4.1.P2.K -- v1.0.0 fixture SQLite database generated in-test rather than checked in (NI, P2)
+#### NI-12 - 4.1.P2.K -- v1.0.0 fixture SQLite database generated in-test rather than checked in (NI, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 4 (4.1)
 - **Plan reference**: [phase-04-memory-provenance-and-hooks.md](../../../archive/v1/v1.1/plans/phase-04-memory-provenance-and-hooks.md) sub-task 4.1 prompt ("Write a fixture test that loads a v1.0.0 snapshot DB (commit a small one under `tests/fixtures/v1.0.0/memory.sqlite`) ...").
@@ -4169,7 +4169,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.1#DF-5-5-P1-N on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-213 - 5.6.P2.O -- IdleTimeScheduler binding for `memory.warm-rebuild` not yet wired in the sidecar (DF, P2)
+#### DF-213 - 5.6.P2.O -- IdleTimeScheduler binding for `memory.warm-rebuild` not yet wired in the sidecar (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 5 (5.6)
 - **Plan reference**: [phase-05-hybrid-retrieval-and-local-embedder.md](../../../archive/v1/v1.1/plans/phase-05-hybrid-retrieval-and-local-embedder.md) sub-task 5.6 ("Add an `IdleTimeScheduler` worker `memory.warm-rebuild` that on first launch (or when the indexes are detected as stale -- a hash-of-row-count mismatch) reads all `memory_entries` rows and embeds them in batches of 32.").
@@ -4179,7 +4179,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.1#DF-5-6-P2-O on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-214 - 6.1.P2.P -- SQLite-backed `memory_audit_log` table not yet wired; CLI consumes captured JSONL snapshots (DF, P2)
+#### DF-214 - 6.1.P2.P -- SQLite-backed `memory_audit_log` table not yet wired; CLI consumes captured JSONL snapshots (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 6 (6.1)
 - **Plan reference**: [phase-06-memory-cli-decay-and-slash-commands.md](../../../archive/v1/v1.1/plans/phase-06-memory-cli-decay-and-slash-commands.md) sub-task 6.1 ("Reads from `memory_entries` + `memory_audit_log` (a new lightweight log table written on every read/write/delete; add to the Phase 4 migration).").
@@ -4189,7 +4189,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.1#DF-6-1-P2-P on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-215 - 6.2.P2.Q -- `nexus memory export` / `nexus memory import` CLI surface consumes injected JSONL rather than the live store (DF, P2)
+#### DF-215 - 6.2.P2.Q -- `nexus memory export` / `nexus memory import` CLI surface consumes injected JSONL rather than the live store (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 6 (6.2)
 - **Plan reference**: [phase-06-memory-cli-decay-and-slash-commands.md](../../../archive/v1/v1.1/plans/phase-06-memory-cli-decay-and-slash-commands.md) sub-task 6.2 ("Output: one JSONL line per row, full row contents (text, vector base64, provenance, tier, timestamps).").
@@ -4199,7 +4199,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.1#DF-6-2-P2-Q on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-216 - 6.5.P2.R -- Memory panel "Forget" button signals via callback; IPC delete pipeline deferred (DF, P2)
+#### DF-216 - 6.5.P2.R -- Memory panel "Forget" button signals via callback; IPC delete pipeline deferred (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 6 (6.5)
 - **Plan reference**: [phase-06-memory-cli-decay-and-slash-commands.md](../../../archive/v1/v1.1/plans/phase-06-memory-cli-decay-and-slash-commands.md) sub-task 6.5 ("Add a 'Forget' button on each row in the Memory panel ... that calls `memory.delete(id)` IPC -> sidecar handler -> `MemoryHub.delete(id)`.").
@@ -4209,7 +4209,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.1#DF-6-5-P2-R on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-217 - 6.6.P2.S -- DecaySweep `IdleTimeScheduler` binding deferred to sidecar wiring (DF, P2)
+#### DF-217 - 6.6.P2.S -- DecaySweep `IdleTimeScheduler` binding deferred to sidecar wiring (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 6 (6.6)
 - **Plan reference**: [phase-06-memory-cli-decay-and-slash-commands.md](../../../archive/v1/v1.1/plans/phase-06-memory-cli-decay-and-slash-commands.md) sub-task 6.6 ("Register the sweep as an `IdleTimeScheduler` worker with a 24-hour cadence.").
@@ -4219,7 +4219,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.1#DF-6-6-P2-S on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-218 - 8.1.P2.T -- `fs.watch` on the ACTIVE pointer not yet wired into the sidecar daemon entry point (DF, P2)
+#### DF-218 - 8.1.P2.T -- `fs.watch` on the ACTIVE pointer not yet wired into the sidecar daemon entry point (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 8 (8.1)
 - **Plan reference**: [phase-08-devai-hub-closures.md](../../../archive/v1/v1.1/plans/phase-08-devai-hub-closures.md) sub-task 8.1 ("In `desktop/sidecar/src/runtime/codingBootstrap.ts`, add `fs.watch(activeTagPointerPath(...), ...)` ... guarded with debounce (200 ms)").
@@ -4229,7 +4229,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.1#DF-8-1-P2-T on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-219 - 8.3.P2.U -- `nexus skills install --from <url>` integration test against a live HTTPS source deferred to Phase 15 (DF, P2)
+#### DF-219 - 8.3.P2.U -- `nexus skills install --from <url>` integration test against a live HTTPS source deferred to Phase 15 (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 8 (8.3)
 - **Plan reference**: [phase-08-devai-hub-closures.md](../../../archive/v1/v1.1/plans/phase-08-devai-hub-closures.md) sub-task 8.3 ("Acceptance: end-to-end test installs a tiny fixture skill from a `file://` URL (allowlisted in test mode), confirms the scanner runs, confirms the file lands in the right place.").
@@ -4239,7 +4239,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.1#DF-8-3-P2-U on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-220 - 8.4.P2.V -- `nexus.skills.preferUpstream` consumer wired in the slash-command autocomplete catalog but not in the daemon's slash dispatcher (DF, P2)
+#### DF-220 - 8.4.P2.V -- `nexus.skills.preferUpstream` consumer wired in the slash-command autocomplete catalog but not in the daemon's slash dispatcher (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 8 (8.4)
 - **Plan reference**: [phase-08-devai-hub-closures.md](../../../archive/v1/v1.1/plans/phase-08-devai-hub-closures.md) sub-task 8.4 ("Modify the slash-command autocomplete in `modules/coding/chat/SlashCommandRouter.ts` ... to consult `SettingsStore.get('nexus.skills.preferUpstream')`.").
@@ -4249,7 +4249,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.1#DF-8-4-P2-V on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-221 - 4.5.P2.L -- Sidecar producer for `MemorySnapshot.provenance` / `TraceEvent.hookKind` not yet wired (DF, P2)
+#### DF-221 - 4.5.P2.L -- Sidecar producer for `MemorySnapshot.provenance` / `TraceEvent.hookKind` not yet wired (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 4 (4.5)
 - **Plan reference**: [phase-04-memory-provenance-and-hooks.md](../../../archive/v1/v1.1/plans/phase-04-memory-provenance-and-hooks.md) sub-task 4.5 acceptance ("provenance chips render correctly on a fresh session's memory entries; trace filter narrows correctly").
@@ -4259,7 +4259,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.1#DF-4-5-P2-L on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-222 - 9.1.P2.W -- `memory.contradiction-sweep` IdleTimeScheduler binding deferred to sidecar wiring (DF, P2)
+#### DF-222 - 9.1.P2.W -- `memory.contradiction-sweep` IdleTimeScheduler binding deferred to sidecar wiring (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 9 (9.1)
 - **Plan reference**: [phase-09-memory-consolidation-optin.md](../../../archive/v1/v1.1/plans/phase-09-memory-consolidation-optin.md) sub-task 9.1 ("Register `core/memory/ContradictionResolver.ts` as an `IdleTimeScheduler` worker `memory.contradiction-sweep` on a 1-hour cadence; only runs when `nexus.memory.consolidation.enabled=true`.").
@@ -4269,7 +4269,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.1#DF-9-1-P2-W on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-223 - 9.2.P2.X -- `/memory-compress` sidecar dispatch + Memory panel surface deferred (DF, P2)
+#### DF-223 - 9.2.P2.X -- `/memory-compress` sidecar dispatch + Memory panel surface deferred (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 9 (9.2)
 - **Plan reference**: [phase-09-memory-consolidation-optin.md](../../../archive/v1/v1.1/plans/phase-09-memory-consolidation-optin.md) sub-task 9.2 ("Add `/memory-compress <path>` slash command that wraps the same code.").
@@ -4289,7 +4289,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.1#DF-10-1-P1-Z on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-225 - 10.1.P2.AA -- Thin-adapter webview shells for `NexusCodingPanel` / `MemoryPanel` / `TraceDashboardPanel` deferred (DF, P2)
+#### DF-225 - 10.1.P2.AA -- Thin-adapter webview shells for `NexusCodingPanel` / `MemoryPanel` / `TraceDashboardPanel` deferred (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 10 (10.1)
 - **Plan reference**: [phase-10-vscode-thin-adapter-and-republish.md](../../../archive/v1/v1.1/plans/phase-10-vscode-thin-adapter-and-republish.md) sub-task 10.1 ("every panel ... is a thin webview shell that forwards `postMessage` calls into the IPC client").
@@ -4299,7 +4299,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.1#DF-10-1-P2-AA on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-226 - 10.3.P2.BB -- Marketplace publish + legacy listing transition note are operator actions (DF, P2)
+#### DF-226 - 10.3.P2.BB -- Marketplace publish + legacy listing transition note are operator actions (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 10 (10.3)
 - **Plan reference**: [phase-10-vscode-thin-adapter-and-republish.md](../../../archive/v1/v1.1/plans/phase-10-vscode-thin-adapter-and-republish.md) sub-task 10.3 acceptance ("both listings are visible; clicking through 'Get' on the new listing installs the rebranded extension; existing `gemma-code` users see the transition note").
@@ -4309,7 +4309,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.1#DF-10-3-P2-BB on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-227 - 11.1.P2.CC -- Phase 11 proxy panels render the placeholder shell pending the daemon IPC client (DF, P2)
+#### DF-227 - 11.1.P2.CC -- Phase 11 proxy panels render the placeholder shell pending the daemon IPC client (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 11 (11.1 - 11.7)
 - **Plan reference**: [phase-11-nexus-vscode-extension.md](../../../archive/v1/v1.1/plans/phase-11-nexus-vscode-extension.md) sub-tasks 11.1 - 11.7 (multi-model picker, plan mode, auto mode, memory panel, slash autocomplete, sub-agent + sessions, MCP).
@@ -4319,7 +4319,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.1#DF-11-1-P2-CC on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-228 - 11.8.P2.DD -- SQLite-backed `SettingsStore` adapter deferred (DF, P2)
+#### DF-228 - 11.8.P2.DD -- SQLite-backed `SettingsStore` adapter deferred (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 11 (11.8)
 - **Plan reference**: [phase-11-nexus-vscode-extension.md](../../../archive/v1/v1.1/plans/phase-11-nexus-vscode-extension.md) sub-task 11.8 ("The desktop app's `SettingsPage` writes go through the same IPC ... both write to the same SQLite-backed store").
@@ -4339,7 +4339,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.1#DF-12-2-P1-FF on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-230 - 12.4.P2.GG -- nunchaku license + wheel verification on real host (DF, P2)
+#### DF-230 - 12.4.P2.GG -- nunchaku license + wheel verification on real host (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 12 (12.4)
 - **Plan reference**: [phase-12-image-studio-sana.md](../../../archive/v1/v1.1/plans/phase-12-image-studio-sana.md) sub-task 12.4 ("Verify the SVDQuant quantization library license (`nunchaku` or equivalent) is Apache-2.0 or MIT. If not, drop S4 from v1.1.0 and update the cycle plan + known-gaps. If yes, add `nunchaku` to [runtimes/diffusion/requirements.txt]...").
@@ -4349,7 +4349,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.1#DF-12-4-P2-GG on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-231 - 12.7.P2.HH -- Diffusion tier-aware Image Studio orchestrator wiring deferred (DF, P2)
+#### DF-231 - 12.7.P2.HH -- Diffusion tier-aware Image Studio orchestrator wiring deferred (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 12 (12.7)
 - **Plan reference**: [phase-12-image-studio-sana.md](../../../archive/v1/v1.1/plans/phase-12-image-studio-sana.md) sub-task 12.7 acceptance ("form renders correctly on each tier; selecting Fast Preview swaps the model; selecting 4K on a `diffusion-low` host shows a tooltip 'Requires diffusion-high tier'").
@@ -4359,7 +4359,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.1#DF-12-7-P2-HH on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### MT-50 - 11.9.P2.EE -- VS Code-shaped end-to-end parity snapshot deferred (MT, P2)
+#### MT-50 - 11.9.P2.EE -- VS Code-shaped end-to-end parity snapshot deferred (MT, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 11 (11.9)
 - **Plan reference**: [phase-11-nexus-vscode-extension.md](../../../archive/v1/v1.1/plans/phase-11-nexus-vscode-extension.md) sub-task 11.9 ("Add `tests/integration/extension-desktop-parity.test.ts` that drives both surfaces against a recorded session and asserts byte-equal DOM snapshots for Plan Mode artifacts and Auto Mode tool-call cards").
@@ -4369,7 +4369,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.1#MT-11-9-P2-EE on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### NI-13 - 13.2.P3.II -- SANA-Video test lives under `tests/python/diffusion/`, not `runtimes/diffusion/tests/` (NI, P3)
+#### NI-13 - 13.2.P3.II -- SANA-Video test lives under `tests/python/diffusion/`, not `runtimes/diffusion/tests/` (NI, P3) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 13 (13.2)
 - **Plan reference**: [phase-13-video-lab-sana-video.md](../../../archive/v1/v1.1/plans/phase-13-video-lab-sana-video.md) sub-task 13.2 prompt ("Add [runtimes/diffusion/tests/test_sana_video.py] ...").
@@ -4379,7 +4379,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.1#NI-13-2-P3-II on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-232 - 13.1.P2.JJ -- VideoLabPage `DEFAULT_VIDEO_MODELS` is still a static array; live registry wiring deferred (DF, P2)
+#### DF-232 - 13.1.P2.JJ -- VideoLabPage `DEFAULT_VIDEO_MODELS` is still a static array; live registry wiring deferred (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 13 (13.1)
 - **Plan reference**: [phase-13-video-lab-sana-video.md](../../../archive/v1/v1.1/plans/phase-13-video-lab-sana-video.md) sub-task 13.1 ("Acceptance: ... submit dispatches to `sana_video.py`.").
@@ -4389,7 +4389,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.1#DF-13-1-P2-JJ on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### NI-14 - 9.2.P2.Y -- File compressor embeds the aggregated observation, not each chunk (NI, P2)
+#### NI-14 - 9.2.P2.Y -- File compressor embeds the aggregated observation, not each chunk (NI, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 9 (9.2)
 - **Plan reference**: [phase-09-memory-consolidation-optin.md](../../../archive/v1/v1.1/plans/phase-09-memory-consolidation-optin.md) sub-task 9.2 prompt ("chunk to ~2,000-token chunks, embed each, run a local Ollama prompt that extracts {summary, key_facts[], code_patterns[]}").
@@ -4419,7 +4419,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.1#DF-15-8-P1-LL on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### MT-51 - 15.11.P2.MM -- Final lint / build / test gate not run end-to-end on this host (MT, P2)
+#### MT-51 - 15.11.P2.MM -- Final lint / build / test gate not run end-to-end on this host (MT, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 15 (15.11)
 - **Plan reference**: [phase-15-hardening-and-release.md](../../../archive/v1/v1.1/plans/phase-15-hardening-and-release.md) sub-task 15.11 ("Re-run the four-step gate one final time on every OS leg.").
@@ -4441,7 +4441,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.1#DF-15-2-5-P1-NN on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### WN-23 - 1.1.P2.A -- Nexus-Hub catalog index (data/skills.json + SKILL_INDEX.md) rebuild deferred (WN, P2)
+#### WN-23 - 1.1.P2.A -- Nexus-Hub catalog index (data/skills.json + SKILL_INDEX.md) rebuild deferred (WN, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 1 (sub-tasks 1.1, 1.2)
 - **Plan reference**: [adoption-ecosystem-2026-05.md](../../../archive/v1/v1.2/plans/adoption-ecosystem-2026-05.md) sub-tasks 1.1 ("Import Hallmark as a Nexus-Hub skill") and 1.2 ("HTML-output convention skill").
@@ -4451,7 +4451,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.2#WN-1-1-P2-A on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-236 - 1.1.P3.B -- New Nexus-Hub skills require an upstream release to flow through `nexus skills sync` (DF, P3)
+#### DF-236 - 1.1.P3.B -- New Nexus-Hub skills require an upstream release to flow through `nexus skills sync` (DF, P3) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 1 (sub-task 1.5 acceptance)
 - **Plan reference**: [adoption-ecosystem-2026-05.md](../../../archive/v1/v1.2/plans/adoption-ecosystem-2026-05.md) sub-task 1.5 ("Verify: nexus skills sync succeeds and lists hallmark-design and html-output-conventions").
@@ -4461,7 +4461,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.2#DF-1-1-P3-B on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-237 - 1.3.P2.C -- Hooks-over-prompts migrations deferred to Phase 5 (DF, P2)
+#### DF-237 - 1.3.P2.C -- Hooks-over-prompts migrations deferred to Phase 5 (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 1 (sub-task 1.3)
 - **Plan reference**: [adoption-ecosystem-2026-05.md](../../../archive/v1/v1.2/plans/adoption-ecosystem-2026-05.md) sub-task 1.3 ("Do not modify any code yet -- the actual hook migrations happen during Phase 5").
@@ -4471,7 +4471,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.2#DF-1-3-P2-C on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-238 - 2.4.P2.E -- Legacy `preToolHook` compressor is dead code in production (DF, P2)
+#### DF-238 - 2.4.P2.E -- Legacy `preToolHook` compressor is dead code in production (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 2 (sub-task 2.4)
 - **Plan reference**: [adoption-ecosystem-2026-05.md](../../../archive/v1/v1.2/plans/adoption-ecosystem-2026-05.md) sub-task 2.4 ("Modify the Coding-pillar Bash-tool handler ... to invoke `CommandCompressor.compress` ... between the subprocess return and the tool-call response").
@@ -4481,7 +4481,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.2#DF-2-4-P2-E on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-239 - 3.3.P2.G -- Tree-sitter scanner replaced with regex-based extractor (DF, P2)
+#### DF-239 - 3.3.P2.G -- Tree-sitter scanner replaced with regex-based extractor (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 3 (sub-task 3.3)
 - **Plan reference**: [adoption-ecosystem-2026-05.md](../../../archive/v1/v1.2/plans/adoption-ecosystem-2026-05.md) sub-task 3.3 ("Implement `core/codegraph/scanner/TreeSitterScanner.ts` supporting TypeScript, Python, Rust, and Go ... parse with the appropriate Tree-sitter grammar").
@@ -4491,7 +4491,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.2#DF-3-3-P2-G on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-240 - 3.4.P3.H -- Codegraph MCP server is in-process only; no stdio/socket transport (DF, P3)
+#### DF-240 - 3.4.P3.H -- Codegraph MCP server is in-process only; no stdio/socket transport (DF, P3) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 3 (sub-task 3.4)
 - **Plan reference**: [adoption-ecosystem-2026-05.md](../../../archive/v1/v1.2/plans/adoption-ecosystem-2026-05.md) sub-task 3.4 ("The server runs in-process with the Node sidecar; it must not bind a network port").
@@ -4501,7 +4501,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.2#DF-3-4-P3-H on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-241 - 3.5.P3.I -- 15-tool cap may trim codegraph tools first when the catalog is large (DF, P3)
+#### DF-241 - 3.5.P3.I -- 15-tool cap may trim codegraph tools first when the catalog is large (DF, P3) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 3 (sub-task 3.5)
 - **Plan reference**: Internal -- introduced by Phase 3.5's wiring decision.
@@ -4511,7 +4511,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.2#DF-3-5-P3-I on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-242 - 4.1.P2.J -- AST chunker reuses Phase 3's regex extractor (DF, P2)
+#### DF-242 - 4.1.P2.J -- AST chunker reuses Phase 3's regex extractor (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 4 (sub-task 4.1)
 - **Plan reference**: [adoption-ecosystem-2026-05.md](../../../archive/v1/v1.2/plans/adoption-ecosystem-2026-05.md) sub-task 4.1 ("Implement `core/memory/chunkers/AstChunker.ts` that takes a file path + content and returns an array of `Chunk` records, each aligned to a Tree-sitter top-level node").
@@ -4521,7 +4521,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.2#DF-4-1-P2-J on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-243 - 4.2.P3.K -- PrunedDenseIndex graph build is O(N^2); ~50k node practical ceiling (DF, P3)
+#### DF-243 - 4.2.P3.K -- PrunedDenseIndex graph build is O(N^2); ~50k node practical ceiling (DF, P3) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 4 (sub-task 4.2)
 - **Plan reference**: [adoption-ecosystem-2026-05.md](../../../archive/v1/v1.2/plans/adoption-ecosystem-2026-05.md) sub-task 4.2 ("API: same as `DenseIndex` ... storage representation is HNSW graph in CSR format with high-degree-preserving pruning ... on `search(query, k)`, embed the query, then traverse the HNSW graph, computing embeddings on-demand for visited nodes").
@@ -4531,7 +4531,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.2#DF-4-2-P3-K on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-244 - 4.3.P3.M -- Migration script ships as `.mjs` instead of `.ts` (DF, P3)
+#### DF-244 - 4.3.P3.M -- Migration script ships as `.mjs` instead of `.ts` (DF, P3) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 4 (sub-task 4.3)
 - **Plan reference**: [adoption-ecosystem-2026-05.md](../../../archive/v1/v1.2/plans/adoption-ecosystem-2026-05.md) sub-task 4.3 ("Write a one-way migration script at `scripts/migrate-dense-index-to-pruned.ts`").
@@ -4541,7 +4541,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.2#DF-4-3-P3-M on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### MT-52 - 4.4.P2.L -- 100k-chunk memory-tier benchmark is manual, not CI (MT, P2)
+#### MT-52 - 4.4.P2.L -- 100k-chunk memory-tier benchmark is manual, not CI (MT, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 4 (sub-task 4.4)
 - **Plan reference**: [adoption-ecosystem-2026-05.md](../../../archive/v1/v1.2/plans/adoption-ecosystem-2026-05.md) sub-task 4.4 ("Generate a 100k-chunk benchmark fixture by indexing a large public repo ... record on-disk bytes and recall@10 on a 100-query test set").
@@ -4551,7 +4551,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.2#MT-4-4-P2-L on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-245 - 4.x.P3.N -- HybridRetriever owns ingest only via the new `ingestFile()` helper (DF, P3)
+#### DF-245 - 4.x.P3.N -- HybridRetriever owns ingest only via the new `ingestFile()` helper (DF, P3) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 4 (sub-task 4.1 wiring decision)
 - **Plan reference**: [adoption-ecosystem-2026-05.md](../../../archive/v1/v1.2/plans/adoption-ecosystem-2026-05.md) sub-task 4.1 ("Wire `AstChunker` into `core/memory/HybridRetriever.ts` ingest path -- the hybrid retriever should call the AST chunker first, with the size chunker as fallback").
@@ -4561,7 +4561,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.2#DF-4-x-P3-N on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-246 - 2.4.P3.F -- Tee footer is embedded in the tool-result JSON instead of the next-turn system prompt (DF, P3)
+#### DF-246 - 2.4.P3.F -- Tee footer is embedded in the tool-result JSON instead of the next-turn system prompt (DF, P3) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 2 (sub-task 2.4)
 - **Plan reference**: [adoption-ecosystem-2026-05.md](../../../archive/v1/v1.2/plans/adoption-ecosystem-2026-05.md) sub-task 2.4 ("the system prompt for the next agent turn includes a one-line footer: `[Last command compressed; raw output available at <teePath> if needed.]` when `teePath` is set").
@@ -4571,7 +4571,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.2#DF-2-4-P3-F on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-247 - 5.1.P2.O -- Explore-intent enforcement wired only at `src/agents/SubAgentManager`, not at the (future) modules/coding dispatch path (DF, P2)
+#### DF-247 - 5.1.P2.O -- Explore-intent enforcement wired only at `src/agents/SubAgentManager`, not at the (future) modules/coding dispatch path (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 5 (sub-task 5.1)
 - **Plan reference**: [adoption-ecosystem-2026-05.md](../../../archive/v1/v1.2/plans/adoption-ecosystem-2026-05.md) sub-task 5.1 ("Modify the sub-agent dispatch layer ... so that sub-agents invoked with `intent: 'explore'` have a tool allowlist restricted to: Read, Glob, Grep, codegraph_* tools, and Bash only for commands matching a configurable allowlist of read-only commands").
@@ -4581,7 +4581,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.2#DF-5-1-P2-O on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-248 - 5.1.P2.P -- Explore policy is not yet enforced for MCP tools loaded at runtime (DF, P2)
+#### DF-248 - 5.1.P2.P -- Explore policy is not yet enforced for MCP tools loaded at runtime (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 5 (sub-task 5.1)
 - **Plan reference**: [adoption-ecosystem-2026-05.md](../../../archive/v1/v1.2/plans/adoption-ecosystem-2026-05.md) sub-task 5.1 (tool allowlist: "Read, Glob, Grep, codegraph_* tools, and Bash only for commands matching ...").
@@ -4591,7 +4591,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.2#DF-5-1-P2-P on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-249 - 5.2.P3.Q -- PathScope filtering does not auto-reload skills mid-session in the live daemon (DF, P3)
+#### DF-249 - 5.2.P3.Q -- PathScope filtering does not auto-reload skills mid-session in the live daemon (DF, P3) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 5 (sub-task 5.2)
 - **Plan reference**: [adoption-ecosystem-2026-05.md](../../../archive/v1/v1.2/plans/adoption-ecosystem-2026-05.md) sub-task 5.2 ("Add a method `reevaluatePathScope(currentPath: string)` that the agent loop calls when the editing focus changes, so a skill can become active mid-session as the agent moves into a relevant subtree").
@@ -4601,7 +4601,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.2#DF-5-2-P3-Q on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### WN-24 - 5.3.P2.R -- `permissions.deny` parser ships but is not yet wired into any tool (WN, P2)
+#### WN-24 - 5.3.P2.R -- `permissions.deny` parser ships but is not yet wired into any tool (WN, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 5 (sub-task 5.3)
 - **Plan reference**: [adoption-ecosystem-2026-05.md](../../../archive/v1/v1.2/plans/adoption-ecosystem-2026-05.md) sub-task 5.3 ("Add `.nexus/permissions.deny` parsing for per-tool denials -- e.g. `Bash: rm -rf /*` denies Bash matching that pattern").
@@ -4611,7 +4611,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.2#WN-5-3-P2-R on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-250 - 5.3.P3.S -- Codegraph scanner still uses its own inline ignore parser instead of the shared module (DF, P3)
+#### DF-250 - 5.3.P3.S -- Codegraph scanner still uses its own inline ignore parser instead of the shared module (DF, P3) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 5 (sub-task 5.3)
 - **Plan reference**: [adoption-ecosystem-2026-05.md](../../../archive/v1/v1.2/plans/adoption-ecosystem-2026-05.md) sub-task 5.3 ("The parsed exclusion list is honored by: ... (b) the code-graph scanner from Phase 3").
@@ -4621,7 +4621,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.2#DF-5-3-P3-S on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-251 - 5.4.P3.T -- session-reflection hook is registered manually; no auto-wiring in the daemon yet (DF, P3)
+#### DF-251 - 5.4.P3.T -- session-reflection hook is registered manually; no auto-wiring in the daemon yet (DF, P3) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 5 (sub-task 5.4)
 - **Plan reference**: [adoption-ecosystem-2026-05.md](../../../archive/v1/v1.2/plans/adoption-ecosystem-2026-05.md) sub-task 5.4 ("Provide one reference hook implementation under `.claude/agents/` that scans the transcript for 'user said X, I did Y wrong' patterns and emits a `proposed-agents-md-update` artifact at `<nexus-home>/reflections/<session-id>.md`").
@@ -4631,7 +4631,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.2#DF-5-4-P3-T on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-252 - 6.1.P3.U -- FileWatcher wraps `fs.watch` instead of `chokidar` (DF, P3)
+#### DF-252 - 6.1.P3.U -- FileWatcher wraps `fs.watch` instead of `chokidar` (DF, P3) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 6 (sub-task 6.1)
 - **Plan reference**: [adoption-ecosystem-2026-05.md](../../../archive/v1/v1.2/plans/adoption-ecosystem-2026-05.md) sub-task 6.1 ("Implement `core/storage/FileWatcher.ts` wrapping `chokidar` with a 2-second debounce and `.nexusignore` honoring").
@@ -4641,7 +4641,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.2#DF-6-1-P3-U on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-253 - 6.1.P3.V -- WatchedRepoScanner reuses `RepoScanner.extractSymbols` (regex extractor) (DF, P3)
+#### DF-253 - 6.1.P3.V -- WatchedRepoScanner reuses `RepoScanner.extractSymbols` (regex extractor) (DF, P3) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 6 (sub-task 6.1)
 - **Plan reference**: [adoption-ecosystem-2026-05.md](../../../archive/v1/v1.2/plans/adoption-ecosystem-2026-05.md) sub-task 6.1 ("Refactor `core/codegraph/scanner/TreeSitterScanner.ts` (Phase 3.3) to use this abstraction").
@@ -4651,7 +4651,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.2#DF-6-1-P3-V on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-254 - 6.1.P3.W -- RepoScanner still uses its inline ignore parser; WatchedRepoScanner shares the FileWatcher filter (DF, P3)
+#### DF-254 - 6.1.P3.W -- RepoScanner still uses its inline ignore parser; WatchedRepoScanner shares the FileWatcher filter (DF, P3) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 6 (sub-task 6.1)
 - **Plan reference**: Implicit -- continuation of 5.3.P3.S.
@@ -4661,7 +4661,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.2#DF-6-1-P3-W on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-255 - 6.2.P2.X -- LSP servers require manual installation; no installer bundling (DF, P2)
+#### DF-255 - 6.2.P2.X -- LSP servers require manual installation; no installer bundling (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 6 (sub-task 6.2)
 - **Plan reference**: [adoption-ecosystem-2026-05.md](../../../archive/v1/v1.2/plans/adoption-ecosystem-2026-05.md) sub-task 6.2 ("The installer warns when an LSP binary is missing rather than silently falling back to grep").
@@ -4671,7 +4671,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.2#DF-6-2-P2-X on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-256 - 6.2.P3.Y -- LSP client implements a minimal subset of LSP, not full protocol (DF, P3)
+#### DF-256 - 6.2.P3.Y -- LSP client implements a minimal subset of LSP, not full protocol (DF, P3) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 6 (sub-task 6.2)
 - **Plan reference**: Internal -- introduced by the Phase 6.2 narrow-scope decision.
@@ -4681,7 +4681,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.2#DF-6-2-P3-Y on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-257 - 6.3.P2.Z -- Interactive HTML artifact uses a minimal inline sanitiser, not DOMPurify (DF, P2)
+#### DF-257 - 6.3.P2.Z -- Interactive HTML artifact uses a minimal inline sanitiser, not DOMPurify (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 6 (sub-task 6.3)
 - **Plan reference**: Implicit -- continuation of the desktop workspace's "no new deps for a re-partial phase" stance.
@@ -4691,7 +4691,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.2#DF-6-3-P2-Z on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-258 - 7.1.P2.A -- Token-usage benchmark uses deterministic synthesis, not a live worktree replay (DF, P2)
+#### DF-258 - 7.1.P2.A -- Token-usage benchmark uses deterministic synthesis, not a live worktree replay (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 7 (sub-task 7.1)
 - **Plan reference**: [adoption-ecosystem-2026-05.md](../../../archive/v1/v1.2/plans/adoption-ecosystem-2026-05.md) sub-task 7.1 ("Run this workload (a) against a checkout of `main` *before* this adoption plan landed (use `git worktree` from the most recent tag prior to Phase 1), and (b) against the current HEAD with all Phases 1-6 active. Record total tokens consumed and total tool calls for both runs.").
@@ -4701,7 +4701,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.2#DF-7-1-P2-A on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-259 - 7.x.P3.B -- Plan-prescribed benchmark publish path was `docs/versions/v1/v1.1.0/benchmarks/`; landed under `docs/versions/v1/v1.2.0/benchmarks/` (DF, P3)
+#### DF-259 - 7.x.P3.B -- Plan-prescribed benchmark publish path was `docs/versions/v1/v1.1.0/benchmarks/`; landed under `docs/versions/v1/v1.2.0/benchmarks/` (DF, P3) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 7 (sub-tasks 7.1, 7.2)
 - **Plan reference**: [adoption-ecosystem-2026-05.md](../../../archive/v1/v1.2/plans/adoption-ecosystem-2026-05.md) sub-tasks 7.1 and 7.2 (the prompt strings literally say "Publish results under `docs/versions/v1/v1.1.0/benchmarks/coding-pillar-token-usage-2026-05-26.md`" and "Publish results at `docs/versions/v1/v1.1.0/benchmarks/memory-storage-size-2026-05-26.md`").
@@ -4711,7 +4711,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.2#DF-7-x-P3-B on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-260 - 7.x.P3.C -- Token-usage benchmark script ships as `tests/integration/coding-pillar/phase-7-token-usage.test.ts`, not `tests/benchmarks/coding-pillar-token-usage.ts` (DF, P3)
+#### DF-260 - 7.x.P3.C -- Token-usage benchmark script ships as `tests/integration/coding-pillar/phase-7-token-usage.test.ts`, not `tests/benchmarks/coding-pillar-token-usage.ts` (DF, P3) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 7 (sub-task 7.1)
 - **Plan reference**: [adoption-ecosystem-2026-05.md](../../../archive/v1/v1.2/plans/adoption-ecosystem-2026-05.md) sub-task 7.1 ("Define a Coding-pillar workload script at `tests/benchmarks/coding-pillar-token-usage.ts`").
@@ -4732,7 +4732,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.2#BG-7-x-P1-D on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### WN-25 - T002.P2.A -- Nexus-Hub validate_skills.py reports 7 pre-existing false-positive secret matches (WN, P2)
+#### WN-25 - T002.P2.A -- Nexus-Hub validate_skills.py reports 7 pre-existing false-positive secret matches (WN, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: adoption-skill-cleaner Phase 1 (T002)
 - **Plan reference**: [plans/adoption-skill-cleaner.md](../../../archive/v1/v1.3/plans/adoption-skill-cleaner.md) Phase 6 sub-task T017
@@ -4743,7 +4743,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.3#WN-T002-P2-A on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-261 - T012.P2.C -- Usage scan covers only the primary skill root (DF, P2)
+#### DF-261 - T012.P2.C -- Usage scan covers only the primary skill root (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: adoption-skill-cleaner Phase 4 (T012 / T013)
 - **Plan reference**: [plans/adoption-skill-cleaner.md](../../../archive/v1/v1.3/plans/adoption-skill-cleaner.md) Phase 4 sub-task T012
@@ -4753,7 +4753,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.3#DF-T012-P2-C on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-262 - T013.P3.D -- Content-similarity detection is O(N^2); MinHash/LSH deferred (DF, P3)
+#### DF-262 - T013.P3.D -- Content-similarity detection is O(N^2); MinHash/LSH deferred (DF, P3) - MIGRATED to v2.18.0
 
 - **Source phase**: adoption-skill-cleaner Phase 4 (T011 / T013)
 - **Plan reference**: [plans/adoption-skill-cleaner.md](../../../archive/v1/v1.3/plans/adoption-skill-cleaner.md) Phase 4 sub-task T011 (implementation note)
@@ -4764,7 +4764,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.3#DF-T013-P3-D on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-263 - T017.P3.E -- Nexus-Hub allowlist drain: 137 over-long descriptions grandfathered (DF, P3)
+#### DF-263 - T017.P3.E -- Nexus-Hub allowlist drain: 137 over-long descriptions grandfathered (DF, P3) - MIGRATED to v2.18.0
 
 - **Source phase**: adoption-skill-cleaner Phase 6 (T017)
 - **Plan reference**: [plans/adoption-skill-cleaner.md](../../../archive/v1/v1.3/plans/adoption-skill-cleaner.md) Phase 6 sub-task T017
@@ -4774,7 +4774,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.3#DF-T017-P3-E on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-264 - Bolt 74B-A9B not measured for the 24 GB MoE worker job
+#### DF-264 - Bolt 74B-A9B not measured for the 24 GB MoE worker job - MIGRATED to v2.18.0
 
 - **Source phase**: v2.16.0 Phase 1, T003 (planned follow-on record, not an implementation of the 24 GB trial).
 - **Plan reference**: [v2.16.0 model trial](../../../archives/v2/v2.16/plans/v2.16.0-adoption-humanizer-handwired-nemotron-deepseek.md), T003.
@@ -4786,7 +4786,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v2.16#DF-151 on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: No admitted golden slots under signed E-3 HOLD; approved follow-on carry to v2.17.0.
 
-#### BG-11 - Default desktop coding actions bypass confirmation without a host callback
+#### BG-11 - Default desktop coding actions bypass confirmation without a host callback - MIGRATED to v2.18.0
 
 - **Source phase**: v2.17 pre-plan assessment after the v2.16.1 source freeze.
 - **Plan reference**: `docs/releases/v2/v2.17/development/v2.17.0-requirements-matrix.json`.
@@ -4795,7 +4795,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Suggested next step**: Wire the real coding session to the host approval mechanism and fail closed or park when approval capability is unavailable. Prove safe actions, required approval, rejection, replay and cancellation through the actual default composition, without borrowing scheduler or ACP approvals.
 - **State**: OPEN. No implementation or qualification pass is claimed.
 
-#### BG-12 - Enriched project instructions exceed common context windows without a complete request budget
+#### BG-12 - Enriched project instructions exceed common context windows without a complete request budget - MIGRATED to v2.18.0
 
 - **Source phase**: v2.17 pre-plan assessment after the v2.16.1 source freeze.
 - **Plan reference**: `docs/releases/v2/v2.17/development/v2.17.0-requirements-matrix.json`.
@@ -4804,7 +4804,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Suggested next step**: Define complete-request allocation and effective backend context before inference. Preserve mandatory instructions and tool contracts, reserve output room, and demonstrate a usable recovery path for oversized required inputs. Prove fitting requests or actionable refusal with zero inference/tool side effects; a shorter error message alone does not establish usable agent behavior.
 - **State**: OPEN. No implementation or qualification pass is claimed.
 
-#### BG-13 - First-response prompt truncation is checked after tool dispatch can begin
+#### BG-13 - First-response prompt truncation is checked after tool dispatch can begin - MIGRATED to v2.18.0
 
 - **Source phase**: v2.17 pre-plan assessment after the v2.16.1 source freeze.
 - **Plan reference**: `docs/releases/v2/v2.17/development/v2.17.0-requirements-matrix.json`.
@@ -4813,7 +4813,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Suggested next step**: Validate returned prompt integrity before accepting a final answer or executing any tool. Require zero dispatch and no successful completion when mandatory prompt integrity is uncertain, with cold/warm real-runtime qualification.
 - **State**: OPEN. No implementation or qualification pass is claimed.
 
-#### BG-14 - Instruction-read errors allow a turn with an incomplete policy set
+#### BG-14 - Instruction-read errors allow a turn with an incomplete policy set - MIGRATED to v2.18.0
 
 - **Source phase**: v2.17 pre-plan assessment after the v2.16.1 source freeze.
 - **Plan reference**: `docs/releases/v2/v2.17/development/v2.17.0-requirements-matrix.json`.
@@ -4823,7 +4823,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **State**: OPEN. No implementation or qualification pass is claimed.
 
 
-#### WN-26 - Vite test-loader compatibility and deprecated transform options
+#### WN-26 - Vite test-loader compatibility and deprecated transform options - MIGRATED to v2.18.0
 
 - **Source phase**: v2.17.0 Phase 1 focused baseline and runtime-config verification.
 - **Plan reference**: [Local product completion](plans/v2.17.0-local-product-completion.md), T014 and T126.
@@ -4831,210 +4831,210 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Suggested next step**: Reconcile the actual loader/transform configuration during the existing build and terminal CI tasks, retain meaningful test discovery and rerun affected tests. Do not hide warnings with VITE_CONFIG_NATIVE_IGNORE_WARNING. This newly recorded item is outside the 36-item conditional carry allowance.
 - **State**: OPEN. Source-bound logs are retained in the [phase evidence](development/v2.17.0-stabilize1-evidence.json).
 
-#### BG-15 - Chat compaction retains a count-only summary
+#### BG-15 - Chat compaction retains a count-only summary - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 3 - durable storage and cross-session contracts (T035/T036)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md), T035 and T117
 - **Reason**: Production Chat compaction now persists atomically, but its existing summary is only "Compacted N earlier turns." It omits earlier facts from the next request. Durable undo protects original rows but does not prove useful context retention.
 - **Suggested next step**: T117 must qualify useful bounded local summaries and correct this policy before context acceptance. This additional obligation stays OPEN and is ineligible for conditional carry.
 
-#### WN-27 - Phase 3 static checks retain warning findings
+#### WN-27 - Phase 3 static checks retain warning findings - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 3 - durable storage and cross-session contracts (T036)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md), T126
 - **Reason**: Root lint retains one missing-return-type warning in MemoryStore.ts; architecture validation reports 20 orphan/cycle warnings and zero errors. Vite reports dependency annotation, mixed-import and bundle-size warnings. No warning was suppressed and thresholds remain unchanged.
 - **Suggested next step**: T126 must assess and repair or explicitly account for these exact findings during final static and artifact validation. This new item cannot migrate under the original conditional-watch approval.
 
-#### QG-20 - Native task credit requires a commit on reused primary source
+#### QG-20 - Native task credit requires a commit on reused primary source - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 3 - durable storage and cross-session contracts (T036)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md), T007, T128 and T131
 - **Reason**: The native checker reports T007 unmet because windowsMatrix.ts was correctly reused unchanged. Its standalone path requires a commit touching that literal file since start_head, while unchanged-task qualification is restricted to exact v4.15 minor members. Local browser/sandbox proof cannot silently substitute for that native predicate.
 - **Suggested next step**: Obtain a supported, qualified native disposition for this exact approved unchanged-source case before global closure. Preserve the frozen task target and run record; do not edit correct source merely for credit or waive the predicate. This entry approves no native helper, hook or signed-state mutation.
 
-#### DF-265 - The desktop proxy for the VS Code extension is opt-in
+#### DF-265 - The desktop proxy for the VS Code extension is opt-in - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 5 - Desktop Chat and VSIX integration (T066)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: The extension now reaches a running desktop app over the sidecar's authenticated loopback control surface, proven in the installed VSIX. It is off by default (`nexus.coding.desktopProxy`) because the proxy Chat, Memory and Traces panels are not at parity with the in-editor panels (plan mode, auto mode, slash autocomplete, MCP, the memory Forget UI), and turning it on by default would move every user with the desktop app running onto them.
 - **Suggested next step**: Bring the proxy panels to parity, then make the default an owner decision; do not flip the default silently.
 
-#### DF-266 - The pipe the extension's daemon discovery probes is never served
+#### DF-266 - The pipe the extension's daemon discovery probes is never served - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 5 - Desktop Chat and VSIX integration (T066)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: `src/desktop/daemonDiscovery.ts` probes `\\.\pipe\nexus.<user>.sock` (or a POSIX socket). Nothing in the desktop sidecar or shell listens there, so that branch always resolves to the in-editor engine. The working cross-process path is the control-surface bridge added in T066.
 - **Suggested next step**: Either retire the pipe probe in favor of the control-surface bridge or build the pipe transport; record the choice.
 
-#### DF-267 - Chat requests have no per-category budget report
+#### DF-267 - Chat requests have no per-category budget report - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 5 - Desktop Chat and VSIX integration (T063)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: The Coding request budget now reports estimated tokens per category and the Coding meter names them. The Chat sidecar does not account a request before sending it, so the Chat meter still measures the transcript estimate and cannot name policy, memory or reply reserve.
 - **Suggested next step**: Account Chat requests the way Coding does, then pass the breakdown to the Chat meter.
 
-#### BG-16 - Agentic data export carries no Coding sessions or Agents folders
+#### BG-16 - Agentic data export carries no Coding sessions or Agents folders - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 5 - Desktop Chat and VSIX integration (T061)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: `desktop/sidecar/src/data/transferRuntime.ts` exports the `agentic` category from `~/.nexus/sessions` (a folder the skill usage scanner reads), not from `~/.nexus/sessions.json` or the new `~/.nexus/coding-folders.json`, so an export of agentic sessions omits both.
 - **Suggested next step**: Export sessions.json and coding-folders.json under the agentic category and prove an export and import round trip.
 
-#### BG-17 - Persisted agent schedules are not loaded after a restart
+#### BG-17 - Persisted agent schedules are not loaded after a restart - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 5 - Desktop Chat and VSIX integration (T059)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: `desktop/sidecar/src/main.ts` constructs `AgentRunScheduler` directly; `AgentRunScheduler.loadFromFile` is never called, so a schedule enabled in the UI (for example the Morning brief) is written to `~/.nexus/agent-schedules.json` but not read back on the next start.
 - **Suggested next step**: Construct the scheduler with loadFromFile and prove an enabled schedule survives a restart.
 
-#### BG-18 - The Dashboard shows made-up recent projects
+#### BG-18 - The Dashboard shows made-up recent projects - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 5 - Desktop Chat and VSIX integration (T059)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: `Dashboard` falls back to `FALLBACK_PROJECTS` ("Phase 1 shell", "Image experiments") when no list is passed, and `App` passes none, so example data appears as the user's recent projects.
 - **Suggested next step**: Feed the list from real recent sessions or show an empty state.
 
-#### WN-28 - The CLI reads the local token only from the legacy settings file
+#### WN-28 - The CLI reads the local token only from the legacy settings file - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 5 - Desktop Chat and VSIX integration (T066)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: `bin/nexus.mjs` reads `nexus.serving.token` from `~/.nexus/settings.json`; a fresh install keeps it in `~/.nexus/settings.sqlite`, so `nexus session` needs `--token` or `NEXUS_SERVING_TOKEN` there. The extension's new client reads the SQLite store read-only.
 - **Suggested next step**: Share the extension's resolution (environment, settings.sqlite read-only, then settings.json) with the CLI.
 
-#### BG-19 - An interrupted model download fails with a bare "terminated"
+#### BG-19 - An interrupted model download fails with a bare "terminated" - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 6 - Media and tuning production contracts (T070)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: When the host slept during a Settings model download, the install failed after wake with the message `terminated` (Node's fetch for a dropped connection). `core/registry/Downloader.ts` keeps the `.part` file and a retry resumes it, but nothing retries automatically and the message does not say what happened or that a retry resumes.
 - **Suggested next step**: Map fetch termination to a typed, retryable install error that names the resume, and retry a bounded number of times before reporting.
 
-#### BG-20 - SANA image-to-image is reachable but has no pipeline
+#### BG-20 - SANA image-to-image is reachable but has no pipeline - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 6 - Media and tuning production contracts (T070)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: `sana.img2img` builds `AutoPipelineForImage2Image.from_pipe(SanaPipeline)`, but neither diffusers 0.36 nor 0.38 maps SANA for image-to-image, so the route cannot succeed. This predates the 0.38 pin.
 - **Suggested next step**: Refuse SANA image-to-image with a typed reason before loading, or hide the mode for SANA models until a SANA image-to-image pipeline exists.
 
-#### DF-268 - The Wan 2.2 catalog entry overstates its VRAM need for short 480p clips
+#### DF-268 - The Wan 2.2 catalog entry overstates its VRAM need for short 480p clips - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 6 - Media and tuning production contracts (T070)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: `wan2.2-ti2v-5b` declares `vramGB` and `requiredVramGB` 24, which drives media eviction and any tier gate, yet a 2 s 832x480 image-to-video clip ran to completion on a 16 GB RTX 3080 Ti Laptop GPU in 290 s.
 - **Suggested next step**: Measure the 480p and 720p presets and record per-preset requirements instead of one 24 GB figure.
 
-#### WN-29 - Existing installs keep diffusers 0.36 until the installer runs again
+#### WN-29 - Existing installs keep diffusers 0.36 until the installer runs again - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 6 - Media and tuning production contracts (T070, T079)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: Both runtime locks now pin `diffusers==0.38.0` (the pinned SANA-Video weights need `AutoencoderKLLTX2Video`), but an already-provisioned media venv stays at 0.36.0, where SANA-Video cannot load. Phase 6 live runs used a disposable 0.38.0 overlay.
 - **Suggested next step**: Have the installer's repair path detect a venv below the lock and upgrade it, and prove it on an installed host.
 
-#### WN-30 - The Dashboard Video card names models that are not admitted
+#### WN-30 - The Dashboard Video card names models that are not admitted - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 7 - Settings, installer, voice and OCR integration (T084)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: The Video card on the Dashboard reads "LTX-Video text-to-video, SVD image+text-to-video, CogVideoX opt-in", but the admitted video models are SANA-Video, Wan 2.1 and Wan 2.2, and the owner declined those historical families for v2.17.
 - **Suggested next step**: Rewrite the card copy from the admitted catalog, or describe the capability without naming models.
 
-#### DF-269 - Provisioners that only the retired dispatch chain used are unreachable
+#### DF-269 - Provisioners that only the retired dispatch chain used are unreachable - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 7 - Settings, installer, voice and OCR integration (T088)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: T088 retired `provisioner_dispatch.py`, which the live install engine never called. The live runtime step already installs Node, the managed ffmpeg pair, the verified media venv per OS and GPU vendor, and Ollama on Windows, Linux and macOS, so no shipping capability was lost. The modules only that chain referenced (`cuda_provisioner`, `cuda_linux_provisioner`, `rocm_provisioner`, `metal_provisioner`, `cpu_only_provisioner`, `ollama_linux_provisioner`, `ollama_macos_provisioner`) stay in the tree with their tests; the T047 offline Linux Ollama path in `ollama_linux_provisioner` is one of them and has no caller.
 - **Suggested next step**: Either wire the offline Linux Ollama payload into `OllamaInstaller._install_linux` or delete these modules and their tests together, updating the T047 evidence binding.
 
-#### DF-270 - macOS media and Ollama installs pin versions, not file hashes
+#### DF-270 - macOS media and Ollama installs pin versions, not file hashes - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 7 - Settings, installer, voice and OCR integration (T088)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: The `mac-arm64-apple` media target installs `torch==2.5.1`, `torchvision==0.20.1` and `torchaudio==2.5.1` from PyPI with no hashed reference artifacts, and macOS Ollama installs through Homebrew. Windows and Linux CUDA targets pin hashed wheels, and Windows and Linux Ollama downloads are digest-checked.
 - **Suggested next step**: Pin hashed MPS wheels for each supported Python ABI and a digest-checked macOS Ollama release asset, then qualify both on a macOS host.
 
-#### WN-31 - Unix installer completion and native dialogs are not observed on macOS or Linux
+#### WN-31 - Unix installer completion and native dialogs are not observed on macOS or Linux - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 7 - Settings, installer, voice and OCR integration (T086, T088)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: The selection snapshot hand-off was proven by completing the installer's real runtime step as a Linux host on Windows and reading the result through the sidecar loader, and the native dialog ports were exercised with the OS dialog replaced. No macOS or Linux host ran the installer or opened the native pickers.
 - **Suggested next step**: On macOS and Linux hosts, complete an install, relaunch and record the owned models and picker defaults, then select, cancel and rapidly reopen the workspace and Data pickers.
 
-#### WN-32 - The staged media-tools folder is not git-ignored
+#### WN-32 - The staged media-tools folder is not git-ignored - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 7 - Settings, installer, voice and OCR integration (T088)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: `.gitignore` re-includes `scripts/installer/build/**` and re-excludes only `work/`, `desktop-payload/` and `stage/`, so the encoder pair `stage-media-tools.py` writes to `scripts/installer/build/media-tools/` (about 290 MB) shows as untracked after a build. The build receipt is written under the ignored `work/` folder.
 - **Suggested next step**: Add `scripts/installer/build/media-tools/` to the re-excluded build outputs.
 
-#### WN-33 - Windows AMD GPU memory is read from a 32-bit field
+#### WN-33 - Windows AMD GPU memory is read from a 32-bit field - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 7 - Settings, installer, voice and OCR integration (T091)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: `_probe_windows_amd` reads `Win32_VideoController.AdapterRAM`, a 32-bit value that Windows caps near 4 GiB, so an AMD card with more memory is reported as 3 GB and model tiers are sized too low. NVIDIA and ROCm hosts read their memory from the vendor tool and are not affected. No Windows AMD host was available to measure.
 - **Suggested next step**: Read the 64-bit `HardwareInformation.qwMemorySize` registry value for the adapter (fall back to `AdapterRAM` only when it is absent), then verify on a Windows host with an AMD card of 8 GB or more.
 
-#### WN-34 - Voice on the CPU media environment is too slow for conversation
+#### WN-34 - Voice on the CPU media environment is too slow for conversation - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 7 - Settings, installer, voice and OCR integration (T092)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: The new pinned CPU target makes voice work on a host with no GPU target: through the built sidecar with every CUDA device hidden, the short fixture transcribed correctly and Kokoro spoke. But the only admitted speech-to-text model is Whisper large-v3, which took 30.5 s warm (48.8 s cold) to transcribe the 4-second short fixture on this host's CPU, against about 0.8 s on its GPU. Kokoro synthesis took about 1 s warm. The plan forbids adding a voice model only to improve a result.
 - **Suggested next step**: Propose a CPU-tier speech-to-text job holder through the model acceptance bar (docs/reference/model-acceptance.md) with measured local numbers, or record the CPU tier as text chat only for voice input.
 
-#### DF-271 - Lazily built sidecar runtimes are rebuilt for every request
+#### DF-271 - Lazily built sidecar runtimes are rebuilt for every request - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 7 - Settings, installer, voice and OCR integration (found during T092)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: Since commit 0ae0908d (2026-11-05), `desktop/sidecar/src/main.ts` dispatches each request with a shallow copy of the handler context. A runtime that a handler builds lazily and stores on `ctx` lives only on that request's copy. T092 found this for spoken replies (every `audio.speakDrain` answered `unknown`, so no reply was ever spoken) and fixed it by building the voice job registry in `createHandlerContext`. The same pattern remains for `resolveTuning` and `resolveVideoEnhancement`. For tuning, `cancelJob` aborts through an in-memory map that is empty on the runtime rebuilt for the cancel request, so a running job is marked cancelled while its trainer keeps running, and the `aborts.has(id)` duplicate-start guard does not see a job started by an earlier request.
 - **Suggested next step**: Build the tuning and video enhancement runtimes once per sidecar (in `createHandlerContext` or `main.ts`, as `studio` and `audit` already are), then add a test that starts and cancels a tuning job through two separate context copies.
 
-#### DF-272 - Existing Unlimited-OCR installs stay incomplete until reinstalled
+#### DF-272 - Existing Unlimited-OCR installs stay incomplete until reinstalled - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 7 - Settings, installer, voice and OCR integration (found during T093)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: The catalog entry for `unlimited-ocr-3b` listed only the weights, config, tokenizer config and two modeling files, so every catalog install lacked `tokenizer.json`, `special_tokens_map.json`, `processor_config.json` and the `configuration_deepseek_v2.py`, `deepencoder.py` and `conversation.py` modules its own code imports. The model could never load ("not a string" from the tokenizer). T093 added the six files with their SHA-256 at the pinned revision; installing again into an existing folder fetches only those files (about 10 MB, proven with the real registry on an isolated copy). But the registry marks a model installed from its manifest alone and the Models page offers only Remove for it, so an existing install, including the one on the reference host, stays broken with no repair action.
 - **Suggested next step**: When listing a weights model, compare its folder with the catalog file list and offer Repair (re-run the install) for a missing or mismatched file; then repair the reference host's install before T115/T120 qualification.
 
-#### DF-273 - Unlimited-OCR cannot parse a 100-page document in one pass on a 16 GB GPU
+#### DF-273 - Unlimited-OCR cannot parse a 100-page document in one pass on a 16 GB GPU - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 7 - Settings, installer, voice and OCR integration (T093)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: The engine sends every page to the model's `infer_multi` at once, as the publisher documents. On the RTX 3080 Ti Laptop GPU (16 GB) an 18-page document parsed (about 32 s per page), but a 100-page one failed with CUDA out of memory (it tried to allocate 13.89 GiB more). The failure is returned as a typed `execution-failed` result, not a crash, but a long document cannot be read with this engine on this tier, and the user gets no page count it could handle.
 - **Suggested next step**: Parse in page windows sized from free VRAM (with the measured per-page cost) and join them, or cap the engine's pages per pass and say so; then measure 100 pages again.
 
-#### DF-274 - The Pruned memory tier fails its storage gate and is slow with the real embedder
+#### DF-274 - The Pruned memory tier fails its storage gate and is slow with the real embedder - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 8 - Qualification (T103)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: On a 100000-chunk real code corpus (typescript@5.9.3) with the real MiniLM embedder, the Pruned tier stored 24.99% of the Standard tier's bytes, above the 20% gate, because it keeps each chunk's text and real code chunks are longer than the synthetic fixture that produced the old 18.68% figure. Recall@10 was 98.6%. Each Pruned search also re-embeds about 1280 visited nodes on the CPU (5.5-6.7 s per query, cache hit rate 0.14%), against an exact vector scan for Standard. The Standard tier remains the default, so no user is affected today.
 - **Suggested next step**: Before any default change, decide whether the Pruned tier stores compressed text or text offsets into the source, and bound query cost (a GPU embedder, a larger cache, or a smaller visit budget measured against recall); then rerun docs/releases/v2/v2.17/development/evidence/memory-bench/run-memory-bench.mjs.
 
-#### DF-275 - The installer's embedder download is unpinned and unhashed
+#### DF-275 - The installer's embedder download is unpinned and unhashed - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 8 - Qualification (found during T103)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: `scripts/installer/build/versions.lock.json` lists `embedder_minilm_l6_v2` as `https://huggingface.co/Xenova/all-MiniLM-L6-v2/resolve/main/onnx/model_quantized.onnx` with an all-zeros sha256 placeholder, so the installer fetches a moving revision it cannot verify. T103 used revision 751bff37182d3f1213fa05d7196b954e230abad9, where the file's sha256 is afdb6f1a0e45b715d0bb9b11772f032c399babd23bfc31fed1c170afc848bdb1.
 - **Suggested next step**: Pin the URL to that revision and record the real sha256 (and the tokenizer and config files the local-only embedder also needs), then confirm the installer refuses a mismatched file.
 
-#### WN-35 - A tool call the codec cannot read is dropped without a parse-failure signal
+#### WN-35 - A tool call the codec cannot read is dropped without a parse-failure signal - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 8 - Qualification (found during T105, DF-167)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: In the DF-167 runs, qwen2.5-coder:14b under `qwen-json` wrapped its `edit_file` call in a ```json fence, and llama3.2:3b under `llama3-json` emitted a call with malformed escapes. Neither call ran, and neither produced a `toolParseFailure` event, so the loop ended as `done` and the task simply failed. A user sees an agent that stops without saying a tool call was not understood.
 - **Suggested next step**: Count a turn whose text looks like an attempted tool call (a tool name from the catalog followed by an arguments object, fenced or not) as a parse failure for every codec, and add tests from the two recorded outputs in docs/releases/v2/v2.17/development/evidence/df167/.
 
-#### WN-36 - Two documents still name the old VS Code 1.134 / Electron 42.8.1 pin
+#### WN-36 - Two documents still name the old VS Code 1.134 / Electron 42.8.1 pin - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 8 - Qualification (T105)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: T105 repinned the VSIX to Electron 43.8.10 with `engines.vscode` ^1.139.0. `docs/install.md` is outside this plan's write claims and still states the old requirement, and the `release.yml` smoke step is still labeled "VS Code 1.134.0" (the script it runs now pins 1.148.0); pipeline files change only in the final phase.
 - **Suggested next step**: Update `docs/install.md` in the release documentation pass and relabel the `release.yml` step in T126's pipeline reconciliation.
 
-#### WN-37 - The installer Welcome page is wider than its window on this host
+#### WN-37 - The installer Welcome page is wider than its window on this host - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 8 - Qualification (found during the T107 gate)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: `scripts/installer/tests/test_welcome_fits_window.py` fails at both window widths (Welcome minimum 924 px against viewports of 586 and 658 px), including on the committed Phase 7 source exported to a clean folder, so it predates Phase 8 and depends on host state; Phase 7 recorded the installer suite fully passing. Page 0 hosts the Configuration split, whose setup column is 490 px wide because the install-path label ("41.8 GB available on selected drive") does not wrap. A second overflow on the same page, the VS Code row's unbreakable CLI path (630 px), appeared once VS Code 1.148 became supported and was fixed in T107 by wrapping at path separators.
 - **Suggested next step**: Let the Configuration split stack its columns below the viewport width (or wrap the disk label and cap the setup column), then run the welcome-fit test on this host at both widths.
 
-#### BG-21 - Rust 1.100 breaks the build-tree sidecar copy of the locked `tauri-build` 2.6.3
+#### BG-21 - Rust 1.100 breaks the build-tree sidecar copy of the locked `tauri-build` 2.6.3 - MIGRATED to v2.18.0
 
 - **Renumbered**: Carried from the v2.16.2 release as v2.17 BG-11 and cited that way in the v2.16 archive; renumbered BG-21 when develop was merged into the v2.17 branch on 2026-11-27, because v2.17 had already assigned BG-11 to BG-20.
 - **Source phase**: v2.16.2 release (develop-to-main PR #166, 2026-11-21).
@@ -5043,203 +5043,203 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Owner**: Next desktop build plan.
 - **Suggested next step**: Upgrade `tauri-build` (and the matching `tauri` crates) to a 2.7.x release that reads the new layout, which public reports place at 2.7.5 or later, then rerun the packaged window smoke and the frozen-installer Sandbox proof. Pinning the Windows workflows to Rust 1.99 is the fallback if the upgrade is not ready. When `tauri-build` reads `build.windows.staticVCRuntime`, the `STATIC_VCRUNTIME` override in `desktop/src-tauri/build.rs` can be removed (v2.16 BG-1).
 
-#### WN-38 - Desktop tests leave React state updates outside act()
+#### WN-38 - Desktop tests leave React state updates outside act() - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (T108 census)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: The full desktop suite prints 191 "not wrapped in act(...)" lines in 68 stderr blocks across 19 test files (ImageStudioPage, App, a11y, settings-routes, VideoLabPage, SettingsPage and others), from async state that settles after a test's last assertion. No assertion fails. T108 removed the jsdom Canvas and media notices and the two real React warnings, and left these visible rather than filtered.
 - **Suggested next step**: In each listed file, await the settling update (findBy queries or waitFor on the final state) before the test ends, one file at a time, and keep the census count from docs/releases/v2/v2.17/development/v2.17.0-harnessreliability-evidence.json falling to zero.
 
-#### BG-22 - The CI installer build cannot freeze without a staged media payload
+#### BG-22 - The CI installer build cannot freeze without a staged media payload - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found while building the T113 candidate)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: Since commit bb6b660b (2026-11-06) `scripts/installer/build/nexus-installer.spec` refuses to freeze unless `scripts/installer/build/media-tools/ffmpeg-windows/` holds a verified ffmpeg and ffprobe pair staged by `build/stage-media-tools.py`, and that script never downloads. `.github/workflows/installer-build.yml` builds the VSIX, the shell and then runs PyInstaller with no staging step, so the hosted installer build fails at the freeze on this branch. The local T113 candidate was staged from the encoder pair the published installer had installed on this host (`N-126335-gb32f8d1c23-20260830`, ffmpeg sha256 765c0965..., ffprobe sha256 382ddf1b...).
 - **Suggested next step**: In T126's pipeline reconciliation, add a pinned, hash-checked download of the Windows encoder pair to `installer-build.yml` (and `release.yml` where it freezes the installer), stage it with `stage-media-tools.py`, and confirm the hosted freeze.
 
-#### DF-276 - The first Agents turn on a cold model never fit the 4,096-token cold window
+#### DF-276 - The first Agents turn on a cold model never fit the 4,096-token cold window -- RESOLVED
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T118)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: With the Context window on Auto and a model that is neither loaded nor configured with a `num_ctx`, `HeadlessAgentSession` sent a fixed cold bound of min(4096, model maximum). The installed candidate's default tool schemas alone are about 2,736 tokens, so the first turn with Gemma 4 12B refused before inference: "Context window is full: estimated input 3218, reply reserve 1024, framing reserve 200, window 4096". The earlier cold-4k budget proof (v2.17.0-budget-evidence.json) passed with 10 tools and 2,440 input tokens; the default tool set has grown since.
 - **Resolution**: A cold request now steps up the same supported windows the Coding page offers (4,096, 8,192, 16,384, 32,768) only while the mandatory request does not fit, never past the verified model maximum and never to the advertised maximum. Configured and loaded windows are unchanged. Tests: `tests/unit/runtime/HeadlessAgentSession.test.ts` ("grows a cold window ..." and "never grows a cold window past the verified model maximum").
 
-#### DF-277 - Settings lists models as Downloaded that the Agents and Chat pickers do not offer
+#### DF-277 - Settings lists models as Downloaded that the Agents and Chat pickers do not offer - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T118)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: The pickers deliberately offer only models in `~/.nexus/selected-models.json` (installer choices plus in-app downloads). A fresh desktop-only install on a host whose Ollama already held models recorded no selection, so Agents showed only "Get more models" while Settings > Models listed nine agentic models under Downloaded with a Remove button and no way to adopt them. The only product path that fixed it was re-running the installer with the model selected.
 - **Suggested next step**: Offer an "Add to my models" action on a downloaded but unowned Settings row that appends it to `downloadedSinceInstall` through the existing ownership writer, and show the Agents empty state's link to that row.
 
-#### DF-278 - edit_file never applied a model's LF text to a CRLF file
+#### DF-278 - edit_file never applied a model's LF text to a CRLF file -- RESOLVED
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T118)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: Both edit channels (the headless `edit_file` used by the desktop sidecar and the VS Code `EditFileTool`) share `classifyEditApply`, an exact substring match. On the installed candidate, Gemma 4 12B sent `old_text` with `\n` for a fixture whose files use `\r\n`, so both approved edits returned "old_text not found in file" and the turn ended with the tests still failing. Any Windows checkout with CRLF endings hits this.
 - **Resolution**: `adaptToFileLineEndings` in `modules/coding/tools/handlers/editNoop.ts` uses the CRLF forms of `old_text` and `new_text` only when the file is CRLF, the given text is absent, and its CRLF form (or an already-applied CRLF replacement) is present. Exact matches and LF files are unchanged, and inserted text keeps the file's endings. Both channels call it. Tests: `tests/unit/tools/editLineEndings.test.ts` (the headless test fails with the adaptation removed).
 
-#### DF-279 - The composer's running-turn beam painted a wedge across the input fill
+#### DF-279 - The composer's running-turn beam painted a wedge across the input fill -- RESOLVED
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (operator report during T118)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: `.nexus-accent-beam::before` declared the standard `mask` and `mask-composite: exclude` before the prefixed `-webkit-mask` shorthand, which reset the composite. In the installed WebView2 (Edge 158) the computed `mask-composite` was `add, add`, so the conic gradient showed through the whole composer instead of only its 1.5 px border ring.
 - **Resolution**: The prefixed pair now comes first and the standard pair last; injected into the running candidate, the computed composite became `exclude, exclude` and captures show the beam only on the outline. Test: `desktop/tests/accentBeamMask.test.ts` (fails on the old order).
 
-#### DF-280 - A loaded model asked to "switch" to itself under its catalog id
+#### DF-280 - A loaded model asked to "switch" to itself under its catalog id -- RESOLVED
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T118)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: After one Agents turn loaded Gemma 4 12B, every later prompt opened "Switch to a different model? ... gemma4:12b is loaded. Switching to gemma-4-12b-it-gguf unloads it first" and held the prompt until answered. Sessions start with the folded runtime id (`foldModelId`), but `sameModel` in `desktop/src/shared/models/gpuBusy.ts` compared bare names (`gemma4` against `gemma-4-12b-it-gguf`), so the residency check counted the target's own runtime tag as a foreign incumbent.
 - **Resolution**: `sameModel` first compares the folded ids of both names, then falls back to the existing bare-name rule. Test: `desktop/tests/residency-incumbent.test.ts` ("treats a loaded runtime tag as the catalog id that folds to it", fails before the fix).
 
-#### DF-281 - Agent steps on a reasoning model always stopped at the 1,024-token reply limit
+#### DF-281 - Agent steps on a reasoning model always stopped at the 1,024-token reply limit -- RESOLVED
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T118)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: In two installed Agents runs, Gemma 4 12B read the fixture, ran the failing tests, and then spent the default 1,024 reply tokens reasoning before its edit, so the step was refused with "The model reached the reply limit of 1024 tokens before finishing". The message advised raising a reply limit the Agents page has no control for.
 - **Resolution (owner decision 2026-11-27: adaptive retry)**: With the default reply budget (no explicit `num_predict`), a step the limit cuts off is retried once with double the reply room; the cut-off reply never enters the conversation, a visible note says a retry happened, and the larger room is kept for the run up to 4x the default (4,096 tokens). Each later step may retry once. An explicit `num_predict` (for example the golden-eval cap) is never overridden. Tests: `tests/unit/runtime/HeadlessAgentSession.test.ts` ("retries a default-budget step once ..." and "stops after one default-budget retry per step ...").
 
-#### DF-282 - The transcript showed errors, warnings and tool output as one grey paragraph
+#### DF-282 - The transcript showed errors, warnings and tool output as one grey paragraph -- RESOLVED
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (operator report during T118)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: A failed agent turn, a failed tool and a traceback looked like any other reply, and tool results rendered in a paragraph that collapsed their line breaks, so a node:test failure read as one block of text.
 - **Resolution**: A turn that ended in error is drawn with an even red-tinted border, a faint red fill and an "Error" label (`ChatMessage.tone`); a turn that stopped at the step limit gets the amber "Warning" form with a notice. Tool cards carry an even severity-tinted border (red failed, amber interrupted), and results render as monospace with their lines kept and a scroll bound. Per the owner's direction the same day, no element uses a one-sided left accent bar: the bars on the dashboard module cards, the session/folder tree (folder color now on the folder icon) and the reasoning disclosure were removed too. Command output and failed tools color each line: errors red, warnings amber, stack frames muted (`desktop/src/shared/chat/outputSeverity.ts`); file contents are never line-colored. Tests: `desktop/tests/transcript-severity.test.tsx`.
 
-#### DF-283 - Desktop agent runs used a fixed 12-step budget while VS Code used the hardware tier's
+#### DF-283 - Desktop agent runs used a fixed 12-step budget while VS Code used the hardware tier's -- RESOLVED
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T118)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: The sidecar never passed a step budget, so every desktop Agents turn used `DEFAULT_HEADLESS_MAX_ITERATIONS` (12). The VS Code extension applies its hardware tier's `maxAgentIterations` (10, 20 or 30 by VRAM; 20 on the 16 GB host). The installed journey on Gemma 4 12B ended at 12 steps, after reading the fixture and running the tests three times without an edit, and the turn showed no reason for stopping (DF-282 added the step-limit notice).
 - **Resolution (owner decision 2026-11-27: match the tier)**: `desktop/sidecar/src/coding/agentStepBudget.ts` detects the GPU once with the shared `GpuDetector`, classifies it with the same `classifyTier`/`getTierConfig`, and the runner passes that budget to every run; a failed probe uses tier 2, the extension's own default. Tests: `desktop/tests/agent-step-budget.test.ts`.
 
-#### DF-284 - A stopped turn left its unrun tool card spinning as "running"
+#### DF-284 - A stopped turn left its unrun tool card spinning as "running" -- RESOLVED
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T118)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: In the installed cancel-before-second-write journey, Stop run at the second `create_file` approval correctly left `notes/b.txt` unwritten, but the live transcript kept that card as running with no result and no note, so the turn looked unfinished. The stored history already marked it interrupted (it restored that way after a restart).
 - **Resolution**: When a turn has ended, a card still marked running is shown as interrupted ("Interrupted before a result was saved."), and a user-stopped turn says "Stopped." without a warning color. Tests: `desktop/tests/transcript-severity.test.tsx`.
 
-#### DF-285 - The VS Code extension never listed an Ollama-served agentic model
+#### DF-285 - The VS Code extension never listed an Ollama-served agentic model -- RESOLVED
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T118, VS Code channel)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: In an isolated VS Code 1.148.0 profile with the candidate VSIX and an owned, served `gemma-4-12b-it-gguf`, the status bar read "No agentic model" and selecting it showed "No installer-or-Settings-owned agentic models". `listOwnedAgenticModels` checks presence against Ollama tags plus `~/.nexus/models/weights`, but both extension callers (the status-bar picker and `/model`) passed no tags, so every Ollama-served model (all language models; the weights folder only holds media models) looked absent. Present since v2.4.6 (0ef11b38).
 - **Resolution**: The feed takes an optional `listModelNames` (a failing lister counts as no tags), and both callers pass `src/activation/ollamaModelNames.ts`, which reads the configured `nexus.llm.ollamaUrl` through the LLM module's headless client (no new Ollama access outside `modules/coding/llm`; dependency-cruiser clean). Tests: `tests/unit/config/ownedAgenticFeed.test.ts` (runtime tag `gemma4:12b`, fails before the fix; unreachable runtime).
 
-#### DF-286 - The VS Code extension never saved chat history or SQL memory on a fresh profile
+#### DF-286 - The VS Code extension never saved chat history or SQL memory on a fresh profile -- RESOLVED
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T138)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: `initStore` and `buildMemorySubsystem` open `chat-history.db` and `memory.db` inside the extension's global storage folder, which VS Code does not create. In the isolated profile the folder never existed, both opens threw, and the catches returned a null store and a disabled memory subsystem without a log line, so sessions were not saved.
 - **Resolution**: Both create the folder first; a history failure is now logged. Test: `tests/unit/panels/ChatPanelInit.storage.test.ts` (fails before the fix).
 
-#### DF-287 - The VS Code extension sent the catalog model id to Ollama and every turn failed with 404
+#### DF-287 - The VS Code extension sent the catalog model id to Ollama and every turn failed with 404 -- RESOLVED
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T138, after DF-285)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: Once DF-285 let the picker select an owned model, the extension wrote its catalog id (`gemma-4-12b-it-gguf`) to `nexus.llm.modelName` and sent that id to Ollama, which serves the runtime tag `gemma4:12b`; each turn ended with "Stream error: Ollama chat request failed: Not Found" after a one-second thought row. The desktop folds ids with `foldModelId` before each session; the extension client did not.
 - **Resolution**: The extension `OllamaClient` folds the model id in `streamChat` and the native-tool probe (idempotent for runtime tags). Test: `tests/integration/ollama-client.test.ts` ("sends a catalog id to Ollama as the runtime tag it folds to", fails before the fix).
 
-#### DF-288 - A timed-out approval card in VS Code kept live buttons that answered nothing
+#### DF-288 - A timed-out approval card in VS Code kept live buttons that answered nothing -- RESOLVED
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T138)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: `ConfirmationGate` skips an unanswered `run_terminal` confirmation after 60 seconds but never told the webview. In the installed VSIX the "Apply" and "Skip" buttons stayed live after the skip and clicking them did nothing; the agent retried `node --test` twice more, stacking three dead cards in a 301-second turn. An expired numbered permission prompt also kept its document-wide key listener, so the next Enter, digit or y/n typed in the composer was taken as an answer to a prompt that no longer existed.
 - **Resolution**: The gate posts `confirmationExpired` on both timeout paths (a closed webview cannot block the skip); the webview removes that card's buttons, adds "No answer within 60 seconds, so this was skipped." and the permission prompt drops its key listener. Tests: `tests/unit/tools/ConfirmationGate.test.ts` and `tests/unit/panels/webview/confirmationExpired.runtime.test.ts` (they assert the expiry message and the retired card, which the old code never produced; not re-run against the old code).
 
-#### DF-289 - The VS Code chat never drew history, rendered replies or diffs because its CSP requires Trusted Types
+#### DF-289 - The VS Code chat never drew history, rendered replies or diffs because its CSP requires Trusted Types -- RESOLVED
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T138, restore after restart)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: Since v0.6.0 (commit 506f43ee) the chat, Memory and Traces pages set `require-trusted-types-for 'script'` in their CSP, but no Trusted Types policy existed. In VS Code every `innerHTML` write threw "This document requires 'TrustedHTML' assignment", so a restored tab stayed empty although its engine was bound to the stored session (a probe message was saved to that session, 17 to 36 rows), the Markdown reply never replaced the streamed text, diff previews and the Traces view stayed blank. jsdom does not enforce Trusted Types, so the unit tests passed.
 - **Resolution**: The chat and Traces scripts write HTML only through one named policy each (`nexus-chat`, `nexus-traces`) over markup the host already sanitized (DOMPurify) or escaped; empty clears use `replaceChildren()`. The CSP is unchanged. The four page titles that still said "Nexus Code" now say "Nexus AI Studio". Test: `tests/unit/panels/webview/trustedTypes.runtime.test.ts` enforces the browser rule in jsdom and checks that no script writes `innerHTML` outside its policy (not re-run against the old code).
 
-#### DF-290 - A greeting drew a "[SYSTEM] Task cannot complete without verification" nudge shown as a user bubble
+#### DF-290 - A greeting drew a "[SYSTEM] Task cannot complete without verification" nudge shown as a user bubble -- RESOLVED
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (owner report during T138, 2026-11-28)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: The VS Code pass-state gate asked for a verification run before any final reply, so "Hi" got the nudge and a second, apologetic answer. The nudge is stored as a user row, so the panel drew it as a blue user bubble when it redrew the history.
 - **Resolution**: The gate applies only after a successful file edit in the same user message. The panel draws stored `[SYSTEM]` rows as activity notes and stored `<|tool_result>` rows as the same collapsed tool-result rows a live turn shows, and a restored tab names its header after the session. Tests: `tests/unit/tools/AgentLoop.test.ts` (greeting case; nudge cases now edit first), the two guardrail integration tests, `tests/unit/panels/webview/agentTimeline.runtime.test.ts`, `composerAttachments.runtime.test.ts`.
 
-#### DF-291 - The VS Code agent called itself "Gemma Code"
+#### DF-291 - The VS Code agent called itself "Gemma Code" -- RESOLVED
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (owner report during T138, 2026-11-28)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: The extension's system prompt still opened with "You are Gemma Code ... via Ollama" (the pre-v1.0 name); the desktop agent already said "You are Nexus". The owner's rule: the agent is always "Nexus", whichever model runs it.
 - **Resolution**: One identity line, `NEXUS_IDENTITY` in `modules/coding/chat/PromptBuilder.ts`, names the agent Nexus and tells it never to use another name; the three specialist snapshots follow. Test: `tests/unit/chat/PromptBuilder.identity.test.ts`.
 
-#### DF-292 - The model's thinking was dropped in both coding channels and could not be read
+#### DF-292 - The model's thinking was dropped in both coding channels and could not be read -- RESOLVED
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (owner report during T138, 2026-11-28)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: Ollama returns a reasoning model's thinking in `message.thinking`, and the reasoning splitter separates it for models that open reasoning in the prompt. The VS Code agent loop and the desktop headless session both discarded it, so the user saw only a long "Thinking..." and the Chat pillar was the only place reasoning appeared. In VS Code the "Thinking..." dots were period characters on the text baseline.
 - **Resolution**: Both engines forward thinking for display only (never into the reply, history or tool-call parse): VS Code posts `reasoningDelta`, shown as a collapsed "Thought for Ns" block in an activity timeline (one dot per step, no rail, per the no-left-bar rule); the desktop runner maps it to the existing `reasoning_delta` event, which the existing collapsed `ReasoningDisclosure` shows. The dots are drawn and centered. Restored VS Code sessions do not show past thinking, because it is not stored. Tests: `tests/unit/tools/AgentLoop.reasoning.test.ts`, `desktop/tests/headless-agent-runner.test.ts`, `tests/unit/panels/webview/agentTimeline.runtime.test.ts`.
 
-#### DF-293 - A reply that only announced its next step ended the turn
+#### DF-293 - A reply that only announced its next step ended the turn -- RESOLVED
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T138 after DF-290)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: In the installed VSIX, Gemma 4 12B answered the fix-the-tests task with "I will start by listing the contents of the current directory..." and no tool call, and the turn ended after one step. Before DF-290 the blanket verification nudge pushed such replies on by accident; the desktop session never had a rule for them.
 - **Resolution**: `modules/coding/tools/announcedAction.ts` recognizes a tool-less reply that ends by announcing a concrete action ("I will start by listing", "Let me read"; not "Let me know"). Both engines continue it once per user message with a `[SYSTEM]` note (shown as an activity row) and count it toward the no-action budget; a second announcement is accepted as the answer. Test: `tests/unit/tools/announcedAction.test.ts`.
 
-#### DF-294 - The VS Code agent stopped at the 1,024-token reply limit (DF-281 was desktop only) and drew steps out of order
+#### DF-294 - The VS Code agent stopped at the 1,024-token reply limit (DF-281 was desktop only) and drew steps out of order -- RESOLVED
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T138)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: The owner's DF-281 decision (retry a cut-off step once with double the reply room) was built into the desktop `HeadlessAgentSession` only, so the installed VSIX fix-the-tests turn still ended with "The model reached the reply limit of 1024 tokens" (fixture left 0/2). The same turn showed every "Thought for" block at the top and every tool result below: a step that called a tool never closed its reply bubble, so each later thinking block was inserted above that early bubble.
 - **Resolution**: `AgentLoop` retries a step cut off by the default reply budget once with double the room, keeps the larger room for the run up to `MAX_REPLY_GROWTH` (now shared from `outputBudget.ts`), shows the same notice outside the reply, and reports "even after one automatic retry" when the retry is cut off too. In the webview, a reply bubble that is no longer the last row is kept as that step's narration and the next step streams into a new bubble, so thinking, text and tools stay in step order; an empty bubble shows no dot. Tests: `tests/unit/tools/AgentLoop.reasoning.test.ts` (two retry cases), `tests/unit/panels/webview/agentTimeline.runtime.test.ts` (step order).
 
-#### DF-295 - One reply-limit retry was not enough for Gemma 4 12B's last coding step
+#### DF-295 - One reply-limit retry was not enough for Gemma 4 12B's last coding step -- RESOLVED
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (owner decision during T138, 2026-11-28)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: After DF-294, the installed VSIX fix-the-tests turn ran nine tool steps in order and then cut off its final step at 2,048 tokens after the single DF-281 retry; the desktop had the same result earlier in T118. A run could already grow its reply room to 4,096 (`MAX_REPLY_GROWTH`), but a single step could not reach it.
 - **Resolution (owner chose "retry up to 4x")**: In both engines a cut-off step keeps doubling its reply room (1,024, 2,048, 4,096) until the cap; the error then says "even after automatic retries". The chat panel also names each tool row after its tool ("✓ read_file"), live and on restore. Tests: `tests/unit/runtime/HeadlessAgentSession.test.ts`, `tests/unit/tools/AgentLoop.reasoning.test.ts`, `tests/unit/panels/webview/agentTimeline.runtime.test.ts`.
 
-#### DF-296 - A step that only thought and returned an empty reply ended the turn silently
+#### DF-296 - A step that only thought and returned an empty reply ended the turn silently -- RESOLVED
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T138 after DF-295)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: In the installed VSIX, the fix-the-tests turn showed "Thought for 3s" and "Worked for 25.6s" and nothing else: the model thought, then stopped normally with no visible text and no tool call, and both engines accept a tool-less reply as the final answer, even an empty one (the desktop returned an empty answer as "done").
 - **Resolution**: The DF-293 continuation also applies to an empty tool-less reply (`needsContinuation`); if the reply after it is still empty, both engines end the turn with an explicit error (`EMPTY_REPLY_ERROR`) instead of an empty answer. Tests: `tests/unit/tools/announcedAction.test.ts` (three empty-reply cases).
 
-#### DF-297 - A pasted image never reached the coding model: the request budget refused every image
+#### DF-297 - A pasted image never reached the coding model: the request budget refused every image -- RESOLVED
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T138, paste and drop leg)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: In the installed VSIX the composer accepted a pasted PNG and an Explorer-dropped file (both chips shown, the host notice listed both), but the turn failed at once with "Image token cost is unknown for this coding request." Since 0ae0908d the request budget refuses any image because it cannot count its tokens, and its byte estimate would also have counted the base64 data as text. So the T135 image paste could never work in either coding channel.
 - **Resolution**: `modules/coding/runtime/imageTokenCost.ts` holds measured costs per runtime tag. gemma4:12b was measured on this host (Ollama 0.32.15): an image costs at most 258 prompt tokens whatever its size, and two images add the sum; 264 is reserved per image. `allocateRequestBudget` counts each image at that cost instead of its base64 bytes, in the estimate and in the conservative byte bound, and still refuses images for any unmeasured model. Both engines pass the cost. Test: `tests/unit/runtime/imageTokenCost.test.ts`.
 
-#### DF-298 - Stop did nothing while an approval card was waiting in VS Code
+#### DF-298 - Stop did nothing while an approval card was waiting in VS Code -- RESOLVED
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T118 VS Code cancel-before-second-write leg)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: The agent wrote `notes/a.txt` after approval, then waited on the `notes/b.txt` card. Pressing Stop 41 times over 60 seconds had no effect: `AgentLoop.cancel()` only sets a flag and aborts the model stream, while the loop sat awaiting `ConfirmationGate.request`, which resolves only on an answer or its 60-second timeout. The second file was correctly never written, but the turn stayed busy for a minute and the card then read "No answer within 60 seconds".
 - **Resolution**: `ConfirmationGate.cancelPending()` skips every waiting confirmation and prompt at once; `ChatMessageRouter` calls it on `cancelStream` before cancelling the turn, and the card reads "Stopped before this was answered, so it was skipped." Tests: `tests/unit/panels/ChatMessageRouter.cancel.test.ts`, `tests/unit/tools/ConfirmationGate.test.ts`, `tests/unit/panels/webview/confirmationExpired.runtime.test.ts`.
 
-#### DF-299 - Every installed Chat turn failed: the IPC client dropped the user message id
+#### DF-299 - Every installed Chat turn failed: the IPC client dropped the user message id -- RESOLVED
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T112 on candidate 225614ba)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: In the installed app every Chat send, in new and moved chats alike, ended with "(chat unavailable) sidecar request error: chat.session.sendMessage: The submitted user message is not the current durable turn. Reload the chat before retrying." ChatPage saves the user message with id `<baseId>-user` and sends the same id as `userMessageId`; the sidecar (bb6b660b) accepts the turn only when the stored last user message carries that id. `ipcChatExplorerClient.appendMessage` forwarded neither `id` nor `expectedOwner` nor `turnState`, so the store gave the row a random UUID and rejected the turn. Unit tests used in-memory explorer clients, so the production IPC path was never exercised.
 - **Resolution**: The production client forwards `id`, `expectedOwner` and `turnState`, all accepted by the strict `ChatExplorerAppendMessageRequest`. Test: `desktop/tests/ipcChatExplorerClient.append.test.ts` (asserts the forwarded fields and that the sidecar schema accepts the request).
 
-#### DF-300 - The Chat composer showed raw context-pressure text and unstyled compact buttons
+#### DF-300 - The Chat composer showed raw context-pressure text and unstyled compact buttons -- RESOLVED
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T112)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: Under the Chat composer the context breakdown rendered as run-together text ("prompt: unknownunaccounted: 148total: 148remaining: 261996") next to browser-default "Compact thread" and "Undo compaction" buttons.
 - **Resolution**: `ContextUsage` renders one muted, spaced, extra-small line; `CompactControl` uses small pill buttons matching the Context pill and dims disabled ones. Existing tests (`contextAccounting.test.tsx`, `ChatPage.compaction.test.tsx`) pass unchanged.
 
-#### DF-301 - Memory recall never matched a natural question
+#### DF-301 - Memory recall never matched a natural question -- RESOLVED
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T112 on candidate 0b9f92ca)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: In the installed app a Chat turn in "Project Alpha" stored "the deploy target for this project is staging-blue-7" as an episodic row scoped to that folder. After a full quit and relaunch, a new chat in the same folder asked "What is the deploy target for this project?" and the model answered "not known": no memory reached it. Recall built its FTS5 query with `sanitizeFtsQuery`, which quotes every word and joins them with spaces, an implicit AND, so a stored turn matched only if it contained every word of the question ("answer", "short", "sentence"...). The semantic candidate pool used the same AND filter.
 - **Resolution**: `recallFtsQuery` (core/storage/embeddingUtils.ts) ORs the question's meaningful words, drops common stopwords, and lets BM25 rank rows with more and rarer matches first. Episodic keyword recall, semantic keyword recall and the semantic candidate pool use it; the chat explorer and history search boxes keep the all-words `sanitizeFtsQuery`. Scope filtering is unchanged. On candidate 2d45fc44 a semantic fact imported with the CLI into "Project Alpha" was still not recalled: below the hybrid threshold (every new profile) `MemoryStoreHybridAdapter` matched the WHOLE question as a substring. It now ranks the BM25 index it already builds over the same meaningful words (`recallTerms`), keeping the substring test only when no term matches. Tests: `tests/unit/storage/EpisodicMemory.test.ts` (natural question found in its folder scope, not in a sibling), `tests/unit/storage/embeddingUtils.test.ts`, `tests/integration/memory/small-corpus-recall.test.ts`.
 
-#### DF-302 - Quitting the app mid-reply left no interrupted record and lost the partial Chat reply
+#### DF-302 - Quitting the app mid-reply left no interrupted record and lost the partial Chat reply -- RESOLVED
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T112 on candidate 6b216b4d)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
@@ -5247,14 +5247,14 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Suggested next step**: On shutdown, have the sidecar's Chat session manager commit the in-flight partial as an `interrupted` assistant row through the existing transcript owner (the Stop path already produces that row); or, at minimum, have ChatPage mark a trailing unanswered user turn as interrupted with a Retry control on load.
 - **Resolution** (owner decision 2026-11-28: "Mark + Retry"): when a chat loads and its last stored row is an unanswered question with no reply running, ChatPage shows "Interrupted when the app closed. No reply was saved." with a Retry button. Retry resends that stored question under its own id, which the sidecar already accepts as the current durable turn, so no duplicate question is written. A question whose id cannot be resent that way, or that carried attachments (their bytes are not kept in the row), shows the marker without Retry and asks the user to send again. The partial reply text is still lost on quit, by decision. Tests: `desktop/tests/ChatPage.interrupted.test.tsx` (three cases).
 
-#### DF-303 - Agents failed "Context window is full" after any Chat use
+#### DF-303 - Agents failed "Context window is full" after any Chat use -- RESOLVED
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T112 on candidate 6b216b4d)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: With the Window on Auto, a first Coding turn needs about 4,400 tokens (tool contracts plus a 1,024 reply). DF-276 lets a cold request grow along 4,096/8,192/16,384/32,768, but Chat had already loaded gemma4:12b at 4,096, so the run read the window as `loaded`, did not grow, and failed before any tool ran: "Context window is full: estimated input 3162, reply reserve 1024, framing reserve 200, window 4096."
 - **Resolution**: An Auto run whose loaded window cannot hold the mandatory request grows along the same ladder within the verified maximum and sends the larger window explicitly (reported as `cold-request`); a loaded window that already fits is kept, so small turns do not reload the model. Tests: `tests/unit/runtime/HeadlessAgentSession.test.ts` (two cases).
 
-#### DF-304 - The installed desktop never shows a memory the user can Forget
+#### DF-304 - The installed desktop never shows a memory the user can Forget -- RESOLVED
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T112)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
@@ -5262,7 +5262,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Suggested next step**: Either show Chat folder memories (episodic and semantic) with Forget in a Chat-side memory view, or have Coding runs record session memory under the workspace scope so the existing Memory tab has rows; then requalify DF-216 on the installed product.
 - **Resolution** (owner decision 2026-11-28: "Chat memory view"): a Chat folder's context menu gains "Memory", which opens the existing Memory panel for that folder's scope with the existing Forget flow (approve, reject, cancel, expiry; closing the view cancels a pending confirmation). The sidecar's `coding.memory.snapshot` and `coding.memory.forget.prepare` accept a second owner key, `chat-folder:<folderId>`, resolved on every call to the folder's scope and name, so a deleted folder refuses and a record from another folder is refused. No protocol schema changed. Tests: `desktop/tests/chat-folder-memory-forget.test.ts` (folder-only listing, approved delete, sibling intact, foreign record and deleted folder refused) and a `FolderTree.test.tsx` case for the menu entry.
 
-#### DF-305 - Chat measures context against the catalog window, not the window it runs at
+#### DF-305 - Chat measures context against the catalog window, not the window it runs at -- RESOLVED
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T112 on candidate p9f, installer c2c06712)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
@@ -5270,7 +5270,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Suggested next step**: Either have Chat request an explicit window (the Coding pillar's Auto ladder within the verified maximum, DF-276/DF-303), or measure the Chat bar against the window actually loaded; then requalify compact/restart/undo on the installed product.
 - **Resolution** (owner decision 2026-11-28: "Grow the window"): `core/chat/chatContextWindow.ts` defines the Chat ladder (4,096, 8,192, 16,384, 32,768, the Agents values), a 2,048-token reply reserve and the Chat ceiling (top step, or a smaller model maximum). The Chat runner inspects the runtime and sends `num_ctx` explicitly: a loaded window that holds the request and is within the ceiling is kept (no reload), otherwise the smallest step that holds the request plus the reserve. A runtime that cannot report its window fails the turn with "Could not determine the context window: ..." instead of truncating silently. The composer's Context bar and compact threshold measure against the ceiling, so compaction is offered at half of it (16,384 tokens for Gemma 4 12B). Larger windows use more GPU memory and the model reloads when the window grows. Tests: `tests/unit/core/chat/chatContextWindow.test.ts`, `desktop/tests/chat-context-window.test.ts` (kept loaded window, ladder growth, failure reason).
 
-#### DF-306 - Chat and memory search cannot be reached from the installed app's UI
+#### DF-306 - Chat and memory search cannot be reached from the installed app's UI -- RESOLVED
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T117 on candidate p9g, installer cfe1a198)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
@@ -5278,14 +5278,14 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Suggested next step**: Give search an entry point in the default UI (for example a search control in the Chat sessions header that opens the same top-bar search and its hit navigation), then requalify T117 through that control.
 - **Resolution** (owner decision 2026-11-29: "Search in Chat header"): the Chat Sessions header leads with a search icon (`folder-tree-search`), and Ctrl+K opens the same panel. `ChatSearchPanel` renders the Dashboard's `TopBar` search (folders, chats, messages, memories) without its bell and gear (`hideActions`); a chat or message hit opens that chat, a folder hit selects the folder, Escape or Close dismisses it. Tests: `desktop/tests/ChatPage.search.test.tsx` (header icon finds a message and opens its chat; Ctrl+K and Escape).
 
-#### DF-307 - Long pasted messages filled the transcript and the composer showed raw context labels
+#### DF-307 - Long pasted messages filled the transcript and the composer showed raw context labels -- RESOLVED
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (owner review of candidate p9h during T117, 2026-11-29)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: A 20,000-character user message rendered in full and filled the view. Under the composer, `ContextUsage` listed raw accounting labels ("prompt: unknown unaccounted: 5363 total: 5363 remaining: 27405"), and it and the compact buttons appeared whenever any count was not itemized, which is always when the runtime reports no prompt size, so they showed at 16%.
 - **Resolution** (owner decision 2026-11-29, option A): a user message over 1,200 characters or 24 lines shows a 600-character or 12-line preview with "Show full message (N characters)" and "Show less"; storage and the request keep the full text, and assistant replies are unchanged. `accountContext` exposes `pressure` (at least half the window); the context line and Compact thread appear only under pressure (Undo also while a compaction can be undone), as one plain line "N of M tokens used" with the breakdown in its tooltip. Tests: `desktop/tests/MessageBubble.longUser.test.tsx`, `desktop/tests/contextAccounting.test.tsx`.
 
-#### DF-308 - Idle desktop motion uses about two CPU cores and keeps running while minimized
+#### DF-308 - Idle desktop motion uses about two CPU cores and keeps running while minimized -- RESOLVED
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T115 on candidate p9i, installer 7cef58fb)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (DF-4)
@@ -5293,56 +5293,56 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Suggested next step**: Cap decorative animation to a fixed rate independent of the display refresh, and pause it when the native window is minimized or hidden using the Tauri window state rather than `document.hidden`; then requalify DF-4 by measuring the same process-tree CPU visible, minimized and restored.
 - **Resolution** (owner decision 2026-11-29: "Cap and pause"): `desktop/src/motion/windowVisibility.ts` adds `createFrameLimiter()` (at most `MOTION_FPS` = 30 draws per second on any display, reporting elapsed 60 Hz steps, at most 4 after a gap) and `subscribeWindowHidden()`/`isWindowHidden()` (page hidden OR the Tauri window minimized or not visible, re-checked on resize, focus, blur and visibility changes; `core:default` already grants these window getters). `ConstellationBackground` advances by elapsed 60 Hz steps, so its drift no longer runs 6x fast on a 360 Hz display; `MetalAccent` and `AgentStateOrb` are time-based and only skip draws. All three pause on the combined hidden signal. Tests: `desktop/tests/motion-frame-budget.test.ts` plus the existing constellation, metal and orb suites. Measured on installed p9j: visible idle 23% of one core (from about 200%), minimized 2% (paused), restored 29%. On p9k a second source showed: the composer's CSS accent beam breathes while the message box is focused, and its masked border repainted every display frame, about 38% of one core on its own (26% unfocused, 64% focused). Both CSS beams now step at the same budget (`steps(72)` over the 2.4 s sweep, `steps(33)` per 1.1 s half-breath, about 30 changes per second); an in-page trial of that timing measured 44% focused. Test: `desktop/tests/motion-css-budget.test.ts`.
 
-#### DF-310 - The composer beam kept animating under reduced motion
+#### DF-310 - The composer beam kept animating under reduced motion -- RESOLVED
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T115 on candidate p9k, installer c89b6488)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (DF-2, DF-4)
 - **Reason**: With `prefers-reduced-motion: reduce` emulated in the installed WebView2, the composer beam correctly carried `data-reduced-motion="true"`, but its computed `::before` animation was still `nexus-beam-breathe`. The reduced-motion rule (`.nexus-accent-beam[data-reduced-motion="true"]::before`, one attribute) lost on specificity to the playing rules (two attributes), so the halt-not-slow contract did not hold for the beam; unit tests in jsdom do not compute cascade specificity for pseudo-elements.
 - **Resolution**: the rule is `.nexus-accent-beam[data-reduced-motion="true"][data-beam-mode]::before`, equal in specificity and declared after the playing rules, so it wins; in the live page it computed `animation: none`. Test: `desktop/tests/motion-css-budget.test.ts` (rule exists, comes after the breathing rule, sets `animation: none`).
 
-#### DF-309 - The model-loading bar took the caption's width in the real renderer
+#### DF-309 - The model-loading bar took the caption's width in the real renderer -- RESOLVED
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T119 on candidate p9j, installer 8d26efde)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (WN-9)
 - **Reason**: Measured in the installed WebView2 while a cold Chat model loaded (49 samples over 15 s): the track stayed 93 px wide while the caption changed 16 times, so it no longer grows and shrinks with text, but it was 93 px instead of its fixed 22rem track. The loading column sits in a centered parent (`alignItems: center`), which shrink-wraps it to its widest child, the "Loading model" caption; the bar's `width: 100%` then resolves against that. This is the same containing-block class WN-9 describes and jsdom cannot compute. The code's stated design is a fixed track that never depends on text, with the clock row matching the bar while loading.
 - **Resolution**: the loading-phase column in `PendingWork` takes `width: PROGRESS_BAR_MAX_WIDTH` (22rem) with `max-width: 100%`, so the bar is the reference width and still shrinks on a narrow pane; the generating pill is unchanged. Test: `desktop/tests/MessageBubble.longUser.test.tsx` (loading column width), plus the existing inline-style math guard.
 
-#### DF-311 - The installer seeded the media venv from the Microsoft Store Python alias
+#### DF-311 - The installer seeded the media venv from the Microsoft Store Python alias -- RESOLVED
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T114 on the p9l installer, ba8fe1c7)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md)
 - **Reason**: A headless install selecting media models failed with "Diffusion environment creation failed: Error: [WinError 2] The system cannot find the file specified" and left the image and video runtime not ready (VENV_CREATE_FAILED). `RuntimeProvisioner._source_python` tried `python3` before `python`; on Windows `python3` resolved to the Store app-execution alias (`...\Microsoft\WindowsApps\python3.exe`), so `-m venv` recorded a home inside the per-user Store package. Under the isolated qualification home that package path did not exist; on any machine it ties the media venv to a per-user Store install. The owner's existing working venv was built from the regular Python 3.12 install. The failed attempts left two empty `venv.staging-*` folders in `%LOCALAPPDATA%\Nexus\python`, which were removed; the existing `venv` was not touched (last modified 2026-09-07).
 - **Resolution**: on Windows the provisioner tries `python` before `python3` and skips any interpreter under `Microsoft\WindowsApps`; other platforms keep `python3` first. Tests: `scripts/installer/tests/test_runtime_provisioner.py` (Store alias skipped, regular install chosen, only-aliases returns none; alias detection).
 
-#### DF-312 - A refused image job showed an empty reply instead of its reason
+#### DF-312 - A refused image job showed an empty reply instead of its reason -- RESOLVED
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T114 on candidate p9m, installer e7a41a02)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (DF-91 item 5)
 - **Reason**: A SANA image job failed at once with "image runtime is not ready: no CUDA torch in the diffusion Python environment (torch is missing or a CPU-only build)" (the qualification profile had omitted `gpu_vendor`, so the headless install chose the CPU torch build). The Images page treats that message as a runtime-repair case and builds a repair card from `diffusion.runtime.status`, which still read "ready"; `imageRecoveryState` returns nothing for "ready", and the page cleared the content, so the reply was an empty bubble with only a time stamp and nothing was saved to the transcript. The Videos page already fell back to the error text.
 - **Resolution**: both Images paths (job error events and `markMediaRuntimeFailure`) keep "Generation failed: <reason>" when no repair card exists and save it to the transcript, matching the Videos page. Test: `desktop/tests/ImageStudioPage.test.tsx` (runtime reports ready while the job is refused).
 
-#### DF-313 - A finished image never appeared: its frame arrived after the stream reply
+#### DF-313 - A finished image never appeared: its frame arrived after the stream reply -- RESOLVED
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T114 on candidate p9n, installer 4799cdbd)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (DF-180, MT-12)
 - **Reason**: A SANA 1.6B 2K txt2img job finished in seconds (4 sampling steps; a 965,780-byte PNG written to the generations folder; queue state "done"), yet the Images reply stayed on "Crafting... finishing" for more than 9 minutes. The sidecar's event log still held the terminal `complete` frame (sequence 29). The installed renderer follows jobs over the native channel (`diffusion.job.stream`, T076): the sidecar sends each frame as a `media.job.event` channel message and then answers the stream call with `terminal: true, lastSeq`. Tauri v2 delivers a large channel message, here the base64 PNG of about 1.3 MB, through a separate fetch that can land after the call's reply; `streamMediaJob` stops accepting frames at the reply and `followStream` then settled the job, so the terminal frame was dropped and the bubble waited forever.
 - **Resolution**: `followStream` (`desktop/src/shared/studio/useJobDrain.ts`) checks the reply's `lastSeq` against the last applied frame; when frames are missing it takes them from the legacy drain, whose payload travels in its own reply, applies them, and only then settles. Test: `desktop/tests/media-job-stream-renderer.test.tsx` (terminal reply with a missing complete frame recovered through the drain).
 
-#### DF-314 - A prompt sent right after an image finished asked to stop the model that had just finished
+#### DF-314 - A prompt sent right after an image finished asked to stop the model that had just finished -- RESOLVED
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T114 on candidate p9o, installer fc2e9c39)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (WN-9 switch prompt, DF-83)
 - **Reason**: A Juggernaut XL image finished and displayed; a prompt sent in a new Images session about a second later opened "Switch to Image model: Juggernaut XL v9? Juggernaut XL v9 is currently running on the GPU. ... switching stops it, clears the GPU, and loads Juggernaut XL v9." The prompt was never sent; the qualification driver waited 30 minutes twice, and GPU memory stayed under 700 MiB. Read afterwards, the scheduler reported no active job, no resident model, and all five image jobs done. The App shell polls `generation.scheduler.snapshot` every 2 s and the pages decided on that polled value, so a job that ended inside the last poll still counted as running; the sidecar also releases a job's GPU lease only when its run settles, which can follow the final image frame. `resolveGpuHolder` then offered to stop a job of the very model requested, and the residency check that follows used the same old value.
 - **Resolution**: the Images and Videos submit paths read the scheduler at the moment of the decision (`currentSchedulerJob` in `desktop/src/shared/models/schedulerResidency.ts`; the polled value is used only if that read fails) for both the switch prompt and the residency check, and `resolveGpuHolder` no longer treats a running job of the requested model as something to stop: the new job waits behind it. Tests: `desktop/tests/ImageStudioPage.test.tsx` (finished job in the polled value, running job of the same model, fresh read naming another model still asks).
 
-#### DF-315 - Every image model ran with SANA Sprint's 4 steps and flow sampler
+#### DF-315 - Every image model ran with SANA Sprint's 4 steps and flow sampler -- RESOLVED
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T114 on candidate p9p, installer f9d85e44)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (MT-23 identity-preserving recolor, DF-91)
 - **Reason**: "Make that puppy black" on a Juggernaut XL v9 image ran img2img with the correct source and prompt at strength 0.85, but returned the same puppy still white, with the grass smeared and the tongue turned green. The queue showed every image job of this qualification (SANA 1.6B 2K, SANA Sprint, Juggernaut XL, both puppy steps, and the August SANA 2K job) at 4 steps, CFG 4.5 and `flow-dpm-solver`, a sampler SDXL does not offer. The Images page opens on the recommended model, SANA Sprint, and applies the tier defaults clamped to it (Sprint allows 1 to 4 steps). Picking any other model in the switcher set `defaultsEdited`, so later model changes only clamped values into range and never applied the new model's defaults; 4 steps is inside SDXL's 1 to 80 range, and the sampler was not reconciled at all. The Videos page had the same switcher line.
 - **Resolution**: picking a model no longer counts as a settings edit on the Images and Videos pages, so untouched settings take each model's tier defaults; settings the user did edit still carry over, clamped, and an edited sampler the new model does not offer falls back to that model's default. Test: `desktop/tests/ImageStudioPage.test.tsx` (Sprint, then Juggernaut XL: 20 steps and `euler_a` on the diffusion-low tier; the old switcher line fails it with 4).
 
-#### DF-316 - The sidecar died on a stdout write while every queue poll carried every job's source image
+#### DF-316 - The sidecar died on a stdout write while every queue poll carried every job's source image -- RESOLVED
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T114 on candidate p9q, installer e91cd6fa)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (MT-12 liveness during generation)
@@ -5350,7 +5350,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
   After a restart on the same build, with two more img2img and inpaint jobs in the store, the sidecar stopped answering even `models.resident` while its CPU time stayed flat and the page itself still evaluated in 131 ms: a sidecar blocked on its output pipe. The pages' poll timer started a new list request every 200 ms whether or not the previous one had returned, so slow 11 MB replies stacked up.
 - **Resolution**: `generation.queue.list` replaces inline image payloads in listed parameters (a data URI or base64 string over 4,096 characters, at any depth) with `{ omitted: "inline-payload", chars }`; long prompts and every other field stay, and the job store keeps the full parameters for the runtime. The list's only renderer consumer, the queue bar, reads none of them. The Images and Videos queue polls skip a tick while their previous list request is still in flight. Test: `desktop/tests/generation-queue-handlers.test.ts` (1.9 MB source and nested ControlNet image omitted, long prompt kept, reply under 20 KB, store unchanged).
 
-#### DF-317 - Follow-up recolor and restyle returned a near-copy of the source image
+#### DF-317 - Follow-up recolor and restyle returned a near-copy of the source image -- RESOLVED
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T114 on candidate p9q, installer e91cd6fa, after DF-315)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (MT-10, MT-19, MT-23)
@@ -5358,7 +5358,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Owner decision (2026-11-29)**: "Describe + mask if able": follow-up prompts describe the wanted picture; a whole-subject color change repaints only that subject when SAM2 is installed and otherwise edits the whole picture and says the color may be partial; SAM2 is not added to the default install.
 - **Resolution**: `core/image/replaceIntent.ts` keeps a running description of the current picture (`nextImageDescription`: the prompt that made it, rewritten by each edit) and builds follow-up prompts from it: `describeRecolor` swaps the subject's color word ("A fluffy white puppy sitting on green grass, photo" becomes "A fluffy black puppy ..."), and `describeStyle` names the style and drops the comma segments that ask for a photograph; `parseStyleIntent` recognizes "restyle it as ...", "redraw ... in ...", and "make it look like ...". The Images page records a turn's description when its image arrives and rebuilds it from the saved turns when a session reopens; `restylePromptFor`'s instruction prompt is gone. A style change runs img2img at `STYLE_IMG2IMG_STRENGTH` 0.7 (it previously fell to the generic follow-up at 0.45 with the raw text); a color change runs the SAM2 segment-and-inpaint path when `sam2:hiera-tiny` is installed, and otherwise whole-picture img2img at 0.85 with a reply note naming the partial result and the SAM2 install. Tests: `tests/unit/core/image/replaceIntent.test.ts` (color swap, fallbacks, style parsing, chained edits), `desktop/tests/restyle-plan.test.ts`, `desktop/tests/ImageStudioPage.test.tsx` (no SAM2: whole picture with the note; SAM2 installed: segment "puppy" then inpaint; watercolor at 0.7). Masked recolor on the installed build is not proven here: this machine has no SAM2 weights.
 
-#### DF-318 - Wan 2.1 video died at the first denoising step on a 32 GB laptop
+#### DF-318 - Wan 2.1 video died at the first denoising step on a 32 GB laptop - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T114 on candidate p9r, installer 4ad38ce2)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (T114 video legs; no earlier release records a real local Wan run)
@@ -5366,42 +5366,42 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
   On candidate p9s the first version of the fix (load the whole pipeline, encode, release the encoder before offload) let Wan 2.1 render its first segment in the installed app, but Wan 2.2 TI2V 5B then failed with `MemoryError` while reading a 4.6 GB transformer shard: its 18.6 GB of float32 transformer shards (9.3 GB in bf16) and the 10.6 GB encoder could not share about 10 GB of free commit. Probes in the media environment: a two-phase load with the transformer read straight onto the GPU rendered 17 Wan 2.2 frames at 832x480 in 107 s (15.1 GB GPU peak, 20.2 GB private peak in the encoder phase); both test clips (a paper boat, a hummingbird) were checked frame by frame.
 - **Resolution**: Wan pipelines (`wan`, `wan-image`) load in two phases in `_run_real_video` (`runtimes/diffusion/pipelines/real_execute.py`): `_encode_prompt_alone` loads only the tokenizer and text encoder (transformer, VAE and image encoder skipped), encodes on the GPU and frees them; `_load_denoiser` then loads the pipeline without its text encoder, reading the transformer straight onto the GPU when its bf16 size (from the safetensors headers, float32 shards counted half) plus 2 GB fits the free GPU memory, else into RAM for CPU offload; the call gets `prompt_embeds` / `negative_prompt_embeds`. Pipelines without a `transformer/` safetensors folder keep the single load. Tests: `tests/python/diffusion/test_real_execute.py` (encode alone, then transformer onto the GPU; CPU offload when the GPU has no room; float32 shards counted half). SANA-Video still loads whole: a direct probe peaked at 18 to 20 GB private with or without `device_map="cuda"` (WN-41).
 
-#### DF-320 - A Wan 2.1 default clip rendered for 14 minutes, then failed on a continuation it cannot make
+#### DF-320 - A Wan 2.1 default clip rendered for 14 minutes, then failed on a continuation it cannot make - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T114 on candidate p9s, installer d2d6de00)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (T079 continuation, DF-319)
 - **Reason**: With DF-319 the Wan 2.1 defaults fitted to 6 s at 480p, longer than its 5-second single run, so the page planned two segments; the first rendered for about 14 minutes and the second failed with "continuation-unsupported: wan2.1-t2v-1.3b makes text-to-video only, so it cannot continue a clip from its last frame." The page also set a session continuation (`continueFrom`) for any model on a follow-up prompt. Two page tests asserted chaining and session continuation on Wan 2.1 and passed only against the in-memory client.
 - **Resolution**: untouched defaults for a model without image-to-video stay within its single-run length (Wan 2.1: 4 s); a multi-segment text-to-video request on such a model is refused before any run with the reason and the fix ("choose 5 seconds or less, or an image-to-video model such as SANA-Video"); session continuation is set only for a model that supports image-to-video. Tests: `desktop/tests/VideoLabPage.test.tsx` (Wan 2.1 refused up front with no request; chaining and session continuation now asserted on Wan 2.2 TI2V).
 
-#### DF-319 - The Videos page refused its own default settings for SANA-Video
+#### DF-319 - The Videos page refused its own default settings for SANA-Video - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T114 on candidate p9r, installer 4ad38ce2; owner screenshot 2026-11-29)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (v2.4.11 clip budget)
 - **Reason**: On a 16 GB GPU (diffusion-high tier) the untouched defaults for SANA-Video 2B 720p are 8 s, 24 fps, 1280x720 and 30 steps. The page's clip budget estimates about 80 minutes for that, past the 30-minute request limit, and answered "This clip would take about 1 hour 20 minutes to generate ... Lower the duration or the frame rate first" without generating. Even the shortest offered duration (4 s) estimates about 40 minutes at 720p, so the default could never run.
 - **Resolution**: when the Videos page applies untouched defaults, `fitClipToBudget` (`desktop/src/shared/studio/clipBudget.ts`) keeps the size and picks the longest offered duration whose estimate fits, else steps down to the next smaller offered size (SANA-Video: 6 s at 854x480). Settings the user changed still get the refusal that explains the numbers. The estimate itself is unchanged: a Wan probe measured about half its per-frame rate, so it may be conservative, but recalibration needs installed measurements per model. Test: `desktop/tests/clipBudget.test.ts` (fit to 480p 6 s, keep or shorten only, null when nothing fits).
 
-#### DF-321 - After a restart the image batch stopped: the running job failed and the queued ones never resumed
+#### DF-321 - After a restart the image batch stopped: the running job failed and the queued ones never resumed - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T114 DF-42 soak on candidate p9t, installer e3fa2654)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (DF-42 durable restart soak)
 - **Reason**: A 20-image seed batch (`batchSpec` seed-range, priority "batch") was enqueued, and the whole app was closed after 5 were done (0 processes left) and reopened. The job running at quit was recorded "failed" with "GPU job gen-mx2osgq3:5 cancelled before completion.", and the other 14 stayed "queued" with an idle scheduler for more than 7 minutes. Two causes: shutdown cancels the active scheduler handle, and the pump's error path recorded that cancellation as the job's own failure, so `GenerationQueue.recover()` (which re-queues `running` and `interrupted` batch jobs) never saw it; and the studio pump only starts on an enqueue, so nothing ran the jobs `recover()` had re-queued until the user submitted something new.
 - **Resolution**: `pumpOnce` takes an `isShuttingDown` adapter (the sidecar passes `studio.pump.closing`); a job that fails while the app shuts down keeps its `running` state, so the next start re-queues a batch job and fails an interactive one with "Interrupted by app restart", as `recover()` intends. `resumeStudioQueue` starts the pump at sidecar startup when queued work exists. Tests: `tests/unit/core/generations/queuePumpShutdown.test.ts` (an on-disk queue across a restart: batch re-queued, interactive given the restart reason, a failure outside shutdown still recorded), `desktop/tests/generation-queue-handlers.test.ts` (startup resume runs a waiting batch, does nothing on an empty queue).
 
-#### DF-322 - The Video2X path setting could never be saved or read
+#### DF-322 - The Video2X path setting could never be saved or read - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T114 on candidate p9u, installer 55ed359d)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (DF-48; v2.3.0 T015 support contract)
 - **Reason**: On a host without Video2X, `video.enhancement.capability` answered `reason: "internal_error"` with "The Video2X setting could not be read." instead of `missing_configuration` ("Configure a local Video2X executable in Settings."), and `video.video2xPath.get` failed with "Settings keys must start with 'nexus.' and contain a valid setting name." The support contract (`core/video/video-enhancement-support.json`) named the setting `video.video2xPath`, which the settings store's key rule (`assertSettingsKey`, `^nexus\.`) rejects, so Settings > Video > Video2X executable could never save a path; only `NEXUS_VIDEO2X_PATH` worked. No value can have been stored under the old key, so nothing needs migrating.
 - **Resolution**: the setting is `nexus.video.video2xPath` in the support contract and the installer's mirrored constant; ARCHITECTURE.md and the Video2X setup baseline name it. Tests: `tests/unit/video/video-enhancement-packaging.test.ts` (the key passes `assertSettingsKey`), `desktop/tests/video2x-adapter.test.ts`, `scripts/installer/tests/test_video_enhancement_support.py`.
 
-#### DF-323 - Layer streaming ignored the VRAM cap and never streamed layers
+#### DF-323 - Layer streaming ignored the VRAM cap and never streamed layers - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T114 DF-45 on candidate p9u, installer 55ed359d)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (DF-45 layer-streaming OOM rescue; v2.1.0 sub-task 6.3)
 - **Reason**: Juggernaut XL txt2img with `maxCacheVramGB` 3, `workingMemReserveGB` 1 and `layerStreaming: true` completed in 24 s with a valid 1,268,371-byte PNG, but the GPU peaked at 11,442 MiB; with streaming off the same cap was refused ("max_cache_vram_gb 3.0 minus reserve 1.0 is below the model minimum 6.9 GB."). The runner validated the cap but chose the offload strategy from the card's real free VRAM (about 15 GB), so SDXL stayed resident; and `_move_pipe` mapped `sequential_cpu_offload` to `enable_model_cpu_offload`, which still loads the whole UNet. The cap the user set, and the rescue DF-45 describes, never applied.
 - **Resolution**: with layer streaming on, `PipelineRunner.run` (`runtimes/diffusion/pipelines/base.py`) decides on the smaller of free VRAM and the cap minus its reserve; jobs without streaming are unchanged. `_move_pipe` calls `enable_sequential_cpu_offload` for `sequential_cpu_offload`. Tests: `tests/python/diffusion/test_pipelines.py` (3 GB cap on a 16 GB card streams; without streaming it is refused; without a cap it stays on the GPU), `tests/python/diffusion/test_real_execute.py` (sequential, model and resident placement each call their own path).
 
-#### DF-324 - The app's WebView2 runtime reached Microsoft servers and probed WPAD on its own
+#### DF-324 - The app's WebView2 runtime reached Microsoft servers and probed WPAD on its own - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T120 on candidate p9u, installer 55ed359d)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (QG-14, WN-20 ordinary-use egress)
@@ -5409,14 +5409,14 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
   On candidate p9v, with component updates and proxy discovery off, the runtime still fetched `https://config.edge.skype.com/config/v1/Edge/158.0.4370.45` (Edge experimentation configuration) four times and held a connection to 52.96.188.178:443; adding `--disable-background-networking` left no external host in a 150-second idle NetLog.
 - **Resolution**: the shell now passes one WebView2 argument base on every launch, wry's defaults plus `--disable-component-update`, `--no-proxy-server` and `--disable-background-networking` (`WEBVIEW_BASE_ARGS` in `desktop/src-tauri/src/lib.rs`); a smoke launch's flags are appended after it. The WebView2 runtime itself stays updated by Windows / Edge Update outside the app. Tests: `desktop/src-tauri/src/lib.rs` `workspace_tests` (base on every launch, debug flags appended after it).
 
-#### DF-325 - The first spoken reply of a session failed with "sidecar response timeout"
+#### DF-325 - The first spoken reply of a session failed with "sidecar response timeout" - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T120 on candidates p9u and p9v)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (WN-20 voice path)
 - **Reason**: The first `audio.speak` of a fresh app failed after 15 s on both candidates ("audio.speak: \"sidecar response timeout\""); the next call returned a 127,244-byte WAV in 0.9 s. The shell gives ordinary IPC 15 s and only named generate calls 10 minutes (`rpc_timeout_for` in `desktop/src-tauri/src/sidecar.rs`); `audio.speak` and `audio.transcribe` load Kokoro and Whisper large-v3 on first use but were not on that list (a cold transcribe took 11 s, close to the cap).
 - **Resolution**: `audio.speak` and `audio.transcribe` use the inference timeout and its typed message; `audio.health` keeps 15 s. Test: `desktop/src-tauri/src/sidecar.rs` (`rpc_timeout_voice_calls_wait_for_a_cold_model`).
 
-#### DF-326 - Gemma 4 12B's fix-the-tests agent journey still ends at the 4,096-token reply cap in both channels
+#### DF-326 - Gemma 4 12B's fix-the-tests agent journey still ends at the 4,096-token reply cap in both channels - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 10 - Tier 3 deep pass (T127, from the T118 and T138 installed journeys)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (T118, T138)
@@ -5424,7 +5424,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Owner**: the maintainer (decision needed).
 - **Suggested next step**: decide between raising the agent reply ceiling for reasoning models (with a measured latency and VRAM cost), sending the model's thinking budget as an option where the runtime supports it, or naming a different default coding model; then rerun the installed fix-the-tests journey in both channels with the same fixture.
 
-#### DF-327 - Four adversarial findings remain suspected, not confirmed, after the T127 fix cycle
+#### DF-327 - Four adversarial findings remain suspected, not confirmed, after the T127 fix cycle - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 10 - Tier 3 deep pass (T127 adversarial review)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (T003, T012, T056, T008)
@@ -5432,7 +5432,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Owner**: the maintainer.
 - **Suggested next step**: on a host where unprivileged symlinks work (Linux, macOS, or Windows Developer Mode), create `AGENTS.md` as a link to a secret file and confirm whether its content is injected; if so, refuse links the way the user-skill path does. Replace the depth limit in `listedParameters` with a byte budget, strip external `url(...)` and `@import` in `sanitizeSvg.ts` as defense in depth, and map the `mcp__` form to `mcp_tool` when an MCP bridge first produces it.
 
-#### QG-22 - The VS Code activity-bar icon is a PNG wrapped in an SVG, not a single-color vector
+#### QG-22 - The VS Code activity-bar icon is a PNG wrapped in an SVG, not a single-color vector - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 10 - Tier 3 deep pass (T127 convergence review of T134)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (T134)
@@ -5440,7 +5440,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Owner**: the maintainer (brand asset needed).
 - **Suggested next step**: provide a vector (path-based) version of the Nexus AI mark; then add a single-color `assets/sidebar-icon.svg` drawn with `currentColor` paths, and capture the activity bar in the isolated VS Code in light and dark themes.
 
-#### QG-21 - The pipeline still runs its full suite twice per merge and does not call the repository profiles
+#### QG-21 - The pipeline still runs its full suite twice per merge and does not call the repository profiles - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 10 - Terminal CI/CD reconciliation (T126)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (T126)
@@ -5448,7 +5448,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Owner**: the maintainer.
 - **Suggested next step**: in a CI-only change after v2.17 merges, follow the cicd-architect migration pattern one step at a time: drop the `push` triggers on develop/main (and on feature branches) from the validation workflows and add one minimal post-merge workflow; move the Windows and macOS legs onto pull requests or delete them; add a fail-closed change-scope detector consumed by job-level conditions; replace inline job commands with profile calls and add an `npm run ci:profile` alias; append `reports/summary.md` to `GITHUB_STEP_SUMMARY` and upload `reports/` with `retention-days: 7`; add dated expiry to each allowlist entry; refresh the runbook. Verify each step with one pull request that touches only excluded paths and confirm `ci-required` reports.
 
-#### WN-45 - The v2.17 branch shares no history with develop after the 2026-11-28 rewrite
+#### WN-45 - The v2.17 branch shares no history with develop after the 2026-11-28 rewrite -- RESOLVED
 
 - **Source phase**: Phase 10 - Testing and stabilization (T130)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (T131)
@@ -5457,7 +5457,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Suggested next step**: create a new branch from today's `develop` and replay the v2.17 changes onto it (for example a squashed apply of `d2c143ce..HEAD` plus the Phase 10 commit, or a rebase with `--onto develop d2c143ce`), verify the tree matches, rerun the gates, then publish from that branch; never force-push develop or main.
 - **Resolution (owner decisions 2026-11-30: "Replay onto new develop (Recommended)", then "Exact-tree hybrid (Recommended)")**: a per-commit replay conflicted from the first phase commit (the old develop also changed the v2.17 matrix, ledger and todos), so the branch `codex/v217-on-rewritten-develop` was built with `git commit-tree`: `a0ccc2ef` carries the exact tree of the original merge `4680cd58` on `eb5b98b1` (the rewritten develop commit whose tree equals `d2c143ce`; its message lists the eight original phase commits), then `1528a11c` (phase 9) and `c5b75489` (phase 10) carry the original trees, messages, authors and dates. The tip tree is identical to `ad7003fb`, `eb5b98b1` is its ancestor, and `git merge-tree` against today's develop (`95ca6595`, eight commits ahead) reports no conflict. The old branch `codex/v217-local-agent-completion` is kept unchanged; nothing was pushed.
 
-#### QG-23 - The frozen v2.17 task contract does not claim 31 files the plan changed
+#### QG-23 - The frozen v2.17 task contract does not claim 31 files the plan changed -- RESOLVED
 
 - **Source phase**: Phase 10 - Testing and stabilization (T130)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (T124, T131; `tests/unit/scripts/planScopeGuard.test.ts`)
@@ -5466,42 +5466,42 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Suggested next step**: decide whether to amend the contract's write claims through the native plan-amendment route (listing the 31 paths), or to revert the 18 T124 link repairs and accept the 13 earlier paths as recorded exceptions; then point the guard's base at the merged develop commit so merged history is not counted.
 - **Resolution (owner decision 2026-11-30: "Amend the contract (Recommended)")**: no native approval route covers the contract (the plan-amendment round binds only the plan text), so the frozen contract bytes were left unchanged and the amendment is a separate record, `development/v2.17.0-task-contract-amendment-1.json`, naming the contract's SHA-256 and listing exactly the 31 paths; `v2.17.0-progress.json` binds it by hash in `taskContractAmendments`, and `.gitattributes` keeps it byte-identical. `scripts/check-plan-scope-guard.mjs` verifies the amendment's hash and contract before adding its claims (new test: claims added, tampered or mismatched amendment refused). The guard base moved from `a3c45025` (absent from the rewritten history) to `eb5b98b1` in `package.json` and the test. Result: `plan-scope-guard: OK (base eb5b98b1...)`; `tests/unit/scripts/planScopeGuard.test.ts` 12 passed, including "touches no out-of-scope path on this branch".
 
-#### WN-44 - The v2.17 run record restarted on 2026-11-30, so tasks finished earlier do not count toward completion
+#### WN-44 - The v2.17 run record restarted on 2026-11-30, so tasks finished earlier do not count toward completion - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 10 - Known-gaps reconciliation (T123, owner decision 2026-11-30: keep working, fix the tool later)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (T123, T131)
 - **Reason**: The original one-plan run record was bound to the Codex session that started the run (start commit `68e540b5`). It read `BLOCKED: record-tampered` because the 2026-11-27 redesign amendment was never re-bound, and an `amend-plan` approval can only be captured in that Codex session. The owner retired it (kept under `~/.nexus-hub/runs/retired/`) and approved a new record in the Claude Code session. The new record's signed `start_head` is `b355c179`, and a task counts as met only when a commit after `start_head` touches its path, so T001 to T121 and T132 to T138 read `unmet` although their work is committed and recorded. No native command restores a retired record or carries a start commit to a new session for a one-plan record (`qualify-task` and the minor resume exist only for minor records). Neither the signed start commit nor placeholder commits to old task paths are acceptable fixes.
 - **Suggested next step**: in Nexus-Hub, add a native, genuinely captured session rebind (resume) for schema-1 records that keeps `start_head`, approvals and blockers, matching the minor-record resume; then retire the 2026-11-30 record, restore the original through that command, and run T131 against the original start commit. Until then T123 to T130 continue locally and publication (T131) waits.
 
-#### WN-43 - 764 closed-release documents still live in the legacy docs/archive/ container
+#### WN-43 - 764 closed-release documents still live in the legacy docs/archive/ container - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 10 - Architecture refactor (T122, owner decision 2026-11-29: separate cleanup later)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (T122)
 - **Reason**: The documentation layout places closed release work under `docs/archives/` (1,154 files), but 764 files remain under the legacy `docs/archive/`. Moving them rewrites links in 149 live files (AGENTS.md 5, ARCHITECTURE.md 30, CHANGELOG.md 38, README.md 8, and others) and would conflict with the queued v2.18.0 to v2.20.0 branches, so it was kept out of the v2.17 release pull request.
 - **Suggested next step**: after v2.17 merges, a docs-only change on develop: `audit-docs.py canonicalize-layout --root docs` (it moves without a dry run, so run it on a clean branch), then repair every reference with `audit-docs.py refgraph` and verify no link points into `docs/archive/`.
 
-#### WN-42 - One WebView2 runtime process still opens TLS to Microsoft outside the browser's network stack
+#### WN-42 - One WebView2 runtime process still opens TLS to Microsoft outside the browser's network stack - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (T120 on candidates p9u, p9v and p9w; owner decision 2026-11-29: online socket proof now, disconnected run later)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (QG-14, WN-20)
 - **Reason**: After DF-324 the p9w WebView2 NetLog held no external host over the whole session, and every socket of the shell, the sidecar, the Python workers and Ollama was loopback. On every candidate, though, one `msedgewebview2.exe` process in the app's tree still held a TLS connection to a Microsoft address (52.96.42.82, 52.96.188.178, 40.104.23.98; no reverse names). The NetLog never shows it, so it is not the browser's network stack; the process exited before its type could be read. Not app-initiated, not identified, and not accepted as allowed egress. The disconnected run T120 asks for was not performed (switching the network off would end the qualification session) and is carried with `docs/releases/v2/v2.17/development/evidence/t120/run-offline.ps1`.
 - **Suggested next step**: identify the process type (crash reporter, diagnostic upload or Windows web-account component) with a per-process capture that records its command line while the connection is open, then either switch it off through WebView2 environment options or document it as runtime-level traffic the app cannot control; run `run-offline.ps1` with every adapter off and record how each path behaves with no network.
 
-#### WN-41 - Local video still needs 18 to 20 GB of system memory to load on a 32 GB laptop
+#### WN-41 - Local video still needs 18 to 20 GB of system memory to load on a 32 GB laptop - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (T114, owner decision 2026-11-29: qualify now, harden next)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (T114; follows DF-318)
 - **Reason**: The qualification laptop (31.7 GB RAM, system-managed page file, RTX 3080 Ti Laptop 16 GB) sat at about 43 of 54 GB committed before the app started, with about 16 GB held outside any process. Diffusers converts float32 weights to bf16 in system RAM while loading, so SANA-Video 2B (18.3 GB on disk) peaked at 18 to 20 GB private in direct probes even with `device_map="cuda"`, and the installed app's runtime died with 0xC0000005 when the page file could not grow in time. The crash reaches the user as "Generation failed: diffusion-runtime-exited", which names no cause or remedy.
 - **Suggested next step**: a next-release plan that converts video (and large image) weights to bf16 once at install or first use, with their hashes recorded so admission stays verifiable; a pre-job memory check that compares the model's load footprint with free commit and says what to close or change instead of crashing; and a recognized out-of-memory exit that names the cause.
 
-#### WN-40 - Agent work is not sized to the hardware and no surface shows how many agents run
+#### WN-40 - Agent work is not sized to the hardware and no surface shows how many agents run - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (owner request during T114, 2026-11-29)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (out of scope; owner decision: plan it for the next release)
 - **Reason**: The owner asked that agentic work adapt to the local hardware (one agent at a time when the GPU serves one, several agents on parallel tasks when it serves more) and that the desktop app and the VS Code extension always show how many agents are running. A read-only survey of the code found: the desktop sidecar never spawns sub-agents (`desktop/sidecar/src/main.ts`), the Agents page runs one session at a time and a new session cancels the running one (`desktop/src/modules/coding/CodingPage.tsx`); every desktop inference is a `"tokens"` job with a fixed 4 GB estimate in a `GpuScheduler` that runs one job at a time (`core/scheduler/GpuScheduler.ts`, `desktop/sidecar/src/runtime/schedulerBoundLlm.ts`); the extension's plan-mode `DAGExecutor` caps parallel sub-agents by VRAM tier (1, 2 or 3; `modules/coding/config/HardwareTier.ts`), but the orchestrator is built with `getTierConfig(settings.gpuTierOverride ?? 2)` (`src/panels/ChatPanelBootstrap.ts`) and later GPU detection does not update that cap, so it stays at 2 unless overridden; parallel extension chat tabs bypass the scheduler; nothing probes how many requests the model server can serve at once (no `OLLAMA_NUM_PARALLEL` or KV-cache sizing); and neither app shows a running-agent count (the extension's `subAgentStatus` banner names only the latest agent, and `dagProgress` is sent but never rendered).
 - **Suggested next step**: a dedicated plan in the next free release slot (after the queued v2.18.0, v2.19.0 and v2.20.0 plans unless the queue is reordered): a hardware and model-server capacity probe, a scheduler that admits that many agent jobs at once with per-job VRAM estimates, a desktop multi-agent runtime that splits a task across agents, the extension cap fed from detected hardware, a live "N agents running" count in both channels, and installed hardware qualification on a one-slot and a multi-slot host.
 
-#### WN-39 - The Nexus Hub extension's views must join the shared "Nexus" panel
+#### WN-39 - The Nexus Hub extension's views must join the shared "Nexus" panel - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (owner decision during T134, 2026-11-27)
 - **Plan reference**: [v2.17.0 plan](plans/v2.17.0-local-product-completion.md) (OWNER-EXT-1)
