@@ -2,8 +2,8 @@
 
 **Project**: Nexus AI Studio
 **Status**: in-progress
-**Last updated**: 2026-12-03
-**Open items**: 43
+**Last updated**: 2026-12-04
+**Open items**: 0
 
 ## v2.17.0
 
@@ -11,11 +11,11 @@
 
 | Category | Open | Resolved |
 |---|---|---|
-| Not implemented (NI) | 1 | 0 |
-| Deferred (DF) | 40 | 55 |
-| Bugs / regressions (BG) | 1 | 1 |
+| Not implemented (NI) | 0 | 0 |
+| Deferred (DF) | 0 | 55 |
+| Bugs / regressions (BG) | 0 | 1 |
 | Warnings (WN) | 0 | 1 |
-| Missing tests / coverage gaps (MT) | 1 | 1 |
+| Missing tests / coverage gaps (MT) | 0 | 1 |
 | Quality-gate gaps (QG) | 0 | 2 |
 
 ### Open Items
@@ -635,7 +635,7 @@
 - **Migrated from**: v2.16#DF-46 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-47 - Nexus-Hub security-audit workflow is not released
+#### DF-47 - Nexus-Hub security-audit workflow is not released - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 5 - Quality, Performance, and Packaging Evidence
 - **Plan reference**: `docs/archive/v2/v2.3/plans/v2.3.0-adoption-qwen-video2x-openworker.md` (T015); `docs/archive/v2/v2.3/development/nexus-hub-security-audit-handoff.md`
@@ -3387,7 +3387,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v2.16#BG-9 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
 
-#### DF-151 - 1.P1.A -- Tauri runtime smoke not executed on this host (DF, P1)
+#### DF-151 - 1.P1.A -- Tauri runtime smoke not executed on this host (DF, P1) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 1 (1.1, 1.8)
 - **Plan reference**: [phase-01-shell-foundation.md](../../../archive/v1/v1.0/plans/phase-01-shell-foundation.md) sub-task 1.1 acceptance ("`npm run dev:shell` opens a window") and 1.8 acceptance ("integration test that boots the shell with WebDriver / Playwright").
@@ -3427,7 +3427,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-1-P2-D on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-154 - 2.P1.G -- Storage-path call-site rename deferred (DF, P1)
+#### DF-154 - 2.P1.G -- Storage-path call-site rename deferred (DF, P1) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 2 (2.2)
 - **Plan reference**: [phase-02-rebrand-and-core-extraction.md](../../../archive/v1/v1.0/plans/phase-02-rebrand-and-core-extraction.md) sub-task 2.2 ("Search for every literal of the old path in `src/`, `tests/`, `scripts/`, `docs/`").
@@ -3437,7 +3437,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-2-P1-G on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-155 - 2.P1.H -- Settings package.json deprecationMessage incomplete (DF, P1)
+#### DF-155 - 2.P1.H -- Settings package.json deprecationMessage incomplete (DF, P1) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 2 (2.1)
 - **Plan reference**: [phase-02-rebrand-and-core-extraction.md](../../../archive/v1/v1.0/plans/phase-02-rebrand-and-core-extraction.md) sub-task 2.1.
@@ -3457,7 +3457,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-2-P2-I on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-157 - 2.P1.J -- VS Code extension manifest IDs not renamed (DF, P1)
+#### DF-157 - 2.P1.J -- VS Code extension manifest IDs not renamed (DF, P1) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 2 (2.7)
 - **Plan reference**: [phase-02-rebrand-and-core-extraction.md](../../../archive/v1/v1.0/plans/phase-02-rebrand-and-core-extraction.md) sub-task 2.7 ("grep for `GemmaCode` and `gemmaCode` returns 0 results in `src/`...").
@@ -3487,7 +3487,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-2-P3-L on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-160 - 3.P1.M -- NexusCodingRuntime not wired into the sidecar session manager (DF, P1)
+#### DF-160 - 3.P1.M -- NexusCodingRuntime not wired into the sidecar session manager (DF, P1) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 3 (3.1)
 - **Plan reference**: [phase-03-coding-module.md](../../../archive/v1/v1.0/plans/phase-03-coding-module.md) sub-task 3.1 ("instantiate `NexusCodingRuntime` once per process and route IPC calls into it").
@@ -3497,7 +3497,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-3-P1-M on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-161 - 3.P1.N -- Streaming IPC notifications still envelope-only (DF, P1)
+#### DF-161 - 3.P1.N -- Streaming IPC notifications still envelope-only (DF, P1) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 3 (3.1)
 - **Plan reference**: [phase-03-coding-module.md](../../../archive/v1/v1.0/plans/phase-03-coding-module.md) sub-task 3.1 ("streams agent output as `coding.session.event` notifications").
@@ -3507,7 +3507,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-3-P1-N on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-162 - 3.P1.O -- Thin VS Code adapter still hosts the engine in-process (DF, P1)
+#### DF-162 - 3.P1.O -- Thin VS Code adapter still hosts the engine in-process (DF, P1) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 3 (3.3)
 - **Plan reference**: [phase-03-coding-module.md](../../../archive/v1/v1.0/plans/phase-03-coding-module.md) sub-task 3.3 ("The extension at `src/extension.ts` becomes a ~200-line adapter that...").
@@ -3517,7 +3517,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-3-P1-O on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-163 - 3.P1.P -- Legacy curator-cadence fallback still present in AgentLoop (DF, P1)
+#### DF-163 - 3.P1.P -- Legacy curator-cadence fallback still present in AgentLoop (DF, P1) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 3 (3.4)
 - **Plan reference**: [phase-03-coding-module.md](../../../archive/v1/v1.0/plans/phase-03-coding-module.md) sub-task 3.4 ("Once the scheduler is wired and integration-tested, delete the legacy curator-cadence fallback in `modules/coding/tools/AgentLoop.ts._runOneIteration`").
@@ -3527,7 +3527,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-3-P1-P on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-164 - 3.P1.Q -- Memory / Trace / Sessions panels backed by placeholder data (DF, P1)
+#### DF-164 - 3.P1.Q -- Memory / Trace / Sessions panels backed by placeholder data (DF, P1) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 3 (3.5)
 - **Plan reference**: [phase-03-coding-module.md](../../../archive/v1/v1.0/plans/phase-03-coding-module.md) sub-task 3.5 ("Each panel consumes data via the IPC protocol... Reuse the existing `MemoryPanel` host-side handlers").
@@ -3577,7 +3577,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-3-P2-U on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### NI-4 - 4.P1.V -- HTML5 drag-drop instead of `@dnd-kit/core` for the folder tree (NI, P1)
+#### NI-4 - 4.P1.V -- HTML5 drag-drop instead of `@dnd-kit/core` for the folder tree (NI, P1) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 4 (4.3)
 - **Plan reference**: [phase-04-chat-module.md](../../../archive/v1/v1.0/plans/phase-04-chat-module.md) sub-task 4.3 ("Use `@dnd-kit/core` for drag-drop").
@@ -3587,7 +3587,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#NI-4-P1-V on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-169 - 4.P1.W -- ChatExplorerStore not wired into the sidecar IPC layer (DF, P1)
+#### DF-169 - 4.P1.W -- ChatExplorerStore not wired into the sidecar IPC layer (DF, P1) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 4 (4.1, 4.5)
 - **Plan reference**: [phase-04-chat-module.md](../../../archive/v1/v1.0/plans/phase-04-chat-module.md) sub-tasks 4.1 (store) and 4.5 (top-bar search).
@@ -3597,7 +3597,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-4-P1-W on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-170 - 4.P1.X -- MemoryHub scope filter is in-memory only (DF, P1)
+#### DF-170 - 4.P1.X -- MemoryHub scope filter is in-memory only (DF, P1) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 4 (4.2)
 - **Plan reference**: [phase-04-chat-module.md](../../../archive/v1/v1.0/plans/phase-04-chat-module.md) sub-task 4.2 ("The graph memory entity table also gains a `scope_id` column").
@@ -3677,7 +3677,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-5-P3-FF on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-177 - 6.P1.GG -- Diffusion runtime ships with stub executors (no live PyTorch) (DF, P1)
+#### DF-177 - 6.P1.GG -- Diffusion runtime ships with stub executors (no live PyTorch) (DF, P1) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 6 (6.2, 6.3, 6.4)
 - **Plan reference**: [phase-06-image-studio.md](../../../archive/v1/v1.0/plans/phase-06-image-studio.md) sub-tasks 6.2 ("StableDiffusionXLPipeline"), 6.3 ("img2img / inpaint / outpaint pipelines"), 6.4 ("LoRA + ControlNet (pose / depth / canny)").
@@ -3687,7 +3687,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-6-P1-GG on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-178 - 6.P1.HH -- Tauri Rust core does not yet spawn the Python sidecar (DF, P1)
+#### DF-178 - 6.P1.HH -- Tauri Rust core does not yet spawn the Python sidecar (DF, P1) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 6 (6.1)
 - **Plan reference**: [phase-06-image-studio.md](../../../archive/v1/v1.0/plans/phase-06-image-studio.md) sub-task 6.1 ("The Tauri Rust core spawns the Python sidecar at app launch alongside the Node sidecar").
@@ -3697,7 +3697,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-6-P1-HH on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-179 - 6.P1.II -- Real ControlNet preprocessors are stubbed in CI (DF, P1)
+#### DF-179 - 6.P1.II -- Real ControlNet preprocessors are stubbed in CI (DF, P1) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 6 (6.4)
 - **Plan reference**: [phase-06-image-studio.md](../../../archive/v1/v1.0/plans/phase-06-image-studio.md) sub-task 6.4 ("Preprocessors: pose via controlnet_aux.OpenposeDetector, depth via controlnet_aux.MidasDetector, canny via OpenCV's Canny").
@@ -3737,7 +3737,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#MT-6-P2-LL on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-181 - 7.P1.MM -- Video pipelines ship with stub executors (no live PyTorch + imageio) (DF, P1)
+#### DF-181 - 7.P1.MM -- Video pipelines ship with stub executors (no live PyTorch + imageio) (DF, P1) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 7 (7.1)
 - **Plan reference**: [phase-07-video-lab.md](../../../archive/v1/v1.0/plans/phase-07-video-lab.md) sub-task 7.1 (LTX-Video / SVD / CogVideoX text2video + image2video pipelines).
@@ -3747,7 +3747,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-7-P1-MM on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-182 - 7.P1.NN -- ffmpeg / ffprobe assumed on $PATH; installer-bundled binaries land in Phase 9 (DF, P1)
+#### DF-182 - 7.P1.NN -- ffmpeg / ffprobe assumed on $PATH; installer-bundled binaries land in Phase 9 (DF, P1) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 7 (7.3)
 - **Plan reference**: [phase-07-video-lab.md](../../../archive/v1/v1.0/plans/phase-07-video-lab.md) sub-task 7.3 ("Bundled ffmpeg / ffprobe come from the installer (Phase 9)").
@@ -3757,7 +3757,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-7-P1-NN on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-183 - 7.P1.OO -- Tauri Rust core does not yet spawn the Python sidecar for video (DF, P1)
+#### DF-183 - 7.P1.OO -- Tauri Rust core does not yet spawn the Python sidecar for video (DF, P1) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 7 (7.1)
 - **Plan reference**: [phase-07-video-lab.md](../../../archive/v1/v1.0/plans/phase-07-video-lab.md) sub-task 7.1 (Python sidecar hosts both image + video pipelines).
@@ -3817,7 +3817,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-7-P3-TT on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-187 - 8.P1.UU -- Sidecar-side `nvidia-smi` long-lived stream not yet spawned (DF, P1)
+#### DF-187 - 8.P1.UU -- Sidecar-side `nvidia-smi` long-lived stream not yet spawned (DF, P1) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 8 (8.2)
 - **Plan reference**: [phase-08-gpu-scheduler-and-telemetry.md](../../../archive/v1/v1.0/plans/phase-08-gpu-scheduler-and-telemetry.md) sub-task 8.2 ("On Windows + Linux, shell out to `nvidia-smi --query-gpu=... --format=csv,noheader,nounits` (cached child process re-used via long-lived `nvidia-smi -lms 500` stream)").
@@ -3827,7 +3827,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-8-P1-UU on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-188 - 8.P1.VV -- GpuScheduler not yet integrated with the four pillar runtimes (DF, P1)
+#### DF-188 - 8.P1.VV -- GpuScheduler not yet integrated with the four pillar runtimes (DF, P1) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 8 (8.1)
 - **Plan reference**: [phase-08-gpu-scheduler-and-telemetry.md](../../../archive/v1/v1.0/plans/phase-08-gpu-scheduler-and-telemetry.md) sub-task 8.1 ("Module integration: Coding's `AgentLoop` does NOT go through the scheduler for tool calls (those are CPU); only the streaming-LLM-token-generation call enqueues a job. Image / Video pipelines route every generation through the scheduler.").
@@ -3867,7 +3867,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#WN-8-P2-YY on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-190 - 9.P1.ZZ -- Installer payload-fetch script not yet implemented (DF, P1)
+#### DF-190 - 9.P1.ZZ -- Installer payload-fetch script not yet implemented (DF, P1) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 9 (9.1-9.6)
 - **Plan reference**: [phase-09-installer.md](../../../archive/v1/v1.0/plans/phase-09-installer.md) sub-tasks 9.2-9.6 (CUDA, Python wheels, Node, Ollama, ffmpeg, DevAI-Hub baseline payload hydration).
@@ -3877,7 +3877,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-9-P1-ZZ on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-191 - 9.P1.AAA -- Ollama / DevAI-Hub baseline pinned SHAs are placeholder zeros (DF, P1)
+#### DF-191 - 9.P1.AAA -- Ollama / DevAI-Hub baseline pinned SHAs are placeholder zeros (DF, P1) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 9 (9.6)
 - **Plan reference**: [phase-09-installer.md](../../../archive/v1/v1.0/plans/phase-09-installer.md) sub-task 9.6 ("the pinned tag is recorded in `scripts/installer/devai-hub-baseline.json` as `{tag, sha, contentHash}`").
@@ -3897,7 +3897,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-9-P2-BBB on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-193 - 9.P1.CCC -- NSIS outer installer not yet built end-to-end (DF, P1)
+#### DF-193 - 9.P1.CCC -- NSIS outer installer not yet built end-to-end (DF, P1) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 9 (9.7)
 - **Plan reference**: [phase-09-installer.md](../../../archive/v1/v1.0/plans/phase-09-installer.md) sub-task 9.7 ("the NSIS outer installer writes the standard Windows registry entries...").
@@ -3927,7 +3927,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-9-P2-EEE on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### MT-48 - 10.P1.FFF -- DevAIHubSyncer production network/git helpers covered by smoke only (MT, P1)
+#### MT-48 - 10.P1.FFF -- DevAIHubSyncer production network/git helpers covered by smoke only (MT, P1) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 10 (10.2)
 - **Plan reference**: [phase-10-devai-hub-sync.md](../../../archive/v1/v1.0/plans/phase-10-devai-hub-sync.md) sub-task 10.2 (`integration test against a local git fixture verifies clone + diff + apply; offline test verifies the tarball fallback`).
@@ -3937,7 +3937,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#MT-10-P1-FFF on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-195 - 10.P1.GGG -- SkillLoader hot-reload not yet driven by the active-tag pointer (DF, P1)
+#### DF-195 - 10.P1.GGG -- SkillLoader hot-reload not yet driven by the active-tag pointer (DF, P1) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 10 (10.4)
 - **Plan reference**: [phase-10-devai-hub-sync.md](../../../archive/v1/v1.0/plans/phase-10-devai-hub-sync.md) sub-task 10.4 ("the daemon's `SkillLoader.reload()` picks up the new content").
@@ -3947,7 +3947,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-10-P1-GGG on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-196 - 10.P1.HHH -- IdleTimeScheduler weekly auto-sync not yet wired (DF, P1)
+#### DF-196 - 10.P1.HHH -- IdleTimeScheduler weekly auto-sync not yet wired (DF, P1) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 10 (10.4)
 - **Plan reference**: [phase-10-devai-hub-sync.md](../../../archive/v1/v1.0/plans/phase-10-devai-hub-sync.md) sub-task 10.4 ("an 'Auto-sync weekly' toggle (default OFF) that schedules an idle-time sync via `IdleTimeScheduler` (registered as a `Worker` in Phase 3.4)").
@@ -3987,7 +3987,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-10-P2-KKK on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-199 - 11.P1.LLL -- VS Code extension thin-adapter rewrite deferred to v1.1.0 (DF, P1)
+#### DF-199 - 11.P1.LLL -- VS Code extension thin-adapter rewrite deferred to v1.1.0 (DF, P1) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 11 (11.4 CHANGELOG, 11.7 distribution)
 - **Plan reference**: [phase-11-hardening-and-release.md](../../../archive/v1/v1.0/plans/phase-11-hardening-and-release.md) sub-task 11.7; [distribution.md](../../../archive/v1/v1.0/distribution.md) Section 2; pivot-brief Section 7.
@@ -3997,7 +3997,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-11-P1-LLL on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-200 - 11.P1.MMM -- Authenticode signing pending operator-procured EV certificate (DF, P1)
+#### DF-200 - 11.P1.MMM -- Authenticode signing pending operator-procured EV certificate (DF, P1) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 11 (11.3)
 - **Plan reference**: [phase-11-hardening-and-release.md](../../../archive/v1/v1.0/plans/phase-11-hardening-and-release.md) sub-task 11.3; [release-signing.md](../../../archive/v1/v1.0/release-signing.md) Section 1; [operator-actions.md](../../../archive/v1/v1.0/operator-actions.md) OA-01.
@@ -4037,7 +4037,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-11-P2-PPP on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-204 - 11.P1.QQQ -- v0.9.0 known-gaps file flipped to finalized (DF, P1)
+#### DF-204 - 11.P1.QQQ -- v0.9.0 known-gaps file flipped to finalized (DF, P1) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 11 (11.8)
 - **Plan reference**: [phase-11-hardening-and-release.md](../../../archive/v1/v1.0/plans/phase-11-hardening-and-release.md) sub-task 11.8 ("flip the v0.9.0 file to `finalized`").
@@ -4049,7 +4049,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.0#DF-11-P1-QQQ on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-205 - 1.1.P1.A -- TypeScript project-references wiring deferred (DF, P1)
+#### DF-205 - 1.1.P1.A -- TypeScript project-references wiring deferred (DF, P1) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 1 (1.1)
 - **Plan reference**: [phase-01-shared-core-and-carryforward-closure.md](../../../archive/v1/v1.1/plans/phase-01-shared-core-and-carryforward-closure.md) sub-task 1.1 ("Land the TypeScript project-references infrastructure ... `tsc -b` from the repo root builds `core/`, `src/`, and `desktop/sidecar/` in dependency order").
@@ -4059,7 +4059,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.1#DF-1-1-P1-A on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-206 - 1.4.P1.B -- src/ -> modules/coding/ wholesale move partially closed; 12 sub-trees remain deferred (DF, P1)
+#### DF-206 - 1.4.P1.B -- src/ -> modules/coding/ wholesale move partially closed; 12 sub-trees remain deferred (DF, P1) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 1 (1.4)
 - **Plan reference**: [phase-01-shared-core-and-carryforward-closure.md](../../../archive/v1/v1.1/plans/phase-01-shared-core-and-carryforward-closure.md) sub-task 1.4 ("Perform the wholesale move with `git mv`: `src/llm/` -> `core/llm/` (already exists -- merge) ... [13 source sub-tree moves listed]"); closes v1.0.0 carryforward 2.P2.I.
@@ -4089,7 +4089,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.1#DF-1-4-P1-B on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-207 - 1.10.P1.F -- NexusCodingRuntime wiring into sidecar sessionManager deferred (DF, P1)
+#### DF-207 - 1.10.P1.F -- NexusCodingRuntime wiring into sidecar sessionManager deferred (DF, P1) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 1 (1.10)
 - **Plan reference**: [phase-01-shared-core-and-carryforward-closure.md](../../../archive/v1/v1.1/plans/phase-01-shared-core-and-carryforward-closure.md) sub-task 1.10 ("Replace the placeholder `sendMessage` body in `desktop/sidecar/src/coding/sessionManager.ts` with: instantiate `NexusCodingRuntime` once per session ..."); closes v1.0.0 carryforward 3.P1.M.
@@ -4099,7 +4099,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.1#DF-1-10-P1-F on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-208 - 1.11.P1.G -- Tailwind v4 wiring deferred (DF, P2)
+#### DF-208 - 1.11.P1.G -- Tailwind v4 wiring deferred (DF, P2) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 1 (1.11)
 - **Plan reference**: [phase-01-shared-core-and-carryforward-closure.md](../../../archive/v1/v1.1/plans/phase-01-shared-core-and-carryforward-closure.md) sub-task 1.11 ("Add Tailwind v4 to `desktop/package.json` ..."); v1.0.0 carryforward 1.P2.B.
@@ -4129,7 +4129,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.1#DF-1-12-P2-I on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-210 - 4.3.P1.J -- HookBus emit sites partially wired (DF, P1)
+#### DF-210 - 4.3.P1.J -- HookBus emit sites partially wired (DF, P1) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 4 (4.3)
 - **Plan reference**: [phase-04-memory-provenance-and-hooks.md](../../../archive/v1/v1.1/plans/phase-04-memory-provenance-and-hooks.md) sub-task 4.3 ("Find the equivalents in [modules/coding/](../../../../src) (post-Phase-1.4 layout): ... emit `lifecycle.session.start` ... `lifecycle.session.stop` ... `lifecycle.user.prompt` ... `lifecycle.tool.pre` + `.post` (or `.failed`) ... `lifecycle.subagent.start` / `.stop` ... `lifecycle.context.preCompact` ... `SessionStore.close(...)` -> emit `lifecycle.session.end`").
@@ -4149,7 +4149,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.1#NI-4-1-P2-K on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-211 - 5.1.P1.M -- LocalEmbedder runs against the deterministic hash fallback in CI (DF, P1)
+#### DF-211 - 5.1.P1.M -- LocalEmbedder runs against the deterministic hash fallback in CI (DF, P1) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 5 (5.1)
 - **Plan reference**: [phase-05-hybrid-retrieval-and-local-embedder.md](../../../archive/v1/v1.1/plans/phase-05-hybrid-retrieval-and-local-embedder.md) sub-task 5.1 ("Add `@xenova/transformers` to `package.json` dependencies. Add `core/memory/LocalEmbedder.ts` with `class LocalEmbedder { async embed(text: string): Promise<Float32Array> }` ... The installer (Phase 14) packs the weights so production hosts never hit the Hub.").
@@ -4159,7 +4159,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.1#DF-5-1-P1-M on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-212 - 5.5.P1.N -- `src/storage/UnifiedMemoryRetriever` not yet migrated; delegation happens at the `MemoryHub` level instead (DF, P1)
+#### DF-212 - 5.5.P1.N -- `src/storage/UnifiedMemoryRetriever` not yet migrated; delegation happens at the `MemoryHub` level instead (DF, P1) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 5 (5.5)
 - **Plan reference**: [phase-05-hybrid-retrieval-and-local-embedder.md](../../../archive/v1/v1.1/plans/phase-05-hybrid-retrieval-and-local-embedder.md) sub-task 5.5 ("Replace the substring path in `UnifiedMemoryRetriever` with a delegating call to `HybridRetriever`. Keep the substring path as a fast-path-fallback for very small corpora (<100 entries) where BM25 is overkill.").
@@ -4279,7 +4279,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.1#DF-9-2-P2-X on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-224 - 10.1.P1.Z -- Proxy-branch daemon IPC client deferred (DF, P1)
+#### DF-224 - 10.1.P1.Z -- Proxy-branch daemon IPC client deferred (DF, P1) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 10 (10.1)
 - **Plan reference**: [phase-10-vscode-thin-adapter-and-republish.md](../../../archive/v1/v1.1/plans/phase-10-vscode-thin-adapter-and-republish.md) sub-task 10.1 prompt ("every command handler, every panel (`NexusCodingPanel`, `MemoryPanel`, `TraceDashboardPanel`) is a thin webview shell that forwards `postMessage` calls into the IPC client").
@@ -4329,7 +4329,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.1#DF-11-8-P2-DD on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-229 - 12.2.P1.FF -- SANA `_execute(ctx)` real-diffusers callback deferred to operator action OA-09 (DF, P1)
+#### DF-229 - 12.2.P1.FF -- SANA `_execute(ctx)` real-diffusers callback deferred to operator action OA-09 (DF, P1) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 12 (12.2 - 12.5)
 - **Plan reference**: [phase-12-image-studio-sana.md](../../../archive/v1/v1.1/plans/phase-12-image-studio-sana.md) sub-tasks 12.2 (`sana.py`), 12.3 (`sana_sprint.py`), 12.4 (`sana_int4.py`), 12.5 (`sana_video.py`); operator action OA-09 in [operator-actions.md](../../../archive/v1/v1.1/operator-actions.md).
@@ -4399,7 +4399,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.1#NI-9-2-P2-Y on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-233 - 15.1.P1.KK -- Live `/run-deep-review` chain not executed on this host (DF, P1)
+#### DF-233 - 15.1.P1.KK -- Live `/run-deep-review` chain not executed on this host (DF, P1) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 15 (15.1)
 - **Plan reference**: [phase-15-hardening-and-release.md](../../../archive/v1/v1.1/plans/phase-15-hardening-and-release.md) sub-task 15.1 ("Invoke `/run-deep-review` (or the manual equivalent: `analyze-codebase`, `review-codebase`, `run-security-audit`, `run-penetration-test --depth=deep`). Output under [docs/versions/v1/v1.1.0/review/](../../../archive/v1/v1.1/review) ...").
@@ -4409,7 +4409,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.1#DF-15-1-P1-KK on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-234 - 15.8.P1.LL -- `npx semantic-release --dry-run` not executed on this host (DF, P1)
+#### DF-234 - 15.8.P1.LL -- `npx semantic-release --dry-run` not executed on this host (DF, P1) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 15 (15.8)
 - **Plan reference**: [phase-15-hardening-and-release.md](../../../archive/v1/v1.1/plans/phase-15-hardening-and-release.md) sub-task 15.8 ("Run `npx semantic-release --dry-run` against the v1.1.0 tag. Verify it appends a new entry above the v1.0.0 block in `CHANGELOG.md` without overwriting it.").
@@ -4429,7 +4429,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.1#MT-15-11-P2-MM on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### DF-235 - 15.2-5.P1.NN -- Phase 15 live operator-action set carried forward (DF, P1)
+#### DF-235 - 15.2-5.P1.NN -- Phase 15 live operator-action set carried forward (DF, P1) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 15 (15.2 + 15.3 + 15.4 + 15.5)
 - **Plan reference**: [phase-15-hardening-and-release.md](../../../archive/v1/v1.1/plans/phase-15-hardening-and-release.md) sub-tasks 15.2 (EV signing / notarization / AppImage), 15.3 (SHA rotations + final brand icons), 15.4 (golden task replay + GPU bench + live DevAI-Hub sync), 15.5 (RTM smoke per OS).
@@ -4721,7 +4721,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Migrated from**: v1.2#DF-7-x-P3-C on 2026-10-31 (reason: user-deferred)
 - **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
 
-#### BG-10 - 7.x.P1.D -- protobufjs CVEs reach production via `@xenova/transformers` -> `onnxruntime-web` -> `onnx-proto` -> `protobufjs <=7.5.7` (BG, P1)
+#### BG-10 - 7.x.P1.D -- protobufjs CVEs reach production via `@xenova/transformers` -> `onnxruntime-web` -> `onnx-proto` -> `protobufjs <=7.5.7` (BG, P1) - MIGRATED to v2.18.0
 
 - **Source phase**: Phase 7 (CI npm-audit gate; pre-existing transitive vulnerability surfaced during the Phase 7 release-readiness sweep)
 - **Plan reference**: implicit -- not a Phase 7.x sub-task; surfaced by the `.github/workflows/ci.yml` `npm audit --omit=dev --audit-level=high` step on the post-Phase-7 push.

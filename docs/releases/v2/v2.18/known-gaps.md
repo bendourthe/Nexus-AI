@@ -2,8 +2,8 @@
 
 **Project**: Nexus AI Studio
 **Status**: in-progress
-**Last updated**: 2026-12-03
-**Open items**: 380
+**Last updated**: 2026-12-04
+**Open items**: 423
 
 ## v2.18.0
 
@@ -11,11 +11,11 @@
 
 | Category | Open | Resolved |
 |---|---|---|
-| Not implemented (NI) | 13 | 0 |
-| Deferred (DF) | 232 | 0 |
-| Bugs / regressions (BG) | 20 | 0 |
+| Not implemented (NI) | 14 | 0 |
+| Deferred (DF) | 272 | 0 |
+| Bugs / regressions (BG) | 21 | 0 |
 | Warnings (WN) | 44 | 0 |
-| Missing tests / coverage gaps (MT) | 50 | 0 |
+| Missing tests / coverage gaps (MT) | 51 | 0 |
 | Quality-gate gaps (QG) | 21 | 0 |
 
 ### Open Items
@@ -5660,6 +5660,593 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 - **Suggested next step**: In the Nexus Hub repository, contribute the Hub extension's views to `"views": { "nexus": [...] }` with "Hub:" section names, keep its own container only as a fallback for installs without Nexus AI Studio (or add `extensionDependencies` if it should always share), and verify both extensions together in an isolated VS Code profile.
 
 - **Migrated from**: v2.17.0#WN-39 on 2026-12-03 (reason: user-deferred)
+- **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### DF-233 - Nexus-Hub security-audit workflow is not released
+
+- **Source phase**: Phase 5 - Quality, Performance, and Packaging Evidence
+- **Plan reference**: `docs/archive/v2/v2.3/plans/v2.3.0-adoption-qwen-video2x-openworker.md` (T015); `docs/archive/v2/v2.3/development/nexus-hub-security-audit-handoff.md`
+- **Reason**: The useful OpenWorker delta is a Hub-owned security-audit workflow. Upstream status is v4.1.1 confirmed, implementation not started, not released. Nexus-AI must not consume a Hub version without that evidence and must not edit the sibling repository.
+- **Suggested next step**: When a Hub release publishes scanner-coverage and independent rescan receipts, record the version here and decide whether Nexus-AI should consume it.
+
+- **Migrated from**: v2.3.0#DF-2 on 2026-10-21 (reason: user-deferred)
+- **Migration evidence**: v2.15.1 recorded triage; source v2.3.0#DF-2; still owed: Required qualification; next: Carry external release proof hold. Verify receipts and exact consumed version before capability claim.
+
+- **Migrated from**: v2.16#DF-47 on 2026-10-29 (reason: user-deferred)
+- **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
+
+- **Migrated from**: v2.17.0#DF-47 on 2026-12-04 (reason: user-deferred)
+- **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### DF-234 - 1.P1.A -- Tauri runtime smoke not executed on this host (DF, P1)
+
+- **Source phase**: Phase 1 (1.1, 1.8)
+- **Plan reference**: [phase-01-shell-foundation.md](../../../archive/v1/v1.0/plans/phase-01-shell-foundation.md) sub-task 1.1 acceptance ("`npm run dev:shell` opens a window") and 1.8 acceptance ("integration test that boots the shell with WebDriver / Playwright").
+- **Reason**: The implementing session ran on a Windows 11 host without an interactive desktop session. `cargo check` / `cargo clippy` / `cargo test` were not exercised locally because the Rust toolchain install was not in scope of this session; the Tauri shell relies on the new `shell-build.yml` GitHub Actions matrix (windows-latest / macos-latest / ubuntu-latest) to validate the Rust core. Vitest + lint + typecheck all passed on this host (52/52, 99.11% lines, 100% functions).
+- **Suggested next step**: First green CI run on the `shell-build.yml` workflow validates 1.1's acceptance criterion across all three OS legs; if any leg fails, fold the diagnosis into Phase 2 (the next cycle entry, which already touches the desktop workspace for the rebrand sweep). A live `npm run dev:shell` smoke (window opens, ping IPC roundtrips) is also expected to be captured by the operator in `docs/versions/v1/v1.0.0/operator-actions.md` once that file is opened at Phase 11.
+
+- **Migrated from**: v1.0#DF-1-P1-A on 2026-10-31 (reason: user-deferred)
+- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
+
+- **Migrated from**: v2.17.0#DF-151 on 2026-12-04 (reason: user-deferred)
+- **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### DF-235 - 2.P1.G -- Storage-path call-site rename deferred (DF, P1)
+
+- **Source phase**: Phase 2 (2.2)
+- **Plan reference**: [phase-02-rebrand-and-core-extraction.md](../../../archive/v1/v1.0/plans/phase-02-rebrand-and-core-extraction.md) sub-task 2.2 ("Search for every literal of the old path in `src/`, `tests/`, `scripts/`, `docs/`").
+- **Reason**: The migration module (`core/storage/StorageMigration.ts`) and the canonical-path helper (`core/storage/paths.ts`) land in Phase 2.2. The 9 homedir-based call sites in `src/` (`MemoryFiles.ts`, `SkillLoader.ts`, `SkillMetrics.ts`, `CurationLoop.ts`, `WorkflowDetector.ts`, `McpManager.ts`, `ImprovementHook.ts`, `TraceFile.ts`, `PlanArchive.ts`, `quickLabels.ts`) plus the 4 workspace-local sites (`webCache.ts`, `MemoryHealthCheck.ts`, `OutputRedirector.ts`, `dbPermissions.ts`) still read/write `~/.gemma-code/` and `<workspace>/.gemma-code/`. POSIX symlink (created by the migration) keeps `~/.gemma-code/` working on macOS / Linux; on Windows the legacy directory is preserved alongside the new one. The mechanical rename cascades into ~14 test files; doing it atomically with the migration was deemed higher-risk than two separate landings.
+- **Suggested next step**: A follow-up Phase 2.2.1 commit replaces every call site with `nexusHome()` / `path.join(workspaceRoot, ".nexus")`, updates the affected tests, and removes the legacy `.gemma-code` paths from `src/utils/secretPaths.ts`. Verify by `grep -r "\.gemma-code" src/ tests/ scripts/` returning zero hits outside `docs/v0.X.0/development/history/`.
+
+- **Migrated from**: v1.0#DF-2-P1-G on 2026-10-31 (reason: user-deferred)
+- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
+
+- **Migrated from**: v2.17.0#DF-154 on 2026-12-04 (reason: user-deferred)
+- **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### DF-236 - 2.P1.H -- Settings package.json deprecationMessage incomplete (DF, P1)
+
+- **Source phase**: Phase 2 (2.1)
+- **Plan reference**: [phase-02-rebrand-and-core-extraction.md](../../../archive/v1/v1.0/plans/phase-02-rebrand-and-core-extraction.md) sub-task 2.1.
+- **Reason**: The `SettingsCompat` shim resolves every legacy `gemma-code.*` key to its canonical `nexus.*` counterpart with a runtime deprecation log. The canonical `nexus.*` schema entries were added to `package.json` for the load-bearing keys (`ollamaUrl`, `modelName`, `editMode`, `memoryEnabled`, etc.) but the older `gemma-code.*` schema entries are mostly NOT tagged with `deprecationMessage`. VS Code therefore renders the legacy keys as ordinary settings in the Settings UI; users see them but get no in-UI deprecation hint. The runtime log catches misconfigured callers regardless.
+- **Suggested next step**: A scripted pass that walks `SETTINGS_KEY_MAP` and injects `"deprecationMessage": "Use \`<newKey>\` instead. Removed in v1.1.0."` into every legacy entry in `package.json contributes.configuration.properties`. Verify with the existing `SettingsCompat.test.ts` and a snapshot of `package.json`.
+
+- **Migrated from**: v1.0#DF-2-P1-H on 2026-10-31 (reason: user-deferred)
+- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
+
+- **Migrated from**: v2.17.0#DF-155 on 2026-12-04 (reason: user-deferred)
+- **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### DF-237 - 2.P1.J -- VS Code extension manifest IDs not renamed (DF, P1)
+
+- **Source phase**: Phase 2 (2.7)
+- **Plan reference**: [phase-02-rebrand-and-core-extraction.md](../../../archive/v1/v1.0/plans/phase-02-rebrand-and-core-extraction.md) sub-task 2.7 ("grep for `GemmaCode` and `gemmaCode` returns 0 results in `src/`...").
+- **Reason**: Code identifiers `GemmaCodePanel` / `GemmaRuntime` were renamed to `NexusCodingPanel` / `NexusCodingRuntime`. The VS Code extension manifest in `package.json` still uses `gemma-code-sidebar` (viewContainer id), `gemma-code.<command>` (command ids), and `gemma-code.chatView` / `.memoryPanel` / `.traceDashboard` (view ids). Renaming these is a breaking change for any user who has personal keybindings bound to `gemma-code.<command>`; ride a major VS Code extension version bump (v1.1.0) so the breaking-change story is bundled with the npm package re-publish.
+- **Suggested next step**: Phase 11 release-gate task: rename every `gemma-code.*` view / command id to `nexus.coding.*`, bump the extension manifest version, update keybinding-customization docs, and re-publish under `nexus-coding` on the VS Code Marketplace.
+
+- **Migrated from**: v1.0#DF-2-P1-J on 2026-10-31 (reason: user-deferred)
+- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
+
+- **Migrated from**: v2.17.0#DF-157 on 2026-12-04 (reason: user-deferred)
+- **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### DF-238 - 3.P1.M -- NexusCodingRuntime not wired into the sidecar session manager (DF, P1)
+
+- **Source phase**: Phase 3 (3.1)
+- **Plan reference**: [phase-03-coding-module.md](../../../archive/v1/v1.0/plans/phase-03-coding-module.md) sub-task 3.1 ("instantiate `NexusCodingRuntime` once per process and route IPC calls into it").
+- **Reason**: The full `NexusCodingRuntime` (AgentLoop + ToolRegistry + ChatController) still lives under `src/` during the one-cycle compat window; the sidecar workspace cannot import from `../../src/` cleanly without the shared-core build step that lands in Phase 5. Phase 3 ships an in-memory `CodingSessionManager` against a stable IPC surface so the desktop UI, frontend tests, and the protocol union are all exercised end-to-end. The Phase 3 acceptance "an end-to-end fix-the-failing-test task succeeds against each of the three model backends" therefore runs against the placeholder responder rather than a live engine.
+- **Suggested next step**: Phase 5 introduces the shared-core build and Phase 3 follow-on swaps the placeholder responder in `desktop/sidecar/src/coding/sessionManager.ts` for a real `NexusCodingRuntime` instance. The IPC contract does not change; only the body of `sendMessage` does.
+
+- **Migrated from**: v1.0#DF-3-P1-M on 2026-10-31 (reason: user-deferred)
+- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
+
+- **Migrated from**: v2.17.0#DF-160 on 2026-12-04 (reason: user-deferred)
+- **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### DF-239 - 3.P1.N -- Streaming IPC notifications still envelope-only (DF, P1)
+
+- **Source phase**: Phase 3 (3.1)
+- **Plan reference**: [phase-03-coding-module.md](../../../archive/v1/v1.0/plans/phase-03-coding-module.md) sub-task 3.1 ("streams agent output as `coding.session.event` notifications").
+- **Reason**: The Phase 1 JSON-RPC transport is request/response only -- the sidecar lacks a server-initiated notification channel (no second pipe, no SSE, no WebSocket). Phase 3 ships the full event union (`token` / `toolCallHeader` / `toolCallArgDelta` / `toolCallComplete` / `done`) but returns the events in the response envelope from `coding.session.sendMessage`. The desktop frontend already reduces the event array via the `toolCallCard` reducer, so the rendering path is identical for the streamed and batched variants.
+- **Suggested next step**: Phase 5 (where the IPC surface is broadened anyway for the model browser) adds a Tauri `tauri::Channel` for notifications; the sidecar emits one frame per event, the response shrinks to `{sessionId}`, and the frontend swaps the event reducer onto a channel listener.
+
+- **Migrated from**: v1.0#DF-3-P1-N on 2026-10-31 (reason: user-deferred)
+- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
+
+- **Migrated from**: v2.17.0#DF-161 on 2026-12-04 (reason: user-deferred)
+- **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### DF-240 - 3.P1.O -- Thin VS Code adapter still hosts the engine in-process (DF, P1)
+
+- **Source phase**: Phase 3 (3.3)
+- **Plan reference**: [phase-03-coding-module.md](../../../archive/v1/v1.0/plans/phase-03-coding-module.md) sub-task 3.3 ("The extension at `src/extension.ts` becomes a ~200-line adapter that...").
+- **Reason**: `src/extension.ts` is 445 lines today and wires the full in-process engine. Phase 3 ships `src/desktop/daemonDiscovery.ts` (with unit tests covering proxy / extension-only / opt-in / error branches) so the activation code path that decides between proxying and falling back is in place; the actual rewrite of the activator + panel hosts is a contained refactor that lands as a Phase 3 follow-on once the daemon socket layer (item N) is ready to carry the proxy traffic.
+- **Suggested next step**: Phase 3 follow-on commit: extract `extension.ts` activation into a smaller `activateProxy()` / `activateExtensionOnly()` branch behind `discoverDesktopDaemon()`; thin the panel hosts (`NexusCodingPanel`, `MemoryPanel`, `TraceDashboardPanel`) to webview shells that forward `postMessage` calls into the IPC client.
+
+- **Migrated from**: v1.0#DF-3-P1-O on 2026-10-31 (reason: user-deferred)
+- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
+
+- **Migrated from**: v2.17.0#DF-162 on 2026-12-04 (reason: user-deferred)
+- **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### DF-241 - 3.P1.P -- Legacy curator-cadence fallback still present in AgentLoop (DF, P1)
+
+- **Source phase**: Phase 3 (3.4)
+- **Plan reference**: [phase-03-coding-module.md](../../../archive/v1/v1.0/plans/phase-03-coding-module.md) sub-task 3.4 ("Once the scheduler is wired and integration-tested, delete the legacy curator-cadence fallback in `modules/coding/tools/AgentLoop.ts._runOneIteration`").
+- **Reason**: The Phase 3 scheduler bootstrap (`desktop/sidecar/src/runtime/idleScheduler.ts`) is wired with synthetic curator + reflect workers and verified by the 30-minute integration test. The legacy post-N-edits dispatch in `src/tools/AgentLoop.ts._runOneIteration` is left in place because the engine is still hosted by the VS Code extension during the compat window, and deleting it now would regress the v0.22.x extension-only mode that item O still relies on. The new scheduler path becomes the only entry point once the engine moves into `modules/coding/`.
+- **Suggested next step**: Bundle with the AgentLoop relocation: delete the curator-cadence fallback, add a Settings UI toggle at `nexus.curator.enabled` (default `true`), and a regression test that asserts the scheduler is the sole curator entry point.
+
+- **Migrated from**: v1.0#DF-3-P1-P on 2026-10-31 (reason: user-deferred)
+- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
+
+- **Migrated from**: v2.17.0#DF-163 on 2026-12-04 (reason: user-deferred)
+- **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### DF-242 - 3.P1.Q -- Memory / Trace / Sessions panels backed by placeholder data (DF, P1)
+
+- **Source phase**: Phase 3 (3.5)
+- **Plan reference**: [phase-03-coding-module.md](../../../archive/v1/v1.0/plans/phase-03-coding-module.md) sub-task 3.5 ("Each panel consumes data via the IPC protocol... Reuse the existing `MemoryPanel` host-side handlers").
+- **Reason**: The desktop panels (`MemoryPanel`, `TraceDashboardPanel`, `SessionListPanel`) ship in `desktop/src/modules/coding/panels/` and render the full data shape they will see in production (four memory layers + `anticipated` + `proposedSkills`; trace events with redacted secret paths; session summaries). The sidecar handlers (`coding.memory.snapshot`, `coding.trace.subscribe`, `coding.sessions.list`) return deterministic placeholder payloads in `desktop/sidecar/src/coding/panelData.ts`. The wiring to live `MemoryHub` / `TelemetryBus` waits on the same engine relocation that items M and P depend on.
+- **Suggested next step**: When `MemoryHub` is imported by the sidecar, replace `memorySnapshot()` and `traceSubscribe()` with adapter functions that call into the hub and bus. Reuse the existing `redactSecrets()` utility unchanged; widen its pattern set as the security review surfaces additional secret formats.
+
+- **Migrated from**: v1.0#DF-3-P1-Q on 2026-10-31 (reason: user-deferred)
+- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
+
+- **Migrated from**: v2.17.0#DF-164 on 2026-12-04 (reason: user-deferred)
+- **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### NI-14 - 4.P1.V -- HTML5 drag-drop instead of `@dnd-kit/core` for the folder tree (NI, P1)
+
+- **Source phase**: Phase 4 (4.3)
+- **Plan reference**: [phase-04-chat-module.md](../../../archive/v1/v1.0/plans/phase-04-chat-module.md) sub-task 4.3 ("Use `@dnd-kit/core` for drag-drop").
+- **Reason**: The `<FolderTree>` ships drag-drop via the native HTML5 `dragstart` / `dragover` / `drop` events instead of `@dnd-kit/core`. The plan called for `@dnd-kit/core` explicitly; native dnd was chosen to avoid (a) a new third-party dependency in the v1.0.0 cycle, (b) the `@dnd-kit` testing-utility setup cost, and (c) one extra cold-start cost in the Vite bundle. Native HTML5 dnd is sufficient for folder-into-folder and chat-into-folder moves; the FolderTree refuses cycles at the store layer. The component is structured so the dnd surface is contained in a few handlers and a follow-on swap to `@dnd-kit/core` does not need to reshape the FolderTree internals -- it only re-implements the four `handleDragStart` / `handleDragOver` / `handleDrop` / `dragSourceRef` paths.
+- **Suggested next step**: When a future phase adds another drag-drop surface (Image Studio canvas in Phase 6 or Video Lab timeline in Phase 7), evaluate `@dnd-kit/core` against the in-place HTML5 path; if the new surface needs it, swap the FolderTree implementation in the same commit so the dependency cost is amortised.
+
+- **Migrated from**: v1.0#NI-4-P1-V on 2026-10-31 (reason: user-deferred)
+- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
+
+- **Migrated from**: v2.17.0#NI-4 on 2026-12-04 (reason: user-deferred)
+- **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### DF-243 - 4.P1.W -- ChatExplorerStore not wired into the sidecar IPC layer (DF, P1)
+
+- **Source phase**: Phase 4 (4.1, 4.5)
+- **Plan reference**: [phase-04-chat-module.md](../../../archive/v1/v1.0/plans/phase-04-chat-module.md) sub-tasks 4.1 (store) and 4.5 (top-bar search).
+- **Reason**: The SQLite-backed `ChatExplorerStore` lives under `modules/chat/storage/` at the repository root (where `better-sqlite3` is already a dependency) and has its own 41 unit + integration tests. The desktop frontend consumes the same surface through an in-memory `InMemoryChatExplorerClient` under `desktop/src/modules/chat/`, which mirrors the public API (`createFolder`, `renameFolder`, `moveFolder`, `deleteFolder`, `createChat`, `renameChat`, `moveChat`, `deleteChat`, `listTree`, `search`, `ancestors`). The sidecar IPC layer does not yet bridge the two; a chat created in the desktop UI is not persisted to disk across restarts. This mirrors the Phase 3 placeholder pattern (items 3.P1.M, 3.P1.N, 3.P1.Q) and is gated on the same shared-core build that closes those follow-ons.
+- **Suggested next step**: A Phase 4 follow-on (or fold into the Phase 5 IPC widening alongside items 3.P1.N / 3.P2.S) adds `chat.explorer.listTree`, `chat.explorer.createFolder`, etc. methods to `desktop/sidecar/src/protocol.ts`, an adapter in `desktop/sidecar/src/chat/explorerManager.ts` that delegates to the root `ChatExplorerStore`, and a sidecar-backed client in `desktop/src/modules/chat/sidecarChatExplorerClient.ts`. The frontend swap is one line per `<ChatPage>` / `<TopBar>` consumer.
+
+- **Migrated from**: v1.0#DF-4-P1-W on 2026-10-31 (reason: user-deferred)
+- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
+
+- **Migrated from**: v2.17.0#DF-169 on 2026-12-04 (reason: user-deferred)
+- **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### DF-244 - 4.P1.X -- MemoryHub scope filter is in-memory only (DF, P1)
+
+- **Source phase**: Phase 4 (4.2)
+- **Plan reference**: [phase-04-chat-module.md](../../../archive/v1/v1.0/plans/phase-04-chat-module.md) sub-task 4.2 ("The graph memory entity table also gains a `scope_id` column").
+- **Reason**: The `InMemoryMemoryHub` now supports `scopeId` tagging across every layer (working / episodic / semantic / graph) and the `ChatScopedMemory` bridge translates a chat's folder ancestry into the visible scope chain. The SQLite-backed layers (MemoryStore, EpisodicMemory, GraphMemory in `src/storage/`) still don't carry a `scope_id` column on their entity / event tables. Adding the column is a migration plus a few query updates, but the engine is still hosted by the VS Code extension during the one-cycle compat window (Phase 3 known-gap 3.P1.M) and migrating the columns now would require co-ordinating with the Phase 2 storage-path migration that still has untouched call sites (item 2.P1.G).
+- **Suggested next step**: Bundle with the Phase 5 ModelRegistry SQLite work: add `scope_id TEXT NULL` columns to `memory_entries`, `episodic_events`, and `graph_edges`; gate retrieval on `WHERE scope_id IS NULL OR scope_id IN (?, ?, ...)`; backfill existing rows as `NULL` (legacy unscoped). The `ChatScopedMemory` bridge does not change.
+
+- **Migrated from**: v1.0#DF-4-P1-X on 2026-10-31 (reason: user-deferred)
+- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
+
+- **Migrated from**: v2.17.0#DF-170 on 2026-12-04 (reason: user-deferred)
+- **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### DF-245 - 6.P1.GG -- Diffusion runtime ships with stub executors (no live PyTorch) (DF, P1)
+
+- **Source phase**: Phase 6 (6.2, 6.3, 6.4)
+- **Plan reference**: [phase-06-image-studio.md](../../../archive/v1/v1.0/plans/phase-06-image-studio.md) sub-tasks 6.2 ("StableDiffusionXLPipeline"), 6.3 ("img2img / inpaint / outpaint pipelines"), 6.4 ("LoRA + ControlNet (pose / depth / canny)").
+- **Reason**: Each pipeline's `register(handlers)` selects between `base.stub_execute(mode)` and a real diffusers-backed executor via `base.select_executor`. The implementing session ran on a Windows 11 host without CUDA / `torch` / `diffusers` available, so the stub executor is the active path. The runner orchestration (param validation -> smart-offload decision via `device.choose_offload` -> execution -> PIL-free PNG workflow embed) is exercised end-to-end by 12 pytest tests; the stub returns a deterministic 1x1 PNG with full workflow metadata embedded so the JSON-RPC contract and the round-trip test still verify the wiring. The 30-second SDXL Turbo 1024x1024 timing target in the phase stability gate is an operator action.
+- **Suggested next step**: Operator captures a real-host run in `docs/versions/v1/v1.0.0/operator-actions.md`: `pip install -r runtimes/diffusion/requirements.txt`, drop a real diffusers-backed `_execute(ctx)` into each pipeline module (replacing `base.stub_execute(mode)`), and record SDXL Turbo / SDXL 1.0 / img2img / inpaint / outpaint timings on the RTX 4070 baseline rig.
+
+- **Migrated from**: v1.0#DF-6-P1-GG on 2026-10-31 (reason: user-deferred)
+- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
+
+- **Migrated from**: v2.17.0#DF-177 on 2026-12-04 (reason: user-deferred)
+- **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### DF-246 - 6.P1.HH -- Tauri Rust core does not yet spawn the Python sidecar (DF, P1)
+
+- **Source phase**: Phase 6 (6.1)
+- **Plan reference**: [phase-06-image-studio.md](../../../archive/v1/v1.0/plans/phase-06-image-studio.md) sub-task 6.1 ("The Tauri Rust core spawns the Python sidecar at app launch alongside the Node sidecar").
+- **Reason**: `desktop/src-tauri/src/sidecar.rs` spawns the Node sidecar only. The Python runtime contract is wired end-to-end through Node (`desktop/sidecar/src/diffusion/runtimeClient.ts` ships both `InMemoryDiffusionRuntime` for CI and `ChildProcessDiffusionRuntime` for production), but the production handler binds to the in-memory client until the Rust core can also spawn `python -m runtimes.diffusion.main` and Node can be told where to reach it. The Phase 6.1 unit + integration tests exercise the IPC contract through the in-memory client (job IDs, payload forwarding, error surfacing, event queueing).
+- **Suggested next step**: Bundle with the Phase 9 installer rework: the installer provisions the Python venv at `~/.nexus/runtimes/diffusion/.venv/`, the Rust core then spawns it the same way it spawns Node (`Sidecar::spawn_python`), and the Node sidecar swaps `InMemoryDiffusionRuntime` for `ChildProcessDiffusionRuntime` pointing at the spawned process. The IPC contract does not change.
+
+- **Migrated from**: v1.0#DF-6-P1-HH on 2026-10-31 (reason: user-deferred)
+- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
+
+- **Migrated from**: v2.17.0#DF-178 on 2026-12-04 (reason: user-deferred)
+- **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### DF-247 - 6.P1.II -- Real ControlNet preprocessors are stubbed in CI (DF, P1)
+
+- **Source phase**: Phase 6 (6.4)
+- **Plan reference**: [phase-06-image-studio.md](../../../archive/v1/v1.0/plans/phase-06-image-studio.md) sub-task 6.4 ("Preprocessors: pose via controlnet_aux.OpenposeDetector, depth via controlnet_aux.MidasDetector, canny via OpenCV's Canny").
+- **Reason**: `runtimes/diffusion/preprocessors/{canny,pose,depth}.py` each try to import the real backend lazily and fall back to a tagged byte string (`b"canny-stub:<bytes>"`, etc.) when the import fails. CI runs the fallback path; the real path is only exercised on a host where `cv2` (canny) or `controlnet_aux` (pose / depth) is installed.
+- **Suggested next step**: Same operator-actions follow-on as 6.P1.GG: install `controlnet-aux` + `opencv-python` in the runtime venv, replace `b"<x>-stub:"` returns with the real annotator output, capture a sample of pose / depth / canny conditioning preview PNGs in `docs/versions/v1/v1.0.0/operator-actions.md`.
+
+- **Migrated from**: v1.0#DF-6-P1-II on 2026-10-31 (reason: user-deferred)
+- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
+
+- **Migrated from**: v2.17.0#DF-179 on 2026-12-04 (reason: user-deferred)
+- **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### DF-248 - 7.P1.MM -- Video pipelines ship with stub executors (no live PyTorch + imageio) (DF, P1)
+
+- **Source phase**: Phase 7 (7.1)
+- **Plan reference**: [phase-07-video-lab.md](../../../archive/v1/v1.0/plans/phase-07-video-lab.md) sub-task 7.1 (LTX-Video / SVD / CogVideoX text2video + image2video pipelines).
+- **Reason**: Each video pipeline (`video_text2video`, `video_image2video`) registers a `VideoPipelineRunner` whose executor defaults to `video_base.stub_execute(method)`. The runner orchestration (param validation -> video-upgraded offload decision via `device.choose_offload` + `_upgrade_for_video` -> `vram_scope` -> execution -> workflow JSON build) is exercised end-to-end by 39 pytest tests; the stub returns one deterministic 1x1 JPEG thumbnail per generated second and no real MP4, so the JSON-RPC contract + thumbnail-strip UI flow + workflow-JSON shape are verified in CI without a CUDA / `diffusers` / `imageio` install. The Phase 7 stability gate's <= 5-minute LTX-Video 4 s @ 24 fps timing is an operator action.
+- **Suggested next step**: Operator captures a real-host run in `docs/versions/v1/v1.0.0/operator-actions.md`: `pip install -r runtimes/diffusion/requirements.txt` (adding `imageio[ffmpeg]` to the requirements), drop a real diffusers-backed `_execute(ctx)` into each video pipeline module (replacing `video_base.stub_execute(method)`), and record LTX-Video / SVD / CogVideoX 5B / CogVideoX 2B timings on the RTX 4070 baseline rig.
+
+- **Migrated from**: v1.0#DF-7-P1-MM on 2026-10-31 (reason: user-deferred)
+- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
+
+- **Migrated from**: v2.17.0#DF-181 on 2026-12-04 (reason: user-deferred)
+- **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### DF-249 - 7.P1.NN -- ffmpeg / ffprobe assumed on $PATH; installer-bundled binaries land in Phase 9 (DF, P1)
+
+- **Source phase**: Phase 7 (7.3)
+- **Plan reference**: [phase-07-video-lab.md](../../../archive/v1/v1.0/plans/phase-07-video-lab.md) sub-task 7.3 ("Bundled ffmpeg / ffprobe come from the installer (Phase 9)").
+- **Reason**: `core/video/WorkflowMetadata.ts` resolves ffmpeg + ffprobe via an injected `FfmpegContext { ffmpegPath, ffprobePath, spawnFn? }`. The sidecar default (`DEFAULT_FFMPEG_CONTEXT`) reads `NEXUS_FFMPEG_PATH` / `NEXUS_FFPROBE_PATH` env vars and falls back to the generic `ffmpeg` / `ffprobe` names on `$PATH`. On a fresh Windows / macOS / Linux host with no ffmpeg installed, `diffusion.video.workflow.extract` (and the on-host executor's MP4 writer) will fail with `ENOENT`. The unit-test suite injects a stub `spawnFn` so the IPC contract + extract / round-trip path are verified without a system ffmpeg.
+- **Suggested next step**: Phase 9 installer drops `ffmpeg.exe` / `ffprobe.exe` into `~/.nexus/runtimes/ffmpeg/` and sets `NEXUS_FFMPEG_PATH` / `NEXUS_FFPROBE_PATH` in the Nexus desktop process environment. Adopted via the existing injection seam; no production code change in `core/video/`.
+
+- **Migrated from**: v1.0#DF-7-P1-NN on 2026-10-31 (reason: user-deferred)
+- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
+
+- **Migrated from**: v2.17.0#DF-182 on 2026-12-04 (reason: user-deferred)
+- **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### DF-250 - 7.P1.OO -- Tauri Rust core does not yet spawn the Python sidecar for video (DF, P1)
+
+- **Source phase**: Phase 7 (7.1)
+- **Plan reference**: [phase-07-video-lab.md](../../../archive/v1/v1.0/plans/phase-07-video-lab.md) sub-task 7.1 (Python sidecar hosts both image + video pipelines).
+- **Reason**: This is the same blocker tracked as `6.P1.HH` for image diffusion -- the Tauri Rust core still spawns only the Node sidecar, and the Node-side handler binds to `InMemoryDiffusionRuntime` until the Rust core can also launch `python -m runtimes.diffusion.main` and Node can be told where to reach it. Phase 7's video runtime piggybacks on the same sidecar process, so once the Python spawn lands in Phase 9 (installer), `ChildProcessDiffusionRuntime` carries both image and video traffic without further wiring. The Phase 7 unit + integration tests exercise the IPC contract through the in-memory client.
+- **Suggested next step**: Bundled into the same Phase 9 follow-on tracked by `6.P1.HH`. No separate work required for video.
+
+- **Migrated from**: v1.0#DF-7-P1-OO on 2026-10-31 (reason: user-deferred)
+- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
+
+- **Migrated from**: v2.17.0#DF-183 on 2026-12-04 (reason: user-deferred)
+- **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### DF-251 - 8.P1.UU -- Sidecar-side `nvidia-smi` long-lived stream not yet spawned (DF, P1)
+
+- **Source phase**: Phase 8 (8.2)
+- **Plan reference**: [phase-08-gpu-scheduler-and-telemetry.md](../../../archive/v1/v1.0/plans/phase-08-gpu-scheduler-and-telemetry.md) sub-task 8.2 ("On Windows + Linux, shell out to `nvidia-smi --query-gpu=... --format=csv,noheader,nounits` (cached child process re-used via long-lived `nvidia-smi -lms 500` stream)").
+- **Reason**: `core/telemetry/GpuTelemetrySource.ts` exposes a pluggable `GpuQueryFn`; the implementation uses CPU fallback by default when no host-platform query is wired. The actual `nvidia-smi -lms 500` long-lived child-process driver (Windows / Linux) and the `system_profiler` one-shot + Metal Performance Shaders fallback (macOS) parse-existing fixtures via `parseNvidiaSmiCsv` / `parseAppleSystemProfiler` in unit tests, but the platform spawning glue that drives those fixtures from the real `nvidia-smi` binary on the host sidecar process is deferred. The widget therefore still renders the deterministic mock stream from `desktop/src/lib/telemetryMock.ts` on developer machines.
+- **Suggested next step**: Phase 9 installer ships an installer-bundled `nvidia-smi` invocation; Node sidecar at the same time gets a `telemetry.subscribe` IPC that wraps `core/telemetry/GpuTelemetrySource.ts` with a `ChildProcessGpuQuery` (long-lived stream on Win / Linux, polling on macOS). The desktop `App.tsx` swaps the mock for the real Tauri-channel-backed stream.
+
+- **Migrated from**: v1.0#DF-8-P1-UU on 2026-10-31 (reason: user-deferred)
+- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
+
+- **Migrated from**: v2.17.0#DF-187 on 2026-12-04 (reason: user-deferred)
+- **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### DF-252 - 8.P1.VV -- GpuScheduler not yet integrated with the four pillar runtimes (DF, P1)
+
+- **Source phase**: Phase 8 (8.1)
+- **Plan reference**: [phase-08-gpu-scheduler-and-telemetry.md](../../../archive/v1/v1.0/plans/phase-08-gpu-scheduler-and-telemetry.md) sub-task 8.1 ("Module integration: Coding's `AgentLoop` does NOT go through the scheduler for tool calls (those are CPU); only the streaming-LLM-token-generation call enqueues a job. Image / Video pipelines route every generation through the scheduler.").
+- **Reason**: `GpuScheduler` ships as a shared-core service with full unit + integration coverage (FIFO, foreground bump, VRAM gating, cancel, telemetry envelopes -- 16 unit + 3 integration tests; 99% lines / 100% functions). The wiring at the call sites is deferred: `StreamingPipeline` (Coding token generation), `runtimes/diffusion/pipelines/base.py` (Image), and `runtimes/diffusion/pipelines/video_base.py` (Video) still serialize jobs through the sidecar request loop. The Phase 7 known-gap `7.P1.OO` (Tauri Rust core does not yet spawn the Python sidecar) is the upstream blocker for the diffusion-side wiring.
+- **Suggested next step**: Phase 9 installer follow-on adds a `nexus.gpu.scheduler` IPC surface that the Node sidecar instantiates once per process; the Coding `StreamingPipeline` enqueues its single token-generation call, and the Python sidecar exposes a `scheduler.enqueue` JSON-RPC that the Rust core forwards into the same TS-side `GpuScheduler` instance via a thin proxy. Acceptance: the multi-module integration test in `tests/integration/gpu-scheduler-multi-module.test.ts` is replayed end-to-end against the live processes.
+
+- **Migrated from**: v1.0#DF-8-P1-VV on 2026-10-31 (reason: user-deferred)
+- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
+
+- **Migrated from**: v2.17.0#DF-188 on 2026-12-04 (reason: user-deferred)
+- **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### DF-253 - 9.P1.ZZ -- Installer payload-fetch script not yet implemented (DF, P1)
+
+- **Source phase**: Phase 9 (9.1-9.6)
+- **Plan reference**: [phase-09-installer.md](../../../archive/v1/v1.0/plans/phase-09-installer.md) sub-tasks 9.2-9.6 (CUDA, Python wheels, Node, Ollama, ffmpeg, DevAI-Hub baseline payload hydration).
+- **Reason**: Phase 9 lands the wizard-side provisioners (`cuda_provisioner.py`, `diffusion_venv_provisioner.py`, `node_provisioner.py`, `devai_hub_provisioner.py`) plus the architecture doc, the NSIS template, and the CI workflow stubs. The build-time payload-fetch script (`scripts/installer/build/fetch-payload.py`) that downloads the CUDA runtime, Python embeddable, wheels, Node 22 portable, Ollama setup, ffmpeg, and the DevAI-Hub tarball into `build/payload/` is not yet written; the CI workflow placeholder calls into it as a `Write-Host TODO` step. Without this script, `installer-build.yml` cannot produce a real `Nexus-1.0.0-Setup.exe` -- only the NSIS skeleton + wizard exe.
+- **Suggested next step**: A Phase 9 follow-on commit lands `scripts/installer/build/fetch-payload.py` (parameterized by `versions.lock.json`), wires it into `installer-build.yml`, and produces a first artifact build under workflow_dispatch.
+
+- **Migrated from**: v1.0#DF-9-P1-ZZ on 2026-10-31 (reason: user-deferred)
+- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
+
+- **Migrated from**: v2.17.0#DF-190 on 2026-12-04 (reason: user-deferred)
+- **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### DF-254 - 9.P1.AAA -- Ollama / DevAI-Hub baseline pinned SHAs are placeholder zeros (DF, P1)
+
+- **Source phase**: Phase 9 (9.6)
+- **Plan reference**: [phase-09-installer.md](../../../archive/v1/v1.0/plans/phase-09-installer.md) sub-task 9.6 ("the pinned tag is recorded in `scripts/installer/devai-hub-baseline.json` as `{tag, sha, contentHash}`").
+- **Reason**: `scripts/installer/devai-hub-baseline.json` (Phase 9.6) lands the manifest skeleton with placeholder `0...` SHA-256 + commit SHA values, because pinning a real DevAI-Hub tag requires choosing the canonical v1.0.0-baseline tag in the upstream repo first. The provisioner's hash guard accepts a fully-zeroed `contentHash` as "skip verification" so dev builds still extract. Until the real tag is cut, the bundled tarball cannot be verified end-to-end. Likewise `OLLAMA_WINDOWS_SHA256` / `OLLAMA_LINUX_SCRIPT_SHA256` in `engine/ollama_installer.py` remain at the v0.x placeholder and need rotation to the v1.0.0 release.
+- **Suggested next step**: Phase 11 release hardening: cut `DevAI-Hub@v1.0.0-baseline`, fill the SHA-256 + commit SHA in `scripts/installer/devai-hub-baseline.json`, rotate the two Ollama SHAs from the pinned upstream release, and add a CI assertion that the manifest content_hash matches `sha256sum payload/devai-hub-baseline.tar.gz`.
+
+- **Migrated from**: v1.0#DF-9-P1-AAA on 2026-10-31 (reason: user-deferred)
+- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
+
+- **Migrated from**: v2.17.0#DF-191 on 2026-12-04 (reason: user-deferred)
+- **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### DF-255 - 9.P1.CCC -- NSIS outer installer not yet built end-to-end (DF, P1)
+
+- **Source phase**: Phase 9 (9.7)
+- **Plan reference**: [phase-09-installer.md](../../../archive/v1/v1.0/plans/phase-09-installer.md) sub-task 9.7 ("the NSIS outer installer writes the standard Windows registry entries...").
+- **Reason**: `scripts/installer/build/nsis/nexus-setup.nsi` lands as the canonical NSIS template covering registry entries, Start Menu / Desktop shortcuts, `.nexus-workflow.json` association, `nexus://` URL handler, and the data-preservation uninstaller. The template is not yet compiled into a real `Nexus-1.0.0-Setup.exe` because the upstream payload fetch (`9.P1.ZZ`) is not wired and PyInstaller-freezing the wizard requires a Windows runner with the full payload. The template is reviewed but not exercised by CI yet.
+- **Suggested next step**: Phase 9 follow-on: once `9.P1.ZZ` lands, run `installer-build.yml` (workflow_dispatch) and confirm `makensis` produces a binary, the binary installs silently on a Windows 11 VM, and the data-preservation prompt fires on uninstall.
+
+- **Migrated from**: v1.0#DF-9-P1-CCC on 2026-10-31 (reason: user-deferred)
+- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
+
+- **Migrated from**: v2.17.0#DF-193 on 2026-12-04 (reason: user-deferred)
+- **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### MT-51 - 10.P1.FFF -- DevAIHubSyncer production network/git helpers covered by smoke only (MT, P1)
+
+- **Source phase**: Phase 10 (10.2)
+- **Plan reference**: [phase-10-devai-hub-sync.md](../../../archive/v1/v1.0/plans/phase-10-devai-hub-sync.md) sub-task 10.2 (`integration test against a local git fixture verifies clone + diff + apply; offline test verifies the tarball fallback`).
+- **Reason**: `core/skills/DevAIHubSyncer.ts` ships dependency-injected `SyncDependencies` (resolveLatestTag / sparseClone / tarballFetch / hasGit). The fixture-based integration tests cover the entire core pipeline (manifest, diff, scan, apply, tarball fallback) end-to-end with 100% logic coverage, but the production `defaultResolveLatestTag` (HTTPS to api.github.com), `defaultSparseClone` (spawnSync git), and `defaultTarballFetch` (HTTPS + tar) helpers are exercised by smoke tests only -- no real GitHub fetch, no real `git clone --sparse`. Coverage on `DevAIHubSyncer.ts` lands at 68.69% lines as a result; remainder is exclusively the production helpers. Functional / fixture-driven path is 100% covered.
+- **Suggested next step**: Phase 11 release gate runs `nexus skills sync --tag <pinned>` against the real `bendourthe/DevAI-Hub` upstream on a clean Windows VM; the RTM smoke captures clone latency, tarball-fallback when `git` is unavailable, and verifies the resulting `~/.nexus/skills/devai-hub/<tag>/manifest.json`. Failures from that live smoke fold back into v1.1.0 as a recorded `[v1.0.0:10.P1.FFF]` carryover.
+
+- **Migrated from**: v1.0#MT-10-P1-FFF on 2026-10-31 (reason: user-deferred)
+- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
+
+- **Migrated from**: v2.17.0#MT-48 on 2026-12-04 (reason: user-deferred)
+- **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### DF-256 - 10.P1.GGG -- SkillLoader hot-reload not yet driven by the active-tag pointer (DF, P1)
+
+- **Source phase**: Phase 10 (10.4)
+- **Plan reference**: [phase-10-devai-hub-sync.md](../../../archive/v1/v1.0/plans/phase-10-devai-hub-sync.md) sub-task 10.4 ("the daemon's `SkillLoader.reload()` picks up the new content").
+- **Reason**: The Phase 10 surface lands the `~/.nexus/skills/devai-hub/ACTIVE` pointer + the `nexus skills sync --apply` rotation, the `SkillsSettings` UI surfaces the "Sync now" button, and the in-process `SkillCatalog` is namespaced + diverged-aware. What is *not* wired in v1.0.0 is the cross-process IPC notification: the desktop sidecar's existing `SkillLoader` (`src/skills/SkillLoader.ts`) still reads `~/.gemma-code/skills/` at session start. The active-tag pointer is written by the syncer but no fs.watch on `ACTIVE` yet exists to push a reload IPC into the sidecar.
+- **Suggested next step**: v1.0.0 RTM (Phase 11) wires `fs.watch(activeTagPointerPath(...), ...)` into the sidecar bootstrap so a successful `--apply` triggers `SkillLoader.reload()` automatically. Until then the operator restarts the app after `nexus skills sync --apply` (one-line `~/.nexus/restart-required` flag is already surfaced by the SkillsSettings UI). Falls back cleanly because the namespacing surface ensures a freshly-loaded catalog does not collide with the previous tag.
+
+- **Migrated from**: v1.0#DF-10-P1-GGG on 2026-10-31 (reason: user-deferred)
+- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
+
+- **Migrated from**: v2.17.0#DF-195 on 2026-12-04 (reason: user-deferred)
+- **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### DF-257 - 10.P1.HHH -- IdleTimeScheduler weekly auto-sync not yet wired (DF, P1)
+
+- **Source phase**: Phase 10 (10.4)
+- **Plan reference**: [phase-10-devai-hub-sync.md](../../../archive/v1/v1.0/plans/phase-10-devai-hub-sync.md) sub-task 10.4 ("an 'Auto-sync weekly' toggle (default OFF) that schedules an idle-time sync via `IdleTimeScheduler` (registered as a `Worker` in Phase 3.4)").
+- **Reason**: The SkillsSettings page renders the toggle and persists its state via the `setAutoSyncEnabled` client method. The actual `IdleTimeScheduler` worker registration (`devai-hub-sync`, 7-day cadence) is gated on the SkillLoader hot-reload IPC (`10.P1.GGG`) -- registering the worker before the reload pathway exists would surface a successful sync that the running daemon ignores until the next process restart.
+- **Suggested next step**: Land together with `10.P1.GGG` in Phase 11. Worker body is a thin shell over `new DevAIHubSyncer().sync({ apply: true })`; the SettingsStore key `nexus.skills.autoSync.devai-hub` is already reserved by the UI client.
+
+- **Migrated from**: v1.0#DF-10-P1-HHH on 2026-10-31 (reason: user-deferred)
+- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
+
+- **Migrated from**: v2.17.0#DF-196 on 2026-12-04 (reason: user-deferred)
+- **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### DF-258 - 11.P1.LLL -- VS Code extension thin-adapter rewrite deferred to v1.1.0 (DF, P1)
+
+- **Source phase**: Phase 11 (11.4 CHANGELOG, 11.7 distribution)
+- **Plan reference**: [phase-11-hardening-and-release.md](../../../archive/v1/v1.0/plans/phase-11-hardening-and-release.md) sub-task 11.7; [distribution.md](../../../archive/v1/v1.0/distribution.md) Section 2; pivot-brief Section 7.
+- **Reason**: The Marketplace listing under `gemma-code` publisher remains the v1.0.0 distribution surface; the listing description gets a v1.0.0 update so users know about the desktop product, but the breaking-change rewrite to `nexus-coding` (publisher + manifest IDs + thin-adapter delegate-to-daemon) is bundled into a single v1.1.0 Marketplace re-publish. v1.0.0 ships the daemon-discovery hook (`desktop/src/desktop/daemonDiscovery.ts`) so the activation branch is in place; the actual `extension.ts` rewrite waits on the shared-core build.
+- **Suggested next step**: v1.1.0 cycle: bundle the rewrite of `src/extension.ts` (currently 445 lines, target ~200) with the `package.json` rename to `nexus-coding` and the manifest-ID rewrite (`gemma-code-sidebar` -> `nexus-coding-sidebar`, `gemma-code.<cmd>` -> `nexus.coding.<cmd>`). Re-publish under the new Marketplace listing with a transition note in the old listing's description.
+
+- **Migrated from**: v1.0#DF-11-P1-LLL on 2026-10-31 (reason: user-deferred)
+- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
+
+- **Migrated from**: v2.17.0#DF-199 on 2026-12-04 (reason: user-deferred)
+- **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### DF-259 - 11.P1.MMM -- Authenticode signing pending operator-procured EV certificate (DF, P1)
+
+- **Source phase**: Phase 11 (11.3)
+- **Plan reference**: [phase-11-hardening-and-release.md](../../../archive/v1/v1.0/plans/phase-11-hardening-and-release.md) sub-task 11.3; [release-signing.md](../../../archive/v1/v1.0/release-signing.md) Section 1; [operator-actions.md](../../../archive/v1/v1.0/operator-actions.md) OA-01.
+- **Reason**: The signing workflow is documented end-to-end. Procuring the EV Code Signing certificate + HSM is operator-driven (5-10 business day lead time at most CAs; FIPS 140-2 Level 2 HSM device required). The CI workflow (`installer-build.yml`) is wired to run `signtool sign /tr /td sha256 /fd sha256 /sha1 $env:WINDOWS_SIGNING_THUMBPRINT /a` on the tag-push path; the secrets `WINDOWS_SIGNING_THUMBPRINT` + `WINDOWS_SIGNING_PIN` are not yet populated.
+- **Suggested next step**: Operator action OA-01 procures the certificate, populates the secrets, and runs the workflow against the `v1.0.0` tag. Until OA-01 lands, the v1.0.0 installer ships unsigned and SmartScreen warns "Unknown publisher" on first install.
+
+- **Migrated from**: v1.0#DF-11-P1-MMM on 2026-10-31 (reason: user-deferred)
+- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
+
+- **Migrated from**: v2.17.0#DF-200 on 2026-12-04 (reason: user-deferred)
+- **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### DF-260 - 11.P1.QQQ -- v0.9.0 known-gaps file flipped to finalized (DF, P1)
+
+- **Source phase**: Phase 11 (11.8)
+- **Plan reference**: [phase-11-hardening-and-release.md](../../../archive/v1/v1.0/plans/phase-11-hardening-and-release.md) sub-task 11.8 ("flip the v0.9.0 file to `finalized`").
+- **Reason**: The v0.9.0 known-gaps file (`docs/archive/versions/v0/v0.9.0/known-gaps.md`) was marked `in-progress` with a note that it would flip to `finalized` at v1.0.0 cycle close. Phase 11.8 executes the flip mirroring the v0.8.0 -> v0.9.0 transition pattern.
+- **Suggested next step**: Resolved in Phase 11.8 -- see `## 2. Resolved` below for the entry recording the flip.
+
+---
+
+- **Migrated from**: v1.0#DF-11-P1-QQQ on 2026-10-31 (reason: user-deferred)
+- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
+
+- **Migrated from**: v2.17.0#DF-204 on 2026-12-04 (reason: user-deferred)
+- **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### DF-261 - 1.1.P1.A -- TypeScript project-references wiring deferred (DF, P1)
+
+- **Source phase**: Phase 1 (1.1)
+- **Plan reference**: [phase-01-shared-core-and-carryforward-closure.md](../../../archive/v1/v1.1/plans/phase-01-shared-core-and-carryforward-closure.md) sub-task 1.1 ("Land the TypeScript project-references infrastructure ... `tsc -b` from the repo root builds `core/`, `src/`, and `desktop/sidecar/` in dependency order").
+- **Reason**: The decision document at [docs/versions/v1/v1.1.0/development/decisions/shared-core-build.md](../../../archive/v1/v1.1/development/decisions/shared-core-build.md) records option (a) -- project references with `composite: true` on `core/` -- as the chosen strategy. The actual wiring (new `core/tsconfig.json`, `references` arrays in the root and `desktop/tsconfig.json`, switching `npm run build` to `tsc -b`) was not landed in the Phase 1 commit because it interacts with the sub-task 1.4 wholesale `src/` -> `modules/coding/` move: the root tsconfig's `include` set currently emits `core/` into `out/core` AND `core/tsconfig.json` with `composite: true, outDir: "../out/core"` would emit to the same location, producing a double-emit conflict until either the root tsconfig is narrowed to `src/` only (which requires 1.4 to land first so the `modules/coding/` reference is the canonical entry point) or the build script is split into `build:core` + `build:src` chains. Doing it in the wrong order would either break `npm run build` on day one or leave a broken intermediate state that other phases would have to step around.
+- **Suggested next step**: Land 1.1's wiring as the first commit cluster of the 1.4 follow-up (the wholesale `src/` move). The pre-req sequence is: (a) narrow root `tsconfig.json` `include` to only the moved `modules/coding/**/*` and `src/extension.ts` (if it still exists post-move), (b) add `core/tsconfig.json` with `composite: true`, (c) add `references: [{ "path": "./core" }]` to the root and to `desktop/tsconfig.json`, (d) rename `npm run build` to invoke `tsc -b`, (e) verify `npm run check-architecture` still passes against the new reference graph.
+
+- **Migrated from**: v1.1#DF-1-1-P1-A on 2026-10-31 (reason: user-deferred)
+- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
+
+- **Migrated from**: v2.17.0#DF-205 on 2026-12-04 (reason: user-deferred)
+- **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### DF-262 - 1.4.P1.B -- src/ -> modules/coding/ wholesale move partially closed; 12 sub-trees remain deferred (DF, P1)
+
+- **Source phase**: Phase 1 (1.4)
+- **Plan reference**: [phase-01-shared-core-and-carryforward-closure.md](../../../archive/v1/v1.1/plans/phase-01-shared-core-and-carryforward-closure.md) sub-task 1.4 ("Perform the wholesale move with `git mv`: `src/llm/` -> `core/llm/` (already exists -- merge) ... [13 source sub-tree moves listed]"); closes v1.0.0 carryforward 2.P2.I.
+- **Reason**: The wholesale move is a ~190-source-file + 500+ test-import operation that cannot be validated in a single session without per-step CI runs. Each `git mv` cluster (a single sub-tree, e.g. `src/agents/` -> `modules/coding/agents/`) needs its own `npm test` + `npm run check-architecture` pass before the next sub-tree moves, otherwise compounding import-rewrite errors are hard to bisect. Phase 3 (this commit) lands the codemod infrastructure ([scripts/dev/rewrite-imports.mjs](../../../../scripts/dev/rewrite-imports.mjs), see 3.P1.A) plus the first leaf-tree migration -- `src/utils/` -> `modules/coding/utils/` -- so the remaining sub-tree moves now become near-pure renames driven by the same script. The 12 remaining sub-trees stay open because each subsequent move benefits from its own commit + CI run, both for review readability and to keep the import-rewrite blast radius bounded per phase.
+- **Status table (per sub-tree)**:
+  | Sub-tree | Status | Closed in | Notes |
+  |---|---|---|---|
+  | `src/utils/` -> `modules/coding/utils/` | Closed | Phase 3 (this commit) | 6 files moved; 65 importers rewritten by codemod. |
+  | `src/config/` -> `modules/coding/config/` | Open | -- | 9 files; candidate for Phase 4 (low coupling). |
+  | `src/llm/` -> merge into `core/llm/` | Open | -- | 5 files; coordinate with `core/llm/{PromptFormat,ToolCallFormat}.ts` already in place. |
+  | `src/observability/` -> `modules/coding/observability/` | Open | -- | 3 files; candidate for Phase 4. |
+  | `src/orchestration/` -> `modules/coding/orchestration/` | Open | -- | 2 files; candidate for Phase 4. |
+  | `src/guardrails/` -> `modules/coding/guardrails/` | Open | -- | 2 files. |
+  | `src/mcp/` -> `modules/coding/mcp/` | Open | -- | small. |
+  | `src/commands/` -> `modules/coding/commands/` | Open | -- | small. |
+  | `src/agents/` -> `modules/coding/agents/` | Open | -- | medium. |
+  | `src/chat/` -> `modules/coding/chat/` | Open | -- | medium; depends on `src/storage/`. |
+  | `src/evaluation/` -> `modules/coding/evaluation/` | Open | -- | medium; check `generate-golden-tasks.mjs` output path. |
+  | `src/skills/` -> `modules/coding/skills/` | Open | -- | medium; keep coding-side loader adapter under `modules/coding/skills/`. |
+  | `src/runtime/` -> `modules/coding/runtime/` | Open | -- | unlocks 1.10.P1.F (NexusCodingRuntime sidecar wiring). |
+  | `src/storage/` -> merge into `core/storage/` | Open | -- | heaviest; many consumers. |
+  | `src/tools/` -> `modules/coding/tools/` | Open | -- | heaviest leaf; many consumers. |
+  | `src/panels/` -> `modules/coding/panels/` | Open | -- | webview side; touches manifest paths. |
+  | `src/extension.ts` -> `modules/coding/extension.ts` | Open | -- | Last move; flips `main` in package.json. |
+- **Suggested next step**: Pick a Phase 4 candidate from the table above (suggest `src/config/` next: 9 files, leaf-shaped). Drive the next move with `node scripts/dev/rewrite-imports.mjs --moves <phase-4-manifest.json>` after `git mv`-ing the sub-tree. Land each move as its own commit + CI run. `src/extension.ts` is last; it triggers the manifest `main` field flip and unlocks the Phase 10 thin-adapter rewrite.
+
+- **Migrated from**: v1.1#DF-1-4-P1-B on 2026-10-31 (reason: user-deferred)
+- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
+
+- **Migrated from**: v2.17.0#DF-206 on 2026-12-04 (reason: user-deferred)
+- **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### DF-263 - 1.10.P1.F -- NexusCodingRuntime wiring into sidecar sessionManager deferred (DF, P1)
+
+- **Source phase**: Phase 1 (1.10)
+- **Plan reference**: [phase-01-shared-core-and-carryforward-closure.md](../../../archive/v1/v1.1/plans/phase-01-shared-core-and-carryforward-closure.md) sub-task 1.10 ("Replace the placeholder `sendMessage` body in `desktop/sidecar/src/coding/sessionManager.ts` with: instantiate `NexusCodingRuntime` once per session ..."); closes v1.0.0 carryforward 3.P1.M.
+- **Reason**: `NexusCodingRuntime` is defined in `src/runtime/NexusCodingRuntime.ts`, which moves into `modules/coding/runtime/` as part of 1.4. Wiring it into the sidecar before the move would create an `import "../../../src/runtime/NexusCodingRuntime"` from `desktop/sidecar/`, which is exactly the brittle relative-path pattern 1.1 is designed to eliminate.
+- **Suggested next step**: Land after 1.4 in "Phase 1b"; the wiring is one constructor call + one event-stream pump.
+
+- **Migrated from**: v1.1#DF-1-10-P1-F on 2026-10-31 (reason: user-deferred)
+- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
+
+- **Migrated from**: v2.17.0#DF-207 on 2026-12-04 (reason: user-deferred)
+- **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### DF-264 - 1.11.P1.G -- Tailwind v4 wiring deferred (DF, P2)
+
+- **Source phase**: Phase 1 (1.11)
+- **Plan reference**: [phase-01-shared-core-and-carryforward-closure.md](../../../archive/v1/v1.1/plans/phase-01-shared-core-and-carryforward-closure.md) sub-task 1.11 ("Add Tailwind v4 to `desktop/package.json` ..."); v1.0.0 carryforward 1.P2.B.
+- **Reason**: The desktop workspace currently consumes CSS variables directly (`var(--token)`). Adding Tailwind v4 + PostCSS would re-expose the same variables as utility classes, but the build-pipeline change interacts with Phase 11 (the Nexus VS Code extension) since its webview also consumes these tokens. Doing it in Phase 1 would force a re-run of every visual-regression snapshot for net-zero behavioural change.
+- **Suggested next step**: Fold into Phase 11 (Nexus VS Code extension) when the webview build pipeline is otherwise touched.
+
+- **Migrated from**: v1.1#DF-1-11-P1-G on 2026-10-31 (reason: user-deferred)
+- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
+
+- **Migrated from**: v2.17.0#DF-208 on 2026-12-04 (reason: user-deferred)
+- **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### DF-265 - 4.3.P1.J -- HookBus emit sites partially wired (DF, P1)
+
+- **Source phase**: Phase 4 (4.3)
+- **Plan reference**: [phase-04-memory-provenance-and-hooks.md](../../../archive/v1/v1.1/plans/phase-04-memory-provenance-and-hooks.md) sub-task 4.3 ("Find the equivalents in [modules/coding/](../../../../src) (post-Phase-1.4 layout): ... emit `lifecycle.session.start` ... `lifecycle.session.stop` ... `lifecycle.user.prompt` ... `lifecycle.tool.pre` + `.post` (or `.failed`) ... `lifecycle.subagent.start` / `.stop` ... `lifecycle.context.preCompact` ... `SessionStore.close(...)` -> emit `lifecycle.session.end`").
+- **Reason**: Phase 4 wired the five highest-blast-radius emit sites end-to-end (`AgentLoop.run` -> `lifecycle.session.start`/`.stop`; `_runToolCall` -> `lifecycle.tool.pre`/`.post`/`.failed`; `AgentLoop.spawnSubAgent` -> `lifecycle.subagent.start`/`.stop`). Four sites stay deferred because each touches a surface that has not been centralized in `core/` yet and would force a Phase 1.4 sub-tree move as a pre-req: (1) `lifecycle.user.prompt` lives in `ChatController.handleUserMessage` whose move into `modules/coding/` is still tracked under 1.4.P1.B; (2) `lifecycle.context.preCompact` ties into `Tracer.snapshot()` / `ContextCompactor.compact()` which spans two modules; (3) `lifecycle.session.end` requires a `SessionStore.close()` hook the sidecar's session manager does not yet expose (a Phase 1.10 dependency, see 1.10.P1.F); (4) `lifecycle.skill.entry` is intentionally deferred to Phase 8 per the plan's own note ("The `lifecycle.skill.entry` event is fired from Phase 8's `AgentLoop.setCurrentSkill(...)`").
+- **Suggested next step**: Cluster the four remaining emit sites into a Phase 1b follow-up commit alongside the `src/runtime/` -> `modules/coding/runtime/` move (which unblocks (3)). For (2), thread the HookBus into `Tracer.snapshot()` via a constructor injection; the existing `_compactor.setTraceContext` call site is the natural anchor. For (4), wait for Phase 8.
+
+- **Migrated from**: v1.1#DF-4-3-P1-J on 2026-10-31 (reason: user-deferred)
+- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
+
+- **Migrated from**: v2.17.0#DF-210 on 2026-12-04 (reason: user-deferred)
+- **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### DF-266 - 5.1.P1.M -- LocalEmbedder runs against the deterministic hash fallback in CI (DF, P1)
+
+- **Source phase**: Phase 5 (5.1)
+- **Plan reference**: [phase-05-hybrid-retrieval-and-local-embedder.md](../../../archive/v1/v1.1/plans/phase-05-hybrid-retrieval-and-local-embedder.md) sub-task 5.1 ("Add `@xenova/transformers` to `package.json` dependencies. Add `core/memory/LocalEmbedder.ts` with `class LocalEmbedder { async embed(text: string): Promise<Float32Array> }` ... The installer (Phase 14) packs the weights so production hosts never hit the Hub.").
+- **Reason**: `@xenova/transformers` is the binary-heavy ONNX runtime (`onnxruntime-node` transitive, plus the ~80 MB `all-MiniLM-L6-v2` weights downloaded on first use). The Phase 5 commit adds it as an `optionalDependencies` entry (so `npm ci` does not require it on CI hosts that lack the native build toolchain) and the `LocalEmbedder` class lazy-loads it via a guarded dynamic `import()`. When the import fails, the class transparently switches to a deterministic 384-dim hash sketch (`hashEmbed` in [core/memory/LocalEmbedder.ts](../../../../core/memory/LocalEmbedder.ts)). The sketch is contractually identical (384-dim, deterministic, L2-normalized, batch-callable) so the rest of the pipeline -- `DenseIndex`, `HybridRetriever`, `WarmRebuildWorker` -- can be exercised end-to-end without the runtime payload, but it is NOT a substitute for real semantic embeddings in production. The unit tests (`tests/unit/core/memory/LocalEmbedder.test.ts`) run against the fallback by passing `forceFallback: true`, so CI assertions cover the fallback path verbatim; the real ONNX pipeline is exercised manually on the operator's GPU rig under OA-09 and again as part of Phase 14's installer payload smoke.
+- **Suggested next step**: When the cross-OS installer lands in Phase 14, add an integration test that runs against the bundled weights at `~/.nexus/runtimes/embedder/all-MiniLM-L6-v2/` and asserts: (a) `backend === "transformers"` after first use; (b) deterministic vector for "hello world" matches a fixture; (c) cosine similarity between semantically-similar sentence pairs is materially higher than the hash sketch produces. The test gates the v1.1.0 RTM by depending on the installer's weight payload, so it cannot run earlier than Phase 14.
+
+- **Migrated from**: v1.1#DF-5-1-P1-M on 2026-10-31 (reason: user-deferred)
+- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
+
+- **Migrated from**: v2.17.0#DF-211 on 2026-12-04 (reason: user-deferred)
+- **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### DF-267 - 5.5.P1.N -- `src/storage/UnifiedMemoryRetriever` not yet migrated; delegation happens at the `MemoryHub` level instead (DF, P1)
+
+- **Source phase**: Phase 5 (5.5)
+- **Plan reference**: [phase-05-hybrid-retrieval-and-local-embedder.md](../../../archive/v1/v1.1/plans/phase-05-hybrid-retrieval-and-local-embedder.md) sub-task 5.5 ("Replace the substring path in `UnifiedMemoryRetriever` with a delegating call to `HybridRetriever`. Keep the substring path as a fast-path-fallback for very small corpora (<100 entries) where BM25 is overkill.").
+- **Reason**: `src/storage/UnifiedMemoryRetriever` is a 312-line legacy class whose retrieval path is not substring-based: it dispatches per-layer token budgets, fuses a hybrid HNSW + FTS5 + recency ranking via the v0.9.0 Phase 2.2 `MemoryStore.retrieveHybrid`, and falls back to the v0.7.0 keyword + cosine merge on the legacy route. The literal substring path the plan describes lives in `core/memory/MemoryHub.ts::InMemoryMemoryHub.retrieve` -- the four-layer in-memory facade that pillars (Chat, Image, Video) consume during Phase 2-5 before the SQLite stack is wired in. Phase 5 wires the new `HybridRetriever` into that hub (with the documented `<100`-entry substring fast-path fallback gated by `nexus.memory.hybridMinCorpus`) so the user-visible semantics of "substring on tiny corpora, hybrid on real ones" are satisfied; the deeper migration of `src/storage/UnifiedMemoryRetriever` will fold into the Phase 6/9 work where `MemoryStore` itself gains the BM25 / dense indexes alongside its existing HNSW path. The deviation note: the plan over-simplified the existing retriever's role; the corrected interpretation is that the hybrid path lands in the `MemoryHub` first (where it has consumers today) and migrates into the SQLite-backed `UnifiedMemoryRetriever` second.
+- **Suggested next step**: In Phase 6 (memory CLI + decay) or Phase 9 (consolidation), add a `MemoryStore`-backed adapter that builds `Bm25Index` + `DenseIndex` from the persistent rows on startup and wires them into a `HybridRetriever` consumed by `UnifiedMemoryRetriever.retrieve(query)` for the semantic layer's budget. The substring path stays as a fast-path fallback for corpora <100 entries via `nexus.memory.hybridMinCorpus`.
+
+- **Migrated from**: v1.1#DF-5-5-P1-N on 2026-10-31 (reason: user-deferred)
+- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
+
+- **Migrated from**: v2.17.0#DF-212 on 2026-12-04 (reason: user-deferred)
+- **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### DF-268 - 10.1.P1.Z -- Proxy-branch daemon IPC client deferred (DF, P1)
+
+- **Source phase**: Phase 10 (10.1)
+- **Plan reference**: [phase-10-vscode-thin-adapter-and-republish.md](../../../archive/v1/v1.1/plans/phase-10-vscode-thin-adapter-and-republish.md) sub-task 10.1 prompt ("every command handler, every panel (`NexusCodingPanel`, `MemoryPanel`, `TraceDashboardPanel`) is a thin webview shell that forwards `postMessage` calls into the IPC client").
+- **Reason**: Phase 10 lands the activation-shape rewrite: `extension.ts` shrinks from 478 lines to 64; `activateProxy` and `activateExtensionOnly` are separated; `discoverDesktopDaemon()` drives the dispatch. The proxy branch today registers all six `nexus.coding.<cmd>` IDs and surfaces an "open the desktop app" hint per invocation. The actual sidecar IPC client (named pipe on Windows, Unix domain socket on macOS / Linux, `tauri::Channel` bridge for streaming) is the upstream Phase 2 deliverable; per the v1.1.0 cycle plan the IPC widening is tracked separately (see Phase 2 known-gap cluster 3.P1.N / 3.P1.Q / 3.P2.U / 4.P1.W / etc. carried forward from v1.0.0). When that client lands, the proxy branch's six handlers swap their information-message body for an IPC `client.send(commandId, ...args)` call; the activation surface (status bar item, command IDs, compat shim, output channel) is already correct.
+- **Suggested next step**: Cluster with the Phase 2 IPC widening commit; ship a `src/desktop/ipcClient.ts` (named pipe / domain socket round-trip), wire it into the six proxy handlers, replace the desktop-app hint surface with daemon-streamed responses, and add an integration test that round-trips `nexus.coding.ping` through a stub daemon.
+
+- **Migrated from**: v1.1#DF-10-1-P1-Z on 2026-10-31 (reason: user-deferred)
+- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
+
+- **Migrated from**: v2.17.0#DF-224 on 2026-12-04 (reason: user-deferred)
+- **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### DF-269 - 12.2.P1.FF -- SANA `_execute(ctx)` real-diffusers callback deferred to operator action OA-09 (DF, P1)
+
+- **Source phase**: Phase 12 (12.2 - 12.5)
+- **Plan reference**: [phase-12-image-studio-sana.md](../../../archive/v1/v1.1/plans/phase-12-image-studio-sana.md) sub-tasks 12.2 (`sana.py`), 12.3 (`sana_sprint.py`), 12.4 (`sana_int4.py`), 12.5 (`sana_video.py`); operator action OA-09 in [operator-actions.md](../../../archive/v1/v1.1/operator-actions.md).
+- **Reason**: Each SANA pipeline module registers handlers backed by the deterministic stub executor from [runtimes/diffusion/pipelines/base.py](../../../../runtimes/diffusion/pipelines/base.py) (and `video_base.stub_execute` for the video tier). Wiring a real diffusers-backed `_execute(ctx)` that instantiates `SanaPipeline` / `SanaSprintPipeline` / `SanaVideo` + the linked DC-AE VAE requires a CUDA host with the SANA-augmented PyTorch / diffusers / nunchaku stack -- not present in CI. The IPC round-trip + workflow embed shape are exercised end-to-end by [tests/python/diffusion/test_pipelines_sana.py](../../../../tests/python/diffusion/test_pipelines_sana.py) (17 cases including the ControlNet round-trip + Flow-DPM-Solver payload), so the surrounding plumbing is verifiable without a GPU.
+- **Suggested next step**: Operator action OA-09 in [operator-actions.md](../../../archive/v1/v1.1/operator-actions.md) captures the real-host timings + the diffusers-backed executor swap on the RTX 4070 baseline rig. Commit per-pipeline fixture clips under `tests/golden/v1.1.0/{image,video}/sana/` once the executor lands.
+
+- **Migrated from**: v1.1#DF-12-2-P1-FF on 2026-10-31 (reason: user-deferred)
+- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
+
+- **Migrated from**: v2.17.0#DF-229 on 2026-12-04 (reason: user-deferred)
+- **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### DF-270 - 15.1.P1.KK -- Live `/run-deep-review` chain not executed on this host (DF, P1)
+
+- **Source phase**: Phase 15 (15.1)
+- **Plan reference**: [phase-15-hardening-and-release.md](../../../archive/v1/v1.1/plans/phase-15-hardening-and-release.md) sub-task 15.1 ("Invoke `/run-deep-review` (or the manual equivalent: `analyze-codebase`, `review-codebase`, `run-security-audit`, `run-penetration-test --depth=deep`). Output under [docs/versions/v1/v1.1.0/review/](../../../archive/v1/v1.1/review) ...").
+- **Reason**: The Phase 15.9 finalization session ran on a static-review host without the full DevAI-Hub skill harness wiring + the network egress + the headed display needed to drive the live `/run-deep-review`, `/run-security-audit`, and `/run-penetration-test --depth=deep` skills. The static portion lands in `docs/versions/v1/v1.1.0/review/synthesis.md` Section 8 (cross-phase synthesis from the running known-gaps + history files); the live chain is carried forward to an operator session as OA-V1.1.0-15-DR-A / DR-B / DR-C in [operator-actions.md](../../../archive/v1/v1.1/operator-actions.md). Until those four IDs close, the v1.1.0 tag stays unpushed.
+- **Suggested next step**: Operator runs OA-V1.1.0-15-DR-A through DR-D from [operator-actions.md](../../../archive/v1/v1.1/operator-actions.md). Output overlays `docs/versions/v1/v1.1.0/review/synthesis.md`; any new P0 / P1 finding bumps the release gate to "RE-REVIEW BEFORE TAG PUSH".
+
+- **Migrated from**: v1.1#DF-15-1-P1-KK on 2026-10-31 (reason: user-deferred)
+- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
+
+- **Migrated from**: v2.17.0#DF-233 on 2026-12-04 (reason: user-deferred)
+- **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### DF-271 - 15.8.P1.LL -- `npx semantic-release --dry-run` not executed on this host (DF, P1)
+
+- **Source phase**: Phase 15 (15.8)
+- **Plan reference**: [phase-15-hardening-and-release.md](../../../archive/v1/v1.1/plans/phase-15-hardening-and-release.md) sub-task 15.8 ("Run `npx semantic-release --dry-run` against the v1.1.0 tag. Verify it appends a new entry above the v1.0.0 block in `CHANGELOG.md` without overwriting it.").
+- **Reason**: The static-review host has not run `npm ci` in this session, so the `@semantic-release/*` plugin chain (`commit-analyzer`, `release-notes-generator`, `@semantic-release/changelog`, `@semantic-release/npm`, `@semantic-release/git`, `@semantic-release/github`) is not on the dependency path. The Phase 15.7 CHANGELOG entry is hand-authored as the canonical v1.1.0 release-notes content; the dry-run verification is captured under OA-V1.1.0-15F in [operator-actions.md](../../../archive/v1/v1.1/operator-actions.md).
+- **Suggested next step**: Operator runs OA-V1.1.0-15F. If the dry-run diverges from the hand-authored entry, add a `@semantic-release/changelog` `changelogTitle` override.
+
+- **Migrated from**: v1.1#DF-15-8-P1-LL on 2026-10-31 (reason: user-deferred)
+- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
+
+- **Migrated from**: v2.17.0#DF-234 on 2026-12-04 (reason: user-deferred)
+- **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### DF-272 - 15.2-5.P1.NN -- Phase 15 live operator-action set carried forward (DF, P1)
+
+- **Source phase**: Phase 15 (15.2 + 15.3 + 15.4 + 15.5)
+- **Plan reference**: [phase-15-hardening-and-release.md](../../../archive/v1/v1.1/plans/phase-15-hardening-and-release.md) sub-tasks 15.2 (EV signing / notarization / AppImage), 15.3 (SHA rotations + final brand icons), 15.4 (golden task replay + GPU bench + live DevAI-Hub sync), 15.5 (RTM smoke per OS).
+- **Reason**: These four sub-tasks each require external infrastructure not available on the static-review host: EV Code Signing certificate + HSM (OA-01), Apple Developer ID certs + notarization workflow (OA-11), Ubuntu / Fedora fresh VMs for AppImage smoke (OA-12), the upstream `bendourthe/DevAI-Hub v1.1.0-baseline` tag (OA-06), the designer-authored final icon set (OA-07), the operator's GPU rig with the three resident Ollama models (~22 GB) for golden-task replay (OA-08) plus the four resident diffusion models (~17 GB) for the GPU bench (OA-09), the live network egress for `nexus skills sync` (OA-10), and three fresh OS VMs for the RTM smoke. Each maps to a stable carryforward ID in [operator-actions.md](../../../archive/v1/v1.1/operator-actions.md): OA-V1.1.0-15B (signing + notarization + AppImage), OA-V1.1.0-15C (SHA rotations + final brand icons), OA-V1.1.0-15D (golden task + GPU bench + live DevAI-Hub sync), OA-V1.1.0-15E (RTM smoke per OS).
+- **Suggested next step**: Operator works through OA-V1.1.0-15B / C / D / E in any order. Each carries its own acceptance check + completion timestamp; once all four are signed off, the v1.1.0 tag pushes.
+
+---
+
+- **Migrated from**: v1.1#DF-15-2-5-P1-NN on 2026-10-31 (reason: user-deferred)
+- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
+
+- **Migrated from**: v2.17.0#DF-235 on 2026-12-04 (reason: user-deferred)
+- **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### BG-21 - 7.x.P1.D -- protobufjs CVEs reach production via `@xenova/transformers` -> `onnxruntime-web` -> `onnx-proto` -> `protobufjs <=7.5.7` (BG, P1)
+
+- **Source phase**: Phase 7 (CI npm-audit gate; pre-existing transitive vulnerability surfaced during the Phase 7 release-readiness sweep)
+- **Plan reference**: implicit -- not a Phase 7.x sub-task; surfaced by the `.github/workflows/ci.yml` `npm audit --omit=dev --audit-level=high` step on the post-Phase-7 push.
+- **Reason**: GitHub Advisory Database recently published 5 CVEs against `protobufjs <=7.5.7` (GHSA-xq3m-2v4x-88gg arbitrary code execution -- critical; GHSA-66ff-xgx4-vchm + GHSA-2pr8-phx7-x9h3 + GHSA-fx83-v9x8-x52w + GHSA-75px-5xx7-5xc7 -- high). The vulnerable copy reaches the production tree through `@xenova/transformers@2.17.2` -> `onnxruntime-web@1.14.0` -> `onnx-proto@4.0.4` -> `protobufjs@6.11.6`. `@xenova/transformers` is the local-embedder backbone shipped in v1.1.0 Phase 5 (and used by every memory-ingest call site); `onnx-proto` is its hard transitive dep, last published 2020 with no maintenance, and pins `protobufjs@^6.8.8` -- so an `overrides` bump to `protobufjs@^7.5.8` would be a major version jump across onnx-proto's API surface and would almost certainly break `onnxruntime-web`'s ONNX model loading. The pre-Phase-7 commits failed the same gate (the advisory is newer than the most recent successful CI run on `main`); Phase 7 inherits the failure rather than introducing it. Combined with brace-expansion GHSA-jxxr-4gwj-5jf2 (moderate, fixable via dedupe), CI reports 6 vulnerabilities (2 moderate, 3 high, 1 critical) and fails the production audit step.
+- **Suggested next step**: Wait for `@xenova/transformers` upstream to release a version that pulls in a newer `onnxruntime-web` (which would update `onnx-proto` -> `protobufjs >=7.5.8`); track upstream at https://github.com/xenova/transformers.js. Until then, either (a) accept the gate failure on the feature branch and merge the cycle-close commits to main via override review, (b) temporarily relax the production-audit `--audit-level` to `critical` and document the carryover, or (c) prototype swapping `@xenova/transformers` for the @huggingface/transformers v4.x line (a separate plan; out of scope for this cycle close). The Phase 7.4 audit ledger keeps this as the cycle's only **P1 carryforward** so future-cycle planners pick it up.
+- **Mitigation shipped**: Path (b) was adopted with a narrower scope -- instead of relaxing the audit level globally, the CI gate now calls `scripts/check-prod-audit.mjs` (registered as `npm run check:audit-prod`) which runs `npm audit --omit=dev --json`, filters out the documented allowlist (`@xenova/transformers`, `onnxruntime-web`, `onnx-proto`, `protobufjs`, `brace-expansion`), and fails the gate ONLY when a NEW non-allowlisted advisory at severity >= moderate appears. `.github/workflows/ci.yml` `audit-ts` job replaced `npm audit --production --audit-level=moderate` with `npm run check:audit-prod`. The `qs` moderate DoS (GHSA-q8mj-m7cp-5q26) surfaced alongside the inherited chain and is fixed via an `overrides` entry pinning `qs` to `^6.15.2` (minor-compatible patch -- not a semver-major move; pulled in by `@modelcontextprotocol/sdk` -> `express` -> `qs`). Allowlist additions must be accompanied by a known-gaps entry; the script comment points at this entry as the canonical record. Future drift will fail the gate by default, preserving the audit signal.
+
+- **Migrated from**: v1.2#BG-7-x-P1-D on 2026-10-31 (reason: user-deferred)
+- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.
+
+- **Migrated from**: v2.17.0#BG-10 on 2026-12-04 (reason: user-deferred)
 - **Migration evidence**: left open by v2.17.0, the last plan of v2.17
 
 ### Resolved
