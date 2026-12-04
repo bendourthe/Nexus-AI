@@ -26,7 +26,7 @@ describe("toolCallCard reducer", () => {
     ];
     const s = applyEvents(events);
     expect(s.cards).toEqual([
-      { callId: "c1", name: "fs.read", args: '{"path":"a.ts"}', result: null },
+      { callId: "c1", name: "fs.read", args: '{"path":"a.ts"}', result: null, status: "running" },
     ]);
   });
 
@@ -42,6 +42,7 @@ describe("toolCallCard reducer", () => {
       name: "fs.read",
       args: "{}",
       result: "ok",
+      status: "complete",
     });
   });
 

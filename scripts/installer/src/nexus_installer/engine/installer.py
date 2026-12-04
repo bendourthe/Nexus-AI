@@ -8,7 +8,10 @@ from pathlib import Path
 from PyQt5.QtCore import Q_ARG, QMetaObject, QObject, Qt, QThread, pyqtSignal, pyqtSlot
 
 from nexus_installer.engine.crash import format_engine_exception
-from nexus_installer.engine.desktop_provisioner import DesktopProvisioner
+from nexus_installer.engine.desktop_provisioner import (
+    DesktopProvisioner,
+    report_first_run_health,
+)
 from nexus_installer.engine.extension_installer import ExtensionInstaller
 from nexus_installer.engine.hub_catalog_provisioner import HubCatalogProvisioner
 from nexus_installer.engine.install_progress import (
@@ -391,6 +394,8 @@ class InstallEngine(QObject):
             ),
             retryable=True,
         )
+        # v2.17.0 T113: health-check the desktop only after the runtime it needs.
+        report_first_run_health(state, log)
 
         # 7. Nexus-Hub harness (v2.2.0 Phase 3, 3.1) -- offline-first: extract
         # the bundled snapshot when the catalog is absent, then refresh from

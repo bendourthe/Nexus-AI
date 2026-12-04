@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { MemorySubsystem } from "../../../src/storage/MemorySubsystem.js";
+import { MemorySubsystem } from "../../../modules/coding/storage/MemorySubsystem.js";
 import type {
   LLMClient,
   LLMStreamChunk,

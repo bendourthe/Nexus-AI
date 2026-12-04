@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ClockEvictor } from "../../../../src/storage/eviction/ClockEvictor.js";
+import { ClockEvictor } from "../../../../modules/coding/storage/eviction/ClockEvictor.js";
 
 describe("ClockEvictor", () => {
   it("returns the first unreferenced key", () => {

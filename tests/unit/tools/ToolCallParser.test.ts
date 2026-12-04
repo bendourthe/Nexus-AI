@@ -3,8 +3,8 @@ import {
   parseToolCalls as parseToolCallsRaw,
   stripToolCalls,
   formatToolResult,
-} from "../../../src/tools/ToolCallParser.js";
-import { parseToolCalls as _parseToolCallsRawDirect } from "../../../src/tools/Gemma4ToolFormat.js";
+} from "../../../modules/coding/tools/ToolCallParser.js";
+import { parseToolCalls as _parseToolCallsRawDirect } from "../../../modules/coding/tools/Gemma4ToolFormat.js";
 
 // Compatibility shim mirroring the Gemma4ToolFormat tests.
 const parseToolCalls = (text: string) => parseToolCallsRaw(text).results;

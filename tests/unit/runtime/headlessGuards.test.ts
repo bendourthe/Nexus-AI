@@ -5,10 +5,7 @@
  *
  *   1. The secret-path denylist is enforced UNCONDITIONALLY. It costs nothing
  *      legitimate, so there is no reason to make it opt-in.
- *   2. Tier enforcement is opt-in via `confirm`. Enforcing it without a prompt
- *      would refuse write_file / run_terminal -- i.e. disable the headless agent
- *      entirely -- so a host that supplies no callback keeps its pre-v1.16.0
- *      behavior, and one that does gets the same rules as the VS Code registry.
+ *   2. Missing approval capability refuses CONFIRM and DANGEROUS actions.
  */
 
 import { describe, it, expect, vi } from "vitest";
@@ -76,14 +73,54 @@ describe("secret-path enforcement (always on)", () => {
   });
 });
 
-describe("tier enforcement (opt-in via confirm)", () => {
-  it("allows a CONFIRM tool when no confirm callback is supplied", async () => {
-    // Preserves pre-v1.16.0 headless behavior. Refusing here would disable
-    // write_file / run_terminal and with them the whole headless agent.
-    const decision = await screenHeadlessCall("write_file", { path: "a.ts", content: "x" });
-    expect(decision.allowed).toBe(true);
+describe("tier enforcement (fail closed)", () => {
+
+  it.each(["write_file", "run_terminal", "browser_navigate", "mcp:unknown/tool"])("refuses %s without an approval host", async (name) => {
+    expect((await screenHeadlessCall(name, { path: "a.ts", command: "echo fixture" })).allowed).toBe(false);
   });
 
+  it("keeps the explicit unattended exception for reversible edits, with dangerous actions gated", async () => {
+    expect((await screenHeadlessCall("write_file", { path: "a.ts" }, { securityPosture: "unattended" })).allowed).toBe(true);
+    expect((await screenHeadlessCall("run_terminal", { command: "echo fixture" }, { securityPosture: "unattended" })).allowed).toBe(false);
+  });
+
+  it("refuses changed arguments after approval", async () => {
+    const args = { path: "approved.txt", content: "initial" };
+    const result = await screenHeadlessCall("write_file", args, {
+      confirm: async () => { args.path = "different.txt"; return true; },
+    });
+    expect(result.allowed).toBe(false);
+  });
+
+  it("refuses a malformed truthy host decision", async () => {
+    const result = await screenHeadlessCall("write_file", { path: "a.ts" }, {
+      confirm: async () => "yes" as unknown as boolean,
+    });
+    expect(result.allowed).toBe(false);
+  });
+
+  it("refuses blocked commands even if the host would approve", async () => {
+    const confirm = vi.fn(async () => true);
+    const result = await screenHeadlessCall("run_terminal", { command: "rm -rf /" }, { confirm });
+    expect(result.allowed).toBe(false);
+    expect(confirm).not.toHaveBeenCalled();
+  });
+
+  it("refuses when the approval host fails", async () => {
+    await expect(screenHeadlessCall("write_file", { path: "a.ts" }, {
+      confirm: async () => { throw new Error("host disconnected"); },
+    })).resolves.toMatchObject({ allowed: false });
+  });
+
+
+  it("refuses cancellation delivered while host approval resolves", async () => {
+    const controller = new AbortController();
+    const decision = await screenHeadlessCall("write_file", { path: "cancelled.txt" }, {
+      signal: controller.signal,
+      confirm: async () => { controller.abort(); return true; },
+    });
+    expect(decision.allowed).toBe(false);
+  });
   it("prompts for a CONFIRM tool once a callback exists", async () => {
     const confirm = vi.fn(async () => true);
     const decision = await screenHeadlessCall("write_file", { path: "a.ts" }, { confirm });

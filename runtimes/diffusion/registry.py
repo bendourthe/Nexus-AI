@@ -34,6 +34,8 @@ _PIPELINE_MODULES = (
     "runtimes.diffusion.pipelines.sana_int4",
     "runtimes.diffusion.pipelines.sana_video",
     "runtimes.diffusion.pipelines.sam2",
+    # v2.17.0 T074 -- TripoSplat single-image Gaussian splat generate.
+    "runtimes.diffusion.pipelines.splat_triposplat",
 )
 
 

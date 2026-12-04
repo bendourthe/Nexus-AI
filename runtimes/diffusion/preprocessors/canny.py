@@ -1,36 +1,34 @@
-"""Canny edge preprocessor.
+"""Canny edge preprocessor (OpenCV).
 
-Returns a deterministic tagged byte string when OpenCV is unavailable so
-the dispatcher always has a conditioning preview to forward to the UI.
+Returns the edge map as a PNG. OpenCV ships in the media runtime, so no model
+weights and no network access are involved.
 """
 
 from __future__ import annotations
 
-from typing import Optional
+from .errors import ConditionImageInvalid, PreprocessorUnavailable
 
 
 def canny_edges(image_bytes: bytes, low: int = 100, high: int = 200) -> bytes:
-    cv2: Optional[object] = None
-    np: Optional[object] = None
-    try:  # pragma: no cover - exercised on hosts with OpenCV installed
-        import cv2 as _cv2  # type: ignore[import-not-found]
-        import numpy as _np  # type: ignore[import-not-found]
+    """Edge map of an encoded image (PNG, JPEG, ...) as PNG bytes.
 
-        cv2 = _cv2
-        np = _np
-    except Exception:
-        cv2 = None
-        np = None
-    if cv2 is None or np is None:
-        return b"canny-stub:" + image_bytes[:32]
-    # pragma: no cover begin
-    array = np.frombuffer(image_bytes, dtype=np.uint8)
-    decoded = cv2.imdecode(array, cv2.IMREAD_COLOR)
+    Raises `PreprocessorUnavailable` when OpenCV is not installed and
+    `ConditionImageInvalid` when the bytes are not a decodable image.
+    """
+    try:
+        import cv2  # type: ignore[import-not-found]
+        import numpy as np  # type: ignore[import-not-found]
+    except ImportError as exc:
+        raise PreprocessorUnavailable(
+            "canny", "OpenCV is not installed in this media runtime"
+        ) from exc
+    decoded = cv2.imdecode(np.frombuffer(image_bytes, dtype=np.uint8), cv2.IMREAD_COLOR)
     if decoded is None:
-        return b"canny-stub:invalid-image"
+        raise ConditionImageInvalid(
+            "canny", "the conditioning image could not be decoded"
+        )
     edges = cv2.Canny(decoded, low, high)
     success, encoded = cv2.imencode(".png", edges)
     if not success:
-        return b"canny-stub:encode-failed"
+        raise ConditionImageInvalid("canny", "the edge map could not be encoded as PNG")
     return bytes(encoded.tobytes())
-    # pragma: no cover end

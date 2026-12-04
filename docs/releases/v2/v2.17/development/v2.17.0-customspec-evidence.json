@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-25T06:42:52.653420+00:00",
+  "task": "T083",
+  "requirements": [
+    "WN-14"
+  ],
+  "child": "WN-14(b) unsafe custom-spec weight paths; WN-14(a) stray think-closing suppression is owned by T085 and proven separately",
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "NexusModelRegistry._installWeightsFiles validates the whole spec (core/registry/weightsInstallPolicy.ts) before any folder is created or byte fetched, for catalog and off-catalog specs alike: traversal, absolute, UNC, drive and drive-relative paths, data streams, backslashes, control characters, Windows device names, unsupported characters, trailing dot or space, empty segments, the reserved marker name, case-insensitive duplicate destinations, file-versus-folder conflicts, malformed digests, unpaired or malformed repo and revision pins, an id that maps to no usable folder, a destination resolving outside the model folder, and a weights folder whose marker names another model. Refusals are WeightsInstallRefused with the offending value named."
+    },
+    "qualification": {
+      "state": "boundary-observed",
+      "owner": "T083",
+      "boundary": "Real NexusModelRegistry.install(spec) with the real ModelStorage, Downloader and file system in a temporary root; only the network is a recording fetch. install(spec) has no IPC route (production calls installById), so the in-process call is the actual effect boundary."
+    },
+    "originalAcceptance": {
+      "state": "MET-FOR-CHILD-B",
+      "predicates": {
+        "Reject unsafe custom-spec file paths before filesystem/network effects": "MET: every hostile spec is refused with no fetch call, no weights or partial folder, nothing written beside the models root, and the model not installed",
+        "Children remain independent; one cannot close the other": "MET: this evidence covers WN-14(b) only; WN-14(a) stays open under T085",
+        "Fresh behavioral evidence at the actual boundary": "MET: 34 passed, 0 failed (policy suite plus the existing DF-5 install suite)",
+        "Ordinary valid custom installs and checksum enforcement preserved": "MET: an off-catalog spec installs verified files; a tampered file still fails with DigestMismatch; every weights path in the shipped catalog passes the policy"
+      }
+    }
+  },
+  "verification": {
+    "cases": [
+      "refuses \"../escape.bin\" before any effect",
+      "refuses \"nested/../../escape.bin\" before any effect",
+      "refuses \"./config.json\" before any effect",
+      "refuses \"/abs/escape.bin\" before any effect",
+      "refuses \"C:/escape.bin\" before any effect",
+      "refuses \"C:escape.bin\" before any effect",
+      "refuses \"config.json:hidden\" before any effect",
+      "refuses \"//server/share/escape.bin\" before any effect",
+      "refuses \"nested\\\\escape.bin\" before any effect",
+      "refuses \"CON\" before any effect",
+      "refuses \"nul.txt\" before any effect",
+      "refuses \"nested/aux.json\" before any effect",
+      "refuses \"COM1.bin\" before any effect",
+      "refuses \"nested//config.json\" before any effect",
+      "refuses \"PROGRA~1/escape.bin\" before any effect",
+      "refuses \"trailing.\" before any effect",
+      "refuses \"trailing \" before any effect",
+      "refuses \"bell\\u0007.bin\" before any effect",
+      "refuses \"\" before any effect",
+      "refuses \"semi;colon.bin\" before any effect",
+      "refuses \".nexus-model-id\" before any effect",
+      "refuses two entries naming one destination, and a file that is also a folder",
+      "refuses malformed entries and pins before any effect",
+      "refuses a weights folder that already belongs to another model and leaves it untouched",
+      "still installs an ordinary off-catalog custom spec and still enforces its checksum",
+      "accepts every weights path the shipped catalog lists"
+    ],
+    "passed": 34,
+    "failed": 0
+  },
+  "retainedArtifacts": {
+    "root": "Nexus-AI-retained-evidence/v2.17/t083-customspec",
+    "files": {
+      "customspec-tests.json": "81ce4f158fdd644943edf17c59edfc3c9b2c03012f672472eabc75bac7fb2047"
+    }
+  },
+  "blockers": [],
+  "source": {
+    "baseHead": "deff0773f80107b8d3707971c36b66eb985b9ec7",
+    "files": {
+      "core/registry/weightsInstallPolicy.ts": "4fe2eb1d2692ed4452720e068f90e295eb6bdc6c697ae37f91de9a01ccea55b9",
+      "core/registry/NexusModelRegistry.ts": "2c1c065901e0e2378269efce289d331898d069de3b109ddd8eb003c4ca15071a"
+    },
+    "tests": {
+      "tests/unit/core/registry/weightsInstallPolicy.test.ts": "3dbedc9314699cf1ef586710b23b1d84b496410ce2e012f756fcddd94b099e33"
+    }
+  }
+}

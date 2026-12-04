@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-27T00:10:00+00:00",
+  "task": "T098",
+  "requirements": ["DF-240"],
+  "supportTier": "supported",
+  "pathNote": "The plan names core/codegraph/CodegraphMcpServer.ts; the source owner is core/codegraph/mcp/CodeGraphMcpServer.ts (re-exported by core/codegraph/mcp/index.ts). No file was created at the plan's path.",
+  "roles": {
+    "implementation": {
+      "state": "retained-in-process",
+      "decision": "The concrete trigger has not arisen, so no stdio, socket or listener transport is built. Reopen only when a named out-of-process client needs the graph; then route it through the existing authenticated MCP stdio transport with a read-only allowlist, never a second graph or socket service.",
+      "triggerCheck": {
+        "outOfProcessConsumers": "None. CodeGraphMcpServer is constructed only by in-process harness code (modules/coding/tools/handlers/codegraph.ts and core/coding/lsp/LspMcpServer.ts reference it). bin/ does not reach the graph; desktop/sidecar/src/main.ts only warms the Tree-sitter scanner.",
+        "existingStdioServer": "modules/coding/mcp/McpServer.ts (VS Code extension) exposes DEFAULT_MCP_EXPOSED_TOOLS = read_file, list_directory, grep_codebase; no codegraph_* tool."
+      },
+      "change": "Test only: tests/unit/core/codegraph/CodeGraphMcpServer.test.ts adds 'opens no listener, socket or child process across all tools'. The source header already claimed such a test existed; none did."
+    },
+    "qualification": {
+      "state": "observed-at-boundary",
+      "method": "process.getActiveResourcesInfo() snapshots of server, socket, pipe, UDP and process handles taken after pending I/O settles, before and after a fresh CodeGraphMcpServer is built on a real SqliteGraphStore and all nine tool names it lists are invoked successfully.",
+      "control": "A real net.Server on 127.0.0.1:0 is detected as TCPServerWrap before the measured section.",
+      "results": {
+        "clean": "13 of 13 tests pass.",
+        "mutation": "With a listen(0, '127.0.0.1') call inserted in the CodeGraphMcpServer constructor, the new test fails (exit 1) with one extra TCPServerWrap; no other test fails. Source restored to HEAD bytes afterwards.",
+        "timingFinding": "The first version of the test snapshot before pending I/O ran and missed the mutated listener, because listen() with a host resolves the address asynchronously. The settle step closes that gap."
+      }
+    }
+  }
+}

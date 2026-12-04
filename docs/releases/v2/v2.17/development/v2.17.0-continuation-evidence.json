@@ -1,0 +1,347 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-22T18:08:58.239952+00:00",
+  "task": "T079",
+  "requirements": [
+    "DF-34",
+    "DF-46",
+    "DF-103"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "A video segment that names continueFrom.priorJobId is resolved in the sidecar against the canonical generation store (generation_outputs, written by completeGenerationOutput under the job id): the prior output's bytes must hash to the stored SHA-256, its real last frame is decoded with the managed ffmpeg, and the segment runs as image-to-video from that PNG, with priorOutputId, priorOutputHash, lastFrameSha256 and frame size recorded in its workflow. A missing, deleted or changed prior clip is a typed refusal (continuation-source-missing / -mismatch / continuation-frame-unavailable); a model whose runtime cannot condition on an image is continuation-unsupported. A client-sent lastFramePath is never read (Video Lab used to send the MP4 path there). The executor gains SANA-Video image-to-video through SanaImageToVideoPipeline on the same installed weights; SANA-Video sizes are aligned to 32 (854x480 runs as 832x480) with the pipeline's resolution binning off, because its resize-back misread the LTX2-VAE output and failed every 480p clip after the full denoising run. video.output.resolve gives a restored clip its job id, output id and hash back only while its bytes match, so Video Lab restores Enhance and a follow-up continuation after remount or restart; a changed clip offers neither and says why. Avatar (audio-to-video) jobs are unchanged."
+    },
+    "qualification": {
+      "state": "live-boundaries-observed",
+      "owner": "T079",
+      "host": "Windows 11, NVIDIA GeForce RTX 3080 Ti Laptop GPU 16 GB, rebuilt sidecar bundle on the shipped Node 22.11.0 with its real studio queue and generation store, the installed SANA-Video 2B 720p weights run by the installed media venv's Python with a disposable diffusers 0.38.0 overlay (the venv's own 0.36.0 cannot load them), manifest-backed copies of the installed ffmpeg in an isolated home",
+      "laterQualificationOwners": [
+        "T111",
+        "T124",
+        "T131"
+      ],
+      "notQualifiedHere": "The installed app window: Video Lab's chained-segment UI, the Enhance button on a restored clip and the enhancement backend run, driven through the packaged shell."
+    },
+    "originalAcceptance": {
+      "state": "MET-ON-THIS-HOST-EXCEPT-PACKAGED",
+      "predicates": {
+        "DF-34 Generate three segments, retain outputs and measured seam report": "MET: three SANA-Video segments completed on the GPU (109 s, 46 s, 45 s); segments 2 and 3 ran as image2video / image2video conditioned on the previous segment's last frame (frame hashes match: {'seg2ConditionedOnSeg1LastFrame': True, 'seg3ConditionedOnSeg2LastFrame': True}). Measured on decoded frames: seam 1 SSIM 0.9170, PSNR 29.71 dB, seam 2 SSIM 0.9148, PSNR 30.53 dB; a fresh clip with the same settings starts at SSIM 0.2276, PSNR 8.82 dB against segment 1's last frame; consecutive frames inside a segment reach SSIM 0.7640, PSNR 22.87 dB. Outputs, seam frames and the report are retained.",
+        "DF-46 Persist/recover output ID and SHA256": "MET live: after a new sidecar process every segment resolved to the same job id, output id and hash as its completion ([True, True, True])",
+        "DF-46 remount/restart offers Enhance": "MET in the page: a restored clip with a verified identity shows Enhance again (tests); the identity it needs was observed live after restart. The enhancement run itself on a restored clip is not observed here",
+        "DF-46 invalid/mismatch rejected": "MET live: a changed clip resolved mismatch and continuing it failed continuation-source-mismatch; a moved clip resolved missing and continuing it failed continuation-source-missing; an unknown prior job failed continuation-source-missing",
+        "DF-46 original and provenance preserved": "MET live: every segment's bytes still hash to its completion hash ({'seg1': True, 'seg2': True, 'seg3': True}); each continued segment's workflow names the prior job, output, hash and last-frame hash",
+        "DF-103 Remount/restart preserves usable prior context": "MET live: after restart a fourth segment continued from segment 3's restored identity (complete, seam SSIM 0.9163, PSNR 31.02 dB)",
+        "DF-103 Followup real continuation rather than silent newT2V": "MET: continued segments run image-to-video from the real last frame (live workflows); a follow-up prompt after remount sends continueFrom for the verified clip (tests); anything unprovable is a typed refusal",
+        "DF-103 Missing output honest": "MET live: missing and changed prior clips fail with typed reasons before any GPU work; with this host's installed ffmpeg (no manifest) continuation fails continuation-frame-unavailable",
+        "DF-103 lastFrame is image not MP4": "MET: the conditioning input is the decoded PNG (hash recorded); the client no longer sends an MP4 path as lastFramePath and the sidecar ignores that field"
+      }
+    }
+  },
+  "verification": {
+    "live": {
+      "segments": [
+        {
+          "label": "seg1",
+          "jobId": "video-mws0c4ws-1",
+          "terminal": "complete",
+          "errorKind": null,
+          "message": null,
+          "outputPath": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-t079-home-TFnViE\\.nexus\\outputs\\videos\\video-mws0c4ws-1.mp4",
+          "outputId": "video-mws0c4ws-1",
+          "outputHash": "774dee4b119049f29a48913e48c13226961d474f451d867189f2c1b8d524b61d",
+          "seconds": 109
+        },
+        {
+          "label": "seg2",
+          "jobId": "video-mws0ego2-2",
+          "terminal": "complete",
+          "errorKind": null,
+          "message": null,
+          "outputPath": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-t079-home-TFnViE\\.nexus\\outputs\\videos\\video-mws0ego2-2.mp4",
+          "outputId": "video-mws0ego2-2",
+          "outputHash": "079faf8235be6cddf2c3b605e1394461b18d5e980e3779a331786094d37afbb6",
+          "seconds": 46
+        },
+        {
+          "label": "seg3",
+          "jobId": "video-mws0ffx8-3",
+          "terminal": "complete",
+          "errorKind": null,
+          "message": null,
+          "outputPath": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-t079-home-TFnViE\\.nexus\\outputs\\videos\\video-mws0ffx8-3.mp4",
+          "outputId": "video-mws0ffx8-3",
+          "outputHash": "55397eab7ad6931f0bcafa195a53023d888bd2debec8da455bee27c53eb84a6f",
+          "seconds": 45
+        }
+      ],
+      "control": {
+        "label": "control",
+        "jobId": "video-mws0geae-4",
+        "terminal": "complete",
+        "errorKind": null,
+        "message": null,
+        "outputPath": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-t079-home-TFnViE\\.nexus\\outputs\\videos\\video-mws0geae-4.mp4",
+        "outputId": "video-mws0geae-4",
+        "outputHash": "044069c98f51525201ef3acf363fdf18677a3f8644c315b308916349eaa5a056",
+        "seconds": 41
+      },
+      "workflows": {
+        "seg2": {
+          "mode": "image2video",
+          "continueFrom": {
+            "conditionedOnLastFrame": true,
+            "lastFrameSha256": "042f2bfdef29e45fad56056c7ffe434d73bfd8512d45a4332b70c00e2d721e3c",
+            "lastFrameSize": [
+              832,
+              480
+            ],
+            "priorJobId": "video-mws0c4ws-1",
+            "priorOutputHash": "774dee4b119049f29a48913e48c13226961d474f451d867189f2c1b8d524b61d",
+            "priorOutputId": "video-mws0c4ws-1",
+            "segmentCount": 3,
+            "segmentIndex": 1
+          },
+          "conditioned": true,
+          "sourceImageHash": "f510fb4a8269f9ab"
+        },
+        "seg3": {
+          "mode": "image2video",
+          "continueFrom": {
+            "conditionedOnLastFrame": true,
+            "lastFrameSha256": "26cdce6014a5a6d189f0121154ed6942de2afdb7b17fa33b4a25e0ffff353c20",
+            "lastFrameSize": [
+              832,
+              480
+            ],
+            "priorJobId": "video-mws0ego2-2",
+            "priorOutputHash": "079faf8235be6cddf2c3b605e1394461b18d5e980e3779a331786094d37afbb6",
+            "priorOutputId": "video-mws0ego2-2",
+            "segmentCount": 3,
+            "segmentIndex": 2
+          },
+          "conditioned": true,
+          "sourceImageHash": "2dceba1cedf343c7"
+        },
+        "control": {
+          "mode": "text2video",
+          "continueFrom": null,
+          "conditioned": null,
+          "sourceImageHash": null
+        }
+      },
+      "seams": {
+        "method": "ffmpeg ssim and psnr filters on PNG frames decoded from the generated MP4s; independent of job success",
+        "frameCounts": {
+          "seg1": 49,
+          "seg2": 49,
+          "seg3": 49,
+          "control": 49
+        },
+        "seam1_seg1Last_vs_seg2First": {
+          "ssim": 0.917018,
+          "psnrDb": 29.708156
+        },
+        "seam2_seg2Last_vs_seg3First": {
+          "ssim": 0.91481,
+          "psnrDb": 30.526875
+        },
+        "control_seg1Last_vs_freshFirst": {
+          "ssim": 0.227566,
+          "psnrDb": 8.822002
+        },
+        "reference_withinSeg1_lastTwoFrames": {
+          "ssim": 0.764043,
+          "psnrDb": 22.874914
+        },
+        "reference_withinSeg2_lastTwoFrames": {
+          "ssim": 0.985828,
+          "psnrDb": 36.037903
+        },
+        "conditioningFrameHash": {
+          "seg2ConditionedOnSeg1LastFrame": true,
+          "seg3ConditionedOnSeg2LastFrame": true
+        }
+      },
+      "refusals": {
+        "unknownPrior": {
+          "label": "unknown",
+          "jobId": "video-mws0hdpl-5",
+          "terminal": "error",
+          "errorKind": "continuation-source-missing",
+          "message": "continuation-source-missing: The clip this segment continues is not in the generation history. Start a new clip.",
+          "outputPath": null,
+          "outputId": null,
+          "outputHash": null,
+          "seconds": 0
+        }
+      },
+      "sidecarA": {
+        "exitCode": 0,
+        "stderrTail": ""
+      },
+      "restart": {
+        "seg1": {
+          "state": "ok",
+          "jobId": "video-mws0c4ws-1",
+          "outputId": "video-mws0c4ws-1",
+          "outputHash": "774dee4b119049f29a48913e48c13226961d474f451d867189f2c1b8d524b61d",
+          "width": 854,
+          "height": 480,
+          "fps": 24,
+          "matchesCompletion": true
+        },
+        "seg2": {
+          "state": "ok",
+          "jobId": "video-mws0ego2-2",
+          "outputId": "video-mws0ego2-2",
+          "outputHash": "079faf8235be6cddf2c3b605e1394461b18d5e980e3779a331786094d37afbb6",
+          "width": 854,
+          "height": 480,
+          "fps": 24,
+          "matchesCompletion": true
+        },
+        "seg3": {
+          "state": "ok",
+          "jobId": "video-mws0ffx8-3",
+          "outputId": "video-mws0ffx8-3",
+          "outputHash": "55397eab7ad6931f0bcafa195a53023d888bd2debec8da455bee27c53eb84a6f",
+          "width": 854,
+          "height": 480,
+          "fps": 24,
+          "matchesCompletion": true
+        }
+      },
+      "afterRestartContinuation": {
+        "label": "seg4-after-restart",
+        "jobId": "video-mws0hesa-1",
+        "terminal": "complete",
+        "errorKind": null,
+        "message": null,
+        "outputPath": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-t079-home-TFnViE\\.nexus\\outputs\\videos\\video-mws0hesa-1.mp4",
+        "outputId": "video-mws0hesa-1",
+        "outputHash": "adaa6110864dcc0a72d0990cd3e58596393f4b01dbd521c4366b72ee92a5a2df",
+        "seconds": 59,
+        "seamToSeg3": {
+          "ssim": 0.916346,
+          "psnrDb": 31.019569
+        }
+      },
+      "mismatch": {
+        "resolve": {
+          "state": "mismatch",
+          "message": "This clip changed after it was generated, so Enhance and continuation are unavailable for it."
+        },
+        "continuation": {
+          "label": "mismatch",
+          "jobId": "video-mws0ioro-2",
+          "terminal": "error",
+          "errorKind": "continuation-source-mismatch",
+          "message": "continuation-source-mismatch: The clip this segment continues was changed after it was generated, so it cannot be continued. Start a new clip.",
+          "outputPath": null,
+          "outputId": null,
+          "outputHash": null,
+          "seconds": 0
+        }
+      },
+      "missing": {
+        "resolve": {
+          "state": "missing",
+          "message": "video-asset-missing: The video file is no longer on disk; it was deleted or moved. Generate the video again."
+        },
+        "continuation": {
+          "label": "missing",
+          "jobId": "video-mws0iow7-3",
+          "terminal": "error",
+          "errorKind": "continuation-source-missing",
+          "message": "continuation-source-missing: The clip this segment continues is no longer on disk. Start a new clip.",
+          "outputPath": null,
+          "outputId": null,
+          "outputHash": null,
+          "seconds": 0
+        }
+      },
+      "sidecarB": {
+        "exitCode": 0,
+        "stderrTail": ""
+      },
+      "installedTools": {
+        "label": "installed-tools",
+        "jobId": "video-mws0ipu6-1",
+        "terminal": "error",
+        "errorKind": "continuation-frame-unavailable",
+        "message": "continuation-frame-unavailable: The bundled media tools (ffmpeg) are missing or unverified, so the last frame cannot be extracted. Run the Nexus installer again to restore them, then retry.",
+        "outputPath": null,
+        "outputId": null,
+        "outputHash": null,
+        "seconds": 0
+      },
+      "sidecarC": {
+        "exitCode": 0,
+        "stderrTail": ""
+      },
+      "originalBytesPreserved": {
+        "seg1": true,
+        "seg2": true,
+        "seg3": true
+      },
+      "environment": {
+        "diffusersOverlay": "0.38.0 (pip --target, --no-deps) on PYTHONPATH for these sidecars only; installed media venv unchanged at 0.36.0",
+        "installedVenvAttempt": "installed-diffusers-0.36-attempt.txt"
+      },
+      "elapsedSeconds": 314
+    },
+    "tests": {
+      "sidecarContinuation": "6 passed (real store, real MP4s and ffmpeg: last-frame conditioning, client path ignored, unknown/deleted/changed refusals, restored identity only while bytes match)",
+      "videoLabRestore": "4 passed (restored Enhance and continuation, changed clip notice, unknown clip, stale lookup ignored); VideoLabPage continuation request no longer carries an MP4 lastFramePath",
+      "python": "312 diffusion tests passed, including SANA-Video image-to-video on the same weights and the 32-aligned, binning-off size for both modes",
+      "desktopFullSuite": "2826 passed, 0 failed, 3 skipped of 2829",
+      "typecheckAndLint": "desktop tsc clean; eslint clean on every changed file; ruff clean"
+    }
+  },
+  "retainedArtifacts": {
+    "root": "Nexus-AI-retained-evidence/v2.17/t079-continuation",
+    "files": {
+      "control-first.png": "638e0077dce048f938e4dda705eb36e8e72d449d50f56aa25b6ee2df670146ca",
+      "control.mp4": "044069c98f51525201ef3acf363fdf18677a3f8644c315b308916349eaa5a056",
+      "installed-diffusers-0.36-attempt.txt": "f4ea803a68fea695141ad420a8752ced89401b0b1f10df457f1f386383fb3379",
+      "live-continuation.json": "f56e44ae95a44c529e093ebf399578aa3c4fc2f54492dbb075421fd844f7601c",
+      "overlay-binning-shape-error-attempt.txt": "5720958ef58292854e26acf374108a7a798884c9df87a5a3e5761d4da743ab42",
+      "seam1-seg1-last.png": "042f2bfdef29e45fad56056c7ffe434d73bfd8512d45a4332b70c00e2d721e3c",
+      "seam1-seg2-first.png": "9d586f9e39a34966ac3cbe57bfad7bece1e2bef00d43f1101a6bda99c5517c9b",
+      "seam2-seg2-last.png": "26cdce6014a5a6d189f0121154ed6942de2afdb7b17fa33b4a25e0ffff353c20",
+      "seam2-seg3-first.png": "8521ca7c4c0ae572d875ed0114a6e16506179a5c282e544723340488a314a7f1",
+      "seg1.mp4": "774dee4b119049f29a48913e48c13226961d474f451d867189f2c1b8d524b61d",
+      "seg2.mp4": "079faf8235be6cddf2c3b605e1394461b18d5e980e3779a331786094d37afbb6",
+      "seg3.mp4": "55397eab7ad6931f0bcafa195a53023d888bd2debec8da455bee27c53eb84a6f"
+    }
+  },
+  "blockers": [
+    "NOT PROVEN on the installed runtime: the project locks pin diffusers==0.38.0 (runtime-lock.json and the installer versions.lock.json, changed this phase by T070), but this host's installed media venv predates that pin at 0.36.0, which cannot load the installed SANA-Video weights (saved with 0.38.0.dev0; AutoencoderKLLTX2Video is missing), so the installed product cannot run SANA-Video here until the installer runs again (installed-diffusers-0.36-attempt.txt). The live runs used a disposable diffusers 0.38.0 overlay, matching the pin, on PYTHONPATH for the harness sidecars only; the installed venv was not changed. Owner: the installed/hardware qualification tasks",
+    "The first overlay run failed every clip with a shape error in the pipeline's resolution-binning resize (overlay-binning-shape-error-attempt.txt); the executor fix above is what the retained successful run exercised",
+    "Installed-product qualification of chained segments, restored Enhance and an enhancement run in the packaged window remains with the later qualification owners",
+    "This host's installed ffmpeg predates the media-tools manifest, so the installed product refuses continuation with a typed reason until the installer runs again",
+    "Wan 2.1 is text-to-video only; with it continuation is continuation-unsupported (not observed live: its weights are not installed here)",
+    "Avatar (audio-to-video) segments are not conditioned on the prior clip"
+  ],
+  "source": {
+    "baseHead": "29f2c4af96b65905b1437d86c6150bafb892d93a",
+    "files": {
+      "desktop/sidecar/src/video/videoContinuation.ts": "de1c863c366385367378ea80f41eea9c3a99cbe9d0bcd47e5b78d8d8112ca5cf",
+      "desktop/sidecar/src/handlers.ts": "7f24d037ac306ae8e9edc9526130b22eed24245bad20b1239187003283d69a52",
+      "desktop/sidecar/src/protocol.ts": "be94186bdcfc07ed50cf73830b0501abcd0fea60917a682b9e29b40031e027de",
+      "desktop/src/modules/video/videoClient.ts": "433f875922c9cb32012c3fd2d597b9f2d5cdbc11680e263ccb4ca3e85d13c214",
+      "desktop/src/modules/video/VideoLabPage.tsx": "3c51a0a8fad252ada82208721e64f8cfd6007057d2f11899441c180fe7732217",
+      "runtimes/diffusion/pipelines/real_execute.py": "94949fb0a97f5019f81860f08c517beb5164b265fed811a6b10979c2edb9d2d2"
+    },
+    "tests": {
+      "desktop/tests/sidecar-node/video-continuation.test.ts": "7e3ea7e952f8d2e21905d864b70086299516c90c1ad62cdc7195596f63122ecf",
+      "desktop/tests/video-continuation-restore.test.tsx": "911af4a2cd19366c66ee9f54caef8b1b67b9001b6860ba42d67bf93a015a16bd",
+      "desktop/tests/VideoLabPage.test.tsx": "e9c47eb820813b492b3ea9bd04d4dae274b6e5e50812a75acdaaf30efd1e48d1",
+      "desktop/tests/sidecar-handlers.test.ts": "30dde0adc13d514fd229d426bb969a6460f70405e1b5e9407ee651380a164149",
+      "tests/python/diffusion/test_real_execute.py": "9b357c2dea148ddfb4fa92b39ca6d14a42e725ebb56e7a742d85eab9c3893bc1",
+      "tests/python/diffusion/test_sana_video_size.py": "cb3e0477efd93f4df65f201caef0bd011f59a4a48ccc21d09d9e52849bd0fbb5"
+    }
+  }
+}

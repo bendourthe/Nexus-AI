@@ -1,0 +1,79 @@
+{
+  "created_at": "2026-11-30T05:18:47.957679+00:00",
+  "scope": "v2.17.0 Phase 9 T118 installed/hardware qualification artifacts kept outside git (binary or larger than 256 KB)",
+  "store": "Nexus-AI-retained-evidence/v2.17/t118/",
+  "retained": {
+    "desktop/beam-built-1.png": {
+      "sha256": "34420f994836f92efa13b1a0a03d3ff1ffdddb0fce1690f2b7b9ba9764f8907c",
+      "bytes": 9348
+    },
+    "desktop/cancel2-window.png": {
+      "sha256": "4352dbecf7029a74e57d80242c6c88b43f62bcd085f1662b8a7265cb8025ebd6",
+      "bytes": 273602
+    },
+    "desktop/footer-idle.png": {
+      "sha256": "a67e431ab6660414b46cfa2a0a4385f5e9d7b0e46c455888e0d53f7b8c4c462a",
+      "bytes": 257807
+    },
+    "desktop/recheck-cancel2-window.png": {
+      "sha256": "da4173a74e4f5e4c667f37034501ff05e003c827ff8100862b0c69bd55942a0c",
+      "bytes": 275340
+    },
+    "desktop/resume-done.png": {
+      "sha256": "ba9e4158f3299162d1d615ca8a7e2969c49e4e2dce534b99029dce663e5d71c6",
+      "bytes": 315444
+    },
+    "desktop/resume-history.png": {
+      "sha256": "26fa9c15003164b5886c906737e6bc9552797a3dd9ea9464e2c75f1438653835",
+      "bytes": 286647
+    },
+    "desktop/turn1-reply-limit-window.png": {
+      "sha256": "0f4f6a59314e504335491f4f4b023c63fbe38772590a05b9960789c3fedf7ea3",
+      "bytes": 250981
+    },
+    "vscode/vs-attach/attach2.png": {
+      "sha256": "083a1ec467e774b93418e854e259d70ef7bec80742d3cabfeda866332d85e0fb",
+      "bytes": 46768
+    },
+    "vscode/vs-cancel/cancel.png": {
+      "sha256": "a97a803e0cd820a986da152abc00d6471707dfba62300cdbf4966f8d59ab28c3",
+      "bytes": 17014
+    },
+    "vscode/vs-cancel/cancel2.png": {
+      "sha256": "1b9b894bd32f27d0f25519df11e6705b8f45d5f8ae1faf0ce130569458d82c6e",
+      "bytes": 17025
+    },
+    "vscode/vs-restore/restored.png": {
+      "sha256": "ac7f5fa0fcb3a34c9720b63bb59bd17e8072311b01b1888e9c98cc9e45619c54",
+      "bytes": 149986
+    },
+    "vscode/vs-timeline/fix3.png": {
+      "sha256": "f75b4a8721ae11ac9dadb9a25a3017940db70b03e5b1befc96d661cba759aba2",
+      "bytes": 48237
+    },
+    "vscode/vs-timeline/fix5.png": {
+      "sha256": "e41117f6a471db22ca3fb716730a8790562ff8f42ec5b8f222930131d74eed0a",
+      "bytes": 51355
+    },
+    "vscode/vs-timeline/hi.png": {
+      "sha256": "0c92df16c0dc7848644006e53d3c7257cb514f52fc7c866ea2cc5aef85d2eb59",
+      "bytes": 33953
+    },
+    "vscode/vs-twotabs/tabA.png": {
+      "sha256": "29a5745e60af5099138dac893d554875712f3280d688c049c8f18c50f0c8b3f0",
+      "bytes": 37627
+    },
+    "vscode/vs-twotabs/tabB.png": {
+      "sha256": "344001fc352df358023544fa66efe9d021e21a8af28e4adc872e22b3bde26289",
+      "bytes": 43845
+    },
+    "vscode/vs-twotabs/window-with-title-icon.png": {
+      "sha256": "61cd0a0a1ca85d306675c05b85908968f6b7fc035837ee2990d7ddbca5a9c1a5",
+      "bytes": 142099
+    },
+    "vscode/vs-unknown/unknown.png": {
+      "sha256": "c6cd1b04523bab2861a3dd262dee3ded19094c67d1fd834673be1149a1350dfa",
+      "bytes": 40773
+    }
+  }
+}

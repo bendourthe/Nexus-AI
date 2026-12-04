@@ -1,0 +1,438 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-05T15:35:49.758Z",
+  "task": "T014",
+  "originalTaskId": "T002",
+  "requirements": [
+    "NI-1",
+    "DF-166",
+    "DF-205"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "Reuse existing composite core/root build and derived desktop projections; comprehensive binding contract with explicit exceptions and no unknown-family text-tool grammar inference."
+    },
+    "qualification": {
+      "owner": "T014",
+      "state": "observed",
+      "scope": "Eight assigned source/build/binding predicates observed at actual tsc/esbuild/public API/parser/default guarded-tool boundaries; this does not claim live model, packaged activation or installed native acceptance."
+    },
+    "globalAcceptance": {
+      "state": "OPEN",
+      "scope": "Original/native predicate states remain OPEN until final reconciliation; no later installed qualification was silently substituted for T014."
+    }
+  },
+  "source": {
+    "branch": "codex/v217-local-agent-completion",
+    "baseHead": "0ae0908d880bb4ae44ada2abb08fedd37cc97059",
+    "files": {
+      "core/registry/modelAliases.ts": "795c57989cc201cf55b0d85426c1ea00d07ec991e088a15c6e48cb71634e9ee1",
+      "tests/integration/catalog-binding-contract.test.ts": "ed5dc111a472c009b478012710ffbe3b0bc90fb10ffc6b89de8eec3f5b852799",
+      "docs/reference/model-acceptance.md": "2bcabb79d4d85e683fac1bd57394142fe28d2d9d9baaa0bb6a8f7116aec39245",
+      "tsconfig.json": "49ed8243eecf639289587a2e77b9beb821604099742ff2285a369b80c1c3301e",
+      "tsconfig.base.json": "b6869443f0ab75affc613962f3471898eaa6fc2d129971c14086b3ba4e6725b3",
+      "core/tsconfig.json": "f0627db4f7f1fe6ebc90f7fa5594e9bf90c2b6a39ef140d9a43158a759ecd632",
+      "core/registry/ModelCatalog.ts": "4b786b93b0a3d67b5323b5b759afd660409933036a37f07b7fdede749de6adcd",
+      "core/registry/models.json": "a487cc93028acfd892ef70b1d2a0cc81694d06e681068195648b81de3096170d",
+      "core/registry/catalog.json": "3ebf1e0df78657545384893c7caeaadfd6fd65b89f136e74928bb03e1da2f040",
+      "desktop/tsconfig.json": "763eabbbd5bc3b6b5fb1354cf33ec2da4bc1f64f8e68458b18a1016a511f5537",
+      "desktop/sidecar/src/coding/models.ts": "c0d72c21b4350058d5e8cd7e1abd540444a54c295d26901eaf885e0416b0d9d2",
+      "desktop/src/modules/coding/models.ts": "8c1fe14ca430631398faa015ad5f7af3a349534049719313f101b81cd9fc03d1",
+      "modules/coding/llm/parseAgentToolCalls.ts": "f022088f07692a651c690cb9d6951e2403b1b59bf0dbef1cb1d1dee69c894314"
+    },
+    "sidecarBundle": {
+      "path": "desktop/sidecar/dist/main.js",
+      "sha256": "ac12e7ede70dd3bbfcf5b3e3cba7b9d78f8f6bd6cae0991866d9174ae3289d27"
+    }
+  },
+  "implementation": {
+    "reuse": "Root already references composite core and npm build already runs tsc -b. Frontend and sidecar models already project ModelCatalog; no duplicate production mirror or workspace system was introduced.",
+    "change": "Unknown catalog-family projection keeps its existing Chat family/prompt shape but now uses toolFormat none rather than guessing llama3-json.",
+    "contract": {
+      "bindings": 20,
+      "catalogLlms": 17,
+      "explicitIntersection": 12,
+      "bindingOnly": [
+        "deepseek-coder:6.7b",
+        "hermes3:70b",
+        "hermes3:8b",
+        "llama3.1:8b",
+        "llama3.2:3b",
+        "llama3.3:70b",
+        "qwen2.5-coder:7b",
+        "qwen2.5:7b"
+      ],
+      "catalogOnly": [
+        "gemma-4-12b-it-gguf",
+        "gemma4:26b",
+        "gemma4:31b",
+        "gemma4:e2b",
+        "inkling-small"
+      ],
+      "semantics": "Compatibility bindings do not add installer entries. Known Gemma family projections remain unchanged. Inkling is deliberately unbound with no inferred text-tool codec. codingAvailable means explicit binding presence, not admission or tool capability; catalog intent and installed/runtime qualification remain distinct."
+    }
+  },
+  "predicateObservations": [
+    {
+      "address": "NI-1#predicate-1",
+      "requirementId": "NI-1",
+      "rawPredicateRef": "frozen-map#/requirements/155/acceptanceAssignments/0/predicate",
+      "rawPredicateSha256": "a9323188df8e7448e959b137752f47d7f4e1787aa89c21bc6e951e5cdf94e9aa",
+      "implementationOwner": "T014",
+      "implementationRole": "implementation-contract",
+      "qualificationOwner": "T014",
+      "finalByteOwner": null,
+      "interpretationRef": null,
+      "localImplementationExit": "Contract/control proof only; does not satisfy an assigned later installed/hardware predicate.",
+      "globalClosureRule": "Required acceptance remains unresolved until the designated qualification succeeds; original opt-in/retirement conditions govern interpretation.",
+      "state": "observed",
+      "evidence": "Forced build and compiled receipt plus complete-set integration controls; current source identities above."
+    },
+    {
+      "address": "NI-1#predicate-2",
+      "requirementId": "NI-1",
+      "rawPredicateRef": "frozen-map#/requirements/155/acceptanceAssignments/1/predicate",
+      "rawPredicateSha256": "daf51958d0377f1681c10e4a536338211c33e6af959657718c4341100349ac44",
+      "implementationOwner": "T014",
+      "implementationRole": "implementation-contract",
+      "qualificationOwner": "T014",
+      "finalByteOwner": null,
+      "interpretationRef": null,
+      "localImplementationExit": "Contract/control proof only; does not satisfy an assigned later installed/hardware predicate.",
+      "globalClosureRule": "Required acceptance remains unresolved until the designated qualification succeeds; original opt-in/retirement conditions govern interpretation.",
+      "state": "observed",
+      "evidence": "Forced build and compiled receipt plus complete-set integration controls; current source identities above."
+    },
+    {
+      "address": "DF-166#predicate-1",
+      "requirementId": "DF-166",
+      "rawPredicateRef": "frozen-map#/requirements/263/acceptanceAssignments/0/predicate",
+      "rawPredicateSha256": "13cb2165d4fea797ed16b26b60c8fe03fa30d8973fb995cc266437caa0674c11",
+      "implementationOwner": "T014",
+      "implementationRole": "implementation-contract",
+      "qualificationOwner": "T014",
+      "finalByteOwner": null,
+      "interpretationRef": null,
+      "localImplementationExit": "Contract/control proof only; does not satisfy an assigned later installed/hardware predicate.",
+      "globalClosureRule": "Required acceptance remains unresolved until the designated qualification succeeds; original opt-in/retirement conditions govern interpretation.",
+      "state": "observed",
+      "evidence": "Forced build and compiled receipt plus complete-set integration controls; current source identities above."
+    },
+    {
+      "address": "DF-166#predicate-2",
+      "requirementId": "DF-166",
+      "rawPredicateRef": "frozen-map#/requirements/263/acceptanceAssignments/1/predicate",
+      "rawPredicateSha256": "cb2195b0a73a9463275e8bd7e6c5c04dfadfd9574b32dd625bb19be29dd7ca8a",
+      "implementationOwner": "T014",
+      "implementationRole": "implementation-contract",
+      "qualificationOwner": "T014",
+      "finalByteOwner": null,
+      "interpretationRef": null,
+      "localImplementationExit": "Contract/control proof only; does not satisfy an assigned later installed/hardware predicate.",
+      "globalClosureRule": "Required acceptance remains unresolved until the designated qualification succeeds; original opt-in/retirement conditions govern interpretation.",
+      "state": "observed",
+      "evidence": "Forced build and compiled receipt plus complete-set integration controls; current source identities above."
+    },
+    {
+      "address": "DF-166#predicate-3",
+      "requirementId": "DF-166",
+      "rawPredicateRef": "frozen-map#/requirements/263/acceptanceAssignments/2/predicate",
+      "rawPredicateSha256": "daf51958d0377f1681c10e4a536338211c33e6af959657718c4341100349ac44",
+      "implementationOwner": "T014",
+      "implementationRole": "implementation-contract",
+      "qualificationOwner": "T014",
+      "finalByteOwner": null,
+      "interpretationRef": null,
+      "localImplementationExit": "Contract/control proof only; does not satisfy an assigned later installed/hardware predicate.",
+      "globalClosureRule": "Required acceptance remains unresolved until the designated qualification succeeds; original opt-in/retirement conditions govern interpretation.",
+      "state": "observed",
+      "evidence": "Forced build and compiled receipt plus complete-set integration controls; current source identities above."
+    },
+    {
+      "address": "DF-205#predicate-1",
+      "requirementId": "DF-205",
+      "rawPredicateRef": "frozen-map#/requirements/313/acceptanceAssignments/0/predicate",
+      "rawPredicateSha256": "4d8ea6a9fe897da54746443c6e7af7d52684963ce13669f5415a6dacee8cd0f2",
+      "implementationOwner": "T014",
+      "implementationRole": "implementation-contract",
+      "qualificationOwner": "T014",
+      "finalByteOwner": null,
+      "interpretationRef": null,
+      "localImplementationExit": "Contract/control proof only; does not satisfy an assigned later installed/hardware predicate.",
+      "globalClosureRule": "Required acceptance remains unresolved until the designated qualification succeeds; original opt-in/retirement conditions govern interpretation.",
+      "state": "observed",
+      "evidence": "Forced build and compiled receipt plus complete-set integration controls; current source identities above."
+    },
+    {
+      "address": "DF-205#predicate-2",
+      "requirementId": "DF-205",
+      "rawPredicateRef": "frozen-map#/requirements/313/acceptanceAssignments/1/predicate",
+      "rawPredicateSha256": "467d1db85507a4d4605c850079733291b0f694ba532e86ccb135114d81eda5f9",
+      "implementationOwner": "T014",
+      "implementationRole": "implementation-contract",
+      "qualificationOwner": "T014",
+      "finalByteOwner": null,
+      "interpretationRef": null,
+      "localImplementationExit": "Contract/control proof only; does not satisfy an assigned later installed/hardware predicate.",
+      "globalClosureRule": "Required acceptance remains unresolved until the designated qualification succeeds; original opt-in/retirement conditions govern interpretation.",
+      "state": "observed",
+      "evidence": "Forced build and compiled receipt plus complete-set integration controls; current source identities above."
+    },
+    {
+      "address": "DF-205#predicate-3",
+      "requirementId": "DF-205",
+      "rawPredicateRef": "frozen-map#/requirements/313/acceptanceAssignments/2/predicate",
+      "rawPredicateSha256": "daf51958d0377f1681c10e4a536338211c33e6af959657718c4341100349ac44",
+      "implementationOwner": "T014",
+      "implementationRole": "implementation-contract",
+      "qualificationOwner": "T014",
+      "finalByteOwner": null,
+      "interpretationRef": null,
+      "localImplementationExit": "Contract/control proof only; does not satisfy an assigned later installed/hardware predicate.",
+      "globalClosureRule": "Required acceptance remains unresolved until the designated qualification succeeds; original opt-in/retirement conditions govern interpretation.",
+      "state": "observed",
+      "evidence": "Forced build and compiled receipt plus complete-set integration controls; current source identities above."
+    }
+  ],
+  "checks": {
+    "tests": {
+      "binding-green": {
+        "path": "C:/Users/bdour/AppData/Local/Temp/v217-t014-binding-green.json",
+        "sha256": "92a6692eb78dcd2694a269bb5703615a2d178e73f62db0f50570c6b361b56a9d",
+        "passed": 52,
+        "failed": 0,
+        "processExit": 0
+      },
+      "activation-controls": {
+        "path": "C:/Users/bdour/AppData/Local/Temp/v217-t014-activation-controls.json",
+        "sha256": "068909a39842a949841d9c9cea7c88874fc3b4bb85625aa030d04d6930a0db32",
+        "passed": 81,
+        "failed": 0,
+        "processExit": 0
+      },
+      "desktop-models": {
+        "path": "C:/Users/bdour/AppData/Local/Temp/v217-t014-desktop-models.json",
+        "sha256": "545604f88b83a70edf9a91f6defefbf358f01fa2c08f4f7edc16ffd4e1e7b251",
+        "passed": 91,
+        "failed": 0,
+        "processExit": 0
+      }
+    },
+    "redControl": {
+      "path": "C:/Users/bdour/AppData/Local/Temp/v217-t014-binding-red.json",
+      "sha256": "eef8db981ac103c0ada1660b17811734d5f357356f31e109f9dd4505ce8dd1df",
+      "failed": 2,
+      "passed": 19,
+      "reason": "Real resolver/parser returned llama3-json for unbound Inkling before the fallback correction."
+    },
+    "build": {
+      "emittedPaths": 1192,
+      "coreEmits": 579,
+      "duplicates": [],
+      "coreBeforeRoot": true,
+      "extensionEntryPresent": true,
+      "rootExit": 0,
+      "desktopTypeExit": 0,
+      "sidecarExit": 0,
+      "webExit": 0
+    },
+    "architecture": {
+      "errors": 0,
+      "warnings": 17,
+      "exit": 0
+    },
+    "nexusCheck": {
+      "focusedAndTautologicalRules": 0,
+      "exit": 0
+    },
+    "eslint": {
+      "scope": "Root project does not match core files and ignores tests; the exploratory command reported two ignored-file warnings, not a lint pass. Both TypeScript builds and meaningful controls passed; lint ownership/configuration was not changed."
+    },
+    "diffCheckExit": 0,
+    "fullSweeps": "Most recent full suites/coverage are the exact phase-2 checkpoint 0ae0908d; not claimed as current whole-tree runs after this T014 change. Phase-3 stabilization will rerun appropriate broad checks.",
+    "warnings": "Existing Vite dependency annotation and large-chunk warnings remain visible; no limits or warning suppression changed."
+  },
+  "functional": {
+    "receipt": "C:/Users/bdour/AppData/Local/Temp/v217-t014-compiled-receipt.json",
+    "sha256": "73ca394d98650c8b21ee5a6fcff8114d168da047416f352e6536f9b3152fac71",
+    "build": {
+      "emittedPaths": 1192,
+      "coreEmits": 579,
+      "duplicates": [],
+      "coreBeforeRoot": true,
+      "extensionEntryPresent": true
+    },
+    "controls": [
+      {
+        "model": "inkling-small",
+        "codec": "none",
+        "providerCalls": 1,
+        "approvals": 0,
+        "toolCalls": 0,
+        "finishReason": "done"
+      },
+      {
+        "model": "gemma4:e4b",
+        "codec": "gemma4-xml",
+        "providerCalls": 2,
+        "approvals": 1,
+        "toolCalls": 1,
+        "finishReason": "done"
+      }
+    ],
+    "catalogResolution": [
+      {
+        "catalogId": "lfm2.5:2.6b",
+        "runtimeId": "hf.co/LiquidAI/LFM2.5-2.6B-GGUF:Q4_K_M",
+        "explicitBinding": "lfm2.5:2.6b",
+        "codec": "lfm-pythonic",
+        "codingAvailable": true,
+        "catalogAgentic": true
+      },
+      {
+        "catalogId": "minicpm5:2b",
+        "runtimeId": "hf.co/openbmb/MiniCPM5-2B-GGUF:Q4_K_M",
+        "explicitBinding": "minicpm5:2b",
+        "codec": "none",
+        "codingAvailable": true,
+        "catalogAgentic": false
+      },
+      {
+        "catalogId": "qwen3.5:9b",
+        "runtimeId": "qwen3.5:9b",
+        "explicitBinding": "qwen3.5:9b",
+        "codec": "qwen-json",
+        "codingAvailable": true,
+        "catalogAgentic": true
+      },
+      {
+        "catalogId": "qwen3.5:4b",
+        "runtimeId": "qwen3.5:4b",
+        "explicitBinding": "qwen3.5:4b",
+        "codec": "qwen-json",
+        "codingAvailable": true,
+        "catalogAgentic": true
+      },
+      {
+        "catalogId": "gpt-oss:20b",
+        "runtimeId": "gpt-oss:20b",
+        "explicitBinding": "gpt-oss:20b",
+        "codec": "llama3-json",
+        "codingAvailable": true,
+        "catalogAgentic": true
+      },
+      {
+        "catalogId": "qwen3-coder:30b",
+        "runtimeId": "qwen3-coder:30b",
+        "explicitBinding": "qwen3-coder:30b",
+        "codec": "qwen-json",
+        "codingAvailable": true,
+        "catalogAgentic": true
+      },
+      {
+        "catalogId": "nemotron-lightning:30b-a3b",
+        "runtimeId": "nemotron-3.5-lightning:30b",
+        "explicitBinding": "nemotron-lightning:30b-a3b",
+        "codec": "qwen-json",
+        "codingAvailable": true,
+        "catalogAgentic": true
+      },
+      {
+        "catalogId": "nemotron-lightning:30b-a3b-offload",
+        "runtimeId": "nemotron-3.5-lightning:30b",
+        "explicitBinding": "nemotron-lightning:30b-a3b-offload",
+        "codec": "qwen-json",
+        "codingAvailable": true,
+        "catalogAgentic": true
+      },
+      {
+        "catalogId": "lfm2.5:24b-a2b",
+        "runtimeId": "hf.co/LiquidAI/LFM2.5-24B-A2B-GGUF:QAD-Q4_0",
+        "explicitBinding": "lfm2.5:24b-a2b",
+        "codec": "lfm-pythonic",
+        "codingAvailable": true,
+        "catalogAgentic": true
+      },
+      {
+        "catalogId": "muse-glimmer:30b-dynamic",
+        "runtimeId": "hf.co/meta-models/Muse-Glimmer-30B-GGUF:K-Quant-Dynamic",
+        "explicitBinding": "muse-glimmer:30b-dynamic",
+        "codec": "llama3-json",
+        "codingAvailable": true,
+        "catalogAgentic": true
+      },
+      {
+        "catalogId": "muse-glimmer:30b",
+        "runtimeId": "hf.co/meta-models/Muse-Glimmer-30B-GGUF:K-Quant-17GB",
+        "explicitBinding": "muse-glimmer:30b",
+        "codec": "llama3-json",
+        "codingAvailable": true,
+        "catalogAgentic": true
+      },
+      {
+        "catalogId": "inkling-small",
+        "runtimeId": "inkling-small",
+        "explicitBinding": null,
+        "codec": "none",
+        "codingAvailable": false,
+        "catalogAgentic": true
+      },
+      {
+        "catalogId": "gemma4:31b",
+        "runtimeId": "gemma4:31b",
+        "explicitBinding": null,
+        "codec": "gemma4-xml",
+        "codingAvailable": false,
+        "catalogAgentic": true
+      },
+      {
+        "catalogId": "gemma4:26b",
+        "runtimeId": "gemma4:26b",
+        "explicitBinding": null,
+        "codec": "gemma4-xml",
+        "codingAvailable": false,
+        "catalogAgentic": true
+      },
+      {
+        "catalogId": "gemma-4-12b-it-gguf",
+        "runtimeId": "gemma4:12b",
+        "explicitBinding": null,
+        "codec": "gemma4-xml",
+        "codingAvailable": false,
+        "catalogAgentic": true
+      },
+      {
+        "catalogId": "gemma4:e4b",
+        "runtimeId": "gemma4:e4b",
+        "explicitBinding": "gemma4:e4b",
+        "codec": "gemma4-xml",
+        "codingAvailable": true,
+        "catalogAgentic": true
+      },
+      {
+        "catalogId": "gemma4:e2b",
+        "runtimeId": "gemma4:e2b",
+        "explicitBinding": null,
+        "codec": "gemma4-xml",
+        "codingAvailable": false,
+        "catalogAgentic": true
+      }
+    ],
+    "provider": "Controlled in-process LLM using actual compiled HeadlessAgentSession/default guarded tools, no live model inference.",
+    "open": "No installed extension/native window, screenshot, GPU/model qualification or raw native-tool admission claim."
+  },
+  "scope": {
+    "paidCalls": 0,
+    "modelsPulled": 0,
+    "modelAdmissions": 0,
+    "modelOrInferenceDefaultsChanged": 0,
+    "runtimeSettingsAdded": 0,
+    "globalHooksOrKeysChanged": 0,
+    "remoteCIOrPublication": 0,
+    "signedApprovalEdits": 0,
+    "devlogTouched": false
+  },
+  "constructionDebt": "Two-line tool-codec fallback correction and a complete-set contract test; reuse current build/projection systems."
+}

@@ -1,0 +1,335 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-13T05:37:39.373482Z",
+  "task": "T069",
+  "requirements": [
+    "DF-177",
+    "DF-178",
+    "DF-229",
+    "DF-231"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "Every admitted image mode reaches the managed Python loader on the real path: SDXL txt2img/img2img/inpaint/outpaint, SANA 1.6B 2K and SANA Sprint txt2img with their DC-AE VAE and flow schedulers; LoRA and ControlNet payloads are applied or refused with a typed reason; cancel stops sampling on the GPU; the studios render against the saved tier override."
+    },
+    "qualification": {
+      "state": "live-gpu-observed",
+      "owner": "T069",
+      "host": "Windows 11, NVIDIA GeForce RTX 3080 Ti Laptop GPU 16 GB, installed media runtime (torch 2.5.1+cu121, diffusers 0.36.0)",
+      "laterQualificationOwners": [
+        "T075",
+        "T081",
+        "T124",
+        "T131"
+      ]
+    },
+    "originalAcceptance": {
+      "state": "OPEN",
+      "note": "DF-177 names SDXL Turbo / SDXL 1.0 base and a 30 s SDXL Turbo timing on an RTX 4070; neither family is admitted and none was substituted. ControlNet effect is unqualified (no ControlNet weights installed; SANA ControlNets gated, BG-6, owner T075). SANA INT4 is not runnable (owner decision, see blockers). Installed-app qualification stays with later owners."
+    }
+  },
+  "before": [
+    "inpaint and outpaint raised 'weights path is not wired' on every model",
+    "loras and controlNet were parsed and then ignored, so a requested LoRA silently did nothing",
+    "a cancelled image job kept sampling on the GPU to the end while the queue showed it cancelled",
+    "App passed classifyDiffusionTier(VRAM) to the studios; the saved nexus.diffusion.tierOverride never reached them",
+    "SANA INT4 reported the generic model-layout-invalid"
+  ],
+  "design": {
+    "inpaint": "AutoPipelineForInpainting.from_pipe over the SDXL text pipe; the mask is the alpha channel of the painted canvas (alpha > 0) or the luminance of an opaque segmentation mask; runs at the source size; the result is composited over the source through a softened mask so unmasked pixels are the original bytes",
+    "outpaint": "canvas widened toward left/right/top/bottom by the requested pixels rounded up to a multiple of 8, the new strip seeded by stretching the source edge, the mask reaching an 8-32 px band back into the source, strength 1.0",
+    "sana": "SanaPipeline / SanaSprintPipeline from the model directory: AutoencoderDC (DC-AE) VAE; 2K uses DPMSolverMultistepScheduler with flow_prediction, use_flow_sigmas, flow_shift 3.0 (Flow-DPM-Solver); Sprint uses SCMScheduler (trigflow). SANA inpaint/outpaint refuse with mode-unsupported before any load",
+    "lora": "<models_root>/loras/<id>.safetensors loaded with load_lora_weights(local_files_only=True) and set_adapters weights; weight 0 is not loaded; typed lora-missing, lora-backend-missing (peft absent), lora-unsupported (SANA)",
+    "controlNet": "ControlNetModel (SDXL) or SanaControlNetModel from the ControlNet's own installer weights directory with local_files_only, paired with the StableDiffusionXLControlNet{,Img2Img,Inpaint}Pipeline or SanaControlNetPipeline; conditioning resized to the run size; typed controlnet-missing and preprocessor-unavailable",
+    "cancel": "generation.queue.cancel aborts the job signal; the sidecar forwards job.cancel to the Python runtime, answered on the reader thread; the step callback raises JobCancelled at the next step and a check after load stops before sampling; the runner sweeps VRAM after the exception's traceback is released",
+    "runtime": "peft==0.17.1 pinned in runtimes/diffusion/runtime-lock.json and scripts/installer/build/versions.lock.json (pure Python; every dependency already in the runtime). Existing installs gain it through the Settings media-runtime repair; until then a LoRA request fails with lora-backend-missing",
+    "tier": "useDiffusionTier: resolveDiffusionTier(VRAM, saved override), re-read on route change; an unknown stored tier or a failed read falls back to the detected tier",
+    "pythonProcess": "DF-178: the Node sidecar spawns `python -m runtimes.diffusion.main` from the installer-provisioned venv (ChildProcessDiffusionRuntime behind RepairAwareDiffusionRuntime); production never sets NEXUS_DIFFUSION_INMEMORY; the Tauri shell's kill_tree uses taskkill /T /F so the grandchild ends with the app",
+    "int4": "sana-1.6b-int4 ships only the SVDQuant transformer; it needs the nunchaku kernels plus a SANA text encoder and VAE, so it refuses with int4-runtime-missing before loading"
+  },
+  "verification": {
+    "method": "built desktop sidecar (desktop/sidecar/dist/main.js on the installer Node) with a disposable home; it spawned the installed venv Python on this worktree's runtimes; weights were hard links to ~/.nexus/models/weights in a disposable models root; peft from a scratch overlay (installed venv unmodified); outputs measured from their pixels",
+    "pythonChild": [
+      {
+        "pid": 36332,
+        "name": "python.EXE",
+        "cmd": "C:\\Users\\bdour\\AppData\\Local\\Nexus\\python\\venv\\Scripts\\python.exe -m runtimes.diffusion.main"
+      }
+    ],
+    "jobs": {
+      "sdxl-realvis-txt2img": {
+        "ms": 39425,
+        "maxStep": 25,
+        "totalSteps": 25,
+        "stages": [
+          null,
+          "loading",
+          "generating"
+        ]
+      },
+      "sdxl-realvis-inpaint": {
+        "ms": 23765,
+        "maxStep": 21,
+        "totalSteps": 25,
+        "stages": [
+          "loading",
+          null,
+          "generating"
+        ]
+      },
+      "sdxl-realvis-outpaint-right": {
+        "ms": 34689,
+        "maxStep": 25,
+        "totalSteps": 25,
+        "stages": [
+          "loading",
+          null,
+          "generating"
+        ]
+      },
+      "sdxl-juggernaut-img2img": {
+        "ms": 22064,
+        "maxStep": 15,
+        "totalSteps": 25,
+        "stages": [
+          "loading",
+          null,
+          "generating"
+        ]
+      },
+      "sdxl-juggernaut-txt2img": {
+        "ms": 26011,
+        "maxStep": 25,
+        "totalSteps": 25,
+        "stages": [
+          "loading",
+          null,
+          "generating"
+        ]
+      },
+      "sana-2k-txt2img": {
+        "ms": 42184,
+        "maxStep": 20,
+        "totalSteps": 20,
+        "stages": [
+          "loading",
+          null,
+          "generating"
+        ]
+      },
+      "sana-sprint-txt2img": {
+        "ms": 13412,
+        "maxStep": 2,
+        "totalSteps": 2,
+        "stages": [
+          "loading",
+          null,
+          "generating"
+        ]
+      },
+      "sana-int4-txt2img": {
+        "ms": 824,
+        "maxStep": 0,
+        "totalSteps": null,
+        "stages": [],
+        "error": "image runtime is not ready: int4-runtime-missing: sana-1.6b-int4 needs the nunchaku INT4 runtime and a SANA text encoder and VAE, which this install does not include. Pick SANA 1.6B 2K or SANA Sprint."
+      },
+      "sana-2k-inpaint": {
+        "ms": 906,
+        "maxStep": 0,
+        "totalSteps": null,
+        "stages": [],
+        "error": "image runtime is not ready: mode-unsupported: sana-1.6b-2k has no inpaint pipeline. Pick an SDXL model such as RealVisXL or Juggernaut XL."
+      },
+      "lora-weight-1": {
+        "ms": 14647,
+        "maxStep": 20,
+        "totalSteps": 20,
+        "stages": [
+          "loading",
+          null,
+          "generating"
+        ]
+      },
+      "lora-missing": {
+        "ms": 5675,
+        "maxStep": 0,
+        "totalSteps": null,
+        "stages": [
+          "loading",
+          null
+        ],
+        "error": "image runtime is not ready: lora-missing: LoRA lora:not-installed is not installed under C:\\Users\\bdour\\AppData\\Local\\Temp\\claude\\981517b6c57541ea\\ca66d0b8-7a46-41f1-ae97-219b55728f84\\scratchpad\\t069\\models\\loras"
+      },
+      "controlnet-missing": {
+        "ms": 948,
+        "maxStep": 0,
+        "totalSteps": null,
+        "stages": [
+          "loading"
+        ],
+        "error": "image runtime is not ready: controlnet-missing: ControlNet controlnet-sdxl-canny is not installed at C:\\Users\\bdour\\AppData\\Local\\Temp\\claude\\981517b6c57541ea\\ca66d0b8-7a46-41f1-ae97-219b55728f84\\scratchpad\\t069\\models\\weights\\controlnet-sdxl-canny"
+      },
+      "after-cancel-txt2img": {
+        "ms": 14235,
+        "maxStep": 2,
+        "totalSteps": 2,
+        "stages": [
+          "loading",
+          "generating",
+          null
+        ]
+      }
+    },
+    "pixels": {
+      "sha256": {
+        "sdxl-realvis-txt2img": "591f3ef0324f6fffff91190fbd2827d00ddebf6f3cb8ab4639965bec420e9642",
+        "sdxl-realvis-inpaint": "dbef71a96c5c11cee9a0ff43252e439c9ed73bb872580d909f0c7876b7353e03",
+        "sdxl-realvis-outpaint-right": "d2e91e4e9b8a6871ccdf05ee282b6e936631f8866d425898d354ecfd8da00bba",
+        "sdxl-juggernaut-img2img": "3307a9256d0643c387a1d0dedc4a18c340883bc38f86518390bb934df180e534",
+        "sdxl-juggernaut-txt2img": "67f1354d68a6115a2ca1b94d37d9ede27253340e00f2a28d266c9ae4cbcd2b9a",
+        "sana-2k-txt2img": "91169186267233e0e935ace2deff8153cd95ce5a2ed55ad11debb90de2640e4a",
+        "sana-sprint-txt2img": "346ded0ff5db2978845998751ad8a30115556c687ce703ba1b36cf35cbbb4d69",
+        "sana-int4-txt2img": null,
+        "sana-2k-inpaint": null,
+        "lora-none": "89c13a3372324023fda32ae905a402aac99557c06ad2fb7e1ace4af155e63702",
+        "lora-weight-0": "d67850928e7e7454d8cb85fef6bff832f530259c46f22e03feedcd8ffc34909a",
+        "lora-weight-1": "269ef08b05455a76dedbc2fb617775a35db914e9c3fa5bae4040fb2f1ddf1908",
+        "lora-missing": null,
+        "controlnet-missing": null,
+        "cancel-mid-sampling": null,
+        "after-cancel-txt2img": "b70b969c43de3b731916170906616b8591016ee7ee1952335dde59057e742ed3"
+      },
+      "inpaint": {
+        "size": [
+          1024,
+          1024
+        ],
+        "outsideMaskIdenticalFraction": 1.0,
+        "insideMaskMeanAbsDiff": 19.24758029513889,
+        "outsideMaskMeanAbsDiff": 0.0
+      },
+      "outpaint": {
+        "size": [
+          1280,
+          1024
+        ],
+        "keptRegionIdenticalFraction": 1.0,
+        "newStripStd": 44.02830820128196,
+        "newStripVsEdgeStretchMeanAbsDiff": 44.300376892089844
+      },
+      "img2img": {
+        "meanAbsDiffVsSource": 32.88891887664795
+      },
+      "lora": {
+        "weight0VsNoneMeanAbsDiff": 5.726615623191551,
+        "weight0IdenticalToNone": false,
+        "weight1VsNoneMeanAbsDiff": 29.099752920645255
+      },
+      "nonBlank": {
+        "sana-2k-txt2img": {
+          "size": [
+            1024,
+            1024
+          ],
+          "std": 80.01770479715941
+        },
+        "sana-sprint-txt2img": {
+          "size": [
+            1024,
+            1024
+          ],
+          "std": 58.902782075581726
+        },
+        "sdxl-juggernaut-txt2img": {
+          "size": [
+            1024,
+            1024
+          ],
+          "std": 44.46240624798485
+        },
+        "after-cancel-txt2img": {
+          "size": [
+            1024,
+            1024
+          ],
+          "std": 59.42101878516675
+        }
+      }
+    },
+    "loraZeroWeight": {
+      "first": "PEFT at scaling 0.0 (verified in-process) still changed the picture: mean abs diff 5.73 vs no LoRA, while two no-LoRA runs were bit-identical",
+      "afterFix": "weight-0 entries are not loaded; lora-weight-0 is bit-identical to lora-none (mean abs diff 0.0)"
+    },
+    "cancel": {
+      "first": {
+        "ms": 30830,
+        "maxStep": 5,
+        "totalSteps": 60,
+        "stages": [
+          "loading",
+          null,
+          "generating"
+        ],
+        "error": "no terminal event",
+        "cancelSentAt": 10550,
+        "stepsAfterCancel": [],
+        "gpu": {
+          "beforeJobMiB": 316,
+          "afterCancelMiB": 7306
+        }
+      },
+      "afterSweepFix": {
+        "ms": 28742,
+        "maxStep": 5,
+        "totalSteps": 60,
+        "stages": [
+          "loading",
+          null,
+          "generating"
+        ],
+        "error": "no terminal event",
+        "cancelSentAt": 8498,
+        "stepsAfterCancel": [],
+        "gpu": {
+          "beforeJobMiB": 240,
+          "afterCancelMiB": 240
+        }
+      },
+      "note": "steps stopped at the cancel (no step after it); the queue owns the terminal state and publishes no late output; the runtime stayed healthy and the next job completed"
+    },
+    "orphans": {
+      "pythonAliveAfterSidecarStop": [],
+      "gpuAfterStopMiB": 0
+    },
+    "tests": [
+      "python -m pytest tests/python/diffusion -q: 254 passed",
+      "desktop: tests/use-diffusion-tier.test.tsx, tests/App.test.tsx, tests/generation-queue-handlers.test.ts (job.cancel forwarded) passed",
+      "scripts/installer: tests/test_media_runtime_contract.py, tests/test_voice_runtime_provisioning.py passed"
+    ]
+  },
+  "blockers": [
+    "SANA INT4: owner decision between adding the nunchaku native CUDA wheel to the runtime lock with components borrowed from sana-1.6b-2k, or withdrawing INT4 in T075 (recommended)",
+    "peft lock pin reaches existing installs only through a media-runtime repair",
+    "ControlNet effect unqualified until installed ControlNet weights exist (T075)"
+  ],
+  "source": {
+    "baseHead": "29f2c4af96b65905b1437d86c6150bafb892d93a",
+    "files": {
+      "runtimes/diffusion/pipelines/real_execute.py": "beb3840756cfe06f4da675cffbfc0241564c36069f1e7a877dcfde959df9dfe7",
+      "runtimes/diffusion/pipelines/base.py": "29302d3d9fff69b98824fda2cff61aba29d0f95d56f24485e9833a5fc3d1db18",
+      "runtimes/diffusion/main.py": "16ccc98d56f1d3daca24f4855b976def96839e496e1637ffbae0689f6e87da8a",
+      "runtimes/diffusion/requirements.txt": "270bbd60f4da36d46e0a586a43921f6e75e480d26e6a7318f7a2f015c6c48dd4",
+      "runtimes/diffusion/runtime-lock.json": "0bd7889b972ac1207a96fe58561db51d7f0f32ddf921b2c2db94471db55f8638",
+      "scripts/installer/build/versions.lock.json": "40d818fb4618a6fcc0c07b0ed005f2b3da0042a9ee2f437d862aa2a17872dd74",
+      "desktop/sidecar/src/handlers.ts": "311290ceac2b2f076b78bc797c5dd98c401ba159e1c5e98aef5ca7fabf54f9c7",
+      "desktop/src/App.tsx": "01cf967a2d41338fc0c5ea9068c63796308246c7f949db2c2b08618c7f8db6a7",
+      "desktop/src/shared/studio/useDiffusionTier.ts": "43e440ada57981747b6228b499e1ab79214a4643b15db4f26aacd6b8dee48abb",
+      "tests/python/diffusion/test_real_execute_modes.py": "105c3fe158baaaa10627183755e956f06d8544f0d3acf2e9087a079a8f687809",
+      "desktop/tests/use-diffusion-tier.test.tsx": "8f09924b9af46ef5eeb5ba15f119b7257b7ac0060a0ff157c0fc82724535c0ed",
+      "desktop/tests/generation-queue-handlers.test.ts": "31ba0be6a8d9bcf16aa4ca389bd709171ea38e69b9495a5fc06a961f67fd2457"
+    }
+  }
+}

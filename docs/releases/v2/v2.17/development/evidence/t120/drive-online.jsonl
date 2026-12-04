@@ -1,0 +1,11 @@
+{"at":"2026-11-30T04:06:12.351Z","leg":"chat","ok":true,"ms":0,"reply":"Hello, how can I help?"}
+{"at":"2026-11-30T04:06:18.928Z","leg":"mermaid","ok":true,"ms":0,"rendered":true,"nodes":2,"text":"#nexus-mermaid-siu6tqz8{font-family:\"trebuchet ms\",verdana,arial,sans-serif;font"}
+{"at":"2026-11-30T04:07:04.311Z","leg":"agent","ok":true,"ms":0,"approvals":0,"tools":1,"reply":"This folder exists to allow the Nexus agent to read one file during the T120 egress observation."}
+{"at":"2026-11-30T04:07:08.877Z","leg":"ocr","ok":true,"ms":0,"text":"Invoice 4471: total 128.50 EUR Due date: 12 December 2026"}
+{"at":"2026-11-30T04:07:17.375Z","leg":"stt","ok":true,"ms":0,"transcript":"[origin:stt_transcript]\nThe quick brown fox jumps over the lazy dog. Nexus runs offline."}
+{"at":"2026-11-30T04:07:32.386Z","leg":"tts","ok":false,"ms":15010,"error":"Error: evaluate failed"}
+{"at":"2026-11-30T04:07:32.392Z","leg":"tuning-status","ok":true,"ms":0,"supported":false,"reason":"Fine-tuning needs at least 16 GB VRAM (this host reports 0 GB).","provisionStatus":"pending"}
+{"at":"2026-11-30T04:08:20.378Z","leg":"controlnet-canny","ok":true,"ms":0,"kind":"complete","outputPath":"C:\\NexusT9\\home\\.nexus\\generations\\images\\73e5bd129089e789cccfae8695885314d9e34a59d5b1e05a1c8982060c1d4240.png","pngBytes":1966984}
+{"at":"2026-11-30T04:08:22.972Z","leg":"controlnet-pose","ok":true,"ms":0,"kind":"error","errorKind":"preprocessor-unavailable","message":"image runtime is not ready: preprocessor-unavailable: pose: no pose estimator is installed in this media runtime; supply a ready pose map with preprocessor 'none'","pngBytes":0}
+{"at":"2026-11-30T04:08:25.530Z","leg":"controlnet-depth","ok":true,"ms":0,"kind":"error","errorKind":"preprocessor-unavailable","message":"image runtime is not ready: preprocessor-unavailable: depth: no depth estimator is installed in this media runtime; supply a ready depth map with preprocessor 'none'","pngBytes":0}
+{"at":"2026-11-30T04:09:21.043Z","leg":"video","ok":true,"ms":0,"kind":"complete","outputPath":"C:\\NexusT9\\home\\.nexus\\outputs\\videos\\video-mx2qzx6n-1.mp4","pngBytes":0}

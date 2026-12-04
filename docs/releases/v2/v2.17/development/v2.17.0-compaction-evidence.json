@@ -1,0 +1,210 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-06T16:32:24.602Z",
+  "task": "T035",
+  "requirements": [
+    "DF-138"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "Connect production Chat controls to the T022 atomic transcript owner; durable snapshots/undo, revision conflicts, committed UI rows and refreshed live provider history."
+    },
+    "qualification": {
+      "state": "local-boundaries-observed",
+      "owner": "T035",
+      "laterQualificationOwners": [
+        "T117",
+        "T131"
+      ],
+      "scope": "Actual SQLite UI component controls and production sidecar public IPC/provider wire across restart, rollback and undo. Joint content-search qualification follows the later chatsearch implementation."
+    },
+    "originalAcceptance": {
+      "state": "OPEN",
+      "assignments": [
+        {
+          "address": "DF-138#predicate-1",
+          "implementationOwner": "T035",
+          "qualificationOwner": "T117",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-138#predicate-2",
+          "implementationOwner": "T035",
+          "qualificationOwner": "T117",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-138#predicate-3",
+          "implementationOwner": "T035",
+          "qualificationOwner": "T117",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-138#predicate-4",
+          "implementationOwner": "T035",
+          "qualificationOwner": "T117",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-138#predicate-5",
+          "implementationOwner": "T035",
+          "qualificationOwner": "T117",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        }
+      ]
+    }
+  },
+  "source": {
+    "head": "0ae0908d880bb4ae44ada2abb08fedd37cc97059",
+    "uncommittedSource": true,
+    "files": [
+      {
+        "path": "desktop/src/modules/chat/ChatPage.tsx",
+        "sha256": "e81ee8fc05fd62e1d18af22ccdcb03ec47510dfab74fa53a9357460f14dcfdcb"
+      },
+      {
+        "path": "desktop/src/modules/chat/chatExplorerClient.ts",
+        "sha256": "0b75b4f95c272e38351d8af38d6f98029e742745df4f5b619143c54daf17a463"
+      },
+      {
+        "path": "desktop/src/modules/chat/ipcChatExplorerClient.ts",
+        "sha256": "258cacd1c593e0eb4d660651aecaa8c01dfb7f0122a541535f2e481ac0bca7d4"
+      },
+      {
+        "path": "desktop/sidecar/src/chat/sessionManager.ts",
+        "sha256": "1ca873750baafa85480402ebb9de3e08d75a73d5a5c93ec8de2bf9c873657909"
+      },
+      {
+        "path": "desktop/sidecar/src/handlers.ts",
+        "sha256": "e52a79a8918c200cd377aef86c4ac154cb69a20df3ab37cdca383bf76a640fc6"
+      },
+      {
+        "path": "modules/chat/storage/ChatExplorerStore.ts",
+        "sha256": "42400f26ec533e825574d01534c68a043e600a78529b8ca59568675a00f8e501"
+      },
+      {
+        "path": "modules/chat/storage/ChatExplorerStore.types.ts",
+        "sha256": "5a54d27554441d5ad7bff976d86a7a178bbe9522b0e32085170631696b34d46a"
+      },
+      {
+        "path": "core/chat/transcript.ts",
+        "sha256": "2e9c84c72c1d13fa5ba8e0a6082d8279db1089d64911d98519a1565e16143b73"
+      },
+      {
+        "path": "core/chat/compactionSnapshot.ts",
+        "sha256": "836e3c8e1d60a7d02f39e9b70b996c17434a48e93a1cfee2afc416f305ac2093"
+      },
+      {
+        "path": "desktop/tests/ChatPage.compaction.test.tsx",
+        "sha256": "56b5c793fe20a156ed7ada87339de7a5ef5b272393b867dd6e1a8a07350d07d2"
+      },
+      {
+        "path": "desktop/tests/compaction-runtime.test.ts",
+        "sha256": "17188df078a3df2b6ee2e79025238f1d1eb830c913bf03db5dfff1a8a1d1fe1a"
+      },
+      {
+        "path": "tests/integration/chat/transcript-revisions.test.ts",
+        "sha256": "dab0b3f32a74d4ef9aff77589c33daf919606205798cd39c45411ca45faf0f19"
+      }
+    ],
+    "observedArtifacts": [
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/desktop/sidecar/dist/main.js",
+        "sha256": "588a823f14c899c78143baac6e7957d58791b9413d7e24bb04782d69085f17dd"
+      },
+      {
+        "path": "C:/Users/bdour/AppData/Local/Nexus/runtime/node/node.exe",
+        "sha256": "7447c4ece014aa41fb2ff866c993c708e5a8213a00913cc2ac5049ea3ffc230d"
+      }
+    ]
+  },
+  "implementation": {
+    "storage": "Reuse existing T022 ChatExplorerStore replace/undo immediate transactions. Snapshot, message rows, counters and canonical revision commit or roll back together; no new storage owner/schema or FTS prerequisite.",
+    "ui": "Production explorer adapter exposes existing revision-owned read/replace/undo APIs. Hydration reads durable undo eligibility. Controls await pending hydration/saves, reject unsaved divergence or streaming, serialize each chat mutation and show only committed rows. Sending during mutation is refused; recent records retain every field and timestamp.",
+    "ownership": "Existing continuation/family/parent/native-group validation stays authoritative. Removing an existing branch anchor is refused unchanged. Undo cannot overwrite a newer append or use a spent/wrong snapshot.",
+    "runtime": "Successful replacement/undo refreshes live Chat sessions from the committed transcript and retires old streams. Every subsequent request, including those without a submitted row ID, reloads canonical durable history rather than stale supplied/history arrays.",
+    "summary": "The existing count-only summary policy is retained by this persistence task. This evidence does not claim semantic summarization quality; broader context-quality assessment remains required.",
+    "constructionDebt": "Reuse T022 transactions, existing IPC and compaction helper; no extra endpoint, database, model dependency or service."
+  },
+  "verification": {
+    "root": {
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "receipt": {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/compaction-root-focused.json",
+        "sha256": "19cf242f9fdf16ebffd9802bc905d5faed41a7066d63628c446b2bafc0d17ebf"
+      }
+    },
+    "desktop": {
+      "passed": 85,
+      "failed": 0,
+      "skipped": 0,
+      "receipt": {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/compaction-desktop-final.json",
+        "sha256": "777fe5bd355dde50336763f1172171b9facce3e54edb29c0c90eacbf84715ebb"
+      }
+    },
+    "checks": [
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/compaction-types.json",
+        "sha256": "ca8dccbe3c55e7fbe6ef89a51e1b18303fbb61ead3aabd25e61f2ea90ce53156"
+      },
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/compaction-lint.json",
+        "sha256": "42c0648546f14f473d82f50a269fcaca6979388c4093a7801f5befb4b7030c47"
+      },
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/compaction-sidecar-build.json",
+        "sha256": "248b2a9c5c5846a2a27c0a4ceccec86fdefb1dfae0b4eb59c53d7a668c201738"
+      }
+    ],
+    "actual": {
+      "receipt": {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/compaction-main-rpc-corrected-receipt.json",
+        "sha256": "19c0bbb9d1012730ae750df6c30da24afc8b5a377a8d9155d38113bcb0fa4fec"
+      },
+      "proof": {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/compaction-main-rpc-corrected/proof.json",
+        "sha256": "052942092ef73d51074992a991634bbf4e4624a6aae156cd390147ebacb7b871"
+      },
+      "rpcCalls": 20,
+      "providerRequests": 4,
+      "launches": 2,
+      "exits": [
+        0,
+        0
+      ],
+      "databasePath": "C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\.nexus-hub\\work\\v216-release-source\\v217-resume-20261105\\compaction-main-rpc-corrected\\profile\\.nexus\\chat\\explorer.db",
+      "chatId": "377f75f8-9531-47e1-9de2-66a655be990d",
+      "branchId": "43b71dab-c1dd-4683-bb80-80c1e2898121",
+      "continuationId": "adc1e4ad-4338-4c10-9a31-2990001e921a",
+      "snapshotId": "eef2c2b3-5150-41ad-a846-0eaf5fb3d273",
+      "observed": [
+        "public IPC transaction and native group ownership",
+        "exact next provider request from committed compact transcript",
+        "actual process restart retains revision and undo",
+        "durable undo restores every original row",
+        "next provider after undo uses exact original transcript",
+        "branch point and child continuation unchanged",
+        "spent undo and stale revision refused",
+        "actual SQLite trigger failure rolls back rows revision and snapshot"
+      ]
+    }
+  },
+  "limits": [
+    "Model transport is controlled; no actual neural or installed Tauri qualification.",
+    "Browser/native host unavailable; production components exercised in jsdom rather than a real browser.",
+    "Joint search/compact/restart/undo qualification remains OPEN until chatsearch exists; canonical message revisions are independent of FTS construction.",
+    "Count-only summary remains a known context-quality limitation for later qualification/review.",
+    "Initial private rollback harness used the wrong fixture database path; failed attempt retained and corrected full process proof passed.",
+    "Original acceptance remains OPEN. No remote CI, publication or release in this non-final phase."
+  ]
+}

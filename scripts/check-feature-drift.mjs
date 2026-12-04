@@ -23,6 +23,15 @@
  * region runs from its own `## ` heading to the next `## ` heading and nothing
  * outside those two slices is ever read.
  *
+ * A third region, `### CLI tools (already shipped)`, lists `nexus` commands
+ * rather than features (v2.17.0 T096, owner decision on DF-117). It has its
+ * own inventory, `configs/cli-inventory.json`, checked in both directions
+ * against the commands the region's code block states, and each entry must
+ * still be dispatched by `bin/nexus.mjs`: its `dispatch` text has to appear in
+ * the dispatcher source, so deleting a shipped command fails CI. `## Roadmap`
+ * and `## Quick Start` prose stay outside the contract, because the roadmap
+ * names things that deliberately do not exist yet.
+ *
  * Fails CLOSED. A missing file, unparseable JSON, a missing heading, or a
  * region that yields zero names is an error, not a skip: a checker that passes
  * because it found nothing to check is worse than no checker.
@@ -45,9 +54,19 @@ const REGIONS = {
   "readme:featured-capabilities": "## Featured Capabilities",
 };
 
+const CLI_INVENTORY = "configs/cli-inventory.json";
+const CLI_DISPATCHER = "bin/nexus.mjs";
+const CLI_REGION_ID = "readme:cli-tools";
+// v2.17.0 merge of develop (v2.16.2 README rewrite): the shipped CLI is the
+// "**Command line**" table under this heading.
+const CLI_REGION_HEADING = "## Developer Quick Start";
+
 /**
- * Slice a region: from its opening `## ` heading to the next `## ` heading, or
- * end of file. Returns null and records an error when the heading is absent.
+ * Slice a region: from its opening heading to the next heading of the same or
+ * a higher level (`## ` for a `## ` region; `## ` or `### ` for a `### `
+ * region), or end of file. A single `# ` line never ends a region, because
+ * shell comments inside code blocks start that way. Returns null and records
+ * an error when the heading is absent.
  */
 export function sliceRegion(lines, heading, fail = () => {}) {
   const start = lines.findIndex((line) => line.trim() === heading);
@@ -57,9 +76,11 @@ export function sliceRegion(lines, heading, fail = () => {}) {
     );
     return null;
   }
+  const level = /^#+/.exec(heading)?.[0].length ?? 2;
+  const boundary = new RegExp(`^#{2,${Math.max(level, 2)}} `);
   let end = lines.length;
   for (let i = start + 1; i < lines.length; i++) {
-    if (lines[i].startsWith("## ")) {
+    if (boundary.test(lines[i])) {
       end = i;
       break;
     }
@@ -80,6 +101,141 @@ export function namesInRegion(regionLines) {
     if (rowMatch) names.push(rowMatch[1]);
   }
   return names;
+}
+
+const WORD = /^[a-z][a-z0-9-]*$/;
+
+/** `nexus <group>` plus the next token when it is a plain subcommand word. */
+function commandName(text) {
+  const tokens = text.trim().split(/\s+/);
+  if (tokens[0] !== "nexus" || !WORD.test(tokens[1] ?? "")) return null;
+  return `nexus ${tokens[1]}${WORD.test(tokens[2] ?? "") ? ` ${tokens[2]}` : ""}`;
+}
+
+/**
+ * Commands stated in the CLI region, from two markups:
+ * - lines inside a fenced code block that start with `nexus `;
+ * - table rows whose first cell starts with a `nexus ...` code span. Later
+ *   spans in the same cell that are a bare word name sibling subcommands of
+ *   the same group, so `nexus skills list` / `install` names
+ *   `nexus skills list` and `nexus skills install`.
+ * Flags and placeholders are dropped (`nexus doctor [--json]` names
+ * `nexus doctor`, `nexus check ...` names `nexus check`). Prose never matches.
+ */
+export function cliCommandsInRegion(regionLines) {
+  const names = [];
+  let inFence = false;
+  for (const line of regionLines) {
+    if (line.trim().startsWith("```")) {
+      inFence = !inFence;
+      continue;
+    }
+    if (inFence) {
+      const name = commandName(line);
+      if (name) names.push(name);
+      continue;
+    }
+    const cell = /^\|([^|]*)\|/.exec(line.trim())?.[1];
+    if (!cell) continue;
+    const spans = [...cell.matchAll(/`([^`]+)`/g)].map((m) => m[1].trim());
+    const first = spans[0] ? commandName(spans[0]) : null;
+    if (!first) continue;
+    names.push(first);
+    const group = first.split(" ").slice(0, 2).join(" ");
+    for (const span of spans.slice(1)) {
+      const word = span.split(/\s+/)[0];
+      if (WORD.test(word)) names.push(`${group} ${word}`);
+    }
+  }
+  return names;
+}
+
+/**
+ * Pure analysis of the CLI region against its inventory and the dispatcher.
+ * `readText(path)` returns the file's text, or null when it does not exist.
+ */
+export function analyzeCli({ cliInventoryRaw, readmeRaw, readText }) {
+  const errors = [];
+  const fail = (message) => errors.push(message);
+  const done = (summary = null) => ({ ok: errors.length === 0, errors, summary });
+
+  if (typeof cliInventoryRaw !== "string") {
+    fail(`CLI inventory not found at ${CLI_INVENTORY}`);
+    return done();
+  }
+  if (typeof readmeRaw !== "string") {
+    fail(`README not found at ${README}`);
+    return done();
+  }
+  let inventory;
+  try {
+    inventory = JSON.parse(cliInventoryRaw);
+  } catch (err) {
+    fail(`${CLI_INVENTORY} is not valid JSON: ${err.message}`);
+    return done();
+  }
+  const commands = inventory?.commands;
+  if (!Array.isArray(commands) || commands.length === 0) {
+    fail(`${CLI_INVENTORY} has no \`commands\` array, or it is empty.`);
+    return done();
+  }
+
+  const slice = sliceRegion(readmeRaw.split("\n"), CLI_REGION_HEADING, fail);
+  if (slice === null) return done();
+  const stated = cliCommandsInRegion(slice);
+  if (stated.length === 0) {
+    fail(
+      `README region ${CLI_REGION_ID} (${CLI_REGION_HEADING}) yielded zero commands. Either the command table is gone or its markup changed; failing closed rather than reporting a vacuous pass.`,
+    );
+    return done();
+  }
+
+  const dispatcher = readText(CLI_DISPATCHER);
+  if (typeof dispatcher !== "string") {
+    fail(`CLI dispatcher not found at ${CLI_DISPATCHER}`);
+    return done();
+  }
+
+  const seenIds = new Set();
+  const claimed = new Set();
+  for (const [index, command] of commands.entries()) {
+    const where = `${CLI_INVENTORY} entry ${index} (${command?.id ?? "no id"})`;
+    let complete = true;
+    for (const field of ["id", "name", "evidence", "dispatch"]) {
+      if (typeof command?.[field] !== "string" || command[field].length === 0) {
+        fail(`${where}: missing or empty required field \`${field}\`.`);
+        complete = false;
+      }
+    }
+    if (!complete) continue;
+    if (seenIds.has(command.id)) fail(`${where}: duplicate id \`${command.id}\`.`);
+    seenIds.add(command.id);
+    if (claimed.has(command.name)) fail(`${where}: duplicate command \`${command.name}\`.`);
+
+    if (readText(command.evidence) === null) {
+      fail(`${where} "${command.name}": evidence path does not exist: ${command.evidence}.`);
+    }
+    if (!dispatcher.includes(command.dispatch)) {
+      fail(
+        `${where} "${command.name}": ${CLI_DISPATCHER} no longer contains its dispatch \`${command.dispatch}\`. The README still claims a command the CLI does not route.`,
+      );
+    }
+    if (!stated.includes(command.name)) {
+      fail(
+        `${where} "${command.name}": not stated in README region ${CLI_REGION_ID}. The inventory claims a command the README does not list there.`,
+      );
+    } else {
+      claimed.add(command.name);
+    }
+  }
+  for (const name of stated) {
+    if (!claimed.has(name)) {
+      fail(
+        `README region ${CLI_REGION_ID} states "${name}", which has no entry in ${CLI_INVENTORY}. Add it, or stop claiming it in the README.`,
+      );
+    }
+  }
+  return done({ entries: commands.length, regions: { [CLI_REGION_ID]: stated.length } });
 }
 
 /**
@@ -203,11 +359,23 @@ function readIfPresent(path) {
 
 function main() {
   const wantJson = argv.includes("--json");
-  const { ok, errors, summary } = analyze({
+  const readmeRaw = readIfPresent(README);
+  const features = analyze({
     inventoryRaw: readIfPresent(INVENTORY),
-    readmeRaw: readIfPresent(README),
+    readmeRaw,
     exists: existsSync,
   });
+  const cli = analyzeCli({
+    cliInventoryRaw: readIfPresent(CLI_INVENTORY),
+    readmeRaw,
+    readText: readIfPresent,
+  });
+  const ok = features.ok && cli.ok;
+  const errors = [...features.errors, ...cli.errors];
+  const summary = {
+    entries: (features.summary?.entries ?? 0) + (cli.summary?.entries ?? 0),
+    regions: { ...(features.summary?.regions ?? {}), ...(cli.summary?.regions ?? {}) },
+  };
 
   if (wantJson) {
     console.log(JSON.stringify({ ok, errors, summary }, null, 2));

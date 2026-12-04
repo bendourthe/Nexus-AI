@@ -7,16 +7,18 @@ import { randomUUID } from "crypto";
 // configs/dependency-cruiser.cjs (rule no-storage-from-panels) per v0.8.0
 // Phase 7.B (carryover from v0.7.0 known-gaps 10.O.9).
 // dependency-cruiser-disable-next-line no-storage-from-panels
-import type { MemoryFiles } from "../storage/MemoryFiles.js";
+import type { MemoryFiles } from "../../modules/coding/storage/MemoryFiles.js";
 // dependency-cruiser-disable-next-line no-storage-from-panels
-import type { MemoryStore } from "../storage/MemoryStore.js";
+import type { MemoryStore } from "../../modules/coding/storage/MemoryStore.js";
 // dependency-cruiser-disable-next-line no-storage-from-panels
-import type { MemoryEntry } from "../storage/MemoryShared.types.js";
+import type { MemoryEntry } from "../../modules/coding/storage/MemoryShared.types.js";
 // dependency-cruiser-disable-next-line no-storage-from-panels
-import type { IntuitionCache } from "../storage/IntuitionCache.js";
+import type { IntuitionCache } from "../../modules/coding/storage/IntuitionCache.js";
 import { getMemoryViewHtml } from "./webview/memoryView.js";
 import { getLogger } from "../../modules/coding/utils/logger.js";
 import { formatForUser } from "../../modules/coding/utils/errors.js";
+import type { ModelPinRegistry, ModelRegistrySnapshot } from "../../core/registry/ModelPinRegistry.js";
+import { unloadOllamaModel } from "../../modules/coding/llm/ollamaUnload.js";
 
 export const MEMORY_PANEL_VIEW_ID = "nexus.coding.memoryPanel";
 
@@ -35,7 +37,11 @@ type MemoryViewInbound =
   | { type: "restoreArchive"; date: string }
   | { type: "inspectProposedSkill"; slug: string }
   | { type: "acceptProposedSkill"; slug: string }
-  | { type: "dismissProposedSkill"; slug: string };
+  | { type: "dismissProposedSkill"; slug: string }
+  // v2.17.0 T051 (DF-174): the Models tab's Pin / Unpin / Unload buttons.
+  | { type: "modelPin"; model: string }
+  | { type: "modelUnpin"; model: string }
+  | { type: "modelUnload"; model: string };
 
 /**
  * v0.7.0 Phase 5 -- outbound shape sent back to the webview. The shape is
@@ -92,6 +98,8 @@ export interface MemorySnapshotMessage {
     readonly preview: string;
     readonly modifiedAt: number;
   }[];
+  /** v2.17.0 T051 (DF-174): pin registry records for the Models tab. */
+  readonly models?: ModelRegistrySnapshot;
 }
 
 /**
@@ -102,6 +110,7 @@ export interface MemorySnapshotMessage {
 export interface MemoryExtras {
   readonly anticipated?: readonly MemoryEntry[];
   readonly proposedSkillsRoot?: string;
+  readonly models?: ModelRegistrySnapshot;
 }
 
 /**
@@ -127,6 +136,7 @@ export function buildMemorySnapshot(
       archive: { archiveDir: "", snapshots: [] },
       anticipated: [],
       proposedSkills: [],
+      ...(extras.models ? { models: extras.models } : {}),
     };
   }
   const contents = memoryFiles.read();
@@ -163,6 +173,7 @@ export function buildMemorySnapshot(
     },
     anticipated,
     proposedSkills,
+    ...(extras.models ? { models: extras.models } : {}),
   };
 }
 
@@ -393,6 +404,10 @@ export interface MemoryPanelDeps {
    * present the panel enumerates `proposed/<slug>/SKILL.md` drafts.
    */
   getSkillsRoot?(): string | null;
+  /** v2.17.0 T051 (DF-174): the extension pin registry behind the Models tab. */
+  getModelPins?(): ModelPinRegistry | null;
+  /** v2.17.0 T051 (DF-174): Ollama base URL for an immediate unload. */
+  getOllamaUrl?(): string;
 }
 
 /** v0.9.0 Phase 2.4 -- debounce window for editor-change prefetches. */
@@ -483,6 +498,7 @@ export class MemoryPanel implements vscode.WebviewViewProvider {
       buildMemorySnapshot(this._deps.getMemoryFiles(), this._deps.getMemoryStore(), {
         anticipated: this._anticipated,
         proposedSkillsRoot: this._deps.getSkillsRoot?.() ?? undefined,
+        models: this._deps.getModelPins?.()?.snapshot(),
       }),
     );
   }
@@ -517,9 +533,40 @@ export class MemoryPanel implements vscode.WebviewViewProvider {
       case "dismissProposedSkill":
         this._dismissProposedSkill(msg.slug);
         return;
+      case "modelPin":
+      case "modelUnpin":
+        await this._setModelPinned(msg.model, msg.type === "modelPin");
+        return;
+      case "modelUnload":
+        await this._unloadModel(msg.model);
+        return;
       default:
         return;
     }
+  }
+
+  /**
+   * v2.17.0 T051 (DF-174): pin keeps the model resident (keep_alive -1 on
+   * every coding inference, persisted per user); unpin returns it to the
+   * default retention on the next request.
+   */
+  private async _setModelPinned(model: unknown, pinned: boolean): Promise<void> {
+    const pins = this._deps.getModelPins?.();
+    if (!pins || typeof model !== "string" || model.length === 0 || model.length > 256) return;
+    try {
+      await pins.setPinned(model, pinned);
+    } catch (err) {
+      this._toast(`Could not ${pinned ? "pin" : "unpin"} ${model}: ${formatForUser(err)}`);
+    }
+    this.refresh();
+  }
+
+  /** v2.17.0 T051 (DF-174): one-shot keep_alive 0 so Ollama frees the model now. */
+  private async _unloadModel(model: unknown): Promise<void> {
+    if (typeof model !== "string" || model.length === 0 || model.length > 256) return;
+    const result = await unloadOllamaModel({ model, baseUrl: this._deps.getOllamaUrl?.() });
+    this._toast(result.ok ? `Unloaded ${model}.` : `Could not unload ${model} (Ollama status ${result.status}).`);
+    this.refresh();
   }
 
   private _resolveProposedSkillPath(slug: string): string | null {

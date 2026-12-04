@@ -1,7 +1,7 @@
 # Feature inventory contract
 
 **Status**: living reference. Introduced in v2.4.9 Phase 3 as the record of decision **D3**.
-**Artifacts**: [`feature_list.json`](../../feature_list.json), [`scripts/check-feature-drift.mjs`](../../scripts/check-feature-drift.mjs), [`tests/unit/scripts/check-feature-drift.test.ts`](../../tests/unit/scripts/check-feature-drift.test.ts)
+**Artifacts**: [`feature_list.json`](../../feature_list.json), [`configs/cli-inventory.json`](../../configs/cli-inventory.json), [`scripts/check-feature-drift.mjs`](../../scripts/check-feature-drift.mjs), [`tests/unit/scripts/check-feature-drift.test.ts`](../../tests/unit/scripts/check-feature-drift.test.ts)
 **Enforced by**: the `check-feature-drift` job in `.github/workflows/ci.yml` (gating, every pull request) and the daily `docs-drift` workflow (one rolling issue).
 
 ## Why this document exists
@@ -46,6 +46,16 @@ The plan offered a third option, a two-tier design where a nightly job runs the 
 
 **29 names in total.** Drift is checked in both directions: an inventory entry whose name is absent from its region is an error, and a name stated in a region with no entry is also an error. An inventory that only ever grows is as untrue as one that only shrinks.
 
+### Shipped CLI commands (v2.17.0)
+
+A third region lists commands rather than features, so it has its own inventory, [`configs/cli-inventory.json`](../../configs/cli-inventory.json), recorded as the owner decision on DF-117 in v2.17.0 T096.
+
+| Region id | Heading | Names | Shape |
+|---|---|---|---|
+| `readme:cli-tools` | `## Developer Quick Start` (its **Command line** table) | 14 | Table rows whose first cell starts with a `nexus ...` code span, plus fenced lines that start with `nexus `; the name is `nexus <command>` plus a plain subcommand word, so flags and placeholders are dropped, and a later bare span in the same cell (`install`, `export`) names a sibling subcommand of the same group |
+
+The region runs from its `### ` heading to the next `## ` or `### ` heading; shell comments (`# ...`) inside the code block never end it. Each entry carries `id`, `name`, `evidence` (a path that must resolve) and `dispatch`, a literal that must still appear in `bin/nexus.mjs` (for example `return runDoctor(`). The dispatch rule is the reason this region is worth checking: a command removed from the CLI's routing fails CI while the README still lists it. Drift is checked in both directions, as for the feature regions.
+
 ### D3 part B -- why the region bound is the load-bearing part
 
 `README.md` carries a roughly 180-line `What's new in vX` changelog (lines 122-306) whose prose names features. A checker that searched the whole file would pass on a feature that had been deleted from the capabilities table but still appeared in a historical changelog entry. That is a **false pass**, and it is the specific failure this design avoids: nothing outside the two region slices is ever read.
@@ -69,6 +79,7 @@ At that point, `semantic-release` computed and bumped the version on `main` with
 ## Rebuilding or extending the inventory
 
 - Adding a feature to the README in either region **requires** an entry in the same commit, or CI fails. That is the point.
+- Adding a command to the README **Command line** table under `## Developer Quick Start`, or removing one from `bin/nexus.mjs`, requires the matching change to `configs/cli-inventory.json` in the same commit.
 - Renaming a region heading requires updating `REGIONS` in the checker in the same commit. The checker fails closed on a missing heading rather than silently narrowing what it enforces, so the failure is loud.
 - `evidence` should point at the most specific file that would not survive the feature's removal. A directory or a barrel file that outlives the feature weakens the check.
 - The checker is dependency-free on purpose, so the CI job needs no `npm ci` and stays fast enough that nobody is tempted to make it conditional.
@@ -79,4 +90,5 @@ Recorded rather than implied:
 
 - **Existence, not correctness.** See D3 part A.
 - **Verbatim name matching.** A README that rewords a capability fails the check until the inventory is updated. That is intended friction, but it does mean a copy edit can turn CI red.
-- **Two regions, not the whole README.** Features named in `## Quick Start`, `### CLI tools (already shipped)`, or `## Roadmap` are outside the contract. Widening coverage is a deliberate later decision, not an oversight; it is recorded as a known gap for the v2.4 cycle.
+- **Three regions, not the whole README.** The two feature regions and the shipped-CLI region are the contract. The rest of `## Quick Start` is setup prose, and `## Roadmap` is outside the contract on purpose: it names things that do not exist yet, so checking it would turn plans into failing assertions. This is the owner decision recorded in v2.17.0 T096 ([data decisions](../releases/v2/v2.17/development/v2.17.0-data-decisions.md)).
+- **Routing, not behavior, for CLI commands.** The dispatch rule proves that `bin/nexus.mjs` still routes a command, not that the command works. Its tests own that.

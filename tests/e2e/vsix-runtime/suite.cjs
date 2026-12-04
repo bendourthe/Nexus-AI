@@ -5,6 +5,22 @@ const path = require("node:path");
 const vscode = require("vscode");
 
 const EXTENSION_ID = "nexus-coding.nexus-coding";
+// Commands generated from the pre-rename container and views; executed for real.
+const LEGACY_VIEW_IDS = [
+  "workbench.view.extension.gemma-code-sidebar",
+  "gemma-code.chatView.focus",
+  "gemma-code.memoryPanel.focus",
+  "gemma-code.traceDashboard.focus",
+];
+const LEGACY_IDS = [
+  "gemma-code.ping",
+  "gemma-code.newChat",
+  "gemma-code.focusSidebar",
+  "gemma-code.openSession",
+  "gemma-code.detectGpu",
+  "gemma-code.hooks.editPlanModeHook",
+  ...LEGACY_VIEW_IDS,
+];
 
 function requiredEnvironment(name) {
   const value = process.env[name];
@@ -72,8 +88,17 @@ async function run() {
       database.close();
     }
 
-    await extension.activate();
+    const api = await extension.activate();
     assert.equal(extension.isActive, true, "Nexus Code did not activate.");
+    // v2.17.0 T066: the verifier can require the desktop proxy or the
+    // standalone engine; in proxy mode the ping command must reach the app.
+    const expectedMode = process.env.NEXUS_VSIX_SMOKE_EXPECT_MODE;
+    if (expectedMode) {
+      assert.equal(api?.mode, expectedMode, `Activation chose ${api?.mode}, not ${expectedMode}.`);
+      if (expectedMode === "proxy") await vscode.commands.executeCommand("nexus.coding.ping");
+    }
+    result.mode = api?.mode ?? null;
+    result.probedPath = api?.probedPath ?? null;
     await new Promise((resolve) => setTimeout(resolve, 2_000));
 
     const commands = await vscode.commands.getCommands(true);
@@ -82,7 +107,27 @@ async function run() {
       "Activated extension did not register nexus.coding.newChat.",
     );
 
+    // Renamed identity: every contributed command and every pre-rename ID
+    // (gemma-code 0.32.1 manifest) must be live in the installed extension.
+    const contributed = extension.packageJSON.contributes.commands.map(
+      (entry) => entry.command,
+    );
+    const unregistered = contributed.filter((id) => !commands.includes(id));
+    assert.deepEqual(unregistered, [], "Contributed commands are not registered.");
+    const legacyMissing = LEGACY_IDS.filter((id) => !commands.includes(id));
+    assert.deepEqual(legacyMissing, [], "Pre-rename IDs are not forwarded.");
+    for (const id of LEGACY_VIEW_IDS) {
+      await vscode.commands.executeCommand(id);
+    }
+
     Object.assign(result, {
+      identity: {
+        id: extension.id,
+        main: extension.packageJSON.main,
+        contributedCommands: contributed,
+        legacyForwarded: LEGACY_IDS,
+        legacyViewCommandsExecuted: LEGACY_VIEW_IDS,
+      },
       success: true,
       extensionPath: extension.extensionPath,
       extensionVersion: extension.packageJSON.version,

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-27T07:05:00+00:00",
+  "task": "T105",
+  "requirements": ["DF-26", "DF-28", "DF-41", "DF-167", "WN-8", "QG-12"],
+  "supportTier": "internal-compatible",
+  "host": "Windows 11 10.0.26300, RTX 3080 Ti Laptop GPU (16 GB), Ollama 0.32.15, VS Code 1.148.0 user install",
+  "ownerDecisions": {
+    "recordedAt": "2026-11-27",
+    "WN-8": "Qualify on the installed VS Code 1.148; then, after the defect below was shown, repin the VSIX native build to Electron 43 and raise engines.vscode to the first Electron 43 release.",
+    "QG-12": "The exit bar is this task's Electron run in the actual host.",
+    "DF-167": "Substitute installed models, labeled as substitutes; the exact named models stay NOT PROVEN."
+  },
+  "roles": {
+    "implementation": {
+      "state": "repinned",
+      "change": "scripts/build-vsix.ps1 $SupportedElectronVersion 42.8.1 -> 43.8.10; package.json and package-lock.json engines.vscode ^1.134.0 -> ^1.139.0; scripts/installer extension_installer.py admits 1.139 through 1.148 (Electron 43.8.10, major 43) with page and docstring copy following the constants; scripts/verify-vsix-runtime.mjs pins VS Code 1.148.0 / Electron 43.8.10 / ABI 148 and gains --vscode-executable <Code.exe> to run against an installed host (install through its CLI, then the extension-host suite); installer tests moved to the new range with 1.138 and 1.149 as rejected boundaries; README current install line updated (history sections unchanged).",
+      "evidenceForRange": "Electron target per microsoft/vscode tag: 1.137.0 and 1.138.0 = 42.10.0; 1.139.0 = 43.6.0; 1.140.0 = 43.7.3; 1.141.0-1.143.0 = 43.7.7; 1.144.0-1.145.0 = 43.8.3; 1.146.0 = 43.8.6; 1.147.0 = 43.8.9; 1.148.0 = 43.8.10 (.npmrc target through 1.145, package.json target from 1.146).",
+      "tests": "Installer: test_extension_installer, test_vscode_extension_page, test_navigation, test_pages_qt, test_packaging: 144 passed."
+    },
+    "qualification": {
+      "WN-8": {
+        "state": "PASS after repin; defect proven before it",
+        "hostRead": "Installed VS Code 1.148.0 runtime: Electron 43.8.10, NODE_MODULE_VERSION 148, Node 24.22.1 (not 42.8.1 / 146).",
+        "defect": "A better-sqlite3 binary rebuilt for the old 42.8.1 pin, loaded by process.dlopen inside the 1.148 Electron runtime: 'The module was compiled against a different Node.js version using NODE_MODULE_VERSION 146. This version of Node.js requires NODE_MODULE_VERSION 148.' The pre-repin manifest (^1.134.0) accepted this host, so a manual install on 1.139+ would ship storage that cannot load; the installer already refused 1.138+.",
+        "pass": "VSIX nexus-coding-2.16.1-win32-x64.vsix (sha256 ef7077c1bfc7a9ed87aef8c946d223661cb36f9bdcbab91929b96298e99edb06, better-sqlite3 rebuilt by @electron/rebuild for 43.8.10, 16289 files) installed through the 1.148 CLI into an isolated profile and activated: '[vsix-runtime] PASS nexus-coding.nexus-coding@2.16.1 on VS Code 1.148.0 / Electron 43.8.10 / ABI 148.' The suite opens the packaged better-sqlite3 in the extension host and queries it.",
+        "build": "Same steps as scripts/build-vsix.ps1 without npm ci, lint, test and the npm prebuild (tsc -b already current; webview, backend and skills copies; @electron/rebuild 43.8.10 --only better-sqlite3; vsce package --target win32-x64). The Node-ABI binary was restored afterwards (sha256 e75b8c02... unchanged) and loads in Node.",
+        "notProven": "1.139 through 1.147 are admitted on their published Electron 43 targets, not on an installed run."
+      },
+      "QG-12": {
+        "state": "closed on the owner's exit bar",
+        "observed": "The Electron run above executes the packaged better-sqlite3 inside the actual VS Code 1.148 extension host; this is not relabeled Node CI evidence. The local Node suite uses the separate Node-ABI binary."
+      },
+      "DF-167": {
+        "state": "NOT PROVEN for the named models; substitutes recorded, trajectories differ",
+        "task": "bugfix-off-by-one-01, temperature 0, seed 7, num_ctx 16384, scoped approver as in nexus golden run --mode live; frozen hashes in evidence/df167/run.log",
+        "substitutes": {
+          "gemma4:latest (8.0B Q4_K_M, for gemma4:e4b), gemma4-xml": "read_file, edit_file (refused: old_text appears more than once), write_file, run_terminal tsc --noEmit exit 0: PASS",
+          "llama3.2:3b (for llama3.1:8b), llama3-json": "edit_file (refused: ambiguous), read_file, then a final call emitted as malformed JSON (old_text '\\u003l=\\u00b0') that ran nothing: FAIL",
+          "qwen2.5-coder:14b (for qwen2.5-coder:7b), qwen-json": "the edit_file call was emitted inside a ```json fence instead of the qwen tool-call form, so no tool ran: FAIL. The product would resolve this uncatalogued id to gemma4-xml; qwen-json was chosen as its family format."
+        },
+        "finding": "In both failed runs the dropped call produced no toolParseFailure event, so the loop ended as done without signalling unparsed tool text.",
+        "void": "evidence/df167/void (first probe built the driver without the scoped approver; every edit refused) and evidence/df167/superseded (probe changed to log assistant text) are kept and not used."
+      },
+      "DF-26": { "state": "NOT RUN", "reason": "hermes3:8b is not installed; T105 uses installed candidates only." },
+      "DF-28": { "state": "NOT RUN", "reason": "No patient-tier offload adapter is registered (NEXUS_PATIENT_TIER_ADAPTER unset); Nexus does not ship the offload runtime." },
+      "DF-41": { "state": "NOT PROVEN", "reason": "Muse Glimmer is not installed and the host is 16 GB, not the 24 GB tier. nemotron-3.5-lightning:30b ran the full golden split in the DF-128 A/B (17.8 of 28 mean over 5 runs) partly offloaded on this 16 GB host; that is not its tier and is not used for routing." }
+    }
+  }
+}

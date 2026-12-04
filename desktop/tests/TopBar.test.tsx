@@ -170,4 +170,50 @@ describe("<TopBar>", () => {
     await screen.findByTestId(`top-bar-folder-${folder.id}`);
     expect(screen.queryByTestId("top-bar-group-memories")).toBeNull();
   });
+
+  // v2.17.0 T060: the app's explorer answers over IPC (a Promise), and a
+  // transcript hit names its message and the branch it belongs to.
+  it("shows transcript hits from an async source with the branch label and opens that chat", async () => {
+    const hit = {
+      kind: "message" as const,
+      id: "branch-chat",
+      name: "Pterosaurs (branch)",
+      parentId: null,
+      forkedFromChatId: "root-chat",
+      parentTitle: "Pterosaurs",
+      messageId: "m-7",
+      role: "user" as const,
+      snippet: "the quetzalcoatlus wingspan",
+    };
+    const onChatClick = vi.fn();
+    render(
+      <TopBar
+        chatClient={{ search: async () => [hit] }}
+        debounceMs={10}
+        onChatClick={onChatClick}
+      />,
+    );
+    fireEvent.change(screen.getByTestId("top-bar-search-input"), {
+      target: { value: "quetzalcoatlus" },
+    });
+    const row = await screen.findByTestId("top-bar-message-m-7");
+    expect(row).toHaveTextContent("the quetzalcoatlus wingspan - in Pterosaurs (branch) (branch of Pterosaurs)");
+    expect(screen.queryByTestId("top-bar-empty")).toBeNull();
+    fireEvent.click(row);
+    expect(onChatClick).toHaveBeenCalledWith(hit);
+  });
+
+  it("says chat search is unavailable when the source fails", async () => {
+    render(
+      <TopBar
+        chatClient={{ search: async () => { throw new Error("sidecar offline"); } }}
+        debounceMs={10}
+      />,
+    );
+    fireEvent.change(screen.getByTestId("top-bar-search-input"), {
+      target: { value: "anything" },
+    });
+    expect(await screen.findByTestId("top-bar-chat-error")).toHaveTextContent("sidecar offline");
+    expect(screen.queryByTestId("top-bar-empty")).toBeNull();
+  });
 });

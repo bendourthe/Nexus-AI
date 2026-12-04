@@ -1,0 +1,39 @@
+{
+  "upstream": "https://github.com/VAST-AI-Research/TripoSplat",
+  "revision": "d8db9e018b413dd9c4a9fe22463781bf98e8e68d",
+  "license": "MIT (Copyright (c) 2026 VAST)",
+  "files": {
+    "LICENSE": {
+      "gitBlob": "afd688304b50594db0b6f0dd4255000ac8570475",
+      "upstreamSha256": "9bca624970eb854fb4391320d52f91af0b4965970b309abed48d7159f9a262b9",
+      "vendoredSha256": "9bca624970eb854fb4391320d52f91af0b4965970b309abed48d7159f9a262b9",
+      "modified": []
+    },
+    "model.py": {
+      "gitBlob": "f800577c02aa1ff9bb48c926c0c10c6c9eb7984e",
+      "upstreamSha256": "e8cb5aaa95c5cb4907b37621c3f8148965131b7703ed52178edffdeabdf5b623",
+      "vendoredSha256": "1786b94b7032603d095d32d63f70085dc5c0fd0fadfca5c8591c219dc3ef7827",
+      "modified": [
+        "package-relative deferred import of _build_gaussians, for the same reason"
+      ]
+    },
+    "triposplat.py": {
+      "gitBlob": "ea9019c5ea919933be549c5fe3344e20f9783be4",
+      "upstreamSha256": "df17e9648f6e12988837311a207f06d24e302e5526632bc7d1596b68b8c89a35",
+      "vendoredSha256": "cfff7f190a7a96a026aaa95eaa9cfc5f5c1729bd9ff4667f5bd7a6da5ad7c791",
+      "modified": [
+        "package-relative import, so the generic module name `model` cannot resolve to another module on sys.path"
+      ]
+    }
+  },
+  "nexusFiles": {
+    "__init__.py": "package marker written by Nexus"
+  },
+  "excluded": {
+    "run_example.py": "usage example; the runtime handler calls TripoSplatPipeline directly",
+    "run_gradio.py": "Gradio web demo (web server); not used",
+    "README.md": "upstream readme; NOTICE.md records provenance",
+    "static/": "documentation images, example inputs and a standalone HTML viewer; not used",
+    ".gitignore": "repository metadata"
+  }
+}

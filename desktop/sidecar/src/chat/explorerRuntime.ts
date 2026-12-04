@@ -20,6 +20,7 @@ import type {
   ChatMessageRecord,
   Folder,
   FolderTreeNode,
+  DurableTranscriptPort,
 } from "../../../../modules/chat/storage/ChatExplorerStore.types.js";
 import { nexusHome } from "../../../../core/storage/paths.js";
 
@@ -84,7 +85,7 @@ export interface ExplorerTreeDto {
 }
 
 /** The operations behind the `chat.explorer.*` IPC surface. */
-export interface ChatExplorerOps {
+export interface ChatExplorerOps extends DurableTranscriptPort {
   tree(): ExplorerTreeDto;
   createFolder(input: { parentId: string | null; name: string }): Folder;
   setFolderColor(input: { id: string; color: string | null }): Folder;
@@ -103,7 +104,7 @@ export interface ChatExplorerOps {
   setPersona(input: { id: string; persona: string | null }): { ok: true };
   appendMessage(input: AppendMessageInput): ChatMessageRecord;
   listMessages(input: { chatId: string; limit?: number }): { messages: readonly ChatMessageRecord[] };
-  search(input: { query: string; limit?: number }): { hits: ReturnType<ChatExplorerStore["search"]> };
+  search(input: { query: string; limit?: number; folderId?: string }): { hits: ReturnType<ChatExplorerStore["search"]> };
   forkChat(input: { chatId: string; messageId: string }): Chat;
   setActiveLeaf(input: { chatId: string; leafChatId: string }): { ok: true };
 }
@@ -148,10 +149,20 @@ export function createChatExplorerOps(
       return { ok: true };
     },
     appendMessage: (input) => store.appendMessage(input),
+    readTranscript: chatId => store.readTranscript(chatId),
+    appendTranscript: (owner, messages) => store.appendTranscript(owner, messages),
+    replaceTranscript: (owner, messages) => store.replaceTranscript(owner, messages),
+    undoTranscript: (owner, snapshotId) => store.undoTranscript(owner, snapshotId),
     listMessages: (input) => ({
       messages: store.listMessages(input.chatId, input.limit ?? 500),
     }),
-    search: (input) => ({ hits: store.search(input.query, input.limit ?? 25) }),
+    search: (input) => ({
+      hits: store.search(
+        input.query,
+        input.limit ?? 25,
+        input.folderId ? { folderId: input.folderId } : undefined,
+      ),
+    }),
     forkChat: (input) => store.forkFromMessage(input.chatId, input.messageId),
     setActiveLeaf: (input) => {
       store.setActiveLeaf(input.chatId, input.leafChatId);

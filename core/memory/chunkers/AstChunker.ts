@@ -20,6 +20,7 @@
  */
 
 import { extractSymbols } from "../../codegraph/scanner/RepoScanner.js";
+import type { ExtractorKind } from "../../codegraph/scanner/extractionTypes.js";
 import type { CodeGraphLanguage, SymbolKind } from "../../codegraph/types.js";
 
 /** Default chunk size for the size-based fallback (characters). */
@@ -70,6 +71,11 @@ export interface Chunk {
   readonly lineEnd: number;
   readonly content: string;
   readonly origin: ChunkOrigin;
+  /**
+   * v2.17.0 T038: which extractor found the symbol boundary of an `ast`
+   * chunk (`tree-sitter` or the `regex` fallback); `null` for size chunks.
+   */
+  readonly extractor: ExtractorKind | null;
 }
 
 export interface AstChunkerOptions {
@@ -186,6 +192,7 @@ export class AstChunker {
         lineEnd: sym.lineEnd,
         content: body,
         origin: "ast",
+        extractor: extracted.extractor ?? null,
       });
     }
     return chunks;
@@ -211,6 +218,7 @@ export class AstChunker {
         lineEnd: endLine,
         content: text,
         origin: "size-fallback",
+        extractor: null,
       });
       buf = [];
       bufChars = 0;

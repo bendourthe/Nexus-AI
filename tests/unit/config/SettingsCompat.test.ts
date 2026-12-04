@@ -63,7 +63,7 @@ describe("SettingsCompat", () => {
     expect(warnings).toHaveLength(1);
     expect(warnings[0]).toContain("gemma-code.editMode");
     expect(warnings[0]).toContain("nexus.coding.editMode");
-    expect(warnings[0]).toContain("v1.1.0");
+    expect(warnings[0]).toContain("remains supported for compatibility");
   });
 
   it("canonical wins when both keys are set (no warning)", () => {

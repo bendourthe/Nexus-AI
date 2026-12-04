@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
+import { createHash } from "node:crypto";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 // v2.4.10 Phase 1 (T007), amended in Phase 5.5. The scope guard is the mechanical check
 // every phase from 2 onward inherits in place of a prose promise, so the test suite has
 // to actually run it; a guard wired only to an npm script nobody invokes is
 // documentation, not a gate.
 // @ts-expect-error -- plain .mjs helper, no type declarations by design.
-import { runScopeGuard } from "../../../scripts/check-plan-scope-guard.mjs";
+import { runScopeGuard, loadContractScope, scopePathProblems } from "../../../scripts/check-plan-scope-guard.mjs";
 
 interface ScopeGuardResult {
   ok: boolean;
@@ -28,10 +32,86 @@ interface ScopeGuardResult {
 // This is deliberately NOT "pass if anything happens": when a base resolves, a real
 // violation still fails the suite, and when it does not, the reason is asserted to be
 // the missing base ref and nothing else.
-const result = runScopeGuard() as ScopeGuardResult;
+const contractPath = "docs/releases/v2/v2.17/development/v2.17.0-task-contract.json";
+// v2.17.0 T130 (WN-45): develop was rewritten on 2026-11-28, so the plan was replayed onto
+// eb5b98b1, the rewritten twin of the develop commit it merged; the old base a3c45025 is not
+// in this history and would leave the guard unable to resolve a base.
+const result = runScopeGuard({ contractPath, baseRef: "eb5b98b1bdfe9be4abeb31cfd72436e73d4d3c50" }) as ScopeGuardResult;
 const baseResolved = result.base !== null;
 
-describe("v2.4.10 plan scope guard", () => {
+describe("declared plan scope guard", () => {
+  it.each(["..", ".", "../outside.json", "nested\\outside.json", String.fromCharCode(0)])("rejects an unsafe contract reference %j before reading it", (reference) => {
+    const dir = mkdtempSync(join(tmpdir(), "scope-reference-control-"));
+    try {
+      const control = JSON.parse(readFileSync(contractPath, "utf8"));
+      control.mutableProgressFile = reference;
+      const file = join(dir, "control.json");
+      writeFileSync(file, JSON.stringify(control));
+      expect(() => loadContractScope(file)).toThrow("invalid contract reference");
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
+
+  it("rejects altered contract and annex bytes without approval claims", () => {
+    const dir = mkdtempSync(join(tmpdir(), "scope-binding-control-"));
+    try {
+      const annex = Buffer.from("{}"), file = join(dir, "control.json");
+      const control = { schemaVersion: 2, immutableContract: true, criteriaAnnexPathBase: "contract-directory", criteriaAnnexFile: "annex.json", mutableProgressFile: "progress.json", criteriaAnnexSha256: createHash("sha256").update(annex).digest("hex"), writeClaims: ["core/"] };
+      const bytes = JSON.stringify(control);
+      writeFileSync(file, bytes);
+      writeFileSync(join(dir, "annex.json"), annex);
+      writeFileSync(join(dir, "progress.json"), JSON.stringify({ taskContractSha256: "altered-control" }));
+      expect(() => loadContractScope(file)).toThrow("task contract hash differs");
+      writeFileSync(join(dir, "progress.json"), JSON.stringify({ taskContractSha256: createHash("sha256").update(bytes).digest("hex") }));
+      expect(loadContractScope(file).claims).toEqual(["core/"]);
+      writeFileSync(join(dir, "annex.json"), "changed-control");
+      expect(() => loadContractScope(file)).toThrow("criteria annex hash differs");
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
+
+  // v2.17.0 T130 (QG-23, owner decision 2026-11-30): an owner-approved amendment adds write
+  // claims without changing the frozen contract bytes. It is bound by hash from the progress
+  // record and names the exact contract hash it amends.
+  it("adds hash-bound amendment claims and rejects a tampered or mismatched amendment", () => {
+    const dir = mkdtempSync(join(tmpdir(), "scope-amendment-control-"));
+    try {
+      const annex = Buffer.from("{}"), file = join(dir, "control.json");
+      const control = { schemaVersion: 2, immutableContract: true, criteriaAnnexPathBase: "contract-directory", criteriaAnnexFile: "annex.json", mutableProgressFile: "progress.json", criteriaAnnexSha256: createHash("sha256").update(annex).digest("hex"), writeClaims: ["core/"] };
+      const bytes = JSON.stringify(control), contractSha = createHash("sha256").update(bytes).digest("hex");
+      writeFileSync(file, bytes);
+      writeFileSync(join(dir, "annex.json"), annex);
+      const amendment = JSON.stringify({ schemaVersion: 1, contractSha256: contractSha, addedWriteClaims: ["docs/adr/", "SECURITY.md"] });
+      const amendmentSha = createHash("sha256").update(amendment).digest("hex");
+      writeFileSync(join(dir, "amendment.json"), amendment);
+      const progress = (sha: string) => JSON.stringify({ taskContractSha256: contractSha, taskContractAmendments: [{ file: "amendment.json", sha256: sha }] });
+      writeFileSync(join(dir, "progress.json"), progress(amendmentSha));
+      expect(loadContractScope(file).claims).toEqual(["core/", "docs/adr/", "SECURITY.md"]);
+      writeFileSync(join(dir, "progress.json"), progress("0".repeat(64)));
+      expect(() => loadContractScope(file)).toThrow("amendment hash differs");
+      const other = JSON.stringify({ schemaVersion: 1, contractSha256: "f".repeat(64), addedWriteClaims: ["x/"] });
+      writeFileSync(join(dir, "amendment.json"), other);
+      writeFileSync(join(dir, "progress.json"), progress(createHash("sha256").update(other).digest("hex")));
+      expect(() => loadContractScope(file)).toThrow("amendment names a different contract");
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
+
+  it("fails closed for an explicit missing base even when other local bases exist", () => {
+    expect(runScopeGuard({ contractPath, baseRef: "refs/heads/missing-scope-control" }).ok).toBe(false);
+  });
+  it("retains historical comparator protection in the default v2.4.10 mode", () => {
+    expect(scopePathProblems(new Set(["core/registry/modelDisplayPolicy.ts"]))).toEqual([
+      expect.stringContaining("v2.4.10 plan changes the tier INPUT"),
+    ]);
+  });
+
+  it("checks current paths against the actual frozen contract without permitting undeclared paths", () => {
+    const scope = loadContractScope(contractPath);
+    expect(scope.sha256).toMatch(/^[a-f0-9]{64}$/);
+    expect(scopePathProblems(new Set(["core/registry/modelDisplayPolicy.ts"]), scope)).toEqual([]);
+    expect(scopePathProblems(new Set(["undeclared-control-file.txt"]), scope)).toEqual([
+      expect.stringContaining("absent from the frozen task contract"),
+    ]);
+  });
+
   it("is fail-closed: an unresolvable base ref never reports success", () => {
     if (baseResolved) {
       expect(result.base?.sha).toMatch(/^[0-9a-f]{40}$/);

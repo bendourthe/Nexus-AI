@@ -4,8 +4,8 @@ import * as path from "path";
 import * as vscode from "vscode";
 import type { CurationLoop, CuratorManifest } from "../skills/CurationLoop.js";
 import { describeManifest } from "../skills/CurationLoop.js";
-import type { ReflectJob, ReflectManifest, HardwareTier } from "../../../src/storage/ReflectJob.js";
-import { shouldRunReflectJob } from "../../../src/storage/ReflectJob.js";
+import type { ReflectJob, ReflectManifest, HardwareTier } from "../storage/ReflectJob.js";
+import { shouldRunReflectJob } from "../storage/ReflectJob.js";
 import { formatForLog } from "../utils/errors.js";
 import { getLogger } from "../utils/logger.js";
 
@@ -210,7 +210,7 @@ export async function runCuratorWorker(
       success: false,
       output: "",
       toolCallCount: 0,
-      error: "Curator loop not initialized; set gemma-code.workers.curator.enabled to true to enable.",
+      error: "Curator loop not initialized; set nexus.curator.enabled to true to enable.",
     };
   }
   try {

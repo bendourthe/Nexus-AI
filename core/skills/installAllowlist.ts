@@ -56,7 +56,7 @@ export function checkInstallUrl(
   try {
     parsed = new URL(url);
   } catch {
-    return { ok: false, host: "", reason: `invalid URL: ${url}` };
+    return { ok: false, host: "", reason: "invalid install URL" };
   }
 
   if (parsed.protocol === "file:") {
@@ -81,6 +81,10 @@ export function checkInstallUrl(
           ? "http:// is not allowed; install sources must use https://"
           : `unsupported protocol: ${parsed.protocol}`,
     };
+  }
+
+  if (parsed.username || parsed.password || parsed.port) {
+    return { ok: false, host: parsed.hostname.toLowerCase(), reason: "Install sources cannot contain credentials or a non-default port" };
   }
 
   const host = parsed.hostname.toLowerCase();

@@ -20,7 +20,11 @@ import { ActionRisk } from "../../../../modules/coding/guardrails/ActionClassifi
 import { HeadlessAgentSession } from "../../../../modules/coding/runtime/HeadlessAgentSession.js";
 import type { HeadlessConfirmFn } from "../../../../modules/coding/runtime/headlessGuards.js";
 import type { HeadlessDocumentParser, HeadlessTool } from "../../../../modules/coding/runtime/headlessTools.js";
-import { createSidecarHeadlessTools } from "../coding/sidecarHeadlessTools.js";
+import {
+  createSidecarHeadlessTools,
+  createSidecarInboundScreening,
+  type SidecarInboundScreening,
+} from "../coding/sidecarHeadlessTools.js";
 import { CONTROL_SURFACE_ACP_PATH } from "../controlSurface/contract.js";
 import {
   parseJsonBody,
@@ -63,6 +67,8 @@ export interface AcpAgentOptions {
   readonly documentParser?: HeadlessDocumentParser;
   /** Override `nexus.coding.parseDocument.enabled` / `NEXUS_PARSE_DOCUMENT`. */
   readonly parseDocumentEnabled?: boolean;
+  /** v2.17.0 T008: override the default inbound screening (tests). */
+  readonly inboundScreening?: SidecarInboundScreening;
 }
 
 interface AcpSession {
@@ -138,6 +144,7 @@ function stopReasonFrom(finish: string): AcpStopReason {
 export class AcpAgent {
   private readonly _llm: LLMClient;
   private readonly _tools: HeadlessTool[];
+  private readonly _inboundScreening?: SidecarInboundScreening;
   private readonly _defaultModel: string;
   private readonly _inbox?: AskInbox;
   private readonly _confirmation: AcpConfirmationOptions;
@@ -170,6 +177,7 @@ export class AcpAgent {
         documentContextTokens: () => loadedContext(this._activeModel),
       });
     this._tools = wrapBlocked(guarded);
+    if (opts.inboundScreening) this._inboundScreening = opts.inboundScreening;
   }
 
   setEnabled(enabled: boolean): void {
@@ -361,7 +369,11 @@ export class AcpAgent {
       ctx.onUpdate?.(payload);
     };
 
-    const loop = new HeadlessAgentSession(this._llm, this._tools);
+    // v2.17.0 T008: same default inbound screening as the other channels.
+    const screening = this._inboundScreening ?? createSidecarInboundScreening();
+    const loop = new HeadlessAgentSession(this._llm, this._tools, screening.classifier, {
+      ...(screening.disabledBy ? { inboundScreeningDisabledBy: screening.disabledBy } : {}),
+    });
     const result = await loop.run({
       task,
       workdir: session.cwd,

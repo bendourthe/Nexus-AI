@@ -1,0 +1,2 @@
+DONE done
+PASSED=false ["loop bound corrected (file_contains src/process.ts): pattern \"i < arr.length\" in process.ts"]

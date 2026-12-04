@@ -65,7 +65,7 @@ describe("buildMemoryFiles + auto-archive (v0.7.0 Phase 2)", () => {
   });
 
   it("auto-archives when the latest snapshot is older than the weekly threshold", async () => {
-    const { deriveWorkspaceId } = await import("../../src/storage/MemoryFiles.js");
+    const { deriveWorkspaceId } = await import("../../modules/coding/storage/MemoryFiles.js");
     const workspaceId = deriveWorkspaceId(workspaceDir);
     const archiveDir = path.join(baseDir, workspaceId, "Archive");
     fs.mkdirSync(archiveDir, { recursive: true });
@@ -82,7 +82,7 @@ describe("buildMemoryFiles + auto-archive (v0.7.0 Phase 2)", () => {
   });
 
   it("does NOT auto-archive when the latest snapshot is fresh", async () => {
-    const { deriveWorkspaceId } = await import("../../src/storage/MemoryFiles.js");
+    const { deriveWorkspaceId } = await import("../../modules/coding/storage/MemoryFiles.js");
     const workspaceId = deriveWorkspaceId(workspaceDir);
     const archiveDir = path.join(baseDir, workspaceId, "Archive");
     fs.mkdirSync(archiveDir, { recursive: true });

@@ -113,7 +113,7 @@ if (!existsSync(prebuildBin)) {
 const prebuild = spawnSync(
   process.execPath,
   [prebuildBin, "--target", INSTALLER_NODE_VERSION, "--runtime", "node"],
-  { cwd: sqlitePkgDir, encoding: "utf8" },
+  { windowsHide: true, cwd: sqlitePkgDir, encoding: "utf8" },
 );
 if (prebuild.status !== 0) {
   throw new Error(
@@ -129,8 +129,8 @@ const provisionedNode =
 if (provisionedNode && existsSync(provisionedNode)) {
   const probe = spawnSync(
     provisionedNode,
-    ["-e", "require(process.argv[1]);", sqlitePkgDir],
-    { encoding: "utf8" },
+    ["-e", "new (require(process.argv[1]))(':memory:').close();", sqlitePkgDir],
+    { windowsHide: true, encoding: "utf8" },
   );
   if (probe.status !== 0) {
     throw new Error(

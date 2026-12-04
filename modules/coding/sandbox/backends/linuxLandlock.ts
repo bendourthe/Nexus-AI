@@ -296,18 +296,21 @@ export function createLinuxLandlockBackend(
         },
       };
     },
-    spawn(prepared: SandboxPrepared, request: SandboxSpawnRequest): ChildProcess {
+    spawn(prepared: SandboxPrepared, request: SandboxSpawnRequest): ChildProcess { // nexus: console-window-ok method declaration, not a launch
       const helper = prepared.extraEnv.NEXUS_SANDBOX_HELPER;
       const python = prepared.extraEnv.NEXUS_SANDBOX_PYTHON;
       if (!helper || !python) {
         return spawn(request.command, [], {
+          windowsHide: true,
           shell: true,
           cwd: request.cwd,
           env: request.env,
           signal: request.signal,
+          detached: request.detached,
         });
       }
       return spawn(python, [helper], {
+        windowsHide: true,
         shell: false,
         cwd: request.cwd,
         env: {
@@ -316,6 +319,7 @@ export function createLinuxLandlockBackend(
           NEXUS_SANDBOX_COMMAND: request.command,
         },
         signal: request.signal,
+        detached: request.detached,
       });
     },
     teardown(prepared: SandboxPrepared): void {

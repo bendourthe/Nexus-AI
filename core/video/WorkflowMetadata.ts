@@ -13,11 +13,12 @@
  * the embed is reproducible.
  *
  * The ffmpeg / ffprobe binaries are bundled with the desktop installer
- * (Phase 9); the path resolver is injected so tests can stub it and the
- * production caller can route to `~/.nexus/runtimes/ffmpeg/`.
+ * with a content-bound manifest. The production caller resolves the managed
+ * runtime pair; explicit test contexts can supply controlled executors.
  */
 
 import { spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { promises as fs } from "node:fs";
 
 import type {
@@ -134,6 +135,8 @@ export interface FfmpegContext {
   readonly ffprobePath: string;
   /** Test seam: spawn override. Defaults to node:child_process.spawn. */
   readonly spawnFn?: typeof spawn;
+  /** Production resource check. Explicit test contexts may supply their own executors. */
+  readonly verifyResources?: () => Promise<void>;
 }
 
 /**
@@ -148,9 +151,10 @@ export async function embedWorkflow(
   mp4Path: string,
   workflow: VideoWorkflowMetadata,
   ctx: FfmpegContext,
+  options: MediaExecutionOptions = {},
 ): Promise<void> {
   const json = serializeVideoWorkflowMetadata(workflow);
-  const tempPath = `${mp4Path}.nexus-tmp.mp4`;
+  const tempPath = `${mp4Path}.${randomUUID()}.nexus-tmp.mp4`;
   const args = [
     "-y",
     "-i",
@@ -161,8 +165,8 @@ export async function embedWorkflow(
     `comment=${json}`,
     tempPath,
   ];
-  await runFfmpeg(ctx, args);
   try {
+    await runFfmpeg(ctx, args, options);
     await fs.rename(tempPath, mp4Path);
   } catch (err) {
     await fs.unlink(tempPath).catch(() => undefined);
@@ -1059,17 +1063,23 @@ function sortKeys(_key: string, value: unknown): unknown {
   return value;
 }
 
-interface RunResult {
+export interface MediaCommandResult {
   readonly stdout: string;
   readonly stderr: string;
   readonly code: number;
 }
 
+export interface MediaExecutionOptions {
+  readonly timeoutMs?: number;
+  readonly signal?: AbortSignal;
+}
+
 async function runFfmpeg(
   ctx: FfmpegContext,
   args: readonly string[],
-): Promise<RunResult> {
-  const result = await runCommand(ctx.ffmpegPath, args, ctx.spawnFn ?? spawn);
+  options: MediaExecutionOptions = {},
+): Promise<MediaCommandResult> {
+  const result = await executeMediaCommand(ctx, "ffmpeg", args, options);
   if (result.code !== 0) {
     throw new Error(`ffmpeg failed (${result.code}): ${result.stderr}`);
   }
@@ -1080,32 +1090,56 @@ async function runFfprobe(
   ctx: FfmpegContext,
   args: readonly string[],
 ): Promise<string> {
-  const result = await runCommand(ctx.ffprobePath, args, ctx.spawnFn ?? spawn);
+  const result = await executeMediaCommand(ctx, "ffprobe", args);
   if (result.code !== 0) {
     throw new Error(`ffprobe failed (${result.code}): ${result.stderr}`);
   }
   return result.stdout;
 }
 
-function runCommand(
-  command: string,
+/** Bounded resource-verified media execution; each call owns only its process. */
+export async function executeMediaCommand(
+  ctx: FfmpegContext,
+  tool: "ffmpeg" | "ffprobe",
   args: readonly string[],
-  spawnFn: typeof spawn,
-): Promise<RunResult> {
-  return new Promise<RunResult>((resolve, reject) => {
-    const child = spawnFn(command, args as string[], {
+  options: MediaExecutionOptions = {},
+): Promise<MediaCommandResult> {
+  const timeout = options.timeoutMs ?? 30_000;
+  if (!Number.isSafeInteger(timeout) || timeout < 1 || timeout > 30 * 60_000) throw new Error("Invalid media command timeout");
+  options.signal?.throwIfAborted();
+  await ctx.verifyResources?.();
+  options.signal?.throwIfAborted();
+  return new Promise<MediaCommandResult>((resolve, reject) => {
+    const child = (ctx.spawnFn ?? spawn)(tool === "ffmpeg" ? ctx.ffmpegPath : ctx.ffprobePath, [...args], {
+      windowsHide: true,
       stdio: ["ignore", "pipe", "pipe"],
+      timeout,
+      signal: options.signal,
+      killSignal: "SIGKILL",
     });
     const stdoutChunks: Buffer[] = [];
     const stderrChunks: Buffer[] = [];
+    let captured = 0;
+    let processError: Error | undefined;
+    const capture = (chunks: Buffer[], chunk: Buffer) => {
+      captured += chunk.length;
+      if (captured > 4 * 1024 * 1024) {
+        processError = new Error("Media command output exceeded 4 MB");
+        child.kill("SIGKILL");
+      } else chunks.push(Buffer.from(chunk));
+    };
     child.stdout?.on("data", (chunk: Buffer) =>
-      stdoutChunks.push(Buffer.from(chunk)),
+      capture(stdoutChunks, chunk),
     );
     child.stderr?.on("data", (chunk: Buffer) =>
-      stderrChunks.push(Buffer.from(chunk)),
+      capture(stderrChunks, chunk),
     );
-    child.on("error", reject);
+    child.on("error", (error: Error) => {
+      processError = error;
+      if (!child.pid) reject(error);
+    });
     child.on("close", (code: number | null) => {
+      if (processError) { reject(processError); return; }
       resolve({
         stdout: Buffer.concat(stdoutChunks).toString("utf8"),
         stderr: Buffer.concat(stderrChunks).toString("utf8"),

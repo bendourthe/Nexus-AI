@@ -11,10 +11,47 @@ import { describe, expect, it } from "vitest";
 
 import {
   clipBudgetRefusal,
+  fitClipToBudget,
   GENERATION_TIMEOUT_SECONDS,
 } from "../src/shared/studio/clipBudget";
 
 const WAN_480P = { width: 854, height: 480, steps: 30 };
+
+// v2.17.0 T114 (DF-319): SANA-Video on a 16 GB laptop refused its own
+// untouched defaults (8 s, 24 fps, 720p, 30 steps: about 80 minutes).
+describe("fitClipToBudget", () => {
+  const SANA = {
+    durations: [4, 6, 8, 10],
+    resolutions: [
+      { width: 1280, height: 720 },
+      { width: 854, height: 480 },
+    ],
+  };
+
+  it("steps down to the longest clip that fits, at a smaller size when it must", () => {
+    const defaults = { width: 1280, height: 720, steps: 30, durationSeconds: 8, fps: 24 };
+    expect(clipBudgetRefusal(defaults)).not.toBeNull();
+    const fitted = fitClipToBudget(defaults, SANA);
+    expect(fitted).toEqual({ width: 854, height: 480, durationSeconds: 6 });
+    expect(clipBudgetRefusal({ ...defaults, ...fitted! })).toBeNull();
+  });
+
+  it("keeps a clip that already fits and only shortens when that is enough", () => {
+    const fits = { width: 854, height: 480, steps: 30, durationSeconds: 4, fps: 24 };
+    expect(fitClipToBudget(fits, SANA)).toEqual({ width: 854, height: 480, durationSeconds: 4 });
+    const long = { width: 854, height: 480, steps: 25, durationSeconds: 10, fps: 24 };
+    expect(fitClipToBudget(long, SANA)).toEqual({ width: 854, height: 480, durationSeconds: 8 });
+  });
+
+  it("returns null when even the smallest offered clip cannot finish", () => {
+    expect(
+      fitClipToBudget({ width: 1280, height: 720, steps: 50, durationSeconds: 4, fps: 24 }, {
+        durations: [4],
+        resolutions: [{ width: 1280, height: 720 }],
+      }),
+    ).toBeNull();
+  });
+});
 
 describe("clipBudgetRefusal", () => {
   it("refuses the operator's 10 seconds at 24 fps, and says why", () => {

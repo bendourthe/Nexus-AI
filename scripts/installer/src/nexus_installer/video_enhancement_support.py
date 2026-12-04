@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 ENV_KEY = "NEXUS_VIDEO2X_PATH"
-SETTING_KEY = "video.video2xPath"
+SETTING_KEY = "nexus.video.video2xPath"
 PINNED_VERSION = "6.4.0"
 INSTALLER_NOTE = (
     "Video2X is optional and never installed by this wizard. After setup, "

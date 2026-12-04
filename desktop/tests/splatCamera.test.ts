@@ -12,6 +12,7 @@ import {
   panSplatCamera,
   splatClipOrigin,
   splatEye,
+  splatViewProjection,
   stepSplatInertia,
   zoomSplatCamera,
 } from "../src/modules/image/splatCamera";
@@ -27,6 +28,7 @@ import {
   releaseSplatContext,
   requestSplatContext,
   resetSplatContexts,
+  splatDrawMatrix,
   tryAcquireSplatContext,
 } from "../src/modules/image/splatRaster";
 
@@ -74,6 +76,7 @@ function stubGl(overrides: Record<string, unknown> = {}): WebGL2RenderingContext
     viewport: () => undefined,
     enable: () => undefined,
     blendFunc: () => undefined,
+    blendFuncSeparate: () => undefined,
     clearColor: () => undefined,
     clear: () => undefined,
     useProgram: () => undefined,
@@ -166,6 +169,30 @@ describe("splat raster", () => {
     expect(exportCanvasPng(canvas)).toBe("data:image/png;base64,aaa");
     expect(fetchSpy).not.toHaveBeenCalled();
     fetchSpy.mockRestore();
+  });
+
+  it("shows y-down splat data upright without mirroring it", () => {
+    const m = splatDrawMatrix({ ...INITIAL_SPLAT_CAMERA, yaw: 0, pitch: 0 }, 1);
+    const screen = (x: number, y: number, z: number): [number, number] => {
+      const w = (m[3] ?? 0) * x + (m[7] ?? 0) * y + (m[11] ?? 0) * z + (m[15] ?? 0);
+      return [
+        ((m[0] ?? 0) * x + (m[4] ?? 0) * y + (m[8] ?? 0) * z + (m[12] ?? 0)) / w,
+        ((m[1] ?? 0) * x + (m[5] ?? 0) * y + (m[9] ?? 0) * z + (m[13] ?? 0)) / w,
+      ];
+    };
+    // A larger y in .splat data is further down, so it lands lower on screen.
+    expect(screen(0, 0.4, 0)[1]).toBeLessThan(screen(0, -0.4, 0)[1]);
+    // A turn about X keeps left and right; a mirror would swap them.
+    const plain = splatViewProjection({ ...INITIAL_SPLAT_CAMERA, yaw: 0, pitch: 0 }, 1);
+    const plainX = ((plain[0] ?? 0) * 0.4 + (plain[12] ?? 0)) / ((plain[3] ?? 0) * 0.4 + (plain[15] ?? 0));
+    expect(Math.sign(screen(0.4, 0, 0)[0])).toBe(Math.sign(plainX));
+  });
+
+  it("keeps the exported frame opaque by accumulating destination alpha", () => {
+    const blendFuncSeparate = vi.fn();
+    const program = createSplatProgram(stubGl({ blendFuncSeparate, ONE: 1 }));
+    drawSplatFrame(program!, cloudAtOrigin(), INITIAL_SPLAT_CAMERA, 320, 240);
+    expect(blendFuncSeparate).toHaveBeenCalledWith(770, 771, 1, 771);
   });
 
   it("returns null when the cap is full or the shader does not compile", () => {

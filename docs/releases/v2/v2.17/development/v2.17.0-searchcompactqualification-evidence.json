@@ -1,0 +1,31 @@
+{
+  "task": "T117",
+  "title": "Search, compaction and undo at one committed revision",
+  "observedAt": "2026-11-29",
+  "requirements": ["DF-137", "DF-138"],
+  "roles": {
+    "implementation": "Chat search (T060), durable compaction and undo (T035, T022), plus the T117 fixes DF-306 (search entry in the Chat Sessions header and Ctrl+K) and DF-307 (long-message preview, plain context line, compact shown under pressure only), on branch codex/v217-local-agent-completion, base 4680cd58, uncommitted until the T121 gate commit.",
+    "qualification": "Installed candidate p9i in an isolated home (USERPROFILE=C:\\NexusT9\\home), driven through the real UI over WebView2 remote debugging; stored rows read read-only by evidence/t112/chatrows.py (no content)."
+  },
+  "candidate": { "label": "p9i", "installerSha256": "7cef58fb5d796eb741c25f8f39076519c09272ea283431459a42a32330b0cabb", "installedShellSha256": "2a68f2d9fe5f92436e45cbff1322831abc56e5c6ab9626db27c5d3bbed8b32e1" },
+  "model": "gemma-4-12b-it-gguf (gemma4:12b, Ollama 0.32.15)",
+  "chat": { "id": "23466b55-153d-4a1e-8bf3-cabab748e400", "phrase": "marlin-tundra-8823", "built": "On p9h: turn 1 holds the phrase, turns 2-6 short, turns 7-8 are 20,000-character turns that bring context past half the 32,768 window. Every step below ran on p9i." },
+  "steps": [
+    { "step": "display under pressure (DF-307)", "verdict": "PASS", "observed": "The two long turns show previews with \"Show full message (20,056 characters)\"; the composer line reads \"27,506 of 32,768 tokens used\" at 83% beside Compact thread.", "evidence": ["evidence/t117/i-display.png"] },
+    { "step": "search before compaction, through the Sessions header icon", "verdict": "PASS", "observed": "Messages group: the turn-1 user row of this chat. Memories group: the episodic record of that turn.", "evidence": ["evidence/t117/i-search-1-before.json", "evidence/t117/i-rows-0-before.txt"] },
+    { "step": "compact the continuation", "verdict": "PASS", "observed": "\"Compacted 6 earlier turns.\"; 16 -> 11 stored rows; the phrase no longer appears in the transcript.", "evidence": ["evidence/t117/i-compact-done.png", "evidence/t117/i-rows-1-compacted.txt"] },
+    { "step": "search the committed compacted state", "verdict": "PASS", "observed": "Messages group: no hit; the removed row is not revealed. Memories group: the episodic record remains (a separate layer, removed with Forget, T112).", "evidence": ["evidence/t117/i-search-2-compacted.json"] },
+    { "step": "restart and search", "verdict": "PASS", "observed": "All processes quit (0 remaining) and the app relaunched; the Messages group still has no hit; the chat still shows the compaction with Undo enabled.", "evidence": ["evidence/t117/i-search-3-restarted.json"] },
+    { "step": "undo after restart", "verdict": "PASS", "observed": "Undo restored 16 rows identical to the pre-compaction snapshot (ids, lengths, turn states); the phrase is visible again.", "evidence": ["evidence/t117/i-undo-done.png", "evidence/t117/i-rows-2-undone.txt"] },
+    { "step": "search after undo and open the hit", "verdict": "PASS", "observed": "Messages group finds the turn-1 row again; clicking it closes the search panel and opens this chat with that message shown.", "evidence": ["evidence/t117/i-search-4-undone.json", "evidence/t117/i-hit-opened.png"] },
+    { "step": "no other project or branch revealed", "verdict": "PASS (single-chat scope)", "observed": "Every message hit names this chat id; no branch of this chat existed, so the branch case was not exercised on the installed product." }
+  ],
+  "history": "On p9g the same sequence passed with chat dfa4584c through an in-app route change (evidence/t117/search-*.json, rows-*.txt), which exposed DF-306: no search entry in the default UI.",
+  "notProven": [
+    { "id": "failed-replacement-or-index-update", "observed": "Fault injection is not available in the installed product; covered by desktop/tests/ChatPage.compaction.test.tsx against canonical SQLite (refused replacement, second-writer revision, stale undo)." },
+    { "id": "concurrent-stream-or-cancel-during-compaction", "observed": "Not exercised on the installed product; covered by ChatPage.compaction.test.tsx (sends and repeated compact blocked while replacement is pending)." },
+    { "id": "branch-scope", "observed": "No branch of the chat existed during the installed run." }
+  ],
+  "blocksGlobalClosure": true,
+  "openGaps": []
+}

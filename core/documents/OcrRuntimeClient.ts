@@ -123,6 +123,8 @@ export interface OcrChildProcessOptions {
  * document on a CPU-only host is legitimately slow; the per-page progress stream
  * is what keeps the UI honest in the meantime.
  */
+const STDERR_TAIL_CHARS = 8192;
+
 export class ChildProcessOcrRuntime implements OcrRuntimeClient {
   private child: ChildProcessWithoutNullStreams | null = null;
   private rl: Interface | null = null;
@@ -130,6 +132,12 @@ export class ChildProcessOcrRuntime implements OcrRuntimeClient {
   private readonly events = new Map<string, OcrEvent[]>();
   private nextId = 1;
   private readonly requestTimeoutMs: number;
+  /**
+   * v2.17.0 T093: the last characters the child wrote to stderr. stderr is
+   * always drained: an unread pipe fills (Unlimited-OCR streams its whole
+   * output there) and then blocks the child mid-parse.
+   */
+  stderrTail = "";
 
   constructor(private readonly options: OcrChildProcessOptions = {}) {
     this.requestTimeoutMs = options.requestTimeoutMs ?? 600_000;
@@ -141,12 +149,17 @@ export class ChildProcessOcrRuntime implements OcrRuntimeClient {
     const command = this.options.command ?? "python";
     const args = [...(this.options.args ?? ["-m", "runtimes.ocr.main"])];
     const spawnOpts: SpawnOptions = {
+      windowsHide: true,
       cwd: this.options.cwd,
       env: this.options.env ?? process.env,
       stdio: ["pipe", "pipe", "pipe"],
     };
     const child = spawnFn(command, args, spawnOpts) as ChildProcessWithoutNullStreams;
     this.child = child;
+    child.stderr.setEncoding("utf8");
+    child.stderr.on("data", (chunk: string) => {
+      this.stderrTail = (this.stderrTail + chunk).slice(-STDERR_TAIL_CHARS);
+    });
     const rl = createInterface({ input: child.stdout, crlfDelay: Infinity });
     this.rl = rl;
     rl.on("line", (line: string) => this.handleLine(line));

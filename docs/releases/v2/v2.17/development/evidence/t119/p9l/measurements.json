@@ -1,0 +1,2895 @@
+{
+ "method": "Emulation.setDeviceMetricsOverride in the installed shell's WebView2 renderer (real Chromium layout; not jsdom)",
+ "at": "2026-11-29T18:28:30.987Z",
+ "results": [
+  {
+   "surface": "chat",
+   "route": "/chatbot",
+   "viewport": "1280x800",
+   "deviceScaleFactor": 1,
+   "screenshot": "chat-1280x800@1.png",
+   "vw": 1280,
+   "vh": 800,
+   "dpr": 1.0000000149011612,
+   "docScrollW": 1280,
+   "horizontalOverflow": false,
+   "key": {
+    "composer-context-row": {
+     "x": 296,
+     "y": 722,
+     "w": 968,
+     "h": 62,
+     "scrollW": 968,
+     "clientW": 968
+    },
+    "context-usage-bar": {
+     "x": 714,
+     "y": 722,
+     "w": 248,
+     "h": 32,
+     "scrollW": 246,
+     "clientW": 246
+    },
+    "context-pressure": {
+     "x": 296,
+     "y": 730,
+     "w": 154,
+     "h": 16,
+     "scrollW": 154,
+     "clientW": 154
+    },
+    "media-composer-textarea": {
+     "x": 306,
+     "y": 662,
+     "w": 949,
+     "h": 42,
+     "scrollW": 949,
+     "clientW": 949
+    },
+    "folder-tree-header": {
+     "x": 16,
+     "y": 23,
+     "w": 237,
+     "h": 38,
+     "scrollW": 237,
+     "clientW": 237
+    },
+    "transcript-scroll": {
+     "x": 296,
+     "y": 56,
+     "w": 968,
+     "h": 548,
+     "scrollW": 958,
+     "clientW": 958
+    },
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1280,
+     "h": 760,
+     "scrollW": 1280,
+     "clientW": 1280
+    }
+   },
+   "shells": [
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 606,
+     "parentW": 934,
+     "ratio": 0.649
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 153,
+     "parentW": 934,
+     "ratio": 0.164
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 264,
+     "parentW": 934,
+     "ratio": 0.283
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 146,
+     "parentW": 934,
+     "ratio": 0.157
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 264,
+     "parentW": 934,
+     "ratio": 0.283
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 153,
+     "parentW": 934,
+     "ratio": 0.164
+    }
+   ],
+   "pastRight": [],
+   "clipped": []
+  },
+  {
+   "surface": "agents",
+   "route": "/coding",
+   "viewport": "1280x800",
+   "deviceScaleFactor": 1,
+   "screenshot": "agents-1280x800@1.png",
+   "vw": 1280,
+   "vh": 800,
+   "dpr": 1.0000000149011612,
+   "docScrollW": 1280,
+   "horizontalOverflow": false,
+   "key": {
+    "composer-context-row": {
+     "x": 296,
+     "y": 752,
+     "w": 968,
+     "h": 32,
+     "scrollW": 968,
+     "clientW": 968
+    },
+    "context-usage-bar": {
+     "x": 296,
+     "y": 752,
+     "w": 547,
+     "h": 32,
+     "scrollW": 546,
+     "clientW": 546
+    },
+    "folder-tree-header": {
+     "x": 16,
+     "y": 237,
+     "w": 237,
+     "h": 38,
+     "scrollW": 237,
+     "clientW": 237
+    },
+    "transcript-scroll": {
+     "x": 296,
+     "y": 107,
+     "w": 968,
+     "h": 583,
+     "scrollW": 968,
+     "clientW": 968
+    },
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1280,
+     "h": 760,
+     "scrollW": 1280,
+     "clientW": 1280
+    }
+   },
+   "shells": [],
+   "pastRight": [],
+   "clipped": []
+  },
+  {
+   "surface": "images",
+   "route": "/images",
+   "viewport": "1280x800",
+   "deviceScaleFactor": 1,
+   "screenshot": "images-1280x800@1.png",
+   "vw": 1280,
+   "vh": 800,
+   "dpr": 1.0000000149011612,
+   "docScrollW": 1280,
+   "horizontalOverflow": false,
+   "key": {
+    "composer-context-row": {
+     "x": 296,
+     "y": 752,
+     "w": 968,
+     "h": 36,
+     "scrollW": 968,
+     "clientW": 968
+    },
+    "media-composer-textarea": {
+     "x": 306,
+     "y": 692,
+     "w": 949,
+     "h": 42,
+     "scrollW": 949,
+     "clientW": 949
+    },
+    "folder-tree-header": {
+     "x": 16,
+     "y": 237,
+     "w": 247,
+     "h": 38,
+     "scrollW": 247,
+     "clientW": 247
+    },
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1280,
+     "h": 760,
+     "scrollW": 1280,
+     "clientW": 1280
+    }
+   },
+   "shells": [],
+   "pastRight": [],
+   "clipped": []
+  },
+  {
+   "surface": "videos",
+   "route": "/videos",
+   "viewport": "1280x800",
+   "deviceScaleFactor": 1,
+   "screenshot": "videos-1280x800@1.png",
+   "vw": 1280,
+   "vh": 800,
+   "dpr": 1.0000000149011612,
+   "docScrollW": 1280,
+   "horizontalOverflow": false,
+   "key": {
+    "composer-context-row": {
+     "x": 296,
+     "y": 752,
+     "w": 968,
+     "h": 36,
+     "scrollW": 968,
+     "clientW": 968
+    },
+    "media-composer-textarea": {
+     "x": 306,
+     "y": 692,
+     "w": 949,
+     "h": 42,
+     "scrollW": 949,
+     "clientW": 949
+    },
+    "folder-tree-header": {
+     "x": 16,
+     "y": 237,
+     "w": 247,
+     "h": 38,
+     "scrollW": 247,
+     "clientW": 247
+    },
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1280,
+     "h": 760,
+     "scrollW": 1280,
+     "clientW": 1280
+    }
+   },
+   "shells": [],
+   "pastRight": [],
+   "clipped": []
+  },
+  {
+   "surface": "settings-models",
+   "route": "/settings?tab=models",
+   "viewport": "1280x800",
+   "deviceScaleFactor": 1,
+   "screenshot": "settings-models-1280x800@1.png",
+   "vw": 1280,
+   "vh": 800,
+   "dpr": 1.0000000149011612,
+   "docScrollW": 1280,
+   "horizontalOverflow": false,
+   "key": {
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1280,
+     "h": 760,
+     "scrollW": 1280,
+     "clientW": 1280
+    }
+   },
+   "shells": [],
+   "pastRight": [],
+   "clipped": [
+    {
+     "el": "span",
+     "text": "Remove",
+     "scrollW": 50,
+     "clientW": 1
+    },
+    {
+     "el": "span",
+     "text": "Remove",
+     "scrollW": 50,
+     "clientW": 1
+    },
+    {
+     "el": "span",
+     "text": "Remove",
+     "scrollW": 50,
+     "clientW": 1
+    },
+    {
+     "el": "span",
+     "text": "Download",
+     "scrollW": 63,
+     "clientW": 1
+    },
+    {
+     "el": "span",
+     "text": "Download",
+     "scrollW": 63,
+     "clientW": 1
+    }
+   ]
+  },
+  {
+   "surface": "chat",
+   "route": "/chatbot",
+   "viewport": "1280x800",
+   "deviceScaleFactor": 1.25,
+   "screenshot": "chat-1280x800@1.25.png",
+   "vw": 1280,
+   "vh": 800,
+   "dpr": 1.25,
+   "docScrollW": 1280,
+   "horizontalOverflow": false,
+   "key": {
+    "composer-context-row": {
+     "x": 296,
+     "y": 722,
+     "w": 968,
+     "h": 62,
+     "scrollW": 968,
+     "clientW": 968
+    },
+    "context-usage-bar": {
+     "x": 714,
+     "y": 722,
+     "w": 248,
+     "h": 32,
+     "scrollW": 246,
+     "clientW": 246
+    },
+    "context-pressure": {
+     "x": 296,
+     "y": 730,
+     "w": 154,
+     "h": 16,
+     "scrollW": 154,
+     "clientW": 154
+    },
+    "media-composer-textarea": {
+     "x": 306,
+     "y": 662,
+     "w": 949,
+     "h": 42,
+     "scrollW": 949,
+     "clientW": 949
+    },
+    "folder-tree-header": {
+     "x": 16,
+     "y": 23,
+     "w": 237,
+     "h": 38,
+     "scrollW": 237,
+     "clientW": 237
+    },
+    "transcript-scroll": {
+     "x": 296,
+     "y": 56,
+     "w": 968,
+     "h": 548,
+     "scrollW": 958,
+     "clientW": 958
+    },
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1280,
+     "h": 760,
+     "scrollW": 1280,
+     "clientW": 1280
+    }
+   },
+   "shells": [
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 606,
+     "parentW": 934,
+     "ratio": 0.649
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 153,
+     "parentW": 934,
+     "ratio": 0.164
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 264,
+     "parentW": 934,
+     "ratio": 0.283
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 146,
+     "parentW": 934,
+     "ratio": 0.157
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 264,
+     "parentW": 934,
+     "ratio": 0.283
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 153,
+     "parentW": 934,
+     "ratio": 0.164
+    }
+   ],
+   "pastRight": [],
+   "clipped": []
+  },
+  {
+   "surface": "agents",
+   "route": "/coding",
+   "viewport": "1280x800",
+   "deviceScaleFactor": 1.25,
+   "screenshot": "agents-1280x800@1.25.png",
+   "vw": 1280,
+   "vh": 800,
+   "dpr": 1.25,
+   "docScrollW": 1280,
+   "horizontalOverflow": false,
+   "key": {
+    "composer-context-row": {
+     "x": 296,
+     "y": 752,
+     "w": 968,
+     "h": 32,
+     "scrollW": 968,
+     "clientW": 968
+    },
+    "context-usage-bar": {
+     "x": 296,
+     "y": 752,
+     "w": 547,
+     "h": 32,
+     "scrollW": 546,
+     "clientW": 546
+    },
+    "folder-tree-header": {
+     "x": 16,
+     "y": 237,
+     "w": 237,
+     "h": 38,
+     "scrollW": 237,
+     "clientW": 237
+    },
+    "transcript-scroll": {
+     "x": 296,
+     "y": 107,
+     "w": 968,
+     "h": 583,
+     "scrollW": 968,
+     "clientW": 968
+    },
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1280,
+     "h": 760,
+     "scrollW": 1280,
+     "clientW": 1280
+    }
+   },
+   "shells": [],
+   "pastRight": [],
+   "clipped": []
+  },
+  {
+   "surface": "images",
+   "route": "/images",
+   "viewport": "1280x800",
+   "deviceScaleFactor": 1.25,
+   "screenshot": "images-1280x800@1.25.png",
+   "vw": 1280,
+   "vh": 800,
+   "dpr": 1.25,
+   "docScrollW": 1280,
+   "horizontalOverflow": false,
+   "key": {
+    "composer-context-row": {
+     "x": 296,
+     "y": 752,
+     "w": 968,
+     "h": 36,
+     "scrollW": 968,
+     "clientW": 968
+    },
+    "media-composer-textarea": {
+     "x": 306,
+     "y": 692,
+     "w": 949,
+     "h": 42,
+     "scrollW": 949,
+     "clientW": 949
+    },
+    "folder-tree-header": {
+     "x": 16,
+     "y": 237,
+     "w": 247,
+     "h": 38,
+     "scrollW": 247,
+     "clientW": 247
+    },
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1280,
+     "h": 760,
+     "scrollW": 1280,
+     "clientW": 1280
+    }
+   },
+   "shells": [],
+   "pastRight": [],
+   "clipped": []
+  },
+  {
+   "surface": "videos",
+   "route": "/videos",
+   "viewport": "1280x800",
+   "deviceScaleFactor": 1.25,
+   "screenshot": "videos-1280x800@1.25.png",
+   "vw": 1280,
+   "vh": 800,
+   "dpr": 1.25,
+   "docScrollW": 1280,
+   "horizontalOverflow": false,
+   "key": {
+    "composer-context-row": {
+     "x": 296,
+     "y": 752,
+     "w": 968,
+     "h": 36,
+     "scrollW": 968,
+     "clientW": 968
+    },
+    "media-composer-textarea": {
+     "x": 306,
+     "y": 692,
+     "w": 949,
+     "h": 42,
+     "scrollW": 949,
+     "clientW": 949
+    },
+    "folder-tree-header": {
+     "x": 16,
+     "y": 237,
+     "w": 247,
+     "h": 38,
+     "scrollW": 247,
+     "clientW": 247
+    },
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1280,
+     "h": 760,
+     "scrollW": 1280,
+     "clientW": 1280
+    }
+   },
+   "shells": [],
+   "pastRight": [],
+   "clipped": []
+  },
+  {
+   "surface": "settings-models",
+   "route": "/settings?tab=models",
+   "viewport": "1280x800",
+   "deviceScaleFactor": 1.25,
+   "screenshot": "settings-models-1280x800@1.25.png",
+   "vw": 1280,
+   "vh": 800,
+   "dpr": 1.25,
+   "docScrollW": 1280,
+   "horizontalOverflow": false,
+   "key": {
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1280,
+     "h": 760,
+     "scrollW": 1280,
+     "clientW": 1280
+    }
+   },
+   "shells": [],
+   "pastRight": [],
+   "clipped": [
+    {
+     "el": "span",
+     "text": "Remove",
+     "scrollW": 50,
+     "clientW": 1
+    },
+    {
+     "el": "span",
+     "text": "Remove",
+     "scrollW": 50,
+     "clientW": 1
+    },
+    {
+     "el": "span",
+     "text": "Remove",
+     "scrollW": 50,
+     "clientW": 1
+    },
+    {
+     "el": "span",
+     "text": "Download",
+     "scrollW": 63,
+     "clientW": 1
+    },
+    {
+     "el": "span",
+     "text": "Download",
+     "scrollW": 63,
+     "clientW": 1
+    }
+   ]
+  },
+  {
+   "surface": "chat",
+   "route": "/chatbot",
+   "viewport": "1280x800",
+   "deviceScaleFactor": 1.5,
+   "screenshot": "chat-1280x800@1.5.png",
+   "vw": 1280,
+   "vh": 800,
+   "dpr": 1.5000000596046448,
+   "docScrollW": 1280,
+   "horizontalOverflow": false,
+   "key": {
+    "composer-context-row": {
+     "x": 296,
+     "y": 722,
+     "w": 968,
+     "h": 62,
+     "scrollW": 968,
+     "clientW": 968
+    },
+    "context-usage-bar": {
+     "x": 714,
+     "y": 722,
+     "w": 248,
+     "h": 32,
+     "scrollW": 246,
+     "clientW": 246
+    },
+    "context-pressure": {
+     "x": 296,
+     "y": 730,
+     "w": 154,
+     "h": 16,
+     "scrollW": 154,
+     "clientW": 154
+    },
+    "media-composer-textarea": {
+     "x": 306,
+     "y": 662,
+     "w": 949,
+     "h": 42,
+     "scrollW": 949,
+     "clientW": 949
+    },
+    "folder-tree-header": {
+     "x": 16,
+     "y": 23,
+     "w": 237,
+     "h": 38,
+     "scrollW": 237,
+     "clientW": 237
+    },
+    "transcript-scroll": {
+     "x": 296,
+     "y": 56,
+     "w": 968,
+     "h": 548,
+     "scrollW": 958,
+     "clientW": 958
+    },
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1280,
+     "h": 760,
+     "scrollW": 1280,
+     "clientW": 1280
+    }
+   },
+   "shells": [
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 606,
+     "parentW": 934,
+     "ratio": 0.649
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 153,
+     "parentW": 934,
+     "ratio": 0.164
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 264,
+     "parentW": 934,
+     "ratio": 0.283
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 146,
+     "parentW": 934,
+     "ratio": 0.157
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 264,
+     "parentW": 934,
+     "ratio": 0.283
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 153,
+     "parentW": 934,
+     "ratio": 0.164
+    }
+   ],
+   "pastRight": [],
+   "clipped": []
+  },
+  {
+   "surface": "agents",
+   "route": "/coding",
+   "viewport": "1280x800",
+   "deviceScaleFactor": 1.5,
+   "screenshot": "agents-1280x800@1.5.png",
+   "vw": 1280,
+   "vh": 800,
+   "dpr": 1.5000000596046448,
+   "docScrollW": 1280,
+   "horizontalOverflow": false,
+   "key": {
+    "composer-context-row": {
+     "x": 296,
+     "y": 752,
+     "w": 968,
+     "h": 32,
+     "scrollW": 968,
+     "clientW": 968
+    },
+    "context-usage-bar": {
+     "x": 296,
+     "y": 752,
+     "w": 547,
+     "h": 32,
+     "scrollW": 546,
+     "clientW": 546
+    },
+    "folder-tree-header": {
+     "x": 16,
+     "y": 237,
+     "w": 237,
+     "h": 38,
+     "scrollW": 237,
+     "clientW": 237
+    },
+    "transcript-scroll": {
+     "x": 296,
+     "y": 107,
+     "w": 968,
+     "h": 583,
+     "scrollW": 968,
+     "clientW": 968
+    },
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1280,
+     "h": 760,
+     "scrollW": 1280,
+     "clientW": 1280
+    }
+   },
+   "shells": [],
+   "pastRight": [],
+   "clipped": []
+  },
+  {
+   "surface": "images",
+   "route": "/images",
+   "viewport": "1280x800",
+   "deviceScaleFactor": 1.5,
+   "screenshot": "images-1280x800@1.5.png",
+   "vw": 1280,
+   "vh": 800,
+   "dpr": 1.5000000596046448,
+   "docScrollW": 1280,
+   "horizontalOverflow": false,
+   "key": {
+    "composer-context-row": {
+     "x": 296,
+     "y": 752,
+     "w": 968,
+     "h": 36,
+     "scrollW": 968,
+     "clientW": 968
+    },
+    "media-composer-textarea": {
+     "x": 306,
+     "y": 692,
+     "w": 949,
+     "h": 42,
+     "scrollW": 949,
+     "clientW": 949
+    },
+    "folder-tree-header": {
+     "x": 16,
+     "y": 237,
+     "w": 247,
+     "h": 38,
+     "scrollW": 247,
+     "clientW": 247
+    },
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1280,
+     "h": 760,
+     "scrollW": 1280,
+     "clientW": 1280
+    }
+   },
+   "shells": [],
+   "pastRight": [],
+   "clipped": []
+  },
+  {
+   "surface": "videos",
+   "route": "/videos",
+   "viewport": "1280x800",
+   "deviceScaleFactor": 1.5,
+   "screenshot": "videos-1280x800@1.5.png",
+   "vw": 1280,
+   "vh": 800,
+   "dpr": 1.5000000596046448,
+   "docScrollW": 1280,
+   "horizontalOverflow": false,
+   "key": {
+    "composer-context-row": {
+     "x": 296,
+     "y": 752,
+     "w": 968,
+     "h": 36,
+     "scrollW": 968,
+     "clientW": 968
+    },
+    "media-composer-textarea": {
+     "x": 306,
+     "y": 692,
+     "w": 949,
+     "h": 42,
+     "scrollW": 949,
+     "clientW": 949
+    },
+    "folder-tree-header": {
+     "x": 16,
+     "y": 237,
+     "w": 247,
+     "h": 38,
+     "scrollW": 247,
+     "clientW": 247
+    },
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1280,
+     "h": 760,
+     "scrollW": 1280,
+     "clientW": 1280
+    }
+   },
+   "shells": [],
+   "pastRight": [],
+   "clipped": []
+  },
+  {
+   "surface": "settings-models",
+   "route": "/settings?tab=models",
+   "viewport": "1280x800",
+   "deviceScaleFactor": 1.5,
+   "screenshot": "settings-models-1280x800@1.5.png",
+   "vw": 1280,
+   "vh": 800,
+   "dpr": 1.5000000596046448,
+   "docScrollW": 1280,
+   "horizontalOverflow": false,
+   "key": {
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1280,
+     "h": 760,
+     "scrollW": 1280,
+     "clientW": 1280
+    }
+   },
+   "shells": [],
+   "pastRight": [],
+   "clipped": [
+    {
+     "el": "span",
+     "text": "Remove",
+     "scrollW": 50,
+     "clientW": 1
+    },
+    {
+     "el": "span",
+     "text": "Remove",
+     "scrollW": 50,
+     "clientW": 1
+    },
+    {
+     "el": "span",
+     "text": "Remove",
+     "scrollW": 50,
+     "clientW": 1
+    },
+    {
+     "el": "span",
+     "text": "Download",
+     "scrollW": 63,
+     "clientW": 1
+    },
+    {
+     "el": "span",
+     "text": "Download",
+     "scrollW": 63,
+     "clientW": 1
+    }
+   ]
+  },
+  {
+   "surface": "chat",
+   "route": "/chatbot",
+   "viewport": "1440x900",
+   "deviceScaleFactor": 1,
+   "screenshot": "chat-1440x900@1.png",
+   "vw": 1440,
+   "vh": 900,
+   "dpr": 1.0000000149011612,
+   "docScrollW": 1440,
+   "horizontalOverflow": false,
+   "key": {
+    "composer-context-row": {
+     "x": 296,
+     "y": 822,
+     "w": 1128,
+     "h": 62,
+     "scrollW": 1128,
+     "clientW": 1128
+    },
+    "context-usage-bar": {
+     "x": 714,
+     "y": 822,
+     "w": 360,
+     "h": 32,
+     "scrollW": 358,
+     "clientW": 358
+    },
+    "context-pressure": {
+     "x": 296,
+     "y": 830,
+     "w": 154,
+     "h": 16,
+     "scrollW": 154,
+     "clientW": 154
+    },
+    "media-composer-textarea": {
+     "x": 306,
+     "y": 762,
+     "w": 1109,
+     "h": 42,
+     "scrollW": 1109,
+     "clientW": 1109
+    },
+    "folder-tree-header": {
+     "x": 16,
+     "y": 73,
+     "w": 237,
+     "h": 38,
+     "scrollW": 237,
+     "clientW": 237
+    },
+    "transcript-scroll": {
+     "x": 296,
+     "y": 56,
+     "w": 1128,
+     "h": 648,
+     "scrollW": 1118,
+     "clientW": 1118
+    },
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1440,
+     "h": 860,
+     "scrollW": 1440,
+     "clientW": 1440
+    }
+   },
+   "shells": [
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 606,
+     "parentW": 1094,
+     "ratio": 0.554
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 153,
+     "parentW": 1094,
+     "ratio": 0.14
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 264,
+     "parentW": 1094,
+     "ratio": 0.241
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 146,
+     "parentW": 1094,
+     "ratio": 0.134
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 264,
+     "parentW": 1094,
+     "ratio": 0.241
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 153,
+     "parentW": 1094,
+     "ratio": 0.14
+    }
+   ],
+   "pastRight": [],
+   "clipped": []
+  },
+  {
+   "surface": "agents",
+   "route": "/coding",
+   "viewport": "1440x900",
+   "deviceScaleFactor": 1,
+   "screenshot": "agents-1440x900@1.png",
+   "vw": 1440,
+   "vh": 900,
+   "dpr": 1.0000000149011612,
+   "docScrollW": 1440,
+   "horizontalOverflow": false,
+   "key": {
+    "composer-context-row": {
+     "x": 296,
+     "y": 852,
+     "w": 1128,
+     "h": 32,
+     "scrollW": 1128,
+     "clientW": 1128
+    },
+    "context-usage-bar": {
+     "x": 296,
+     "y": 852,
+     "w": 672,
+     "h": 32,
+     "scrollW": 671,
+     "clientW": 671
+    },
+    "folder-tree-header": {
+     "x": 16,
+     "y": 237,
+     "w": 237,
+     "h": 38,
+     "scrollW": 237,
+     "clientW": 237
+    },
+    "transcript-scroll": {
+     "x": 296,
+     "y": 107,
+     "w": 1128,
+     "h": 683,
+     "scrollW": 1128,
+     "clientW": 1128
+    },
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1440,
+     "h": 860,
+     "scrollW": 1440,
+     "clientW": 1440
+    }
+   },
+   "shells": [],
+   "pastRight": [],
+   "clipped": []
+  },
+  {
+   "surface": "images",
+   "route": "/images",
+   "viewport": "1440x900",
+   "deviceScaleFactor": 1,
+   "screenshot": "images-1440x900@1.png",
+   "vw": 1440,
+   "vh": 900,
+   "dpr": 1.0000000149011612,
+   "docScrollW": 1440,
+   "horizontalOverflow": false,
+   "key": {
+    "composer-context-row": {
+     "x": 296,
+     "y": 852,
+     "w": 1128,
+     "h": 36,
+     "scrollW": 1128,
+     "clientW": 1128
+    },
+    "media-composer-textarea": {
+     "x": 306,
+     "y": 792,
+     "w": 1109,
+     "h": 42,
+     "scrollW": 1109,
+     "clientW": 1109
+    },
+    "folder-tree-header": {
+     "x": 16,
+     "y": 237,
+     "w": 247,
+     "h": 38,
+     "scrollW": 247,
+     "clientW": 247
+    },
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1440,
+     "h": 860,
+     "scrollW": 1440,
+     "clientW": 1440
+    }
+   },
+   "shells": [],
+   "pastRight": [],
+   "clipped": []
+  },
+  {
+   "surface": "videos",
+   "route": "/videos",
+   "viewport": "1440x900",
+   "deviceScaleFactor": 1,
+   "screenshot": "videos-1440x900@1.png",
+   "vw": 1440,
+   "vh": 900,
+   "dpr": 1.0000000149011612,
+   "docScrollW": 1440,
+   "horizontalOverflow": false,
+   "key": {
+    "composer-context-row": {
+     "x": 296,
+     "y": 852,
+     "w": 1128,
+     "h": 36,
+     "scrollW": 1128,
+     "clientW": 1128
+    },
+    "media-composer-textarea": {
+     "x": 306,
+     "y": 792,
+     "w": 1109,
+     "h": 42,
+     "scrollW": 1109,
+     "clientW": 1109
+    },
+    "folder-tree-header": {
+     "x": 16,
+     "y": 237,
+     "w": 247,
+     "h": 38,
+     "scrollW": 247,
+     "clientW": 247
+    },
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1440,
+     "h": 860,
+     "scrollW": 1440,
+     "clientW": 1440
+    }
+   },
+   "shells": [],
+   "pastRight": [],
+   "clipped": []
+  },
+  {
+   "surface": "settings-models",
+   "route": "/settings?tab=models",
+   "viewport": "1440x900",
+   "deviceScaleFactor": 1,
+   "screenshot": "settings-models-1440x900@1.png",
+   "vw": 1440,
+   "vh": 900,
+   "dpr": 1.0000000149011612,
+   "docScrollW": 1440,
+   "horizontalOverflow": false,
+   "key": {
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1440,
+     "h": 860,
+     "scrollW": 1440,
+     "clientW": 1440
+    }
+   },
+   "shells": [],
+   "pastRight": [],
+   "clipped": [
+    {
+     "el": "span",
+     "text": "Remove",
+     "scrollW": 50,
+     "clientW": 1
+    },
+    {
+     "el": "span",
+     "text": "Remove",
+     "scrollW": 50,
+     "clientW": 1
+    },
+    {
+     "el": "span",
+     "text": "Remove",
+     "scrollW": 50,
+     "clientW": 1
+    },
+    {
+     "el": "span",
+     "text": "Download",
+     "scrollW": 63,
+     "clientW": 1
+    },
+    {
+     "el": "span",
+     "text": "Download",
+     "scrollW": 63,
+     "clientW": 1
+    }
+   ]
+  },
+  {
+   "surface": "chat",
+   "route": "/chatbot",
+   "viewport": "1440x900",
+   "deviceScaleFactor": 1.25,
+   "screenshot": "chat-1440x900@1.25.png",
+   "vw": 1440,
+   "vh": 900,
+   "dpr": 1.25,
+   "docScrollW": 1440,
+   "horizontalOverflow": false,
+   "key": {
+    "composer-context-row": {
+     "x": 296,
+     "y": 822,
+     "w": 1128,
+     "h": 62,
+     "scrollW": 1128,
+     "clientW": 1128
+    },
+    "context-usage-bar": {
+     "x": 714,
+     "y": 822,
+     "w": 360,
+     "h": 32,
+     "scrollW": 358,
+     "clientW": 358
+    },
+    "context-pressure": {
+     "x": 296,
+     "y": 830,
+     "w": 154,
+     "h": 16,
+     "scrollW": 154,
+     "clientW": 154
+    },
+    "media-composer-textarea": {
+     "x": 306,
+     "y": 762,
+     "w": 1109,
+     "h": 42,
+     "scrollW": 1109,
+     "clientW": 1109
+    },
+    "folder-tree-header": {
+     "x": 16,
+     "y": 73,
+     "w": 237,
+     "h": 38,
+     "scrollW": 237,
+     "clientW": 237
+    },
+    "transcript-scroll": {
+     "x": 296,
+     "y": 56,
+     "w": 1128,
+     "h": 648,
+     "scrollW": 1118,
+     "clientW": 1118
+    },
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1440,
+     "h": 860,
+     "scrollW": 1440,
+     "clientW": 1440
+    }
+   },
+   "shells": [
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 606,
+     "parentW": 1094,
+     "ratio": 0.554
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 153,
+     "parentW": 1094,
+     "ratio": 0.14
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 264,
+     "parentW": 1094,
+     "ratio": 0.241
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 146,
+     "parentW": 1094,
+     "ratio": 0.134
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 264,
+     "parentW": 1094,
+     "ratio": 0.241
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 153,
+     "parentW": 1094,
+     "ratio": 0.14
+    }
+   ],
+   "pastRight": [],
+   "clipped": []
+  },
+  {
+   "surface": "agents",
+   "route": "/coding",
+   "viewport": "1440x900",
+   "deviceScaleFactor": 1.25,
+   "screenshot": "agents-1440x900@1.25.png",
+   "vw": 1440,
+   "vh": 900,
+   "dpr": 1.25,
+   "docScrollW": 1440,
+   "horizontalOverflow": false,
+   "key": {
+    "composer-context-row": {
+     "x": 296,
+     "y": 852,
+     "w": 1128,
+     "h": 32,
+     "scrollW": 1128,
+     "clientW": 1128
+    },
+    "context-usage-bar": {
+     "x": 296,
+     "y": 852,
+     "w": 672,
+     "h": 32,
+     "scrollW": 671,
+     "clientW": 671
+    },
+    "folder-tree-header": {
+     "x": 16,
+     "y": 237,
+     "w": 237,
+     "h": 38,
+     "scrollW": 237,
+     "clientW": 237
+    },
+    "transcript-scroll": {
+     "x": 296,
+     "y": 107,
+     "w": 1128,
+     "h": 683,
+     "scrollW": 1128,
+     "clientW": 1128
+    },
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1440,
+     "h": 860,
+     "scrollW": 1440,
+     "clientW": 1440
+    }
+   },
+   "shells": [],
+   "pastRight": [],
+   "clipped": []
+  },
+  {
+   "surface": "images",
+   "route": "/images",
+   "viewport": "1440x900",
+   "deviceScaleFactor": 1.25,
+   "screenshot": "images-1440x900@1.25.png",
+   "vw": 1440,
+   "vh": 900,
+   "dpr": 1.25,
+   "docScrollW": 1440,
+   "horizontalOverflow": false,
+   "key": {
+    "composer-context-row": {
+     "x": 296,
+     "y": 852,
+     "w": 1128,
+     "h": 36,
+     "scrollW": 1128,
+     "clientW": 1128
+    },
+    "media-composer-textarea": {
+     "x": 306,
+     "y": 792,
+     "w": 1109,
+     "h": 42,
+     "scrollW": 1109,
+     "clientW": 1109
+    },
+    "folder-tree-header": {
+     "x": 16,
+     "y": 237,
+     "w": 247,
+     "h": 38,
+     "scrollW": 247,
+     "clientW": 247
+    },
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1440,
+     "h": 860,
+     "scrollW": 1440,
+     "clientW": 1440
+    }
+   },
+   "shells": [],
+   "pastRight": [],
+   "clipped": []
+  },
+  {
+   "surface": "videos",
+   "route": "/videos",
+   "viewport": "1440x900",
+   "deviceScaleFactor": 1.25,
+   "screenshot": "videos-1440x900@1.25.png",
+   "vw": 1440,
+   "vh": 900,
+   "dpr": 1.25,
+   "docScrollW": 1440,
+   "horizontalOverflow": false,
+   "key": {
+    "composer-context-row": {
+     "x": 296,
+     "y": 852,
+     "w": 1128,
+     "h": 36,
+     "scrollW": 1128,
+     "clientW": 1128
+    },
+    "media-composer-textarea": {
+     "x": 306,
+     "y": 792,
+     "w": 1109,
+     "h": 42,
+     "scrollW": 1109,
+     "clientW": 1109
+    },
+    "folder-tree-header": {
+     "x": 16,
+     "y": 237,
+     "w": 247,
+     "h": 38,
+     "scrollW": 247,
+     "clientW": 247
+    },
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1440,
+     "h": 860,
+     "scrollW": 1440,
+     "clientW": 1440
+    }
+   },
+   "shells": [],
+   "pastRight": [],
+   "clipped": []
+  },
+  {
+   "surface": "settings-models",
+   "route": "/settings?tab=models",
+   "viewport": "1440x900",
+   "deviceScaleFactor": 1.25,
+   "screenshot": "settings-models-1440x900@1.25.png",
+   "vw": 1440,
+   "vh": 900,
+   "dpr": 1.25,
+   "docScrollW": 1440,
+   "horizontalOverflow": false,
+   "key": {
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1440,
+     "h": 860,
+     "scrollW": 1440,
+     "clientW": 1440
+    }
+   },
+   "shells": [],
+   "pastRight": [],
+   "clipped": [
+    {
+     "el": "span",
+     "text": "Remove",
+     "scrollW": 50,
+     "clientW": 1
+    },
+    {
+     "el": "span",
+     "text": "Remove",
+     "scrollW": 50,
+     "clientW": 1
+    },
+    {
+     "el": "span",
+     "text": "Remove",
+     "scrollW": 50,
+     "clientW": 1
+    },
+    {
+     "el": "span",
+     "text": "Download",
+     "scrollW": 63,
+     "clientW": 1
+    },
+    {
+     "el": "span",
+     "text": "Download",
+     "scrollW": 63,
+     "clientW": 1
+    }
+   ]
+  },
+  {
+   "surface": "chat",
+   "route": "/chatbot",
+   "viewport": "1440x900",
+   "deviceScaleFactor": 1.5,
+   "screenshot": "chat-1440x900@1.5.png",
+   "vw": 1440,
+   "vh": 900,
+   "dpr": 1.5000000596046448,
+   "docScrollW": 1440,
+   "horizontalOverflow": false,
+   "key": {
+    "composer-context-row": {
+     "x": 296,
+     "y": 822,
+     "w": 1128,
+     "h": 62,
+     "scrollW": 1128,
+     "clientW": 1128
+    },
+    "context-usage-bar": {
+     "x": 714,
+     "y": 822,
+     "w": 360,
+     "h": 32,
+     "scrollW": 358,
+     "clientW": 358
+    },
+    "context-pressure": {
+     "x": 296,
+     "y": 830,
+     "w": 154,
+     "h": 16,
+     "scrollW": 154,
+     "clientW": 154
+    },
+    "media-composer-textarea": {
+     "x": 306,
+     "y": 762,
+     "w": 1109,
+     "h": 42,
+     "scrollW": 1109,
+     "clientW": 1109
+    },
+    "folder-tree-header": {
+     "x": 16,
+     "y": 73,
+     "w": 237,
+     "h": 38,
+     "scrollW": 237,
+     "clientW": 237
+    },
+    "transcript-scroll": {
+     "x": 296,
+     "y": 56,
+     "w": 1128,
+     "h": 648,
+     "scrollW": 1118,
+     "clientW": 1118
+    },
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1440,
+     "h": 860,
+     "scrollW": 1440,
+     "clientW": 1440
+    }
+   },
+   "shells": [
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 606,
+     "parentW": 1094,
+     "ratio": 0.554
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 153,
+     "parentW": 1094,
+     "ratio": 0.14
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 264,
+     "parentW": 1094,
+     "ratio": 0.241
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 146,
+     "parentW": 1094,
+     "ratio": 0.134
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 264,
+     "parentW": 1094,
+     "ratio": 0.241
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 153,
+     "parentW": 1094,
+     "ratio": 0.14
+    }
+   ],
+   "pastRight": [],
+   "clipped": []
+  },
+  {
+   "surface": "agents",
+   "route": "/coding",
+   "viewport": "1440x900",
+   "deviceScaleFactor": 1.5,
+   "screenshot": "agents-1440x900@1.5.png",
+   "vw": 1440,
+   "vh": 900,
+   "dpr": 1.5000000596046448,
+   "docScrollW": 1440,
+   "horizontalOverflow": false,
+   "key": {
+    "composer-context-row": {
+     "x": 296,
+     "y": 852,
+     "w": 1128,
+     "h": 32,
+     "scrollW": 1128,
+     "clientW": 1128
+    },
+    "context-usage-bar": {
+     "x": 296,
+     "y": 852,
+     "w": 672,
+     "h": 32,
+     "scrollW": 671,
+     "clientW": 671
+    },
+    "folder-tree-header": {
+     "x": 16,
+     "y": 237,
+     "w": 237,
+     "h": 38,
+     "scrollW": 237,
+     "clientW": 237
+    },
+    "transcript-scroll": {
+     "x": 296,
+     "y": 107,
+     "w": 1128,
+     "h": 683,
+     "scrollW": 1128,
+     "clientW": 1128
+    },
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1440,
+     "h": 860,
+     "scrollW": 1440,
+     "clientW": 1440
+    }
+   },
+   "shells": [],
+   "pastRight": [],
+   "clipped": []
+  },
+  {
+   "surface": "images",
+   "route": "/images",
+   "viewport": "1440x900",
+   "deviceScaleFactor": 1.5,
+   "screenshot": "images-1440x900@1.5.png",
+   "vw": 1440,
+   "vh": 900,
+   "dpr": 1.5000000596046448,
+   "docScrollW": 1440,
+   "horizontalOverflow": false,
+   "key": {
+    "composer-context-row": {
+     "x": 296,
+     "y": 852,
+     "w": 1128,
+     "h": 36,
+     "scrollW": 1128,
+     "clientW": 1128
+    },
+    "media-composer-textarea": {
+     "x": 306,
+     "y": 792,
+     "w": 1109,
+     "h": 42,
+     "scrollW": 1109,
+     "clientW": 1109
+    },
+    "folder-tree-header": {
+     "x": 16,
+     "y": 237,
+     "w": 247,
+     "h": 38,
+     "scrollW": 247,
+     "clientW": 247
+    },
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1440,
+     "h": 860,
+     "scrollW": 1440,
+     "clientW": 1440
+    }
+   },
+   "shells": [],
+   "pastRight": [],
+   "clipped": []
+  },
+  {
+   "surface": "videos",
+   "route": "/videos",
+   "viewport": "1440x900",
+   "deviceScaleFactor": 1.5,
+   "screenshot": "videos-1440x900@1.5.png",
+   "vw": 1440,
+   "vh": 900,
+   "dpr": 1.5000000596046448,
+   "docScrollW": 1440,
+   "horizontalOverflow": false,
+   "key": {
+    "composer-context-row": {
+     "x": 296,
+     "y": 852,
+     "w": 1128,
+     "h": 36,
+     "scrollW": 1128,
+     "clientW": 1128
+    },
+    "media-composer-textarea": {
+     "x": 306,
+     "y": 792,
+     "w": 1109,
+     "h": 42,
+     "scrollW": 1109,
+     "clientW": 1109
+    },
+    "folder-tree-header": {
+     "x": 16,
+     "y": 237,
+     "w": 247,
+     "h": 38,
+     "scrollW": 247,
+     "clientW": 247
+    },
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1440,
+     "h": 860,
+     "scrollW": 1440,
+     "clientW": 1440
+    }
+   },
+   "shells": [],
+   "pastRight": [],
+   "clipped": []
+  },
+  {
+   "surface": "settings-models",
+   "route": "/settings?tab=models",
+   "viewport": "1440x900",
+   "deviceScaleFactor": 1.5,
+   "screenshot": "settings-models-1440x900@1.5.png",
+   "vw": 1440,
+   "vh": 900,
+   "dpr": 1.5000000596046448,
+   "docScrollW": 1440,
+   "horizontalOverflow": false,
+   "key": {
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1440,
+     "h": 860,
+     "scrollW": 1440,
+     "clientW": 1440
+    }
+   },
+   "shells": [],
+   "pastRight": [],
+   "clipped": [
+    {
+     "el": "span",
+     "text": "Remove",
+     "scrollW": 50,
+     "clientW": 1
+    },
+    {
+     "el": "span",
+     "text": "Remove",
+     "scrollW": 50,
+     "clientW": 1
+    },
+    {
+     "el": "span",
+     "text": "Remove",
+     "scrollW": 50,
+     "clientW": 1
+    },
+    {
+     "el": "span",
+     "text": "Download",
+     "scrollW": 63,
+     "clientW": 1
+    },
+    {
+     "el": "span",
+     "text": "Download",
+     "scrollW": 63,
+     "clientW": 1
+    }
+   ]
+  },
+  {
+   "surface": "chat",
+   "route": "/chatbot",
+   "viewport": "1920x1080",
+   "deviceScaleFactor": 1,
+   "screenshot": "chat-1920x1080@1.png",
+   "vw": 1920,
+   "vh": 1080,
+   "dpr": 1.0000000149011612,
+   "docScrollW": 1920,
+   "horizontalOverflow": false,
+   "key": {
+    "composer-context-row": {
+     "x": 296,
+     "y": 1002,
+     "w": 1608,
+     "h": 62,
+     "scrollW": 1608,
+     "clientW": 1608
+    },
+    "context-usage-bar": {
+     "x": 714,
+     "y": 1002,
+     "w": 696,
+     "h": 32,
+     "scrollW": 694,
+     "clientW": 694
+    },
+    "context-pressure": {
+     "x": 296,
+     "y": 1010,
+     "w": 154,
+     "h": 16,
+     "scrollW": 154,
+     "clientW": 154
+    },
+    "media-composer-textarea": {
+     "x": 306,
+     "y": 942,
+     "w": 1589,
+     "h": 42,
+     "scrollW": 1589,
+     "clientW": 1589
+    },
+    "folder-tree-header": {
+     "x": 16,
+     "y": 237,
+     "w": 247,
+     "h": 38,
+     "scrollW": 247,
+     "clientW": 247
+    },
+    "transcript-scroll": {
+     "x": 296,
+     "y": 56,
+     "w": 1608,
+     "h": 828,
+     "scrollW": 1598,
+     "clientW": 1598
+    },
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1920,
+     "h": 1040,
+     "scrollW": 1920,
+     "clientW": 1920
+    }
+   },
+   "shells": [
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 606,
+     "parentW": 1574,
+     "ratio": 0.385
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 153,
+     "parentW": 1574,
+     "ratio": 0.097
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 264,
+     "parentW": 1574,
+     "ratio": 0.168
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 146,
+     "parentW": 1574,
+     "ratio": 0.093
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 264,
+     "parentW": 1574,
+     "ratio": 0.168
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 153,
+     "parentW": 1574,
+     "ratio": 0.097
+    }
+   ],
+   "pastRight": [],
+   "clipped": []
+  },
+  {
+   "surface": "agents",
+   "route": "/coding",
+   "viewport": "1920x1080",
+   "deviceScaleFactor": 1,
+   "screenshot": "agents-1920x1080@1.png",
+   "vw": 1920,
+   "vh": 1080,
+   "dpr": 1.0000000149011612,
+   "docScrollW": 1920,
+   "horizontalOverflow": false,
+   "key": {
+    "composer-context-row": {
+     "x": 296,
+     "y": 1032,
+     "w": 1608,
+     "h": 32,
+     "scrollW": 1608,
+     "clientW": 1608
+    },
+    "context-usage-bar": {
+     "x": 296,
+     "y": 1032,
+     "w": 1047,
+     "h": 32,
+     "scrollW": 1045,
+     "clientW": 1045
+    },
+    "folder-tree-header": {
+     "x": 16,
+     "y": 237,
+     "w": 237,
+     "h": 38,
+     "scrollW": 237,
+     "clientW": 237
+    },
+    "transcript-scroll": {
+     "x": 296,
+     "y": 107,
+     "w": 1608,
+     "h": 863,
+     "scrollW": 1608,
+     "clientW": 1608
+    },
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1920,
+     "h": 1040,
+     "scrollW": 1920,
+     "clientW": 1920
+    }
+   },
+   "shells": [],
+   "pastRight": [],
+   "clipped": []
+  },
+  {
+   "surface": "images",
+   "route": "/images",
+   "viewport": "1920x1080",
+   "deviceScaleFactor": 1,
+   "screenshot": "images-1920x1080@1.png",
+   "vw": 1920,
+   "vh": 1080,
+   "dpr": 1.0000000149011612,
+   "docScrollW": 1920,
+   "horizontalOverflow": false,
+   "key": {
+    "composer-context-row": {
+     "x": 296,
+     "y": 1032,
+     "w": 1608,
+     "h": 36,
+     "scrollW": 1608,
+     "clientW": 1608
+    },
+    "media-composer-textarea": {
+     "x": 306,
+     "y": 972,
+     "w": 1589,
+     "h": 42,
+     "scrollW": 1589,
+     "clientW": 1589
+    },
+    "folder-tree-header": {
+     "x": 16,
+     "y": 237,
+     "w": 247,
+     "h": 38,
+     "scrollW": 247,
+     "clientW": 247
+    },
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1920,
+     "h": 1040,
+     "scrollW": 1920,
+     "clientW": 1920
+    }
+   },
+   "shells": [],
+   "pastRight": [],
+   "clipped": []
+  },
+  {
+   "surface": "videos",
+   "route": "/videos",
+   "viewport": "1920x1080",
+   "deviceScaleFactor": 1,
+   "screenshot": "videos-1920x1080@1.png",
+   "vw": 1920,
+   "vh": 1080,
+   "dpr": 1.0000000149011612,
+   "docScrollW": 1920,
+   "horizontalOverflow": false,
+   "key": {
+    "composer-context-row": {
+     "x": 296,
+     "y": 1032,
+     "w": 1608,
+     "h": 36,
+     "scrollW": 1608,
+     "clientW": 1608
+    },
+    "media-composer-textarea": {
+     "x": 306,
+     "y": 972,
+     "w": 1589,
+     "h": 42,
+     "scrollW": 1589,
+     "clientW": 1589
+    },
+    "folder-tree-header": {
+     "x": 16,
+     "y": 237,
+     "w": 247,
+     "h": 38,
+     "scrollW": 247,
+     "clientW": 247
+    },
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1920,
+     "h": 1040,
+     "scrollW": 1920,
+     "clientW": 1920
+    }
+   },
+   "shells": [],
+   "pastRight": [],
+   "clipped": []
+  },
+  {
+   "surface": "settings-models",
+   "route": "/settings?tab=models",
+   "viewport": "1920x1080",
+   "deviceScaleFactor": 1,
+   "screenshot": "settings-models-1920x1080@1.png",
+   "vw": 1920,
+   "vh": 1080,
+   "dpr": 1.0000000149011612,
+   "docScrollW": 1920,
+   "horizontalOverflow": false,
+   "key": {
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1920,
+     "h": 1040,
+     "scrollW": 1920,
+     "clientW": 1920
+    }
+   },
+   "shells": [],
+   "pastRight": [],
+   "clipped": [
+    {
+     "el": "span",
+     "text": "Remove",
+     "scrollW": 50,
+     "clientW": 1
+    },
+    {
+     "el": "span",
+     "text": "Remove",
+     "scrollW": 50,
+     "clientW": 1
+    },
+    {
+     "el": "span",
+     "text": "Remove",
+     "scrollW": 50,
+     "clientW": 1
+    },
+    {
+     "el": "span",
+     "text": "Download",
+     "scrollW": 63,
+     "clientW": 1
+    },
+    {
+     "el": "span",
+     "text": "Download",
+     "scrollW": 63,
+     "clientW": 1
+    }
+   ]
+  },
+  {
+   "surface": "chat",
+   "route": "/chatbot",
+   "viewport": "1920x1080",
+   "deviceScaleFactor": 1.25,
+   "screenshot": "chat-1920x1080@1.25.png",
+   "vw": 1920,
+   "vh": 1080,
+   "dpr": 1.25,
+   "docScrollW": 1920,
+   "horizontalOverflow": false,
+   "key": {
+    "composer-context-row": {
+     "x": 296,
+     "y": 1002,
+     "w": 1608,
+     "h": 62,
+     "scrollW": 1608,
+     "clientW": 1608
+    },
+    "context-usage-bar": {
+     "x": 714,
+     "y": 1002,
+     "w": 696,
+     "h": 32,
+     "scrollW": 694,
+     "clientW": 694
+    },
+    "context-pressure": {
+     "x": 296,
+     "y": 1010,
+     "w": 154,
+     "h": 16,
+     "scrollW": 154,
+     "clientW": 154
+    },
+    "media-composer-textarea": {
+     "x": 306,
+     "y": 942,
+     "w": 1589,
+     "h": 42,
+     "scrollW": 1589,
+     "clientW": 1589
+    },
+    "folder-tree-header": {
+     "x": 16,
+     "y": 237,
+     "w": 247,
+     "h": 38,
+     "scrollW": 247,
+     "clientW": 247
+    },
+    "transcript-scroll": {
+     "x": 296,
+     "y": 56,
+     "w": 1608,
+     "h": 828,
+     "scrollW": 1598,
+     "clientW": 1598
+    },
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1920,
+     "h": 1040,
+     "scrollW": 1920,
+     "clientW": 1920
+    }
+   },
+   "shells": [
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 606,
+     "parentW": 1574,
+     "ratio": 0.385
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 153,
+     "parentW": 1574,
+     "ratio": 0.097
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 264,
+     "parentW": 1574,
+     "ratio": 0.168
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 146,
+     "parentW": 1574,
+     "ratio": 0.093
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 264,
+     "parentW": 1574,
+     "ratio": 0.168
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 153,
+     "parentW": 1574,
+     "ratio": 0.097
+    }
+   ],
+   "pastRight": [],
+   "clipped": []
+  },
+  {
+   "surface": "agents",
+   "route": "/coding",
+   "viewport": "1920x1080",
+   "deviceScaleFactor": 1.25,
+   "screenshot": "agents-1920x1080@1.25.png",
+   "vw": 1920,
+   "vh": 1080,
+   "dpr": 1.25,
+   "docScrollW": 1920,
+   "horizontalOverflow": false,
+   "key": {
+    "composer-context-row": {
+     "x": 296,
+     "y": 1032,
+     "w": 1608,
+     "h": 32,
+     "scrollW": 1608,
+     "clientW": 1608
+    },
+    "context-usage-bar": {
+     "x": 296,
+     "y": 1032,
+     "w": 1047,
+     "h": 32,
+     "scrollW": 1045,
+     "clientW": 1045
+    },
+    "folder-tree-header": {
+     "x": 16,
+     "y": 237,
+     "w": 237,
+     "h": 38,
+     "scrollW": 237,
+     "clientW": 237
+    },
+    "transcript-scroll": {
+     "x": 296,
+     "y": 107,
+     "w": 1608,
+     "h": 863,
+     "scrollW": 1608,
+     "clientW": 1608
+    },
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1920,
+     "h": 1040,
+     "scrollW": 1920,
+     "clientW": 1920
+    }
+   },
+   "shells": [],
+   "pastRight": [],
+   "clipped": []
+  },
+  {
+   "surface": "images",
+   "route": "/images",
+   "viewport": "1920x1080",
+   "deviceScaleFactor": 1.25,
+   "screenshot": "images-1920x1080@1.25.png",
+   "vw": 1920,
+   "vh": 1080,
+   "dpr": 1.25,
+   "docScrollW": 1920,
+   "horizontalOverflow": false,
+   "key": {
+    "composer-context-row": {
+     "x": 296,
+     "y": 1032,
+     "w": 1608,
+     "h": 36,
+     "scrollW": 1608,
+     "clientW": 1608
+    },
+    "media-composer-textarea": {
+     "x": 306,
+     "y": 972,
+     "w": 1589,
+     "h": 42,
+     "scrollW": 1589,
+     "clientW": 1589
+    },
+    "folder-tree-header": {
+     "x": 16,
+     "y": 237,
+     "w": 247,
+     "h": 38,
+     "scrollW": 247,
+     "clientW": 247
+    },
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1920,
+     "h": 1040,
+     "scrollW": 1920,
+     "clientW": 1920
+    }
+   },
+   "shells": [],
+   "pastRight": [],
+   "clipped": []
+  },
+  {
+   "surface": "videos",
+   "route": "/videos",
+   "viewport": "1920x1080",
+   "deviceScaleFactor": 1.25,
+   "screenshot": "videos-1920x1080@1.25.png",
+   "vw": 1920,
+   "vh": 1080,
+   "dpr": 1.25,
+   "docScrollW": 1920,
+   "horizontalOverflow": false,
+   "key": {
+    "composer-context-row": {
+     "x": 296,
+     "y": 1032,
+     "w": 1608,
+     "h": 36,
+     "scrollW": 1608,
+     "clientW": 1608
+    },
+    "media-composer-textarea": {
+     "x": 306,
+     "y": 972,
+     "w": 1589,
+     "h": 42,
+     "scrollW": 1589,
+     "clientW": 1589
+    },
+    "folder-tree-header": {
+     "x": 16,
+     "y": 237,
+     "w": 247,
+     "h": 38,
+     "scrollW": 247,
+     "clientW": 247
+    },
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1920,
+     "h": 1040,
+     "scrollW": 1920,
+     "clientW": 1920
+    }
+   },
+   "shells": [],
+   "pastRight": [],
+   "clipped": []
+  },
+  {
+   "surface": "settings-models",
+   "route": "/settings?tab=models",
+   "viewport": "1920x1080",
+   "deviceScaleFactor": 1.25,
+   "screenshot": "settings-models-1920x1080@1.25.png",
+   "vw": 1920,
+   "vh": 1080,
+   "dpr": 1.25,
+   "docScrollW": 1920,
+   "horizontalOverflow": false,
+   "key": {
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1920,
+     "h": 1040,
+     "scrollW": 1920,
+     "clientW": 1920
+    }
+   },
+   "shells": [],
+   "pastRight": [],
+   "clipped": [
+    {
+     "el": "span",
+     "text": "Remove",
+     "scrollW": 50,
+     "clientW": 1
+    },
+    {
+     "el": "span",
+     "text": "Remove",
+     "scrollW": 50,
+     "clientW": 1
+    },
+    {
+     "el": "span",
+     "text": "Remove",
+     "scrollW": 50,
+     "clientW": 1
+    },
+    {
+     "el": "span",
+     "text": "Download",
+     "scrollW": 63,
+     "clientW": 1
+    },
+    {
+     "el": "span",
+     "text": "Download",
+     "scrollW": 63,
+     "clientW": 1
+    }
+   ]
+  },
+  {
+   "surface": "chat",
+   "route": "/chatbot",
+   "viewport": "1920x1080",
+   "deviceScaleFactor": 1.5,
+   "screenshot": "chat-1920x1080@1.5.png",
+   "vw": 1920,
+   "vh": 1080,
+   "dpr": 1.5000000596046448,
+   "docScrollW": 1920,
+   "horizontalOverflow": false,
+   "key": {
+    "composer-context-row": {
+     "x": 296,
+     "y": 1002,
+     "w": 1608,
+     "h": 62,
+     "scrollW": 1608,
+     "clientW": 1608
+    },
+    "context-usage-bar": {
+     "x": 714,
+     "y": 1002,
+     "w": 696,
+     "h": 32,
+     "scrollW": 694,
+     "clientW": 694
+    },
+    "context-pressure": {
+     "x": 296,
+     "y": 1010,
+     "w": 154,
+     "h": 16,
+     "scrollW": 154,
+     "clientW": 154
+    },
+    "media-composer-textarea": {
+     "x": 306,
+     "y": 942,
+     "w": 1589,
+     "h": 42,
+     "scrollW": 1589,
+     "clientW": 1589
+    },
+    "folder-tree-header": {
+     "x": 16,
+     "y": 237,
+     "w": 247,
+     "h": 38,
+     "scrollW": 247,
+     "clientW": 247
+    },
+    "transcript-scroll": {
+     "x": 296,
+     "y": 56,
+     "w": 1608,
+     "h": 828,
+     "scrollW": 1598,
+     "clientW": 1598
+    },
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1920,
+     "h": 1040,
+     "scrollW": 1920,
+     "clientW": 1920
+    }
+   },
+   "shells": [
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 606,
+     "parentW": 1574,
+     "ratio": 0.385
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 153,
+     "parentW": 1574,
+     "ratio": 0.097
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 264,
+     "parentW": 1574,
+     "ratio": 0.168
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 146,
+     "parentW": 1574,
+     "ratio": 0.093
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 264,
+     "parentW": 1574,
+     "ratio": 0.168
+    },
+    {
+     "id": "23466b55-153d-4a1e-8bf3-ca",
+     "w": 153,
+     "parentW": 1574,
+     "ratio": 0.097
+    }
+   ],
+   "pastRight": [],
+   "clipped": []
+  },
+  {
+   "surface": "agents",
+   "route": "/coding",
+   "viewport": "1920x1080",
+   "deviceScaleFactor": 1.5,
+   "screenshot": "agents-1920x1080@1.5.png",
+   "vw": 1920,
+   "vh": 1080,
+   "dpr": 1.5000000596046448,
+   "docScrollW": 1920,
+   "horizontalOverflow": false,
+   "key": {
+    "composer-context-row": {
+     "x": 296,
+     "y": 1032,
+     "w": 1608,
+     "h": 32,
+     "scrollW": 1608,
+     "clientW": 1608
+    },
+    "context-usage-bar": {
+     "x": 296,
+     "y": 1032,
+     "w": 1047,
+     "h": 32,
+     "scrollW": 1045,
+     "clientW": 1045
+    },
+    "folder-tree-header": {
+     "x": 16,
+     "y": 237,
+     "w": 237,
+     "h": 38,
+     "scrollW": 237,
+     "clientW": 237
+    },
+    "transcript-scroll": {
+     "x": 296,
+     "y": 107,
+     "w": 1608,
+     "h": 863,
+     "scrollW": 1608,
+     "clientW": 1608
+    },
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1920,
+     "h": 1040,
+     "scrollW": 1920,
+     "clientW": 1920
+    }
+   },
+   "shells": [],
+   "pastRight": [],
+   "clipped": []
+  },
+  {
+   "surface": "images",
+   "route": "/images",
+   "viewport": "1920x1080",
+   "deviceScaleFactor": 1.5,
+   "screenshot": "images-1920x1080@1.5.png",
+   "vw": 1920,
+   "vh": 1080,
+   "dpr": 1.5000000596046448,
+   "docScrollW": 1920,
+   "horizontalOverflow": false,
+   "key": {
+    "composer-context-row": {
+     "x": 296,
+     "y": 1032,
+     "w": 1608,
+     "h": 36,
+     "scrollW": 1608,
+     "clientW": 1608
+    },
+    "media-composer-textarea": {
+     "x": 306,
+     "y": 972,
+     "w": 1589,
+     "h": 42,
+     "scrollW": 1589,
+     "clientW": 1589
+    },
+    "folder-tree-header": {
+     "x": 16,
+     "y": 237,
+     "w": 247,
+     "h": 38,
+     "scrollW": 247,
+     "clientW": 247
+    },
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1920,
+     "h": 1040,
+     "scrollW": 1920,
+     "clientW": 1920
+    }
+   },
+   "shells": [],
+   "pastRight": [],
+   "clipped": []
+  },
+  {
+   "surface": "videos",
+   "route": "/videos",
+   "viewport": "1920x1080",
+   "deviceScaleFactor": 1.5,
+   "screenshot": "videos-1920x1080@1.5.png",
+   "vw": 1920,
+   "vh": 1080,
+   "dpr": 1.5000000596046448,
+   "docScrollW": 1920,
+   "horizontalOverflow": false,
+   "key": {
+    "composer-context-row": {
+     "x": 296,
+     "y": 1032,
+     "w": 1608,
+     "h": 36,
+     "scrollW": 1608,
+     "clientW": 1608
+    },
+    "media-composer-textarea": {
+     "x": 306,
+     "y": 972,
+     "w": 1589,
+     "h": 42,
+     "scrollW": 1589,
+     "clientW": 1589
+    },
+    "folder-tree-header": {
+     "x": 16,
+     "y": 237,
+     "w": 247,
+     "h": 38,
+     "scrollW": 247,
+     "clientW": 247
+    },
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1920,
+     "h": 1040,
+     "scrollW": 1920,
+     "clientW": 1920
+    }
+   },
+   "shells": [],
+   "pastRight": [],
+   "clipped": []
+  },
+  {
+   "surface": "settings-models",
+   "route": "/settings?tab=models",
+   "viewport": "1920x1080",
+   "deviceScaleFactor": 1.5,
+   "screenshot": "settings-models-1920x1080@1.5.png",
+   "vw": 1920,
+   "vh": 1080,
+   "dpr": 1.5000000596046448,
+   "docScrollW": 1920,
+   "horizontalOverflow": false,
+   "key": {
+    "app-content": {
+     "x": 0,
+     "y": 40,
+     "w": 1920,
+     "h": 1040,
+     "scrollW": 1920,
+     "clientW": 1920
+    }
+   },
+   "shells": [],
+   "pastRight": [],
+   "clipped": [
+    {
+     "el": "span",
+     "text": "Remove",
+     "scrollW": 50,
+     "clientW": 1
+    },
+    {
+     "el": "span",
+     "text": "Remove",
+     "scrollW": 50,
+     "clientW": 1
+    },
+    {
+     "el": "span",
+     "text": "Remove",
+     "scrollW": 50,
+     "clientW": 1
+    },
+    {
+     "el": "span",
+     "text": "Download",
+     "scrollW": 63,
+     "clientW": 1
+    },
+    {
+     "el": "span",
+     "text": "Download",
+     "scrollW": 63,
+     "clientW": 1
+    }
+   ]
+  }
+ ]
+}

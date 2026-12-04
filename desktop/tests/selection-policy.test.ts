@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { ListedModelDto } from "../src/pages/settings/modelsTypes";
 import {
+  clearLegacyFavorites,
   installedForTask,
   recommendOrderForTask,
   resolveDefaultId,
@@ -55,23 +56,35 @@ describe("selectionPolicy", () => {
     expect(installedForTask(models, "chat", null).map((m) => m.id)).toEqual([]);
   });
 
-  it("prefers recommended over leftover favorite unless applyFavorite is set", () => {
+  // v2.17.0 T085 (DF-120): favorites were removed; only the recommendation
+  // and picker order decide the default.
+  it("defaults to the recommendation, then the first ready model", () => {
     const ready = [model({ id: "a" }), model({ id: "b" }), model({ id: "c" })];
-    expect(resolveDefaultId(ready, { favorite: "c", recommended: "b" })).toBe(
-      "b",
-    );
-    expect(
-      resolveDefaultId(ready, {
-        favorite: "c",
-        recommended: "b",
-        applyFavorite: true,
-      }),
-    ).toBe("c");
-    expect(
-      resolveDefaultId(ready, { favorite: "missing", recommended: "b" }),
-    ).toBe("b");
+    expect(resolveDefaultId(ready, { recommended: "b" })).toBe("b");
+    expect(resolveDefaultId(ready, { recommended: "missing" })).toBe("a");
     expect(resolveDefaultId(ready, {})).toBe("a");
     expect(resolveDefaultId([], {})).toBe("");
+  });
+
+  it("clears every stored legacy favorite and nothing else", () => {
+    const store = new Map<string, string>([
+      ["nexus.ui.favoriteModel.chat", "c"],
+      ["nexus.ui.favoriteModel.video", "wan2.1-t2v-1.3b"],
+      ["nexus.ui.theme", "dark"],
+    ]);
+    const storage = {
+      get length() {
+        return store.size;
+      },
+      key: (index: number) => [...store.keys()][index] ?? null,
+      removeItem: (key: string) => void store.delete(key),
+    };
+    expect(clearLegacyFavorites(storage).sort()).toEqual(["nexus.ui.favoriteModel.chat", "nexus.ui.favoriteModel.video"]);
+    expect([...store.keys()]).toEqual(["nexus.ui.theme"]);
+    expect(clearLegacyFavorites(storage)).toEqual([]);
+    expect(clearLegacyFavorites(null)).toEqual([]);
+    const blocked = { length: 1, key: () => { throw new Error("blocked"); }, removeItem: () => undefined };
+    expect(clearLegacyFavorites(blocked)).toEqual([]);
   });
 
   it("defaults a 16 GB agentic empty session to gemma-4-12b-it-gguf not gpt-oss", () => {
@@ -88,7 +101,6 @@ describe("selectionPolicy", () => {
     };
     expect(
       resolveDefaultId(ready, {
-        favorite: "gpt-oss:20b",
         recommended: snap.recommendedByTask.agentic,
       }),
     ).toBe("gemma-4-12b-it-gguf");
@@ -188,14 +200,4 @@ describe("selectionPolicy v2.4.8 picker order and catalog-endorsed default", () 
     );
   });
 
-  it("lets an explicit favorite win over both", () => {
-    const ready = installedForTask(READY, "chat", STALE);
-    expect(
-      resolveDefaultId(ready, {
-        favorite: "lfm2.5:2.6b",
-        recommended: "gpt-oss:20b",
-        applyFavorite: true,
-      }),
-    ).toBe("lfm2.5:2.6b");
-  });
 });

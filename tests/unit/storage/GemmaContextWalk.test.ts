@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   discoverGemmaContextFiles,
   readGemmaContextFiles,
-} from "../../../src/storage/MemoryFiles.js";
+} from "../../../modules/coding/storage/MemoryFiles.js";
 
 describe("discoverGemmaContextFiles", () => {
   let root: string;

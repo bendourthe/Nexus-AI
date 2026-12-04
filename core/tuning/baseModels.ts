@@ -45,3 +45,21 @@ export function filterTuningBaseModels(
   }
   return out;
 }
+
+/**
+ * The catalog-pinned sha256 of an admitted tuning base's single GGUF, or null.
+ * Training weights are prepared only from these exact bytes, so an entry with
+ * no GGUF, several, or a placeholder pin cannot be trained.
+ */
+export function admittedTuningGguf(
+  specs: readonly ModelSpec[],
+  id: string,
+  opts: FilterTuningBaseModelsOptions,
+): string | null {
+  if (!filterTuningBaseModels(specs, opts).some((model) => model.id === id)) return null;
+  const ggufs = (specs.find((spec) => spec.id === id)?.weights?.files ?? []).filter((file) =>
+    file.path.toLowerCase().endsWith(".gguf"),
+  );
+  const digest = ggufs.length === 1 ? ggufs[0]!.sha256.toLowerCase() : "";
+  return /^[a-f0-9]{64}$/.test(digest) && digest !== "0".repeat(64) ? digest : null;
+}

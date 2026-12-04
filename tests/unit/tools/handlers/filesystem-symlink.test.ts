@@ -22,7 +22,7 @@ import {
   DeleteFileTool,
   ListDirectoryTool,
   GrepCodebaseTool,
-} from "../../../../src/tools/handlers/filesystem.js";
+} from "../../../../modules/coding/tools/handlers/filesystem.js";
 import { mockFs } from "../../../setup.js";
 
 // File symlinks on Windows require admin or Developer Mode. Junctions

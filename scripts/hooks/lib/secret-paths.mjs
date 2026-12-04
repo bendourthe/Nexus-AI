@@ -78,10 +78,12 @@ function normalize(p) {
  */
 export function matchesSecretPath(relativePath, extraPatterns = []) {
   const normalized = normalize(relativePath);
+  // Legacy storage keeps the canonical secret protections during upgrades.
+  const storageAlias = normalized.replace(new RegExp("(^|/)\\.gemma-code(?=/)", process.platform === "win32" ? "gi" : "g"), "$1.nexus");
   const patterns = [...SECRET_PATH_PATTERNS, ...extraPatterns];
   for (const pattern of patterns) {
     const re = globToRegex(pattern);
-    if (re.test(normalized)) return true;
+    if (re.test(normalized) || re.test(storageAlias)) return true;
   }
   return false;
 }

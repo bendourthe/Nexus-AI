@@ -200,7 +200,9 @@ export async function handleRemember(
 export interface MemoryCompressContext {
   readonly sessionId: string;
   readonly compressor: FileCompressor | null;
-  readonly auditLog: MemoryAuditLog;
+  readonly auditLog?: MemoryAuditLog;
+  readonly signal?: AbortSignal;
+  readonly enabled?: boolean;
   readonly parentSpanId?: string;
 }
 
@@ -220,11 +222,12 @@ export async function handleMemoryCompress(
       status: "/memory-compress: missing path. Usage: /memory-compress <path>",
     };
   }
+  if (ctx.enabled === false) return { ok: false, status: "/memory-compress: compression is off. Enable file compression to continue.", payload: { kind: "disabled" } };
   if (!ctx.compressor) {
     return {
       ok: false,
       status:
-        "/memory-compress: file compressor is not wired in this session. Enable `nexus.memory.compression.enabled` and restart.",
+        "/memory-compress: file compressor is not wired in this session. Enable `nexus.memory.compression.enabled` and retry.",
     };
   }
   if (!ctx.compressor.enabled) {
@@ -241,7 +244,7 @@ export async function handleMemoryCompress(
       hookKind: "slash.memory.compress",
       toolName: "memory.compress",
       ...(ctx.parentSpanId !== undefined ? { parentSpanId: ctx.parentSpanId } : {}),
-    });
+    }, { signal: ctx.signal });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     return { ok: false, status: `/memory-compress: failed: ${message}` };
@@ -250,10 +253,11 @@ export async function handleMemoryCompress(
     return {
       ok: false,
       status: `/memory-compress: ${result.kind}: ${result.message ?? ""}`,
+      payload: { kind: result.kind },
     };
   }
   const observation = result.observation!;
-  ctx.auditLog.append(
+  ctx.auditLog?.append(
     rowFromProvenance({
       op: "write",
       tier: "semantic",

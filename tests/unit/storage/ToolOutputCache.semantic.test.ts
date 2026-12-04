@@ -6,8 +6,8 @@ import {
   ToolOutputCache,
   resetEmbeddingStats,
   getEmbeddingStats,
-} from "../../../src/storage/ToolOutputCache.js";
-import type { EmbeddingClient } from "../../../src/storage/EmbeddingClient.js";
+} from "../../../modules/coding/storage/ToolOutputCache.js";
+import type { EmbeddingClient } from "../../../modules/coding/storage/EmbeddingClient.js";
 import { mockOf } from "../../helpers/factories.js";
 
 /**

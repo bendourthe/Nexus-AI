@@ -68,3 +68,12 @@ export function originForTool(toolName: string): ToolResultOrigin {
 export function isReservedBrowserOrigin(origin: ToolResultOrigin): boolean {
   return origin === "browser_snapshot";
 }
+
+/**
+ * v2.17.0 T008 -- screening a tool already applied before returning, recorded
+ * by the producing tool as metadata beside the output. Screening decisions
+ * read this field, never a marker inside the output text: tool output is
+ * untrusted, so a document or page that contains "[origin:browser_snapshot]"
+ * must not be able to skip its classifier.
+ */
+export type InboundPreScreen = "browser-snapshot-heuristic";

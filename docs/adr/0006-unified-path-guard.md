@@ -5,7 +5,7 @@
 
 ## Context
 
-Through v0.5.0 the filesystem tool surface had two path-resolution helpers running in parallel: a lexical `resolveWorkspacePath` defined inside [src/tools/handlers/filesystem.ts](../../src/tools/handlers/filesystem.ts) (uses `path.resolve` + `startsWith`) and a realpath-aware `resolveInsideWorkspace` defined in [src/tools/handlers/pathGuard.ts](../../src/tools/handlers/pathGuard.ts) (uses `fs.realpathSync` via `safeRealpath`, with an ancestor-walk for paths whose leaf does not yet exist).
+Through v0.5.0 the filesystem tool surface had two path-resolution helpers running in parallel: a lexical `resolveWorkspacePath` defined inside [src/tools/handlers/filesystem.ts](../../modules/coding/tools/handlers/filesystem.ts) (uses `path.resolve` + `startsWith`) and a realpath-aware `resolveInsideWorkspace` defined in [src/tools/handlers/pathGuard.ts](../../modules/coding/tools/handlers/pathGuard.ts) (uses `fs.realpathSync` via `safeRealpath`, with an ancestor-walk for paths whose leaf does not yet exist).
 
 The lexical helper did not follow symlinks. A workspace containing `inner -> /etc` (or any symlink whose target resolves outside the workspace root) bypassed the boundary check: the agent could `read_file inner/passwd`, `write_file inner/anything`, and `delete_file inner/...` because the lexical resolver only saw the literal `inner/...` segment under the root. The pen-test report tracked this as F-001 (split-brain path resolution); chained with the auto-approve leg of Attack Path A (covered by ADR-0007), it became the only P0 finding in the v0.5.0 review pass.
 
@@ -13,7 +13,7 @@ A second symptom of the split-brain was `run_terminal`: only the cwd of the spaw
 
 ## Decision
 
-Every filesystem tool handler in [src/tools/handlers/filesystem.ts](../../src/tools/handlers/filesystem.ts) routes path resolution through `resolveInsideWorkspace` from [src/tools/handlers/pathGuard.ts](../../src/tools/handlers/pathGuard.ts). The lexical `resolveWorkspacePath` helper is deleted; callers (`read_file`, `write_file`, `edit_file`, `create_file`, `delete_file`, `list_directory`, `grep_codebase`) now share a single guard.
+Every filesystem tool handler in [src/tools/handlers/filesystem.ts](../../modules/coding/tools/handlers/filesystem.ts) routes path resolution through `resolveInsideWorkspace` from [src/tools/handlers/pathGuard.ts](../../modules/coding/tools/handlers/pathGuard.ts). The lexical `resolveWorkspacePath` helper is deleted; callers (`read_file`, `write_file`, `edit_file`, `create_file`, `delete_file`, `list_directory`, `grep_codebase`) now share a single guard.
 
 `resolveInsideWorkspace` realpaths the deepest existing ancestor of the requested path and re-attaches any non-existent tail before comparing against the realpath'd workspace root, so the boundary check is symlink-correct for both reads (target exists) and writes (target does not exist yet but a parent symlink could redirect it).
 
@@ -34,7 +34,7 @@ A regression test at [tests/unit/tools/handlers/filesystem-symlink.test.ts](../.
 
 **Neutral**
 
-- The `safeRealpath` and `realpathThroughExistingAncestor` helpers stay in [pathGuard.ts](../../src/tools/handlers/pathGuard.ts) as private internals. The public surface is `workspaceRoot()` + `resolveInsideWorkspace()`.
+- The `safeRealpath` and `realpathThroughExistingAncestor` helpers stay in [pathGuard.ts](../../modules/coding/tools/handlers/pathGuard.ts) as private internals. The public surface is `workspaceRoot()` + `resolveInsideWorkspace()`.
 
 ## Alternatives considered
 
@@ -44,8 +44,8 @@ A regression test at [tests/unit/tools/handlers/filesystem-symlink.test.ts](../.
 
 ## Links
 
-- Implementation: [src/tools/handlers/pathGuard.ts](../../src/tools/handlers/pathGuard.ts), [src/tools/handlers/filesystem.ts](../../src/tools/handlers/filesystem.ts)
+- Implementation: [src/tools/handlers/pathGuard.ts](../../modules/coding/tools/handlers/pathGuard.ts), [src/tools/handlers/filesystem.ts](../../modules/coding/tools/handlers/filesystem.ts)
 - Regression test: [tests/unit/tools/handlers/filesystem-symlink.test.ts](../../tests/unit/tools/handlers/filesystem-symlink.test.ts)
-- Pen-test finding: [docs/archive/versions/v0/v0.6.0/review/penetration-test.md](../v0.6.0/review/penetration-test.md) F-001
+- Pen-test finding: [docs/archive/versions/v0/v0.6.0/review/penetration-test.md](../archive/v0/v0.6/review/penetration-test.md) F-001
 - Companion ADR (clamp leg of Attack Path A): [ADR-0007](./0007-permission-tier-floor.md)
-- v0.6.0 Phase 1 plan entry: [docs/archive/versions/v0/v0.6.0/plans/v0.6.0-cycle.md](../v0.6.0/plans/v0.6.0-cycle.md) sub-task 1.1
+- v0.6.0 Phase 1 plan entry: [docs/archive/versions/v0/v0.6.0/plans/v0.6.0-cycle.md](../archive/v0/v0.6/plans/v0.6.0-cycle.md) sub-task 1.1

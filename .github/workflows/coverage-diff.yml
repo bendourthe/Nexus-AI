@@ -45,6 +45,9 @@ jobs:
 
       - run: npm ci --prefer-offline --no-audit
 
+      - name: Build CLI artifacts for live integration tests
+        run: npm run build
+
       - name: Run vitest with coverage
         run: npm run test -- --coverage
         env:

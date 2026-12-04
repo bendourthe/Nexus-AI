@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { performance } from "node:perf_hooks";
 import { createOllamaClient } from "../modules/coding/llm/OllamaClient.ts";
-import { MemorySubsystem } from "../src/storage/MemorySubsystem.ts";
+import { MemorySubsystem } from "../modules/coding/storage/MemorySubsystem.ts";
 import { loadEvaluation, validateVector, cosine, EvaluationError, compareArms } from "../lib/embedding-eval.mjs";
 
 async function main() {

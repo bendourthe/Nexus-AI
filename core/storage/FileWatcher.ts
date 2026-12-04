@@ -36,7 +36,9 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import {
+  NEXUS_IGNORE_DEFAULTS,
   defaultIgnorePatterns,
+  loadIgnoreSet,
   matchesIgnore,
   mergeIgnorePatterns,
   parseIgnoreFile,
@@ -66,6 +68,12 @@ export interface FileWatcherOptions {
   /** Extra path-segment exclusions on top of the ignore-file set. */
   readonly extraExcludes?: readonly string[];
   /**
+   * v2.17.0 T042: the default exclude list under the ignore files. Defaults
+   * to `NEXUS_IGNORE_DEFAULTS`; the code-graph watcher passes the code-graph
+   * list so watched rescans exclude exactly what a full scan excludes.
+   */
+  readonly defaultExcludes?: readonly string[];
+  /**
    * Inject the underlying watch implementation for tests. Returns an
    * `unsubscribe()` closure. The injected impl is responsible for raising
    * a `nativeEvent` for every fs change it sees.
@@ -94,6 +102,7 @@ export class FileWatcher {
   private readonly _debounceMs: number;
   private readonly _honorIgnoreFiles: boolean;
   private readonly _extraExcludes: readonly string[];
+  private readonly _defaultExcludes: readonly string[];
   private readonly _subscribeImpl: NonNullable<FileWatcherOptions["subscribe"]>;
 
   private _ignorePatterns: IgnorePatterns | null = null;
@@ -108,6 +117,7 @@ export class FileWatcher {
     this._debounceMs = opts.debounceMs ?? 2000;
     this._honorIgnoreFiles = opts.honorIgnoreFiles ?? true;
     this._extraExcludes = opts.extraExcludes ?? [];
+    this._defaultExcludes = opts.defaultExcludes ?? NEXUS_IGNORE_DEFAULTS;
     this._subscribeImpl = opts.subscribe ?? defaultSubscribe;
   }
 
@@ -119,7 +129,7 @@ export class FileWatcher {
    */
   watch(callback: FileWatcherCallback): void {
     this._callback = callback;
-    this._refreshIgnorePatterns();
+    this._refreshIgnorePatterns(true);
     if (this._unsubscribe) return;
     this._unsubscribe = this._subscribeImpl(this._rootPath, (kind, relPath) => {
       this._ingestNativeEvent(kind, relPath);
@@ -177,35 +187,36 @@ export class FileWatcher {
    * patterns at the start of every debounce fire so callers can edit
    * the ignore files mid-session without restarting the watcher.
    */
-  private _refreshIgnorePatterns(): void {
+  private _refreshIgnorePatterns(throwOnError = false): void {
     if (!this._honorIgnoreFiles) {
       this._ignorePatterns = null;
       return;
     }
-    const defaults = defaultIgnorePatterns();
-    let gitignore: IgnorePatterns | null = null;
-    let nexusignore: IgnorePatterns | null = null;
+    // v2.17.0 T042 (DF-250/DF-254): the same loader the code-graph scanner
+    // uses. An unreadable ignore file fails `watch()` before it subscribes;
+    // during a debounce fire the last good set stays in force and the error
+    // is kept on `lastIgnoreError` instead of crashing the timer.
     try {
-      gitignore = parseIgnoreFile(
-        fs.readFileSync(path.join(this._rootPath, ".gitignore"), "utf-8"),
-      );
-    } catch {
-      gitignore = null;
+      this._ignorePatterns = loadIgnoreSet(this._rootPath, {
+        defaults: this._defaultExcludes,
+        extraExcludes: this._extraExcludes,
+      });
+      this.lastIgnoreError = null;
+    } catch (err) {
+      if (throwOnError) throw err;
+      this.lastIgnoreError = err instanceof Error ? err.message : String(err);
+      this._ignorePatterns ??= mergeIgnorePatterns(defaultIgnorePatterns(), parseIgnoreFile(this._extraExcludes.join("\n")));
     }
-    try {
-      nexusignore = parseIgnoreFile(
-        fs.readFileSync(path.join(this._rootPath, ".nexusignore"), "utf-8"),
-      );
-    } catch {
-      nexusignore = null;
-    }
-    const extras = parseIgnoreFile(this._extraExcludes.join("\n"));
-    this._ignorePatterns = mergeIgnorePatterns(
-      defaults,
-      gitignore ?? defaults,
-      nexusignore ?? defaults,
-      extras,
-    );
+  }
+
+  /** The last ignore-file read failure during a debounce fire, if any. */
+  lastIgnoreError: string | null = null;
+
+  /** v2.17.0 T042: does the current ignore set exclude this repo-relative path? */
+  isIgnored(relPath: string): boolean {
+    if (!this._honorIgnoreFiles) return false;
+    if (!this._ignorePatterns) this._refreshIgnorePatterns();
+    return this._ignorePatterns ? matchesIgnore(relPath.replace(/\\/g, "/"), this._ignorePatterns) : false;
   }
 
   private _ingestNativeEvent(kind: NativeEventKind, relPath: string): void {

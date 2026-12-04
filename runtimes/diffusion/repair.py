@@ -55,11 +55,16 @@ def _atomic_json(path: Path, payload: dict[str, Any]) -> None:
 def _target_key(backend: str) -> str:
     machine = platform.machine().lower()
     arch = "arm64" if machine in {"arm64", "aarch64"} else "x64"
+    # v2.17.0 T092 (WN-10): a CPU environment repairs from its own CPU target.
     if sys.platform == "win32":
-        return f"win-{arch}-nvidia" if backend == "cuda" else f"win-{arch}-none"
+        return {"cuda": f"win-{arch}-nvidia", "cpu": f"win-{arch}-cpu"}.get(
+            backend, f"win-{arch}-none"
+        )
     if sys.platform == "darwin":
         return f"mac-{arch}-apple" if backend == "mps" else f"mac-{arch}-none"
-    return f"linux-{arch}-nvidia" if backend == "cuda" else f"linux-{arch}-none"
+    return {"cuda": f"linux-{arch}-nvidia", "cpu": f"linux-{arch}-cpu"}.get(
+        backend, f"linux-{arch}-none"
+    )
 
 
 def _download_verified(
@@ -230,7 +235,7 @@ def repair(runtime_config: Path) -> int:
             for item in target.get("referenceArtifacts", [])
             if item.get("pythonAbi") == abi
         ]
-        if backend == "cuda" and len(artifacts) != 3:
+        if backend in {"cuda", "cpu"} and len(artifacts) != 3:
             raise RuntimeError("PYTHON_ABI_UNSUPPORTED")
         cache = Path.home() / ".nexus" / "python" / "artifact-cache"
         local = [

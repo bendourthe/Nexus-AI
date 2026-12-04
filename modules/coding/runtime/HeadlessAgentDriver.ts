@@ -21,6 +21,7 @@ import type { LLMClient, LLMOptions } from "../llm/types.js";
 import type { ToolFormatName } from "../../../core/registry/ModelCatalog.js";
 import { createHeadlessTools, type HeadlessTool } from "./headlessTools.js";
 import { HeadlessAgentSession, type HeadlessAgentEvent } from "./HeadlessAgentSession.js";
+import { createWorkspaceApproval, type WorkspaceApprovalOptions } from "./workspaceApproval.js";
 
 export interface HeadlessAgentDriverOptions {
   /** Vendor-neutral LLM port (constructed by a composition root). */
@@ -41,6 +42,14 @@ export interface HeadlessAgentDriverOptions {
   readonly llmOptions?: LLMOptions;
   /** v2.14.0 T013 -- override the catalog's tool-call codec (trial models). */
   readonly toolFormat?: ToolFormatName;
+  /**
+   * v2.17.0 T099 -- explicit opt-in for evaluation runs in a throwaway copy.
+   * Without it, CONFIRM-tier tools are refused because no one can approve them.
+   * With it, each run gets its own approver bound to that run's workdir (see
+   * workspaceApproval.ts). Not combinable with `tools`, which carry their own
+   * guards.
+   */
+  readonly workspaceApproval?: WorkspaceApprovalOptions;
 }
 
 /**
@@ -53,14 +62,29 @@ export class HeadlessAgentDriver implements AgentDriver {
   private readonly _now: () => number;
 
   constructor(opts: HeadlessAgentDriverOptions) {
+    if (opts.workspaceApproval && opts.tools) {
+      throw new Error("HeadlessAgentDriver: workspaceApproval cannot be combined with custom tools; pass guards on those tools instead.");
+    }
     this._session = new HeadlessAgentSession(opts.llm, opts.tools ?? createHeadlessTools());
     this._opts = opts;
     this._now = opts.now ?? (() => Date.now());
   }
 
   async run(ctx: AgentDriverContext): Promise<AgentRunOutcome> {
+    if (!this._opts.workspaceApproval) return this._runWith(this._session, ctx);
+    // One approver, tool set and session per run, so an approval can never
+    // reach a workdir other than the one this run was given.
+    const approval = createWorkspaceApproval(this._opts.workspaceApproval);
+    const session = new HeadlessAgentSession(
+      this._opts.llm,
+      createHeadlessTools({ guards: { confirm: approval.confirm, ...(ctx.signal ? { signal: ctx.signal } : {}) } }),
+    );
+    return approval.during(ctx.workdir, () => this._runWith(session, ctx));
+  }
+
+  private async _runWith(session: HeadlessAgentSession, ctx: AgentDriverContext): Promise<AgentRunOutcome> {
     const start = this._now();
-    const result = await this._session.run({
+    const result = await session.run({
       task: ctx.task.description,
       workdir: ctx.workdir,
       model: this._opts.model,

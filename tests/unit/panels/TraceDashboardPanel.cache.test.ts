@@ -1,8 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { TraceStore } from "../../../modules/coding/observability/TraceStore.js";
 import { MetricsCollector } from "../../../modules/coding/observability/MetricsCollector.js";
-import { ToolOutputCache } from "../../../src/storage/ToolOutputCache.js";
-import { WebResponseCache } from "../../../src/tools/handlers/webCache.js";
+import { ToolOutputCache } from "../../../modules/coding/storage/ToolOutputCache.js";
+import { WebResponseCache } from "../../../modules/coding/tools/handlers/webCache.js";
 import { TraceDashboardPanel } from "../../../src/panels/TraceDashboardPanel.js";
 import {
   resetCompressionStats,

@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { GoldenTaskSpec } from "../../../modules/coding/evaluation/goldenTaskLoader.js";
 import type { LLMChatRequest, LLMClient } from "../../../modules/coding/llm/types.js";
 import { HeadlessOptimizerRollout } from "../../../modules/coding/skilloptimizer/HeadlessOptimizerRollout.js";
+import { createHeadlessTools } from "../../../modules/coding/runtime/headlessTools.js";
 
 let snapshotRoot: string;
 
@@ -59,13 +60,42 @@ function scriptedLlm(responses: string[]): { client: LLMClient; requests: LLMCha
     async *streamChat(request) {
       requests.push(request);
       const text = responses[i++] ?? "Done.";
-      yield { message: { role: "assistant", content: text }, done: true };
+      yield { message: { role: "assistant", content: text }, done: true, prompt_eval_count: 1_000 };
+    },
+    // Cold runtime metadata, as the real client reports it; the session never assumes a window.
+    async inspectContextWindow(model) {
+      return { model, loadedContextTokens: null, maximumContextTokens: 32_768, configuredContextTokens: null };
     },
   };
   return { client, requests };
 }
 
+// The fixture approves its disposable snapshot writes explicitly; the default tools refuse them.
+const approvedTools = (): ReturnType<typeof createHeadlessTools> => createHeadlessTools({ guards: { confirm: async () => true } });
+
 describe("HeadlessOptimizerRollout (SO003.P3.B)", () => {
+  // v2.17.0 T099: with no tools supplied, a rollout approves writes only inside
+  // the task's throwaway copy (workspaceApproval); a write outside stays refused.
+  it("approves writes inside the task copy and refuses one outside it when no tools are supplied", async () => {
+    await seedSnapshot();
+    const outside = await fsp.mkdtemp(path.join(os.tmpdir(), "nexus-rollout-outside-"));
+    try {
+      const { client } = scriptedLlm([
+        toolCall("create_file", { path: path.join(outside, "escape.ts"), content: "x" }),
+        toolCall("create_file", { path: "greeting.ts", content: "export const hello = 1;" }),
+        "Done.",
+      ]);
+      const rollout = new HeadlessOptimizerRollout({ llm: client, model: "m", snapshotRoot });
+
+      const results = await rollout.run([spec()]);
+      expect(results[0]?.failures).toEqual([]);
+      expect(results[0]?.passed).toBe(true);
+      await expect(fsp.access(path.join(outside, "escape.ts"))).rejects.toThrow();
+    } finally {
+      await fsp.rm(outside, { recursive: true, force: true });
+    }
+  });
+
   it("runs the baseline rollout over a task set and returns scored results", async () => {
     await seedSnapshot();
     const { client } = scriptedLlm([
@@ -75,7 +105,7 @@ describe("HeadlessOptimizerRollout (SO003.P3.B)", () => {
       }),
       "Done.",
     ]);
-    const rollout = new HeadlessOptimizerRollout({ llm: client, model: "m", snapshotRoot });
+    const rollout = new HeadlessOptimizerRollout({ llm: client, model: "m", snapshotRoot, tools: approvedTools() });
 
     const results = await rollout.run([spec()]);
     expect(results).toHaveLength(1);
@@ -89,7 +119,7 @@ describe("HeadlessOptimizerRollout (SO003.P3.B)", () => {
       toolCall("create_file", { path: "greeting.ts", content: "export const hello = 1;" }),
       "Done.",
     ]);
-    const rollout = new HeadlessOptimizerRollout({ llm: client, model: "m", snapshotRoot });
+    const rollout = new HeadlessOptimizerRollout({ llm: client, model: "m", snapshotRoot, tools: approvedTools() });
 
     const results = await rollout.run([spec()], {
       skillId: "coding/greet",

@@ -91,4 +91,21 @@ describe("transcriptChrome", () => {
       expect(sample).not.toMatch(/[^\x20-\x7E]/);
     }
   });
+
+  // v2.17.0 T062 (DF-125): an inferred split keeps the exact total and marks the parts.
+  it("labels an inferred split of an exact provider total and leaves exact splits plain", () => {
+    const inferred = bubbleTokenMetadata({
+      role: "assistant",
+      messageUsage: { version: 1, inputTokens: null, reasoningTokens: 63, outputTokens: 9, provenance: { accuracy: "estimated", source: "provider" } },
+    });
+    expect(inferred?.label).toBe("(72 tokens)");
+    expect(inferred?.detail).toBe(
+      "Exact total; the reasoning and output split is estimated. Reasoning: ~63. Output: ~9.",
+    );
+    const exact = bubbleTokenMetadata({
+      role: "assistant",
+      messageUsage: { version: 1, inputTokens: null, reasoningTokens: 63, outputTokens: 9, provenance: { accuracy: "exact", source: "provider" } },
+    });
+    expect(exact?.detail).toBe("Reasoning: 63. Output: 9.");
+  });
 });

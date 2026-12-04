@@ -32,6 +32,7 @@ from pathlib import Path
 from nexus_installer.engine import shortcuts
 from nexus_installer.engine.desktop_payload import (
     StageError,
+    verify_embedded_payload,
     write_desktop_payload_identity,
 )
 from nexus_installer.engine.platform_utils import (
@@ -88,19 +89,11 @@ def embedded_payload_dir() -> Path | None:
 
 
 def load_payload_manifest(payload_dir: Path) -> dict[str, str] | None:
-    """Read + validate the payload manifest. Returns None when malformed."""
+    """Validate the embedded build stamp and actual bytes before installation."""
     try:
-        data = json.loads(
-            (payload_dir / "manifest.json").read_text(encoding="utf-8-sig")
-        )
-    except (OSError, json.JSONDecodeError):
+        return verify_embedded_payload(payload_dir)
+    except (OSError, StageError):
         return None
-    if not isinstance(data, dict):
-        return None
-    for key in ("filename", "version", "sha256"):
-        if not isinstance(data.get(key), str) or not data[key]:
-            return None
-    return {str(k): str(v) for k, v in data.items()}
 
 
 class DesktopProvisioner:
@@ -157,13 +150,9 @@ class DesktopProvisioner:
         state.desktop_installed = True
         self._record_payload_identity(state, log)
         log("Nexus desktop installed.", "success")
-
-        if not first_run_health_check(state, log):
-            log(
-                "Nexus desktop installed, but the first-run health check "
-                "did not pass. You can still launch it from the OS menu.",
-                "warn",
-            )
+        # v2.17.0 T113: the first-run health check runs after runtime wiring
+        # (report_first_run_health), because the app's sidecar needs the Node
+        # runtime that step provisions; checking here failed on every fresh PC.
         progress(1.0)
         return True
 
@@ -193,10 +182,15 @@ class DesktopProvisioner:
         if manifest is None:
             state.record_step_failure(
                 "desktop",
-                "The desktop app package inside the installer is unreadable.",
+                "The desktop app package inside the installer failed "
+                "its integrity check.",
                 REDOWNLOAD_SUGGESTION,
             )
-            log(f"Malformed desktop payload manifest in {payload_dir}.", "error")
+            log(
+                f"Desktop payload metadata or checksum mismatch in {payload_dir}. "
+                "Rebuild or download the complete installer.",
+                "error",
+            )
             return None
 
         bundle = payload_dir / manifest["filename"]
@@ -560,6 +554,28 @@ def _format_healthcheck_failure(verdict: dict, sidecar: str) -> str:
     return "; ".join(parts)
 
 
+def report_first_run_health(
+    state: InstallerState,
+    log: Callable[[str, str], None],
+) -> bool:
+    """Run the first-run health check once the runtime is wired and log the outcome.
+
+    Called after the runtime step, never inside the desktop step: the sidecar
+    is started with the Node runtime that step provisions. A failure never
+    fails the install; it is surfaced through `state.desktop_health_ok`.
+    """
+    if not state.desktop_installed:
+        return False
+    ok = first_run_health_check(state, log)
+    if not ok:
+        log(
+            "Nexus desktop installed, but the first-run health check "
+            "did not pass. You can still launch it from the OS menu.",
+            "warn",
+        )
+    return ok
+
+
 def first_run_health_check(
     state: InstallerState,
     log: Callable[[str, str], None],
@@ -585,7 +601,7 @@ def first_run_health_check(
         return False
 
     try:
-        proc = subprocess.Popen(
+        proc = subprocess.Popen(  # nexus: console-window-ok no_window_kwargs()
             [exe, "--healthcheck"],
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,

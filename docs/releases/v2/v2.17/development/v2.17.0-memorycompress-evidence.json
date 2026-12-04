@@ -1,0 +1,339 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-06T16:21:37.325Z",
+  "task": "T034",
+  "requirements": [
+    "DF-223",
+    "NI-14"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "Real slash/panel command, per-command persistent default-off setting, local bounded model port and atomic aggregate plus individual source-vector children under canonical memory revision/audit ownership."
+    },
+    "qualification": {
+      "state": "local-boundaries-observed",
+      "owner": "T034",
+      "laterQualificationOwners": [
+        "T112",
+        "T131"
+      ],
+      "scope": "Controlled numeric embedder and local model transport; actual Node22 SQLite runtime composition, confirmed Forget, restart and public shipped sidecar refusal controls. No neural or installed UI qualification."
+    },
+    "originalAcceptance": {
+      "state": "OPEN",
+      "assignments": [
+        {
+          "address": "DF-223#predicate-1",
+          "implementationOwner": "T034",
+          "qualificationOwner": "T034",
+          "finalByteOwner": null,
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-223#predicate-2",
+          "implementationOwner": "T034",
+          "qualificationOwner": "T034",
+          "finalByteOwner": null,
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-223#predicate-3",
+          "implementationOwner": "T034",
+          "qualificationOwner": "T034",
+          "finalByteOwner": null,
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-223#predicate-4",
+          "implementationOwner": "T034",
+          "qualificationOwner": "T034",
+          "finalByteOwner": null,
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-223#predicate-5",
+          "implementationOwner": "T034",
+          "qualificationOwner": "T034",
+          "finalByteOwner": null,
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-223#predicate-6",
+          "implementationOwner": "T034",
+          "qualificationOwner": "T034",
+          "finalByteOwner": null,
+          "state": "OPEN"
+        },
+        {
+          "address": "NI-14#predicate-1",
+          "implementationOwner": "T034",
+          "qualificationOwner": "T112",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "NI-14#predicate-2",
+          "implementationOwner": "T034",
+          "qualificationOwner": "T112",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "NI-14#predicate-3",
+          "implementationOwner": "T034",
+          "qualificationOwner": "T112",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "NI-14#predicate-4",
+          "implementationOwner": "T034",
+          "qualificationOwner": "T112",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "NI-14#predicate-5",
+          "implementationOwner": "T034",
+          "qualificationOwner": "T112",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "NI-14#predicate-6",
+          "implementationOwner": "T034",
+          "qualificationOwner": "T112",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        }
+      ]
+    }
+  },
+  "source": {
+    "head": "0ae0908d880bb4ae44ada2abb08fedd37cc97059",
+    "uncommittedSource": true,
+    "files": [
+      {
+        "path": "core/memory/FileCompressor.ts",
+        "sha256": "17a563307f9933a52fc30a9c0d89e830f7b40e42c6273ea06ea8fb020e39d251"
+      },
+      {
+        "path": "core/memory/maintenance.ts",
+        "sha256": "e980a55f5622dcb7ad3f3be1a7b82508acf9fab2242410a427914cff609d6e9c"
+      },
+      {
+        "path": "core/memory/MemorySlashCommands.ts",
+        "sha256": "8e9ee963091e8cce433bde653a99f7542b894a37c31ca9497cea6c48ce3fe1aa"
+      },
+      {
+        "path": "core/storage/SettingsValue.ts",
+        "sha256": "3ff94d161b6f70db0bb96541f8a75f739e7c798d492c2971700c9a9b6f1f529e"
+      },
+      {
+        "path": "src/storage/MemoryCompressionStore.ts",
+        "sha256": "681ce1c81f9d53ab0e1c13c3c390b0e37016f391296b87bf7cab8a01ce7a1fad"
+      },
+      {
+        "path": "src/storage/MemoryStore.ts",
+        "sha256": "eb1a2dbee590a4f30bad9bbb8281cc081769ce6846bdb1d1b50078a7a1e622ad"
+      },
+      {
+        "path": "src/storage/MemoryStoreHybridAdapter.ts",
+        "sha256": "de554c13c37693e27fa7a040ceaf3683134f7c67af85df0a43d20083a39178fb"
+      },
+      {
+        "path": "desktop/sidecar/src/runtime/memoryCompression.ts",
+        "sha256": "2d957bb9bd8e1e29fca455866b6f2a38cfd0b289b9f4b5ee135e62d7debb2b33"
+      },
+      {
+        "path": "desktop/sidecar/src/runtime/memoryAdjudicator.ts",
+        "sha256": "d13716f479c9528c2ba88b225c82a19f48b92ea4a974e0fab1376fbcfaebb278"
+      },
+      {
+        "path": "desktop/sidecar/src/coding/headlessAgentRunner.ts",
+        "sha256": "592fddcf952c7023bbc15215e8914db786282e19976f00dae25b6d4ef95d6b9c"
+      },
+      {
+        "path": "desktop/sidecar/src/handlers.ts",
+        "sha256": "4c810a6eec1df612aeb0bc5be371bdcc33ba277985f6fd36cd1a1258328496d6"
+      },
+      {
+        "path": "desktop/sidecar/src/main.ts",
+        "sha256": "90d47fdc5d409f5da28967723581b4234bfb1632786710b4a360759228e29667"
+      },
+      {
+        "path": "desktop/src/modules/coding/panels/MemoryCompressionPanel.tsx",
+        "sha256": "3f5e497534bb5d05bfe8536aacf65fa8cb175bf7833d1eacdb8a7acb7614eaf3"
+      },
+      {
+        "path": "desktop/src/modules/coding/CodingPage.tsx",
+        "sha256": "85b0f4f713c8868e875c61c0884509f04bb3ea62ba8156e9859c7d2a4713ab19"
+      },
+      {
+        "path": "tests/unit/core/memory/FileCompressor.test.ts",
+        "sha256": "6b6d3dbaafdcfd3ee0953e5ece229383b23fde4056289bc59624e9f121535b50"
+      },
+      {
+        "path": "tests/unit/core/memory/MemorySlashCommands.test.ts",
+        "sha256": "9ddbb41feb8a6bd31fa25389da892a33c77120628404b6ed014e8a58601d5907"
+      },
+      {
+        "path": "tests/integration/memory/file-compression-storage.test.ts",
+        "sha256": "0451a265c68eef7399c7f6c2efda9b1f47b1a828a8f13ba521528a2c1a945cd1"
+      },
+      {
+        "path": "tests/integration/memory-consolidation-optin.test.ts",
+        "sha256": "619b9da96621cb8b2fc4a22699451f39e7a218eb87dc8a08ad3a0697fe85c860"
+      },
+      {
+        "path": "desktop/tests/memory-compression-runtime.test.tsx",
+        "sha256": "0e3ffe11b9a12a59cf1327290f4d3fc0c146dc72ed1a4caa61a3ccb9849b1302"
+      }
+    ],
+    "observedArtifacts": [
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/desktop/sidecar/dist/main.js",
+        "sha256": "b22331253a395a1218945fb41d4a9edc5e21666b5f4058e980a1541e3b9e60f2"
+      },
+      {
+        "path": "C:/Users/bdour/AppData/Local/Nexus/runtime/node/node.exe",
+        "sha256": "7447c4ece014aa41fb2ff866c993c708e5a8213a00913cc2ac5049ea3ffc230d"
+      },
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/memorycompress-node22-runtime/probe-async.cjs",
+        "sha256": "4e302549f0e549ab210d9baed9c86ea87b296b9c9063e853fbe891f3f87b9d17"
+      }
+    ]
+  },
+  "implementation": {
+    "storage": "Schema-checked child tables share MemoryStore SQLite transaction, semantic revision and durable audit. One visible aggregate with low-trust llm_extracted provenance; independently embedded source chunks persist. Cancellation, stale revision, invalid or incomplete vectors, unsupported schema and failed audit refuse without mutation. Recompression resets corroboration. Parent deletion removes all children transactionally.",
+    "retrieval": "Persisted vectors participate in the existing hybrid index without re-embedding source; results map to canonical aggregate ownership and access audit. Revision/count fingerprint rebuilds after commit. Invalid shard groups fail visibly.",
+    "command": "Exact slash command uses session selected model, shared managed local port, scope/secret/deny guards and bounded UTF-8 regular-file snapshot. Rechecks setting and cancellation before work and commit; scheduler cancellation reaches the runner. Missing path/file/model and disabled operation are concrete refusals.",
+    "ui": "Existing Memory panel exposes default-off CAS setting and path command using shared controls; conflicts visible. No rendered-browser claim.",
+    "bounds": "32 source shards maximum, each approximately 2000 tokens, 10 MiB file cap, validated extraction and finite nonzero vectors; hash fallback cannot count as success.",
+    "constructionDebt": "Reuse canonical memory SQLite, hybrid adapter, settings, scheduler, permission guards, model port and command dispatch; no extra service or database."
+  },
+  "verification": {
+    "root": {
+      "passed": 175,
+      "failed": 0,
+      "skipped": 2,
+      "receipt": {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/memorycompress-root-final.json",
+        "sha256": "78e9836b7a54a92ee76fba16a4c634add5b638a95e5fae99d994280f5d2aa481"
+      }
+    },
+    "desktop": {
+      "passed": 42,
+      "failed": 0,
+      "skipped": 0,
+      "receipt": {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/memorycompress-desktop-final.json",
+        "sha256": "e4b6146319af8917cae1e284d703aeef10b17de0fd575e3d26524a62dba367fd"
+      }
+    },
+    "checks": [
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/memorycompress-root-final.json",
+        "sha256": "78e9836b7a54a92ee76fba16a4c634add5b638a95e5fae99d994280f5d2aa481"
+      },
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/memorycompress-desktop-final.json",
+        "sha256": "e4b6146319af8917cae1e284d703aeef10b17de0fd575e3d26524a62dba367fd"
+      },
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/memorycompress-root-types-final.json",
+        "sha256": "b49ebdc809333fe7e02811cf287e744437c2612d838268f94ae135a39425f3bb"
+      },
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/memorycompress-desktop-types-final.json",
+        "sha256": "ca8dccbe3c55e7fbe6ef89a51e1b18303fbb61ead3aabd25e61f2ea90ce53156"
+      },
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/memorycompress-root-lint-final.json",
+        "sha256": "ccf2e1e46082de85d8be10c5f92baa33af0dd9822aa69b91219c77029ae3d802"
+      },
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/memorycompress-desktop-lint-final.json",
+        "sha256": "c615af5dfd0f62727de4586b6de240b11cbf30329d7237e6b58025ea3f6fbacc"
+      },
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/memorycompress-sidecar-build.json",
+        "sha256": "caa09f82072bf2d7764f59586d186baef11bd9c078843ed971ed23aa1e30c2f6"
+      },
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/memorycompress-web-build-final.json",
+        "sha256": "01cd9672c2f893b5c05d1cb18d911b27388e1360902de70d883ee5d892193269"
+      }
+    ],
+    "compiledComposition": {
+      "receipt": {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/memorycompress-node22-actual-receipt.json",
+        "sha256": "29aa99fe8d54a414601c238fae10a8f40a7998bb46a6fab2b5a0069772198ff8"
+      },
+      "proofs": [
+        {
+          "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/memorycompress-node22-actual/proof-seed.json",
+          "sha256": "c9e4e0854d358963a9cd0bb33a070401dcea6ecc692775edeb370eb5c54241c8"
+        },
+        {
+          "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/memorycompress-node22-actual/proof-restart.json",
+          "sha256": "a6cbe0bb4e63904f541dbb8bac2fb72f09bbfb8d924ad9a8356fa91730f937b8"
+        },
+        {
+          "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/memorycompress-node22-actual/transport-proof.json",
+          "sha256": "2dbc5fc07cafecf1ea00e3cda390f6447f8c85667d1a7c7898c6c0812646e703"
+        }
+      ],
+      "dispatchCalls": 9,
+      "httpRequests": 16,
+      "launches": 2,
+      "exits": [
+        0,
+        0
+      ],
+      "observed": [
+        "default off",
+        "two source vectors under one aggregate",
+        "nonlexical dense retrieval for both shards",
+        "actual audit-trigger rollback",
+        "same vector IDs after restart",
+        "confirmed Forget removes parent, children and cached results"
+      ]
+    },
+    "shippedMain": {
+      "receipt": {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/memorycompress-main-controls-receipt.json",
+        "sha256": "8d5180a701f1fd0808b5374a33523e66602a421225efc58070a8ee7717aef2f0"
+      },
+      "proof": {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/memorycompress-main-controls/proof.json",
+        "sha256": "c35333020821ca87b4bb16f3268830bec2a36315b3885e0bb976c904c5d93ac1"
+      },
+      "rpcCalls": 14,
+      "modelRequests": 0,
+      "launches": 2,
+      "exits": [
+        0,
+        0
+      ],
+      "observed": [
+        "missing path",
+        "default off",
+        "malformed setting refused unchanged",
+        "enabled missing file",
+        "missing owned selection/model",
+        "zero failed semantic writes",
+        "persistent opt-out over restart"
+      ]
+    }
+  },
+  "limits": [
+    "Controlled fixture model availability and numeric embeddings do not qualify actual installed neural weights or model admission.",
+    "Browser/native automation host unavailable; jsdom component and production builds do not qualify rendered or installed Tauri flows.",
+    "Two existing optional integration fixtures skipped with their reasons retained in raw test receipt; existing MemoryStore return-type warning retained.",
+    "Original acceptance remains OPEN; no remote CI, publication or release during this non-final phase."
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-26T20:00:00+00:00",
+  "task": "T094",
+  "requirements": ["MT-45"],
+  "supportTier": "internal-compatible",
+  "host": "Windows 11, Ollama 0.32.15 daemon at http://localhost:11434 with 17 pulled models",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "change": "OllamaInstaller.installed_version (scripts/installer/src/nexus_installer/engine/ollama_installer.py) read `.get(\"version\")` from any JSON reply; a reply that is JSON but not an object raised AttributeError out of the version check and crashed the floor decision. It now falls back to `ollama --version` for any non-object or non-string version. Found by the controlled-server run below; covered by test_installed_version_falls_back_to_cli_on_an_unexpected_json_shape (list, string, null, number).",
+      "tests": "scripts/installer/tests/test_ollama_installer.py and test_installed_models.py pass."
+    },
+    "qualification": {
+      "state": "observed-at-boundary",
+      "method": "scripts run the installer's own fetch_ollama_tags, probe_installed_models, installed_version and _existing_meets_min_version. The live daemon is only read (GET /api/tags, GET /api/version, `ollama list`); it was not stopped or changed. Stopped, slow, malformed and old daemons are local HTTP servers on random 127.0.0.1 ports or a closed port.",
+      "live": {
+        "apiVersion": "0.32.15 (installer floor 0.32.15: meets it, install skipped)",
+        "realPayload": "/api/tags model objects carry capabilities, details, digest, model, modified_at, name, size; the installer reads `name`.",
+        "agreement": "fetch_ollama_tags equals the raw /api/tags names and `ollama list` (17 models). Of the 19 catalog Ollama models the probe marks the expected 12 as downloaded, with no probe error."
+      },
+      "fallback": {
+        "stopped": "Closed port: the on-disk manifest fallback marks exactly the same 12 models as the API, with one probe_errors line ('Ollama did not answer /api/tags; falling back to on-disk manifests ...'); the version comes from the CLI (0.32.15).",
+        "slow": "A server answering after 5 s: the tags probe gives up at its 2 s budget (2.04 s) and falls back with the same 12 models; the version check gives up after 3 s and uses the CLI (3.13 s).",
+        "malformed": "Non-JSON tags, `models` not a list and HTTP 500 each fall back with the same 12 models and one probe error; a non-JSON or numeric version falls back to the CLI.",
+        "nonObjectVersion": "Before the fix a JSON list from /api/version raised AttributeError; after it, the CLI version is used (ollama-detection-before-fix.json, ollama-detection.json).",
+        "incompatibleVersion": "A daemon reporting 0.20.0: the floor check returns False and logs 'Installed Ollama 0.20.0 is older than 0.32.15 ... installing the pinned v0.32.15.' The check only decides; the install step it leads to is the logged, user-started installer action, not a hidden upgrade. No install was run here."
+      },
+      "notProvenHere": [
+        "The packaged installer's own run with Ollama running and then stopped (operator item 4) remains with installed qualification.",
+        "macOS and Linux daemons were not probed."
+      ],
+      "retainedEvidence": "Nexus-AI-retained-evidence/v2.17/T094: ollama-detection.json, ollama-detection-before-fix.json, ollama_qualify.py"
+    }
+  },
+  "originalAcceptance": {
+    "MT-45": "MET at the boundary: live /api/tags read and compared with installer detection; fallback exercised in isolated controlled servers without interrupting the user's daemon"
+  }
+}

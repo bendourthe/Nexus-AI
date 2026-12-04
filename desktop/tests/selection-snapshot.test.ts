@@ -49,19 +49,19 @@ describe("selectionSnapshot", () => {
     expect(loaded?.downloadedSinceInstall).toEqual(["qwen2.5-coder:7b"]);
   });
 
-  it("does not create a snapshot when appending a download with no installer file", async () => {
+  it("records an explicit Settings download when no installer file exists", async () => {
     const home = await fs.mkdtemp(path.join(os.tmpdir(), "nexus-nosnap-"));
     await appendDownloadedId("qwen2.5-coder:7b", home);
-    expect(await loadSnapshot(home)).toBeNull();
+    expect((await loadSnapshot(home))?.downloadedSinceInstall).toEqual(["qwen2.5-coder:7b"]);
   });
 
-  it("writes a migration snapshot when none exists", async () => {
+  it("does not adopt leftover installed models when no ownership snapshot exists", async () => {
     const home = await fs.mkdtemp(path.join(os.tmpdir(), "nexus-mig-"));
     const snap = await loadOrMigrate(
       [{ id: "a", installed: true, source: "registry" }],
       home,
     );
-    expect(snap.orderedIds).toEqual(["a"]);
-    expect(await loadSnapshot(home)).toEqual(snap);
+    expect(snap.orderedIds).toEqual([]);
+    expect(await loadSnapshot(home)).toBeNull();
   });
 });

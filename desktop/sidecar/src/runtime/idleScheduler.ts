@@ -20,7 +20,7 @@ export interface IdleScheduledTask {
   readonly id: string;
   readonly idleThresholdMs: number;
   readonly cadenceMs: number;
-  run(): Promise<void>;
+  run(signal?: AbortSignal): Promise<void>;
 }
 
 export interface IdleActivitySubscription {
@@ -32,6 +32,7 @@ export interface IdleActivitySource {
 }
 
 export interface IdleSchedulerOptions {
+  readonly canRun?: () => boolean;
   readonly tickIntervalMs?: number;
   readonly now?: () => number;
   readonly setInterval?: (cb: () => void, ms: number) => unknown;
@@ -61,9 +62,13 @@ export class IdleScheduler {
   private _lastUserActivity: number;
   private _tickHandle: unknown = null;
   private _running = false;
+  private _stopped = false;
+  private _active: { id: string; controller: AbortController } | null = null;
+  private readonly _canRun: () => boolean;
   private _activitySubs: IdleActivitySubscription[] = [];
 
   constructor(opts: IdleSchedulerOptions = {}) {
+    this._canRun = opts.canRun ?? (() => true);
     this._now = opts.now ?? Date.now;
     this._setInterval = opts.setInterval ?? ((cb, ms) => setInterval(cb, ms));
     this._clearInterval =
@@ -89,11 +94,13 @@ export class IdleScheduler {
   }
 
   unregister(id: string): void {
+    if (this._active?.id === id) this._active.controller.abort();
     this._tasks.delete(id);
   }
 
   notifyActivity(): void {
     this._lastUserActivity = this._now();
+    this._active?.controller.abort();
   }
 
   lastUserActivityAt(): number {
@@ -106,12 +113,15 @@ export class IdleScheduler {
 
   start(): void {
     if (this._tickHandle !== null) return;
+    this._stopped = false;
     this._tickHandle = this._setInterval(() => {
       void this.tick();
     }, this._tickIntervalMs);
   }
 
   stop(): void {
+    this._stopped = true;
+    this._active?.controller.abort();
     if (this._tickHandle !== null) {
       this._clearInterval(this._tickHandle);
       this._tickHandle = null;
@@ -127,20 +137,28 @@ export class IdleScheduler {
   }
 
   async tick(): Promise<void> {
-    if (this._running) return;
+    if (this._running) {
+      if (!this._canRun()) this._active?.controller.abort();
+      return;
+    }
+    if (this._stopped || !this._canRun()) return;
     this._running = true;
     try {
-      const now = this._now();
-      const idle = now - this._lastUserActivity;
       for (const state of this._tasks.values()) {
+        if (this._stopped || !this._canRun()) break;
+        const now = this._now(), idle = now - this._lastUserActivity;
         const { task, lastRunAt } = state;
         if (idle < task.idleThresholdMs) continue;
         if (lastRunAt > 0 && now - lastRunAt < task.cadenceMs) continue;
         try {
-          await task.run();
-          state.lastRunAt = this._now();
+          const controller = new AbortController();
+          this._active = { id: task.id, controller };
+          await task.run(controller.signal);
+          if (!controller.signal.aborted && !this._stopped) state.lastRunAt = this._now();
         } catch {
           // failed runs do not advance the cadence cursor
+        } finally {
+          this._active = null;
         }
       }
     } finally {

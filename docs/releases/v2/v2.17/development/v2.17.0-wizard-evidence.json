@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-26T05:40:00+00:00",
+  "task": "T091",
+  "requirements": ["MT-1", "MT-5", "MT-14", "MT-26", "MT-36", "MT-38", "MT-39", "MT-44", "DF-114"],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "changes": {
+        "MT-1": "New tests/test_host_detect_probes.py feeds every per-OS and per-GPU parser the output its tool really prints, plus malformed and missing cases. host_detect.py line coverage rose from 40% to 76% (focused run, 383 statements, 92 missed). The tests found a real defect: the lspci parsers split on the first colon, which is inside the PCI bus address, so AMD and Intel names on Linux were wrong. New _lspci_device_name partitions on ': ' and both probes use it.",
+        "MT-5": "New tests/test_complete_health_detail.py asserts the injected desktop_health_detail text on the Complete page: a failed check shows FAILED with its reason in the warning color and no label says passed; a passed check shows the sidecar verdict in the success color; a failure without detail still says FAILED.",
+        "MT-26 / MT-38 overflow": "A long Python path on the Prerequisites card set the Welcome page minimum width to about 755 px inside a 658 px viewport at the 912 px window, clipping the right column, the intro and the fourth pillar card with no scrollbar. _PrereqRow now shows the detail with a zero-width break after every path separator (tooltip and detail_text keep the exact text), so the page minimum is about 496 px. New tests/test_welcome_fits_window.py pins the break points deterministically and the fit at 840 and 912 px."
+      },
+      "contractTests": "19 installer test files covering the nine requirements pass (vram display, wizard merge, typed catalog and Downloaded state, configuration panel, VS Code page and extension installer, install guard, phase groups, review, selection-scoped sizing, pages, installing, complete, host detect, welcome fit, video enhancement copy); the full installer suite passes."
+    },
+    "qualification": {
+      "state": "rendered-control-observed",
+      "ownedHere": ["MT-1", "MT-5", "MT-26"],
+      "method": "The real InstallerWindow with all registered pages, rendered by the native Windows Qt platform with WA_DontShowOnScreen (real fonts and styles) at the 840 px minimum and 912 px default widths, on this host (NVIDIA GeForce RTX 3080 Ti Laptop GPU, 16384 MiB). Values read from live widgets, not source.",
+      "observed": {
+        "route": "5 steps: Welcome, Models, Review, Installing, Complete",
+        "twoColumns": "Prerequisites cards in two columns at both widths, all inside the window",
+        "wholeGbGpu": "GPU row 'NVIDIA GeForce RTX 3080 Ti Laptop GPU (16 GB VRAM)'; 16384 and 15360 MiB both display 16 GB in tests",
+        "unsloth": "Compatible, enabled and checked on this host; Incompatible and disabled with no GPU (tests)",
+        "vscodeOption": "On Configuration with the Unsloth option; the installed Microsoft VS Code 1.147.0 is outside the supported 1.134-1.137 range, so the option is visible and unchecked with that reason",
+        "review": "GPU pill 'GPU: NVIDIA GeForce RTX 3080 Ti Laptop GPU (16 GB VRAM)' and 'ESTIMATED INSTALLATION TIME 3-5 minutes'",
+        "obsoleteCopy": "Welcome and Configuration carry no Gemma or Video2X text; the only Video2X text is the current optional-tool note on Complete"
+      },
+      "reconciliation": {
+        "MT-26 predicate 4": "The '7-step route' comes from v2.4.2. v2.4.8 folded Setup and Configuration into Welcome, so the current route is 5 steps; VS Code and Unsloth still share one page (Configuration on Welcome). The obligation kept is option visibility and same-page placement, as the migration note allows for a deliberate redesign.",
+        "MT-39 predicate 2": "The 1.136 host target is superseded by the supported-version policy (1.134-1.137); a 1.136 host enabled and checked is pinned in tests. The 1.136.0 VSIX load on a real host stays with T115."
+      },
+      "notProvenHere": [
+        "Packaged NexusSetup.exe qualification for MT-14, MT-36, MT-38, MT-39, MT-44 and DF-114 (clean Sandbox and repair runs with screenshots and install log): owned by T115.",
+        "Windows AMD hosts: AdapterRAM is a 32-bit field (WN-33).",
+        "macOS and Linux probes ran against recorded tool output, not on those hosts."
+      ],
+      "retainedEvidence": "Nexus-AI-retained-evidence/v2.17/T091: wizard-window.json, copy-probe.json and eight PNG captures (welcome, prerequisites, configuration, review at 840 and 912 px)"
+    }
+  },
+  "originalAcceptance": {
+    "MT-1": "MET: fresh focused coverage with meaningful probe tests; the Linux lspci defect they exposed is fixed",
+    "MT-5": "MET: injected detail asserted, failed text in warning color, no misleading success",
+    "MT-26": "MET (rendered control) with the 5-step route reconciliation above"
+  },
+  "knownGaps": ["WN-33"]
+}

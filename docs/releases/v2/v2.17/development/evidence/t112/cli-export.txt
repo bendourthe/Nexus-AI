@@ -1,0 +1,1 @@
+﻿nexus memory export: wrote 0 semantic row(s) to C:\NexusT9\home\.nexus\exports\alpha-export.jsonl; partial export excludes working, episodic and graph

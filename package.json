@@ -1,7 +1,7 @@
 {
   "name": "nexus-coding",
-  "displayName": "Nexus Code",
-  "description": "Nexus Agentic AI Coding module. Local agentic coding assistant powered by Gemma 4 / Llama 3 and other open-source LLMs via Ollama. (Formerly Gemma Code. The package name, publisher, command IDs, and view container were renamed to `nexus-coding` / `nexus.coding.*` in v1.1.0; the legacy `gemma-code.*` command IDs continue to fire via the runtime compat shim until v1.2.0, and legacy settings keys remain resolvable via the v1.0.0 SettingsCompat shim.)",
+  "displayName": "Nexus AI Studio",
+  "description": "Nexus Code: the Agentic AI Coding module of Nexus. A local agentic coding assistant that runs open-source models through Ollama, with no data leaving your machine. Formerly Gemma Code: old gemma-code command IDs and settings keys keep working.",
   "version": "2.16.2",
   "publisher": "nexus-coding",
   "license": "MIT",
@@ -11,7 +11,7 @@
     "url": "https://github.com/bendourthe/Nexus-AI"
   },
   "engines": {
-    "vscode": "^1.134.0",
+    "vscode": "^1.139.0",
     "node": ">=20.0.0"
   },
   "categories": [
@@ -27,39 +27,41 @@
     "viewsContainers": {
       "activitybar": [
         {
-          "id": "nexus-coding-sidebar",
-          "title": "Nexus Code",
+          "id": "nexus",
+          "title": "Nexus",
           "icon": "assets/sidebar-icon.svg"
         }
       ]
     },
     "views": {
-      "nexus-coding-sidebar": [
+      "nexus": [
         {
           "id": "nexus.coding.chatView",
-          "name": "Chat",
+          "name": "AI Studio: Sessions",
           "type": "webview"
         },
         {
           "id": "nexus.coding.memoryPanel",
-          "name": "Memory",
-          "type": "webview"
+          "name": "AI Studio: Memory",
+          "type": "webview",
+          "visibility": "collapsed"
         },
         {
           "id": "nexus.coding.traceDashboard",
-          "name": "Traces",
-          "type": "webview"
+          "name": "AI Studio: Traces",
+          "type": "webview",
+          "visibility": "collapsed"
         }
       ]
     },
     "commands": [
       {
         "command": "nexus.coding.ping",
-        "title": "Nexus Code: Ping Ollama"
+        "title": "Nexus AI Studio: Ping Ollama"
       },
       {
         "command": "nexus.coding.newChat",
-        "title": "Nexus Code: New Session",
+        "title": "Nexus AI Studio: New Chat",
         "icon": {
           "light": "assets/icon.png",
           "dark": "assets/icon.png"
@@ -67,35 +69,46 @@
       },
       {
         "command": "nexus.coding.focusSidebar",
-        "title": "Nexus Code: Show Sessions"
+        "title": "Nexus AI Studio: Show Sessions"
+      },
+      {
+        "command": "nexus.memory.ingestWorkspaceCode",
+        "title": "Nexus AI Studio: Index Workspace Code into Memory"
       },
       {
         "command": "nexus.coding.openSession",
-        "title": "Nexus Code: Open Session"
+        "title": "Nexus AI Studio: Open Session"
       },
       {
         "command": "nexus.coding.detectGpu",
-        "title": "Nexus Code: Detect GPU"
+        "title": "Nexus AI Studio: Detect GPU"
       },
       {
         "command": "nexus.coding.hooks.editPlanModeHook",
-        "title": "Nexus Code: Edit Plan-Mode Improvement Hook"
+        "title": "Nexus AI Studio: Edit Plan-Mode Improvement Hook"
       },
       {
         "command": "nexus.coding.selectModel",
-        "title": "Nexus Code: Select Agentic Model"
+        "title": "Nexus AI Studio: Select Agentic Model"
       }
     ],
     "menus": {
       "editor/title": [
         {
           "command": "nexus.coding.newChat",
-          "group": "navigation"
+          "group": "navigation@-100"
         }
       ]
     },
+    "keybindings": [
+      {
+        "command": "nexus.coding.newChat",
+        "key": "ctrl+alt+n",
+        "mac": "cmd+alt+n"
+      }
+    ],
     "configuration": {
-      "title": "Nexus Code",
+      "title": "Nexus AI Studio",
       "properties": {
         "nexus.llm.ollamaUrl": {
           "type": "string",
@@ -242,6 +255,22 @@
           "minimum": 1,
           "maximum": 20,
           "description": "v1.19.1 Phase 2.4 -- number of recent human user messages EmergencyTrim must keep even under aggressive compaction."
+        },
+        "nexus.coding.subAgentExploreReadOnlyCommands": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Extra command names a read-only (explore) sub-agent may run, added to the built-in list (ls, cat, grep, git status, ...). Each entry is a bare command name; chaining, redirection and write flags stay refused."
+        },
+        "nexus.coding.subAgentExploreTrustedMcpTools": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "MCP tools a read-only (explore) sub-agent may call. Use 'mcp:server/tool' to allow that exact tool, or 'mcp:server/tool@sha256:<descriptor hash>' to trust its read-only annotation only while its descriptor is unchanged. Unlisted MCP tools stay denied; tool names alone never admit a tool."
         },
         "nexus.coding.maxAgentIterations": {
           "type": "number",
@@ -455,6 +484,12 @@
           "default": false,
           "description": "Append one Markdown-friendly line per tool call to <workspace>/.nexus/operation-log.md (v1.0.0; legacy `gemma-code.operationLog.enabled`, which still wrote to .gemma-code/)."
         },
+        "nexus.memory.storageTier": {
+          "type": "string",
+          "enum": ["standard", "pruned"],
+          "default": "standard",
+          "description": "v2.17.0 -- index tier for workspace code ingest: standard stores embeddings, pruned stores text and recomputes embeddings at search time (smaller on disk)."
+        },
         "nexus.curator.enabled": {
           "type": "boolean",
           "default": true,
@@ -464,6 +499,16 @@
           "type": "boolean",
           "default": false,
           "description": "v1.1.0 Phase 8.2 (renamed from nexus.skills.autoSync.devai-hub in v1.10.0) -- when true, the sidecar registers a weekly `IdleTimeScheduler` worker that runs `nexus skills sync --apply` to refresh the Nexus-Hub catalog at ~/.nexus-ai/catalog/. Cadence: 7 days. Idle threshold: 5 minutes. Off by default; the user opts in from Settings -> Skills."
+        },
+        "nexus.coding.desktopProxy": {
+          "type": "boolean",
+          "default": false,
+          "description": "v2.17.0 -- when the Nexus desktop app is running, run sessions in it instead of in the editor: the extension connects over the desktop app's local, token-protected loopback connection. Off by default; the in-editor engine is used when off or when the desktop app is not running."
+        },
+        "nexus.coding.commandRouter.enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "v2.17.0 -- run a short, recognized command (for example \"run the tests\" or \"git status\") directly through the normal confirmation, without a model call. A failed or refused command is handed to the agent. Off by default."
         },
         "nexus.skills.preferUpstream": {
           "type": "boolean",
@@ -492,44 +537,44 @@
         "gemma-code.ollamaUrl": {
           "type": "string",
           "default": "http://localhost:11434",
-          "deprecationMessage": "Use `nexus.llm.ollamaUrl` instead. Will be removed in v1.2.0.",
+          "deprecationMessage": "Use `nexus.llm.ollamaUrl` instead. This legacy alias remains supported for compatibility.",
           "description": "Ollama server URL"
         },
         "gemma-code.modelName": {
           "type": "string",
           "default": "gemma4:e4b",
-          "deprecationMessage": "Use `nexus.llm.modelName` instead. Will be removed in v1.2.0.",
+          "deprecationMessage": "Use `nexus.llm.modelName` instead. This legacy alias remains supported for compatibility.",
           "description": "Model to use for inference"
         },
         "gemma-code.maxTokens": {
           "type": "number",
           "default": 131072,
           "description": "Maximum context tokens (Gemma 4 supports 128K for E2B/E4B, 256K for 26B/31B)",
-          "deprecationMessage": "Use `nexus.llm.maxTokens` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.llm.maxTokens` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.temperature": {
           "type": "number",
           "default": 1,
           "description": "Sampling temperature (Gemma 4 recommended: 1.0)",
-          "deprecationMessage": "Use `nexus.llm.temperature` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.llm.temperature` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.topP": {
           "type": "number",
           "default": 0.95,
           "description": "Top-p (nucleus) sampling threshold (Gemma 4 recommended: 0.95)",
-          "deprecationMessage": "Use `nexus.llm.topP` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.llm.topP` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.topK": {
           "type": "number",
           "default": 64,
           "description": "Top-k sampling threshold (Gemma 4 recommended: 64)",
-          "deprecationMessage": "Use `nexus.llm.topK` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.llm.topK` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.requestTimeout": {
           "type": "number",
           "default": 60000,
           "description": "HTTP timeout in milliseconds",
-          "deprecationMessage": "Use `nexus.llm.requestTimeout` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.llm.requestTimeout` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.toolConfirmationMode": {
           "type": "string",
@@ -540,13 +585,13 @@
           ],
           "default": "ask",
           "description": "When to prompt for confirmation before running terminal commands or editing files. 'always': always ask. 'ask': ask for destructive operations only. 'never': run without confirmation (use with caution).",
-          "deprecationMessage": "Use `nexus.coding.toolConfirmationMode` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.coding.toolConfirmationMode` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.maxAgentIterations": {
           "type": "number",
           "default": 20,
           "description": "Maximum number of agentic tool-use iterations per user message before the loop terminates.",
-          "deprecationMessage": "Use `nexus.coding.maxAgentIterations` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.coding.maxAgentIterations` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.editMode": {
           "type": "string",
@@ -562,13 +607,13 @@
           ],
           "default": "ask",
           "description": "Controls how Gemma Code applies changes. 'ask': show diff and confirm. 'auto' (Accept): apply immediately. 'plan': produce a plan first.",
-          "deprecationMessage": "Use `nexus.coding.editMode` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.coding.editMode` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.thinkingMode": {
           "type": "boolean",
           "default": true,
           "description": "Enable Gemma 4 thinking mode (<|think|>) for chain-of-thought reasoning before tool use and complex responses.",
-          "deprecationMessage": "Use `nexus.coding.thinkingMode` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.coding.thinkingMode` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.promptStyle": {
           "type": "string",
@@ -584,7 +629,7 @@
           ],
           "default": "concise",
           "description": "Controls the verbosity and style of the system prompt sent to the model.",
-          "deprecationMessage": "Use `nexus.coding.promptStyle` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.coding.promptStyle` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.systemPromptBudgetPercent": {
           "type": "number",
@@ -592,7 +637,7 @@
           "minimum": 5,
           "maximum": 30,
           "description": "Percentage of the context window reserved for the system prompt (base instructions + tool declarations). Range: 5-30%.",
-          "deprecationMessage": "Use `nexus.coding.systemPromptBudgetPercent` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.coding.systemPromptBudgetPercent` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.compactionKeepRecent": {
           "type": "number",
@@ -600,7 +645,7 @@
           "minimum": 2,
           "maximum": 50,
           "description": "Number of most-recent messages preserved during sliding-window context compaction.",
-          "deprecationMessage": "Use `nexus.coding.compactionKeepRecent` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.coding.compactionKeepRecent` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.compactionToolResultsKeep": {
           "type": "number",
@@ -608,19 +653,19 @@
           "minimum": 0,
           "maximum": 50,
           "description": "Number of most-recent tool results to preserve during compaction (older results are replaced with one-line summaries).",
-          "deprecationMessage": "Use `nexus.coding.compactionToolResultsKeep` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.coding.compactionToolResultsKeep` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.memoryEnabled": {
           "type": "boolean",
           "default": true,
           "description": "Enable persistent memory system for cross-session context recall.",
-          "deprecationMessage": "Use `nexus.memory.enabled` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.memory.enabled` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.embeddingModel": {
           "type": "string",
           "default": "embeddinggemma",
           "description": "Ollama embedding model for semantic memory search. Set to empty string to disable semantic search.",
-          "deprecationMessage": "Use `nexus.memory.embeddingModel` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.memory.embeddingModel` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.memoryMaxEntries": {
           "type": "number",
@@ -628,7 +673,7 @@
           "minimum": 100,
           "maximum": 100000,
           "description": "Maximum number of memory entries before automatic pruning.",
-          "deprecationMessage": "Use `nexus.memory.maxEntries` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.memory.maxEntries` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.memoryCorroborationThreshold": {
           "type": "number",
@@ -636,7 +681,7 @@
           "minimum": 1,
           "maximum": 5,
           "description": "Number of independent observations required before a semantic memory is treated as a fact. Single-source observations are kept as candidates and only retrieved when no fact-tier match is available. Set to 1 to disable (legacy behavior: every observation is a fact).",
-          "deprecationMessage": "Use `nexus.memory.corroborationThreshold` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.memory.corroborationThreshold` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.ollamaEmbeddingThreshold": {
           "type": "number",
@@ -644,7 +689,7 @@
           "minimum": 0,
           "maximum": 1,
           "description": "Minimum cosine similarity for tool-output rows whose embedding came from the configured Ollama embedding model.",
-          "deprecationMessage": "Use `nexus.memory.ollamaEmbeddingThreshold` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.memory.ollamaEmbeddingThreshold` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.heuristicEmbeddingThreshold": {
           "type": "number",
@@ -652,13 +697,13 @@
           "minimum": 0,
           "maximum": 1,
           "description": "Minimum cosine similarity for tool-output rows whose embedding came from the deterministic heuristic fallback. Higher than the Ollama-tier threshold because the 128-D heuristic embedder is noisier.",
-          "deprecationMessage": "Use `nexus.memory.heuristicEmbeddingThreshold` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.memory.heuristicEmbeddingThreshold` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.mcpEnabled": {
           "type": "boolean",
           "default": false,
           "description": "Enable Model Context Protocol (MCP) support for interoperability with external tools.",
-          "deprecationMessage": "Use `nexus.mcp.enabled` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.mcp.enabled` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.mcpServerMode": {
           "type": "string",
@@ -668,31 +713,31 @@
           ],
           "default": "off",
           "description": "MCP server mode. 'stdio' exposes Gemma Code tools via MCP stdio protocol. 'off' disables.",
-          "deprecationMessage": "Use `nexus.mcp.serverMode` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.mcp.serverMode` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.verificationEnabled": {
           "type": "boolean",
           "default": true,
           "description": "Automatically run a verification sub-agent after multiple file edits to check for bugs and test failures.",
-          "deprecationMessage": "Use `nexus.coding.verificationEnabled` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.coding.verificationEnabled` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.passStateGating": {
           "type": "boolean",
           "default": true,
           "description": "v0.8.0 Phase 2 -- refuse to terminate a turn via a no-tool-call 'done' response unless at least one verification-class tool call (run_terminal returning exit 0, lint, build, test, golden task) has succeeded since the last user message. When the gate trips, the agent gets one system nudge and one more iteration to run the missing check before the loop terminates. Disable for non-coding workflows or tests that cannot run real commands.",
-          "deprecationMessage": "Use `nexus.coding.passStateGating` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.coding.passStateGating` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.passStateGating.subAgentCredit": {
           "type": "boolean",
           "default": true,
           "description": "v0.9.0 Phase 6.2 -- when a verification / audit / testgaps / curator sub-agent returns success, credit the parent loop's pass-state gate so the parent does not also need to run a verification tool before terminating. Disable to require parent-level verification regardless of sub-agent outcomes (legacy v0.8.0 behaviour).",
-          "deprecationMessage": "Use `nexus.coding.passStateGating.subAgentCredit` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.coding.passStateGating.subAgentCredit` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.hooks.scanInjection": {
           "type": "boolean",
           "default": true,
-          "description": "v0.9.0 Phase 6.5 -- scan ~/.gemma-code/hooks/*.md for prompt-injection patterns before folding the hook body into a system message. Hooks that trip the scanner are dropped with a logged warning. Disable if the hook intentionally contains text that overlaps with the heuristic (e.g. a security-research hook containing 'ignore previous instructions').",
-          "deprecationMessage": "Use `nexus.hooks.scanInjection` instead. Will be removed in v1.2.0."
+          "description": "v0.9.0 Phase 6.5 -- scan ~/.nexus/hooks/*.md for prompt-injection patterns before folding the hook body into a system message. Hooks that trip the scanner are dropped with a logged warning. Disable if the hook intentionally contains text that overlaps with the heuristic (e.g. a security-research hook containing 'ignore previous instructions').",
+          "deprecationMessage": "Use `nexus.hooks.scanInjection` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.memorySnapshotMode": {
           "type": "string",
@@ -705,8 +750,8 @@
             "Read the three memory files fresh on every prompt build (v0.7.0 behaviour). Mid-session edits show up in the next turn at the cost of busting the prefix cache."
           ],
           "default": "frozen",
-          "description": "v0.8.0 Phase 2 -- memory snapshot semantics for prefix-cache preservation. See ADR-0014 and src/storage/MemorySnapshot.ts.",
-          "deprecationMessage": "Use `nexus.memory.snapshotMode` instead. Will be removed in v1.2.0."
+          "description": "v0.8.0 Phase 2 -- memory snapshot semantics for prefix-cache preservation. See ADR-0014 and modules/coding/storage/MemorySnapshot.ts.",
+          "deprecationMessage": "Use `nexus.memory.snapshotMode` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.llm.backend": {
           "type": "string",
@@ -717,13 +762,13 @@
           ],
           "default": "ollama",
           "description": "v0.8.0 Phase 4 -- LLM backend selector. `auto` probes LM Studio at :1234 on macOS first and falls back to Ollama at :11434. See ADR-0016.",
-          "deprecationMessage": "Use `nexus.llm.backend` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.llm.backend` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.lmstudio.baseUrl": {
           "type": "string",
           "default": "http://127.0.0.1:1234",
           "description": "v0.8.0 Phase 4 -- LM Studio base URL. Defaults to the loopback address LM Studio exposes by default.",
-          "deprecationMessage": "Use `nexus.llm.lmstudio.baseUrl` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.llm.lmstudio.baseUrl` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.thinkingModePreset": {
           "type": "string",
@@ -734,7 +779,7 @@
           ],
           "default": "nothink",
           "description": "v0.8.0 Phase 4 -- Sampler/thinking-mode preset. `think` uses the Qwen/jola-tuned values (temp 0.6, top_p 0.95, top_k 20); `think-max` extends the output budget to 32K (auto-downgrades to `think` when context < 64K).",
-          "deprecationMessage": "Use `nexus.coding.thinkingModePreset` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.coding.thinkingModePreset` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.memory.scoringMethod": {
           "type": "string",
@@ -744,25 +789,25 @@
           ],
           "default": "rrf",
           "description": "v0.8.0 Phase 4 -- Hybrid memory scoring method. `rrf` fuses vector + lexical + recency via reciprocal-rank fusion (k=60). `weighted` blends 50/30/20.",
-          "deprecationMessage": "Use `nexus.memory.scoringMethod` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.memory.scoringMethod` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.trace.autoEnable": {
           "type": "boolean",
           "default": false,
           "description": "v0.8.0 Phase 4 -- Pre-enable the `/trace` JSONL bug-report file at session start. Default off so disk cost is opt-in.",
-          "deprecationMessage": "Use `nexus.trace.autoEnable` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.trace.autoEnable` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.memory.anticipatoryCache": {
           "type": "boolean",
           "default": false,
           "description": "v0.8.0 Phase 6 -- Opt-in anticipatory context cache. When enabled, prefetches likely-relevant memory entries on editor change and tool completion (30s warmth window). Surfaces in the Memory panel under \"anticipated context\".",
-          "deprecationMessage": "Use `nexus.memory.anticipatoryCache` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.memory.anticipatoryCache` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.skills.harvest": {
           "type": "boolean",
           "default": true,
           "description": "v0.8.0 Phase 6 -- Detect repeated tool-call sequences in episodic memory and surface a SKILL.md draft proposal on the third recurrence.",
-          "deprecationMessage": "Use `nexus.skills.harvest` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.skills.harvest` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.skills.harvestMinRecurrence": {
           "type": "number",
@@ -770,7 +815,7 @@
           "minimum": 2,
           "maximum": 10,
           "description": "v0.8.0 Phase 6 -- Minimum recurrence count before a workflow becomes a skill proposal.",
-          "deprecationMessage": "Use `nexus.skills.harvestMinRecurrence` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.skills.harvestMinRecurrence` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.skills.harvestWindowDays": {
           "type": "number",
@@ -778,7 +823,7 @@
           "minimum": 1,
           "maximum": 90,
           "description": "v0.8.0 Phase 6 -- Lookback window (in days) for the workflow detector.",
-          "deprecationMessage": "Use `nexus.skills.harvestWindowDays` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.skills.harvestWindowDays` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.verificationThreshold": {
           "type": "number",
@@ -786,7 +831,7 @@
           "minimum": 1,
           "maximum": 20,
           "description": "Number of file edits in a session before automatic verification triggers.",
-          "deprecationMessage": "Use `nexus.coding.verificationThreshold` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.coding.verificationThreshold` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.subAgentMaxIterations": {
           "type": "number",
@@ -794,13 +839,13 @@
           "minimum": 1,
           "maximum": 30,
           "description": "Maximum tool-use iterations for sub-agents (verification, research, planning).",
-          "deprecationMessage": "Use `nexus.coding.subAgentMaxIterations` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.coding.subAgentMaxIterations` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.autoDetectGpu": {
           "type": "boolean",
           "default": true,
           "description": "Auto-detect GPU and VRAM at startup to select optimal model configuration.",
-          "deprecationMessage": "Use `nexus.autoDetectGpu` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.autoDetectGpu` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.gpuTierOverride": {
           "type": [
@@ -821,13 +866,13 @@
           ],
           "default": null,
           "description": "Override auto-detected GPU tier. Set to null for auto-detection.",
-          "deprecationMessage": "Use `nexus.gpuTierOverride` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.gpuTierOverride` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.permissionOverrides": {
           "type": "object",
           "default": {},
           "description": "Override default permission tiers for individual tools. Values: 0 = auto-approve, 1 = confirm, 2 = dangerous. Floor: tools whose baseline tier requires confirmation (delete_file, run_terminal, fetch_page, web_search, write_file, edit_file, create_file, MCP tools) cannot be dropped to 0; the override is silently clamped to 1 with a logger warning.",
-          "deprecationMessage": "Use `nexus.coding.permissionOverrides` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.coding.permissionOverrides` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.mcpExposedTools": {
           "type": "array",
@@ -840,25 +885,25 @@
             "grep_codebase"
           ],
           "description": "Built-in tools exposed to external MCP clients when the Gemma Code MCP server is enabled. Defaults to the read-only subset; broaden cautiously. Confirmation-tier tools still require user approval per call.",
-          "deprecationMessage": "Use `nexus.mcp.exposedTools` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.mcp.exposedTools` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.otlpEnabled": {
           "type": "boolean",
           "default": false,
           "description": "Enable optional OTLP trace export to an external collector (Jaeger, Grafana Tempo). Off by default for offline-first usage.",
-          "deprecationMessage": "Use `nexus.otlp.enabled` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.otlp.enabled` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.otlpEndpoint": {
           "type": "string",
           "default": "http://localhost:4318/v1/traces",
           "description": "OTLP HTTP endpoint for trace export.",
-          "deprecationMessage": "Use `nexus.otlp.endpoint` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.otlp.endpoint` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.otlpHeaders": {
           "type": "string",
           "default": "",
           "description": "Comma-separated key=value headers for OTLP export requests (e.g. 'Authorization=Bearer token,X-Custom=value').",
-          "deprecationMessage": "Use `nexus.otlp.headers` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.otlp.headers` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.secretPathDenyExtra": {
           "type": "array",
@@ -867,13 +912,13 @@
           },
           "default": [],
           "description": "Extra glob-style patterns (relative to workspace root) that should be treated as secret paths and blocked from file/list/grep tools unless `allow_secrets: true` is passed with per-call confirmation.",
-          "deprecationMessage": "Use `nexus.secretPathDenyExtra` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.secretPathDenyExtra` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.operationLog.enabled": {
           "type": "boolean",
           "default": false,
-          "description": "Append one Markdown-friendly line per tool call to <workspace>/.gemma-code/operation-log.md (default off). Records only metadata: tool name, outcome, optional path, session id; never tool inputs. Trade-off: small disk-cost and visibility into past actions vs. privacy of having a persistent audit trail.",
-          "deprecationMessage": "Use `nexus.operationLog.enabled` instead. Will be removed in v1.2.0."
+          "description": "Append one Markdown-friendly line per tool call to <workspace>/.nexus/operation-log.md (default off). Records only metadata: tool name, outcome, optional path, session id; never tool inputs. Trade-off: small disk-cost and visibility into past actions vs. privacy of having a persistent audit trail.",
+          "deprecationMessage": "Use `nexus.operationLog.enabled` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.memoryAutoArchive": {
           "type": "string",
@@ -888,14 +933,14 @@
             "Take a snapshot when the latest archive is older than 30 days."
           ],
           "default": "off",
-          "description": "v0.7.0 Phase 2 -- schedule for automatic memory file snapshots into ~/.gemma-code/memory/<workspace-id>/Archive/<YYYY-MM-DD>/. Auto-archive runs silently on session start when due.",
-          "deprecationMessage": "Use `nexus.memory.autoArchive` instead. Will be removed in v1.2.0."
+          "description": "v0.7.0 Phase 2 -- schedule for automatic memory file snapshots into ~/.nexus/memory/<workspace-id>/Archive/<YYYY-MM-DD>/. Auto-archive runs silently on session start when due.",
+          "deprecationMessage": "Use `nexus.memory.autoArchive` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.contextLimitsPerModel": {
           "type": "object",
           "default": {},
           "description": "v0.7.0 Phase 3 -- per-model overrides for max context tokens. Keys are model names (e.g. 'gemma4:e4b'), values are objects with optional 'maxTokens' (number) and 'minContextLimit' (number). Falls back to gemma-code.maxTokens when no override applies.",
-          "deprecationMessage": "Use `nexus.coding.contextLimitsPerModel` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.coding.contextLimitsPerModel` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.compactionProtectedTools": {
           "type": "array",
@@ -914,7 +959,7 @@
             "type": "string"
           },
           "description": "v0.7.0 Phase 3 -- tool names that every compaction strategy (deduplication, purge-errors, compress) must skip. Protects causally-load-bearing or destructive tool calls.",
-          "deprecationMessage": "Use `nexus.coding.compactionProtectedTools` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.coding.compactionProtectedTools` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.compactionErrorPurgeTurns": {
           "type": "number",
@@ -922,7 +967,7 @@
           "minimum": 1,
           "maximum": 50,
           "description": "v0.7.0 Phase 3 -- after this many user-message turns elapse since an errored tool call, its args are purged (the error result message itself is preserved verbatim).",
-          "deprecationMessage": "Use `nexus.coding.compactionErrorPurgeTurns` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.coding.compactionErrorPurgeTurns` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.compactionProtectedFilePatterns": {
           "type": "array",
@@ -931,13 +976,13 @@
             "type": "string"
           },
           "description": "v0.7.0 Phase 3 -- substring patterns; tool calls whose args contain a matching path are exempt from deduplication.",
-          "deprecationMessage": "Use `nexus.coding.compactionProtectedFilePatterns` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.coding.compactionProtectedFilePatterns` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.compactExperimentalMessageMode": {
           "type": "boolean",
           "default": false,
           "description": "v0.7.0 Phase 3 -- when true, registers the experimental compress_message tool. Less surgical than compress_range and may fragment causally-linked tool sequences.",
-          "deprecationMessage": "Use `nexus.coding.compactExperimentalMessageMode` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.coding.compactExperimentalMessageMode` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.memoryHnswThreshold": {
           "type": "number",
@@ -945,19 +990,19 @@
           "minimum": 0,
           "maximum": 1000000,
           "description": "v0.7.0 Phase 7 (C32) -- row-count threshold for activating the optional HNSW vector index over memory embeddings. When the entry count exceeds this value AND `hnswlib-node` is loadable, MemoryStore switches from the FTS5-pre-filtered linear scan to the persistent ANN index. Set to 0 to disable HNSW (linear-scan fallback only).",
-          "deprecationMessage": "Use `nexus.memory.hnswThreshold` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.memory.hnswThreshold` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.workers.audit.enabled": {
           "type": "boolean",
           "default": false,
           "description": "v0.7.0 Phase 7 (C34) -- when true, every time the file-edit threshold trips the audit background worker invokes `gemma-check --json` on the changed files and posts findings as a chat message. Off by default.",
-          "deprecationMessage": "Use `nexus.workers.audit.enabled` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.workers.audit.enabled` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.workers.testgaps.enabled": {
           "type": "boolean",
           "default": false,
           "description": "v0.7.0 Phase 7 (C34) -- when true, every time the file-edit threshold trips the testgaps background worker runs `vitest --coverage --json` on the test files matching the changed source and posts uncovered branches as a chat message. Off by default.",
-          "deprecationMessage": "Use `nexus.workers.testgaps.enabled` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.workers.testgaps.enabled` instead. This legacy alias remains supported for compatibility."
         },
         "gemma-code.cacheEvictionStrategy": {
           "type": "string",
@@ -977,7 +1022,7 @@
           ],
           "default": "lru",
           "description": "Eviction policy for the in-process tool-output cache. All strategies are pure JS (no native modules).",
-          "deprecationMessage": "Use `nexus.coding.cacheEvictionStrategy` instead. Will be removed in v1.2.0."
+          "deprecationMessage": "Use `nexus.coding.cacheEvictionStrategy` instead. This legacy alias remains supported for compatibility."
         }
       }
     }
@@ -994,7 +1039,7 @@
   ],
   "scripts": {
     "generate:golden-tasks": "node scripts/generate-golden-tasks.mjs",
-    "prebuild": "npm run generate:golden-tasks",
+    "prebuild": "npm run generate:golden-tasks && node scripts/build-shared-styles.mjs",
     "build": "tsc -b",
     "dev:shell": "npm run dev:shell --workspace @nexus/desktop",
     "build:shell": "npm run build:shell --workspace @nexus/desktop",
@@ -1034,7 +1079,7 @@
     "check:audit-prod": "node scripts/check-prod-audit.mjs",
     "check:naming": "node scripts/check-no-devai-hub.mjs",
     "check:docs-layout": "node scripts/check-docs-layout.mjs",
-    "check:plan-scope": "node scripts/check-plan-scope-guard.mjs",
+    "check:plan-scope": "node scripts/check-plan-scope-guard.mjs --base eb5b98b1bdfe9be4abeb31cfd72436e73d4d3c50 --contract docs/releases/v2/v2.17/development/v2.17.0-task-contract.json",
     "docs:handbooks": "node scripts/generate-handbooks.mjs",
     "docs:handbooks:check": "node scripts/generate-handbooks.mjs --check",
     "mutate": "stryker run configs/stryker.config.json",
@@ -1065,6 +1110,7 @@
     "@semantic-release/github": "^11.0.1",
     "@stryker-mutator/core": "^9.6.1",
     "@stryker-mutator/vitest-runner": "^9.6.1",
+    "@tailwindcss/postcss": "4.3.4",
     "@types/better-sqlite3": "^7.6.13",
     "@types/diff": "^5.2.3",
     "@types/node": "^20.0.0",
@@ -1079,10 +1125,13 @@
     "husky": "^9.1.7",
     "lint-staged": "^15.5.2",
     "msw": "^2.15.0",
+    "postcss": "8.5.29",
     "semantic-release": "^25.0.9",
+    "tailwindcss": "4.3.4",
     "vitest": "^4.1.11"
   },
   "dependencies": {
+    "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
     "@modelcontextprotocol/sdk": "^1.32.0",
     "better-sqlite3": "12.11.1",
     "diff": "^5.2.2",
@@ -1091,6 +1140,7 @@
     "marked": "^12.0.0",
     "minimatch": "^11.0.8",
     "node-html-parser": "^6.1.13",
+    "quickjs-emscripten-core": "0.32.0",
     "tiktoken": "^1.0.17",
     "tree-sitter-wasms": "^0.1.13",
     "typescript": "^5.4.0",

@@ -11,13 +11,26 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { setModelActivity } from "../../lib/modelActivity";
-import { Download, FileJson, ImagePlus, Settings, Sparkles } from "lucide-react";
+import { runtimeSampler, videoTierDefaults } from "../../shared/studio/tierDefaults";
+import {
+  Download,
+  FileJson,
+  Image as ImageIcon,
+  ImagePlus,
+  Settings,
+  Sparkles,
+} from "lucide-react";
+import {
+  nativeDialogs,
+  type NativeDialogResult,
+} from "../../lib/nativeDialogs";
 
 import { useModelResidency } from "../../shared/models/useModelResidency";
 import {
   busyContextFromScheduler,
+  currentSchedulerJob,
   modelVramEstimate,
-  residentModelsFromScheduler,
+  residentModelsForSwitch,
   type ResidencySessionMemory,
   type SchedulerActiveJob,
 } from "../../shared/models/schedulerResidency";
@@ -53,6 +66,7 @@ import {
   reportsBackendDown,
   isSidecarFailureMessage,
   useSidecarStatus,
+  type UseSidecarStatusOptions,
 } from "../../lib/sidecarStatus";
 
 import {
@@ -91,7 +105,6 @@ import {
   recommendOrderForTask,
   resolveDefaultId,
   snapshotForOwnedIds,
-  writeFavorite,
   type SelectionSnapshot,
 } from "../../shared/models/selectionPolicy";
 import { createIpcModelsClient } from "../../pages/settings/ipcModelsClient";
@@ -126,6 +139,7 @@ import {
   type VideoContinueFrom,
   type VideoMode,
   type VideoProgressEvent,
+  videoAssetErrorMessage,
 } from "./videoClient";
 import { VideoEnhancementPanel } from "./VideoEnhancementPanel";
 import {
@@ -139,8 +153,8 @@ import {
   type RecallMode,
 } from "../../shared/studio/RecallActions";
 import { GenerationQueueBar } from "../../shared/studio/GenerationQueueBar";
-import { useJobDrain } from "../../shared/studio/useJobDrain";
-import { clipBudgetRefusal } from "../../shared/studio/clipBudget";
+import { bindJobStream, useJobDrain } from "../../shared/studio/useJobDrain";
+import { clipBudgetRefusal, fitClipToBudget } from "../../shared/studio/clipBudget";
 import { estimateModelLoadSeconds } from "../../shared/chat/generationProgress";
 import {
   createIpcGenerationQueueClient,
@@ -175,6 +189,7 @@ import {
 import {
   createIpcMediaRuntimeClient,
   isMediaRuntimeFailure,
+  needsMediaRuntimeRepair,
   type MediaRuntimeClient,
   type MediaRuntimeState,
 } from "../../shared/studio/mediaRuntimeClient";
@@ -225,6 +240,46 @@ export interface VideoLabPageProps {
   /** Test seam: probe whether a last-output path still exists on disk. */
   readonly outputExists?: (path: string) => boolean;
   readonly mediaRuntimeClient?: MediaRuntimeClient;
+  /**
+   * v2.17.0 T077 (NI-8): the native Save As dialog. Defaults to the shared
+   * dialog port with the `video-export` capability; tests inject a result.
+   */
+  readonly chooseVideoDestination?: (
+    suggestedName: string,
+  ) => Promise<NativeDialogResult>;
+  /**
+   * v2.17.0 T077 (NI-8): hand the clip's final frame (a PNG data URL) to
+   * Image Studio. The action is hidden when the host does not provide it.
+   */
+  readonly onUseLastFrameAsImage?: (pngDataUrl: string) => void;
+  /** v2.17.0 T080 (MT-3) -- test seam for the backend-down banner, as in Chat and Coding. */
+  readonly sidecarStatus?: UseSidecarStatusOptions;
+}
+
+/** v2.17.0 T077: the written result of a Save As or last-frame action. */
+interface VideoAssetNotice {
+  readonly tone: "ok" | "error";
+  readonly text: string;
+}
+
+/** Sidecar refusals that mean the clip itself is unusable, not the action. */
+const CLIP_UNUSABLE_CODES = /^(video-asset-missing|video-asset-outside-scope|video-asset-empty|video-asset-invalid):/;
+
+function defaultChooseVideoDestination(
+  suggestedName: string,
+): Promise<NativeDialogResult> {
+  return nativeDialogs.select({
+    capability: "video-export",
+    title: "Save video as",
+    suggestedName,
+    extensions: ["mp4"],
+  });
+}
+
+function formatBytes(bytes: number): string {
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  if (bytes >= 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${bytes} bytes`;
 }
 
 interface VideoEnhancementSourceBinding {
@@ -289,8 +344,12 @@ export function VideoLabPage({
   initialSessionId,
   outputExists,
   mediaRuntimeClient: mediaRuntimeOverride,
+  chooseVideoDestination = defaultChooseVideoDestination,
+  onUseLastFrameAsImage,
+  sidecarStatus: sidecarStatusOptions,
 }: VideoLabPageProps = {}): JSX.Element {
   const tierClip = getDiffusionTierConfig(diffusionTier).video.clipSeconds || 4;
+  const tierVideoEnabled = getDiffusionTierConfig(diffusionTier).video.enabled;
   const hardwareAllowsAvatar = avatarAvailable(diffusionTier, vramGB);
   const [client] = useState<VideoClient>(
     () => clientOverride ?? createIpcVideoClient(),
@@ -318,7 +377,7 @@ export function VideoLabPage({
   const [noneInstalled, setNoneInstalled] = useState(false);
   // v2.2.0 Phase 2 (2.2): "backend down" is not "no models installed".
   const [listFailure, setListFailure] = useState<string | null>(null);
-  const sidecar = useSidecarStatus();
+  const sidecar = useSidecarStatus(sidecarStatusOptions);
   // v2.4.11: a call that timed out behind a running generation is not a
   // backend that could not start -- see `reportsBackendDown`.
   const backendDown =
@@ -339,9 +398,11 @@ export function VideoLabPage({
   );
   const [values, setValues] = useState<VideoFormValues>({
     ...DEFAULT_VIDEO_FORM_VALUES,
+    ...videoTierDefaults(diffusionTier, FALLBACK_MODEL.id),
     clipSeconds: tierClip,
     ...initialValues,
   });
+  const defaultsEdited = useRef(Boolean(initialValues));
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const lastStudioMessage = messages[messages.length - 1];
   const { scrollRef, onScroll, stickNow } = useStickToBottom(
@@ -380,6 +441,19 @@ export function VideoLabPage({
     ReadonlyMap<string, readonly TimelineSegment[]>
   >(() => new Map());
   const outputs = useRef<Map<string, string>>(new Map()); // messageId -> mp4Path
+  // The default resolver is a new function each render; hydration reads the
+  // latest one through a ref so its callback identity stays stable.
+  const resolveMp4UrlRef = useRef(resolveMp4Url);
+  // v2.17.0 T079: a slower identity lookup from an earlier hydrate never lands.
+  const hydrateSeqRef = useRef(0);
+  resolveMp4UrlRef.current = resolveMp4Url;
+  // v2.17.0 T077: the written outcome of Save As / Use Last Frame per clip.
+  const [assetNotices, setAssetNotices] = useState<
+    Readonly<Record<string, VideoAssetNotice>>
+  >({});
+  const [assetBusy, setAssetBusy] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
   // v2.4.8 follow-up (2026-09-08): the merged progress per message; a bare
   // heartbeat must not erase a counted step (see ImageStudioPage).
   const progressByMessage = useRef<Map<string, ChatMessage["progress"]>>(new Map());
@@ -397,9 +471,14 @@ export function VideoLabPage({
   const enhancedMessageIds = useRef<Set<string>>(new Set());
   const [formEpoch, setFormEpoch] = useState(0);
   /** Quick-row edits share the panel's values; the epoch remounts it. */
-  const patchValues = useCallback((patch: Partial<VideoFormValues>): void => {
+  const patchValues = useCallback((patch: Partial<VideoFormValues>, userEdit = false): void => {
+    if (userEdit) defaultsEdited.current = true;
     setValues((prev) => ({ ...prev, ...patch }));
     setFormEpoch((n) => n + 1);
+  }, []);
+  const onFormChange = useCallback((next: VideoFormValues): void => {
+    defaultsEdited.current = true;
+    setValues(next);
   }, []);
   const offered = avatarOffered(
     diffusionTier,
@@ -457,11 +536,45 @@ export function VideoLabPage({
    * correction, which is visible in the controls themselves.
    */
   useEffect(() => {
-    const { patch, changed } = reconcileVideoValues(values, videoCaps);
-    if (changed.length === 0) return;
+    if (!defaultsEdited.current) {
+      const next = { ...values, ...videoTierDefaults(diffusionTier, selectedModelId) };
+      const { patch } = reconcileVideoValues(next, videoCaps);
+      const merged = { ...next, ...patch } as VideoFormValues;
+      // v2.17.0 T114 (DF-319): untouched defaults must be a clip the page
+      // will accept; shorten first, then step down to a smaller offered size.
+      // DF-320: a model that cannot continue from a last frame defaults to
+      // one clip it can make in a single run.
+      const singleRun = videoCaps.supportsImageToVideo
+        ? videoCaps.durationsSeconds
+        : videoCaps.durationsSeconds.filter((d) => d <= videoCaps.maxClipSeconds);
+      const fitted = fitClipToBudget(merged, {
+        durations: singleRun.length > 0 ? singleRun : videoCaps.durationsSeconds,
+        resolutions: videoCaps.resolutions,
+      });
+      patchValues(
+        fitted
+          ? { ...merged, ...fitted, clipSeconds: Math.min(merged.clipSeconds, fitted.durationSeconds) }
+          : merged,
+      );
+      return;
+    }
+    const reconciled = reconcileVideoValues(values, videoCaps);
+    // DF-315: an edited sampler the new model does not offer falls back to
+    // that model's default instead of riding along.
+    const samplerFits = videoCaps.samplers
+      .map(runtimeSampler)
+      .includes(runtimeSampler(values.sampler));
+    const fallbackSampler = samplerFits
+      ? undefined
+      : videoTierDefaults(diffusionTier, selectedModelId).sampler;
+    const patch = {
+      ...reconciled.patch,
+      ...(fallbackSampler ? { sampler: fallbackSampler } : {}),
+    };
+    if (Object.keys(patch).length === 0) return;
     patchValues(patch as Partial<VideoFormValues>);
     // Reconcile on a MODEL change, not on every keystroke within one model.
-  }, [videoCaps]);
+  }, [videoCaps, diffusionTier]);
   const [queueJobs, setQueueJobs] = useState<readonly GenerationJob[]>([]);
   const [workflowByMessage, setWorkflowByMessage] = useState<
     Record<string, Record<string, unknown>>
@@ -702,12 +815,73 @@ export function VideoLabPage({
         completedEnhancementJobs.current.clear();
         enhancedMessageIds.current.clear();
         frameRatesByMessage.current.clear();
+        // v2.17.0 T077 (DF-184): a restored clip is a disk path. Register it
+        // for Save As / last frame / workflow, and play it through the same
+        // scoped asset URL a fresh clip uses (a raw path never loads in the
+        // packaged webview).
+        outputs.current.clear();
+        setAssetNotices({});
         setMessages(
           studioTurnsToChatMessages(turns, {
             outputExists,
             mediaKind: "video",
+          }).map((message) => {
+            const src = message.media?.kind === "video" ? message.media.src : "";
+            if (
+              message.role !== "assistant" ||
+              !isUsableVideoPath(src) ||
+              /^(?:data:|[a-z][a-z0-9+.-]*:\/\/)/i.test(src)
+            ) {
+              return message;
+            }
+            outputs.current.set(message.id, src);
+            return {
+              ...message,
+              media: { kind: "video", src: resolveMp4UrlRef.current(src) },
+            };
           }),
         );
+        // v2.17.0 T079 (DF-46, DF-103): a restored clip gets its job id,
+        // output id and hash back from the generation store, verified against
+        // its bytes, so Enhance and a follow-up continuation work after a
+        // remount or restart. A changed clip offers neither and says why.
+        const seq = ++hydrateSeqRef.current;
+        const restored = [...outputs.current.entries()];
+        if (!client.resolveOutput || restored.length === 0) return;
+        const resolveOutput = client.resolveOutput.bind(client);
+        void Promise.all(
+          restored.map(([id, clip]) =>
+            resolveOutput(clip).then(
+              (identity) => [id, clip, identity] as const,
+              () => [id, clip, null] as const,
+            ),
+          ),
+        ).then((results) => {
+          if (hydrateSeqRef.current !== seq) return;
+          const sources = new Map<string, VideoEnhancementSourceBinding>();
+          const notices: Record<string, VideoAssetNotice> = {};
+          for (const [id, clip, identity] of results) {
+            if (identity?.state === "ok") {
+              if (identity.width && identity.height && identity.fps) {
+                sources.set(id, {
+                  parentJobId: identity.jobId,
+                  sourceOutputId: identity.outputId,
+                  sourceOutputHash: identity.outputHash,
+                  width: identity.width,
+                  height: identity.height,
+                  frameRate: { numerator: identity.fps, denominator: 1 },
+                });
+              }
+              if (clip === lastOutputRef.current) lastJobIdRef.current = identity.jobId;
+            } else if (identity?.state === "mismatch") {
+              notices[id] = { tone: "error", text: identity.message };
+            }
+          }
+          setEnhancementSources(sources);
+          if (Object.keys(notices).length > 0) {
+            setAssetNotices((prev) => ({ ...prev, ...notices }));
+          }
+        });
       };
       const turnsMaybe = studioClient.listTurns?.(sessionId) ?? [];
       const sessionMaybe = studioClient.getSession(sessionId);
@@ -736,7 +910,7 @@ export function VideoLabPage({
         );
       });
     },
-    [studioClient, outputExists, setActiveSession],
+    [studioClient, outputExists, setActiveSession, client],
   );
 
   const startFreshStudioSession = useCallback(async (): Promise<void> => {
@@ -788,9 +962,10 @@ export function VideoLabPage({
         durationSeconds: segment.durationSeconds,
         ...(segment.continueFromPrior && extras.priorJobId
           ? {
+              // v2.17.0 T079: the sidecar takes the real last frame from the
+              // prior job's verified output; an MP4 path is never a frame.
               continueFrom: {
                 priorJobId: extras.priorJobId,
-                lastFramePath: lastOutputRef.current ?? undefined,
                 segmentIndex: segment.index,
                 segmentCount: extras.segmentCount,
               },
@@ -1019,7 +1194,9 @@ export function VideoLabPage({
             return next;
           });
           const runtimeMessage = event.message ?? "unknown error";
-          if (isMediaRuntimeFailure(runtimeMessage)) {
+          // v2.17.0 T076 (DF-92): a typed kind decides whether a runtime
+          // repair can help; an untyped error falls back to the prose check.
+          if (needsMediaRuntimeRepair(runtimeMessage, event.errorKind)) {
             void mediaRuntimeClient.status().then((state) => {
               const recovery = videoRecoveryState(state);
               patchMessage(messageId, {
@@ -1049,6 +1226,20 @@ export function VideoLabPage({
             content: failed,
           });
           return { done: true };
+        } else if (event.kind === "cancelled") {
+          // v2.17.0 T076: a cancel from the queue bar, another page or the
+          // agent ends the bubble (and any chained segments) instead of
+          // leaving it waiting.
+          chainRef.current = null;
+          outputs.current.delete(messageId);
+          patchMessage(messageId, {
+            pending: false,
+            progress: undefined,
+            media: undefined,
+            content: "Generation cancelled.",
+          });
+          persistTurn({ role: "assistant", content: "Generation cancelled." });
+          return { done: true };
         }
       }
       return { done: false };
@@ -1063,39 +1254,69 @@ export function VideoLabPage({
     ],
   );
 
-  const handleMediaError = useCallback(
-    (message: ChatMessage): void => {
-      outputs.current.delete(message.id);
-      frameRatesByMessage.current.delete(message.id);
+  /**
+   * A clip that cannot be played or exported loses its media and every
+   * action that would pretend it is usable; the bubble keeps the reason.
+   */
+  const failClip = useCallback(
+    (messageId: string, text: string): void => {
+      outputs.current.delete(messageId);
+      frameRatesByMessage.current.delete(messageId);
       setEnhancementSources((prev) => {
         const next = new Map(prev);
-        next.delete(message.id);
+        next.delete(messageId);
         return next;
       });
       setOpenEnhancementPanels((prev) => {
         const next = new Set(prev);
-        next.delete(message.id);
+        next.delete(messageId);
         return next;
       });
       setPlaylists((prev) => {
         const next = new Map(prev);
-        next.delete(message.id);
+        next.delete(messageId);
         return next;
       });
       setWorkflowByMessage((prev) => {
         const next = { ...prev };
-        delete next[message.id];
+        delete next[messageId];
         return next;
       });
-      const failed = formatVideoFailure(
-        "generated video could not be displayed.",
-      );
-      patchMessage(message.id, {
-        media: undefined,
-        content: failed,
+      setAssetNotices((prev) => {
+        const next = { ...prev };
+        delete next[messageId];
+        return next;
       });
+      patchMessage(messageId, { media: undefined, content: text });
     },
     [patchMessage],
+  );
+
+  const handleMediaError = useCallback(
+    (message: ChatMessage): void => {
+      const mp4Path = outputs.current.get(message.id);
+      failClip(
+        message.id,
+        formatVideoFailure("generated video could not be displayed."),
+      );
+      // v2.17.0 T077 (DF-184, MT-24): say WHY the clip cannot play -- deleted,
+      // empty, outside the output folder, or present but undecodable.
+      if (!mp4Path || !client.inspectAsset) return;
+      void client
+        .inspectAsset(mp4Path)
+        .then((inspection) => {
+          patchMessage(message.id, {
+            content:
+              inspection.state === "ok"
+                ? formatVideoFailure(
+                    "generated video could not be displayed. The MP4 is on disk but could not be decoded here; generate the video again.",
+                  )
+                : `Clip unavailable: ${inspection.message}`,
+          });
+        })
+        .catch(() => undefined);
+    },
+    [client, failClip, patchMessage],
   );
 
   // v2.4.11: the shared loop, whose contract is that a drained batch is always
@@ -1105,6 +1326,9 @@ export function VideoLabPage({
     job: activeJob,
     intervalMs: drainIntervalMs,
     drain: (job) => client.drainEvents(job.jobId),
+    // v2.17.0 T076 (DF-185): the native channel when the client has one.
+    stream: (job) => bindJobStream(client.streamEvents, job.jobId),
+    isTerminal: (event) => event.kind === "error" || event.kind === "cancelled",
     apply: async (events, job) => {
       jobSessionRef.current = job.sessionId;
       jobIdRef.current = job.jobId;
@@ -1137,14 +1361,22 @@ export function VideoLabPage({
 
   useEffect(() => {
     let cancelled = false;
+    // v2.17.0 T114 (DF-316): one list request at a time. A reply slower than
+    // the interval used to start another request on every tick.
+    let inFlight = false;
     const timer = setInterval(
       () => {
+        if (inFlight) return;
+        inFlight = true;
         void queueClient
           .list()
           .then((jobs) => {
             if (!cancelled) setQueueJobs(jobs);
           })
-          .catch(() => undefined);
+          .catch(() => undefined)
+          .finally(() => {
+            inFlight = false;
+          });
       },
       Math.max(drainIntervalMs, 200),
     );
@@ -1194,7 +1426,7 @@ export function VideoLabPage({
       busyApproved = false,
     ): Promise<void> => {
       stickNow();
-      if (isGenerating) return;
+      if (isGenerating || !tierVideoEnabled) return;
       const { images, audio } = partitionAttachments(attachments);
       const photo =
         images[0] ?? (audio.length === 0 ? attachments[0] : undefined);
@@ -1239,9 +1471,14 @@ export function VideoLabPage({
       // keeps a chat model resident for minutes after its last reply). Ask
       // before taking it. Either answer settles the GPU question, so the
       // residency policy below then only checks that the model is installed.
+      // v2.17.0 T114 (DF-314): decide on the scheduler as it is now, not on
+      // the last 2 s poll, which can still name the job that just finished.
+      const schedulerJob = residencyApproved
+        ? activeSchedulerJob
+        : await currentSchedulerJob(activeSchedulerJob);
       if (!busyApproved && !residencyApproved && askBeforeModelSwitch()) {
         const holder = await resolveGpuHolder({
-          active: activeSchedulerJob,
+          active: schedulerJob,
           targetModelId,
           nameFor: (id) =>
             rawModels?.find((m) => m.id === id)?.displayName ??
@@ -1264,9 +1501,9 @@ export function VideoLabPage({
           targetModelId,
           targetVramGB: modelVramEstimate(targetRow?.vramGB),
           requestingModule: "video",
-          resident: residentModelsFromScheduler(activeSchedulerJob),
+          resident: await residentModelsForSwitch(schedulerJob, targetModelId),
           freeVramGB: hostVramFreeGB,
-          activeJob: busyContextFromScheduler(activeSchedulerJob),
+          activeJob: busyContextFromScheduler(schedulerJob),
           installed: Boolean(targetRow?.installed),
         });
         if (verdict.kind === "confirm" && !busyApproved) {
@@ -1414,6 +1651,18 @@ export function VideoLabPage({
         persistTurn({ role: "assistant", content: failed });
         return;
       }
+      // v2.17.0 T114 (DF-320): a later segment continues from the previous
+      // one's last frame, which a text-to-video-only model cannot do. Say so
+      // now instead of after the first segment has run (14 minutes for Wan 2.1).
+      if (segments.length > 1 && !videoCaps.supportsImageToVideo && intent.mode === "text2video") {
+        const refusal =
+          `${selectedModelId} makes text-to-video only, so it cannot continue a clip from its last frame. ` +
+          `A ${values.durationSeconds}-second clip needs ${segments.length} segments here; choose ` +
+          `${videoCaps.maxClipSeconds} seconds or less, or an image-to-video model such as SANA-Video.`;
+        patchMessage(assistantId, { pending: false, content: refusal });
+        persistTurn({ role: "assistant", content: refusal });
+        return;
+      }
 
       const modelId =
         intent.mode === "audio2video"
@@ -1429,13 +1678,15 @@ export function VideoLabPage({
         modelId,
       });
 
+      // DF-320: only a model that can condition on a frame continues the
+      // session's previous clip.
       const sessionContinueFrom: VideoContinueFrom | undefined =
+        videoCaps.supportsImageToVideo &&
         !intent.sourceImage &&
         lastJobIdRef.current &&
         isUsablePathRef(lastOutputRef.current, outputExists)
           ? {
               priorJobId: lastJobIdRef.current,
-              lastFramePath: lastOutputRef.current ?? undefined,
               segmentIndex: 1,
               segmentCount: 2,
             }
@@ -1513,6 +1764,7 @@ export function VideoLabPage({
       offered,
       rawModels,
       diffusionTier,
+      tierVideoEnabled,
       vramGB,
       tierClip,
       dispatchSegment,
@@ -1552,7 +1804,9 @@ export function VideoLabPage({
   const cancelMediaRepair = useCallback(
     async (message: ChatMessage): Promise<void> => {
       const state = await mediaRuntimeClient.cancelRepair();
-      mediaRetryRef.current = null;
+      // v2.17.0 T088 (DF-119): cancelling a repair keeps the failed turn's
+      // prompt and attachments, so a later successful repair still retries it,
+      // exactly as after an interrupted repair.
       patchMessage(message.id, { mediaRecovery: videoRecoveryState(state) });
     },
     [mediaRuntimeClient, patchMessage],
@@ -1650,19 +1904,96 @@ export function VideoLabPage({
     );
   }
 
-  function downloadVideo(messageId: string): void {
-    const href =
-      playlists.get(messageId)?.[0]?.src ??
-      (outputs.current.get(messageId)
-        ? resolveMp4Url(outputs.current.get(messageId) as string)
-        : undefined);
-    if (!href || typeof document === "undefined") return;
-    const a = document.createElement("a");
-    a.href = href;
-    a.download = isEnhancedOutput(messageId)
+  function noteAsset(messageId: string, notice: VideoAssetNotice): void {
+    setAssetNotices((prev) => ({ ...prev, [messageId]: notice }));
+  }
+
+  function setBusy(messageId: string, busy: boolean): void {
+    setAssetBusy((prev) => {
+      const next = new Set(prev);
+      if (busy) next.add(messageId);
+      else next.delete(messageId);
+      return next;
+    });
+  }
+
+  /** An action refusal: an unusable clip fails the bubble, else a notice. */
+  function assetActionFailed(messageId: string, error: unknown): void {
+    const text = error instanceof Error ? error.message : String(error);
+    if (CLIP_UNUSABLE_CODES.test(text.trim())) {
+      failClip(messageId, `Clip unavailable: ${videoAssetErrorMessage(error)}`);
+      return;
+    }
+    noteAsset(messageId, { tone: "error", text: videoAssetErrorMessage(error) });
+  }
+
+  /**
+   * v2.17.0 T077 (NI-8): Save As copies the exact MP4 to a destination the
+   * user picks in the native dialog. A cancelled dialog writes nothing and
+   * says so; only a verified copy reports where the file went.
+   */
+  async function saveVideoAs(messageId: string): Promise<void> {
+    const mp4Path = outputs.current.get(messageId);
+    if (!mp4Path || !client.saveAs) {
+      noteAsset(messageId, {
+        tone: "error",
+        text: "This clip has no local file to save. Generate the video again.",
+      });
+      return;
+    }
+    const suggestedName = isEnhancedOutput(messageId)
       ? `nexus-video-enhanced-${messageId}.mp4`
       : `nexus-video-original-${messageId}.mp4`;
-    a.click();
+    setBusy(messageId, true);
+    try {
+      const choice = await chooseVideoDestination(suggestedName);
+      if (choice.state === "cancelled" || choice.state === "superseded") {
+        noteAsset(messageId, {
+          tone: "ok",
+          text: "Save cancelled. Nothing was written.",
+        });
+        return;
+      }
+      if (choice.state === "refused" || choice.state === "unavailable") {
+        noteAsset(messageId, { tone: "error", text: choice.message });
+        return;
+      }
+      if (choice.state !== "selected") return;
+      const destination = choice.paths[0];
+      if (!destination) return;
+      const saved = await client.saveAs(mp4Path, destination);
+      const segments = playlists.get(messageId)?.length ?? 0;
+      noteAsset(messageId, {
+        tone: "ok",
+        text:
+          `Saved ${formatBytes(saved.bytes)} to ${saved.path}` +
+          (segments > 1
+            ? ` (the final segment of ${segments}; each segment is its own file).`
+            : "."),
+      });
+    } catch (error) {
+      assetActionFailed(messageId, error);
+    } finally {
+      setBusy(messageId, false);
+    }
+  }
+
+  /**
+   * v2.17.0 T077 (NI-8): decode the clip's final frame to a PNG and hand
+   * those bytes to Image Studio as its source image.
+   */
+  async function useLastFrameAsImage(messageId: string): Promise<void> {
+    const mp4Path = outputs.current.get(messageId);
+    if (!mp4Path || !client.lastFrame || !onUseLastFrameAsImage) return;
+    setBusy(messageId, true);
+    try {
+      const frame = await client.lastFrame(mp4Path);
+      onUseLastFrameAsImage(`data:image/png;base64,${frame.png}`);
+    } catch (error) {
+      assetActionFailed(messageId, error);
+    } finally {
+      setBusy(messageId, false);
+    }
   }
 
   async function copyWorkflow(messageId: string): Promise<void> {
@@ -1931,19 +2262,33 @@ export function VideoLabPage({
                           className="nx-icon-btn-bare"
                           aria-label={
                             isEnhancedOutput(m.id)
-                              ? `Download enhanced video ${m.id}`
-                              : `Download original video ${m.id}`
+                              ? `Save enhanced video as ${m.id}`
+                              : `Save original video as ${m.id}`
                           }
                           title={
                             isEnhancedOutput(m.id)
-                              ? "Download enhanced video"
-                              : "Download original video"
+                              ? "Save enhanced video as..."
+                              : "Save original video as..."
                           }
-                          data-testid={`video-download-${m.id}`}
-                          onClick={() => downloadVideo(m.id)}
+                          data-testid={`video-saveas-${m.id}`}
+                          disabled={assetBusy.has(m.id)}
+                          onClick={() => void saveVideoAs(m.id)}
                         >
                           <Download size={16} aria-hidden="true" />
                         </button>
+                        {onUseLastFrameAsImage && client.lastFrame ? (
+                          <button
+                            type="button"
+                            className="nx-icon-btn-bare"
+                            aria-label={`Use last frame as image ${m.id}`}
+                            title="Use the last frame as an image in Image Studio"
+                            data-testid={`video-lastframe-${m.id}`}
+                            disabled={assetBusy.has(m.id)}
+                            onClick={() => void useLastFrameAsImage(m.id)}
+                          >
+                            <ImageIcon size={16} aria-hidden="true" />
+                          </button>
+                        ) : null}
                         {enhancementSource ? (
                           <button
                             ref={(element) => {
@@ -1973,6 +2318,23 @@ export function VideoLabPage({
                           </button>
                         ) : null}
                       </div>
+                    ) : null}
+                    {assetNotices[m.id] ? (
+                      <p
+                        data-testid={`video-asset-notice-${m.id}`}
+                        role={assetNotices[m.id]?.tone === "error" ? "alert" : "status"}
+                        style={{
+                          margin: "var(--space-1) 0 0",
+                          fontSize: "var(--text-sm, 0.875rem)",
+                          color:
+                            assetNotices[m.id]?.tone === "error"
+                              ? "var(--status-err)"
+                              : "var(--fg-muted)",
+                          overflowWrap: "anywhere",
+                        }}
+                      >
+                        {assetNotices[m.id]?.text}
+                      </p>
                     ) : null}
                     {enhancementSource && panelOpen ? (
                       <VideoEnhancementPanel
@@ -2050,8 +2412,9 @@ export function VideoLabPage({
             gap: "var(--space-2)",
           }}
         >
+          {!tierVideoEnabled ? <p role="status">Video generation is unavailable on this hardware tier. Review the detected tier and override in Settings &gt; Hardware.</p> : null}
           <MediaComposer
-            disabled={isGenerating}
+            disabled={isGenerating || !tierVideoEnabled}
             placeholder={
               hardwareAllowsAvatar
                 ? "Describe the video, drop an image to animate, or add a photo plus audio for a talking-head..."
@@ -2103,7 +2466,7 @@ export function VideoLabPage({
                     value={String(values.durationSeconds)}
                     disabled={isGenerating}
                     onChange={(e) =>
-                      patchValues({ durationSeconds: Number(e.target.value) })
+                      patchValues({ durationSeconds: Number(e.target.value) }, true)
                     }
                   >
                     {durationChoices.map((seconds) => (
@@ -2123,7 +2486,7 @@ export function VideoLabPage({
                         (candidate) => candidate.value === e.target.value,
                       );
                       if (!option) return;
-                      patchValues({ width: option.width, height: option.height });
+                      patchValues({ width: option.width, height: option.height }, true);
                     }}
                   >
                     {videoCaps.resolutions.map((option) => (
@@ -2138,7 +2501,7 @@ export function VideoLabPage({
                     data-testid="video-quick-fps"
                     value={String(values.fps)}
                     disabled={isGenerating}
-                    onChange={(e) => patchValues({ fps: Number(e.target.value) as 12 | 16 | 24 })}
+                    onChange={(e) => patchValues({ fps: Number(e.target.value) as 12 | 16 | 24 }, true)}
                   >
                     {videoCaps.fps.map((rate) => (
                       <option key={rate} value={String(rate)}>
@@ -2160,8 +2523,9 @@ export function VideoLabPage({
               ownedIds={ownedIdSet(selection)}
               onChange={(nextModelId) => {
                 userChangedModelRef.current = true;
+                // v2.17.0 T114 (DF-315): picking a model is not a settings
+                // edit; untouched settings follow the new model.
                 setSelectedModelId(nextModelId);
-                writeFavorite("video", nextModelId);
               }}
               onGetMoreModels={onGetMoreModels}
               disabled={isGenerating}
@@ -2177,7 +2541,7 @@ export function VideoLabPage({
                   displayName: m.displayName,
                   mode: "text2video" as const,
                 }))}
-                onChange={setValues}
+                onChange={onFormChange}
                 disabled={isGenerating}
                 hideMode
                 avatarAvailable={offered}

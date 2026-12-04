@@ -1,0 +1,369 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-06T04:53:11.623Z",
+  "task": "T029",
+  "requirements": [
+    "DF-216"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "Confirmed individual four-layer deletion through the canonical persistent owner, actual scoped panel references, single-use approval transport, atomic revisions/audits and live retrieval invalidation."
+    },
+    "qualification": {
+      "state": "local-boundaries-observed",
+      "owner": "T112",
+      "finalByteOwner": "T131",
+      "scope": "Actual SQLite rollback/cache/restart/scope controls plus production React components over an explicit native-IPC bridge to a private real Node22 sidecar. Installed Tauri, real-model and final-artifact qualification remain OPEN."
+    },
+    "originalAcceptance": {
+      "state": "OPEN",
+      "assignments": [
+        {
+          "address": "DF-216#predicate-1",
+          "implementationOwner": "T029",
+          "qualificationOwner": "T112",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-216#predicate-2",
+          "implementationOwner": "T029",
+          "qualificationOwner": "T112",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-216#predicate-3",
+          "implementationOwner": "T029",
+          "qualificationOwner": "T112",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-216#predicate-4",
+          "implementationOwner": "T029",
+          "qualificationOwner": "T112",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-216#predicate-5",
+          "implementationOwner": "T029",
+          "qualificationOwner": "T112",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        }
+      ]
+    }
+  },
+  "source": {
+    "head": "0ae0908d880bb4ae44ada2abb08fedd37cc97059",
+    "uncommittedSource": true,
+    "files": [
+      {
+        "path": "core/memory/records.ts",
+        "sha256": "0ebaef4903a87792a271e3e77e44a4b18155a2ed05b230396d97414ab9bd7dab"
+      },
+      {
+        "path": "src/storage/MemoryRecordStore.ts",
+        "sha256": "bb34a4bc4431236a68431021deff87f3e4f384f3ea638aa4ea8640a347c8658f"
+      },
+      {
+        "path": "src/storage/MemorySubsystem.ts",
+        "sha256": "5af78edd5d5e71f3b6cf540b5f555bbb7fd9ba3a19f7fbd378b7dcec674fabee"
+      },
+      {
+        "path": "src/tools/ConfirmationGate.ts",
+        "sha256": "2a939bdd9ecf6cc837e826546b27c2c15d0929256557c8840a93ee32c5ba42ba"
+      },
+      {
+        "path": "desktop/sidecar/src/coding/sessionManager.ts",
+        "sha256": "d9878b059a9018fee392a7916ddb8911b96a06ddad003f06e312456fccde5caf"
+      },
+      {
+        "path": "desktop/sidecar/src/chat/memoryRuntime.ts",
+        "sha256": "5fddc236388550122538b1f8ac0000544dea363724b516633ebb329e572d2fed"
+      },
+      {
+        "path": "desktop/sidecar/src/protocol.ts",
+        "sha256": "a48bc54c13aa0ecd358ce1d21b42101a123247085e6d9daf79461326779fd90d"
+      },
+      {
+        "path": "desktop/sidecar/src/coding/memoryForget.ts",
+        "sha256": "6f9306d0b0219f4aea0f7f029fff2ff09d4bfc0c6aff02546fab08866819e306"
+      },
+      {
+        "path": "desktop/sidecar/src/coding/panelData.ts",
+        "sha256": "93fdab672d1abc31fcf10554393a0c8db45b02485c15282a3b0fb8125be49b98"
+      },
+      {
+        "path": "desktop/sidecar/src/handlers.ts",
+        "sha256": "e9527e3d29c58b9c29eed54f40554960edc8f12098a9bbafc1752155d0bf0ed2"
+      },
+      {
+        "path": "desktop/sidecar/src/main.ts",
+        "sha256": "5fe727fd64fdf8afba249f30c4fc3114114549e2de1dc612097c85bb9eeaf965"
+      },
+      {
+        "path": "desktop/src/modules/coding/useMemoryForget.ts",
+        "sha256": "17dcce1bb147c84e92f480480714de9dc9cdd10746a900043b18b7bd5e2e98fd"
+      },
+      {
+        "path": "desktop/src/modules/coding/panels/MemoryPanel.tsx",
+        "sha256": "fc30ef9a1e18d602efa496102d356df2565e45c78abe250f2379f0b99b435b57"
+      },
+      {
+        "path": "desktop/src/modules/coding/CodingPage.tsx",
+        "sha256": "8cf79e419d44b294b5829cb545c1a7a7655f224b1ca15a7cd08a2630b4643591"
+      },
+      {
+        "path": "tests/integration/memory/confirmed-forget.test.ts",
+        "sha256": "337e84f164502323d3236007cfdcf3b085225e9d16f8060ff9463acbd4a5bb1b"
+      },
+      {
+        "path": "desktop/tests/memory-forget-runtime.test.tsx",
+        "sha256": "8591aca26f4086d171b13f6be97d9655e7c1ea0f149c0617e5f9b2339914c226"
+      },
+      {
+        "path": "desktop/tests/memory-forget-view.test.tsx",
+        "sha256": "e8264ed2bb3ce9cc2d6241b8599d5db33713aca033124db98989b06210dd81b3"
+      },
+      {
+        "path": "desktop/tests/sidecar-handlers.test.ts",
+        "sha256": "5e213adfa5f857bfdef7148ab6f2e71054e043d88603ae767bd6fd34dfc702cb"
+      },
+      {
+        "path": "desktop/tests/coding-panelData.test.ts",
+        "sha256": "afbdc8eb6c046e843628dff239d203bbe50cfd10bb79505477d554ec9a300352"
+      },
+      {
+        "path": "desktop/tests/panels.test.tsx",
+        "sha256": "014879143a679aff75c25321bf2b3f006bc2e219e52f6e547e004ce56280ba0b"
+      },
+      {
+        "path": "docs/reference/memory-forget.md",
+        "sha256": "cc0e2fd3b29267af70c9ed80932be120909791338b29cd9befc82b87a55e8b8d"
+      }
+    ],
+    "observedArtifacts": [
+      {
+        "path": "C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\desktop\\sidecar\\dist\\main.js",
+        "sha256": "52cebea15b33b58fc78a07ae17faccdb6492038d5fbb7cd40413f8c3770d3cd9"
+      },
+      {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-forget-browser-zODjpg\\web\\app.js",
+        "sha256": "0492c7bc46b3b19788e48ad950d42966741826380d0ea4f468071a40b90aa6c9",
+        "cssSha256": "784710c4091dd5d6d1ead9bd8fdcf19ad5b9415b05a45cf583922587d92da847"
+      },
+      {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Nexus\\runtime\\node\\node.exe",
+        "sha256": "7447c4ece014aa41fb2ff866c993c708e5a8213a00913cc2ac5049ea3ffc230d"
+      },
+      {
+        "path": "C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\desktop\\sidecar\\dist\\node_modules\\better-sqlite3\\build\\Release\\better_sqlite3.node",
+        "sha256": "c4b95a94a963258a9ef41b12fd3bb86f0b08a2ac5c5b499fe94de57a5443682d"
+      }
+    ],
+    "screenshots": [
+      {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-forget-browser-zODjpg\\web\\forget-confirm.png",
+        "sha256": "9a9ee36e5eea3caea260b3dbdcc41aec08fb454ff68d1b60fbed7a49a734af99"
+      },
+      {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-forget-browser-zODjpg\\web\\forget-committed.png",
+        "sha256": "47dafa9bb6bdb6f2275b09df94554ca8c89fc07c051e14dee3f16cc6e7b4d640"
+      }
+    ]
+  },
+  "implementation": {
+    "owner": "The actual persistent MemorySubsystem and its existing shared SQLite connection own the records. The older in-memory core MemoryHub is not used as a substitute persistent writer. MemoryRecordStore uses the existing MemoryScopeState revision/audit transaction, opens no second database and calls no model.",
+    "identity": "Exact scope, durable ID, layer, generation and revision are checked. Graph references additionally distinguish entity/relation. Snapshots are bounded to 100 rows per layer by default, at most 200; UI reports total counts. Display text and array positions cannot authorize deletion. Root reads remain explicit null; active session reads resolve its actual immutable workspace identity.",
+    "extent": "Semantic and episodic rows and graph relations are individually removable. Working memory is one persisted state record and confirmation names its whole task/files/errors/decisions/goals/scratchpad extent. An entity deletion includes same-scope incident relations with an affected-record count; cross-scope edges fail before mutation.",
+    "confirmation": "The existing ConfirmationGate owns permission. Server-side arguments are frozen and bound to session/scope/ref/SHA256 with a single-use UUID and 60-second deadline. Wrong hashes/sessions cannot consume the genuine approval; the first valid decision wins. Reject, Cancel, timeout, removed/changed owner and shutdown cannot authorize deletion. Resolved boolean confirmations clear their timers.",
+    "transportCorrection": "The real browser exposed that main.ts shallow-copies HandlerContext per request. The initial lazy top-level coordinator was lost between Prepare and Decide, making decisions unavailable. Shared nested memoryConfirmation state now preserves one owner and its closed flag across request copies. Focused regression tests use separate copied contexts for Prepare and Decide, and the rebuilt stdio/browser path observes successful decisions.",
+    "mutation": "Canonical transaction checks authorization, owned row and current version before deletion. Selected row and graph incident-row audits, destructive generation/revision and deletions commit together. An actual SQLite audit-trigger failure rolls everything back. Absent current references return false with no revision/audit mutation. All four layers contribute to the retrieval epoch, and stale asynchronous producers cannot recreate forgotten data.",
+    "view": "The actual CodingPage requests its session scope, renders durable record references and uses the shared ConfirmDialog for Approve/Reject/Cancel. The view cancels pending permissions on departure, including late prepare responses. An approved commit triggers a fresh scoped snapshot, with no optimistic row removal. Old workspace responses are discarded and failures remain visible. Legacy text-only snapshots have no Forget action.",
+    "secretHandling": "Full stored content is redacted before the 4096-character display cap. Audit previews use the canonical full-input redaction path. Imported/untrusted provenance is not elevated by panel projection or deletion."
+  },
+  "verification": {
+    "rootAffected": {
+      "passed": 204,
+      "failed": 0,
+      "skipped": 0,
+      "report": {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t029-root-final.json",
+        "sha256": "8d8fa767360acc4126538cb8e9727b75e98830ba6097baa36fe954113edbefb2"
+      }
+    },
+    "desktopAffected": {
+      "passed": 133,
+      "failed": 0,
+      "skipped": 0,
+      "report": {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t029-desktop-final.json",
+        "sha256": "3db0fd7f0dd0eeca40144ea11e8ed079642a1a2a054c2a15a7446d011ec15922"
+      }
+    },
+    "actualSidecarAndBrowser": {
+      "receipt": {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t029-browser-receipt.json",
+        "sha256": "44fc7e365cfbac90d55880e5531e92fcdab2c1efb76c676c4be2f9ffe91923bc"
+      },
+      "rpcCalls": 35,
+      "sidecarLaunches": 4,
+      "exits": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "browser": "153.0.8010.12",
+      "browserChecks": [
+        "production page resumes the actual persisted scoped session",
+        "four actual layers with durable record references and no sibling-project disclosure",
+        "Reject preserves exact SQLite rows, revisions and delete audit",
+        "Cancel preserves exact SQLite rows, revisions and delete audit",
+        "Approve commits exactly one scoped delete audit and refreshes the page",
+        "working-state confirmation explains the full deletion extent",
+        "sidecar restart cancels the pending approval and old approval cannot delete",
+        "reloaded actual page observes durable absence with other layers intact",
+        "no browser external requests or page errors"
+      ],
+      "pageErrors": [],
+      "console": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+        }
+      ],
+      "controls": [
+        "before",
+        "inspect",
+        "inspect",
+        "inspect",
+        "inspect",
+        "restart",
+        "inspect",
+        "browser-after",
+        "public-four-layer-delete",
+        "public-four-layer-delete",
+        "public-four-layer-delete",
+        "public-four-layer-delete",
+        "four-layer-restart-absence",
+        "after"
+      ],
+      "publicFourLayerDeletions": [
+        {
+          "kind": "public-four-layer-delete",
+          "layer": "working",
+          "ref": {
+            "id": "working:ws-b26b083fb64ee6b14e0d21a5",
+            "layer": "working",
+            "scopeId": "ws-b26b083fb64ee6b14e0d21a5",
+            "generation": 0,
+            "revision": 1
+          },
+          "affectedRecords": 1,
+          "result": {
+            "accepted": true,
+            "state": "deleted",
+            "existed": true
+          }
+        },
+        {
+          "kind": "public-four-layer-delete",
+          "layer": "episodic",
+          "ref": {
+            "id": "ff0ca471-f0be-4e12-9619-43447604435c",
+            "layer": "episodic",
+            "scopeId": "ws-b26b083fb64ee6b14e0d21a5",
+            "generation": 0,
+            "revision": 1
+          },
+          "affectedRecords": 1,
+          "result": {
+            "accepted": true,
+            "state": "deleted",
+            "existed": true
+          }
+        },
+        {
+          "kind": "public-four-layer-delete",
+          "layer": "graph",
+          "ref": {
+            "id": "bc5db808-276a-4c30-8935-63e1b8a5a874",
+            "layer": "graph",
+            "scopeId": "ws-b26b083fb64ee6b14e0d21a5",
+            "generation": 0,
+            "revision": 3,
+            "graphKind": "entity"
+          },
+          "affectedRecords": 2,
+          "result": {
+            "accepted": true,
+            "state": "deleted",
+            "existed": true
+          }
+        },
+        {
+          "kind": "public-four-layer-delete",
+          "layer": "graph",
+          "ref": {
+            "id": "f1f8ff38-3a93-4d9f-8255-faff772e1255",
+            "layer": "graph",
+            "scopeId": "ws-b26b083fb64ee6b14e0d21a5",
+            "generation": 1,
+            "revision": 4,
+            "graphKind": "entity"
+          },
+          "affectedRecords": 1,
+          "result": {
+            "accepted": true,
+            "state": "deleted",
+            "existed": true
+          }
+        }
+      ],
+      "finalDeleteAudits": 6,
+      "finalRetrieval": {
+        "hits": []
+      },
+      "siblingProjectPreserved": true,
+      "visualInspection": "Both actual screenshots inspected: confirmation names the selected workspace and deletion extent, committed semantic row is absent while other layers remain."
+    },
+    "checks": {
+      "rootTypesExit": 0,
+      "desktopTypesExit": 0,
+      "targetedRootEslintExit": 0,
+      "targetedDesktopEslintExit": 0,
+      "sidecarBuildExit": 0,
+      "productionWebBuildExit": 0,
+      "scopeGuardExit": 0,
+      "diffCheckExit": 0
+    },
+    "sidecarBuild": {
+      "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t029-sidecar-final.log",
+      "sha256": "a656a57c5c9ff08e36abbd3617fb189ab9340f0adb75427bb2e0c3768b9d47d2"
+    },
+    "productionWebBuild": {
+      "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t029-web-build.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "limits": [
+    "All five DF-216 original acceptance predicates remain OPEN under T112/T131; this construction exit does not change their original identities, priorities or counts.",
+    "The actual browser uses production CodingPage/MemoryPanel/useMemoryForget/ConfirmDialog and real sidecar/SQLite over a declared native-IPC bridge. Native workspace canonicalization/status, empty model-picker ownership, seeded records and numerical seed vectors are explicit controls. No installed Tauri or real-model inference qualification is claimed.",
+    "Two browser console HTTP503 messages came from commands.list deliberately excluded by the private probe allowlist. They are retained in the raw receipt. All Forget requests passed and there were zero JavaScript page errors; this is not a whole-UI error-free claim.",
+    "Initial probe-only audit-column, folder-toggle and asynchronous-render assertions failed and were corrected without changing product behavior. The actual request-copy coordinator defect was fixed in product code and verified through both regression and rebuilt public paths.",
+    "T031 still owns the remaining Trace/live panel integrations and Coding inference memory projection. Forget does not erase already-rendered conversation text or memory already sent to a running model request.",
+    "No new aggregate full-root/full-desktop sweep is claimed here. T036 owns phase-wide stabilization and the earlier preserved loaded timing failures.",
+    "No paid service/inference, model admission/default, new runtime setting/global hook, signed approval edit, real-profile mutation or port11567 use. No commit/push/PR/remote CI occurs at this task exit.",
+    "construction-debt: one durable-record adapter, one approval coordinator and one view lifecycle hook over existing owners; no additional database, service, queue or unrelated cleanup."
+  ]
+}

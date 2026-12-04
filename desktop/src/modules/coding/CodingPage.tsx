@@ -3,27 +3,34 @@ import { ipc } from "../../lib/ipc";
 import { formatInferenceError } from "../../lib/inferenceRpcError";
 import type {
   CodingSessionEventT,
+  CodingApprovalRequestT,
+  CodingRequestBudgetT,
   CodingSessionListResponseT,
   CodingSessionResumeResponseT,
   CodingSessionStartResponseT,
   CodingSessionSummaryT,
-  CodingMemorySnapshotResponseT,
   CodingTraceSubscribeResponseT,
-  MemorySnapshotT,
   MetricsInferenceResponseT,
   PerModelMetricSummaryT,
   TraceEventT,
 } from "../../../sidecar/src/protocol";
+import { CodingApprovalListResponse, CodingRequestBudget, CodingSessionEnvelope, CodingSessionSendMessageResponse } from "../../../sidecar/src/protocol";
+import type { CSSProperties } from "react";
+import { Button, Select } from "../../components/ui";
+import { StudioInlineControl } from "../../shared/studio/StudioSettings";
+import { ConfirmDialog } from "../../shared/ui/ConfirmDialog";
+import { MemoryCompressionPanel } from "./panels/MemoryCompressionPanel";
 import { CodingInput } from "./CodingInput";
 import { foldModelId } from "../../../../core/registry/modelAliases";
-import { estimateTokens } from "../../../../core/chat/sessionContextUsage";
+import { estimateTokens, type SessionContextUsage } from "../../../../core/chat/sessionContextUsage";
 import {
   estimatedMessageUsage,
   type MessageTokenUsageV1,
   type RequestTokenUsageV1,
 } from "../../../../core/chat/tokenUsage";
-import { applyEvents, type RenderedTurn } from "./toolCallCard";
+import { applyEvent, applyEvents, emptyTurn, type RenderedTurn } from "./toolCallCard";
 import { MemoryPanel } from "./panels/MemoryPanel";
+import { useMemoryForget } from "./useMemoryForget";
 import { TraceDashboardPanel } from "./panels/TraceDashboardPanel";
 import {
   ComposerContextRow,
@@ -52,7 +59,6 @@ import {
   ownedIdSet,
   recommendOrderForTask,
   resolveDefaultId,
-  writeFavorite,
   type SelectionSnapshot,
 } from "../../shared/models/selectionPolicy";
 import { createIpcModelsClient } from "../../pages/settings/ipcModelsClient";
@@ -64,6 +70,7 @@ import {
 } from "../../lib/sidecarStatus";
 import {
   createIpcDocumentClient,
+  parsedDocumentHeader,
   type DocumentClient,
 } from "../chat/documentClient";
 import type { AgentActivity } from "../../components/agentState/mapping";
@@ -74,7 +81,7 @@ import { ModelSwitchDialog } from "../../shared/models/ModelSwitchDialog";
 import {
   busyContextFromScheduler,
   modelVramEstimate,
-  residentModelsFromScheduler,
+  residentModelsForSwitch,
   type ResidencySessionMemory,
   type SchedulerActiveJob,
 } from "../../shared/models/schedulerResidency";
@@ -99,6 +106,42 @@ export function normalizeCodingTab(value: string | null | undefined): Tab {
   if (value === "activity" || value === "trace") return "activity";
   return "chat";
 }
+
+/** v2.17.0 T118: shown when a turn stops at the agent's step limit, which used to end silently. */
+export const STEP_LIMIT_NOTICE =
+  "Stopped at the step limit before the task finished. Send a follow-up to continue, or narrow the task.";
+
+export const STOPPED_NOTICE = "Stopped.";
+
+/** How a finished turn is drawn: errors red, a step-limit stop amber with a notice, a Stop plainly. */
+export function finishPresentation(
+  finishReason: string | undefined,
+  text: string,
+): Partial<Pick<ChatMessage, "tone" | "content">> {
+  if (finishReason === "error") return { tone: "error" };
+  if (finishReason === "max-iterations") {
+    return { tone: "warning", content: text ? `${text}\n\n${STEP_LIMIT_NOTICE}` : STEP_LIMIT_NOTICE };
+  }
+  // A user's Stop is not a warning; it is said plainly so the turn does not look unfinished.
+  if (finishReason === "aborted") return { content: text ? `${text}\n\n${STOPPED_NOTICE}` : STOPPED_NOTICE };
+  return {};
+}
+
+/** Announced to assistive technology without taking a row of the footer. */
+const VISUALLY_HIDDEN: CSSProperties = {
+  position: "absolute", width: 1, height: 1, margin: -1, padding: 0,
+  overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap", border: 0,
+};
+/** Footer controls sit on one compact row under the composer. */
+const COMPACT_CONTROL: CSSProperties = {
+  padding: "var(--space-1) var(--space-2)", paddingRight: "1.5rem", fontSize: "var(--text-xs)",
+};
+const COMPACT_BUTTON: CSSProperties = {
+  padding: "var(--space-1) var(--space-2)", fontSize: "var(--text-xs)", whiteSpace: "nowrap",
+  backgroundColor: "color-mix(in srgb, var(--bg-1) 70%, transparent)",
+  border: "1px solid", borderColor: "color-mix(in srgb, var(--fg-0) 14%, transparent)",
+  borderRadius: "var(--radius-md)", cursor: "pointer",
+};
 
 const CODING_FOLDER_TREE_COPY: FolderTreeCopy = {
   paneTitle: "Sessions",
@@ -159,21 +202,29 @@ function turnsToMessages(
     const hasAssistant =
       Boolean(turn.pending) ||
       turn.rendered.text.length > 0 ||
-      turn.rendered.cards.length > 0;
+      turn.rendered.cards.length > 0 ||
+      turn.rendered.finishReason === "max-iterations" ||
+      turn.rendered.finishReason === "aborted";
     if (hasAssistant) {
       messages.push({
         id: `${turn.id}-assistant`,
         role: "assistant",
         content: turn.rendered.text,
+        // finishPresentation (spread below) may replace content with a notice and set a tone.
         timestamp: turn.createdAt,
         toolCards: turn.rendered.cards.map((card) => ({
           callId: card.callId,
           name: card.name,
           args: card.args,
           result: card.result,
+          // v2.17.0 T118: a call still "running" when its turn ended (Stop run, error) never
+          // ran to a result; show it as interrupted, as the stored history already does.
+          status: !turn.pending && card.status === "running" ? "interrupted" : card.status,
+          ...(card.progress ? { progress: card.progress } : {}),
         })),
         pending: turn.pending,
         activity: turn.activity,
+        ...finishPresentation(turn.pending ? undefined : turn.rendered.finishReason, turn.rendered.text),
         ...(turn.pending && modelLoad?.progress
           ? {
               progress: modelLoad.progress,
@@ -304,14 +355,79 @@ export function CodingPage({
   const workspaceHydrationRequest = useRef(0);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [busy, setBusy] = useState(false);
+  const [contextWindowChoice, setContextWindowChoice] = useState("auto");
+  const [budgetReport, setBudgetReport] = useState<{ sessionId: string; budget: CodingRequestBudgetT } | null>(null);
+  const requestBudget = budgetReport?.sessionId === sessionId ? budgetReport.budget : null;
   const lastTurn = turns[turns.length - 1];
   const { scrollRef, onScroll, stickNow } = useStickToBottom(
     `${turns.length}:${lastTurn?.id ?? ""}:${lastTurn?.rendered.text.length ?? 0}:${lastTurn?.pending ? 1 : 0}:${busy ? 1 : 0}`,
   );
   const [error, setError] = useState<string | null>(null);
-  const [memorySnapshot, setMemorySnapshot] = useState<MemorySnapshotT | null>(
-    null,
-  );
+
+  const [toolApproval, setToolApproval] = useState<CodingApprovalRequestT | null>(null);
+  const answeredApproval = useRef<string | null>(null);
+  const approvalDecisionBusy = useRef(false);
+  const approvalRunBusy = useRef(busy);
+  approvalRunBusy.current = busy;
+
+  useEffect(() => {
+    if (!busy || !sessionId) {
+      setToolApproval(null);
+      answeredApproval.current = null;
+      return;
+    }
+    let active = true;
+    let polling = false;
+    const poll = async () => {
+      if (polling || !active) return;
+      polling = true;
+      try {
+        const reply = await ipc.call("coding.session.approvals", { sessionId });
+        if (!active) return;
+        const parsed = reply.ok ? CodingApprovalListResponse.safeParse(reply.value) : null;
+        if (!parsed?.success) {
+          setError("Tool approvals are unavailable. The run is stopping; reconnect and retry.");
+          void ipc.call("coding.session.cancel", { sessionId });
+          return;
+        }
+        const next = parsed.data.requests.find((request) => request.sessionId === sessionId &&
+          request.expiresAt > Date.now() && request.requestId !== answeredApproval.current) ?? null;
+        setToolApproval((previous) => previous?.requestId === next?.requestId ? previous : next);
+      } finally {
+        polling = false;
+      }
+    };
+    void poll();
+    const timer = setInterval(() => void poll(), 250);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      if (approvalRunBusy.current) void ipc.call("coding.session.cancel", { sessionId });
+    };
+  }, [busy, sessionId]);
+
+  const answerToolApproval = useCallback(async (approved: boolean) => {
+    if (!toolApproval || approvalDecisionBusy.current) return;
+    approvalDecisionBusy.current = true;
+    answeredApproval.current = toolApproval.requestId;
+    setToolApproval(null);
+    try {
+      const reply = await ipc.call<{ accepted: boolean }>("coding.session.approve", {
+        sessionId: toolApproval.sessionId, requestId: toolApproval.requestId,
+        runId: toolApproval.runId, argumentHash: toolApproval.argumentHash, approved,
+      });
+      if (!reply.ok || reply.value.accepted !== true) {
+        setError("This approval is no longer available. The run is stopping; retry the request.");
+        void ipc.call("coding.session.cancel", { sessionId: toolApproval.sessionId });
+      }
+    } finally {
+      approvalDecisionBusy.current = false;
+    }
+  }, [toolApproval]);
+  const approveTool = useCallback(() => { void answerToolApproval(true); }, [answerToolApproval]);
+  const rejectTool = useCallback(() => { void answerToolApproval(false); }, [answerToolApproval]);
+
+  const memory = useMemoryForget(sessionId, tab === "memory");
   const [traceEvents, setTraceEvents] = useState<readonly TraceEventT[]>([]);
   const [sessions, setSessions] = useState<readonly CodingSessionSummaryT[]>(
     [],
@@ -347,6 +463,29 @@ export function CodingPage({
   const userChangedModelRef = useRef(false);
   const sessionIdRef = useRef(sessionId);
   sessionIdRef.current = sessionId;
+  const activeTurn = useRef<{ id: string; sessionId: string | null } | null>(null);
+  const turnSequence = useRef(0);
+  const resumeSequence = useRef(0);
+  const retireTurn = useCallback((): void => {
+    const active = activeTurn.current;
+    activeTurn.current = null;
+    if (!active) return;
+    setTurns((previous) => previous.map((turn) => turn.id === active.id ? {
+      ...turn, pending: false, rendered: { ...turn.rendered, done: true, finishReason: "aborted" },
+    } : turn));
+    setBusy(false);
+    if (active.sessionId) void ipc.call("coding.session.cancel", { sessionId: active.sessionId });
+  }, []);
+  useEffect(() => () => {
+    resumeSequence.current += 1;
+    const active = activeTurn.current;
+    activeTurn.current = null;
+    if (active?.sessionId) void ipc.call("coding.session.cancel", { sessionId: active.sessionId });
+  }, []);
+  useEffect(() => {
+    const active = activeTurn.current;
+    if (active?.sessionId && active.sessionId !== sessionId) retireTurn();
+  }, [sessionId, retireTurn]);
   const explorer = useMemo(() => {
     const ipcBackend = createIpcCodingExplorerBackend();
     return createCodingSessionsAsChatExplorer({
@@ -498,10 +637,7 @@ export function CodingPage({
         );
         const result = await handle.done;
         const body = (result.markdown ?? result.text).trim();
-        const header =
-          result.pageCount > 1
-            ? `Parsed ${result.pageCount} pages with ${result.engine}:`
-            : `Parsed with ${result.engine}:`;
+        const header = parsedDocumentHeader(result);
         const parsed =
           body.length > 0
             ? `${header}\n\n${body}`
@@ -541,7 +677,7 @@ export function CodingPage({
           targetModelId: modelId,
           targetVramGB: modelVramEstimate(selectedModel?.vramGB),
           requestingModule: "coding",
-          resident: residentModelsFromScheduler(activeSchedulerJob),
+          resident: await residentModelsForSwitch(activeSchedulerJob, modelId),
           freeVramGB: hostVramFreeGB,
           activeJob: busyContextFromScheduler(activeSchedulerJob),
           installed: Boolean(selectedModel?.installed),
@@ -578,13 +714,20 @@ export function CodingPage({
         return;
       }
       setBusy(true);
+      setBudgetReport(null);
       const createdNew = !sessionId;
       // v2.4.9: measured, not estimated. `coding.session.sendMessage` is a
       // single awaited round trip, so the wall clock around it IS the turn.
       const turnStartedAtMs = Date.now();
+      const active = { id: `coding-${turnStartedAtMs}-${++turnSequence.current}`, sessionId: null as string | null };
+      activeTurn.current = active;
+      const ownsTurn = (): boolean => activeTurn.current === active;
       try {
         const id = await ensureSession();
         if (!id) return;
+        if (!ownsTurn()) { void ipc.call("coding.session.cancel", { sessionId: id }); return; }
+        active.sessionId = id;
+        setTurns((previous) => [...previous, { id: active.id, prompt: text, createdAt: new Date().toISOString(), rendered: emptyTurn(), pending: true, activity: "coding-tool-use" }]);
         if (createdNew && text.trim().length > 0) {
           void applyImmediateFallbackTitle({
             sessionId: id,
@@ -597,15 +740,53 @@ export function CodingPage({
             () => undefined,
           );
         }
-        const reply = await ipc.call<{
+        const received: CodingSessionEventT[] = [];
+        let owner: { turnId: string; runId: string } | undefined;
+        let terminal = false;
+        let streamInvalid = false;
+        const reply = await ipc.stream<{
           sessionId: string;
           events: CodingSessionEventT[];
-        }>("coding.session.sendMessage", { sessionId: id, message: text });
+        }>("coding.session.sendMessage", { sessionId: id, message: text,
+          ...(contextWindowChoice !== "auto" ? { contextWindowTokens: Number(contextWindowChoice) } : {}),
+        }, (raw) => {
+          if (!ownsTurn() || terminal || streamInvalid) return;
+          const parsed = CodingSessionEnvelope.safeParse(raw);
+          if (!parsed.success || parsed.data.sessionId !== id || parsed.data.sequence !== received.length ||
+            (owner && (owner.turnId !== parsed.data.turnId || owner.runId !== parsed.data.runId))) {
+            streamInvalid = true;
+            setError("The coding stream lost its turn identity or order. The run stopped; resume the session before retrying.");
+            retireTurn();
+            return;
+          }
+          const frame = parsed.data;
+          owner ??= { turnId: frame.turnId, runId: frame.runId };
+          received.push(frame.event);
+          terminal = frame.event.kind === "done";
+          if (terminal) setBusy(false);
+          if (frame.event.kind === "requestBudget") setBudgetReport({ sessionId: id, budget: frame.event.budget });
+          setTurns((previous) => previous.map((turn) => turn.id === active.id ? {
+            ...turn, rendered: applyEvent(turn.rendered, frame.event), pending: !terminal,
+            ...(frame.event.kind === "reasoning_delta" ? { reasoningText: reasoningFromCodingEvents(received) } : {}),
+          } : turn));
+        });
+        if (!ownsTurn()) return;
         if (!reply.ok) {
           setError(
             `sendMessage failed: ${formatInferenceError(reply.message)}`,
           );
           return;
+        }
+        const response = CodingSessionSendMessageResponse.safeParse(reply.value);
+        if (!response.success || response.data.sessionId !== id || received.some((event, index) => JSON.stringify(event) !== JSON.stringify(response.data.events[index]))) {
+          setError("The coding response did not match its stream. Resume the session before retrying.");
+          return;
+        }
+        const allocation = reply.value.events.filter((event) => event.kind === "requestBudget").at(-1);
+        if (allocation?.kind === "requestBudget") {
+          const parsed = CodingRequestBudget.safeParse(allocation.budget);
+          if (parsed.success) setBudgetReport({ sessionId: id, budget: parsed.data });
+          else setError("Nexus could not validate the request budget report. Refresh the session before retrying.");
         }
         const rendered = applyEvents(reply.value.events);
         const usage = usageFromCodingEvents(reply.value.events);
@@ -628,13 +809,12 @@ export function CodingPage({
                 outputTokens: usage.outputTokens,
               },
             };
-        setTurns((prev) => [
-          ...prev,
-          {
-            id: `${id}-${prev.length}`,
+        setTurns((prev) => prev.map((turn) => turn.id === active.id ? {
+            ...turn,
             prompt: text,
             createdAt: new Date().toISOString(),
             rendered,
+            pending: false,
             inputTokens: estimated ? estimateTokens(text) : usage.inputTokens,
             reasoningTokens: usage.reasoningTokens,
             reasoningText,
@@ -650,8 +830,7 @@ export function CodingPage({
               reasoningText,
             ),
             generationSeconds: Math.max(0, (Date.now() - turnStartedAtMs) / 1000),
-          },
-        ]);
+          } : turn));
         if (createdNew) {
           void refineGeneratedTitle({
             sessionId: id,
@@ -668,11 +847,18 @@ export function CodingPage({
           );
         }
       } finally {
-        setBusy(false);
+        if (ownsTurn()) {
+          activeTurn.current = null;
+          setBusy(false);
+          setTurns((previous) => previous.map((turn) => turn.id === active.id && turn.pending ? {
+            ...turn, pending: false, rendered: { ...turn.rendered, done: true, finishReason: "error" },
+          } : turn));
+        }
       }
     },
     [
       activeSchedulerJob,
+      contextWindowChoice,
       ensureSession,
       explorer,
       handleParseDocument,
@@ -680,17 +866,19 @@ export function CodingPage({
       listedModels,
       modelId,
       residency,
+      retireTurn,
       sessionId,
       stickNow,
     ],
   );
 
   const handleCancel = useCallback(async (): Promise<void> => {
-    if (!sessionId) return;
-    await ipc.call("coding.session.cancel", { sessionId });
-  }, [sessionId]);
+    retireTurn();
+  }, [retireTurn]);
 
   const handleNewSession = useCallback(async (): Promise<void> => {
+    retireTurn();
+    resumeSequence.current += 1;
     if (sessionId) {
       await ipc.call("coding.session.cancel", { sessionId });
     }
@@ -698,7 +886,7 @@ export function CodingPage({
     setTurns([]);
     setBusy(false);
     setError(null);
-  }, [sessionId]);
+  }, [sessionId, retireTurn]);
 
   const prepareWorkspaceChange = useCallback(async (): Promise<boolean> => {
     if (!sessionId) return true;
@@ -778,6 +966,8 @@ export function CodingPage({
 
   const handleResume = useCallback(
     async (id: string): Promise<void> => {
+      retireTurn();
+      const selection = ++resumeSequence.current;
       setError(null);
       const reply = await ipc.call<CodingSessionResumeResponseT>(
         "coding.session.resume",
@@ -785,6 +975,7 @@ export function CodingPage({
           sessionId: id,
         },
       );
+      if (selection !== resumeSequence.current) return;
       if (!reply.ok) {
         setSessionId(null);
         setTurns([]);
@@ -806,7 +997,7 @@ export function CodingPage({
           restored.map((turn, index) => ({
             id: `${id}-${index}`,
             prompt: turn.prompt,
-            rendered: { text: turn.assistantText, cards: [], done: true },
+            rendered: { text: turn.assistantText, cards: turn.toolHistory?.cards.map(card => ({ ...card })) ?? [], done: true, finishReason: turn.finishReason },
             inputTokens: turn.inputTokens ?? null,
             reasoningTokens: turn.reasoningTokens ?? null,
             reasoningText: turn.reasoningText ?? null,
@@ -829,26 +1020,39 @@ export function CodingPage({
       }
       setTab("chat");
     },
-    [persistWorkspace],
+    [persistWorkspace, retireTurn],
   );
 
   useEffect(() => {
-    if (tab !== "memory") return;
-    void ipc
-      .call<CodingMemorySnapshotResponseT>("coding.memory.snapshot", {})
-      .then((r) => {
-        if (r.ok) setMemorySnapshot(r.value.snapshot);
-      });
-  }, [tab]);
+    if (tab !== "activity") return;
+    let retired = false;
+    const selected = replaySessionId ?? sessionId;
+    setTraceEvents([]);
+    const refresh = async (): Promise<void> => {
+      const reply = await ipc.call<CodingTraceSubscribeResponseT>("coding.trace.subscribe", selected ? { sessionId: selected } : {});
+      if (retired) return;
+      if (reply.ok) setTraceEvents(reply.value.events);
+      else setError("Could not load activity: " + reply.message);
+    };
+    void refresh();
+    const timer = setInterval(() => { void refresh(); }, 2_000);
+    return () => { retired = true; clearInterval(timer); };
+  }, [tab, replaySessionId, sessionId]);
 
   useEffect(() => {
-    if (tab !== "activity") return;
-    void ipc
-      .call<CodingTraceSubscribeResponseT>("coding.trace.subscribe", {})
-      .then((r) => {
-        if (r.ok) setTraceEvents(r.value.events);
-      });
-  }, [tab]);
+    if (tab !== "activity" || !compareSessionId) return;
+    let retired = false;
+    setCompareEvents([]);
+    const refresh = async (): Promise<void> => {
+      const reply = await ipc.call<CodingTraceSubscribeResponseT>("coding.trace.subscribe", { sessionId: compareSessionId });
+      if (retired) return;
+      if (reply.ok) setCompareEvents(reply.value.events);
+      else setError("Could not load comparison activity: " + reply.message);
+    };
+    void refresh();
+    const timer = setInterval(() => { void refresh(); }, 2_000);
+    return () => { retired = true; clearInterval(timer); };
+  }, [tab, compareSessionId]);
 
   // v1.16.0 Phase 2.2 (adoption item A2) -- the Activity tab also loads per-model
   // inference analytics (tokens/sec, TTFT, memory). Read on tab activation like
@@ -877,26 +1081,14 @@ export function CodingPage({
 
   // v1.1.0 Phase 7.1 -- selecting a session in the trace dashboard loads
   // that session's events into the scrubber.
-  const handleReplaySelect = useCallback(async (id: string): Promise<void> => {
+  const handleReplaySelect = useCallback((id: string): void => {
     setReplaySessionId(id);
     setCompareSessionId(null);
     setCompareEvents([]);
-    const reply = await ipc.call<CodingTraceSubscribeResponseT>(
-      "coding.trace.subscribe",
-      { sessionId: id },
-    );
-    if (reply.ok) setTraceEvents(reply.value.events);
   }, []);
 
-  // v1.1.0 Phase 7.3 -- picking the second session pulls its events in
-  // parallel and flips the dashboard to compare mode.
-  const handleCompareSelect = useCallback(async (id: string): Promise<void> => {
+  const handleCompareSelect = useCallback((id: string): void => {
     setCompareSessionId(id);
-    const reply = await ipc.call<CodingTraceSubscribeResponseT>(
-      "coding.trace.subscribe",
-      { sessionId: id },
-    );
-    if (reply.ok) setCompareEvents(reply.value.events);
   }, []);
 
   const handleCloseCompare = useCallback((): void => {
@@ -961,6 +1153,35 @@ export function CodingPage({
     () => composerSessionUsage(transcriptMessages, pickerModel),
     [transcriptMessages, pickerModel],
   );
+  // v2.17.0 T063 (DF-98): once the sidecar has accounted a request, the meter
+  // shows that complete request (input, reply reserve, framing) against the
+  // window it was sized for, with what fills it on hover.
+  const budgetUsage = useMemo<SessionContextUsage | null>(() => {
+    if (!requestBudget) return null;
+    const percent = (requestBudget.totalReservedTokens / requestBudget.contextWindowTokens) * 100;
+    return {
+      usedTokens: requestBudget.totalReservedTokens,
+      percent,
+      atOrAbove80: percent >= 80,
+      estimated: true,
+      denominatorKind: "llm",
+    };
+  }, [requestBudget]);
+  const composerUsage = budgetUsage ?? contextUsage;
+  const budgetBreakdown = useMemo(() => {
+    const parts = requestBudget?.categoryTokens;
+    if (!requestBudget || !parts) return undefined;
+    return [
+      { label: "System policy", tokens: parts.policy },
+      { label: "Selected skill", tokens: parts.skill },
+      { label: "Memory", tokens: parts.memory },
+      { label: "History", tokens: parts.history },
+      { label: "Tool schemas", tokens: parts.tools },
+      { label: "Task and turns", tokens: parts.task },
+      { label: "Reply reserve", tokens: requestBudget.reservedOutputTokens },
+      { label: "Framing", tokens: requestBudget.framingReserveTokens },
+    ];
+  }, [requestBudget]);
 
   return (
     <section
@@ -973,6 +1194,28 @@ export function CodingPage({
         color: "var(--fg-0)",
       }}
     >
+      {toolApproval ? (
+        <ConfirmDialog
+          testId="coding-tool-approval"
+          title="Tool Approval"
+          confirmLabel="Approve once"
+          cancelLabel="Reject"
+          onConfirm={approveTool}
+          onCancel={rejectTool}
+          body={<><p>{toolApproval.summary}</p><p>{toolApproval.detail}</p><pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", maxHeight: "16rem", overflow: "auto" }}>{toolApproval.argumentsJson}</pre><Button variant="ghost" onClick={() => void handleCancel()}>Stop run</Button></>}
+        />
+      ) : null}
+      {memory.approval && !toolApproval ? (
+        <ConfirmDialog
+          testId="coding-memory-forget"
+          title="Forget Memory"
+          confirmLabel="Forget"
+          cancelLabel="Cancel"
+          onConfirm={() => void memory.decide("approve")}
+          onCancel={() => void memory.decide("cancel")}
+          body={<><p>{memory.approval.description}</p><p>{memory.approval.detail}</p><Button variant="ghost" onClick={() => void memory.decide("reject")}>Reject</Button></>}
+        />
+      ) : null}
       <SidebarHistorySlot>
         <div
           data-testid="coding-history-pane"
@@ -1158,7 +1401,8 @@ export function CodingPage({
               <p style={{ color: "var(--fg-muted)", marginTop: 0 }}>
                 Knowledge saved or indexed for these workspace folders.
               </p>
-              <MemoryPanel snapshot={memorySnapshot} />
+              <MemoryCompressionPanel onCompress={path => handleSubmit("/memory-compress " + path)} />
+              <MemoryPanel snapshot={memory.snapshot} error={memory.error} busy={memory.busy} onForget={sessionId ? memory.forget : undefined} />
             </section>
           )}
           {tab === "activity" && (
@@ -1195,9 +1439,60 @@ export function CodingPage({
               onSubmit={handleSubmit}
               onStop={() => void handleCancel()}
             />
+            {/*
+              v2.17.0: one compact control row under the composer (operator ask:
+              "use less space, be better structured"). The estimate sentence is
+              announced, not drawn: the meter and its breakdown already show it,
+              and Auto names the window it resolved to.
+            */}
+            {requestBudget ? (
+              <div data-testid="coding-request-budget" role="status" style={VISUALLY_HIDDEN}>
+                Estimated request: {(requestBudget.estimatedInputTokens + requestBudget.framingReserveTokens).toLocaleString()} input + {requestBudget.reservedOutputTokens.toLocaleString()} reply, window {requestBudget.contextWindowTokens.toLocaleString()} tokens ({requestBudget.contextSource === "loaded" ? "active" : "requested"})
+              </div>
+            ) : null}
             <ComposerContextRow
-              usage={contextUsage}
-              onStartNewSession={() => void handleNewSession()}
+              usage={composerUsage}
+              {...(budgetBreakdown ? { breakdown: budgetBreakdown } : {})}
+              quickControls={
+                <StudioInlineControl label="Window" width="8.5rem">
+                  <Select label="Context window" value={contextWindowChoice} disabled={busy || !modelId}
+                    title="Applies to the next request. Nexus checks the supported model limit."
+                    style={COMPACT_CONTROL}
+                    onChange={(event) => { setContextWindowChoice(event.target.value); setBudgetReport(null); }}>
+                    <option value="auto">{requestBudget && contextWindowChoice === "auto" ? `Auto (${requestBudget.contextWindowTokens.toLocaleString()})` : "Auto"}</option>
+                    {[4_096, 8_192, 16_384, 32_768].filter((value) => {
+                      const limit = pickerModel?.contextWindowIn ?? pickerModel?.contextWindow;
+                      return typeof limit !== "number" || limit <= 0 || value <= limit;
+                    }).map((value) => <option key={value} value={value}>{value.toLocaleString()} tokens</option>)}
+                  </Select>
+                </StudioInlineControl>
+              }
+              {...(sessionId ? {
+                trailing: (
+                  <div style={{ display: "flex", alignItems: "center", gap: "var(--space-1)" }}>
+                    <button
+                      type="button"
+                      data-testid="coding-new-session"
+                      onClick={() => void handleNewSession()}
+                      title={composerUsage.atOrAbove80
+                        ? `This session is at ${Math.floor(Math.max(0, composerUsage.percent ?? 0) + 1e-9)}% of context. A new session keeps this transcript.`
+                        : "Start a new session; this transcript is kept."}
+                      style={{ ...COMPACT_BUTTON, color: "var(--fg-0)", borderColor: composerUsage.atOrAbove80 ? "var(--status-warn)" : COMPACT_BUTTON.borderColor }}
+                    >
+                      New session
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="coding-cancel"
+                      onClick={() => void handleCancel()}
+                      title="Stop the running turn in this session."
+                      style={{ ...COMPACT_BUTTON, background: "transparent", color: "var(--fg-muted)" }}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                ),
+              } : {})}
             >
               {!modelsLoaded ? (
                 <span
@@ -1219,64 +1514,12 @@ export function CodingPage({
                   onChange={(nextModelId) => {
                     userChangedModelRef.current = true;
                     setModelId(nextModelId);
-                    writeFavorite("agentic", nextModelId);
                   }}
                   onGetMoreModels={onGetMoreModels}
                   disabled={Boolean(sessionId)}
                 />
               )}
             </ComposerContextRow>
-            {sessionId && (
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "var(--space-2)",
-                }}
-              >
-                {/*
-                v2.2.3 Phase 2: the MetalAccent ring is replaced by the same
-                liquid-glass treatment the rest of the chrome uses (frosted
-                fill, hairline, inset highlight) -- no pillar hue, no metal.
-              */}
-                <button
-                  type="button"
-                  data-testid="coding-new-session"
-                  onClick={() => void handleNewSession()}
-                  style={{
-                    padding: "var(--space-1) var(--space-3)",
-                    backgroundColor:
-                      "color-mix(in srgb, var(--bg-1) 70%, transparent)",
-                    color: "var(--fg-0)",
-                    border:
-                      "1px solid color-mix(in srgb, var(--fg-0) 14%, transparent)",
-                    boxShadow:
-                      "inset 0 1px 0 color-mix(in srgb, white 8%, transparent)",
-                    backdropFilter: "blur(12px)",
-                    borderRadius: "var(--radius-md)",
-                    cursor: "pointer",
-                  }}
-                >
-                  New session
-                </button>
-                <button
-                  type="button"
-                  data-testid="coding-cancel"
-                  onClick={() => void handleCancel()}
-                  style={{
-                    alignSelf: "flex-start",
-                    padding: "var(--space-1) var(--space-2)",
-                    background: "transparent",
-                    color: "var(--fg-muted)",
-                    border: "1px solid var(--border-1)",
-                    borderRadius: "var(--radius-md)",
-                    cursor: "pointer",
-                  }}
-                >
-                  Cancel session
-                </button>
-              </div>
-            )}
           </footer>
         )}
       </div>

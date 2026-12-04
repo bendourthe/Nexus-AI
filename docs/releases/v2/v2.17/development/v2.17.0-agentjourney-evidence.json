@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-28T03:45:00+00:00",
+  "task": "T118",
+  "requirements": ["DF-160", "DF-207"],
+  "supportTier": "candidate",
+  "roles": {
+    "implementation": {
+      "state": "desktop: eight defects fixed (DF-276, DF-278 to DF-284), one recorded open (DF-277); VS Code: fourteen defects fixed (DF-285 to DF-298)",
+      "changes": [
+        "DF-276 modules/coding/runtime/HeadlessAgentSession.ts: a cold request grows its explicit window along 4096/8192/16384/32768 until the mandatory request fits, within the verified maximum.",
+        "DF-278 modules/coding/tools/handlers/editNoop.ts adaptToFileLineEndings, used by headlessTools edit_file and the VS Code EditFileTool: LF old_text applies to CRLF files.",
+        "DF-279 desktop/src/styles/globals.css: the running-turn beam's standard mask composite is declared last, so it paints only the outline in WebView2.",
+        "DF-280 desktop/src/shared/models/gpuBusy.ts sameModel: a catalog id and the runtime tag it folds to are one loaded model, not a switch.",
+        "DF-281 HeadlessAgentSession (owner decision: adaptive retry): with the default reply budget a cut-off step is retried once with double the reply room, the cut-off reply is dropped, up to 4x the default.",
+        "DF-282 shared chat transcript: errored turns, failed tools and command output lines carry status colors; tool output keeps its lines. No left accent bars (owner direction).",
+        "DF-283 desktop/sidecar/src/coding/agentStepBudget.ts (owner decision: match the tier): desktop runs take the VS Code hardware-tier step budget (20 on this host) instead of a fixed 12.",
+        "DF-284 desktop/src/modules/coding/CodingPage.tsx: an ended turn shows unrun cards as interrupted and a Stop as 'Stopped.'.",
+        "Operator UI asks in the same session: the Agents footer is one compact row (context meter, Window, Model, New session, Cancel).",
+        "VS Code leg (T118 with T138): DF-285 to DF-298 in known-gaps.md, all resolved: owned-model listing, storage folder, catalog id folding, timed-out and stopped approval cards, Trusted Types policy, verification gate only after edits, Nexus identity, visible collapsed thinking in both engines, announce-and-stop and empty-reply continuation, reply-limit retry parity and step order, owner decision to double up to the 4096 cap, measured image token cost, Stop releasing waiting approvals."
+      ],
+      "tests": "New tests fail before each fix (tests/unit/runtime/HeadlessAgentSession.test.ts, tests/unit/tools/editLineEndings.test.ts, desktop/tests/accentBeamMask.test.ts, residency-incumbent.test.ts, transcript-severity.test.tsx, agent-step-budget.test.ts); affected root and desktop suites pass; root and desktop tsc clean."
+    },
+    "qualification": {
+      "desktop": {
+        "state": "FAIL for the fix-and-retest leg; PASS for cancel-before-second-write and resume-after-restart; malformed/unknown tool NOT PROVEN installed",
+        "candidate": {
+          "installer": "dist/NexusSetup.exe sha256 90a6423504f46e54f68f0a38570d2adcd8d31df1e4cc52d41cce33434a777f89 (756214499 bytes), unsigned local build of codex/v217-local-agent-completion at 4680cd58 plus the uncommitted Phase 9 work; smoke-windows-exe.ps1 passed",
+          "installedShell": "%LOCALAPPDATA%\\Nexus AI Studio\\nexus-shell.exe sha256 1060be208475be446d6db0efb59c3d31f9b5acbd633a2efb9332be03ffc78a89",
+          "isolation": "USERPROFILE=C:\\NexusT9\\home for install and app; the real ~/.nexus untouched; WebView data folder backed up to C:\\NexusT9\\backup\\ai.nexus.shell; shared runtimes folder backed up for restore at phase end",
+          "modelOwnership": "Re-ran the same installer headless with selected_model_ids [gemma-4-12b-it-gguf] (model already in Ollama, no download); it wrote selected-models.json recommending it for chat and agentic (see DF-277 for why this was needed).",
+          "workspaceSeam": "The workspace folder was set by writing the same localStorage selection the native folder picker writes (nexus.coding.workspace); the OS dialog cannot be driven over the debug port."
+        },
+        "model": "gemma-4-12b-it-gguf (Ollama gemma4:12b, the 16 GB tier's chat-and-agentic default), Ollama 0.32.15, RTX 3080 Ti Laptop 16 GB",
+        "driver": "Real UI over the WebView2 debug port: text inserted into the composer, Send and approval buttons clicked with mouse events, every approval card logged (evidence/t118/desktop/turn.mjs).",
+        "legs": {
+          "inspectEditTestRetest": {
+            "result": "FAIL",
+            "fixture": "evidence/t118/desktop/fixture (src/price.js and src/slug.js with real bugs; node --test fails 0/2 before any fix)",
+            "observed": "Across eight installed runs the agent listed and read every file and ran the failing tests; each run exposed and then got past a defect (DF-276 window, DF-278 CRLF edits, DF-280 self-switch dialog, DF-283 12-step cap). On the final candidate it read all four files, ran node --test (approved, DANGEROUS tier), then its next step exceeded 1024 reply tokens, was retried once with 2048 (visible note), and was cut off again: 'The model reached the reply limit of 2048 tokens even after one automatic retry'. No edit landed; node --test still 0 pass / 2 fail.",
+            "budget": "Auto window resolved to 8192 (cold ladder), 87% used at the end; requestBudget events in turn1.jsonl transcript",
+            "cause": "Gemma 4 12B spends more than 2048 tokens reasoning after reading the failure output; the owner-chosen retry policy allows one doubling per step.",
+            "artifacts": ["turn1.jsonl", "turn1-transcript.txt", "turn1-reply-limit-window.png"]
+          },
+          "malformedOrUnknownTool": {
+            "result": "NOT PROVEN installed",
+            "observed": "Asked to call quantum_refactor, the model replied 'No tool with the name quantum_refactor exists.' and called nothing; no approval, no workspace change. The runtime's unknown-tool path was not exercised because the real model never emitted the call; unit coverage remains the only proof.",
+            "artifacts": ["unknown.jsonl", "unknown-transcript.txt"]
+          },
+          "cancelBeforeSecondWrite": {
+            "result": "PASS",
+            "observed": "Two create_file approvals (CONFIRM tier): approved notes/a.txt, pressed Stop run at notes/b.txt. a.txt = 'alpha', b.txt absent. The live card then stayed 'running' (DF-284, fixed after this run).",
+            "artifacts": ["cancel2.jsonl", "cancel2-transcript.txt", "cancel2-window.png"]
+          },
+          "resumeAfterRestart": {
+            "result": "PASS",
+            "observed": "Closed the window: exited within 30 s, no nexus-shell, WebView2 or sidecar node process left. Relaunched; the session reopened from the sidebar with both native tool cards restored (the stopped call shown interrupted). A follow-up in that session produced one approved create_file and notes/b.txt = 'beta'.",
+            "artifacts": ["resume.jsonl", "resume-transcript.txt", "resume-history.png", "resume-done.png"]
+          },
+          "approvalsAndRejections": "Every card is logged with its tier and arguments in the jsonl files; run_terminal is DANGEROUS, create_file and edit_file CONFIRM; the unknown-tool turn used a reject-all policy and raised no card."
+        },
+        "recheckAfterDf284": "Rebuilt candidate dist/NexusSetup.exe sha256 181136b6c145ecbabc92b6a3e45a39661764cf20ad513fa5d4765843e7504d09 (installed shell sha256 5595bb76329f02faae752d18f3eedbd6ace1d595eb5b061f0c4c3381535e3225): the cancel leg again left only notes/a.txt, and the live transcript now shows the unrun create_file card as interrupted and the turn as 'Stopped.' (evidence/t118/desktop/recheck-cancel2.*).",
+        "rebind": "The other legs ran on the 90a64235 candidate; the 181136b6 rebuild changed only the transcript card mapping. Phase 10 rebinds all legs to the signed, downloaded bytes."
+      },
+      "vscode": {
+        "state": "FAIL for the fix-and-retest leg (model reasoning, same as the desktop); PASS for cancel-before-second-write (after DF-298) and resume-after-restart (after DF-289); malformed/unknown tool NOT PROVEN installed",
+        "candidate": {
+          "vsix": "nexus-coding-2.16.2-win32-x64.vsix sha256 4a5e7728567ff9cf55cde61e8e6189da8bfeb3466c35c6a1222213d75b8c727a (542502719 bytes), local build-vsix.ps1 -SkipTests of codex/v217-local-agent-completion at 4680cd58 plus the uncommitted Phase 9 work (DF-285 to DF-298); the cancel leg ran on this exact build, earlier legs on the builds noted per leg",
+          "isolation": "VS Code 1.148.0 with --user-data-dir C:\\NexusT9\\vscode\\data and --extensions-dir C:\\NexusT9\\vscode\\ext, so the user's VS Code profile and extensions were untouched. PARTIAL: launched without USERPROFILE=C:\\NexusT9\\home, the extension's ~/.nexus data root was the user's real home (13 reflections, 13 curator dry-run reports and nexus.llm.modelName written there; see v2.17.0-extensionredesign-evidence.json). Chat history and memory stayed in the isolated globalStorage. The desktop legs set USERPROFILE and stayed isolated.",
+          "driver": "Real webview over the workbench debug port (port 9335): text set in the composer and Send clicked, approval cards answered with mouse clicks by policy, every card logged (evidence/t118/vscode/driver/vsturn.mjs; local scratchpad paths replaced with '.')."
+        },
+        "model": "gemma-4-12b-it-gguf (Ollama gemma4:12b), Ollama 0.32.15, RTX 3080 Ti Laptop 16 GB; same fixture as the desktop (C:\\NexusT9\\work\\vsix-agent, node --test 0/2 before any fix)",
+        "legs": {
+          "inspectEditTestRetest": {
+            "result": "FAIL",
+            "observed": "Each run exposed and then got past a defect: DF-293 (announced a step and stopped), DF-294 (reply limit with no retry, and steps drawn out of order), DF-295 (owner decision: double up to the 4096 cap), DF-296 (an empty thinking-only reply ended the turn silently). On the final build the agent read the files with nine ordered read_file steps and ran node --test (approved), then its edit step was cut off at 1024, 2048 and 4096 reply tokens and the turn ended with 'The model reached the reply limit of 4096 tokens even after automatic retries'. No edit landed; node --test still 0 pass / 2 fail.",
+            "cause": "The thinking text (now visible, DF-292) shows Gemma 4 12B misreading the test as applyDiscount(175, 10) instead of applyDiscount(200, 25) and reasoning about the mismatch past 4096 tokens; the desktop failed this leg the same way.",
+            "artifacts": ["vs-timeline/fix.txt", "vs-timeline/fix5.jsonl", "vs-timeline/fix5-transcript.txt", "vs-timeline/fix5.png", "vs-timeline/fix3.png"]
+          },
+          "malformedOrUnknownTool": {
+            "result": "NOT PROVEN installed",
+            "observed": "Asked to call frobnicate_widget, the model replied that no such tool exists and listed its tools; nothing was called and no card was raised. The registry's unknown-tool path was not exercised; unit coverage remains the only proof.",
+            "artifacts": ["vs-unknown/p.txt", "vs-unknown/unknown.jsonl", "vs-unknown/unknown-transcript.txt", "vs-unknown/unknown.png"]
+          },
+          "cancelBeforeSecondWrite": {
+            "result": "PASS (after DF-298)",
+            "observed": "First run: write_file notes/a.txt approved, Stop pressed at the notes/b.txt card 41 times over 60 s with no effect until the card timed out (DF-298); b.txt never written. On the 4a5e7728 build one Stop press ended the turn about 4 s later; notes/a.txt = 'A', notes/b.txt absent, and the card reads 'Stopped before this was answered, so it was skipped.'",
+            "artifacts": ["vs-cancel/p.txt", "vs-cancel/pol.json", "vs-cancel/cancel.jsonl", "vs-cancel/cancel.png", "vs-cancel/cancel2.jsonl", "vs-cancel/cancel2-transcript.txt", "vs-cancel/cancel2.png"]
+          },
+          "resumeAfterRestart": {
+            "result": "PASS (after DF-289 and DF-290)",
+            "observed": "Closed and relaunched the isolated VS Code: the chat tab came back bound to its stored session (a probe message was saved to the same session, 17 to 36 rows). Before DF-289 the restored tab was blank because every innerHTML write threw under the page's Trusted Types CSP; after it the restored tab shows all 36 rows, tool results as collapsed rows, and its title in the header.",
+            "artifacts": ["vs-restore/restored.png", "vs-restore/probe-transcript.txt"]
+          },
+          "approvalsAndRejections": "Every card is logged in the jsonl files with the policy action and the clicked button; run_terminal and write_file raise confirm cards; the unknown-tool and attachment turns used a reject-all policy."
+        }
+      },
+      "predicates": "OPEN. The fix-and-retest leg failed in both channels and the unknown-tool leg is NOT PROVEN in both, so DF-160, DF-161, DF-207, DF-228#predicate-3 and BG-11 to BG-14 stay open; this records the exact failed result (local exit) and does not tick acceptance.",
+      "blocksGlobalClosure": true
+    }
+  }
+}

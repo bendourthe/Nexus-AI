@@ -16,9 +16,12 @@ const REQUIRED_CSP_DIRECTIVES = [
 describe("webview Content-Security-Policy", () => {
   it("chat webview includes all required CSP directives", () => {
     const html = getWebviewHtml("nonce123", "vscode-resource:", "gemma4:e4b");
-    for (const directive of REQUIRED_CSP_DIRECTIVES) {
+    // v2.17.0 T135: the composer shows pasted-image thumbnails, so the chat page allows data: images only.
+    for (const directive of REQUIRED_CSP_DIRECTIVES.filter((d) => !d.startsWith("img-src"))) {
       expect(html).toContain(directive);
     }
+    expect(html).toContain("img-src data:;");
+    expect(html).not.toMatch(/img-src[^;]*(https?:|\*|'self')/);
   });
 
   it("trace-dashboard webview includes all required CSP directives", () => {

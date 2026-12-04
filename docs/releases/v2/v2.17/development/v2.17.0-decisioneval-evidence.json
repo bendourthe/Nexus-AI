@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-26T23:55:00+00:00",
+  "task": "T097",
+  "requirements": [],
+  "supportTier": "future",
+  "record": "docs/releases/v2/v2.17/development/decision-eval-contract.md",
+  "roles": {
+    "implementation": {
+      "state": "hold",
+      "change": "None. No contract frozen, no analysis code, no judge model. Golden criteria, validation gate, confirmation, admission and release gates unchanged.",
+      "reason": "A1 preconditions absent: no selected failure class, no data owner, no human-labeled workload."
+    },
+    "qualification": {
+      "state": "not-applicable-until-reopened",
+      "observations": {
+        "approvalScope": "v2.17.0-approval-scope-proposal.json lists decision-eval-contract.md as a path only; no failure class or data owner selected.",
+        "sourceSearch": "No stored human message rating, feedback or label field in core/, modules/, src/, desktop/src/, desktop/sidecar/src/ (test files excluded).",
+        "codingTraces": "~/.nexus/coding-traces.sqlite read-only: traces 154 rows (trace_id, session_id, root_span_id, start_time, end_time); spans 308 rows (timing, status, attributes, events, group ids); no label column. Content not read.",
+        "tuningRuns": "~/.nexus/tuning/runs: five QLoRA run folders with adapter, checkpoints and training-state files; no judgment records. Names only.",
+        "existingEvaluators": "goldenCriteria.ts and validationGate.ts score mechanical criteria, not human labels of a subjective failure."
+      }
+    }
+  },
+  "reopen": [
+    "A maintainer names one observed subjective failure class and its data owner.",
+    "Intended user, miss-versus-false-alarm cost, acceptable error rates, label definitions, provenance, privacy limits and a stopping rule are recorded.",
+    "A labeled sample exists with both classes and enough independent session groups for a split frozen before threshold selection."
+  ]
+}

@@ -6,16 +6,21 @@ import {
 } from "../sidecar/src/coding/panelData";
 
 describe("panel data", () => {
-  it("memorySnapshot exposes all four layers + anticipated + proposedSkills", () => {
-    const { snapshot } = memorySnapshot();
+  it("memorySnapshot projects actual records and preserves durable identity", () => {
+    const record = { ref: { id: "actual-row", layer: "semantic", scopeId: "project-a", generation: 2, revision: 3 }, content: "actual content", provenance: { sessionId: "session", hookKind: "lifecycle.tool.post", parentSpanId: "span", toolName: "read_file" } } as const;
+    const { snapshot } = memorySnapshot({ scopeId: "project-a", records: [record], totals: { working: 0, episodic: 0, semantic: 1, graph: 0 } });
     expect(Object.keys(snapshot.layers).sort()).toEqual([
       "core",
       "project",
       "recent",
       "working",
     ]);
-    expect(snapshot.anticipated.length).toBeGreaterThan(0);
-    expect(snapshot.proposedSkills.length).toBeGreaterThan(0);
+    expect(snapshot.layers.core).toEqual(["actual content"]);
+    expect(snapshot.layers.recent).toEqual([]);
+    expect(snapshot.recordSnapshot?.records[0]?.ref).toEqual(record.ref);
+    expect(snapshot.provenance?.core).toEqual([{ sessionId: "session", hookKind: "lifecycle.tool.post", toolName: "read_file" }]);
+    expect(snapshot.anticipated).toEqual([]);
+    expect(snapshot.proposedSkills).toEqual([]);
   });
 
   it("traceSubscribe redacts AWS keys / OpenAI keys / GitHub PATs", () => {
@@ -28,14 +33,7 @@ describe("panel data", () => {
     expect(payload).toContain("<redacted>");
   });
 
-  it("traceSubscribe returns the canned placeholder trace events", () => {
-    const { events } = traceSubscribe();
-    expect(events.length).toBeGreaterThan(0);
-    for (const e of events) {
-      expect(e.id).toBeTruthy();
-      expect(["tool", "model", "scheduler", "skill"]).toContain(e.kind);
-    }
-    const routing = events.find((e) => e.id === "t-003");
-    expect(routing?.payload?.kind).toBe("routing.decision");
+  it("traceSubscribe has no fabricated default activity", () => {
+    expect(traceSubscribe()).toEqual({ events: [] });
   });
 });

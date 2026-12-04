@@ -2,11 +2,23 @@
 // line, dispatches to the handler registry, writes responses to stdout. The
 // Rust core (desktop/src-tauri/src/sidecar.rs) owns the lifecycle.
 
+// v2.17.0 T090: must stay the first import -- it finishes a staged data
+// restore before any store below is opened.
+import "./data/restoreBoot.js";
 import { createInterface } from "node:readline";
 import { join } from "node:path";
 import { CodingSessionManager } from "./coding/sessionManager.js";
 import { JsonFileSessionStore } from "./coding/sessionStore.js";
 import { createHeadlessAgentRunner } from "./coding/headlessAgentRunner.js";
+import { createTierStepBudget } from "./coding/agentStepBudget.js";
+import { schedulerBoundLlm } from "./runtime/schedulerBoundLlm.js";
+import { configureGpuTelemetry, latestGpuCapacityGB, startGpuTelemetryStream, stopGpuTelemetry } from "./telemetry/gpuRuntime.js";
+import { sessionWorkspaceFor } from "./coding/headlessRunEnrichment.js";
+import { attachSessionReflectionHook } from "../../../core/lifecycle/SessionReflectionHook.js";
+import { attachPreCompactWipHook } from "../../../core/lifecycle/PreCompactHook.js";
+import { ScopedSkillCatalog } from "../../../core/skills/ScopedSkillCatalog.js";
+import { ModelPinRegistry } from "../../../core/registry/ModelPinRegistry.js";
+import { SkillsReloader } from "../../../core/skills/SkillsReloader.js";
 import { createScheduledHeadlessRunner } from "./coding/scheduledHeadlessRunner.js";
 import {
   SkillOptimizerManager,
@@ -16,12 +28,15 @@ import { createHeadlessOllamaClient } from "../../../modules/coding/llm/headless
 import { AskInbox } from "../../../modules/coding/autonomy/AskInbox.js";
 import { AgentRunScheduler } from "../../../modules/coding/autonomy/AgentRunScheduler.js";
 import { ChatSessionManager } from "./chat/sessionManager.js";
+import { createChatExplorerOps } from "./chat/explorerRuntime.js";
 import { createChatMessageHandler } from "./chat/chatMessageHandler.js";
 import {
   createDiffusionRuntime,
   MediaRuntimeService,
 } from "./diffusion/runtimeFactory.js";
-import { createHandlerContext, dispatch, imageEditOps, imageRenderBridge } from "./handlers.js";
+import { createHandlerContext, crossModelPortsFor, dispatch, generateStudioImageForAgent, imageEditOps, imageRenderBridge, resumeStudioQueue } from "./handlers.js";
+import { createCrossModelImageTool } from "./coding/crossModelImageTool.js";
+import type { HeadlessTool } from "../../../modules/coding/runtime/headlessTools.js";
 import {
   beginStudioRuntimeShutdown,
   closeStudioRuntime,
@@ -30,9 +45,13 @@ import {
 import { resolveStudioDbPath } from "../../../core/generations/paths.js";
 import { createServingRuntime } from "./serving/servingRuntime.js";
 import { createJsonCliRoute } from "./controlSurface/jsonCliRoutes.js";
+import { createCaptureAccess } from "./controlSurface/captureAccess.js";
+import { createEditorRoute } from "./controlSurface/editorRoutes.js";
 import { generatedImagesRoot } from "./studio/generatedImages.js";
 import { captureNexusWindow } from "./controlSurface/windowCaptureClient.js";
 import { createAuditRuntime } from "./audit/runtime.js";
+import { createMemoryCompressionRuntime } from "./runtime/memoryCompression.js";
+import { createPanelTraceRuntime } from "./coding/panelTraceRuntime.js";
 import { InProcessTelemetryBus } from "../../../core/telemetry/TelemetryBus.js";
 import { createHookBus } from "../../../core/lifecycle/HookBus.js";
 import { SIDECAR_MODELS } from "./coding/models.js";
@@ -48,6 +67,11 @@ import {
 } from "../../../core/storage/paths.js";
 import { resolveHubLayout } from "../../../core/storage/hubVersionManifest.js";
 import { WorkspaceScopeStore } from "../../../core/project/WorkspaceScopeStore.js";
+import { IdleScheduler } from "./runtime/idleScheduler.js";
+import { registerMemoryMaintenance } from "./runtime/memoryMaintenance.js";
+import { sharedMemoryStorage } from "./chat/memoryRuntime.js";
+import { settingsRuntime } from "./runtime/settingsRuntime.js";
+import { applyHubAutoSync } from "./runtime/codingBootstrap.js";
 
 interface JsonRpcRequest {
   jsonrpc?: string;
@@ -83,8 +107,51 @@ if (appliedRuntimeEnv.length > 0) {
 // Tests and bare `createHandlerContext()` callers keep the placeholder.
 const telemetry = new InProcessTelemetryBus();
 const hookBus = createHookBus(telemetry);
+// v2.17.0 T044 (DF-251/DF-210): attach the reflection and pre-compact WIP
+// hooks once per sidecar process (module scope runs once; a restart is a new
+// process with a new bus). Reflections go to <nexusHome>/reflections/ and never
+// modify AGENTS.md; the WIP probe uses the session's own workspace.
+const lifecycleHooks = [
+  attachSessionReflectionHook(hookBus),
+  attachPreCompactWipHook(hookBus, { cwdForSession: sessionWorkspaceFor }),
+];
+// v2.17.0 T045 (DF-195/DF-218/DF-249): one process-wide path-scoped skill
+// catalog over the Hub and user roots (kept apart), reloaded by the ACTIVE
+// pointer watcher so a sync-apply reaches the next inference of a running app.
+const scopedSkills = new ScopedSkillCatalog([
+  { source: "nexus-hub", dir: join(catalogRoot(), "skills") },
+  { source: "user", dir: join(nexusHome(), "skills", "user") },
+]);
+const skillsReloader = new SkillsReloader({
+  catalogRoot: catalogRoot(),
+  catalog: scopedSkills,
+  onReload: (version) => process.stderr.write(`[nexus-sidecar] skills reloaded (Hub ${version ?? "none"})\n`),
+  onError: (err) => process.stderr.write(`[nexus-sidecar] skills reload failed; keeping the previous set: ${err instanceof Error ? err.message : String(err)}\n`),
+});
+skillsReloader.start();
+// v2.17.0 T051 (DF-174): one persisted pin registry (`nexus.llm.modelPins`)
+// for every coding inference: a pinned model is sent keep_alive -1 so it stays
+// resident; any other model gets OLLAMA_KEEP_ALIVE or the 5m default.
+const modelPins = new ModelPinRegistry({ settings: settingsRuntime().store });
+void modelPins.hydrate().catch((err: unknown) => {
+  process.stderr.write(`[nexus-sidecar] model pins not loaded; none are pinned this run: ${err instanceof Error ? err.message : String(err)}\n`);
+});
+const resolveKeepAlive = (model: string): number | string => modelPins.keepAliveFor(model);
+// v2.17.0 T051 (DF-84): opt-in (`nexus.coding.crossModelTools.enabled`, default
+// off) generate_image tool; read per run so a settings change applies to the
+// next run. `ctx` is the composition context created below.
+const crossModelTools = (agenticModelId: string): HeadlessTool[] =>
+  settingsRuntime().port.get("nexus.coding.crossModelTools.enabled") === true
+    ? [createCrossModelImageTool({
+        agenticModelId,
+        ports: crossModelPortsFor(ctx),
+        generate: (input) => generateStudioImageForAgent(ctx, input),
+      })]
+    : [];
 const sessions = new CodingSessionManager({
-  agentRunner: createHeadlessAgentRunner({ hookBus }),
+  // v2.17.0 T043 (DF-188): each inference takes the shared GPU slot only while
+  // it streams; tool calls between inferences run outside the scheduler.
+  agentRunner: createHeadlessAgentRunner({ hookBus, scopedSkills, resolveKeepAlive, maxIterations: createTierStepBudget(), commandRouterEnabled: () => settingsRuntime().port.get("nexus.coding.commandRouter.enabled") === true, crossModelTools, preferUpstream: () => settingsRuntime().port.get("nexus.skills.preferUpstream") === true, llm: schedulerBoundLlm(createHeadlessOllamaClient(), () => studio.scheduler, { moduleId: "coding" }), memoryCompress: createMemoryCompressionRuntime({ memory: sharedMemoryStorage, settings: () => settingsRuntime().port }) }),
   store: new JsonFileSessionStore(),
 });
 const workspaceStore = new WorkspaceScopeStore();
@@ -95,9 +162,10 @@ const diffusion = createDiffusionRuntime(process.env, { mediaRuntimeService: med
 // v1.7.0: drive the Local Chatbot Explorer with a real local-model chat stream.
 const chat = new ChatSessionManager({
   runner: createChatMessageHandler(),
-  retrieveMemory: async ({ query, limit }) => {
+  transcripts: { readTranscript: chatId => createChatExplorerOps().readTranscript(chatId) },
+  retrieveMemory: async (input) => {
     const { chatMemoryRuntime } = await import("./chat/memoryRuntime.js");
-    const result = await chatMemoryRuntime().search({ query, limit });
+    const result = await chatMemoryRuntime().searchForChat(input);
     return result.hits.map((hit) => hit.content);
   },
 });
@@ -131,13 +199,18 @@ const askInbox = new AskInbox({
   filePath: join(nexusHome(), "ask-inbox.json"),
 });
 const serving = createServingRuntime({ askInbox });
+let scheduledRunsActive = 0;
+const scheduledRunner = createScheduledHeadlessRunner({ hookBus, scopedSkills, resolveKeepAlive, preferUpstream: () => settingsRuntime().port.get("nexus.skills.preferUpstream") === true, llm: schedulerBoundLlm(createHeadlessOllamaClient(), () => studio.scheduler, { moduleId: "coding" }) });
 const scheduler = new AgentRunScheduler({
   inbox: askInbox,
   workspacePath: process.env.NEXUS_WORKSPACE ?? process.cwd(),
   workspaceRoots: [process.env.NEXUS_WORKSPACE ?? process.cwd()],
   primaryRoot: process.env.NEXUS_WORKSPACE ?? process.cwd(),
   filePath: join(nexusHome(), "agent-schedules.json"),
-  runHeadless: createScheduledHeadlessRunner({ hookBus }),
+  runHeadless: async run => {
+    scheduledRunsActive++; idleScheduler.notifyActivity();
+    try { await scheduledRunner(run); } finally { scheduledRunsActive--; }
+  },
 });
 scheduler.start();
 const ctx = createHandlerContext(
@@ -155,16 +228,57 @@ ctx.mediaRuntime = mediaRuntime;
 ctx.workspaceStore = workspaceStore;
 ctx.scheduler = scheduler;
 ctx.telemetry = telemetry;
+const panelTrace = createPanelTraceRuntime({ path: join(nexusHome(), "coding-traces.sqlite"), telemetry, ownsSession: sessionId => {
+  try { sessions.memoryContext(sessionId); return true; } catch { return false; }
+} });
+ctx.panelTrace = panelTrace;
 const studio = createStudioRuntime({
   dbPath: resolveStudioDbPath(),
   telemetry,
+  // v2.17.0 T043: the VRAM ceiling is the GPU's measured capacity, not a
+  // fixed 24 GB.
+  vramProvider: () => latestGpuCapacityGB() ?? 24,
 });
 ctx.studio = studio;
+// v2.17.0 T043 (DF-78/DF-187): the GPU sample reports the scheduler's active
+// model and its queue (scheduler queue plus the waiting studio backlog) on the
+// shared bus, from a long-lived nvidia-smi stream where the GPU has one.
+configureGpuTelemetry({
+  telemetry,
+  activeJob: () => {
+    const snap = studio.scheduler.snapshot();
+    // Waiting studio jobs only: a running one is already the scheduler's active job.
+    return { modelId: snap.active?.modelId ?? null, queuedJobs: snap.queued.length + studio.queue.list(["queued"]).length };
+  },
+});
+void startGpuTelemetryStream().catch(() => undefined);
 ctx.generatedImagesRoot = generatedImagesRoot();
 ctx.audit = createAuditRuntime({ credentials: ctx.credentials, telemetry }).log;
+const idleScheduler = new IdleScheduler({ tickIntervalMs: 1000, canRun: () => {
+  const gpu = studio.scheduler.snapshot();
+  return !sessions.hasActiveRuns && !chat.hasActiveRuns && scheduledRunsActive === 0 && gpu.active === null && gpu.queued.length === 0;
+} });
+ctx.memoryMaintenance = registerMemoryMaintenance({ scheduler: idleScheduler, memory: sharedMemoryStorage, settings: settingsRuntime().port, hookBus });
+// v2.17.0 T040: the weekly Nexus-Hub auto-sync worker follows the persisted
+// setting at startup and after every toggle (it was only defined before).
+ctx.modelPins = modelPins;
+ctx.applyHubAutoSync = () => applyHubAutoSync(settingsRuntime().store, idleScheduler);
+void ctx.applyHubAutoSync().catch((err) => {
+  process.stderr.write(`[nexus-sidecar] Nexus-Hub auto-sync not scheduled: ${err instanceof Error ? err.message : String(err)}\n`);
+});
+idleScheduler.start();
 let rpcReader: ReturnType<typeof createInterface> | null = null;
 let acceptingRequests = true;
 let shutdownPromise: Promise<void> | null = null;
+// v2.17.0 T066: the VS Code extension's proxy calls these same handlers.
+// Mounted before the JSON CLI route, which answers every other /nexus path.
+serving.gateway.surface.mount(
+  createEditorRoute({
+    pid: process.pid,
+    dispatch: (method, params, extra) =>
+      dispatch(method, params, { ...ctx, signal: extra.signal, notify: extra.notify }),
+  }),
+);
 serving.gateway.surface.mount(
   createJsonCliRoute({
     sessions,
@@ -173,11 +287,15 @@ serving.gateway.surface.mount(
     listModels: async () =>
       SIDECAR_MODELS.map((m) => ({ id: m.id, displayName: m.displayName })),
     captureWindow: (request) => captureNexusWindow(request),
+    // v2.17.0 T078: a window capture needs a grant a human approved in this Ask inbox.
+    captureAccess: createCaptureAccess({ askInbox }),
     imageEdit: () => imageEditOps(ctx),
   }),
 );
 
-function write(payload: JsonRpcResponseOk | JsonRpcResponseErr): void {
+const requestControllers = new Map<number, AbortController>();
+
+function write(payload: JsonRpcResponseOk | JsonRpcResponseErr | { jsonrpc: "2.0"; method: string; requestId: number; params: unknown }): void {
   process.stdout.write(`${JSON.stringify(payload)}\n`);
 }
 
@@ -195,6 +313,11 @@ async function handleLine(line: string): Promise<void> {
   }
   const id = typeof req.id === "number" ? req.id : null;
   const method = req.method;
+  if (method === "$/cancelRequest") {
+    const cancelledId = (req.params as { id?: unknown } | undefined)?.id;
+    if (typeof cancelledId === "number") requestControllers.get(cancelledId)?.abort();
+    return;
+  }
   if (typeof method !== "string") {
     write({
       jsonrpc: "2.0",
@@ -203,8 +326,16 @@ async function handleLine(line: string): Promise<void> {
     });
     return;
   }
+  const controller = new AbortController();
+  if (["coding.session.start", "coding.session.sendMessage", "chat.session.start", "chat.session.sendMessage", "settings.set", "coding.memory.forget.prepare", "coding.memory.forget.decide", "scheduler.fireNow", "diffusion.image.generate", "diffusion.video.generate", "tuning.job.start"].includes(method)) idleScheduler.notifyActivity();
+  if (id !== null) requestControllers.set(id, controller);
   try {
-    const result = await dispatch(method, req.params, ctx);
+    const result = await dispatch(method, req.params, {
+      ...ctx, signal: controller.signal,
+      notify: (eventMethod, params) => {
+        if (id !== null && !controller.signal.aborted) write({ jsonrpc: "2.0", method: eventMethod, requestId: id, params });
+      },
+    });
     if (id !== null) {
       write({ jsonrpc: "2.0", id, result });
     }
@@ -217,6 +348,8 @@ async function handleLine(line: string): Promise<void> {
         ? (err as { code: number }).code
         : -32603;
     write({ jsonrpc: "2.0", id, error: { code, message } });
+  } finally {
+    if (id !== null && requestControllers.get(id) === controller) requestControllers.delete(id);
   }
 }
 
@@ -255,6 +388,16 @@ async function firstLaunchCatalog(): Promise<void> {
 function shutdown(): Promise<void> {
   if (shutdownPromise) return shutdownPromise;
   acceptingRequests = false;
+  ctx.memoryMaintenance?.dispose();
+  idleScheduler.stop();
+  skillsReloader.stop();
+  stopGpuTelemetry();
+  for (const hook of lifecycleHooks) hook.dispose();
+  for (const controller of requestControllers.values()) controller.abort();
+  sessions.disconnectApprovals();
+  ctx.memoryConfirmation.closed = true;
+  ctx.memoryConfirmation.coordinator?.dispose();
+  chat.disconnect();
   const reader = rpcReader;
   shutdownPromise = Promise.resolve().then(async () => {
     reader?.removeAllListeners("line");
@@ -274,6 +417,7 @@ function shutdown(): Promise<void> {
     } catch {
       // Best-effort: exit regardless.
     }
+    panelTrace.dispose();
     process.exit(0);
   });
   return shutdownPromise;
@@ -323,6 +467,8 @@ function main(): void {
   // first JSON-RPC write. Import-time crashes never reach here; try_wait
   // then reports sidecar-exited instead of Windows 232.
   process.stderr.write("[nexus-sidecar] ready\n");
+  // v2.17.0 T114 (DF-321): finish the batch work a restart re-queued.
+  if (resumeStudioQueue(ctx)) process.stderr.write("[nexus-sidecar] resumed queued studio jobs\n");
   process.on("SIGTERM", () => void shutdown());
   process.on("SIGINT", () => void shutdown());
 }

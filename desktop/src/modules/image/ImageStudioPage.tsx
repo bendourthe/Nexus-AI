@@ -21,16 +21,19 @@ import {
   failureTranscriptText,
 } from "../../shared/studio/generationError";
 import { setModelActivity } from "../../lib/modelActivity";
+import { imageTierDefaults, runtimeSampler } from "../../shared/studio/tierDefaults";
 import {
   reportsBackendDown,
   isSidecarFailureMessage,
   useSidecarStatus,
+  type UseSidecarStatusOptions,
 } from "../../lib/sidecarStatus";
 import { useModelResidency } from "../../shared/models/useModelResidency";
 import {
   busyContextFromScheduler,
+  currentSchedulerJob,
   modelVramEstimate,
-  residentModelsFromScheduler,
+  residentModelsForSwitch,
   type ResidencySessionMemory,
   type SchedulerActiveJob,
 } from "../../shared/models/schedulerResidency";
@@ -88,7 +91,6 @@ import {
   recommendOrderForTask,
   resolveDefaultId,
   snapshotForOwnedIds,
-  writeFavorite,
   type SelectionSnapshot,
 } from "../../shared/models/selectionPolicy";
 import { createIpcModelsClient } from "../../pages/settings/ipcModelsClient";
@@ -106,6 +108,13 @@ import {
 } from "./ImagePromptForm";
 import { inferImageIntent } from "./intent";
 import { MaskEditor } from "./MaskEditor";
+import {
+  compatibleControlNets,
+  controlNetNotice,
+  fetchInstalledLoras,
+  loraNotice,
+  type LoraSourceState,
+} from "./conditioningSources";
 import { SplatPreviewPanel, type OpenLocalSplat } from "./SplatPreviewPanel";
 import {
   SPLAT_GENERATE_JOB_TYPE,
@@ -116,8 +125,9 @@ import {
 } from "../../../../core/image/SplatGenerate";
 import {
   parseReplaceIntent,
+  parseStyleIntent,
   inpaintPromptFor,
-  restylePromptFor,
+  nextImageDescription,
   usesSegment,
 } from "../../../../core/image/replaceIntent";
 import {
@@ -125,6 +135,7 @@ import {
   MISSING_RESTYLE_SOURCE_TEXT,
   planRestyleRequest,
   SAM2_MODEL_ID,
+  STYLE_IMG2IMG_STRENGTH,
   pngToDataUrl,
   resolveFollowUpSourceImage,
   stripToRawImageBytes,
@@ -135,7 +146,7 @@ import {
   createIpcDiffusionClient,
 } from "./diffusionClient";
 import { GenerationQueueBar } from "../../shared/studio/GenerationQueueBar";
-import { useJobDrain } from "../../shared/studio/useJobDrain";
+import { bindJobStream, useJobDrain } from "../../shared/studio/useJobDrain";
 import { estimateModelLoadSeconds } from "../../shared/chat/generationProgress";
 import {
   createIpcGenerationQueueClient,
@@ -170,6 +181,7 @@ import {
 import {
   createIpcMediaRuntimeClient,
   isMediaRuntimeFailure,
+  needsMediaRuntimeRepair,
   type MediaRuntimeClient,
   type MediaRuntimeState,
 } from "../../shared/studio/mediaRuntimeClient";
@@ -181,15 +193,6 @@ const FALLBACK_MODEL: ListedModelDto = {
   installed: true,
   source: "registry",
 };
-
-const DEFAULT_LORAS = [
-  { id: "lora:detail-tweaker", displayName: "Detail Tweaker" },
-  { id: "lora:cinematic", displayName: "Cinematic" },
-];
-const DEFAULT_CONTROLNETS = [
-  { id: "controlnet:sdxl-canny", displayName: "SDXL Canny" },
-  { id: "controlnet:sdxl-pose", displayName: "SDXL OpenPose" },
-];
 
 export interface ImageStudioPageProps {
   readonly client?: DiffusionClient;
@@ -241,6 +244,13 @@ export interface ImageStudioPageProps {
    * is off unless a test passes one, and hydrated paths render as before.
    */
   readonly studioImages?: StudioImageAccess;
+  /**
+   * v2.17.0 T077 (NI-8): a PNG data URL handed over by another studio (Video
+   * Lab's "Use last frame as image"). It becomes the composer's source image.
+   */
+  readonly initialSourceImage?: string;
+  /** v2.17.0 T080 (MT-3) -- test seam for the backend-down banner, as in Chat and Coding. */
+  readonly sidecarStatus?: UseSidecarStatusOptions;
 }
 
 /** v2.13.0: how the page reads a persisted image and edits it durably. */
@@ -304,6 +314,8 @@ export function ImageStudioPage({
   openLocalSplat,
   splatHost,
   studioImages: studioImagesOverride,
+  initialSourceImage,
+  sidecarStatus: sidecarStatusOptions,
 }: ImageStudioPageProps = {}): JSX.Element {
   const [client] = useState<DiffusionClient>(
     () => clientOverride ?? createIpcDiffusionClient(),
@@ -317,13 +329,17 @@ export function ImageStudioPage({
   const [models, setModels] = useState<readonly ListedModelDto[]>([
     FALLBACK_MODEL,
   ]);
+  // v2.17.0 T075 (NI-6): every listed model, so the ControlNet picker can
+  // offer the installed ControlNets that fit the selected model.
+  const [listedModels, setListedModels] = useState<readonly ListedModelDto[]>([]);
+  const [loraSource, setLoraSource] = useState<LoraSourceState>({ status: "loading" });
   const [selection, setSelection] = useState<SelectionSnapshot | null>(null);
   const userChangedModelRef = useRef(false);
   const [noneInstalled, setNoneInstalled] = useState(false);
   // v2.2.0 Phase 2 (2.2): distinguish "the backend is down" from "you have no
   // image models". The pre-v2.2.0 catch-all reported the latter for both.
   const [listFailure, setListFailure] = useState<string | null>(null);
-  const sidecar = useSidecarStatus();
+  const sidecar = useSidecarStatus(sidecarStatusOptions);
   // v2.2.0 Phase 4 (4.3): single-GPU switch policy. Classification happens
   // on SUBMIT only -- mounting this route must never change residency.
   const residency = useModelResidency({ rememberedPairs: residencyMemory });
@@ -375,7 +391,11 @@ export function ImageStudioPage({
   const [selectedModelId, setSelectedModelId] = useState<string>(
     FALLBACK_MODEL.id,
   );
-  const [values, setValues] = useState<PromptFormValues>(DEFAULT_FORM_VALUES);
+  const [values, setValues] = useState<PromptFormValues>(() => ({
+    ...DEFAULT_FORM_VALUES,
+    ...imageTierDefaults(diffusionTier, FALLBACK_MODEL.id),
+  }));
+  const defaultsEdited = useRef(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [splatPreviewId, setSplatPreviewId] = useState<string | null>(null);
   const lastStudioMessage = messages[messages.length - 1];
@@ -393,6 +413,12 @@ export function ImageStudioPage({
   }, []);
   const lastOutputRef = useRef<string | null>(null);
   const lastPngB64Ref = useRef<string | null>(null);
+  // v2.17.0 T114 (DF-317): what the current picture shows, in words, so a
+  // follow-up edit can describe the picture it wants instead of instructing.
+  // A turn's description becomes current only when its image arrives.
+  const lastDescriptionRef = useRef<string | null>(null);
+  const pendingDescriptions = useRef(new Map<string, string>());
+  const pendingNotes = useRef(new Map<string, string>());
   const modelsSourceRef =
     useRef<ImageStudioPageProps["modelsClient"]>(modelsClient);
   const [historyEpoch, setHistoryEpoch] = useState(0);
@@ -414,6 +440,12 @@ export function ImageStudioPage({
   const [askDialog, setAskDialog] = useState(() => askBeforeModelSwitch());
   const jobIdRef = useRef<string | null>(null);
   const [seededAttachment, setSeededAttachment] = useState<string | null>(null);
+  // v2.17.0 T077 (NI-8): a handed-over frame seeds the composer once per value.
+  useEffect(() => {
+    if (initialSourceImage && /^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(initialSourceImage)) {
+      setSeededAttachment(initialSourceImage);
+    }
+  }, [initialSourceImage]);
   const [formEpoch, setFormEpoch] = useState(0);
   /**
    * v2.4.8 follow-up (2026-09-08): the quick-control row edits the same
@@ -421,9 +453,14 @@ export function ImageStudioPage({
    * them (it is mounted with `initial`), so a quick edit bumps the epoch to
    * remount it. One source of truth, two places to edit it.
    */
-  const patchValues = useCallback((patch: Partial<PromptFormValues>): void => {
+  const patchValues = useCallback((patch: Partial<PromptFormValues>, userEdit = false): void => {
+    if (userEdit) defaultsEdited.current = true;
     setValues((prev) => ({ ...prev, ...patch }));
     setFormEpoch((n) => n + 1);
+  }, []);
+  const onFormChange = useCallback((next: PromptFormValues): void => {
+    defaultsEdited.current = true;
+    setValues(next);
   }, []);
 
   /**
@@ -450,12 +487,30 @@ export function ImageStudioPage({
    * operator's request. The controls themselves show the corrected values.
    */
   useEffect(() => {
-    const { patch, changed } = reconcileImageValues(values, imageCaps);
-    if (changed.length === 0) return;
-    patchValues(patch as Partial<PromptFormValues>);
+    if (!defaultsEdited.current) {
+      const next = { ...values, ...imageTierDefaults(diffusionTier, selectedModelId) };
+      const { patch } = reconcileImageValues(next, imageCaps);
+      patchValues({ ...next, ...patch });
+      return;
+    }
+    const reconciled = reconcileImageValues(values, imageCaps);
+    // DF-315: an edited sampler the new model does not offer falls back to
+    // that model's default instead of riding along (flow-dpm-solver on SDXL).
+    const samplerFits = imageCaps.samplers
+      .map(runtimeSampler)
+      .includes(runtimeSampler(values.sampler));
+    const fallbackSampler = samplerFits
+      ? undefined
+      : imageTierDefaults(diffusionTier, selectedModelId).sampler;
+    const patch: Partial<PromptFormValues> = {
+      ...reconciled.patch,
+      ...(fallbackSampler ? { sampler: fallbackSampler } : {}),
+    };
+    if (Object.keys(patch).length === 0) return;
+    patchValues(patch);
     // `values` is deliberately not a dependency: this reconciles on a MODEL
     // change, not on every keystroke the user makes in the same model.
-  }, [imageCaps]);
+  }, [imageCaps, diffusionTier]);
   const [queueJobs, setQueueJobs] = useState<readonly GenerationJob[]>([]);
   const [paintedMask, setPaintedMask] = useState<string | null>(null);
   const [pendingReplace, setPendingReplace] = useState<{
@@ -465,6 +520,19 @@ export function ImageStudioPage({
     candidates: readonly { label: string; maskPngBase64: string }[];
   } | null>(null);
   const [advancedOpen, setAdvancedOpen] = useState(false);
+  // v2.17.0 T075 (NI-6): re-list the installed LoRAs each time the settings
+  // open, so a file added since the last look appears without a restart.
+  useEffect(() => {
+    if (!advancedOpen) return;
+    let cancelled = false;
+    setLoraSource({ status: "loading" });
+    void fetchInstalledLoras().then((state) => {
+      if (!cancelled) setLoraSource(state);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [advancedOpen]);
   const outputs = useRef<Map<string, string>>(new Map()); // messageId -> raw png
   // v2.4.8 follow-up (2026-09-08): the merged progress per message. A liveness
   // heartbeat carries no stage and no counters, so writing an event straight to
@@ -504,6 +572,14 @@ export function ImageStudioPage({
   );
   const selectedModelName =
     models.find((m) => m.id === selectedModelId)?.displayName ?? selectedModelId;
+  const controlNetOptions = useMemo(
+    () =>
+      compatibleControlNets(
+        listedModels,
+        models.find((m) => m.id === selectedModelId),
+      ),
+    [listedModels, models, selectedModelId],
+  );
 
   // Load the installed image models for the selector (Phase 4 feed). Falls back
   // to a single default model when the sidecar is unavailable (dev/tests) so
@@ -522,6 +598,7 @@ export function ImageStudioPage({
           ownedIdSet(snap),
         ).filter((m) => !m.tags?.includes("utility"));
         if (cancelled) return;
+        setListedModels(all);
         setSelection(snap);
         const first = image[0];
         if (first) {
@@ -691,6 +768,16 @@ export function ImageStudioPage({
         lastPngB64Ref.current = lastRef?.toLowerCase().startsWith("data:")
           ? lastRef
           : null;
+        // DF-317: rebuild what the current picture shows from the requests
+        // that produced a saved image, in order.
+        let description: string | null = null;
+        turns.forEach((turn, index) => {
+          const reply = turns[index + 1];
+          if (turn.role === "user" && reply?.role === "assistant" && reply.mediaRef) {
+            description = nextImageDescription(description, turn.content);
+          }
+        });
+        lastDescriptionRef.current = description;
         const mapped = studioTurnsToChatMessages(turns, { outputExists });
         // v2.13.0: the webview cannot draw a raw disk path, and a failed draw
         // wipes the bubble. A saved image waits for its bytes from the sidecar
@@ -755,6 +842,7 @@ export function ImageStudioPage({
     setMessages([]);
     lastOutputRef.current = null;
     lastPngB64Ref.current = null;
+    lastDescriptionRef.current = null;
     setActiveSession(null);
     if (backendDown) return;
     try {
@@ -849,6 +937,12 @@ export function ImageStudioPage({
           }
           outputs.current.set(messageId, png);
           lastPngB64Ref.current = png;
+          // DF-317: this picture now shows what its request described.
+          const described = pendingDescriptions.current.get(messageId);
+          if (described !== undefined) lastDescriptionRef.current = described;
+          pendingDescriptions.current.delete(messageId);
+          const note = pendingNotes.current.get(messageId) ?? "";
+          pendingNotes.current.delete(messageId);
           patchMessage(messageId, {
             pending: false,
             progress: undefined,
@@ -856,14 +950,15 @@ export function ImageStudioPage({
             // v2.4.9: what the run actually cost, shown in brackets after the
             // timestamp. Measured, never the up-front estimate.
             generationSeconds: elapsedSecondsSince(activeJob?.startedAtMs),
+            ...(note ? { content: note } : {}),
           });
           const pathRef = event.outputPath?.trim() ?? "";
           if (isUsablePathRef(pathRef)) {
             lastOutputRef.current = pathRef;
-            persistTurn({ role: "assistant", content: "", mediaRef: pathRef, messageId });
+            persistTurn({ role: "assistant", content: note, mediaRef: pathRef, messageId });
           } else {
             lastOutputRef.current = `data:image/png;base64,${png}`;
-            persistTurn({ role: "assistant", content: "" });
+            persistTurn({ role: "assistant", content: note });
           }
           if (mediaRetryRef.current?.assistantId === messageId) {
             mediaRetryRef.current = null;
@@ -872,14 +967,25 @@ export function ImageStudioPage({
           done = true;
           outputs.current.delete(messageId);
           const runtimeMessage = event.message ?? "unknown error";
-          if (isMediaRuntimeFailure(runtimeMessage)) {
+          // v2.17.0 T076 (DF-92): a typed kind decides whether a runtime
+          // repair can help; an untyped error falls back to the prose check.
+          if (needsMediaRuntimeRepair(runtimeMessage, event.errorKind)) {
+            // v2.17.0 T114 (DF-312): the installed runtime can report "ready"
+            // while a job is refused (for example a CPU-only torch build); no
+            // repair card then exists, so the reason is shown and saved, as
+            // the Videos page already does.
             void mediaRuntimeClient.status().then((state) => {
+              const recovery = imageRecoveryState(state);
               patchMessage(messageId, {
                 pending: false,
                 progress: undefined,
                 media: undefined,
-                content: "",
-                mediaRecovery: imageRecoveryState(state),
+                content: recovery ? "" : `Generation failed: ${runtimeMessage}`,
+                mediaRecovery: recovery,
+              });
+              persistTurn({
+                role: "assistant",
+                content: recovery?.message ?? `Generation failed: ${runtimeMessage}`,
               });
             });
             continue;
@@ -894,6 +1000,18 @@ export function ImageStudioPage({
             role: "assistant",
             content: `Generation failed: ${event.message ?? "unknown error"}`,
           });
+        } else if (event.kind === "cancelled") {
+          // v2.17.0 T076: a cancel from the queue bar, another page or the
+          // agent ends the bubble instead of leaving it waiting.
+          done = true;
+          outputs.current.delete(messageId);
+          patchMessage(messageId, {
+            pending: false,
+            progress: undefined,
+            media: undefined,
+            content: "Generation cancelled.",
+          });
+          persistTurn({ role: "assistant", content: "Generation cancelled." });
         }
       }
       return { done };
@@ -919,6 +1037,9 @@ export function ImageStudioPage({
     job: activeJob,
     intervalMs: drainIntervalMs,
     drain: (job) => client.drainEvents(job.jobId),
+    // v2.17.0 T076 (DF-180): the native channel when the client has one.
+    stream: (job) => bindJobStream(client.streamEvents, job.jobId),
+    isTerminal: (event) => event.kind !== "progress",
     apply: (events, job) => {
       jobSessionRef.current = job.sessionId;
       jobIdRef.current = job.jobId;
@@ -939,14 +1060,22 @@ export function ImageStudioPage({
 
   useEffect(() => {
     let cancelled = false;
+    // v2.17.0 T114 (DF-316): one list request at a time. A reply slower than
+    // the interval used to start another request on every tick.
+    let inFlight = false;
     const timer = setInterval(
       () => {
+        if (inFlight) return;
+        inFlight = true;
         void queueClient
           .list()
           .then((jobs) => {
             if (!cancelled) setQueueJobs(jobs);
           })
-          .catch(() => undefined);
+          .catch(() => undefined)
+          .finally(() => {
+            inFlight = false;
+          });
       },
       Math.max(drainIntervalMs, 200),
     );
@@ -962,10 +1091,13 @@ export function ImageStudioPage({
       if (!isMediaRuntimeFailure(message)) return false;
       try {
         const state = await mediaRuntimeClient.status();
+        // v2.17.0 T114 (DF-312): a status that still reads "ready" yields no
+        // repair card; keep the job's own reason instead of an empty reply.
+        const recovery = imageRecoveryState(state);
         patchMessage(assistantId, {
           pending: false,
-          content: "",
-          mediaRecovery: imageRecoveryState(state),
+          content: recovery ? "" : `Generation failed: ${message}`,
+          mediaRecovery: recovery,
         });
       } catch {
         patchMessage(assistantId, {
@@ -996,9 +1128,14 @@ export function ImageStudioPage({
       // keeps a chat model resident for minutes after its last reply). Ask
       // before taking it. Either answer settles the GPU question, so the
       // residency policy below then only checks that the model is installed.
+      // v2.17.0 T114 (DF-314): decide on the scheduler as it is now, not on
+      // the last 2 s poll, which can still name the job that just finished.
+      const schedulerJob = residencyApproved
+        ? activeSchedulerJob
+        : await currentSchedulerJob(activeSchedulerJob);
       if (!busyApproved && !residencyApproved && askBeforeModelSwitch()) {
         const holder = await resolveGpuHolder({
-          active: activeSchedulerJob,
+          active: schedulerJob,
           targetModelId: selectedModelId,
           nameFor: (id) => models.find((m) => m.id === id)?.displayName ?? id,
         });
@@ -1019,9 +1156,9 @@ export function ImageStudioPage({
           targetModelId: selectedModelId,
           targetVramGB: modelVramEstimate(selected?.vramGB),
           requestingModule: "image",
-          resident: residentModelsFromScheduler(activeSchedulerJob),
+          resident: await residentModelsForSwitch(schedulerJob, selectedModelId),
           freeVramGB: hostVramFreeGB ?? null,
-          activeJob: busyContextFromScheduler(activeSchedulerJob),
+          activeJob: busyContextFromScheduler(schedulerJob),
           installed: Boolean(selected?.installed),
         });
         if (verdict.kind === "confirm" && !busyApproved) {
@@ -1053,7 +1190,10 @@ export function ImageStudioPage({
       const replace = parseReplaceIntent(text);
       const objectEdit = Boolean(replace && usesSegment(replace));
       const restyle = replace?.scope === "image";
-      if (restyle && attachments.length === 0 && !implicitSource) {
+      // DF-317: "restyle it as a watercolor painting" is a style change of the
+      // current picture, not a fresh prompt.
+      const style = parseStyleIntent(text);
+      if ((restyle || style) && attachments.length === 0 && !implicitSource) {
         const userMsg: ChatMessage = {
           id: nextId("user"),
           role: "user",
@@ -1160,21 +1300,42 @@ export function ImageStudioPage({
         attachments: [...attachments],
       };
 
+      // DF-317: the picture this turn should produce, in words. A color or
+      // style change is prompted with it; the description becomes current
+      // when the image arrives.
+      const description = nextImageDescription(lastDescriptionRef.current, text, {
+        fresh: intent.mode === "txt2img",
+      });
+      pendingDescriptions.current.set(assistantId, description);
+      const recolor = replace?.action === "recolor";
+      const segmentSource = attachments[0] ?? implicitSource;
+      // DF-317 (owner decision 2026-11-29): a whole-subject color change
+      // repaints only that subject when SAM2 is installed; without it the
+      // whole picture is edited and the reply says the color may be partial.
+      const sam2Installed = listedModels.some(
+        (model) => model.id === SAM2_MODEL_ID && model.installed,
+      );
+      const maskedRecolor = Boolean(restyle && recolor && sam2Installed && segmentSource);
+      if (restyle && recolor && !maskedRecolor && replace) {
+        pendingNotes.current.set(
+          assistantId,
+          `Recolored across the whole picture, so the ${replace.object} may be only partly ${replace.replacement ?? "recolored"}. Install ${SAM2_MODEL_ID} in Settings > Models to repaint just the ${replace.object}.`,
+        );
+      }
       const base = valuesToBaseRequest(values, {
         prompt:
-          restyle && replace
-            ? restylePromptFor(replace)
+          style || (replace && recolor)
+            ? description
             : objectEdit && replace
               ? inpaintPromptFor(replace)
               : intent.prompt,
         modelId: selectedModelId,
       }) as unknown as Parameters<DiffusionClient["txt2img"]>[0];
-      const segmentSource = attachments[0] ?? implicitSource;
       const followUpImg2img =
         Boolean(implicitSource) && attachments.length === 0;
 
       try {
-        if (objectEdit && replace && segmentSource) {
+        if ((objectEdit || maskedRecolor) && replace && segmentSource) {
           const sourceImage = stripToRawImageBytes(segmentSource);
           const seg = await client.segment({
             sourceImage,
@@ -1234,14 +1395,17 @@ export function ImageStudioPage({
         // Previously it depended on `intent.mode`, which is inferred from the
         // presence of a source and knows nothing about restyle; any path that
         // produced "txt2img" silently reprinted the original prompt instead.
+        // DF-317: a style change ("restyle it as ...") is decided here too,
+        // with a descriptive prompt and the style strength.
         const restylePlan =
-          restyle && replace
+          (restyle && replace) || style
             ? planRestyleRequest({
-                restylePrompt: restylePromptFor(replace),
+                restylePrompt: description,
                 sourceImage: attachments[0] ?? implicitSource,
+                ...(style && !restyle ? { strength: STYLE_IMG2IMG_STRENGTH } : {}),
               })
             : null;
-        if (restyle && !restylePlan) {
+        if ((restyle || style) && !restylePlan) {
           patchMessage(assistantId, {
             pending: false,
             content: MISSING_RESTYLE_SOURCE_TEXT,
@@ -1339,6 +1503,7 @@ export function ImageStudioPage({
       markMediaRuntimeFailure,
       stickNow,
       studioClient,
+      listedModels,
     ],
   );
 
@@ -1631,6 +1796,7 @@ export function ImageStudioPage({
           setSeededAttachment(null);
           lastOutputRef.current = null;
           lastPngB64Ref.current = null;
+          lastDescriptionRef.current = null;
           pendingPromptRef.current = { text: "", attachments: [] };
           setFormEpoch((value) => value + 1);
         }}
@@ -1793,7 +1959,7 @@ export function ImageStudioPage({
                         (candidate) => candidate.value === e.target.value,
                       );
                       if (!option) return;
-                      patchValues({ width: option.width, height: option.height });
+                      patchValues({ width: option.width, height: option.height }, true);
                     }}
                   >
                     {imageCaps.resolutions.map((option) => (
@@ -1812,7 +1978,7 @@ export function ImageStudioPage({
                     step={imageCaps.dimension.step ?? 8}
                     value={String(values.width)}
                     disabled={isGenerating}
-                    onChange={(v) => patchValues({ width: Number(v) })}
+                    onChange={(v) => patchValues({ width: Number(v) }, true)}
                   />
                 </StudioInlineControl>
                 <StudioInlineControl label="H" width="5.5rem">
@@ -1824,7 +1990,7 @@ export function ImageStudioPage({
                     step={imageCaps.dimension.step ?? 8}
                     value={String(values.height)}
                     disabled={isGenerating}
-                    onChange={(v) => patchValues({ height: Number(v) })}
+                    onChange={(v) => patchValues({ height: Number(v) }, true)}
                   />
                 </StudioInlineControl>
                 <StudioInlineControl
@@ -1842,7 +2008,7 @@ export function ImageStudioPage({
                     testId="image-quick-fast-preview"
                     checked={values.fastPreview && imageCaps.supportsFastPreview}
                     disabled={isGenerating || !imageCaps.supportsFastPreview}
-                    onChange={(on) => patchValues({ fastPreview: on })}
+                    onChange={(on) => patchValues({ fastPreview: on }, true)}
                     label="1-step"
                   />
                 </StudioInlineControl>
@@ -1859,8 +2025,9 @@ export function ImageStudioPage({
               ownedIds={ownedIdSet(selection)}
               onChange={(nextModelId) => {
                 userChangedModelRef.current = true;
+                // v2.17.0 T114 (DF-315): picking a model is not a settings
+                // edit; untouched steps and sampler follow the new model.
                 setSelectedModelId(nextModelId);
-                writeFavorite("image", nextModelId);
               }}
               onGetMoreModels={onGetMoreModels}
               disabled={isGenerating}
@@ -1875,9 +2042,15 @@ export function ImageStudioPage({
                   id: m.id,
                   displayName: m.displayName,
                 }))}
-                availableLoras={DEFAULT_LORAS}
-                availableControlNets={DEFAULT_CONTROLNETS}
-                onChange={setValues}
+                availableLoras={loraSource.status === "ready" ? loraSource.loras : []}
+                availableControlNets={controlNetOptions}
+                loraNotice={loraNotice(loraSource)}
+                controlNetNotice={controlNetNotice(
+                  controlNetOptions,
+                  listFailure,
+                  selectedModelName,
+                )}
+                onChange={onFormChange}
                 disabled={isGenerating}
                 diffusionTier={diffusionTier}
               />

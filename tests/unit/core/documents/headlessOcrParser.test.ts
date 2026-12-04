@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   DOCUMENT_PARSER_BUSY,
   createHeadlessOcrParser,
+  describeParsedPages,
 } from "../../../../core/documents/headlessOcrParser.js";
 import { OcrParseManager, resetOcrJobIdFactory, setOcrJobIdFactory } from "../../../../core/documents/OcrParseManager.js";
 import { InMemoryOcrRuntime } from "../../../../core/documents/OcrRuntimeClient.js";
@@ -103,5 +104,41 @@ describe("createHeadlessOcrParser", () => {
     await expect(parser.parse("QkJC")).rejects.toThrow(DOCUMENT_PARSER_BUSY);
     release();
     await expect(first).resolves.toMatchObject({ text: "hello" });
+  });
+});
+
+// v2.17.0 T093 (DF-147): the true total travels beside the parsed count.
+describe("page totals", () => {
+  const pages = (n: number) => Array.from({ length: n }, (_, index) => ({ index, text: `p${index}` }));
+
+  it("carries the runtime total and marks a capped parse as partial", async () => {
+    runtime.setResponse("parse", okEnvelope({ pageCount: 5, pages: pages(5), totalPages: 230, truncated: true }));
+    const parser = createHeadlessOcrParser(new OcrParseManager(runtime), { pollMs: 0 });
+    const result = await parser.parse("QUFB", { maxPages: 5 });
+    expect(result).toMatchObject({ pageCount: 5, pagesParsed: 5, totalPages: 230, partial: true });
+    expect(describeParsedPages(result)).toBe("5 of 230 page(s); truncated at the page cap");
+  });
+
+  it("is exact when the whole document fits the cap", async () => {
+    runtime.setResponse("parse", okEnvelope({ pageCount: 3, pages: pages(3), totalPages: 3, truncated: false }));
+    const parser = createHeadlessOcrParser(new OcrParseManager(runtime), { pollMs: 0 });
+    // Reaching the requested cap is not truncation once the total is known.
+    const result = await parser.parse("QUFB", { maxPages: 3 });
+    expect(result).toMatchObject({ totalPages: 3, partial: false });
+    expect(describeParsedPages(result)).toBe("3 page(s)");
+  });
+
+  it("keeps an unknown total unknown and falls back to the cap heuristic", async () => {
+    runtime.setResponse("parse", okEnvelope({ pageCount: 2, pages: pages(2), totalPages: null }));
+    const parser = createHeadlessOcrParser(new OcrParseManager(runtime), { pollMs: 0 });
+    const result = await parser.parse("QUFB", { maxPages: 2 });
+    expect(result).toMatchObject({ totalPages: null, partial: true });
+    expect(describeParsedPages(result)).toBe("2 page(s); may be truncated at the page cap");
+  });
+
+  it("treats a malformed total from the runtime as unknown", async () => {
+    runtime.setResponse("parse", okEnvelope({ totalPages: -4, truncated: "yes" }));
+    const parser = createHeadlessOcrParser(new OcrParseManager(runtime), { pollMs: 0 });
+    expect(await parser.parse("QUFB")).toMatchObject({ totalPages: null, partial: false });
   });
 });

@@ -116,7 +116,7 @@
       "region": "readme:featured-capabilities",
       "description": "Working / episodic / semantic / graph layers with per-tier half-lives and a scope-aware retriever.",
       "status": "shipped",
-      "evidence": "src/storage/MemorySubsystem.ts",
+      "evidence": "modules/coding/storage/MemorySubsystem.ts",
       "testedAt": "2026-09-10",
       "verificationCommand": "npm run test -- tests/unit/storage/MemorySubsystem.test.ts"
     },

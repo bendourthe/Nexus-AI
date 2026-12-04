@@ -10,7 +10,7 @@
 
 import { describe, it, expect, vi } from "vitest";
 import { ChatMessageRouter } from "../../../src/panels/ChatMessageRouter.js";
-import { ConfirmationGate } from "../../../src/tools/ConfirmationGate.js";
+import { ConfirmationGate } from "../../../modules/coding/tools/ConfirmationGate.js";
 import type {
   ChatMessageRouterDeps,
 } from "../../../src/panels/ChatMessageRouter.js";

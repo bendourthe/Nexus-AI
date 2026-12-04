@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { escapeLikePattern } from "../../../src/storage/likeEscape.js";
+import { escapeLikePattern } from "../../../modules/coding/storage/likeEscape.js";
 
 describe("escapeLikePattern", () => {
   it("escapes the LIKE wildcards", () => {

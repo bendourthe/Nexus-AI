@@ -213,12 +213,19 @@ export class ContextCompactor {
     // away. `afterTokens` is the conversation budget the pipeline targets (the
     // post-compaction count is not yet known at this point). The bus is
     // fire-and-forget: this emit can neither block nor delay the compaction.
-    this._hookBus?.emit({
-      kind: "lifecycle.context.preCompact",
-      sessionId: this._manager.sessionId ?? "",
-      beforeTokens: tokensBefore,
-      afterTokens: budget.conversationBudget,
-    });
+    // v2.17.0 T044 (DF-210): an unsaved conversation has no session id yet;
+    // use its conversation id so the checkpoint is keyed to a real id, and
+    // skip the event only when neither exists (an empty id made the WIP hook
+    // write `checkpoints/.json`).
+    const compactSessionId = this._manager.sessionId ?? this._manager.getHistory()[0]?.id ?? "";
+    if (compactSessionId) {
+      this._hookBus?.emit({
+        kind: "lifecycle.context.preCompact",
+        sessionId: compactSessionId,
+        beforeTokens: tokensBefore,
+        afterTokens: budget.conversationBudget,
+      });
+    }
 
     // v0.7.0 Phase 3: deduplication + purge-errors run BEFORE the v0.6.0
     // strategies. Both are no-ops when there is nothing to compress, so the

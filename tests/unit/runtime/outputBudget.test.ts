@@ -153,6 +153,7 @@ describe("headless document tools size output from the room left", () => {
 
   function tools(): HeadlessTool[] {
     return createHeadlessTools({
+      guards: { confirm: async () => true },
       parseDocumentEnabled: true,
       documentContextTokens: () => WINDOW,
       documentParser: {
@@ -186,6 +187,7 @@ describe("headless document tools size output from the room left", () => {
   it("caps parse_document at the default fixed share when the host does not know the window or usage", async () => {
     writeFileSync(join(workdir, "scan.pdf"), "%PDF-1.7 fake");
     const set = createHeadlessTools({
+      guards: { confirm: async () => true },
       parseDocumentEnabled: true,
       documentParser: { parse: async () => ({ engine: "rapidocr", text: parsedText, markdown: null, pageCount: 3 }) },
     });

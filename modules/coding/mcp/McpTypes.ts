@@ -1,4 +1,4 @@
-import type { McpToolName } from "../../../src/tools/types.js";
+import type { McpToolName } from "../tools/types.js";
 
 /** Configuration for a single MCP server, typically read from mcp.json. */
 export interface McpServerConfig {
@@ -23,6 +23,10 @@ export interface McpToolInfo {
   readonly qualifiedName: McpToolName;
   readonly description: string;
   readonly inputSchema: Record<string, unknown>;
+  /** v2.17.0 T006: SHA-256 of the server-reported descriptor (see mcpDescriptor.ts). */
+  readonly descriptorSha256?: string;
+  /** v2.17.0 T006: the server-reported `annotations.readOnlyHint` (untrusted unless pinned). */
+  readonly readOnlyHint?: boolean;
 }
 
 export type McpConnectionStatus = "disconnected" | "connecting" | "connected" | "error";

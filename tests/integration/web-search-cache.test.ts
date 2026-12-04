@@ -12,8 +12,8 @@ vi.mock("node:dns/promises", () => ({
   lookup: vi.fn(async () => [{ address: "93.184.216.34", family: 4 }]),
 }));
 
-import { WebSearchTool } from "../../src/tools/handlers/webSearch.js";
-import { WebResponseCache } from "../../src/tools/handlers/webCache.js";
+import { WebSearchTool } from "../../modules/coding/tools/handlers/webSearch.js";
+import { WebResponseCache } from "../../modules/coding/tools/handlers/webCache.js";
 import { mockOf } from "../helpers/factories.js";
 
 const DUCKDUCKGO_HTML = `

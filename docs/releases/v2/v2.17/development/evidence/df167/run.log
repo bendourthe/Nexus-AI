@@ -1,0 +1,7 @@
+2026-11-27T06:58:17Z frozen 8629bb54cb1d70969704b8b8fdca5337d8d2b0125c3025841a681fc554177970 *docs/releases/v2/v2.17/development/evidence/df167/sampler.json 880fe1ee125998c7673165bf1164458aa0428941c441a0f77768cb7aa97bf859 *docs/releases/v2/v2.17/development/evidence/df167/probe-golden.mjs 0dea511283ad7cbd1494ed759e4ef1dc47da80fbd743f8fe5b055fa9231b7d1b *out/modules/coding/runtime/HeadlessAgentDriver.js b09e6ebe08f3501fd5fcfd78390e21c37cc6ac2b4501433399e66590007f7bb9 *out/modules/coding/runtime/workspaceApproval.js 
+2026-11-27T06:58:17Z begin gemma4:latest gemma4-xml
+2026-11-27T06:58:57Z end gemma4:latest exit=0 seconds=40
+2026-11-27T06:58:57Z begin llama3.2:3b llama3-json
+2026-11-27T06:59:03Z end llama3.2:3b exit=0 seconds=6
+2026-11-27T06:59:03Z begin qwen2.5-coder:14b qwen-json
+2026-11-27T06:59:18Z end qwen2.5-coder:14b exit=0 seconds=14

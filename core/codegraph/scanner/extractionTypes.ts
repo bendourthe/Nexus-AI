@@ -25,7 +25,17 @@ export interface ExtractedCall {
   readonly line: number;
 }
 
+/** v2.17.0 T038: which extractor produced a result, so fallback is visible. */
+export type ExtractorKind = "tree-sitter" | "regex";
+
+/** Why the shared boundary used the regex extractor instead of Tree-sitter. */
+export type ExtractorFallbackReason = "grammar-unavailable" | "parse-error";
+
 export interface ExtractionResult {
   readonly symbols: readonly ExtractedSymbol[];
   readonly calls: readonly ExtractedCall[];
+  /** Set by `extractSymbols`; direct extractor calls may omit it. */
+  readonly extractor?: ExtractorKind;
+  /** Present only when `extractor` is `regex` because Tree-sitter could not run. */
+  readonly fallbackReason?: ExtractorFallbackReason;
 }

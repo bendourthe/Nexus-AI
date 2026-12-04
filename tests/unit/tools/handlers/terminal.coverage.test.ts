@@ -5,7 +5,7 @@ import {
   isBlocked,
   findBlockedPattern,
   BLOCKED_PATTERNS,
-} from "../../../../src/tools/handlers/terminal.js";
+} from "../../../../modules/coding/tools/handlers/terminal.js";
 
 // Targeted regression tests for v0.7.0 known-gaps Section 4.3 (128
 // surviving mutants in terminal.ts after the v0.6.0 focused Stryker

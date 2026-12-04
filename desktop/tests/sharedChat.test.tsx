@@ -147,6 +147,20 @@ describe("<MessageBubble>", () => {
     render(<MessageBubble message={msg} />);
     expect(screen.getByTestId("tool-card-c1")).toBeInTheDocument();
   });
+
+  // v2.17.0 T051 (DF-84): cross-model progress lines render on the card.
+  it("renders progress lines on a running tool card", () => {
+    const msg: ChatMessage = {
+      id: "m1",
+      role: "assistant",
+      content: "x",
+      toolCards: [{ callId: "c1", name: "generate_image", args: "{}", result: null, status: "running", progress: ["Generating with sana-1.6b-1024", "Step 3 of 14"] }],
+    };
+    render(<MessageBubble message={msg} />);
+    const list = screen.getByTestId("tool-card-progress-c1");
+    expect(list.textContent).toContain("Generating with sana-1.6b-1024");
+    expect(list.textContent).toContain("Step 3 of 14");
+  });
 });
 
 describe("<MessageList>", () => {

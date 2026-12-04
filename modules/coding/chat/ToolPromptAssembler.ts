@@ -1,5 +1,5 @@
-import type { DynamicToolMetadata, ToolMetadata } from "../../../src/tools/ToolCatalog.js";
-import type { ToolName } from "../../../src/tools/types.js";
+import type { DynamicToolMetadata, ToolMetadata } from "../tools/ToolCatalog.js";
+import type { ToolName } from "../tools/types.js";
 import { countTokens } from "../config/PromptBudget.js";
 
 /**

@@ -1,0 +1,305 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-06T03:43:52.911Z",
+  "task": "T028",
+  "requirements": [
+    "DF-215"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "Bounded semantic-only live memory transfer through the canonical persistent store with explicit partiality, mutation authorization, exact scope, collision/revision checks, atomic audit coupling and shared path confinement."
+    },
+    "qualification": {
+      "state": "local-boundaries-observed",
+      "owner": "T112",
+      "finalByteOwner": "T131",
+      "scope": "Actual SQLite stores/restart/rollback/cache controls and compiled standalone CLI in 17 separate invocations. Installed application and final-artifact qualification remain OPEN."
+    },
+    "originalAcceptance": {
+      "state": "OPEN",
+      "assignments": [
+        {
+          "address": "DF-215#predicate-1",
+          "implementationOwner": "T028",
+          "qualificationOwner": "T112",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-215#predicate-2",
+          "implementationOwner": "T028",
+          "qualificationOwner": "T112",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-215#predicate-3",
+          "implementationOwner": "T028",
+          "qualificationOwner": "T112",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-215#predicate-4",
+          "implementationOwner": "T028",
+          "qualificationOwner": "T112",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-215#predicate-5",
+          "implementationOwner": "T028",
+          "qualificationOwner": "T112",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        }
+      ]
+    }
+  },
+  "source": {
+    "head": "0ae0908d880bb4ae44ada2abb08fedd37cc97059",
+    "uncommittedSource": true,
+    "files": [
+      {
+        "path": "bin/nexus.mjs",
+        "sha256": "ebd3593f8aba95c2ae92b4ccb54b4202969a0f1fbd2003b07cb68e85e9247f47"
+      },
+      {
+        "path": "core/memory/MemoryTransfer.ts",
+        "sha256": "9f2e78b6a34b95bb22a5aaca0e68ac10028744d4c2faa64ac321134eddcf9825"
+      },
+      {
+        "path": "core/storage/pathBoundary.ts",
+        "sha256": "4763165eddcfbc5088a031b9ef21f0396c55bb30148e440f87203cbbbb26bfc1"
+      },
+      {
+        "path": "src/tools/handlers/pathGuard.ts",
+        "sha256": "3f16ed7784749e1afe652143c4508465750d0c27823a1610f5f81c32437bf94d"
+      },
+      {
+        "path": "src/storage/MemoryTransferStore.ts",
+        "sha256": "e9560224036dcec2d82b4debafdbfca5e247c86ee9360fa2450c482fee2b0eeb"
+      },
+      {
+        "path": "src/storage/MemoryStore.ts",
+        "sha256": "7f92ab19b4de35eab9174aa686f5af84f7ed3ead1a4cd81e7445374b57eeaf8d"
+      },
+      {
+        "path": "tests/integration/memory/live-memory-transfer.test.ts",
+        "sha256": "596d3c8c87e7fe08129695f262806a9e96a0e7eecce0c5aa75180e1a0a231a35"
+      },
+      {
+        "path": "docs/reference/memory-transfer.md",
+        "sha256": "408bd53fa45cc2958e0883d33dbd0e78c636d0b6c0ea7fa2f6ed90107cef1c19"
+      },
+      {
+        "path": "docs/reference/cli/memory.md",
+        "sha256": "0cf49813f3c35afd466f13c9e86dc36230eed1a97b466d3939f3433fb8505d1f"
+      }
+    ],
+    "observedExecutables": [
+      {
+        "path": "C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\bin\\nexus.mjs",
+        "sha256": "ebd3593f8aba95c2ae92b4ccb54b4202969a0f1fbd2003b07cb68e85e9247f47"
+      },
+      {
+        "path": "C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\out\\src\\storage\\MemoryStore.js",
+        "sha256": "ff6018a40d3d4fab2980ab9df2226b7456154a6366bca9d0878087858d91b920"
+      },
+      {
+        "path": "C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\out\\src\\storage\\MemoryTransferStore.js",
+        "sha256": "ebdd59f3c4872bd49d3f158400c5b8a5ea115360bc992f3f1ba9ce387809c5ca"
+      },
+      {
+        "path": "C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\out\\core\\memory\\MemoryTransfer.js",
+        "sha256": "58feb2ee10448276bfe596a7958c8ba6e6c095f09ada89cbbce3166dbcb2f80a"
+      },
+      {
+        "path": "C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\out\\core\\storage\\pathBoundary.js",
+        "sha256": "0aa75abbf4291a4d3adc2b7df1f9b481d7ac4b669e8cfdef6e9b198ac961b9af"
+      },
+      {
+        "path": "C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\node_modules\\better-sqlite3\\build\\Release\\better_sqlite3.node",
+        "sha256": "e75b8c024a85179d8e0e51203a8b8867916e9a51327ce3953db5f8483cc9a91e"
+      }
+    ],
+    "node": {
+      "path": "C:\\Program Files\\nodejs\\node.exe",
+      "version": "v24.13.0",
+      "modules": "137",
+      "sha256": "d14ba95cdce1ef7dc9ad3ac74949ca5db38b27378ee30f30a23cf26f9e875a11"
+    }
+  },
+  "contract": {
+    "schemaVersion": 1,
+    "kind": "nexus-memory-transfer",
+    "partial": true,
+    "includedTiers": [
+      "semantic"
+    ],
+    "excludedTiers": [
+      "working",
+      "episodic",
+      "graph"
+    ],
+    "vectorEncoding": "float64-le",
+    "provenanceTrust": "unverified-assertions",
+    "maxBytes": 33554432,
+    "maxRows": 10000,
+    "maxContentCharacters": 65536,
+    "maxVectorDimensions": 65536,
+    "scope": "One exact explicit scope, including root as null; import cannot remap or widen it.",
+    "collisions": "Duplicate file IDs or an existing ID anywhere in the destination are rejected. No merge or overwrite.",
+    "vectors": "Canonical base64 and exact Float64 storage bytes, matching header/destination dimensions; values must remain finite in the current Float32 retrieval representation.",
+    "claims": "Historical lifecycle/source claims remain archived in existing source-provenance JSON and re-exported as assertions. Effective source is llm_extracted with confidence zero; lifecycle records the actual import. Local corroboration starts at one, while claimedCorroborationCount preserves historical count without granting local fact-tier authority."
+  },
+  "implementation": {
+    "owner": "MemoryTransferStore takes the existing MemoryStore connection and MemoryScopeState. It opens no second database and performs no embedding/model call.",
+    "atomicity": "Validate the complete bounded bundle, explicit scope, all ID collisions, dimensions and captured scope revision before inserts. Canonical commit includes all row inserts, read/write audit coupling and one revision change; actual SQLite audit failure rolls back rows/audits/revision. Empty batches do not change revision. Retrieval caches invalidate only after successful commit.",
+    "authorization": "Live import previews by default. --apply requires ordinary operator confirmation; --apply --yes is explicit unattended authorization. The store requires authorized=true and the captured version. Noninteractive --apply without --yes refuses. File/schema/scope validation precedes opening the canonical destination.",
+    "paths": "The pre-existing symlink-aware path checks now live in an editor-free shared core helper, with the original editor wrapper retaining its workspace semantics. CLI inputs and outputs use that same realpath boundary beneath the profile exports directory. Input reads stop at the byte bound. Export flushes a private unique temporary file and publishes a hard link that cannot replace an existing destination.",
+    "replay": "Default CLI export/import uses live canonical memory. Explicit export --source and import --replay retain forensic legacy JSONL with bounded paths/bytes, explicit replay results and no live corpus writes. Replay cannot accept live mutation authorization flags.",
+    "errors": "Malformed transfer JSON, schema and ID collision errors omit untrusted input values. Missing live databases and unavailable native SQLite dependencies fail concretely without empty-profile creation or replay fallback."
+  },
+  "verification": {
+    "rootAffected": {
+      "passed": 183,
+      "failed": 0,
+      "skipped": 0,
+      "report": {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t028-root-final.json",
+        "sha256": "7c0bac71ff4151eeb9f085f7cf00344176a65dde89d526322ceed2be3b142d8f"
+      }
+    },
+    "desktopAffected": {
+      "passed": 37,
+      "failed": 0,
+      "skipped": 0,
+      "report": {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t028-desktop-affected.json",
+        "sha256": "45604c45e2dd58e7c17c265481ffe6f49cce04f4e03d97ad0911acbb0956c4be"
+      }
+    },
+    "actualCompiledCli": {
+      "receipt": {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t028-live-transfer-receipt-v2.json",
+        "sha256": "c072ad2a1433691f3ca95c177a469ff837370b3a8e31226439d55c296c2736e3"
+      },
+      "controls": [
+        "Compiled CLI exports exactly project-a from an actual four-row canonical SQLite store, with semantic-only partiality and exact Float64 bytes declared",
+        "Existing export destination is refused and its complete bytes remain unchanged",
+        "Default preview, noninteractive confirmation refusal and mismatched explicit destination leave rows, audit history and revisions unchanged",
+        "Authorized import persists original IDs/text/vector/timestamps/scope through separate CLI restarts and real FTS retrieval; original verified/corroboration claims remain archived while effective source confidence is zero and local corroboration starts at one",
+        "Duplicate IDs, malformed private input and cross-scope hostile rows fail before any durable destination row, audit or revision change; parse errors omit input text",
+        "Oversized input and disabled native SQLite addons return concrete errors with no destination changes or replay fallback",
+        "Actual Windows junction escape and outside export path are refused by the shared realpath boundary",
+        "Explicit legacy export/import replay declares its mode and does not read or mutate the live memory corpus",
+        "Missing canonical database is an error and does not create an empty profile database"
+      ],
+      "commands": 17,
+      "source": {
+        "database": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-transfer-live-In9K2D\\source\\memory.db",
+        "sha256": "ff3e6554d39e9a384472fb829b81d0c98593f33ddf657975907145b87d96ef38",
+        "corpus": "Four controlled rows in three exact scopes; numerical vectors and historical tool_verified/corroboration metadata are explicit test inputs, not real-model or tool-verification claims."
+      },
+      "destination": {
+        "database": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-transfer-live-In9K2D\\destination\\memory.db",
+        "sha256": "0c8af692526dab7635b2089586dab757186186d7d18c3c1191baf4c13d19c3ea",
+        "state": {
+          "rows": [
+            {
+              "id": "2efd6a04-bd9a-4f78-8889-2ae9a34a3574",
+              "scope_id": "project-a",
+              "corroboration_count": 1
+            },
+            {
+              "id": "89ba8375-9e3c-4457-9d28-a779dd776a5d",
+              "scope_id": "project-a",
+              "corroboration_count": 1
+            }
+          ],
+          "revisions": [
+            {
+              "scope_key": "project-a",
+              "layer": "semantic",
+              "generation": 0,
+              "revision": 1
+            }
+          ],
+          "audit": {
+            "count": 6
+          }
+        }
+      },
+      "transfer": {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-transfer-live-In9K2D\\source\\exports\\selected.jsonl",
+        "sha256": "711f96cf9a2b30ed833ac4f8916ff8c1ac20a8395b2b685064345aac394ffcc2",
+        "header": {
+          "kind": "nexus-memory-transfer",
+          "schemaVersion": 1,
+          "partial": true,
+          "includedTiers": [
+            "semantic"
+          ],
+          "excludedTiers": [
+            "working",
+            "episodic",
+            "graph"
+          ],
+          "provenanceTrust": "unverified-assertions",
+          "vectorEncoding": "float64-le",
+          "scopeId": "project-a",
+          "exportedAt": 1793936462798,
+          "rowCount": 2,
+          "vectorDimensions": 2
+        }
+      },
+      "roundtrip": {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-transfer-live-In9K2D\\destination\\exports\\after-restart.jsonl",
+        "sha256": "a234e7b519d1c1ac7b1d74f6349bede65e1176c1cfe2e39ef3deab7cf8398158",
+        "header": {
+          "kind": "nexus-memory-transfer",
+          "schemaVersion": 1,
+          "partial": true,
+          "includedTiers": [
+            "semantic"
+          ],
+          "excludedTiers": [
+            "working",
+            "episodic",
+            "graph"
+          ],
+          "provenanceTrust": "unverified-assertions",
+          "vectorEncoding": "float64-le",
+          "scopeId": "project-a",
+          "exportedAt": 1793936465069,
+          "rowCount": 2,
+          "vectorDimensions": 2
+        }
+      }
+    },
+    "checks": {
+      "rootTypesExit": 0,
+      "desktopTypesExit": 0,
+      "targetedSourceEslintExit": 0,
+      "cliSyntaxExit": 0,
+      "sidecarBuildExit": 0,
+      "scopeGuardExit": 0,
+      "diffCheckExit": 0
+    },
+    "sidecarBuild": {
+      "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t028-sidecar-build.log",
+      "sha256": "a656a57c5c9ff08e36abbd3617fb189ab9340f0adb75427bb2e0c3768b9d47d2"
+    }
+  },
+  "limits": [
+    "All five DF-215 original predicates remain OPEN under T112 and T131. This construction evidence does not change the frozen inventory, original priorities, identities or acceptance counts.",
+    "The transfer is intentionally partial by layer. Working state, episodic events and graph rows are excluded and declared in the header, CLI results and documentation. Import preserves historical corroboration as an assertion while local count starts at one.",
+    "Actual stored vectors preserve Float64 bytes; numerical embedder controls in the cache/retrieval test are explicitly controls, not real-model qualification. The live CLI receipt uses a controlled corpus and genuine compiled MemoryStore/SQLite/FTS boundaries, not user data or an installed UI.",
+    "No paid inference/service, model call/admission/default, new persistent runtime setting/global hook, signed artifact edit, real-profile mutation or private port11567 use.",
+    "The affected suites and live CLI are observed. No new full-root/full-desktop sweep is claimed; T036 retains phase-wide aggregate stabilization, including the retained T026 loaded timing failures and passing isolated reruns.",
+    "construction-debt: bounded semantic transfer through existing owners and explicit replay only; no extra database, job queue, model service, migration framework or unrelated file cleanup."
+  ]
+}

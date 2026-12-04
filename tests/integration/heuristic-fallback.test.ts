@@ -17,9 +17,9 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
-import { ToolOutputCache } from "../../src/storage/ToolOutputCache.js";
-import { UnifiedMemoryRetriever } from "../../src/storage/UnifiedMemoryRetriever.js";
-import type { EmbeddingClient } from "../../src/storage/EmbeddingClient.js";
+import { ToolOutputCache } from "../../modules/coding/storage/ToolOutputCache.js";
+import { UnifiedMemoryRetriever } from "../../modules/coding/storage/UnifiedMemoryRetriever.js";
+import type { EmbeddingClient } from "../../modules/coding/storage/EmbeddingClient.js";
 import { mockOf } from "../helpers/factories.js";
 
 describe("heuristic-fallback threshold elevation", () => {

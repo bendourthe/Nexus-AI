@@ -3,19 +3,18 @@
 // them into per-call card descriptors that the UI renders. The reducer is
 // pure so it is straightforward to unit-test against canned event sequences.
 
-export type StreamEvent =
-  | { kind: "token"; text: string }
-  | { kind: "reasoning_delta"; text: string }
-  | { kind: "toolCallHeader"; callId: string; name: string }
-  | { kind: "toolCallArgDelta"; callId: string; delta: string }
-  | { kind: "toolCallComplete"; callId: string; result: string }
-  | { kind: "done"; finishReason?: string };
+import type { CodingSessionEventT } from "../../../sidecar/src/protocol";
+
+export type StreamEvent = CodingSessionEventT;
 
 export interface ToolCallCard {
   callId: string;
   name: string;
   args: string;
   result: string | null;
+  status?: "running" | "complete" | "interrupted" | "error";
+  /** v2.17.0 T051 (DF-84): progress lines while the call runs. */
+  progress?: string[];
 }
 
 export interface RenderedTurn {
@@ -33,6 +32,7 @@ export function applyEvent(state: RenderedTurn, e: StreamEvent): RenderedTurn {
   switch (e.kind) {
     case "token":
       return { ...state, text: state.text + e.text };
+    case "requestBudget":
     case "reasoning_delta":
       return state;
     case "toolCallHeader":
@@ -40,7 +40,7 @@ export function applyEvent(state: RenderedTurn, e: StreamEvent): RenderedTurn {
         ...state,
         cards: [
           ...state.cards,
-          { callId: e.callId, name: e.name, args: "", result: null },
+          { callId: e.callId, name: e.name, args: "", result: null, status: "running" },
         ],
       };
     case "toolCallArgDelta": {
@@ -49,14 +49,20 @@ export function applyEvent(state: RenderedTurn, e: StreamEvent): RenderedTurn {
       );
       return { ...state, cards };
     }
+    case "toolCallProgress": {
+      const cards = state.cards.map((c) =>
+        c.callId === e.callId ? { ...c, progress: [...(c.progress ?? []), e.text] } : c,
+      );
+      return { ...state, cards };
+    }
     case "toolCallComplete": {
       const cards = state.cards.map((c) =>
-        c.callId === e.callId ? { ...c, result: e.result } : c,
+        c.callId === e.callId ? { ...c, result: e.result, status: e.success === false ? "error" as const : "complete" as const } : c,
       );
       return { ...state, cards };
     }
     case "done":
-      return { ...state, done: true, finishReason: e.finishReason };
+      return { ...state, cards: state.cards.map(card => card.result === null ? { ...card, status: "interrupted" as const } : card), done: true, finishReason: e.finishReason };
   }
 }
 

@@ -28,7 +28,8 @@ import {
 /** Re-exported so a headless caller needs only this module. */
 export { PermissionTier };
 import { matchesSecretPath } from "../utils/secretPaths.js";
-import type { BuiltinToolName } from "../../../src/tools/types.js";
+import { ActionRisk, classifyAction } from "../guardrails/ActionClassifier.js";
+import type { BuiltinToolName } from "../tools/types.js";
 
 /** Asks the host to approve a CONFIRM/DANGEROUS tool call. */
 export type HeadlessConfirmFn = (
@@ -44,6 +45,7 @@ export interface HeadlessGuardOptions {
    * rather than auto-approved -- a headless host must opt in explicitly.
    */
   readonly confirm?: HeadlessConfirmFn;
+  readonly signal?: AbortSignal;
   /** Extra secret-path globs, mirroring `nexus.coding.secretPathDenyExtra`. */
   readonly secretPathDenyExtra?: readonly string[];
   /** Per-tool tier overrides, clamped by `getPermissionTier` exactly as in VS Code. */
@@ -105,6 +107,36 @@ export async function screenHeadlessCall(
   args: Readonly<Record<string, unknown>>,
   opts: HeadlessGuardOptions = {},
 ): Promise<GuardDecision> {
+  if (opts.signal?.aborted) return { allowed: false, reason: "Tool run was cancelled." };
+  let argumentBinding: string;
+  try {
+    argumentBinding = JSON.stringify(args);
+  } catch {
+    return { allowed: false, reason: "Tool arguments cannot be bound to an approval request." };
+  }
+  const classification = (): ReturnType<typeof classifyAction> => classifyAction({
+    id: "headless-approval-screen",
+    tool: toolName as BuiltinToolName,
+    parameters: { ...args },
+  });
+  if (classification().risk === ActionRisk.BLOCKED) {
+    return { allowed: false, reason: "Tool action is blocked by the safety policy." };
+  }
+  const confirm: HeadlessConfirmFn = async (...request) => {
+    if (!opts.confirm) return false;
+    const tier = resolveTier(toolName, opts.permissionOverrides);
+    const posture = parseSecurityPosture(opts.securityPosture);
+    try {
+      const approved = await opts.confirm(...request);
+      return approved === true && !opts.signal?.aborted && JSON.stringify(args) === argumentBinding &&
+        resolveTier(toolName, opts.permissionOverrides) === tier &&
+        parseSecurityPosture(opts.securityPosture) === posture &&
+        classification().risk !== ActionRisk.BLOCKED;
+    } catch {
+      return false;
+    }
+  };
+
   // 1. Secret-path denylist, with the same `allow_secrets` escape hatch the VS
   //    Code handlers use -- but here the escape hatch still needs `confirm`,
   //    because there is no user watching by default.
@@ -133,7 +165,7 @@ export async function screenHeadlessCall(
           `Refusing rather than auto-approving.`,
       };
     }
-    const approved = await opts.confirm(
+    const approved = await confirm(
       toolName,
       `Allow ${toolName} on secret-path file "${value}"?`,
       "The path matches the secret-path denylist (env/keys/credentials).",
@@ -144,22 +176,7 @@ export async function screenHeadlessCall(
     }
   }
 
-  // 2. Permission tier -- enforced ONLY when the host supplies `confirm`.
-  //
-  //    This asymmetry with the secret-path check above is deliberate and is the
-  //    difference between hardening and breakage. Every write/terminal tool on
-  //    this surface is CONFIRM or DANGEROUS, so refusing them without a prompt
-  //    would refuse essentially every agent action -- turning "add the missing
-  //    guard" into "disable the headless agent". The headless surface has never
-  //    had tier enforcement, so there is no prior gate being relaxed here: a
-  //    host that wants tiers enforced opts in by supplying `confirm`, and a host
-  //    that does not keeps exactly its pre-v1.16.0 behavior.
-  //
-  //    An unknown tool still resolves to DANGEROUS, and an override may RAISE a
-  //    tier but never lower a CONFIRM-or-above baseline (the pen-test F-003
-  //    clamp) -- so once a host opts in, the rules match the VS Code registry.
-  if (!opts.confirm) return { allowed: true };
-
+  // Permission tiers apply even when the host cannot show an approval prompt.
   const baseline =
     TOOL_PERMISSION_MAP[toolName as BuiltinToolName] ?? PermissionTier.DANGEROUS;
   const tier = resolveTier(toolName, opts.permissionOverrides);
@@ -168,16 +185,21 @@ export async function screenHeadlessCall(
     baseline === PermissionTier.DANGEROUS ||
     confirmationRequiredForPosture(tier, posture)
   ) {
-    const approved = await opts.confirm(
+    if (!opts.confirm) {
+      return { allowed: false, reason: `Tool "${toolName}" requires approval, but this host cannot prompt. Connect an approval host and retry.` };
+    }
+    const approved = await confirm(
       toolName,
       `Run ${toolName}?`,
       `This tool is tier ${PermissionTier[tier]}.`,
       args,
     );
     if (!approved) {
-      return { allowed: false, reason: `Tool "${toolName}" was rejected.` };
+      return { allowed: false, reason: `Tool "${toolName}" was rejected. If approval expired or disconnected, reconnect the approval host and retry.` };
     }
   }
 
-  return { allowed: true };
+  return opts.signal?.aborted
+    ? { allowed: false, reason: "Tool run was cancelled." }
+    : { allowed: true };
 }

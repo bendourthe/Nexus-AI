@@ -259,7 +259,7 @@ class TestWorkflows:
         assert manifest["dependencies"]["better-sqlite3"] == "12.11.1"
         assert manifest["dependencies"]["typescript"] == "^5.4.0"
         assert "typescript" not in manifest["devDependencies"]
-        assert "$SupportedElectronVersion = '42.8.1'" in content
+        assert "$SupportedElectronVersion = '43.8.10'" in content
         assert "NEXUS_ELECTRON_VERSION" not in content
         assert "[string]$ElectronVersion" not in content
         assert "does not match build host" in content

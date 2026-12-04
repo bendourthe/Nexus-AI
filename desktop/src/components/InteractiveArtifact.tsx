@@ -82,6 +82,28 @@ export function InteractiveArtifact({
 
   const sanitisedHtml = useMemo(() => sanitizeArtifactHtml(html), [html]);
 
+  // The shell has no navigation guard and the CSP sets no form-action, so an
+  // artifact form submit (Enter in a text field) or a link click (mouse or
+  // keyboard) would reload or navigate the whole app window. Artifacts are
+  // local and offline: keep both inside the artifact. Fragment links still work.
+  useEffect(() => {
+    const body = containerRef.current;
+    if (!body) return;
+    const stopSubmit = (event: Event): void => event.preventDefault();
+    const stopLink = (event: Event): void => {
+      const anchor = (event.target as Element | null)?.closest?.("a[href]");
+      if (anchor && !anchor.getAttribute("href")?.startsWith("#")) {
+        event.preventDefault();
+      }
+    };
+    body.addEventListener("submit", stopSubmit);
+    body.addEventListener("click", stopLink);
+    return () => {
+      body.removeEventListener("submit", stopSubmit);
+      body.removeEventListener("click", stopLink);
+    };
+  }, []);
+
   useEffect(() => {
     sequenceRef.current += 1;
     const sequence = sequenceRef.current;

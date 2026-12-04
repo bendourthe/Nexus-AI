@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-27T02:50:00+00:00",
+  "task": "T101",
+  "requirements": ["DF-13", "DF-19", "DF-20", "DF-21", "DF-27", "DF-38", "DF-39", "DF-40", "DF-43", "DF-129", "DF-130", "DF-131", "DF-133", "WN-18", "DF-140", "DF-143", "DF-144", "DF-145", "DF-146", "DF-148", "DF-264"],
+  "supportTier": "future",
+  "record": "docs/reference/declined-models.md, section 'Watches and holds'",
+  "host": "Windows 11, NVIDIA RTX 3080 Ti Laptop GPU (16 GB), Ollama 0.32.15",
+  "ownerDecisions": {
+    "recordedAt": "2026-11-27",
+    "closed": ["DF-140", "DF-143", "DF-144", "DF-145", "DF-146", "DF-148"],
+    "note": "Tracking items closed; declines, reasons, guard tests and reopen conditions stay in the index. DF-143 gained explicit reopen conditions (published weights, license and size, a job, local proof)."
+  },
+  "roles": {
+    "implementation": {
+      "state": "rows-recorded",
+      "change": "One row per remaining candidate with its original trigger and current state; no download, admission, default, modality or runtime change."
+    },
+    "qualification": {
+      "installedCandidates": "Of the candidates, only hf.co/openbmb/MiniCPM5-2B-GGUF:Q4_K_M (e680c6c9f903) is installed. Inkling-Small, Muse Glimmer, EmbeddingGemma-2, Bolt 74B, Kimi K3, Laguna and DiffusionGemma are not, and no download was made.",
+      "DF-40": "GitHub 2026-11-27: ggml-org/llama.cpp PR #24423 'DiffusionGemma' open, merged false; ollama/ollama issue #16664 open. Trigger not met.",
+      "DF-264": "NOT RUN: 16 GB host; the A/B needs 24 GB.",
+      "DF-129/DF-130": "HOLD: no separately qualified newer runtime; no global Ollama upgrade.",
+      "DF-133": "NOT MET (2026-11-27, Ollama 0.32.15, hf.co/openbmb/MiniCPM5-2B-GGUF:Q4_K_M e680c6c9f903, temperature 0, seed 7, one prompt): /api/generate raw with the model's own tool system text returned ' name=\"get_weather\"> name=\"city\">Paris' after its think block; the <function and <parameter delimiters are dropped by the detokenizer, so raw output cannot be parsed. HOLD stays.",
+      "WN-18": "MET for one prompt: /api/chat with one tool returned message.tool_calls get_weather {city: Paris} with empty content and prompt_eval_count 220, so the tools section reaches the prompt and Ollama's own parser reads the call. One prompt is not qualification.",
+      "templateNote": "/api/show reports capabilities tools, thinking, completion; the template is the publisher's Jinja chat template (9060 chars).",
+      "rowUpdated": "docs/reference/declined-models.md MiniCPM5 row records both results; state stays HOLD."
+    }
+  }
+}

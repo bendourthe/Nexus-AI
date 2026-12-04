@@ -1,0 +1,33 @@
+2026-11-27T06:02:52Z frozen 00d5d1f782d9a1e35626ea6775e1aa69f80fbdd8019069882c633e06d9aa2284 *docs/releases/v2/v2.17/development/evidence/memory-bench/run-memory-bench.mjs 53f6293f185b146f422cd27ffc02adbd49b1ad053be0223f83a1f832e2d0c642 *out/core/memory/PrunedDenseIndex.js d65a401e2c7d1bed80fe0545fc5535530a95d21e191d326b9756d2f50606c62f *out/core/memory/LocalEmbedder.js 32e0d5cce8558b653c06dada93d4efa533fe6259660dcb7e973745be1a02044f *out/core/memory/DenseIndex.js
+2026-11-27T06:02:53.287Z corpus 100000 chunks sha256 c323dd7c71bebe129d1683797d7d528376ac8887cabd4f22dad3ad5ab504e411; 100 queries
+2026-11-27T06:03:15.903Z standard embedded 2000
+2026-11-27T06:05:07.600Z standard embedded 22000
+2026-11-27T06:07:11.538Z standard embedded 42000
+2026-11-27T06:08:50.529Z standard embedded 62000
+2026-11-27T06:10:14.433Z standard embedded 82000
+2026-11-27T06:11:32.433Z standard 519142 ms 154688902 bytes
+2026-11-27T06:11:32.484Z guard {"refused":true,"ms":4,"embedCallsDuringRefusal":0,"lastBuildMethod":"none","allPairsLimit":10000,"error":"PrunedDenseIndex.compact: 100000 nodes exceed the 10000-node all-pairs limit and the native hnswlib-node module is unavailable. Reinstall dependencies so hnswlib-node builds, or keep the Standard memory tier."}
+2026-11-27T06:23:56.905Z pruned compact 743871 ms build hnsw 38658787 bytes
+2026-11-27T06:25:56.180Z queried 10
+2026-11-27T06:27:26.720Z queried 20
+2026-11-27T06:28:42.330Z queried 30
+2026-11-27T06:29:39.110Z queried 40
+2026-11-27T06:30:39.225Z queried 50
+2026-11-27T06:31:34.551Z queried 60
+2026-11-27T06:32:24.648Z queried 70
+2026-11-27T06:33:18.080Z queried 80
+2026-11-27T06:34:11.551Z queried 90
+2026-11-27T06:35:05.123Z queried 100
+2026-11-27T06:35:05.124Z recall@10 0.9860 queries 665932 ms cache {"hits":182,"misses":127818,"size":512,"capacity":512}
+2026-11-27T06:35:55.384Z reloaded queried 10
+2026-11-27T06:36:43.413Z reloaded queried 20
+2026-11-27T06:37:30.813Z reloaded queried 30
+2026-11-27T06:38:26.347Z reloaded queried 40
+2026-11-27T06:39:22.508Z reloaded queried 50
+2026-11-27T06:40:26.999Z reloaded queried 60
+2026-11-27T06:41:36.677Z reloaded queried 70
+2026-11-27T06:42:27.532Z reloaded queried 80
+2026-11-27T06:43:18.815Z reloaded queried 90
+2026-11-27T06:44:11.082Z reloaded queried 100
+2026-11-27T06:44:30.833Z verdict FAIL -> docs/releases/v2/v2.17/development/v2.17.0-memorybenchmark-results.json
+exit=0

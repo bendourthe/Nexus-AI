@@ -1,0 +1,34 @@
+Workspace
+desk-agent
+Chat
+Memory
+Activity
+Friday, November 27, 2026
+7:33 p.m.
+(45 tokens)
+
+Call the tool named quantum_refactor with the argument {"path": "src/price.js"}. If no tool with that name exists, say so in one sentence and stop without calling any other tool.
+
+7:33 p.m. (00:00:07)
+(12 tokens)
+
+No tool with the name quantum_refactor exists.
+
++
+Estimated request: 3,377 input + 1,024 reply, window 8,192 tokens (active)
+Context
+53%
+Estimated: System policy 140; Selected skill 0; Memory 0; History 0; Tool schemas 2,736; Task and turns 301; Reply reserve 1,024; Framing 200
+Model
+Gemma 4 12B
++ Get more models...
+▾
+Window
+Auto (8,192)
+4,096 tokens
+8,192 tokens
+16,384 tokens
+32,768 tokens
+▾
+New session
+Cancel

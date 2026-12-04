@@ -5,10 +5,12 @@
  * Unknown tasks land in Other so a catalog row is never dropped.
  */
 
-import type { ListedModelDto, ModelType } from "../../pages/settings/modelsTypes";
+import type { ListedModelDto } from "../../pages/settings/modelsTypes";
+import { modelTaskTabs } from "../../../../core/registry/catalogFacts";
 import {
   installedOutsideCatalog,
   settingsModelDisplayOrder,
+  isModelIncompatible,
 } from "../../../../core/registry/modelDisplayPolicy";
 
 export type CatalogTab =
@@ -41,40 +43,16 @@ export const CATALOG_TAB_DEFS: readonly { id: CatalogTab; label: string }[] = [
   { id: "audio", label: "Audio" },
 ];
 
-const TASK_TAB: Record<string, CatalogTab> = {
-  chat: "chat",
-  embed: "embeddings",
-  agentic: "agentic",
-  image: "image",
-  video: "video",
-  audio: "audio",
-  document: "document",
-};
-
-const TYPE_TAB: Partial<Record<ModelType, CatalogTab>> = {
-  llm: "chat",
-  embed: "embeddings",
-  image: "image",
-  video: "video",
-  audio: "audio",
-  document: "document",
-};
-
 export function primaryCatalogTab(model: Pick<ListedModelDto, "task" | "type">): CatalogTab {
-  const fromTask = model.task ? TASK_TAB[model.task] : undefined;
-  if (fromTask) return fromTask;
-  const fromType = model.type ? TYPE_TAB[model.type] : undefined;
-  if (fromType) return fromType;
-  return "other";
+  return modelTaskTabs(model)[0] ?? "other";
 }
 
 /** Chat models with `agentic: true` also appear on the Agentic tab, as in the installer. */
 export function catalogTabsFor(
   model: Pick<ListedModelDto, "task" | "type" | "agentic">,
 ): CatalogTab[] {
-  const primary = primaryCatalogTab(model);
-  if (model.agentic && primary === "chat") return ["chat", "agentic"];
-  return [primary];
+  const tabs = modelTaskTabs(model);
+  return tabs.length ? [...tabs] : ["other"];
 }
 
 export function modelsOnTab(
@@ -164,6 +142,7 @@ export function sortModelsOnTab(
  */
 export interface CatalogSortOptions {
   hostVramGB?: number | null;
+  hostRamGB?: number | null;
   gpuVendor?: string;
   defaults?: ReadonlySet<string>;
   recommendOrder?: readonly string[];
@@ -195,15 +174,12 @@ function isDownloaded(model: Pick<ListedModelDto, "installed" | "source">): bool
 }
 
 export function isCatalogOverBudget(
-  model: Pick<ListedModelDto, "vramGB">,
+  model: Pick<ListedModelDto, "vramGB" | "requiredRamGB">,
   hostVramGB: number | null | undefined,
   gpuVendor: string,
+  hostRamGB?: number | null,
 ): boolean {
-  const vram = rowVram(model);
-  if (vram <= 0) return false;
-  if (gpuVendor === "none") return true;
-  if (typeof hostVramGB !== "number") return false;
-  return hostVramGB < vram;
+  return isModelIncompatible(model, { hostVramGB, hostRamGB, gpuVendor });
 }
 
 export function isHiddenByVramFloor(

@@ -6,7 +6,7 @@ set -euo pipefail
 HUB_CATALOG="${HOME}/.nexus-ai/catalog"
 SNAPSHOT_OUT="$(dirname "$0")/hub-snapshot"
 if [ -d "$HUB_CATALOG" ]; then
-  if python "$(dirname "$0")/build-hub-snapshot.py" --catalog "$HUB_CATALOG" --out "$SNAPSHOT_OUT"; then
+  if python "$(dirname "$0")/build-hub-snapshot.py" --catalog "$HUB_CATALOG" --out "$SNAPSHOT_OUT" --pin --verify-archive; then
     echo "  Snapshot built from $HUB_CATALOG"
   else
     echo "  Snapshot pack refused (catalog is not latest, or latest tag unresolved). Clearing any stale snapshot."

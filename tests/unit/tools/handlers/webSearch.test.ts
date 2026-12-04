@@ -7,7 +7,7 @@ vi.mock("node:dns/promises", () => ({
   ]),
 }));
 
-import { WebSearchTool, FetchPageTool } from "../../../../src/tools/handlers/webSearch.js";
+import { WebSearchTool, FetchPageTool } from "../../../../modules/coding/tools/handlers/webSearch.js";
 import { mockOf } from "../../../helpers/factories.js";
 
 // ---------------------------------------------------------------------------

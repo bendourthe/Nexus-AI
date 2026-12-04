@@ -1,0 +1,214 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-03T01:06:43.117297+00:00",
+  "task": "T001",
+  "supportTier": "internal-compatible",
+  "localConstruction": "verified source, native entry authority and prerequisite inventory; global QG-19 qualification remains OPEN",
+  "source": {
+    "root": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI",
+    "branch": "codex/v217-local-agent-completion",
+    "initialHead": "68e540b56d76543ed2b23a2a0f6f9e5a861ac316",
+    "publishedAncestor": "d3505880814cafd7dca9491d843ca29c7776f43b",
+    "approvedRawPlanSha256": "56202e62344b3c98ef5f6489531e57de22eece5db624d2d8f567d27b6c07b4f4",
+    "frozenBindings": {
+      "v2.17.0-criteria-annex.json": "fe2e78b2fe1270bfb5de592b41f830a69cbff81dd56b56f6fa05977c69ba8898",
+      "v2.17.0-task-contract.json": "f7f54624593f89d59247da3229d384c62874ae4ba99fc32ad41a41b3f3b641bc",
+      "v2.17.0-approval-scope-proposal.json": "9e08181c6bfae626061a055be52c175e1fbd5b08dd4980a4952028c4596ff543"
+    },
+    "frozenInputChecks": "all four same-directory input digests match",
+    "approvedInitialLedgerSha256": "93ac3f2bedfaf1c73709311bdb6fd11989f83c9d3ef57b3fddc581286ae1bd29",
+    "currentLedgerSha256": "65dfac333bddf76e41d680e11b77f1a78448c912825237f2714bc4bf3701d935"
+  },
+  "authority": {
+    "nativeCreate": "RECORDED after genuine whole-message user approval",
+    "nativeVerifier": "approval.remote=met",
+    "schema": 1,
+    "recordOrCaptureFabricated": false,
+    "v216AuthorityBorrowed": false,
+    "remainingOriginalScope": "unchanged; paid caps0, existing worktreesKEEP, only exact named new branch cleanup; no global helper/hook/key replacement"
+  },
+  "prerequisites": "v2.17.0-prerequisite-inventory.json",
+  "hubVersionObserved": "4.14.1",
+  "qg19": {
+    "state": "OPEN",
+    "original17ConsumerConflicts": "Retained in immutable original body; not all17 requalified here. Current actual native create/check and prior v216 verdicts prove only their named cases. No global repair or synthetic completion accepted.",
+    "remainingObligation": "All unresolved checker/record-contract findings still require actual pinned-consumer qualification before whole-plan completion; local entry does not waive them."
+  },
+  "queueAndRouting": {
+    "nativeSinglePlanAuthority": "verified; minor-members command refuses an already standalone-owned plan and is not used to change scope",
+    "compatibility": "Conservative serial fallback; installed queue enumerator missing at the documented installed/skill/project locations. No other plan launched. v216 closeout still overlaps coordinator metadata.",
+    "drift": "No product source change from the reviewed68e base; phase1 entry assumptions preserved.",
+    "score": {
+      "tier": "frontier",
+      "effort": "max",
+      "verification_effort": "max"
+    },
+    "edgeCases": "high: native capture, raw source hashes and sidecar valid/missing/malformed startup contracts",
+    "unattended": true,
+    "modelMap": "official four-provider sources refreshed; frontier mapping unchanged; current session retained",
+    "enumeration": "official script returns picker sentinel; no verified live switch available and no downshift attempted"
+  },
+  "preservation": {
+    "originalBodiesRetained": 388,
+    "originalBodiesDiscarded": 0,
+    "originalRequirementsOpen": 387,
+    "originalRequirementResolved": "MT-4",
+    "newWarningOpen": "WN-26",
+    "paidInference": 0,
+    "newModelsOrDefaults": 0,
+    "worktreesDeleted": 0,
+    "devlog": "user/auto changes detected; untouched, unstaged; no baseline accepted"
+  },
+  "rawEvidence": {
+    "attribution-precommit.json": {
+      "sha256": "dea507f5127cc2587a60530125914b95a9e30accf21be7187b209bf931e2eb5a",
+      "bytes": 205
+    },
+    "audit-process.json": {
+      "sha256": "6bb4f1b392959a5a5a1dbae8f87679abaf5eda5c7fd7ce6033e7007408cbad73",
+      "bytes": 1394
+    },
+    "current-process-smoke.json": {
+      "sha256": "b7185b7da44420dd991adc41e62ce3f8f64a19ed5f66724ec0bb7aba46811645",
+      "bytes": 1998
+    },
+    "desktop-lint.json": {
+      "sha256": "9618e1346feb97e7c392778adc35964784e45f9665ec3ef47307a0cce311cd76",
+      "bytes": 73
+    },
+    "devlog-user-diff-corrected.json": {
+      "sha256": "9f12960ab1d79d121a3200c4973afd516526008065d83916712f287970524da2",
+      "bytes": 68
+    },
+    "docs-inventory.json": {
+      "sha256": "8bc769839eb4d27394650679f84be371c6342de15b207c2f4ad7ddb05623f30e",
+      "bytes": 6574
+    },
+    "docs-refgraph.json": {
+      "sha256": "575a879adccc6a0ec9f7b4b39661f36ae5a35934114d06ad52d384c3e392ade6",
+      "bytes": 95
+    },
+    "full-docs-inventory.json": {
+      "sha256": "d19e00cd76df25e91cd98af2a5e62ab5ca8247cae60350a5fe1351024158d454",
+      "bytes": 57875
+    },
+    "guard-reproduction.json": {
+      "sha256": "cd8bbc7d7f65ec9b4ff87bc211de530a919492d379b7eacafe79d232efbc1476",
+      "bytes": 766
+    },
+    "instruction-reproduction.json": {
+      "sha256": "56dede08d4bb72ce9add7cc84118c68464deaedff1ab7b7b22e97793bc184e5d",
+      "bytes": 437
+    },
+    "integrity-reproduction.json": {
+      "sha256": "3df04eacf4fd4eb7de435444d259538bb3481143b793d493ef4e0074e40e0f69",
+      "bytes": 1046
+    },
+    "model-enumeration.json": {
+      "sha256": "1709284fd232a44ad248ab084b8613a9029841beb63412cc20d76e93ebb199b5",
+      "bytes": 170
+    },
+    "new-test-lint-corrected.json": {
+      "sha256": "630e18922c53e652db0356c986152f7ff5354a931759f0523d6fd244d5547c04",
+      "bytes": 84
+    },
+    "new-test-lint.json": {
+      "sha256": "9cd4147907e433dceb21f354622fadb7ab1f26227272720f7965775cc116178f",
+      "bytes": 74
+    },
+    "node22-process-smoke.json": {
+      "sha256": "9c2c3e8d74444b6eff87fe09a5b9c18312b47c9f9133bc7109551ad3dd607ee8",
+      "bytes": 1997
+    },
+    "owned-readonly-helper-cleanup.json": {
+      "sha256": "c3553b2d803a8bbab58b2684ae24206a49142a1ac1d58dbd5a1d02dacc7418a0",
+      "bytes": 220
+    },
+    "plan-fields.json": {
+      "sha256": "3abcf2273c53eefbcb966cb1796b44e02673c3df1cd8e17df30d0357f1a02fdd",
+      "bytes": 72
+    },
+    "refgraph-help.json": {
+      "sha256": "3b215c927b85bdf35c4403faab22f0545e21070b43b867b3c6c1b833be239da0",
+      "bytes": 515
+    },
+    "root-baseline-plus-historical.json": {
+      "sha256": "ffa9e336d827474f2e72849c8abd6ff703eb3c986c4e0d47a61b2d284f843a1e",
+      "bytes": 3651
+    },
+    "root-lint.json": {
+      "sha256": "e59d778805f051eac7dced970f07ab08eff349e3300bd6c2b732c68a2a2ee7fa",
+      "bytes": 70
+    },
+    "runtime-config-negative-control.json": {
+      "sha256": "e6d672853ab229028362ad041c9834d6654defc4ffbbc6bdf889f6b837e1ea33",
+      "bytes": 493
+    },
+    "runtime-config-process-smoke-attempt1.json": {
+      "sha256": "8002fdb5124f7e1839d74c66b600da1be25bed305573c50abb80622bcfb7a7e4",
+      "bytes": 1921
+    },
+    "runtime-config-tests-corrected.json": {
+      "sha256": "08cfbdb803a62475f11701efbbfc08a1bd99b8cc6d195463db9518e35f086396",
+      "bytes": 2295
+    },
+    "runtime-config-tests.json": {
+      "sha256": "a013209eed71ae0f2340ad2586e1809acaff6875e206d69f8d5973023f68ca64",
+      "bytes": 3903
+    },
+    "sidecar-baseline.json": {
+      "sha256": "8699001f4a83d3de628996f6f2cef021d9eaf2a9578b303fef8c23e56b946633",
+      "bytes": 3399
+    },
+    "smoke-syntax.json": {
+      "sha256": "67aad0d27344770a656692280e49c55ca50d018c5a978b147bc58fec36f5a019",
+      "bytes": 73
+    },
+    "status-before-evidence.json": {
+      "sha256": "3122c7fbc5a10d5ebceca23bfe4efa59adebb253d7da4457167e0c2614635be6",
+      "bytes": 1220
+    }
+  },
+  "finalPhaseChecks": {
+    "immutableGitBlobsVerified": 9,
+    "exactStagedFiles": 24,
+    "devlogStaged": false,
+    "unicodeSafetyExit": 0,
+    "stagedDiffCheck": "PASS",
+    "trackedLinkDiff": {
+      "after": 3820,
+      "before": 3820,
+      "fixed": 0,
+      "newly_broken": 0,
+      "unchanged": 3820
+    },
+    "linkDiffSha256": "e52e031ceca96ebe9673c7300876c5e0b4f9cede7e2d454dbab3acb8e7f675d8",
+    "reusedProbeFingerprints": [
+      {
+        "source": "modules/coding/runtime/headlessGuards.ts",
+        "sourceSha256": "d739870935633d0f5ab743508946f53e48f1f7a5f244337a8641c0dde600f9fe",
+        "sourceMatches": true,
+        "executable": "out/modules/coding/runtime/headlessGuards.js",
+        "executableSha256": "c36e6c335a3d97cca23d72df1d62548d750e3151dd1e9af2a72b0b3f30b81ae5",
+        "executableMatches": true
+      },
+      {
+        "source": "desktop/sidecar/src/coding/headlessRunEnrichment.ts",
+        "sourceSha256": "9fc1b2b0c1a080fdb8bde94cf64c19461ca98c97af2e48337619c88cb44ce43c",
+        "sourceMatches": true,
+        "executable": ".nexus-hub/work/v216-release-source/v217-plan-draft/enrichment-boundary-before.mjs",
+        "executableSha256": "22b6e2de32de75428bfc4475eb606cb08b25c7caa268fc89e04b091ebfd8201d",
+        "executableMatches": true
+      },
+      {
+        "source": "modules/coding/runtime/HeadlessAgentSession.ts",
+        "sourceSha256": "db75f47549501f4d266a898d53649bd1814d10d068856254a282c055593e484e",
+        "sourceMatches": true,
+        "executable": "out/modules/coding/runtime/HeadlessAgentSession.js",
+        "executableSha256": "fbb367467fa0e2a11a1732dcd47b2eeb31afacbdab14679dbde1d4176a107d4f",
+        "executableMatches": true
+      }
+    ],
+    "attributesAuthorization": "Native AUTHORIZED, origin approved-plan, exact .gitattributes path; no counter consumed"
+  }
+}

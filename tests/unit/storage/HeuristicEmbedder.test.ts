@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   HEURISTIC_DIMENSION,
   HeuristicEmbedder,
-} from "../../../src/storage/HeuristicEmbedder.js";
+} from "../../../modules/coding/storage/HeuristicEmbedder.js";
 
 function cosine(a: number[], b: number[]): number {
   let dot = 0;

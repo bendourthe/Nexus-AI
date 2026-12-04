@@ -360,6 +360,30 @@ describe("ConversationManager", () => {
       ]);
     });
 
+    it("titles a loaded empty session from its first user message, but keeps a used session's title (v2.17.0 T138)", () => {
+      const titles: Array<[string, string]> = [];
+      const sessions: Record<string, { id: string; title: string; createdAt: number; updatedAt: number; messages: Array<{ id: string; role: string; content: string; timestamp: number }> }> = {
+        empty: { id: "empty", title: "New conversation", createdAt: 0, updatedAt: 0, messages: [] },
+        used: { id: "used", title: "Fix the tests", createdAt: 0, updatedAt: 0, messages: [{ id: "u1", role: "user", content: "Fix the tests", timestamp: 0 }] },
+      };
+      const fakeStore = {
+        listSessions: () => [sessions.empty],
+        createSession: () => sessions.empty,
+        getSession: (id: string) => sessions[id] ?? null,
+        saveMessage: () => {},
+        updateSessionTitle: (id: string, title: string) => { titles.push([id, title]); },
+        saveToolCallBytes: () => {},
+        getToolCallBytes: () => null,
+      };
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const m = new ConversationManager(TEST_SYSTEM_PROMPT, fakeStore as any);
+      expect(m.loadSession("empty")).toBe(true);
+      m.addUserMessage("Hi");
+      expect(m.loadSession("used")).toBe(true);
+      m.addUserMessage("And now the docs");
+      expect(titles).toEqual([["empty", "Hi"]]);
+    });
+
     it("falls back to the persistent store on a miss in the in-memory LRU", () => {
       const fakeStore = {
         listSessions: () => [{ id: "sess-9", title: "t", createdAt: 0, updatedAt: 0, messages: [] }],

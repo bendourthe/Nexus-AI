@@ -1,0 +1,1042 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-06T00:19:02.571Z",
+  "task": "T024",
+  "requirements": [
+    "DF-171",
+    "DF-212"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "Canonical semantic index startup/mutation/retrieval adapters, structured MemoryHub RPC and default Dashboard selection/error/cancellation."
+    },
+    "qualification": {
+      "owner": "T024",
+      "state": "local-boundaries-observed",
+      "scope": "Real SQLite, controlled numeric embedding-port/index controls, rebuilt public Node 22 sidecars and real Chromium over an explicit native-IPC bridge. No installed or real-model semantic acceptance."
+    },
+    "originalAcceptance": {
+      "state": "OPEN",
+      "assignments": [
+        {
+          "address": "DF-171#predicate-1",
+          "implementationOwner": "T024",
+          "qualificationOwner": "T112",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-171#predicate-2",
+          "implementationOwner": "T024",
+          "qualificationOwner": "T112",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-171#predicate-3",
+          "implementationOwner": "T024",
+          "qualificationOwner": "T112",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-171#predicate-4",
+          "implementationOwner": "T024",
+          "qualificationOwner": "T112",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-212#predicate-1",
+          "implementationOwner": "T024",
+          "qualificationOwner": "T024",
+          "finalByteOwner": null,
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-212#predicate-2",
+          "implementationOwner": "T024",
+          "qualificationOwner": "T024",
+          "finalByteOwner": null,
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-212#predicate-3",
+          "implementationOwner": "T024",
+          "qualificationOwner": "T024",
+          "finalByteOwner": null,
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-212#predicate-4",
+          "implementationOwner": "T024",
+          "qualificationOwner": "T024",
+          "finalByteOwner": null,
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-212#predicate-5",
+          "implementationOwner": "T024",
+          "qualificationOwner": "T024",
+          "finalByteOwner": null,
+          "state": "OPEN"
+        }
+      ]
+    }
+  },
+  "source": {
+    "head": "0ae0908d880bb4ae44ada2abb08fedd37cc97059",
+    "uncommittedSource": true,
+    "files": [
+      {
+        "path": "core/codegraph/store/SqliteGraphStore.ts",
+        "sha256": "337ed388e64c6409ea6bdb85930db0cbef8016df3a458e91620adfbba1e7742c"
+      },
+      {
+        "path": "core/memory/LocalEmbedder.ts",
+        "sha256": "6d6d71b8e96ed988cc83fa4036b226512fb54c0e90b78cf1cc5ec5c2364d8872"
+      },
+      {
+        "path": "core/memory/HybridRetriever.ts",
+        "sha256": "0af4a7e2abf93ab987b4d42f39ca1efe3ec3df7a9c81267b3cf10f2bdf9b9fba"
+      },
+      {
+        "path": "core/memory/PrunedDenseIndex.ts",
+        "sha256": "c781f2abb210288607c9fb90af64788d6684caacf3ab9ff9ccc45011ce4c9421"
+      },
+      {
+        "path": "core/memory/search.ts",
+        "sha256": "7adea008565f78d6867b9c173d162855edec8833cad9b6e619ee15487dc6521f"
+      },
+      {
+        "path": "src/storage/EmbeddingClient.ts",
+        "sha256": "b6525e1e85339a99a95ddb70b3429618c337ae723962f88a876ad62dbc9d85e9"
+      },
+      {
+        "path": "src/storage/MemoryStore.ts",
+        "sha256": "4472d636b428d8e7b08bdc12b77462e6fc6947d6bbd3141624cc78b08e1a64fc"
+      },
+      {
+        "path": "src/storage/MemoryScopeState.ts",
+        "sha256": "df39234de502876eb612bde18c06871fdf77785ae581bfa769e7142068ce59a8"
+      },
+      {
+        "path": "src/storage/EpisodicMemory.ts",
+        "sha256": "e38c2eca18c52c6a4c33389a33c9d022e5df2310c3c8bf234b391bb4cafa5b0b"
+      },
+      {
+        "path": "src/storage/MemoryStoreHybridAdapter.ts",
+        "sha256": "2fc3ac71004f10842a96fe3a1acda42d3fe8a411917ff214026d186a55720059"
+      },
+      {
+        "path": "src/storage/MemorySubsystem.ts",
+        "sha256": "ba8aad3e10005083ada2d95952fb091a165da267afb6a8a7d922fef221089ff8"
+      },
+      {
+        "path": "src/storage/UnifiedMemoryRetriever.ts",
+        "sha256": "1097016e1d06ece0934a4edd6a51d38a277c49007c439510c33d5c1e68328bb4"
+      },
+      {
+        "path": "desktop/sidecar/src/chat/memoryRuntime.ts",
+        "sha256": "93b5b3081bbd75ff9c5ca446d2d3401d6c9e3e2e28a703d80939823766123937"
+      },
+      {
+        "path": "desktop/sidecar/src/protocol.ts",
+        "sha256": "6c7c0424b107b1b734bfca726dfde4e55f875a5a03289cfe695c54116dbf3eca"
+      },
+      {
+        "path": "desktop/sidecar/src/handlers.ts",
+        "sha256": "c39dea397908e73479d9681411a48bfd25b7d0de0efb9979087a38de65a11cc7"
+      },
+      {
+        "path": "desktop/src/modules/chat/memoryIpcClient.ts",
+        "sha256": "ca794274b34fefa1668ccbd45bdac5ecdfa02660cff9ba1dcdd15d68e8069c51"
+      },
+      {
+        "path": "desktop/src/lib/memorySearch.ts",
+        "sha256": "306dd065c46bda334844470ef2e38b5cde1e289f263aab0e3bc40dd032ed56f6"
+      },
+      {
+        "path": "desktop/src/components/TopBar.tsx",
+        "sha256": "753b3efb42d20d555bb0381670febc306cdcb7b81a715d2fca48269eea5e4e74"
+      },
+      {
+        "path": "desktop/src/pages/Dashboard.tsx",
+        "sha256": "97f68368bce470da9890029469b9d7606c5cbd77f73f68313fa39e691e13ad76"
+      },
+      {
+        "path": "tests/integration/memory/persistent-hybrid-adapter.test.ts",
+        "sha256": "4e48da41e01fd50825ec53cdabfa31e5b2182124d7efd3c6b2b22b4dbd74a238"
+      },
+      {
+        "path": "desktop/tests/memory-hybrid-runtime.test.tsx",
+        "sha256": "26c31d0337f5f90a6e46ce0f3aadf7e0c2186a8a66ea04ce5dedf735e201cd29"
+      },
+      {
+        "path": "desktop/tests/sidecar-handlers.test.ts",
+        "sha256": "653968a2958bd3d3ea93111394d8f6d7ef499c6b1ba1823a0cf4ea9f374953d4"
+      },
+      {
+        "path": "docs/reference/memory-search.md",
+        "sha256": "e883bce36fb561eab1f398c1df18db0a642b6ecac741ca9202b0929b4b447e21"
+      }
+    ],
+    "sidecar": {
+      "path": "C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\desktop\\sidecar\\dist\\main.js",
+      "sha256": "d1ee8fba2489a4f953af6e51c48517f8d4b7fb9bb6c3df526477a1dba95867f6"
+    }
+  },
+  "implementation": {
+    "canonicalOwner": "MemoryStore/MemorySubsystem retain the existing SQLite connection and revision owner. BM25+dense indexes are rebuildable views of scoped committed semantic rows; no second database owner or index-authoritative storage was added.",
+    "routing": "UnifiedMemoryRetriever delegates its semantic budget to the live adapter. Working, graph and episodic layer budgets remain separate. memory.retrieve combines semantic and current episodic FTS rankings, preserves durable identity and origin fields, and validates both request and response.",
+    "policy": "The existing hybridMinCorpus policy defaults to 100 visible semantic rows. Small corpora use the documented configurable substring path. Existing configured embedding models are retained, with checked vector width learned from that port. The existing Core installed embedder path uses local-only loading, rejects missing weights and refuses hash fallback for live hybrid search.",
+    "mutations": "Canonical updates use captured revision ownership, preserve source assertions and invalidate views after commit. Query results recheck revisions, chat binding and hierarchy after asynchronous work. Corrupt revisions and counter overflow fail before mutation.",
+    "ui": "Default Dashboard uses the real MemoryHub client. Selection opens the exact returned memory with a plain-language source label and original confidence; older query replies cannot overwrite current results. Empty, loading and error states are distinct.",
+    "buildClosure": "Four unused declaration lines became build errors through the newly reached hybrid-engine closure. Only those declarations were removed; compiler checks were retained.",
+    "trust": "Origin confidence stays separate from retrieval rank. Unified context formatting preserves the source assertion; Chat recall retains its existing reference-only envelope. No model/default/catalog admission, global hook, key or runtime setting was added."
+  },
+  "verification": {
+    "fullRoot": {
+      "passed": 6922,
+      "skipped": 12,
+      "failed": 0,
+      "report": {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t024-final-full-root.json",
+        "sha256": "5854c9e5375236dacd6eb18884800ab2ac2d3605a01a3669f8336a9a3132f7f0"
+      }
+    },
+    "fullDesktop": {
+      "passed": 2512,
+      "skipped": 1,
+      "failed": 0,
+      "report": {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t024-final-full-desktop.json",
+        "sha256": "de7a7b4d548e6563e0b14e7e9aa840f6972abd4b9083c2c58201dfb0175c17d6"
+      }
+    },
+    "focusedStorage": {
+      "passed": 731,
+      "failed": 0,
+      "report": {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t024-root-final-storage.json",
+        "sha256": "a19ad56d460b4b661dca9bb10d74451e3bcc104f2e845baecd363681426fca25"
+      }
+    },
+    "focusedUi": {
+      "passed": 66,
+      "failed": 0,
+      "report": {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t024-desktop-final-ui.json",
+        "sha256": "08251b261a129fb12a4f6be475151af588e1976400676477bacde28448491a82"
+      }
+    },
+    "actualPublicRpc": {
+      "schemaVersion": 1,
+      "observedAt": "2026-11-06T00:04:33.137Z",
+      "scope": "Actual current-source MemoryStore and rebuilt Node 22 public sidecar process boundary. Large-corpus real-model semantic qualification remains OPEN.",
+      "home": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-hybrid-rpc-jB6MiG",
+      "node": "C:\\Users\\bdour\\AppData\\Local\\Nexus\\runtime\\node\\node.exe",
+      "bundle": "C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\desktop\\sidecar\\dist\\main.js",
+      "bundleSha256": "d1ee8fba2489a4f953af6e51c48517f8d4b7fb9bb6c3df526477a1dba95867f6",
+      "ownerHelperSha256": "e0de7a1b2fca8835036873384ffc9adcf0ee74432eaa0452e2a4deb6092c4ac7",
+      "controls": [
+        "invalid scope refused before memory bootstrap",
+        "actual canonical semantic row and source assertion through public RPC",
+        "peer update invalidates both old content and index view",
+        "process restart seeds the same committed semantic identity",
+        "canonical deletion immediately invalidates retrieval",
+        "existing configurable threshold invokes strict real local dependency and preserves committed rows on failure",
+        "restored small-corpus policy recovers actual durable rows"
+      ],
+      "calls": [
+        {
+          "method": "ping",
+          "params": {},
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "ok": true,
+              "pid": 32444,
+              "version": "1.0.0-alpha.0",
+              "platform": "win32"
+            }
+          }
+        },
+        {
+          "method": "memory.retrieve",
+          "params": {
+            "query": "roadmap",
+            "scopeId": "\u0000"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "error": {
+              "code": -32603,
+              "message": "[\n  {\n    \"code\": \"custom\",\n    \"path\": [\n      \"scopeId\"\n    ],\n    \"message\": \"Invalid memory scope\"\n  }\n]"
+            }
+          }
+        },
+        {
+          "method": "memory.retrieve",
+          "params": {
+            "query": "roadmap",
+            "scopeId": null
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "result": {
+              "hits": [
+                {
+                  "id": "0a85134d-b5ab-4be7-b8bd-2b25bf8cfe98",
+                  "content": "roadmap semantic persisted control",
+                  "source": "fact",
+                  "capturedAt": "2026-11-06T00:04:31.366Z",
+                  "scopeId": null,
+                  "layer": "semantic",
+                  "score": 0.01639344262295082,
+                  "origin": {
+                    "source": "llm_extracted",
+                    "confidence": 0.25,
+                    "sourceSessionId": "private-control-session",
+                    "sourceMessageId": "private-control-message"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "method": "memory.retrieve",
+          "params": {
+            "query": "updatedsemantic"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "result": {
+              "hits": [
+                {
+                  "id": "0a85134d-b5ab-4be7-b8bd-2b25bf8cfe98",
+                  "content": "updatedsemantic current committed content",
+                  "source": "fact",
+                  "capturedAt": "2026-11-06T00:04:31.366Z",
+                  "scopeId": null,
+                  "layer": "semantic",
+                  "score": 0.01639344262295082,
+                  "origin": {
+                    "source": "llm_extracted",
+                    "confidence": 0.25,
+                    "sourceSessionId": "private-control-session",
+                    "sourceMessageId": "private-control-message"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "method": "memory.retrieve",
+          "params": {
+            "query": "roadmap"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 5,
+            "result": {
+              "hits": []
+            }
+          }
+        },
+        {
+          "method": "memory.retrieve",
+          "params": {
+            "query": "updatedsemantic"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "hits": [
+                {
+                  "id": "0a85134d-b5ab-4be7-b8bd-2b25bf8cfe98",
+                  "content": "updatedsemantic current committed content",
+                  "source": "fact",
+                  "capturedAt": "2026-11-06T00:04:31.366Z",
+                  "scopeId": null,
+                  "layer": "semantic",
+                  "score": 0.01639344262295082,
+                  "origin": {
+                    "source": "llm_extracted",
+                    "confidence": 0.25,
+                    "sourceSessionId": "private-control-session",
+                    "sourceMessageId": "private-control-message"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "method": "memory.retrieve",
+          "params": {
+            "query": "updatedsemantic"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "hits": []
+            }
+          }
+        },
+        {
+          "method": "settings.get",
+          "params": {
+            "key": "nexus.memory.hybridMinCorpus"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "result": {
+              "key": "nexus.memory.hybridMinCorpus",
+              "exists": false,
+              "value": null,
+              "revision": 1
+            }
+          }
+        },
+        {
+          "method": "settings.set",
+          "params": {
+            "key": "nexus.memory.hybridMinCorpus",
+            "value": 3,
+            "expectedRevision": 1
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "result": {
+              "key": "nexus.memory.hybridMinCorpus",
+              "exists": true,
+              "value": 3,
+              "revision": 2,
+              "state": "saved"
+            }
+          }
+        },
+        {
+          "method": "memory.retrieve",
+          "params": {
+            "query": "threshold"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "error": {
+              "code": -32603,
+              "message": "Local memory embeddings are unavailable at C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-hybrid-rpc-jB6MiG\\.nexus\\runtimes\\embedder\\all-MiniLM-L6-v2. Repair the installed embedding runtime and weights, then retry."
+            }
+          }
+        },
+        {
+          "method": "settings.get",
+          "params": {
+            "key": "nexus.memory.hybridMinCorpus"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "key": "nexus.memory.hybridMinCorpus",
+              "exists": true,
+              "value": 3,
+              "revision": 2
+            }
+          }
+        },
+        {
+          "method": "settings.set",
+          "params": {
+            "key": "nexus.memory.hybridMinCorpus",
+            "value": 100,
+            "expectedRevision": 2
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "result": {
+              "key": "nexus.memory.hybridMinCorpus",
+              "exists": true,
+              "value": 100,
+              "revision": 3,
+              "state": "saved"
+            }
+          }
+        },
+        {
+          "method": "memory.retrieve",
+          "params": {
+            "query": "threshold"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "hits": [
+                {
+                  "id": "b67259a9-c4dc-438f-8c85-9680c0a0105c",
+                  "content": "threshold row three",
+                  "source": "fact",
+                  "capturedAt": "2026-11-06T00:04:32.170Z",
+                  "scopeId": null,
+                  "layer": "semantic",
+                  "score": 0.01639344262295082,
+                  "origin": {
+                    "source": "llm_extracted",
+                    "confidence": 0.25,
+                    "sourceSessionId": "private-control-session",
+                    "sourceMessageId": "private-control-message"
+                  }
+                },
+                {
+                  "id": "75052699-23d3-422f-9f10-4edb832c0d55",
+                  "content": "threshold row two",
+                  "source": "fact",
+                  "capturedAt": "2026-11-06T00:04:32.169Z",
+                  "scopeId": null,
+                  "layer": "semantic",
+                  "score": 0.016129032258064516,
+                  "origin": {
+                    "source": "llm_extracted",
+                    "confidence": 0.25,
+                    "sourceSessionId": "private-control-session",
+                    "sourceMessageId": "private-control-message"
+                  }
+                },
+                {
+                  "id": "40236718-27d6-4d15-ad26-db27574154b1",
+                  "content": "threshold row one",
+                  "source": "fact",
+                  "capturedAt": "2026-11-06T00:04:32.168Z",
+                  "scopeId": null,
+                  "layer": "semantic",
+                  "score": 0.015873015873015872,
+                  "origin": {
+                    "source": "llm_extracted",
+                    "confidence": 0.25,
+                    "sourceSessionId": "private-control-session",
+                    "sourceMessageId": "private-control-message"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "processes": [
+        {
+          "pid": 32444,
+          "executable": "C:\\Users\\bdour\\AppData\\Local\\Nexus\\runtime\\node\\node.exe",
+          "privatePort": 53903,
+          "exitCode": 0,
+          "signal": null,
+          "stderr": "[nexus-sidecar] ready\n[nexus-sidecar] local control surface listening on http://127.0.0.1:53903\n[nexus-sidecar] local serving gateway idle on http://127.0.0.1:53903/v1 (token ****FYZ4)\n[nexus-sidecar] local serving gateway: JSON CLI on listening\n[nexus-sidecar] tree-sitter codegraph scanner: ready\n[nexus-sidecar] local control surface stopped\n[nexus-sidecar] local serving gateway stopped\n"
+        },
+        {
+          "pid": 24052,
+          "executable": "C:\\Users\\bdour\\AppData\\Local\\Nexus\\runtime\\node\\node.exe",
+          "privatePort": 53908,
+          "exitCode": 0,
+          "signal": null,
+          "stderr": "[nexus-sidecar] ready\n[nexus-sidecar] local control surface listening on http://127.0.0.1:53908\n[nexus-sidecar] local serving gateway idle on http://127.0.0.1:53908/v1 (token ****FYZ4)\n[nexus-sidecar] local serving gateway: JSON CLI on listening\n[nexus-sidecar] tree-sitter codegraph scanner: ready\n[nexus-sidecar] local control surface stopped\n[nexus-sidecar] local serving gateway stopped\n"
+        },
+        {
+          "pid": 41008,
+          "executable": "C:\\Users\\bdour\\AppData\\Local\\Nexus\\runtime\\node\\node.exe",
+          "privatePort": 53912,
+          "exitCode": 0,
+          "signal": null,
+          "stderr": "[nexus-sidecar] ready\n[nexus-sidecar] local control surface listening on http://127.0.0.1:53912\n[nexus-sidecar] local serving gateway idle on http://127.0.0.1:53912/v1 (token ****FYZ4)\n[nexus-sidecar] local serving gateway: JSON CLI on listening\n[nexus-sidecar] tree-sitter codegraph scanner: ready\n[nexus-sidecar] local control surface stopped\n[nexus-sidecar] local serving gateway stopped\n"
+        },
+        {
+          "pid": 35936,
+          "executable": "C:\\Users\\bdour\\AppData\\Local\\Nexus\\runtime\\node\\node.exe",
+          "privatePort": 53916,
+          "exitCode": 0,
+          "signal": null,
+          "stderr": "[nexus-sidecar] ready\n[nexus-sidecar] local control surface listening on http://127.0.0.1:53916\n[nexus-sidecar] local serving gateway idle on http://127.0.0.1:53916/v1 (token ****FYZ4)\n[nexus-sidecar] local serving gateway: JSON CLI on listening\n[nexus-sidecar] local control surface stopped\n[nexus-sidecar] local serving gateway stopped\n"
+        }
+      ],
+      "paidInferenceCalls": 0,
+      "privateRuntime11567Used": false
+    },
+    "actualBrowser": {
+      "schemaVersion": 1,
+      "observedAt": "2026-11-06T00:04:38.261Z",
+      "home": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-memory-browser-zBxxHf",
+      "sourceBundle": {
+        "path": "C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\desktop\\sidecar\\dist\\main.js",
+        "sha256": "d1ee8fba2489a4f953af6e51c48517f8d4b7fb9bb6c3df526477a1dba95867f6"
+      },
+      "browserBundle": {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-memory-browser-zBxxHf\\web\\app.js",
+        "sha256": "656c082fd40af8f37bdfaaf78f14c82f08f06d4821f5bc9de362d304eb88ee41",
+        "cssSha256": "784710c4091dd5d6d1ead9bd8fdcf19ad5b9415b05a45cf583922587d92da847"
+      },
+      "node": {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Nexus\\runtime\\node\\node.exe",
+        "sha256": "7447c4ece014aa41fb2ff866c993c708e5a8213a00913cc2ac5049ea3ffc230d"
+      },
+      "processes": [
+        {
+          "pid": 40780,
+          "privatePort": 53925,
+          "exit": 0,
+          "signal": null
+        },
+        {
+          "pid": 42068,
+          "privatePort": 62615,
+          "exit": 0,
+          "signal": null
+        }
+      ],
+      "calls": [
+        {
+          "method": "ping",
+          "params": {},
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "ok": true,
+              "pid": 40780,
+              "version": "1.0.0-alpha.0",
+              "platform": "win32"
+            }
+          }
+        },
+        {
+          "method": "memory.episodic.record",
+          "params": {
+            "id": "new-source-message",
+            "content": "newroadmap: actual private persisted memory",
+            "source": "browser-control",
+            "scopeId": null
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "ok": true
+            }
+          }
+        },
+        {
+          "method": "memory.episodic.record",
+          "params": {
+            "id": "old-source-message",
+            "content": "oldroadmap: earlier query row",
+            "source": "browser-control",
+            "scopeId": null
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "result": {
+              "ok": true
+            }
+          }
+        },
+        {
+          "method": "memory.retrieve",
+          "params": {
+            "query": "newroadmap",
+            "limit": 10,
+            "scopeId": null
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "result": {
+              "hits": [
+                {
+                  "id": "52d6b281-1710-4cf7-b75e-90553a0f47d9",
+                  "content": "newroadmap: actual private persisted memory",
+                  "source": "browser-control",
+                  "capturedAt": "2026-11-06T00:04:34.540Z",
+                  "scopeId": null,
+                  "layer": "episodic",
+                  "score": 0.01639344262295082,
+                  "origin": {
+                    "source": "llm_extracted",
+                    "confidence": 0.5,
+                    "sourceSessionId": null,
+                    "sourceMessageId": "new-source-message"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "method": "memory.retrieve",
+          "params": {
+            "query": "no-matching-private-memory",
+            "limit": 10,
+            "scopeId": null
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 5,
+            "result": {
+              "hits": []
+            }
+          }
+        },
+        {
+          "method": "memory.retrieve",
+          "params": {
+            "query": "oldroadmap",
+            "limit": 10,
+            "scopeId": null
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 6,
+            "result": {
+              "hits": [
+                {
+                  "id": "15f47ae0-33c2-4786-b593-236fb5dc4141",
+                  "content": "oldroadmap: earlier query row",
+                  "source": "browser-control",
+                  "capturedAt": "2026-11-06T00:04:34.542Z",
+                  "scopeId": null,
+                  "layer": "episodic",
+                  "score": 0.01639344262295082,
+                  "origin": {
+                    "source": "llm_extracted",
+                    "confidence": 0.5,
+                    "sourceSessionId": null,
+                    "sourceMessageId": "old-source-message"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "method": "memory.retrieve",
+          "params": {
+            "query": "newroadmap",
+            "limit": 10,
+            "scopeId": null
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 7,
+            "result": {
+              "hits": [
+                {
+                  "id": "52d6b281-1710-4cf7-b75e-90553a0f47d9",
+                  "content": "newroadmap: actual private persisted memory",
+                  "source": "browser-control",
+                  "capturedAt": "2026-11-06T00:04:34.540Z",
+                  "scopeId": null,
+                  "layer": "episodic",
+                  "score": 0.01639344262295082,
+                  "origin": {
+                    "source": "llm_extracted",
+                    "confidence": 0.5,
+                    "sourceSessionId": null,
+                    "sourceMessageId": "new-source-message"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "method": "ping",
+          "params": {},
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "ok": true,
+              "pid": 42068,
+              "version": "1.0.0-alpha.0",
+              "platform": "win32"
+            }
+          }
+        },
+        {
+          "method": "memory.retrieve",
+          "params": {
+            "query": "newroadmap",
+            "limit": 10,
+            "scopeId": null
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "hits": [
+                {
+                  "id": "52d6b281-1710-4cf7-b75e-90553a0f47d9",
+                  "content": "newroadmap: actual private persisted memory",
+                  "source": "browser-control",
+                  "capturedAt": "2026-11-06T00:04:34.540Z",
+                  "scopeId": null,
+                  "layer": "episodic",
+                  "score": 0.01639344262295082,
+                  "origin": {
+                    "source": "llm_extracted",
+                    "confidence": 0.5,
+                    "sourceSessionId": null,
+                    "sourceMessageId": "new-source-message"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "observations": {
+        "browser": "153.0.8010.12",
+        "scope": "Real production Dashboard/components with a native-IPC-to-private-sidecar bridge; not installed Tauri qualification.",
+        "checks": [
+          "default Dashboard actual persisted row",
+          "exact selected row and source assertion",
+          "keyboard Enter selection",
+          "Escape close",
+          "Control+k focus",
+          "empty result",
+          "late old-query response ignored",
+          "actual owned sidecar outage shown",
+          "actual restart retains durable identity"
+        ],
+        "ownedHitTestId": "top-bar-memory-52d6b281-1710-4cf7-b75e-90553a0f47d9",
+        "error": "Memory search unavailable: Local sidecar is unavailable. Restart the local app and retry.",
+        "pageErrors": [],
+        "consoleWarnings": [
+          {
+            "type": "error",
+            "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+          }
+        ],
+        "network": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:53927/",
+            "body": null
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:53927/app.css",
+            "body": null
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:53927/app.js",
+            "body": null
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:53927/nexus-mark.png",
+            "body": null
+          },
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:53927/rpc",
+            "body": "{\"method\":\"memory.retrieve\",\"params\":{\"query\":\"newroadmap\",\"limit\":10,\"scopeId\":null}}"
+          },
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:53927/rpc",
+            "body": "{\"method\":\"memory.retrieve\",\"params\":{\"query\":\"no-matching-private-memory\",\"limit\":10,\"scopeId\":null}}"
+          },
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:53927/rpc",
+            "body": "{\"method\":\"memory.retrieve\",\"params\":{\"query\":\"oldroadmap\",\"limit\":10,\"scopeId\":null}}"
+          },
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:53927/rpc",
+            "body": "{\"method\":\"memory.retrieve\",\"params\":{\"query\":\"newroadmap\",\"limit\":10,\"scopeId\":null}}"
+          },
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:53927/rpc",
+            "body": "{\"method\":\"memory.retrieve\",\"params\":{\"query\":\"offline-query\",\"limit\":10,\"scopeId\":null}}"
+          },
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:53927/rpc",
+            "body": "{\"method\":\"memory.retrieve\",\"params\":{\"query\":\"newroadmap\",\"limit\":10,\"scopeId\":null}}"
+          }
+        ],
+        "accessibilityNames": [
+          "Private Memory Search Verification",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "Ping sidecar (dev)",
+          "Nexus AI Studio",
+          "Nexus AI Studio",
+          "Your Local AI Workspace",
+          "",
+          "Welcome, ",
+          "User",
+          "!",
+          "",
+          "",
+          "Open Code Assistant",
+          "",
+          "",
+          "Start New Chat",
+          "",
+          "",
+          "Create Image",
+          "",
+          "",
+          "Generate Video",
+          "Recent Projects",
+          "",
+          "",
+          "Ping sidecar (dev)",
+          "Nexus AI Studio",
+          "Your Local AI Workspace",
+          "",
+          "Ask inbox",
+          "Settings",
+          "",
+          "Welcome, ",
+          "User",
+          "!",
+          "Agents",
+          "Multi-LLM coding partner",
+          "Plan, edit, test, and ship code with a local agentic loop powered by Gemma 4 / Llama 3 / Qwen 2.5.",
+          "Open Code Assistant",
+          "Chatbot",
+          "Folder-organized chats",
+          "Browse and resume local chats with nested folders, per-folder context isolation, and memory carryover.",
+          "Start New Chat",
+          "Images",
+          "Local diffusion studio",
+          "txt2img, img2img, inpaint, outpaint, LoRA + ControlNet - all on your GPU, no cloud round-trip.",
+          "Create Image",
+          "Videos",
+          "Local video synthesis",
+          "LTX-Video text-to-video, SVD image+text-to-video, CogVideoX opt-in. Timeline preview included.",
+          "Generate Video",
+          "Recent Projects",
+          "",
+          "",
+          "Telemetry unavailable - waiting for sidecar.",
+          "Ping sidecar (dev)",
+          "Nexus AI Studio",
+          "Search folders, chats, and memories",
+          "",
+          "Agents",
+          "Multi-LLM coding partner",
+          "Plan, edit, test, and ship code with a local agentic loop powered ",
+          "by Gemma 4 / Llama 3 / Qwen 2.5.",
+          "Open Code Assistant",
+          "Chatbot",
+          "Folder-organized chats",
+          "Browse and resume local chats with nested folders, per-folder ",
+          "context isolation, and memory carryover.",
+          "Start New Chat",
+          "Images",
+          "Local diffusion studio",
+          "txt2img, img2img, inpaint, outpaint, LoRA + ControlNet - all on ",
+          "your GPU, no cloud round-trip.",
+          "Create Image",
+          "Videos",
+          "Local video synthesis",
+          "LTX-Video text-to-video, SVD image+text-to-video, CogVideoX ",
+          "opt-in. Timeline preview included.",
+          "Generate Video",
+          "Recent Projects",
+          "Phase 1 shell",
+          "Gemma 4 7B",
+          "2 minutes ago",
+          "Image experiments",
+          "SDXL Turbo",
+          "yesterday",
+          "Telemetry unavailable - waiting for sidecar.",
+          "",
+          "",
+          "",
+          "Agents",
+          "Chatbot",
+          "Images",
+          "Videos",
+          "Phase 1 shell",
+          "Gemma 4 7B",
+          "2 minutes ago",
+          "Image experiments",
+          "SDXL Turbo",
+          "yesterday",
+          "newroadmap",
+          "Memories",
+          "",
+          "newroadmap",
+          "Memories",
+          "newroadmap: actual private persisted memory",
+          "newroadmap: actual private persisted memory",
+          "newroadmap: actual private persisted memory"
+        ],
+        "storageKeys": {
+          "local": [],
+          "session": []
+        },
+        "lighthouse": "Unavailable in the installed tool set; no score claimed.",
+        "screenshot": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-memory-browser-zBxxHf\\web\\dashboard-selected.png"
+      },
+      "paidInferenceCalls": 0,
+      "nativeInstalledQualification": "OPEN",
+      "privateRuntime11567Used": false
+    },
+    "checks": {
+      "rootTypesExit": 0,
+      "desktopTypesExit": 0,
+      "targetedRootStorageLintExit": 0,
+      "targetedDesktopSourceTestLintExit": 0,
+      "rootTypeScriptBuildExit": 0,
+      "sidecarBuildExit": 0,
+      "desktopViteBuildExit": 0,
+      "diffCheckExit": 0
+    },
+    "buildLogs": [
+      {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t024-final-sidecar-build.log",
+        "sha256": "a656a57c5c9ff08e36abbd3617fb189ab9340f0adb75427bb2e0c3768b9d47d2"
+      },
+      {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t024-final-web-build.log",
+        "sha256": "7904c82227fb3f4fbd607b95244a0d990caa0970e0fdc410009f471f6a81e1e0"
+      }
+    ]
+  },
+  "limits": [
+    "Numeric embedding controls use an explicit controlled provider port and are not real-model acceptance. Actual private sidecars demonstrate the required local dependency refusal; large-corpus real-model behavior is not proven here.",
+    "DF-171 installed qualification remains T112 with final bytes T131. DF-212 acceptance remains OPEN with its designated owner T024 until qualifying evidence and reconciliation. No frozen native requirement identity or count changed.",
+    "The real browser loads the production Dashboard/components and current production CSS through a native-IPC-to-private-sidecar adapter. It is not an installed Tauri session. The supplied browser/native host was unavailable.",
+    "One expected HTTP 503 console entry belongs to the deliberate owned-sidecar outage control; zero page errors were observed. Lighthouse was not run; project Node resolution did not find that package. No accessibility score is claimed.",
+    "All six final owned sidecar launches exited zero. No paid inference, external generation service, private runtime on port 11567 or cached Nemotron was used."
+  ]
+}

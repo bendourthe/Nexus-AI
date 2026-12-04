@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ConversationManager } from "../../../modules/coding/chat/ConversationManager.js";
 import { ContextCompactor } from "../../../modules/coding/chat/ContextCompactor.js";
 import { EmergencyTrim, isHumanUserMessage, ToolResultClearing } from "../../../modules/coding/chat/CompactionStrategy.js";
-import { ChatHistoryStore } from "../../../src/storage/ChatHistoryStore.js";
+import { ChatHistoryStore } from "../../../modules/coding/storage/ChatHistoryStore.js";
 import { makeOllamaClient } from "../../helpers/factories.js";
 
 describe("loop-owned result identities", () => {

@@ -9,6 +9,9 @@ concurrency:
   group: nightly-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
 
   # ── Full integration tests (requires Ollama) ──────────────────────────────

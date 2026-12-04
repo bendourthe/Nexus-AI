@@ -62,6 +62,7 @@ export class SkillsReloader {
   private readonly _onError: (err: unknown) => void;
   private _watcher: fs.FSWatcher | null = null;
   private _dirWatcher: fs.FSWatcher | null = null;
+  private _swapWatcher: fs.FSWatcher | null = null;
   private _pendingHandle: unknown = null;
   private _reloadCount = 0;
 
@@ -109,8 +110,43 @@ export class SkillsReloader {
         this._attachDirWatcher(parent, pointer);
       }
     }
+    this._attachSwapWatcher(dir, pointer);
 
     return { close: () => this.stop() };
+  }
+
+  /**
+   * v2.17.0 T045 (DF-195/DF-218): a sync-apply swaps the whole catalog folder
+   * by rename (`catalog` -> `catalog.previous-*`, staged -> `catalog`), which
+   * leaves a file watch on the retired pointer. Watching the parent folder
+   * catches the swap; the pointer watch is re-armed on the new file and a
+   * debounced reload is scheduled.
+   */
+  private _attachSwapWatcher(catalogDir: string, pointer: string): void {
+    const parent = path.dirname(catalogDir);
+    const name = path.basename(catalogDir);
+    if (!fs.existsSync(parent)) return;
+    try {
+      this._swapWatcher = fs.watch(parent, { persistent: false }, (_evt, filename) => {
+        if (filename && !String(filename).startsWith(name)) return;
+        this._watcher?.close();
+        this._watcher = null;
+        if (fs.existsSync(pointer)) {
+          this._dirWatcher?.close();
+          this._dirWatcher = null;
+          this._attachFileWatcher(pointer);
+        }
+        this._scheduleReload();
+      });
+      const swapWatcher = this._swapWatcher;
+      swapWatcher.on("error", (err) => {
+        swapWatcher.close();
+        if (this._swapWatcher === swapWatcher) this._swapWatcher = null;
+        this._onError(err);
+      });
+    } catch (err) {
+      this._onError(err);
+    }
   }
 
   /** Detach watchers and clear any pending debounce timer. */
@@ -119,6 +155,8 @@ export class SkillsReloader {
     this._watcher = null;
     this._dirWatcher?.close();
     this._dirWatcher = null;
+    this._swapWatcher?.close();
+    this._swapWatcher = null;
     if (this._pendingHandle !== null) {
       this._clearTimeout(this._pendingHandle);
       this._pendingHandle = null;
@@ -146,9 +184,18 @@ export class SkillsReloader {
 
   private _attachFileWatcher(pointer: string): void {
     try {
-      this._watcher = fs.watch(pointer, { persistent: false }, () => {
+      const watcher = fs.watch(pointer, { persistent: false }, () => {
         this._scheduleReload();
       });
+      // v2.17.0 T045: when a sync-apply deletes the retired catalog, Windows
+      // raises EPERM on this watcher. Without a listener that error event
+      // would be unhandled and end the process; close it instead -- the
+      // parent swap watcher re-arms on the new pointer.
+      watcher.on("error", () => {
+        watcher.close();
+        if (this._watcher === watcher) this._watcher = null;
+      });
+      this._watcher = watcher;
     } catch (err) {
       this._onError(err);
     }
@@ -170,6 +217,11 @@ export class SkillsReloader {
             this._scheduleReload();
           }
         }
+      });
+      const dirWatcher = this._dirWatcher;
+      dirWatcher.on("error", () => {
+        dirWatcher.close();
+        if (this._dirWatcher === dirWatcher) this._dirWatcher = null;
       });
     } catch (err) {
       this._onError(err);

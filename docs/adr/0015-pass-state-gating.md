@@ -7,7 +7,7 @@
 
 ## Context
 
-Through v0.7.0 an agent could end a turn by emitting a no-tool-call "Done." response at any time. Nothing in [src/tools/AgentLoop.ts](../../src/tools/AgentLoop.ts) checked whether that termination was backed by an actual verification step (a successful lint run, a test pass, a golden-task pass). The agent could self-declare success, the conversation would close, and the user would discover the regression only when they next ran the suite by hand.
+Through v0.7.0 an agent could end a turn by emitting a no-tool-call "Done." response at any time. Nothing in [src/tools/AgentLoop.ts](../../modules/coding/tools/AgentLoop.ts) checked whether that termination was backed by an actual verification step (a successful lint run, a test pass, a golden-task pass). The agent could self-declare success, the conversation would close, and the user would discover the regression only when they next ran the suite by hand.
 
 The plannotator / hermes-agent comparison surfaced "pass-state gating" as a one-line behavioral fix that prevents this whole class of false positives -- the agent has to *prove* it verified the work before the loop will let it terminate.
 
@@ -53,5 +53,5 @@ The plannotator / hermes-agent comparison surfaced "pass-state gating" as a one-
 
 ## See also
 
-- [src/tools/AgentLoop.ts](../../src/tools/AgentLoop.ts) -- `VERIFICATION_TOOLS`, `PASS_STATE_GATING_NUDGE`, `_verifiedSinceUserMessage`, `_gateNudgeIssued`.
-- [docs/archive/versions/v0/v0.8.0/plans/v0.8.0-cycle.md](../v0.8.0/plans/v0.8.0-cycle.md) Phase 2 sub-task 2.4.
+- [src/tools/AgentLoop.ts](../../modules/coding/tools/AgentLoop.ts) -- `VERIFICATION_TOOLS`, `PASS_STATE_GATING_NUDGE`, `_verifiedSinceUserMessage`, `_gateNudgeIssued`.
+- [docs/archive/versions/v0/v0.8.0/plans/v0.8.0-cycle.md](../archive/v0/v0.8/plans/v0.8.0-cycle.md) Phase 2 sub-task 2.4.

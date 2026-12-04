@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-27T17:20:00+00:00",
+  "task": "T110",
+  "requirements": ["DF-33"],
+  "supportTier": "future",
+  "roles": {
+    "implementation": {
+      "state": "unchanged",
+      "change": "None in this task; the avatar runtime work belongs to T073."
+    },
+    "qualification": {
+      "state": "FAILED PREFLIGHT (ineligible host); real-output qualification NOT RUN",
+      "preflight": {
+        "catalog": "longcat-video-avatar-1.5 requiredVramGB 20 (license MIT)",
+        "host": "NVIDIA RTX 3080 Ti Laptop GPU, 16 GB: below the 20 GB requirement, so this is not a diffusion-pro host",
+        "assets": "No LongCat weights are installed under ~/.nexus/models/weights (installed folders: faster-whisper-large-v3, juggernaut-xl-v9, kokoro-82m, ltx-video, rapidocr-ppocrv4, realvisxl-v5, sana variants, sdxl-controlnet-canny, triposplat, unlimited-ocr-3b, wan2.1-t2v-1.3b, wan2.2-ti2v-5b); no download was made."
+      },
+      "notClaimed": "No stub or fixture output is treated as a talking-head result.",
+      "prerequisite": "A host with at least 20 GB of GPU memory, the catalog-pinned INT8 shards installed through the normal admitted path, then a confirmed local photo and audio clip run through the scanned official loader to a decodable non-stub MP4, recording source, input, output and weight hashes, interpreter, runtime, GPU, wall time, peak VRAM, playback and cancellation.",
+      "blocksGlobalClosure": true
+    }
+  }
+}

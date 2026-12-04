@@ -11,6 +11,7 @@
 import type { GenerationFailure } from "../studio/generationError";
 import type { AgentActivity } from "../../components/agentState/mapping";
 import type { MessageTokenUsageV1, RequestTokenUsageV1 } from "../../../../core/chat/tokenUsage";
+import type { TurnStreamStateV1 } from "../../../../core/chat/turnStreamState";
 
 export type ChatRole = "user" | "assistant" | "system";
 
@@ -26,6 +27,8 @@ export interface ChatMessage {
   content: string;
   /** Optional tool-call cards to render below the message (Coding only). */
   toolCards?: readonly ToolCard[];
+  /** v2.17.0: a reply that ended in an error or carries a warning is colored and labeled. */
+  tone?: "error" | "warning";
   /** ISO timestamp; the bubble shows a discrete local clock when parseable. */
   timestamp?: string;
 
@@ -45,6 +48,7 @@ export interface ChatMessage {
   studioTurn?: { readonly sessionId: string; readonly turnId: string };
   /** True while an assistant message's generation is still in flight. */
   pending?: boolean;
+  turnState?: TurnStreamStateV1;
   /** Optional step/total progress for a pending generation. */
   /**
    * v2.4.8 Phase 8: `stage` is the runtime's explicit phase (`loading` while
@@ -148,6 +152,9 @@ export interface ToolCard {
   name: string;
   args: string;
   result: string | null;
+  status?: "running" | "complete" | "interrupted" | "error";
+  /** v2.17.0 T051 (DF-84): progress lines while the call runs (cross-model jobs). */
+  progress?: readonly string[];
 }
 
 export interface ModelOption {

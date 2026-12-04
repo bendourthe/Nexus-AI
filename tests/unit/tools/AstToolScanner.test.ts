@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   reportRegistryDrift,
   scanHandlerSource,
-} from "../../../src/tools/AstToolScanner.js";
+} from "../../../modules/coding/tools/AstToolScanner.js";
 
 describe("AstToolScanner", () => {
   it("detects an exported handler class with an execute method", () => {

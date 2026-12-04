@@ -23,9 +23,6 @@ const SANA_PHASE_12_IDS = [
   "sana-1.6b-4k",
   "sana-1.6b-int4",
   "dc-ae-f32c32-sana-1.1",
-  "sana-controlnet-pose",
-  "sana-controlnet-depth",
-  "sana-controlnet-canny",
   "sana-video-2b-720p",
 ] as const;
 
@@ -62,18 +59,56 @@ describe("catalog digests", () => {
     }
   });
 
-  it("placeholder digests are reported separately so OA-03 can track them", async () => {
+  it("no entry ships a placeholder digest in its weights files", async () => {
+    // v2.17.0 T075: the last three all-zero weights pins (SANA ControlNets
+    // whose repositories do not exist) were dropped, so the set is now empty.
+    // weights.files[].sha256 supersedes the legacy source.sha256 field.
     const file = await loadCatalog();
-    const placeholders = file.models
-      .filter((m) => m.source.protocol !== "ollama")
-      .filter((m) => m.source.sha256 === PLACEHOLDER_SHA)
-      .map((m) => m.id);
-    // The set is allowed to be non-empty until OA-03 closes. The
-    // assertion is that this list is enumerable and deterministic, not
-    // empty -- the operator-actions doc owns the closure schedule.
-    expect(Array.isArray(placeholders)).toBe(true);
-    for (const id of placeholders) {
-      expect(typeof id).toBe("string");
+    const placeholders: string[] = [];
+    for (const m of file.models) {
+      if (m.source.protocol === "ollama") continue;
+      for (const f of m.weights?.files ?? []) {
+        if (f.sha256 === PLACEHOLDER_SHA) placeholders.push(`${m.id} ${f.path}`);
+      }
     }
+    expect(placeholders).toEqual([]);
+  });
+
+  it("the former SANA ControlNet ids are gone and the SDXL canny ControlNet is pinned", async () => {
+    const file = await loadCatalog();
+    const ids = new Set(file.models.map((m) => m.id));
+    for (const id of ["sana-controlnet-pose", "sana-controlnet-depth", "sana-controlnet-canny"]) {
+      expect(ids.has(id), id).toBe(false);
+    }
+    const canny = file.models.find((m) => m.id === "sdxl-controlnet-canny");
+    expect(canny?.type).toBe("controlnet");
+    expect(canny?.family).toBe("sdxl");
+    expect(canny?.source.revision).toMatch(/^[a-f0-9]{40}$/);
+    expect(canny?.source.url).toContain(`/resolve/${canny?.source.revision}/`);
+    expect(canny?.weights?.files.map((f) => f.path)).toEqual([
+      "config.json",
+      "diffusion_pytorch_model.fp16.safetensors",
+    ]);
+  });
+
+  // v2.17.0 T088 (NI-5): the per-file pins are the install binding. Every
+  // HTTP entry has real per-file digests (including variant files) and pins a
+  // source commit, so a moving `main` cannot change what is fetched. The pins
+  // were compared with Hugging Face's canonical digests
+  // (v2.17.0-provisioning-evidence.json).
+  it("binds every HTTP entry to real per-file digests at a pinned commit", async () => {
+    const file = await loadCatalog();
+    const problems: string[] = [];
+    for (const spec of file.models) {
+      if (spec.source.protocol === "ollama") continue;
+      const files = [...(spec.weights?.files ?? []), ...(spec.weights?.variants ?? []).flatMap((v) => v.files)];
+      if (files.length === 0) problems.push(`${spec.id}: no per-file weights manifest`);
+      for (const f of files) {
+        if (!isHexDigest(f.sha256) || f.sha256 === PLACEHOLDER_SHA) problems.push(`${spec.id}: ${f.path} has no real sha256`);
+        if (f.revision !== undefined && !/^[a-f0-9]{40}$/.test(f.revision)) problems.push(`${spec.id}: ${f.path} pins a malformed revision`);
+      }
+      if (!/^[a-f0-9]{40}$/.test(spec.source.revision ?? "")) problems.push(`${spec.id}: source pins no commit`);
+    }
+    expect(problems).toEqual([]);
   });
 });

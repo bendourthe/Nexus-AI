@@ -9,7 +9,7 @@
 import { ipcCall } from "../../lib/ipc";
 import { tauriAvailable } from "../../modules/chat/ipcChatExplorerClient";
 
-import type { DataSettingsClient, TransferCategoryDto } from "./DataSettings";
+import type { DataSettingsClient, RestoreStatusDto, TransferCategoryDto } from "./DataSettings";
 
 async function call<T>(method: string, params: Record<string, unknown> = {}): Promise<T> {
   const reply = await ipcCall<T>(method as never, params);
@@ -52,9 +52,10 @@ export function createDataTransferClient(): DataSettingsClient | null {
         dryRun: true,
       }),
     importApply: (archivePath) =>
-      call<{ applied: readonly string[]; backupPath: string | null }>("data.import", {
+      call<{ applied: readonly string[]; backupPath: string | null; restartRequired: boolean }>("data.import", {
         archivePath,
         dryRun: false,
       }),
+    restoreStatus: () => call<RestoreStatusDto>("data.restoreStatus"),
   };
 }

@@ -98,12 +98,41 @@ export function findSimilarPairs(
   const pairs: SimilarPair[] = [];
   for (let i = 0; i < skills.length; i += 1) {
     for (let j = i + 1; j < skills.length; j += 1) {
-      const score = jaccard(sets[i]!, sets[j]!);
-      if (score >= threshold) {
+      const a = sets[i]!;
+      const b = sets[j]!;
+      // v2.17.0 T050 (DF-262): exact pre-filters, no recall loss.
+      // (1) Size bound: Jaccard <= min/max, so a pair whose sizes differ too
+      // much can never reach the threshold.
+      const small = Math.min(a.size, b.size);
+      const large = Math.max(a.size, b.size);
+      if (large === 0 || small / large < threshold) continue;
+      const score = jaccardAtLeast(a, b, threshold);
+      if (score !== null) {
         pairs.push({ a: skills[i]!.id, b: skills[j]!.id, score });
       }
     }
   }
   pairs.sort((x, y) => y.score - x.score);
   return pairs;
+}
+
+/**
+ * v2.17.0 T050: exact Jaccard when it is at least `threshold`, else null.
+ * (2) Early exit: J >= t needs |A n B| >= t(|A|+|B|)/(1+t); the count stops
+ * as soon as the shingles left in the smaller set cannot reach that.
+ */
+export function jaccardAtLeast(a: Set<string>, b: Set<string>, threshold: number): number | null {
+  if (a.size === 0 || b.size === 0) return threshold <= 0 ? 0 : null;
+  const [small, large] = a.size <= b.size ? [a, b] : [b, a];
+  const needed = Math.ceil((threshold * (a.size + b.size)) / (1 + threshold) - 1e-9);
+  let intersection = 0;
+  let remaining = small.size;
+  for (const shingle of small) {
+    if (large.has(shingle)) intersection += 1;
+    remaining -= 1;
+    if (intersection + remaining < needed) return null;
+  }
+  const union = a.size + b.size - intersection;
+  const score = union === 0 ? 0 : intersection / union;
+  return score >= threshold ? score : null;
 }

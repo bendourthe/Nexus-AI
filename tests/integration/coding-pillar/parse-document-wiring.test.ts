@@ -8,10 +8,10 @@
 
 import { describe, it, expect } from "vitest";
 
-import { BUILTIN_TOOL_NAMES } from "../../../src/tools/types.js";
-import { TOOL_CATALOG } from "../../../src/tools/ToolCatalog.js";
-import { buildToolRegistry } from "../../../src/tools/ToolRegistryBuilder.js";
-import { buildParseDocumentDeps } from "../../../src/tools/parseDocumentWiring.js";
+import { BUILTIN_TOOL_NAMES } from "../../../modules/coding/tools/types.js";
+import { TOOL_CATALOG } from "../../../modules/coding/tools/ToolCatalog.js";
+import { buildToolRegistry } from "../../../modules/coding/tools/ToolRegistryBuilder.js";
+import { buildParseDocumentDeps } from "../../../modules/coding/tools/parseDocumentWiring.js";
 import {
   PermissionTier,
   TOOL_PERMISSION_MAP,
@@ -108,7 +108,7 @@ describe("inbound classifier membership", () => {
     // The set is module-private, so assert through behaviour: AgentLoop screens
     // only tools in INBOUND_EXTERNAL_DATA_TOOLS.
     const source = await import("node:fs/promises").then((fs) =>
-      fs.readFile(new URL("../../../src/tools/AgentLoop.ts", import.meta.url), "utf8"),
+      fs.readFile(new URL("../../../modules/coding/tools/AgentLoop.ts", import.meta.url), "utf8"),
     );
     const start = source.indexOf("INBOUND_EXTERNAL_DATA_TOOLS = new Set");
     expect(start).toBeGreaterThan(-1);

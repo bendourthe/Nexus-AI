@@ -1,0 +1,7 @@
+CALL edit_file {"path":"src/process.ts","old_text":"i <= arr.length","new_text":"i < arr.length"}
+RESULT edit_file success=false old_text appears more than once; pass more context.
+CALL read_file {"path":"src/process.ts"}
+RESULT read_file success=true export function sum(arr: number[]): number { let total = 0; // BUG: i <= arr.length causes an out-of-bounds access at arr[arr.length] for (let i = 0; i <= arr.length; i++) { total += arr[i] ?? 0; } return total; } 
+TEXT {"name": "edit_file", "parameters": {"new_text":"i \u003c arr.length","old_text":"i \u003l=\u00b0 arr.length","path":"src/process.ts"}}
+DONE done
+PASSED=false ["loop bound corrected (file_contains src/process.ts): pattern \"i < arr.length\" in process.ts"]

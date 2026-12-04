@@ -6,9 +6,8 @@
  * previously-bound user keybindings continue to fire the renamed handlers.
  * Each legacy ID emits a single deprecation line to the output channel
  * **exactly once per session**, regardless of how many times the user
- * triggers the keybinding. Subsequent invocations forward silently. The
- * shim is targeted for removal in v1.2.0 once user keybindings have had a
- * release cycle to migrate.
+ * triggers the keybinding. Subsequent invocations forward silently. No
+ * removal release is declared; the shim stays until one is.
  *
  * The shim is shared between the proxy and extension-only activation
  * branches so a user who installs the extension on a host with the desktop
@@ -28,6 +27,25 @@ export const COMPAT_COMMAND_MAP: ReadonlyArray<readonly [string, string]> =
       "gemma-code.hooks.editPlanModeHook",
       "nexus.coding.hooks.editPlanModeHook",
     ],
+  ] as const);
+
+/**
+ * v2.17.0 -- commands VS Code generated from the pre-rename view container
+ * (`gemma-code-sidebar`) and view IDs (`gemma-code.chatView`,
+ * `.memoryPanel`, `.traceDashboard`). A keybinding bound to one of them broke
+ * silently at the rename because the generated command no longer exists.
+ * They forward to the generated commands of the renamed container and views,
+ * with the same once-per-session deprecation line as the commands above.
+ */
+export const LEGACY_VIEW_COMMAND_MAP: ReadonlyArray<readonly [string, string]> =
+  Object.freeze([
+    [
+      "workbench.view.extension.gemma-code-sidebar",
+      "workbench.view.extension.nexus",
+    ],
+    ["gemma-code.chatView.focus", "nexus.coding.chatView.focus"],
+    ["gemma-code.memoryPanel.focus", "nexus.coding.memoryPanel.focus"],
+    ["gemma-code.traceDashboard.focus", "nexus.coding.traceDashboard.focus"],
   ] as const);
 
 /**
@@ -70,7 +88,10 @@ export function installCompatShim(
   channel: vscode.OutputChannel,
 ): void {
   const logged = new Set<string>();
-  for (const [legacyId, newId] of COMPAT_COMMAND_MAP) {
+  for (const [legacyId, newId] of [
+    ...COMPAT_COMMAND_MAP,
+    ...LEGACY_VIEW_COMMAND_MAP,
+  ]) {
     const disposable = vscode.commands.registerCommand(
       legacyId,
       (...args: unknown[]) => {

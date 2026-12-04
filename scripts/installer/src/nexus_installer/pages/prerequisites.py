@@ -54,6 +54,8 @@ DETECTION_TIMEOUT = 5
 
 #: Below this width the five rows stack in one column.
 _TWO_COLUMN_MIN_PX = 520
+#: Zero-width space: a line-break opportunity that draws nothing.
+_ZWSP = chr(0x200B)
 #: Icon tile and status badge sizes on a prerequisite card.
 _TILE_PX = 44
 _BADGE_PX = 24
@@ -272,6 +274,7 @@ class _PrereqRow(QFrame):
         info_layout.addWidget(self._name)
 
         self._detail = QLabel("Checking...")
+        self._detail_raw = "Checking..."
         self._detail.setObjectName("secondaryLabel")
         self._detail.setWordWrap(True)
         self._style_detail(found=False)
@@ -289,7 +292,18 @@ class _PrereqRow(QFrame):
 
     @property
     def detail_text(self) -> str:
-        return self._detail.text()
+        return self._detail_raw
+
+    def _show_detail(self, detail: str) -> None:
+        # v2.17.0 T091 (MT-26/MT-38): word wrap breaks only at spaces, so a long
+        # path (the Python interpreter) used to set the card's minimum width and
+        # push the two-column grid past the window's content area, where it was
+        # clipped. A zero-width space after each separator lets it wrap; the
+        # full text stays in the tooltip and in detail_text.
+        self._detail_raw = detail
+        breakable = detail.replace("\\", "\\" + _ZWSP).replace("/", "/" + _ZWSP)
+        self._detail.setText(breakable)
+        self._detail.setToolTip(detail)
 
     def _style_detail(self, *, found: bool) -> None:
         self._detail.setStyleSheet(
@@ -316,17 +330,17 @@ class _PrereqRow(QFrame):
     def set_found(self, detail: str) -> None:
         self._set_status(SUCCESS)
         self._style_detail(found=True)
-        self._detail.setText(detail)
+        self._show_detail(detail)
 
     def set_missing(self, detail: str) -> None:
         self._set_status(ERROR)
         self._style_detail(found=False)
-        self._detail.setText(detail)
+        self._show_detail(detail)
 
     def set_warning(self, detail: str) -> None:
         self._set_status(WARNING)
         self._style_detail(found=False)
-        self._detail.setText(detail)
+        self._show_detail(detail)
 
 
 # ---------------------------------------------------------------------------

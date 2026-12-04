@@ -14,7 +14,7 @@ import { bench, describe, it, expect, beforeAll, afterAll } from "vitest";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
-import { ToolOutputCache } from "../../src/storage/ToolOutputCache.js";
+import { ToolOutputCache } from "../../modules/coding/storage/ToolOutputCache.js";
 
 const HIT_P99_LIMIT_MS = 1.0;
 const MISS_P99_LIMIT_MS = 0.5;

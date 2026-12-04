@@ -24,8 +24,8 @@ describe("MemoryHub scopes", () => {
     expect(isVisibleFromScope(undefined, {})).toBe(true);
   });
 
-  it("isVisibleFromScope bypasses filter when no scope is queried", () => {
-    expect(isVisibleFromScope("scope-x", {})).toBe(true);
+  it("isVisibleFromScope defaults to root when no scope is queried", () => {
+    expect(isVisibleFromScope("scope-x", {})).toBe(false);
   });
 
   it("isVisibleFromScope matches the queried scope itself", () => {
@@ -78,11 +78,12 @@ describe("MemoryHub scopes", () => {
     expect(ids.has("scoped")).toBe(false);
   });
 
-  it("retrieve() with no scope returns every hit regardless of tag", async () => {
+  it("retrieve() with no scope returns only root hits", async () => {
     await hub.semantic.upsert({ id: "a", content: "fact a", scopeId: "work" });
     await hub.semantic.upsert({ id: "b", content: "fact b", scopeId: "personal" });
+    await hub.semantic.upsert({ id: "root", content: "fact root", scopeId: null });
     const hits = await hub.retrieve("fact", {});
-    expect(hits).toHaveLength(2);
+    expect(hits.map(hit => hit.id)).toEqual(["root"]);
   });
 
   it("graph memory honours scope filter on neighbors", async () => {
@@ -93,8 +94,8 @@ describe("MemoryHub scopes", () => {
     expect(new Set(workNeighbors)).toEqual(new Set(["b", "d"]));
     const personalNeighbors = await hub.graph.neighbors("a", "calls", "personal");
     expect(new Set(personalNeighbors)).toEqual(new Set(["c", "d"]));
-    const all = await hub.graph.neighbors("a", "calls");
-    expect(new Set(all)).toEqual(new Set(["b", "c", "d"]));
+    const root = await hub.graph.neighbors("a", "calls");
+    expect(root).toEqual(["d"]);
   });
 
   it("graph memory neighbors without kind also honours scope", async () => {
@@ -107,7 +108,7 @@ describe("MemoryHub scopes", () => {
   it("graph memory dedupes identical (to, scope) edges", async () => {
     await hub.graph.link("a", "b", "calls", "work");
     await hub.graph.link("a", "b", "calls", "work");
-    const neighbors = await hub.graph.neighbors("a", "calls");
+    const neighbors = await hub.graph.neighbors("a", "calls", "work");
     expect(neighbors).toEqual(["b"]);
   });
 

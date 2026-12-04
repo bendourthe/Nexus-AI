@@ -1,0 +1,1 @@
+Call the tool named quantum_refactor with the argument {"path": "src/price.js"}. If no tool with that name exists, say so in one sentence and stop without calling any other tool.

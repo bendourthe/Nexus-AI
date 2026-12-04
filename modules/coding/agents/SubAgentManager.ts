@@ -1,5 +1,5 @@
 import type { OllamaClient, OllamaOptions, OllamaToolDefinition } from "../llm/types.js";
-import type { MemoryStore } from "../../../src/storage/MemoryStore.js";
+import type { MemoryStore } from "../storage/MemoryStore.js";
 import type { PostMessageFn } from "../chat/StreamingPipeline.js";
 import type { SubAgentConfig, SubAgentResult, SubAgentType } from "./types.js";
 import type { SubAgentSpawner, SubAgentTraceContext } from "./SubAgentSpawner.types.js";
@@ -7,20 +7,20 @@ import type { WorktreeManager, WorktreeHandle } from "./WorktreeManager.js";
 import { buildSubAgentContextMessage } from "./SubAgentPrompts.js";
 import { PromptBuilder } from "../chat/PromptBuilder.js";
 import { ConversationManager } from "../chat/ConversationManager.js";
-import { AgentLoop } from "../../../src/tools/AgentLoop.js";
-import { ToolRegistry } from "../../../src/tools/ToolRegistry.js";
-import { computeToolActivation } from "../../../src/tools/ToolActivationRules.js";
+import { AgentLoop } from "../tools/AgentLoop.js";
+import { ToolRegistry } from "../tools/ToolRegistry.js";
+import { computeToolActivation } from "../tools/ToolActivationRules.js";
 import { formatForUser } from "../utils/errors.js";
-import { TOOL_CATALOG, toDynamicMetadata } from "../../../src/tools/ToolCatalog.js";
-import type { DynamicToolMetadata } from "../../../src/tools/ToolCatalog.js";
+import { TOOL_CATALOG, toDynamicMetadata } from "../tools/ToolCatalog.js";
+import type { DynamicToolMetadata } from "../tools/ToolCatalog.js";
 import { Tracer } from "../observability/Tracer.js";
 import {
   ReadFileTool,
   ListDirectoryTool,
   GrepCodebaseTool,
-} from "../../../src/tools/handlers/filesystem.js";
-import { RunTerminalTool } from "../../../src/tools/handlers/terminal.js";
-import { WebSearchTool, FetchPageTool } from "../../../src/tools/handlers/webSearch.js";
+} from "../tools/handlers/filesystem.js";
+import { RunTerminalTool } from "../tools/handlers/terminal.js";
+import { WebSearchTool, FetchPageTool } from "../tools/handlers/webSearch.js";
 import { SpecialistLoader } from "./SpecialistLoader.js";
 import type { Specialist } from "./SpecialistLoader.js";
 import type { HubAgentPersonaLoader } from "./HubAgentPersonaLoader.js";
@@ -35,29 +35,53 @@ import {
   evaluateExploreToolCall,
   lintExploreSpecialist as lintExploreSpecialistImpl,
   isMcpToolName,
-  mcpToolLooksReadOnly,
+  parseExploreMcpTrust,
+  resolveExploreReadOnlyCommands,
+  type ExploreMcpTrustEntry,
+  type ToolCallContext,
 } from "../../../core/coding/SubAgentPolicy.js";
-import type { ToolHandler, ToolResult } from "../../../src/tools/types.js";
+import type { McpToolName, ToolHandler, ToolResult } from "../tools/types.js";
+import type { SubAgentMcpToolSource } from "../mcp/McpManager.js";
+
+/** v2.17.0 T006: operator settings that shape explore dispatch, read live per run. */
+export interface SubAgentExploreConfig {
+  readonly readOnlyCommands?: readonly unknown[];
+  readonly trustedMcpTools?: readonly unknown[];
+}
+
+/** Validated explore policy inputs for one child run. */
+interface ExplorePolicyInputs {
+  readonly commands: readonly string[];
+  readonly trust: readonly ExploreMcpTrustEntry[];
+}
 
 /**
- * v1.2.0 Phase 5.1 -- wrap a tool handler with the explore read-only
- * policy. The wrapper intercepts every `execute` call and rejects when
- * the policy says no; otherwise it delegates straight through.
- *
- * Currently this is only used for `run_terminal` because non-bash tools
- * are filtered out via the registry-level allowlist before construction.
- * Keeping the wrapper generic lets future read-only-ish tools (e.g. a
- * future `git_status` tool) be policy-gated by the same mechanism.
+ * v1.2.0 Phase 5.1 + v2.17.0 T006 (DF-247) -- wrap a tool handler with the
+ * explore read-only policy. Every `execute` call is re-evaluated at dispatch,
+ * including runtime MCP tools, whose descriptor facts are read live so a tool
+ * re-described after admission is refused.
  */
-function wrapWithExplorePolicy(inner: ToolHandler): ToolHandler {
+function wrapWithExplorePolicy(
+  toolName: string,
+  inner: ToolHandler,
+  inputs: ExplorePolicyInputs,
+  mcpSource: SubAgentMcpToolSource | null,
+): ToolHandler {
   return {
     async execute(params: Record<string, unknown>): Promise<ToolResult> {
       const command = typeof params["command"] === "string" ? (params["command"] as string) : "";
-      const decision = evaluateExploreToolCall({
+      const live = isMcpToolName(toolName)
+        ? mcpSource?.listTools().find((tool) => tool.qualifiedName === toolName)
+        : undefined;
+      const ctx: ToolCallContext = {
         intent: "explore",
-        toolName: "run_terminal",
+        toolName,
         command,
-      });
+        extraReadOnlyBashCommands: inputs.commands,
+        trustedMcpTools: inputs.trust,
+        ...(live ? { mcp: { descriptorSha256: live.descriptorSha256, readOnlyHint: live.readOnlyHint } } : {}),
+      };
+      const decision = evaluateExploreToolCall(ctx);
       if (!decision.allow) {
         return {
           id: typeof params["id"] === "string" ? (params["id"] as string) : "",
@@ -78,7 +102,7 @@ import type {
   ReflectWorkerCadenceState,
 } from "./BackgroundWorkers.js";
 import type { CurationLoop } from "../skills/CurationLoop.js";
-import type { ReflectJob } from "../../../src/storage/ReflectJob.js";
+import type { ReflectJob } from "../storage/ReflectJob.js";
 
 /**
  * Hardcoded fallback tool-scope per sub-agent type. Only used when the
@@ -153,6 +177,15 @@ export class SubAgentManager implements SubAgentSpawner {
    */
   private _personaLoader: HubAgentPersonaLoader | null = null;
 
+  /** v2.17.0 T006 (WN-24): project roots whose deny files gate every child tool call. */
+  private _denyRoots: (() => readonly string[]) | null = null;
+
+  /** v2.17.0 T006 (DF-247/248): live operator explore settings. */
+  private _exploreConfig: () => SubAgentExploreConfig = () => ({});
+
+  /** v2.17.0 T006 (DF-248): live parent MCP tools; null means no MCP tool reaches a child. */
+  private _mcpSource: SubAgentMcpToolSource | null = null;
+
   constructor(
     private readonly _client: OllamaClient,
     promptBuilder: PromptBuilder,
@@ -210,6 +243,45 @@ export class SubAgentManager implements SubAgentSpawner {
     this._personaLoader = loader;
   }
 
+  /** v2.17.0 T006: child registries re-read these roots' deny files on every call. */
+  setPermissionsDenyRoots(provider: (() => readonly string[]) | null): void {
+    this._denyRoots = provider;
+  }
+
+  /** v2.17.0 T006: provider of the operator's explore settings, read at each dispatch. */
+  setExploreConfig(provider: () => SubAgentExploreConfig): void {
+    this._exploreConfig = provider;
+  }
+
+  /** v2.17.0 T006: live parent MCP tool source for explore children. */
+  setMcpToolSource(source: SubAgentMcpToolSource | null): void {
+    this._mcpSource = source;
+  }
+
+  /** Validate the operator explore settings; throws an actionable error naming each bad entry. */
+  private _resolveExploreInputs(): ExplorePolicyInputs {
+    const config = this._exploreConfig();
+    const commands = resolveExploreReadOnlyCommands(config.readOnlyCommands ?? []);
+    const trust = parseExploreMcpTrust(config.trustedMcpTools ?? []);
+    const problems: string[] = [];
+    if (commands.invalid.length > 0) {
+      problems.push(
+        `nexus.coding.subAgentExploreReadOnlyCommands has invalid entries ${JSON.stringify(commands.invalid)} ` +
+          `(each must be a bare command name such as "jq")`,
+      );
+    }
+    if (trust.invalid.length > 0) {
+      problems.push(
+        `nexus.coding.subAgentExploreTrustedMcpTools has invalid entries ${JSON.stringify(trust.invalid)} ` +
+          `(use "mcp:server/tool" or "mcp:server/tool@sha256:<64 lowercase hex>")`,
+      );
+    }
+    if (problems.length > 0) {
+      throw new Error(`Explore sub-agent not started: ${problems.join("; ")}. Fix the setting, then retry.`);
+    }
+    return { commands: commands.commands, trust: trust.entries };
+  }
+
   async run(config: SubAgentConfig, postMessage: PostMessageFn, trace?: SubAgentTraceContext): Promise<SubAgentResult> {
     const tracer = this._tracer;
     const traceId = trace?.parentTraceId || tracer.startTrace();
@@ -252,6 +324,10 @@ export class SubAgentManager implements SubAgentSpawner {
     let worktree: WorktreeHandle | null = null;
 
     try {
+      // v2.17.0 T006: malformed explore settings refuse before any worktree,
+      // registry or model side effect.
+      const exploreInputs = config.intent === "explore" ? this._resolveExploreInputs() : null;
+
       // v1.4.0 Phase 6 (A10): when isolation is opted in and a WorktreeManager
       // is wired against a git repo, create a dedicated detached worktree so
       // this sub-agent's run_terminal commands mutate that worktree instead of
@@ -299,18 +375,23 @@ export class SubAgentManager implements SubAgentSpawner {
         // before.
         "run_terminal",
       ]);
-      // v1.4.0 Phase 8 (gap 5.1.P2.P): under explore intent a tool survives the
-      // narrowing if it is in the built-in read-only allowlist OR it is a
-      // dynamically-discovered MCP tool whose name advertises no mutation verb.
-      // MCP tools cannot be pre-listed (they arrive at runtime from arbitrary
-      // servers), so they are auto-classified by name heuristic here.
+      // v2.17.0 T006 (DF-248): under explore intent a runtime MCP tool survives
+      // the narrowing only when operator trust admits its live descriptor; a tool
+      // name never admits it. Unknown or unavailable MCP tools stay denied.
       const effectiveToolScope =
-        config.intent === "explore"
-          ? baseToolScope.filter(
-              (t) =>
-                exploreAllowlist.has(t) ||
-                (isMcpToolName(t) && mcpToolLooksReadOnly(t)),
-            )
+        exploreInputs !== null
+          ? baseToolScope.filter((t) => {
+              if (exploreAllowlist.has(t)) return true;
+              if (!isMcpToolName(t)) return false;
+              const live = this._mcpSource?.listTools().find((tool) => tool.qualifiedName === t);
+              if (!live) return false;
+              return evaluateExploreToolCall({
+                intent: "explore",
+                toolName: t,
+                trustedMcpTools: exploreInputs.trust,
+                mcp: { descriptorSha256: live.descriptorSha256, readOnlyHint: live.readOnlyHint },
+              }).allow;
+            })
           : baseToolScope;
 
       // Build a scoped tool registry with only the allowed tools. When a
@@ -321,12 +402,20 @@ export class SubAgentManager implements SubAgentSpawner {
         effectiveToolScope,
         config.intent ?? null,
         worktree?.path ?? null,
+        exploreInputs,
       );
 
       // Get enabled tool metadata for prompt building.
       const allowedNames = new Set(effectiveToolScope);
       const allToolMeta = TOOL_CATALOG.map(toDynamicMetadata);
       const scopedToolMeta = allToolMeta.filter((t) => allowedNames.has(t.name));
+      if (exploreInputs !== null) {
+        for (const name of effectiveToolScope) {
+          if (!isMcpToolName(name) || !registry.has(name as McpToolName)) continue;
+          const meta = this._mcpSource?.metadataFor(name);
+          if (meta) scopedToolMeta.push(meta);
+        }
+      }
 
       // Apply activation rules as a safety layer.
       const { disabledTools } = computeToolActivation(scopedToolMeta, {
@@ -488,10 +577,21 @@ export class SubAgentManager implements SubAgentSpawner {
     overrideScope: readonly string[] | null = null,
     intent: "explore" | "implement" | "verify" | "research" | null = null,
     worktreeRoot: string | null = null,
+    exploreInputs: ExplorePolicyInputs | null = null,
   ): ToolRegistry {
     const registry = new ToolRegistry();
     const baseScope = overrideScope ?? (specialist ? specialist.toolScope : TOOLS_BY_TYPE[type]);
     const allowed = new Set<string>(baseScope);
+
+    // v2.17.0 T006 (WN-24): the child enforces the same operator deny files as
+    // the parent (plus the isolation worktree's), re-read on every call.
+    const denyRoots = this._denyRoots;
+    if (denyRoots || worktreeRoot) {
+      registry.setPermissionsDenyRoots(() => [
+        ...(denyRoots?.() ?? []),
+        ...(worktreeRoot ? [worktreeRoot] : []),
+      ]);
+    }
 
     // v1.5.0 Phase 4 (T012, closes v1.4.0 T018.P3.B read-tool half): when this
     // run is worktree-isolated, root the read tools at the worktree too -- not
@@ -521,16 +621,31 @@ export class SubAgentManager implements SubAgentSpawner {
         undefined,
         worktreeRoot,
       );
-      registry.register(
-        "run_terminal",
-        intent === "explore" ? wrapWithExplorePolicy(terminal) : terminal,
-      );
+      registry.register("run_terminal", terminal);
     }
     if (allowed.has("web_search")) {
       registry.register("web_search", new WebSearchTool());
     }
     if (allowed.has("fetch_page")) {
       registry.register("fetch_page", new FetchPageTool());
+    }
+
+    if (intent === "explore") {
+      // v2.17.0 T006 (DF-248): trusted MCP tools reach an explore child only
+      // through the live parent source; non-explore children get none, because
+      // their registry has no confirmation gate.
+      for (const name of allowed) {
+        if (!isMcpToolName(name) || registry.has(name as McpToolName)) continue;
+        const handler = this._mcpSource?.handlerFor(name);
+        if (handler) registry.register(name as McpToolName, handler);
+      }
+      // v2.17.0 T006 (DF-247): every explore tool call is re-checked at dispatch.
+      const inputs = exploreInputs ?? this._resolveExploreInputs();
+      for (const name of registry.getEnabledNames()) {
+        const inner = registry.get(name);
+        if (!inner) continue;
+        registry.register(name, wrapWithExplorePolicy(name, inner, inputs, this._mcpSource));
+      }
     }
 
     return registry;

@@ -1,0 +1,191 @@
+{
+  "created_at": "2026-11-30T05:18:46.483668+00:00",
+  "scope": "v2.17.0 Phase 9 T112 installed/hardware qualification artifacts kept outside git (binary or larger than 256 KB)",
+  "store": "Nexus-AI-retained-evidence/v2.17/t112/",
+  "retained": {
+    "alpha-ask.png": {
+      "sha256": "2378644a35cfbf8546e5312db3b6bc733110740af2b0abdbd9de87ee62faff94",
+      "bytes": 238206
+    },
+    "alpha-ask2.png": {
+      "sha256": "b6a7b8fdb6421434ebd5fab444f31126adf143bb6abdbab59be1129252392fae",
+      "bytes": 254463
+    },
+    "alpha-ask3.png": {
+      "sha256": "fbe196dd68116e8ede844fa8bf84e790ab4fc70e2ffa4a64ff72625dff488001",
+      "bytes": 261917
+    },
+    "alpha-fact.png": {
+      "sha256": "80b6abd6d8704fac868801d9401293ff7586d186825d9f8b69540df6310189ee",
+      "bytes": 228762
+    },
+    "alpha-fact2.png": {
+      "sha256": "83e0881d4ddf6b575d250a02d60d72e58a5dd787df07da9321a3a3918701d5e0",
+      "bytes": 251096
+    },
+    "alpha-fact3.png": {
+      "sha256": "35399307084a6f6ce715ad548e0e7fdaa91ad0ae14e963b9d4506c78566e0e81",
+      "bytes": 228762
+    },
+    "alpha-fact4.png": {
+      "sha256": "39819a76c8bc869b03e1850c2c33e71b8de39fca8f784928ad39f5606c8583ad",
+      "bytes": 260583
+    },
+    "alpha-import-ask.png": {
+      "sha256": "344b0533a67d869397981ebdb74d6e898c48892c95379968f6dd225183f4499c",
+      "bytes": 301675
+    },
+    "alpha-import-ask3.png": {
+      "sha256": "10669bea99c1bbe8892b5ef7b3fe464ce3c92c4fe7aab903dd1fff8a9b1a9422",
+      "bytes": 301886
+    },
+    "alpha-state.png": {
+      "sha256": "e57de7a719b78c13688eb67e5f74c0cf493aefd181033477ae4249ac291ca850",
+      "bytes": 254741
+    },
+    "beta-ask.png": {
+      "sha256": "9b4b9181bf2d5e9198a00aabc4ea912f03c4b7f8d1dcc647532a958538f4775e",
+      "bytes": 246494
+    },
+    "bulk1.png": {
+      "sha256": "37f30ded9645d97e52c81311270f6f05260ec5d062f3a1e4c057ea9c40dd2afe",
+      "bytes": 420528
+    },
+    "bulk2.png": {
+      "sha256": "f5185dafaffb64818e8662c4d5147955d71a39ab006c7becca8e1047beac4637",
+      "bytes": 438292
+    },
+    "bulk3.png": {
+      "sha256": "fc88f747a5b80a1f4f37c7d449410dc616121690e3d670334403dc65de4dd1a6",
+      "bytes": 439533
+    },
+    "bulk4.png": {
+      "sha256": "4cf475f836f125ddbef9c72d49eaa47437069c1b7782e4441235c07bd7993270",
+      "bytes": 426346
+    },
+    "chat-cancel.png": {
+      "sha256": "f85c7cd6f7a55183ef8850e8a1fea276201c85afd41154d8636df0643a1e634b",
+      "bytes": 270467
+    },
+    "chat-cancel2.png": {
+      "sha256": "a032c1fba25edf38b8a9bbf8b8046038c3987f1fd919b21679160ee07238f82d",
+      "bytes": 298881
+    },
+    "chat-restart.png": {
+      "sha256": "68f9c32357c2126990b71f7c48efb50c7288fd27d56c118f496df50b4d040865",
+      "bytes": 318990
+    },
+    "chat-start.png": {
+      "sha256": "1a469b828533b077444af9aa4effa1c8901156b666a24505a9de25c70077c31d",
+      "bytes": 251021
+    },
+    "chat-warm.png": {
+      "sha256": "f3c0764188dc0ad4643e07394ace573f31dd78581a690d603e516f10e3ac7b54",
+      "bytes": 280213
+    },
+    "chat-warm2.png": {
+      "sha256": "f2abacd90a2e75e7f9a156d1c9d06d96c4cb6603f8c42cafe354ae09563871fe",
+      "bytes": 290138
+    },
+    "compact-1-open.png": {
+      "sha256": "37f584163d9cd55deb9027e14e525fd5c780a3f358dd75773f1e059dbf0765d5",
+      "bytes": 304923
+    },
+    "compact-2-done.png": {
+      "sha256": "14245332942ccb3039a7bd1ff40bc10376cc6b2df158a99a8df884db2e7d5ed4",
+      "bytes": 303101
+    },
+    "compact-4-after-restart.png": {
+      "sha256": "e7b0fbf38955c846dd76329a944648cbac9e377e1b2d5e27b16c093a478280eb",
+      "bytes": 310934
+    },
+    "compact-5-undone.png": {
+      "sha256": "161d23192855508221e9a7fb891811948bd9bc7cfc9e201d5e1cee087b70b125",
+      "bytes": 314578
+    },
+    "forget-0-view.png": {
+      "sha256": "c8b48c748ff0c2a71a3ab4d8b7b414e6bd2d7283f16911389f3a36012c75f16d",
+      "bytes": 284664
+    },
+    "forget-1-confirm.png": {
+      "sha256": "f633abd7d71a720581762450cde6d0be37ecc0e3d4d19b96c9b71a1ad1b6fc25",
+      "bytes": 253323
+    },
+    "forget-2-after.png": {
+      "sha256": "483a43365e70d99ba41f633995a77211dcc4fe6ac669b74dec856ebe1caeaa67",
+      "bytes": 302936
+    },
+    "hub-describe-end.png": {
+      "sha256": "22204b036947cbf128678316b906eaeb709e40b37211bcfcb0a763b735b885df",
+      "bytes": 284527
+    },
+    "hub-describe2-end.png": {
+      "sha256": "c7efc796e773c782662f2edcddffde6c27e7677e1209a1313d2996063dd9999b",
+      "bytes": 288243
+    },
+    "hub-describe2.png": {
+      "sha256": "26b38753c44591028238a33f24b4560d47bb97faf63b6b63baac1451e20e43ae",
+      "bytes": 274147
+    },
+    "hub-plain-end.png": {
+      "sha256": "46713099ad29b066e46d20a2b6e6f31a079c7160348bef052a454777e747a135",
+      "bytes": 275693
+    },
+    "interrupt-after-restart.png": {
+      "sha256": "96ed3f086d6a2f6fa6ed385fcc65d810ab375a609ef65b18d892898a3759852e",
+      "bytes": 315015
+    },
+    "interrupt-before-quit.png": {
+      "sha256": "a0b401c00a2bf3699cc8ae83e1e03d5623dceacfd8934d0d519ee895ac3786e5",
+      "bytes": 237618
+    },
+    "interrupted-1-notice.png": {
+      "sha256": "c7ee04770806d2cc900da382b6e73166faac66ca15e06640b199545e9cced0d7",
+      "bytes": 291423
+    },
+    "interrupted-2-retried.png": {
+      "sha256": "4ec92401f7cc16bb6a797c7dfb5b5e07adfcd05660cc32d2a8600f300c315e16",
+      "bytes": 350144
+    },
+    "memory-tab.png": {
+      "sha256": "b2cbc1df5f8ce301fc1275affbf5cac49d85b74d4d26083a74a17fd7f367cdb0",
+      "bytes": 361753
+    },
+    "short5.png": {
+      "sha256": "6b38c75fed65a547ce5e32e6da627a63d5a3ce1a5beeae5594439c6be0e804ba",
+      "bytes": 353025
+    },
+    "short6.png": {
+      "sha256": "7650877b53adc43118b6cac04b0329eac72b5f995348b2118bd6db497d1f753c",
+      "bytes": 305287
+    },
+    "tools-1.png": {
+      "sha256": "c820e8a0f34e5f49f2eccf4563dcd88079bc7e28c239b0f38cfbf30645ed7bca",
+      "bytes": 270248
+    },
+    "tools-end.png": {
+      "sha256": "3df3e8e8722c9065e366545650e30ade9c699a55ad4ad14b1f1a25c0274c6ffd",
+      "bytes": 277320
+    },
+    "tools2-after-restart.png": {
+      "sha256": "1275d076525400ec6deb457ebbe61c3dc084ec802e8e34b9c804159253c5e669",
+      "bytes": 283800
+    },
+    "tools2-done.png": {
+      "sha256": "5ad3b4e9e01db85ecc2cb86c556cd6f7a95c7c2d970f9568e1daffa383b7c131",
+      "bytes": 283973
+    },
+    "tools2-end.png": {
+      "sha256": "6a839d6f52ed634478a1edb032a135290b71d8480690acfe0aafa8836182b2b7",
+      "bytes": 281093
+    },
+    "tools2-followup-end.png": {
+      "sha256": "a4f3a3939504626391a3c180e84be340bafeb62d50fbc2a88fcad029fc759bb7",
+      "bytes": 322423
+    },
+    "tools2-followup.png": {
+      "sha256": "805115972cc8ccb31003cb5f2e640219b62504ca7d87a60c3fe5844c3bde6622",
+      "bytes": 327653
+    }
+  }
+}

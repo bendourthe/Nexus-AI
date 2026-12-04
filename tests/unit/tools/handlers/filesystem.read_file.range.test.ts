@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { ReadFileTool } from "../../../../src/tools/handlers/filesystem.js";
+import { ReadFileTool } from "../../../../modules/coding/tools/handlers/filesystem.js";
 import { mockFs } from "../../../setup.js";
 
 function textToUint8(text: string): Uint8Array {

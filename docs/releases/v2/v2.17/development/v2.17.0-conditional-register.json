@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-27T02:50:00+00:00",
+  "task": "T102",
+  "rule": "Each proposal is checked against its own original trigger. Nothing is built on speculation; defaults stay off; a watch disposition is not an implementation.",
+  "ownerDecisions": {
+    "recordedAt": "2026-11-27",
+    "DF-30": "Keep runtimes/ocr/ as named; no rename.",
+    "QG-6": "Document the advisory no-op; freshness review happens on request with the Nexus-Hub model-prompting-research skill. No script added.",
+    "DF-37": "No demand: hold. Nothing built."
+  },
+  "proposals": {
+    "DF-1": {
+      "trigger": "A component that actually needs a compiled motion utility from the @theme inline aliases.",
+      "observed": "Tailwind v4 now compiles in desktop/ (T017, @tailwindcss/vite 4.3.4), which removes the original 'Vite does not run Tailwind' premise. T017 admitted no motion utility consumer; motion tokens are still read as var(--token).",
+      "state": "WATCH",
+      "note": "The source aliases are not claimed compiled into used utilities. The mandatory Tailwind tasks (T017) are unaffected."
+    },
+    "DF-5": {
+      "trigger": "A genuine Python-side bulk-tokenization workload, and gigatoken Windows/ARM support.",
+      "observed": "No Python runtime (diffusion, audio, OCR, tuning) tokenizes a bulk corpus; tokenization stays on the JS per-request path.",
+      "state": "WATCH",
+      "note": "No tokenizer dependency added."
+    },
+    "DF-9": {
+      "trigger": "A live weak-model A/B shows which deeper scaffold knobs help.",
+      "observed": "No such A/B was selected or run this cycle.",
+      "state": "HOLD"
+    },
+    "DF-11": {
+      "trigger": "An editor that requires stdio ACP.",
+      "observed": "ACP is JSON-RPC 2.0 at POST /acp on the one loopback listener (desktop/sidecar/src/controlSurface/loopbackServer.ts is the only createServer/listen in the sidecar), with the shared bearer token and engine; acp-agent and acp-gating tests pass (21 of 21). No consuming editor that needs stdio is known.",
+      "state": "WATCH",
+      "note": "If one appears: a thin stdio bridge forwarding to POST /acp, never a second engine, listener or interpreter."
+    },
+    "DF-15": {
+      "trigger": "Native-app computer-use demand, through a dedicated bounded native-driver plan.",
+      "observed": "No demand recorded; browser tooling is not native support.",
+      "state": "HOLD"
+    },
+    "DF-16": {
+      "trigger": "Before any default-on change: a live weak-model golden split recording pass rate, duration, model and driver.",
+      "observed": "The harness selector stays default-off, which is deliberate; no default change is proposed, so the split is not owed now.",
+      "state": "HOLD"
+    },
+    "DF-30": {
+      "trigger": "Owner choice.",
+      "state": "DECIDED: keep the name",
+      "note": "core/documents is the correctly named seam; a later rename must move runtimes/ocr/**, tests/python/ocr/**, ci.yml, sidecar factory paths and installer comments together."
+    },
+    "DF-31": {
+      "trigger": "A catalogued local model that accepts audio tokens, with a working serving audio request.",
+      "observed": "Ollama 0.32.15 reports capabilities completion, vision, audio, tools, thinking for the installed gemma4:e2b (a catalog entry). The catalog declares audio only for longcat-video-avatar-1.5 and faster-whisper-large-v3. gemma4:e4b is not installed.",
+      "probe": "2026-11-27, Ollama 0.32.15: a 16 kHz mono WAV of the spoken phrase 'The secret word is purple elephant.' (Windows speech synthesis, 86126 bytes) sent base64 in message.images to gemma4:e2b over /api/chat (temperature 0, seed 7, think false) returned exactly 'The secret word is purple elephant.' with prompt_eval_count 84; the text-only control returned 'NO AUDIO' with prompt_eval_count 25.",
+      "state": "TRIGGER MET; nothing built; owner (2026-11-27): carry an audio-input proposal to the next plan",
+      "note": "The serving path accepts audio for a catalogued model. Adding audio input to any surface is a new feature and needs an owner decision and its own plan; no catalog modality, UI or runtime change was made. One phrase is not qualification of transcription quality."
+    },
+    "DF-32": {
+      "trigger": "A nightly requirement that specifies a cached pinned browser and skip behavior.",
+      "observed": "No nightly browser job requires it.",
+      "state": "WATCH",
+      "note": "Playwright stays an optional local install; CI unchanged."
+    },
+    "DF-37": {
+      "trigger": "Accepted Chat demand.",
+      "state": "HOLD (owner: no demand)",
+      "note": "If reopened: three-vrm, off by default, VRM only, local, zero disabled cost, TTS timing drives lip-sync; no Cubism."
+    },
+    "DF-127": {
+      "trigger": "24 GB tier host, loopback and unsafe torch.load issues fixed, license note, no Nexus memory or tools, normal admission and a real local outcome.",
+      "observed": "The reference host has 16 GB. The voice latency gate V-1 still fails (T092 evidence), which is recorded as the current miss.",
+      "state": "NOT RUN"
+    },
+    "QG-6": {
+      "trigger": "Owner choice.",
+      "state": "DECIDED: documented advisory no-op",
+      "note": "No model-guidance freshness was verified here."
+    }
+  }
+}

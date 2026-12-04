@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "contractSha256": "f7f54624593f89d59247da3229d384c62874ae4ba99fc32ad41a41b3f3b641bc",
+  "amendment": 3,
+  "decidedBy": "maintainer",
+  "decidedAt": "2026-12-03",
+  "decision": "Approve both narrow exceptions (Recommended)",
+  "decisionCapture": "Codex owner reply to the native question for PR #184, T131 stabilization.",
+  "reason": "The merge-result catalog-sync job requires the generated docs index to match src. Add exactly this output to the frozen write claims.",
+  "measuredFrom": "f4a0aeacad9e95039fb2c9d00a327e8f0e5a4778",
+  "addedWriteClaims": [
+    "docs/index.md"
+  ]
+}

@@ -4,7 +4,7 @@ import {
   RunTerminalTool,
   isAllowlisted,
   isBlocked,
-} from "../../../../src/tools/handlers/terminal.js";
+} from "../../../../modules/coding/tools/handlers/terminal.js";
 
 // ---------------------------------------------------------------------------
 // Mock child_process.spawn

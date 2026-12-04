@@ -21,14 +21,14 @@ describe("classifyShortImperative", () => {
 });
 
 describe("runCodeAsAction", () => {
-  it("fails closed when disabled", () => {
-    expect(runCodeAsAction({ source: "1+1" }).deny).toBe("disabled");
+  it("fails closed when disabled", async () => {
+    expect((await runCodeAsAction({ source: "1+1" })).deny).toBe("disabled");
   });
 
-  it("rejects network and fs even when enabled", () => {
-    expect(runCodeAsAction({ source: "x", enabled: true, allowNetwork: true }).deny).toBe(
+  it("rejects network and fs even when enabled", async () => {
+    expect((await runCodeAsAction({ source: "x", enabled: true, allowNetwork: true })).deny).toBe(
       "network",
     );
-    expect(runCodeAsAction({ source: "x", enabled: true, allowFs: true }).deny).toBe("fs");
+    expect((await runCodeAsAction({ source: "x", enabled: true, allowFs: true })).deny).toBe("fs");
   });
 });

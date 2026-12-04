@@ -1,0 +1,147 @@
+{
+  "upstream": "https://github.com/meituan-longcat/LongCat-Video",
+  "revision": "58eb336edc5c8c63389838727e40b8c18434e54e",
+  "license": "MIT (Copyright (c) 2025 Meituan); modules/autoencoder_kl_wan.py and modules/scheduling_flow_match_euler_discrete.py keep their Apache-2.0 headers",
+  "files": {
+    "longcat_video/audio_process/__init__.py": {
+      "upstreamSha256": "fe0057070e2b45475de3a556d6702e554d3678084090992a9e9196175f90dee0",
+      "vendoredSha256": "69454faba2db47b3f82286414f44b7e2b61f8030bce31c64a821acc56fb30a87",
+      "modified": [
+        "Whisper loads local safetensors only, never a download or a pickle .bin",
+        "feature extractor loads local files only"
+      ]
+    },
+    "longcat_video/audio_process/torch_utils.py": {
+      "upstreamSha256": "dc6964487d83b30fbeb4a444658c92230e0a3e1281fd6c395e69fa46ca12ddbd",
+      "vendoredSha256": "9a2abc4edd09eb6afb2f74ea94032805a20fc5ea64a4469ba8d0198f46131d28",
+      "modified": [
+        "no subprocess use in the vendored tree",
+        "ffprobe/ffmpeg subprocess helpers removed; the runtime muxes audio through imageio-ffmpeg"
+      ]
+    },
+    "longcat_video/audio_process/vocal_separator.py": {
+      "upstreamSha256": "c23aaf324d9503098c6582b76dfc5d8f6696961677e5bbe3e8caf0196f0bd493",
+      "vendoredSha256": "c23aaf324d9503098c6582b76dfc5d8f6696961677e5bbe3e8caf0196f0bd493",
+      "modified": []
+    },
+    "longcat_video/audio_process/wav2vec2.py": {
+      "upstreamSha256": "3ca55aa8208c78d6e9142ba42ac84387746e3d580d5dddc16f38c580e32d22a8",
+      "vendoredSha256": "dcacd3ff1a6a79533efd7595009329c531ff515c88057bc3653e94fea8e46454",
+      "modified": [
+        "pickle checkpoint loads tensors only (weights_only=True)"
+      ]
+    },
+    "longcat_video/block_sparse_attention/bsa_interface.py": {
+      "upstreamSha256": "7590c39b0aeb84d4594d57f62affbe1a92735bf4092960fc49c9a8b7b4ef3ecb",
+      "vendoredSha256": "7590c39b0aeb84d4594d57f62affbe1a92735bf4092960fc49c9a8b7b4ef3ecb",
+      "modified": []
+    },
+    "longcat_video/block_sparse_attention/common.py": {
+      "upstreamSha256": "9b8d0dd7e93bfee7040b46a26104b0ebe21c10b3dcfe0f8fc71decb14259789a",
+      "vendoredSha256": "9b8d0dd7e93bfee7040b46a26104b0ebe21c10b3dcfe0f8fc71decb14259789a",
+      "modified": []
+    },
+    "longcat_video/block_sparse_attention/communicate.py": {
+      "upstreamSha256": "fd8f7c3309b911c58bf96b6e563a8d2144ab8abab7b5f271a3e47facc76a548d",
+      "vendoredSha256": "fd8f7c3309b911c58bf96b6e563a8d2144ab8abab7b5f271a3e47facc76a548d",
+      "modified": []
+    },
+    "longcat_video/block_sparse_attention/flash_attn_bsa_varlen_mask.py": {
+      "upstreamSha256": "dad6843a6ebdd0c18257813e3d1781684e62b269fd29fd4dc4d2164d097de56d",
+      "vendoredSha256": "dad6843a6ebdd0c18257813e3d1781684e62b269fd29fd4dc4d2164d097de56d",
+      "modified": []
+    },
+    "longcat_video/context_parallel/context_parallel_util.py": {
+      "upstreamSha256": "af881eaef7e712f63b17bf6bf0f95e11f52c8fd792b5b2f9337d750e36982b1a",
+      "vendoredSha256": "af881eaef7e712f63b17bf6bf0f95e11f52c8fd792b5b2f9337d750e36982b1a",
+      "modified": []
+    },
+    "longcat_video/context_parallel/ulysses_wrapper.py": {
+      "upstreamSha256": "6579175530a37ce80fab41131eb2f639566a07510b5f7f98c75f96cb9aaeeb41",
+      "vendoredSha256": "6579175530a37ce80fab41131eb2f639566a07510b5f7f98c75f96cb9aaeeb41",
+      "modified": []
+    },
+    "longcat_video/modules/__init__.py": {
+      "upstreamSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "vendoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "modified": []
+    },
+    "longcat_video/modules/attention.py": {
+      "upstreamSha256": "d2d29f468c2b1e998adf39e740cf271e1d8a64b7fda7efb730fc8fcdbee3bd4b",
+      "vendoredSha256": "d2d29f468c2b1e998adf39e740cf271e1d8a64b7fda7efb730fc8fcdbee3bd4b",
+      "modified": []
+    },
+    "longcat_video/modules/autoencoder_kl_wan.py": {
+      "upstreamSha256": "13f77e3fee5b5bb5b660fd1c528309d5ab84bf9a804631e1b8d6f62c9e7489f5",
+      "vendoredSha256": "13f77e3fee5b5bb5b660fd1c528309d5ab84bf9a804631e1b8d6f62c9e7489f5",
+      "modified": []
+    },
+    "longcat_video/modules/avatar/attention.py": {
+      "upstreamSha256": "b4b27f639f8c3ce880aac24349cec6085316324dfc723d76efca46237856a17f",
+      "vendoredSha256": "b4b27f639f8c3ce880aac24349cec6085316324dfc723d76efca46237856a17f",
+      "modified": []
+    },
+    "longcat_video/modules/avatar/blocks.py": {
+      "upstreamSha256": "c11efa174a828a781e27f6215fb4fdcc29bc3956c16d9d66fbf6865b9a0c7917",
+      "vendoredSha256": "c11efa174a828a781e27f6215fb4fdcc29bc3956c16d9d66fbf6865b9a0c7917",
+      "modified": []
+    },
+    "longcat_video/modules/avatar/longcat_video_dit_avatar.py": {
+      "upstreamSha256": "5c8d9cb700aa9c3447654986cf35df5ce569f26b9316d30b9e3a32cc3c273064",
+      "vendoredSha256": "5c8d9cb700aa9c3447654986cf35df5ce569f26b9316d30b9e3a32cc3c273064",
+      "modified": []
+    },
+    "longcat_video/modules/avatar/rope_3d.py": {
+      "upstreamSha256": "9517c25bfd6566580cb7c5494aa005dd5d2e41891ee783bf8746a6e63bd4818a",
+      "vendoredSha256": "9517c25bfd6566580cb7c5494aa005dd5d2e41891ee783bf8746a6e63bd4818a",
+      "modified": []
+    },
+    "longcat_video/modules/blocks.py": {
+      "upstreamSha256": "596f40ba74cb429a0d05987bc75beac9b43a096cbdc37474628d165cb6ccf152",
+      "vendoredSha256": "596f40ba74cb429a0d05987bc75beac9b43a096cbdc37474628d165cb6ccf152",
+      "modified": []
+    },
+    "longcat_video/modules/lora_utils.py": {
+      "upstreamSha256": "fba59cd7591b1597ebb2c0517b5000273562cf1574bf0893c7a723feeab849fd",
+      "vendoredSha256": "fba59cd7591b1597ebb2c0517b5000273562cf1574bf0893c7a723feeab849fd",
+      "modified": []
+    },
+    "longcat_video/modules/quantization.py": {
+      "upstreamSha256": "9faa7c5e1b5fc65a98ebe4e8a3ede346f00d54bce735b34f678583737923f627",
+      "vendoredSha256": "9faa7c5e1b5fc65a98ebe4e8a3ede346f00d54bce735b34f678583737923f627",
+      "modified": []
+    },
+    "longcat_video/modules/rope_3d.py": {
+      "upstreamSha256": "cca72c408d49bbb8abf9dc17784dfed4887c88a87874750a798a61ddeea6661c",
+      "vendoredSha256": "cca72c408d49bbb8abf9dc17784dfed4887c88a87874750a798a61ddeea6661c",
+      "modified": []
+    },
+    "longcat_video/modules/scheduling_flow_match_euler_discrete.py": {
+      "upstreamSha256": "322cef12d5efa660f839fc173e83eba68b913f031b3f06643d71e5181279be5a",
+      "vendoredSha256": "322cef12d5efa660f839fc173e83eba68b913f031b3f06643d71e5181279be5a",
+      "modified": []
+    },
+    "longcat_video/pipeline_longcat_video_avatar.py": {
+      "upstreamSha256": "99046f994d722bd7289a2abedc39d34518969369f268f2ac4833b9e1e3e0e63d",
+      "vendoredSha256": "99046f994d722bd7289a2abedc39d34518969369f268f2ac4833b9e1e3e0e63d",
+      "modified": []
+    },
+    "longcat_video/utils/bukcet_config.py": {
+      "upstreamSha256": "9f2d2ae584863f9eaee9a8b6fcce80bed2c1415ef5570de62bb8c99f5547dd0b",
+      "vendoredSha256": "9f2d2ae584863f9eaee9a8b6fcce80bed2c1415ef5570de62bb8c99f5547dd0b",
+      "modified": []
+    },
+    "LICENSE": {
+      "upstreamSha256": "dfdbf36556065706ef8b26e5866acb85209b6465af0395578d38b63470e0bed0",
+      "vendoredSha256": "dfdbf36556065706ef8b26e5866acb85209b6465af0395578d38b63470e0bed0",
+      "modified": []
+    }
+  },
+  "excluded": {
+    "longcat_video/utils/prompt_enhancer.py": "remote prompt service client (openai import, api_key); not reachable from the avatar path",
+    "longcat_video/pipeline_longcat_video.py": "non-avatar text/image-to-video pipeline; not reachable from the avatar path",
+    "longcat_video/modules/longcat_video_dit.py": "non-avatar DiT; not reachable from the avatar path",
+    "run_demo_avatar_single_audio_to_video.py": "multi-GPU torchrun demo (NCCL, ffmpeg subprocess); replaced by runtimes/diffusion/pipelines/longcat_avatar.py",
+    "requirements_avatar.txt": "dependency list; provisioning is deferred to the eligible-host qualification task"
+  }
+}

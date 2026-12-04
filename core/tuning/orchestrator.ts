@@ -3,14 +3,18 @@
  * library is invoked only through the injected trainer.
  */
 
-import { mkdirSync, writeFileSync } from "node:fs";
-import * as path from "node:path";
-import { decideEvalGate, type EvalPort } from "./evalGate.js";
+import { randomUUID } from "node:crypto";
+import { writeFileSync } from "node:fs";
+import { assertTuningGguf } from "./gguf.js";
+import { decideEvalGate, type EvalPort, type EvalScores } from "./evalGate.js";
 import type { TuningJob, TuningJobStore } from "./jobStore.js";
 
 export interface TrainerResult {
   readonly checkpointPath: string;
   readonly exportPath?: string;
+  readonly evalScores?: EvalScores;
+  /** Live model-bound golden evaluator. Loss scores above are diagnostic only. */
+  readonly evalPort?: EvalPort;
 }
 
 export interface Trainer {
@@ -18,30 +22,28 @@ export interface Trainer {
 }
 
 export interface OllamaImportPort {
-  importGguf(ggufPath: string, name: string): Promise<void>;
+  importGguf(ggufPath: string, name: string, signal?: AbortSignal): Promise<void>;
+  removeImported?(name: string): Promise<void>;
 }
+
+export type ImportedModelRegistrar = (job: TuningJob, trained: TrainerResult, modelId: string, evalDelta: number, signal: AbortSignal) => Promise<void>;
 
 export interface RunTuningOptions {
   readonly store: TuningJobStore;
   readonly evalPort: EvalPort;
   readonly trainer: Trainer;
   readonly ollama?: OllamaImportPort;
+  readonly registerImported?: ImportedModelRegistrar;
   readonly signal?: AbortSignal;
   readonly maxRegression?: number;
   /** When set, claim this queued id instead of the oldest queued row. */
   readonly jobId?: string;
 }
 
-export function stubTrainer(rootDir: string): Trainer {
+export function stubTrainer(_rootDir: string): Trainer {
   return {
-    async run(job) {
-      const dir = path.join(rootDir, job.id);
-      mkdirSync(dir, { recursive: true });
-      const checkpointPath = path.join(dir, "checkpoint.json");
-      const exportPath = path.join(dir, `${job.baseModelId.replace(/[^a-z0-9._-]+/gi, "-")}-qlora.gguf`);
-      writeFileSync(checkpointPath, JSON.stringify({ jobId: job.id, ok: true }));
-      writeFileSync(exportPath, "GGUF-STUB\n");
-      return { checkpointPath, exportPath };
+    async run() {
+      throw new Error("stub-training-disabled");
     },
   };
 }
@@ -67,8 +69,11 @@ export async function runTuningJob(opts: RunTuningOptions): Promise<TuningJob> {
       checkpointPath: trained.checkpointPath,
       exportPath: trained.exportPath ?? null,
     });
-    const base = await opts.evalPort.score(claimed.baseModelId);
-    const adapter = await opts.evalPort.score(`${claimed.baseModelId}#adapter`);
+    const evaluation = trained.evalPort ?? opts.evalPort;
+    const base = await evaluation.score(claimed.baseModelId);
+    const adapter = await evaluation.score(`${claimed.baseModelId}#adapter`);
+    if (![base, adapter].every((score) => Number.isFinite(score) && score >= 0 && score <= 1)) throw new Error("tuning-eval-invalid");
+    if (signal.aborted) throw new Error("cancelled");
     const { decision, delta } = decideEvalGate({ base, adapter }, opts.maxRegression);
     if (decision === "quarantine") {
       return opts.store.patch(claimed.id, {
@@ -84,17 +89,30 @@ export async function runTuningJob(opts: RunTuningOptions): Promise<TuningJob> {
         error: "trainer produced no GGUF",
       })!;
     }
-    if (opts.ollama) {
-      try {
-        await opts.ollama.importGguf(trained.exportPath, `${claimed.baseModelId}-ft`);
+    let importedModelId: string | undefined;
+    try {
+        assertTuningGguf(trained.exportPath);
+        if (opts.ollama) {
+          const modelId = `nexus-ft-${randomUUID()}`;
+          importedModelId = modelId;
+          await opts.ollama.importGguf(trained.exportPath, modelId, signal);
+          signal.throwIfAborted();
+          writeFileSync(`${trained.exportPath}.import.json`, JSON.stringify({ jobId: claimed.id, modelId, exportPath: trained.exportPath }), { flag: "wx" });
+          await opts.registerImported?.(claimed, trained, modelId, delta, signal);
+          signal.throwIfAborted();
+        }
       } catch (err) {
+        let error = err instanceof Error ? err.message : String(err);
+        if (importedModelId && opts.ollama?.removeImported) {
+          try { await opts.ollama.removeImported(importedModelId); }
+          catch (cleanupError) { error += `; tuning-import-cleanup-failed: ${cleanupError instanceof Error ? cleanupError.message : String(cleanupError)}`; }
+        }
         return opts.store.patch(claimed.id, {
           state: "export-failed",
           evalDelta: delta,
           exportPath: trained.exportPath,
-          error: err instanceof Error ? err.message : String(err),
+          error,
         })!;
-      }
     }
     return opts.store.patch(claimed.id, {
       state: "done",

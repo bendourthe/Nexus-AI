@@ -45,7 +45,7 @@ vi.mock("vscode", () => {
 });
 
 import * as vscode from "vscode";
-import { ReadFileTool } from "../../src/tools/handlers/filesystem.js";
+import { ReadFileTool } from "../../modules/coding/tools/handlers/filesystem.js";
 
 // ---------------------------------------------------------------------------
 // Fixtures — build in-memory file content of varying sizes

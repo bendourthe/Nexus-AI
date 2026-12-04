@@ -13,6 +13,8 @@ export interface MultimodalTurnInput {
   readonly kinds: readonly string[];
   readonly mime?: string;
   readonly source?: string;
+  readonly scopeId?: string | null;
+  readonly sourceSessionId?: string;
 }
 
 export function multimodalSurrogate(input: MultimodalTurnInput): string {
@@ -31,6 +33,8 @@ export async function recordMultimodalTurn(
     id: input.id,
     content,
     source: input.source ?? "chat-multimodal",
+    ...(input.scopeId !== undefined ? { scopeId: input.scopeId } : {}),
+    ...(input.sourceSessionId !== undefined ? { sourceSessionId: input.sourceSessionId } : {}),
   });
   return content;
 }

@@ -1,0 +1,397 @@
+{
+  "task": "T114",
+  "title": "Qualify real admitted media paths and restart resources",
+  "requirements": [
+    "DF-42",
+    "DF-45",
+    "DF-48",
+    "DF-52",
+    "DF-62",
+    "DF-70",
+    "DF-77",
+    "DF-101",
+    "DF-106",
+    "DF-115",
+    "DF-186",
+    "QG-7",
+    "MT-10",
+    "MT-11",
+    "MT-12",
+    "MT-19",
+    "MT-20",
+    "MT-23"
+  ],
+  "observedAt": "2026-11-29",
+  "roles": {
+    "implementation": "Media runtime, sidecar and studio pages on branch codex/v217-local-agent-completion (base 4680cd58, uncommitted until the T121 gate commit), including DF-312 to DF-323 found by this task.",
+    "qualification": "Installed candidates in an isolated home (USERPROFILE=C:\\NexusT9\\home), driven through the real Images and Videos pages over the shell's WebView2 debugging port, with hard-linked admitted weights (link-weights.ps1); no fixture output counts."
+  },
+  "host": {
+    "os": "Windows 11 Pro 10.0.26300",
+    "gpu": "NVIDIA GeForce RTX 3080 Ti Laptop GPU, 16384 MiB",
+    "ramGB": 31.7,
+    "commit": "about 43 of 54 GB committed before the app started (about 16 GB outside any process); system-managed page file",
+    "mediaRuntime": {
+      "python": "3.12.3",
+      "torch": "2.5.1+cu121",
+      "diffusers": "0.38.0",
+      "transformers": "4.53.2"
+    }
+  },
+  "candidates": {
+    "p9q": {
+      "installerSha256": "e91cd6faf94742bfbe3e19f063ab62e99d66f7d318e9691ec3f86e4aa1516a64",
+      "use": "image legs after DF-314/DF-315"
+    },
+    "p9r": {
+      "installerSha256": "4ad38ce293aaf343fcb4b94ad479d59aca942eecddb8778b970fff662f6ffde0",
+      "use": "puppy recolor and restyle after DF-316/DF-317; queue reply size"
+    },
+    "p9t": {
+      "installerSha256": "e3fa2654055c57b9b2a44fb6776e3e732fde618741757a9a26a32ad0890fe2e9",
+      "use": "video legs after DF-318/DF-319/DF-320; MT-12 liveness"
+    },
+    "p9u": {
+      "installerSha256": "55ed359d43945a790cac3e8904ae35c275f7c4f34bc17ae9ba163e3ff2aa22aa",
+      "installedShellSha256": "528a1becfbe3179c499f2a63e13f95f1c9e1073aa0162844349b0f6fbc36f791",
+      "use": "DF-42 soak and startup resume after DF-321; DF-45 probe; Video2X capability"
+    }
+  },
+  "images": {
+    "settings": "DF-315: each model's own defaults (SDXL 30 steps, dpmpp_2m); earlier p9o/p9p rows ran SANA Sprint's 4 steps and flow sampler and are kept only as defect evidence in legs.jsonl",
+    "rows": [
+      {
+        "label": "img-sana-2k-p9q",
+        "model": "sana-1.6b-2k",
+        "uiOutcome": "media",
+        "wallMs": 90334,
+        "peakVramMiB": 10214,
+        "outputSha256": "115c4cdfca1aa1fc5689daa7cb6b38d91e095f3e3e744c80e76c8e764d9f4111",
+        "outputBytes": 1329000,
+        "probe": [
+          {
+            "codec_name": "png",
+            "width": 1024,
+            "height": 1024
+          }
+        ]
+      },
+      {
+        "label": "img-sana-sprint-p9q",
+        "model": "sana-sprint-1024",
+        "uiOutcome": "media",
+        "wallMs": 18043,
+        "peakVramMiB": 9910,
+        "outputSha256": "57f4c5e500d0e041aa1021e484be5f4da59183bc570946baf8ca1e1dbf8129e0",
+        "outputBytes": 1556455,
+        "probe": [
+          {
+            "codec_name": "png",
+            "width": 1024,
+            "height": 1024
+          }
+        ]
+      },
+      {
+        "label": "img-sdxl-juggernaut-p9q",
+        "model": "juggernaut-xl-v9",
+        "uiOutcome": "media",
+        "wallMs": 33111,
+        "peakVramMiB": 11502,
+        "outputSha256": "734c870ceb8c1f7a6d6d8fb9f96ddc89d15e6bae83d4478e9806dd78fb46b2b2",
+        "outputBytes": 1591611,
+        "probe": [
+          {
+            "codec_name": "png",
+            "width": 1024,
+            "height": 1024
+          }
+        ]
+      }
+    ]
+  },
+  "puppyIdentity": {
+    "requirement": "MT-10, MT-19, MT-23",
+    "rows": [
+      {
+        "label": "img-puppy-white-p9r",
+        "model": "juggernaut-xl-v9",
+        "uiOutcome": "media",
+        "wallMs": 63215,
+        "peakVramMiB": 11463,
+        "outputSha256": "8004e1a216fde531a9525b205bb1a4c1b03e8e0dd68f4c4f326dc477e9b1c918",
+        "outputBytes": 1414384,
+        "probe": [
+          {
+            "codec_name": "png",
+            "width": 1024,
+            "height": 1024
+          }
+        ]
+      },
+      {
+        "label": "img-puppy-black-p9r",
+        "model": "juggernaut-xl-v9",
+        "uiOutcome": "media",
+        "wallMs": 81253,
+        "peakVramMiB": 16119,
+        "outputSha256": "e4d8e4fd1b475cff64cf4e45693c4ec58e51084fa0940491b70037dbe9bb4a46",
+        "outputBytes": 1522649,
+        "probe": [
+          {
+            "codec_name": "png",
+            "width": 1024,
+            "height": 1024
+          }
+        ]
+      },
+      {
+        "label": "img-puppy-restyle-p9r",
+        "model": "juggernaut-xl-v9",
+        "uiOutcome": "media",
+        "wallMs": 63202,
+        "peakVramMiB": 16101,
+        "outputSha256": "e261678d1a3ccf647f263fab79a1353e00fca79cb827f264f57b68a5d5420769",
+        "outputBytes": 1789118,
+        "probe": [
+          {
+            "codec_name": "png",
+            "width": 1024,
+            "height": 1024
+          }
+        ]
+      }
+    ],
+    "prompts": {
+      "recolor": "A fluffy black puppy sitting on green grass, photo (img2img 0.85)",
+      "restyle": "A watercolor painting of a fluffy black puppy sitting on green grass (img2img 0.7)"
+    },
+    "observed": "Viewed side by side: the same puppy, pose and ears across all three. Restyle is a clear watercolor. The whole-picture recolor gave black ears, face and leg markings, not a fully black coat, and the reply named the partial result and the SAM2 install (owner decision DF-317: describe + mask if able).",
+    "notProvenHere": "Masked (SAM2) recolor: no sam2:hiera-tiny weights on this host; the object path showed its install card."
+  },
+  "videos": {
+    "candidate": "p9t",
+    "rows": [
+      {
+        "label": "vid-wan21-p9t",
+        "model": "wan2.1-t2v-1.3b",
+        "uiOutcome": "error-text",
+        "wallMs": 586603,
+        "peakVramMiB": 11192,
+        "outputSha256": null,
+        "outputBytes": null,
+        "probe": null,
+        "clip": {
+          "file": "~/.nexus/outputs/videos/video-mx2nkdhn-1.mp4",
+          "bytes": 653667,
+          "sha256": "b3a6b7a79809c2364121d8fa80a413e853008d1a132ac0cc7a8cf6125c4830d2",
+          "probe": [
+            {
+              "codec_name": "h264",
+              "profile": "High",
+              "width": 848,
+              "height": 480,
+              "pix_fmt": "yuv420p",
+              "r_frame_rate": "16/1",
+              "nb_frames": "65"
+            }
+          ]
+        }
+      },
+      {
+        "label": "vid-sana-video-p9t",
+        "model": "sana-video-2b-720p",
+        "uiOutcome": "error-text",
+        "wallMs": 87258,
+        "peakVramMiB": 8614,
+        "outputSha256": null,
+        "outputBytes": null,
+        "probe": null,
+        "clip": {
+          "file": "~/.nexus/outputs/videos/video-mx2nx3dj-2.mp4",
+          "bytes": 432660,
+          "sha256": "ea3ea2003b2bd8ecd2c2f1ddff10f03814026d964c0205da0a5a0fcfd2c4a63c",
+          "probe": [
+            {
+              "codec_name": "h264",
+              "profile": "High",
+              "width": 832,
+              "height": 480,
+              "pix_fmt": "yuv420p",
+              "r_frame_rate": "24/1",
+              "nb_frames": "97"
+            }
+          ]
+        }
+      },
+      {
+        "label": "vid-wan22-offload-p9t",
+        "model": "wan2.2-ti2v-5b",
+        "uiOutcome": "media",
+        "wallMs": 1308842,
+        "peakVramMiB": 16108,
+        "outputSha256": null,
+        "outputBytes": null,
+        "probe": null,
+        "clips": [
+          {
+            "file": "~/.nexus/outputs/videos/video-mx2nz3ls-3.mp4",
+            "bytes": 450017,
+            "sha256": "fa5e42cfa5c6dba4f4f39e84e1984e92b9fc27e4067f255b82447c190066de8f",
+            "probe": [
+              {
+                "codec_name": "h264",
+                "profile": "High",
+                "width": 832,
+                "height": 480,
+                "pix_fmt": "yuv420p",
+                "r_frame_rate": "24/1",
+                "nb_frames": "121"
+              }
+            ]
+          },
+          {
+            "file": "~/.nexus/outputs/videos/video-mx2omoh8-4.mp4",
+            "bytes": 91100,
+            "sha256": "c487513a4cf6f71700649b2bcc2caaa0b673bea7efce0ffb06dbf079797d6a25",
+            "probe": [
+              {
+                "codec_name": "h264",
+                "profile": "High",
+                "width": 832,
+                "height": 480,
+                "pix_fmt": "yuv420p",
+                "r_frame_rate": "24/1",
+                "nb_frames": "25"
+              }
+            ]
+          }
+        ],
+        "note": "6 s default chained as 5 s + 1 s; the second segment continued from the first clip's last frame (Wan 2.2 TI2V supports image-to-video)"
+      }
+    ],
+    "playback": "All four MP4s decoded in the installed WebView2 (blob playback): 848x480 4.06 s, 832x480 4.04 s, 832x480 5.04 s and 1.04 s. Frames viewed: paper boat, clouds over a ridge at golden hour, hummingbird at a red flower.",
+    "harnessLimitation": "The page's own <video> could not load these files because the isolated home is outside the asset-protocol scope ($HOME/.nexus/outputs/videos resolves through the Windows profile folder, not USERPROFILE), so the bubbles read 'could not be decoded here'. A normal install resolves both to the same folder. not_observed != absent for in-page playback.",
+    "memory": "Free commit fell to 0.26 GB and the worker peaked at 22.7 GB private during the p9t video legs (WN-41)."
+  },
+  "soak": {
+    "requirement": "DF-42",
+    "candidate": "p9u",
+    "spec": "20 SANA 1.6B 2K txt2img seeds 1-20 as one batch, app closed after 5 done (0 processes left) and reopened",
+    "final": {
+      "restarted": true,
+      "final": {
+        "at": "2026-11-30T03:46:14.464Z",
+        "found": 20,
+        "counts": {
+          "done": 20
+        },
+        "errors": []
+      },
+      "newImageFiles": 20,
+      "distinctHashes": 20,
+      "minutes": 5.4
+    },
+    "startupResume": "leftover final: {\"at\":\"2026-11-30T03:40:48.233Z\",\"found\":20,\"counts\":{\"done\":19,\"failed\":1},\"errors\":[\"gen-mx2osgq3:5: GPU job gen-mx2osgq3:5 cancelled before completion.\"]}",
+    "verdict": "PASS: 20 done, 0 failed, 20 new files with 20 distinct hashes"
+  },
+  "layerStreaming": {
+    "requirement": "DF-45",
+    "candidate": "p9u",
+    "runs": [
+      {
+        "streaming": "on",
+        "jobId": "job-mx2q97l5-1",
+        "kind": "complete",
+        "ms": 24186,
+        "bytes": 1268371,
+        "peakVramMiB": 11442
+      },
+      {
+        "streaming": "off",
+        "jobId": "job-mx2q9qe7-2",
+        "kind": "error",
+        "ms": 3020,
+        "message": "max_cache_vram_gb 3.0 minus reserve 1.0 is below the model minimum 6.9 GB.",
+        "bytes": 0
+      }
+    ],
+    "observed": "Streaming on completed, but on the GPU at 11,442 MiB under a 3 GB cap; streaming off was refused with the budget reason. DF-323 fixes the decision and the sequential path; the fixed path is verified on the T121 candidate."
+  },
+  "liveness": {
+    "requirement": "MT-12",
+    "candidate": "p9r, p9s and p9t",
+    "samples": 283,
+    "meanMs": 247,
+    "maxMs": 1941,
+    "method": "models.resident IPC every 5 s during the first video leg of the p9r, p9s and p9t runs (all samples in evidence/t114/liveness-mt12.jsonl)"
+  },
+  "video2x": {
+    "requirement": "DF-48",
+    "status": "BLOCKED",
+    "reason": "Video2X 6.4.0 is user-installed (never bundled or downloaded) and is not installed on this host. The capability probe exposed DF-322 (the setting key failed the settings store's rule)."
+  },
+  "requirementStatus": {
+    "DF-42": "PASS (p9u soak)",
+    "DF-45": "PARTIAL (completes; cap honored only after DF-323, verified on T121 candidate)",
+    "DF-48": "BLOCKED (Video2X not installed)",
+    "DF-52": "PASS (image and video generation on installed builds; soak)",
+    "DF-62": "PASS (live-gpu-generation.mjs executed: image and video renders with non-empty output)",
+    "DF-70": "PASS (live-gpu-generation.mjs executed: image and video renders with non-empty output)",
+    "DF-77": "PASS (live-gpu-generation.mjs executed: image and video renders with non-empty output)",
+    "DF-101": "PASS",
+    "DF-106": "PASS",
+    "DF-115": "PASS on diffusers 0.38.0: Wan 2.1, Wan 2.2 and SDXL (Juggernaut XL) generated on installed builds",
+    "DF-186": "PASS (operator-style runs on the real GPU rig, with the blockers named here)",
+    "QG-7": "PASS",
+    "MT-10": "PARTIAL (identity kept; whole-picture recolor partial without SAM2)",
+    "MT-11": "PASS on the current pin diffusers 0.38.0 (runtimes/diffusion/runtime-lock.json), which superseded the 0.36.0 pin the gap names: SANA 1.6B 2K, SANA Sprint and SANA-Video ran on installed builds",
+    "MT-12": "PASS (health latency during generation)",
+    "MT-19": "PARTIAL (as MT-10)",
+    "MT-20": "PASS (SANA-Video clip)",
+    "MT-23": "PARTIAL (same puppy; color partial without SAM2)"
+  },
+  "verdict": "PARTIAL",
+  "fixedHere": [
+    "DF-312",
+    "DF-313",
+    "DF-314",
+    "DF-315",
+    "DF-316",
+    "DF-317",
+    "DF-318",
+    "DF-319",
+    "DF-320",
+    "DF-321",
+    "DF-322",
+    "DF-323"
+  ],
+  "carriedForward": [
+    "WN-41 (video load memory on 32 GB hosts)",
+    "DF-48 (Video2X needs a user install)",
+    "masked SAM2 recolor (no weights on this host)"
+  ],
+  "liveSmoke": {
+    "requirement": "DF-62, DF-70, DF-77",
+    "script": "scripts/smoke/live-gpu-generation.mjs (brought up to the current protocol by T114: diffusion.job.drainEvents, schema-valid requests, an admitted video default, non-empty output checks)",
+    "command": "NEXUS_LIVE_GPU=1 node scripts/smoke/live-gpu-generation.mjs (USERPROFILE=C:/NexusT9/home, app closed, built sidecar desktop/sidecar/dist/main.js)",
+    "health": {
+      "torch": "2.5.1+cu121",
+      "cuda": "12.1",
+      "device": "NVIDIA GeForce RTX 3080 Ti Laptop GPU",
+      "vramTotalGB": 16,
+      "vramFreeGB": 14.88
+    },
+    "image": {
+      "model": "sana-1.6b-2k",
+      "pngBytes": 234217
+    },
+    "video": {
+      "model": "wan2.1-t2v-1.3b",
+      "file": "~/.nexus/outputs/videos/video-mx2qlhhz-1.mp4",
+      "bytes": 122749,
+      "sha256": "8ad1127ddb58e7651421279c221192131c57e4c1bebec0e4d10948e69a8a2f49"
+    },
+    "result": "LIVE GPU SMOKE PASSED, exit 0, 1.5 minutes"
+  }
+}

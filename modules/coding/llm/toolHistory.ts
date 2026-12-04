@@ -1,30 +1,13 @@
 import type { LLMMessage } from "./types.js";
+import { assertNativeToolGroups } from "../../../core/chat/nativeToolGroups.js";
 
 /** Convert coding history at the provider boundary; persistence keeps the legacy shape. */
 export function toRequestMessages(
   history: readonly LLMMessage[],
   shape: "ollama" | "legacy",
 ): LLMMessage[] {
-  const pending = new Map<string, string>();
-  const seen = new Set<string>();
-  for (const message of history) {
-    if (message.tool_calls?.length) {
-      if (message.role !== "assistant" || pending.size) throw new Error("Incomplete native tool-call group.");
-      for (const call of message.tool_calls) {
-        if (!call.id || seen.has(call.id)) throw new Error("Missing or duplicate native tool-call id.");
-        seen.add(call.id);
-        pending.set(call.id, call.function.name);
-      }
-    }
-    if (message.role === "tool") {
-      const id = message.tool_call_id;
-      if (!id || !pending.has(id) || pending.get(id) !== message.tool_name) {
-        throw new Error("Orphan or mismatched native tool result.");
-      }
-      pending.delete(id);
-    }
-  }
-  if (pending.size) throw new Error("Incomplete native tool-call group.");
+  // Legacy text-tool envelopes carry a label without claiming a native call id.
+  assertNativeToolGroups(history, { allowLegacyToolLabels: true });
   return history.map((message) => ({
     role: shape === "legacy" && message.role === "tool" ? "user" : message.role,
     content: message.content,

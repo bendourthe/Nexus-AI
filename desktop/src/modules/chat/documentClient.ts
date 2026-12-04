@@ -19,6 +19,21 @@ import type {
 /** Poll cadence while a parse runs. A page takes seconds, so this is coarse. */
 export const DOCUMENT_POLL_MS = 300;
 
+/**
+ * v2.17.0 T093 (DF-147): the header shown above a parsed document. When the
+ * document has more pages than were parsed, the cap is stated, so a capped
+ * result never reads as the whole document.
+ */
+export function parsedDocumentHeader(result: OcrParseResultT): string {
+  const total = result.totalPages;
+  if (typeof total === "number" && result.pageCount < total) {
+    return `Parsed ${result.pageCount} of ${total} pages with ${result.engine} (stopped at the page cap):`;
+  }
+  return result.pageCount > 1
+    ? `Parsed ${result.pageCount} pages with ${result.engine}:`
+    : `Parsed with ${result.engine}:`;
+}
+
 export interface DocumentParseProgress {
   readonly page: number;
   readonly totalPages: number;

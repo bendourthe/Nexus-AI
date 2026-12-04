@@ -79,6 +79,8 @@ describe("createChatMessageHandler", () => {
       inputTokens: 20,
       reasoningTokens: 5,
       outputTokens: 3,
+      // v2.17.0 T062: the 5 : 3 split is a text proportion, and says so.
+      reasoningSplit: "inferred",
     });
     const done = events.at(-1);
     if (!done || done.kind !== "done") throw new Error("expected done event");
@@ -213,7 +215,7 @@ describe("ChatSessionManager", () => {
     const started = mgr.start({ modelId: "gemma4:e4b" });
     const events = await mgr.sendMessage(started.sessionId, "ping");
     expect(events.at(-1)?.kind).toBe("done");
-    expect((events[0] as { text?: string }).text).toContain("ping");
+    expect(events.find((event) => event.kind === "token")).toMatchObject({ text: expect.stringContaining("ping") });
   });
 
   it("rejects an unknown sessionId", async () => {
@@ -287,6 +289,6 @@ describe("ChatSessionManager", () => {
     });
     const started = mgr.start({ modelId: "gemma4:e4b" });
     const events = await mgr.sendMessage(started.sessionId, "hello");
-    expect(events[0]).toEqual({ kind: "token", text: "still works" });
+    expect(events.find((event) => event.kind === "token")).toEqual({ kind: "token", text: "still works" });
   });
 });

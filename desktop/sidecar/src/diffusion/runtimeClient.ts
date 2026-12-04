@@ -51,7 +51,20 @@ export type DiffusionEvent =
       outputHash?: string;
       png?: string;
     }
-  | { kind: "error"; jobId: string; message: string };
+  | {
+      kind: "error";
+      jobId: string;
+      /** Readable sentence; unchanged from before the typed kind existed. */
+      message: string;
+      /**
+       * v2.17.0 T076 (DF-92): the runtime's typed reason (for example
+       * `weights-missing`, `preprocessor-unavailable`), when it gave one.
+       * Consumers branch on this; an absent or unknown kind is shown as text.
+       */
+      errorKind?: string;
+    }
+  // v2.17.0 T076: the job was cancelled; nothing follows it.
+  | { kind: "cancelled"; jobId: string };
 
 export interface DiffusionRuntimeClient {
   call<T = unknown>(

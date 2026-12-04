@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-12T18:41:36.522470Z",
+  "task": "T044",
+  "requirements": [
+    "DF-163",
+    "DF-210",
+    "DF-251",
+    "MT-49"
+  ],
+  "supportTier": "internal-compatible",
+  "localConstruction": "PASS for the scoped production contract: the curator worker's only production entry is an idle scheduler registered once per extension host and gated by the declared nexus.curator.enabled; every declared lifecycle event has a production emit site with the live session id and real timing on both surfaces; the reflection and pre-compact hooks are attached once per surface and disposed with it.",
+  "source": {
+    "branch": "codex/v217-local-agent-completion",
+    "baseHead": "bb6b660bf71cf04d8eacf33b506d9a5d5c9ce18f",
+    "uncommitted": true,
+    "files": {
+      "modules/coding/agents/curatorIdleTask.ts": "379d8fd7b7ff2d4dac19ef34a075e5d7f86f26f9d9677ce81cef0e6b4bd49a9b",
+      "modules/coding/config/settings.ts": "f9552495d5d4f4d4062b106635d1b87cd8811bb273886d4a70c4a969ab7e3168",
+      "modules/coding/agents/BackgroundWorkers.ts": "381d7a9a697842d3f4b366acc5436e56009f68356662000aac7fbd4220bae8c9",
+      "src/panels/ChatCommandHandlers.ts": "943faa37c1ada922a75f0f4c1992770122e0aaad4cfe3d88c401067bec04028b",
+      "src/panels/ChatPanelBootstrap.ts": "9ece999fbffe6119c6dc96ba798b9dc7682e64fed8667ddfba27a70d0948b37a",
+      "src/panels/NexusCodingPanel.ts": "8690587312580720b37e4c98c451b34e02ac0f16b942c00a11344d9e4556750e",
+      "src/panels/ChatController.ts": "b9ac483a4429e688b0588930f4c6ba3f801251033f45e6920acb0c994d364350",
+      "src/tools/AgentLoop.ts": "504f55d31ea40f40ce709c91768adccad310e1e48085069f57d8a93a45283285",
+      "modules/coding/chat/ContextCompactor.ts": "7d0679e9d692d0867f67a9fc4031910e8bdffd660dcf239616ea03f2e891e763",
+      "core/lifecycle/PreCompactHook.ts": "1f325e1a52b5cb2021f6fab0011ae8f31f48703a06d17f7df916cbd4ba69e736",
+      "modules/coding/runtime/HeadlessAgentSession.ts": "d634c7d119adbb9cc46308d7b424605c6f3915524c3f86af6a8006e3cc8379a6",
+      "desktop/sidecar/src/coding/headlessRunEnrichment.ts": "e44b2b7357a05b7be7ae39203ed2269c1f19561b1a246ce3140790e7a1bdaa7a",
+      "desktop/sidecar/src/main.ts": "931a76f47f453d3dc9f1206c4e2f0392a3d13634ee70301b4934134e50e86228",
+      "tests/integration/curator-scheduler-only-entry.test.ts": "7a30375b03a1ff78bc86807a8afa198d6011773113afc7269951065b60d021f8",
+      "tests/unit/tools/AgentLoop.hookBus.test.ts": "3385bb8835bd0f3e800dc6b7dda71f3f43b37f96e27fece4d8db25a17151fdc1",
+      "desktop/tests/lifecycle-sidecar-emits.test.ts": "099bf4b3b84da3fa6b693015688e52ca8a98dda4cdec8a4aee0c36a653ed911b",
+      "tests/setup.ts": "fdb0b2848ced8ba095698508a30dc02d621a2c3ceddd2eaaf709b006322b3cac",
+      "tests/unit/runtime/headlessCompaction.test.ts": "800a89e2602ecf3c5bd94a30ca3b53440110f9e2f717308c9798ccca146e4fcf"
+    }
+  },
+  "locations": {
+    "agentLoop": "src/tools/AgentLoop.ts (modules/coding/lifecycle/ named by the plan does not exist)",
+    "curatorRegistration": "modules/coding/agents/curatorIdleTask.ts, called from src/panels/ChatPanelBootstrap.ts",
+    "sidecarLifecycle": "desktop/sidecar/src/coding/headlessRunEnrichment.ts and desktop/sidecar/src/main.ts"
+  },
+  "qualification": {
+    "DF-163": [
+      "the legacy curator-cadence fallback was already gone from AgentLoop (its options are accepted and ignored); nothing else to remove",
+      "the declared toggle nexus.curator.enabled (default true) is now the key the code reads; the code read an undeclared nexus.workers.curator.enabled defaulting to false",
+      "the idle scheduler is the only production entry: registerCuratorIdleTask runs from the extension bootstrap and is stopped with the panel"
+    ],
+    "MT-49": [
+      "(a) 100 agent turns with curatorWorkerEnabled true: zero curator-worker dispatches",
+      "(b) the registered task ran the real curator-worker dispatch once after the 5-minute idle threshold, not again inside the 12 h cadence, again after it; editor activity deferred it; a failed pass retried on the next tick; disabled returns no scheduler; a second registration stopped the first and only the new one ran"
+    ],
+    "DF-210": [
+      "1 extension: start, user.prompt, tool pre/post/failed, subagent start/stop (explicit, automatic verification/audit/test-gap, and the /verify and /research commands), skill.entry, preCompact, end, stop, reflection; sidecar: the same except subagent events (the headless engine has no sub-agents)",
+      "2 actual IDs/timing: extension session id is read live (it was captured once and went stale after a cleared or loaded conversation); sidecar tool durations are per call (a shared timer gave overlapping calls wrong durations: now 30 ms and 150 ms measured independently); preCompact carries real before/after estimates and the conversation id instead of an empty id",
+      "3 errors/cancel: extension end/stop/reflection moved into finally; subagent stop fires with ok false when the dispatch throws",
+      "4 listeners real effects: reflection file written under <home>/reflections/<sessionId>.md; WIP checkpoint written under <home>/checkpoints/<sessionId>.json after probing the session's own workspace"
+    ],
+    "DF-251": [
+      "1 attached once per surface: extension per panel bus with disposables kept and disposed on close (previously discarded, leaking a listener per panel); sidecar once at module scope in main.ts, disposed at shutdown",
+      "2 the reflection hook writes a local reflection for the session including the files written",
+      "3 AGENTS.md in the workspace was byte-identical after the run",
+      "4-5 no duplicate or leaked listeners: per-surface single attachment with disposal; a sidecar restart is a new process with a new bus"
+    ]
+  },
+  "inspectionFindings": [
+    "Defect: no curator idle task was registered in production on either surface, so the curator never ran.",
+    "Defect: the declared curator setting was never read.",
+    "Defect: the extension lifecycle session id went stale after the conversation changed.",
+    "Defect: session.end and user.prompt were never emitted by the extension; stop and reflection were skipped when a run threw.",
+    "Defect: automatic and command-triggered sub-agent dispatches emitted no subagent events.",
+    "Defect: preCompact could carry an empty session id, writing checkpoints/.json.",
+    "Defect: the sidecar never attached the reflection hook and never emitted preCompact; its tool durations shared one timer.",
+    "Test-environment change: the global vscode stub gained onDidChangeActiveTextEditor and onDidChangeTextDocument, which the real API has."
+  ],
+  "tests": {
+    "curator": "tests/integration/curator-scheduler-only-entry.test.ts 6 passed",
+    "extensionLifecycle": "tests/unit/tools/AgentLoop.hookBus.test.ts 10 passed",
+    "sidecarLifecycle": "desktop/tests/lifecycle-sidecar-emits.test.ts 1 passed",
+    "regressionRoot": "77 files, 711 passed, 2 skipped",
+    "regressionDesktop": "29 files, 348 passed",
+    "lintTypecheck": "eslint clean on changed src/modules files; root tsc -b and desktop typecheck clean"
+  },
+  "open": [
+    "The desktop sidecar has no curator worker; its idle scheduler's curator slot is used only by tests. Whether the desktop needs a curator is a product decision, recorded rather than invented here.",
+    "Installed-build qualification is part of the final phase gate."
+  ]
+}

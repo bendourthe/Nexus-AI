@@ -10,7 +10,7 @@ vi.mock("child_process", () => ({
 
 import { classifyAction, ActionRisk } from "../../../modules/coding/guardrails/ActionClassifier.js";
 import { GitSafetyNet } from "../../../modules/coding/guardrails/GitSafetyNet.js";
-import type { ToolCall } from "../../../src/tools/types.js";
+import type { ToolCall } from "../../../modules/coding/tools/types.js";
 
 /**
  * End-to-end test of the safety pipeline as it is composed by AgentLoop:

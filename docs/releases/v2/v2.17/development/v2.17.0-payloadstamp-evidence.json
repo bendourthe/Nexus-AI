@@ -1,0 +1,289 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-05T22:52:15.360Z",
+  "task": "T023",
+  "requirements": [
+    "WN-7",
+    "DF-121",
+    "MT-37"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "Content-bound desktop build, staging, freezing and actual embedded payload consumption."
+    },
+    "qualification": {
+      "owner": "T023",
+      "state": "local-built-boundary-observed",
+      "scope": "Actual current-source NSIS, seven real file controls and real PyInstaller diagnostic; no installed UI acceptance."
+    },
+    "originalAcceptance": {
+      "state": "OPEN",
+      "assignments": [
+        {
+          "address": "DF-121#predicate-1",
+          "implementationOwner": "T023",
+          "qualificationOwner": "T023",
+          "finalByteOwner": null,
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-121#predicate-2",
+          "implementationOwner": "T023",
+          "qualificationOwner": "T023",
+          "finalByteOwner": null,
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-121#predicate-3",
+          "implementationOwner": "T023",
+          "qualificationOwner": "T023",
+          "finalByteOwner": null,
+          "state": "OPEN"
+        },
+        {
+          "address": "MT-37#predicate-1",
+          "implementationOwner": "T023",
+          "qualificationOwner": "T115",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "MT-37#predicate-2",
+          "implementationOwner": "T023",
+          "qualificationOwner": "T115",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "MT-37#predicate-3",
+          "implementationOwner": "T023",
+          "qualificationOwner": "T115",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "WN-7#predicate-1",
+          "implementationOwner": "T023",
+          "qualificationOwner": "T023",
+          "finalByteOwner": null,
+          "state": "OPEN"
+        },
+        {
+          "address": "WN-7#predicate-2",
+          "implementationOwner": "T023",
+          "qualificationOwner": "T023",
+          "finalByteOwner": null,
+          "state": "OPEN"
+        },
+        {
+          "address": "WN-7#predicate-3",
+          "implementationOwner": "T023",
+          "qualificationOwner": "T023",
+          "finalByteOwner": null,
+          "state": "OPEN"
+        },
+        {
+          "address": "WN-7#predicate-4",
+          "implementationOwner": "T023",
+          "qualificationOwner": "T023",
+          "finalByteOwner": null,
+          "state": "OPEN"
+        }
+      ]
+    }
+  },
+  "source": {
+    "head": "0ae0908d880bb4ae44ada2abb08fedd37cc97059",
+    "uncommittedSource": true,
+    "files": [
+      {
+        "path": "desktop/package.json",
+        "sha256": "45995ec05cb596d3729d56a33aac32f0959785f60c38fb6336787d0be4847246"
+      },
+      {
+        "path": "desktop/payload-source-inputs.json",
+        "sha256": "806bcfe63f3579c729a63632b3bc36765682138a86900787719bd07b15fe3506"
+      },
+      {
+        "path": "scripts/desktop-source-stamp.mjs",
+        "sha256": "fd5c8ba90b0a2d870e18c5d37864967deddb58d2b9810dc705892edb11597802"
+      },
+      {
+        "path": "scripts/build-desktop-shell.mjs",
+        "sha256": "9b227655061fcb0574aabe7e1b10ff78847e79e98573d7ce3f309cd4415e9649"
+      },
+      {
+        "path": "scripts/installer/src/nexus_installer/engine/desktop_payload.py",
+        "sha256": "c10648b32d970f0c7f3fd684bafd76b73fca1eb583af67373413db70823d42b2"
+      },
+      {
+        "path": "scripts/installer/src/nexus_installer/engine/desktop_provisioner.py",
+        "sha256": "17466ac0a507cebdbf6cc4bdf1e1eed4b70255fed3c56871db5441da8be8e5f0"
+      },
+      {
+        "path": "scripts/installer/build/nexus-installer.spec",
+        "sha256": "543c2e3df1835bc3ae65901363cf253bd839af411a8413ff98760833d965aeb0"
+      },
+      {
+        "path": "scripts/installer/build/build-windows.ps1",
+        "sha256": "fbc248bb02a32e0d35750704a84855129330771b362bca6adec11356df6cea81"
+      },
+      {
+        "path": "scripts/installer/tests/payload_stamp_fixtures.py",
+        "sha256": "0c2f85efc4dbfed73da4b96ee1fdb87c80cd462c7813bb5b9a693364db03bd70"
+      },
+      {
+        "path": "scripts/installer/tests/test_payload_source_stamp.py",
+        "sha256": "8806a464d704b4f466119fbf2c510eea91169cecfb01b61e369beffc3a8a66d9"
+      },
+      {
+        "path": "scripts/installer/tests/test_desktop_payload.py",
+        "sha256": "2ed1f7aec12291204ceea00736a88c79272c306affeecd7616ebe97d44f4bc96"
+      },
+      {
+        "path": "scripts/installer/tests/test_desktop_provisioner.py",
+        "sha256": "34f9a0fa8478a446cdeff78e86f3b9d1b60c141dbe96ddace6c00a207f4cc9b5"
+      },
+      {
+        "path": "docs/reference/desktop-payload-provenance.md",
+        "sha256": "714e012b12efc41510b73c8c7be9f178d1033dfa549794f7b1948b98d9957074"
+      }
+    ],
+    "canonicalSnapshot": {
+      "sha256": "11ae5a4fa14a603a7e98205c9cba2d092b5c8765243592b1c539dbcc989794e2",
+      "files": 1075,
+      "gitHead": "0ae0908d880bb4ae44ada2abb08fedd37cc97059",
+      "uncommitted": true
+    }
+  },
+  "implementation": {
+    "producer": "npm run build:shell invokes the Node wrapper; exclusive build ownership, prior-output separation, before/after source equality and payload digest precede atomic stamp publication.",
+    "sourcePolicy": "Shared explicit source manifest includes shared code, dependency locks, desktop resources and Python installer/build inputs. Untracked source is hashed; no Git staging or source rewriting occurs.",
+    "consumer": "Python staging requires matching source/version/payload provenance before replacement, verifies copied bytes, rechecks source and publishes the manifest last. The actual freezer checks current source before freezing; Windows build script repeats it after freezing. Frozen provisioning verifies stamp/manifest/payload before install dispatch.",
+    "preserved": "Explicit local-override path remains labeled local-override; no model, default, global hook, key or runtime setting changed."
+  },
+  "verification": {
+    "nsis": {
+      "exit": 0,
+      "log": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t023-nsis-build-v2.log",
+      "logSha256": "606f30041f34276a7453e6c0a95694104f637b526243e9cfb8c116d12764cf02",
+      "bundle": {
+        "path": "C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\desktop\\src-tauri\\target\\release\\bundle\\nsis\\Nexus AI Studio_2.16.1_x64-setup.exe",
+        "sha256": "f5a921df28108b7d6a122e1178746813222e9ba094305772488643cab8181551",
+        "stampSha256": "896812ca50d6785b26da5f52bc60fad0670f8682ed9e3514091028fc1935a386"
+      }
+    },
+    "realBoundaryControls": {
+      "schemaVersion": 1,
+      "observedAt": "2026-11-05T22:48:25.523Z",
+      "scope": "Actual NSIS bytes and exact private source copy; no installed UI or extension qualification.",
+      "workspaceSourceUnchanged": true,
+      "privateDirectory": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-payload-control-YFSLV8",
+      "source": {
+        "sha256": "11ae5a4fa14a603a7e98205c9cba2d092b5c8765243592b1c539dbcc989794e2",
+        "files": 1075,
+        "gitHead": "0ae0908d880bb4ae44ada2abb08fedd37cc97059",
+        "uncommitted": true
+      },
+      "bundle": {
+        "path": "C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\desktop\\src-tauri\\target\\release\\bundle\\nsis\\Nexus AI Studio_2.16.1_x64-setup.exe",
+        "sha256": "f5a921df28108b7d6a122e1178746813222e9ba094305772488643cab8181551",
+        "stampSha256": "896812ca50d6785b26da5f52bc60fad0670f8682ed9e3514091028fc1935a386"
+      },
+      "controls": [
+        {
+          "label": "matching-actual-bundle",
+          "exit": 0,
+          "stdout": "desktop payload staged: Nexus AI Studio_2.16.1_x64-setup.exe v2.16.1 sha256 f5a921df2810...",
+          "stderr": ""
+        },
+        {
+          "label": "missing-stamp",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "ERROR: Payload metadata is unreadable: C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-payload-control-YFSLV8\\bundle\\desktop-source-stamp.json"
+        },
+        {
+          "label": "tampered-actual-bundle",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "ERROR: Desktop payload checksum mismatch against build stamp"
+        },
+        {
+          "label": "malformed-stamp",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "ERROR: Payload metadata is unreadable: C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-payload-control-YFSLV8\\bundle\\desktop-source-stamp.json"
+        },
+        {
+          "label": "freshly-copied-stale-actual-bundle",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "ERROR: Desktop bundle is stale relative to source; rebuild the desktop"
+        },
+        {
+          "label": "post-staging-source-edit",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "ERROR: Desktop bundle is stale relative to source; rebuild the desktop"
+        },
+        {
+          "label": "restored-matching-source",
+          "exit": 0,
+          "stdout": "desktop payload staged: Nexus AI Studio_2.16.1_x64-setup.exe v2.16.1 sha256 f5a921df2810...",
+          "stderr": ""
+        }
+      ],
+      "paidInferenceCalls": 0
+    },
+    "frozenDiagnostic": {
+      "observedAt": "2026-11-05T22:50:44.760Z",
+      "executable": "C:/Users/bdour/AppData/Local/Temp/v217-t023-frozen-v2/NexusSetup.exe",
+      "sha256": "de8993a30f6ae00ec2086732370fe95f066acd6a099f9261a5220de3160080e5",
+      "bytes": 308697115,
+      "exit": 0,
+      "signal": null,
+      "error": null,
+      "stdout": "desktop payload: ok (Nexus-Desktop-Setup.exe v2.16.1, 6356605 bytes)\r\n",
+      "stderr": "",
+      "scope": "Frozen embedded-payload diagnostic only; installed UI and extension activation unqualified."
+    },
+    "freeze": {
+      "exit": 0,
+      "log": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t023-frozen-build-v2.log",
+      "logSha256": "d6b123b1c205b6a28c073cedcce0a15b3c178227f91f5a015843b2c92519488b",
+      "postFreezeCurrentSourceVerificationExit": 0,
+      "requiredVsix": {
+        "scope": "Unchanged actually published v2.16.1 Windows input required by spec; current v2.17 extension is not qualified by this diagnostic.",
+        "source": ".nexus-hub/work/v216-release-source/published-v2161/nexus-coding-2.16.1-win32-x64.vsix",
+        "sha256": "54a143396c1e1753779a71fbd49b581efde803e7920b033a867e93fe1f90295b"
+      },
+      "environment": "Tool environment omitted PROCESSOR_ARCHITECTURE. OSArchitecture X64 and 64-bit interpreter were observed; AMD64 was restored only in the freezer process environment."
+    },
+    "python": {
+      "passed": 1542,
+      "skipped": 3,
+      "log": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t023-python-final-full.log",
+      "logSha256": "d50551fb3c7e03b79180fa440687bd93d589b3d0118b1ac81f3025ecf7e943e8",
+      "coverageFile": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t023-python-final-coverage.json",
+      "coverageSha256": "6e11b752b4a45b89b0ca75f0377e9e1e7f711ed20f0f7a2be7c36aa72f360504",
+      "ownerStatementCoveragePercent": 87
+    },
+    "checks": {
+      "ruff": "Six affected Python source/test files pass.",
+      "mypy": "Payload owner and two new test helpers pass strict checking with the existing src import root.",
+      "nodeSyntax": "Both production build modules pass node --check.",
+      "scope": "No TypeScript application behavior changed in T023; related Python suite, actual NSIS/PyInstaller builds and production diagnostic are the proving surfaces."
+    }
+  },
+  "limits": [
+    "No installed first-show, visible footer or extension activation was exercised. MT-37 qualification remains T115 and final bytes T131.",
+    "DF-121 historical uncommitted wizard bytes cannot be asserted present without their original source/provenance; current uncommitted source is captured honestly.",
+    "Original WN-7/DF-121 acceptance remains OPEN pending reconciliation; no frozen native identity or count was changed.",
+    "Final-phase CI reconciliation must transfer the stamp and retain its NSIS basename. The existing release handoff renames the bundle and omits its stamp; it now fails closed rather than passing freshness. No pipeline file was changed or remote CI started.",
+    "The original v2.16.0 no-release disposition and all signed artifacts remain unchanged.",
+    "Zero paid inference/service calls; no use of the private runtime on port 11567."
+  ]
+}

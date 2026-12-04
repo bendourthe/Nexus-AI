@@ -17,6 +17,7 @@ export { isExecSandboxEnabled, parseExecSandboxEnv } from "./enabled.js";
 export { selectSandboxBackend } from "./selectBackend.js";
 export {
   spawnSandboxed,
+  terminateSandboxed,
   describeSandbox,
   sandboxRequiresEnhancedConfirmation,
 } from "./spawnSandboxed.js";

@@ -49,19 +49,33 @@ import {
   extractSymbolsTreeSitter,
 } from "./TreeSitterScanner.js";
 import {
-  parseIgnoreFile,
-  mergeIgnorePatterns,
+  NEXUS_IGNORE_DEFAULTS,
+  isIgnoredDirectory,
+  loadIgnoreSet,
   matchesIgnore,
   type IgnorePatterns,
 } from "../../storage/NexusIgnore.js";
+
+/**
+ * v2.17.0 T042 (DF-254): the one default exclude list for code-graph scans,
+ * shared by the full scan and the watched rescan so both decide alike.
+ */
+export const CODEGRAPH_IGNORE_DEFAULTS: readonly string[] = [
+  ...new Set([...NEXUS_IGNORE_DEFAULTS, ...CODEGRAPH_DEFAULT_EXCLUDES]),
+];
+
+/** The code-graph ignore set for a root: shared defaults, ignore files, extras. */
+export function loadCodegraphIgnore(rootPath: string, extraExcludes: readonly string[] = []): IgnorePatterns {
+  return loadIgnoreSet(rootPath, { defaults: CODEGRAPH_IGNORE_DEFAULTS, extraExcludes });
+}
 
 export interface ScannerSourceProvider {
   /**
    * Walk the repo and yield candidate file paths (relative to `rootPath`).
    * Implementations honor ignore files; the default uses a synchronous
-   * recursive `readdir`.
+   * recursive `readdir` and skips ignored directories using `ignore`.
    */
-  listCandidateFiles(rootPath: string): readonly string[];
+  listCandidateFiles(rootPath: string, ignore?: IgnorePatterns): readonly string[];
   /** Read the contents of a single file. Returned as UTF-8. */
   readFile(absolutePath: string): string;
 }
@@ -113,8 +127,11 @@ export class RepoScanner {
     onFile?: (summary: ScannedFileSummary) => void,
   ): ScanReport {
     const startNs = process.hrtime.bigint();
-    const ignore = loadIgnorePatterns(rootPath, this._opts.extraExcludes);
-    const candidates = this._opts.sourceProvider.listCandidateFiles(rootPath);
+    // v2.17.0 T038: a missing or mistyped root would walk zero files and the
+    // final prune would then delete the whole graph. Refuse before any write.
+    assertScanRoot(rootPath);
+    const ignore = loadCodegraphIgnore(rootPath, this._opts.extraExcludes);
+    const candidates = this._opts.sourceProvider.listCandidateFiles(rootPath, ignore);
 
     let filesVisited = 0;
     let filesIndexed = 0;
@@ -128,14 +145,10 @@ export class RepoScanner {
     // Pass 1: extract symbols across every reindexed file BEFORE we resolve
     // call edges. This is what lets cross-file edges land even when a callee
     // is defined in a file that appears later in the directory walk.
-    interface PendingFile {
-      readonly rel: string;
-      readonly lang: CodeGraphLanguage;
-      readonly fileId: number;
-      readonly extracted: ExtractionResult;
-      readonly symbolIds: ReadonlyMap<string, number>;
-    }
-    const pending: PendingFile[] = [];
+    const pending: PendingEdgeFile[] = [];
+    const reindexed = new Set<string>();
+    const dependents = new Set<string>();
+    const extractors = { treeSitter: 0, regex: 0 };
 
     for (const rel of candidates) {
       filesVisited += 1;
@@ -205,11 +218,16 @@ export class RepoScanner {
       });
 
       // Clean previous symbols + edges for the file so re-index does not
-      // accumulate duplicates.
+      // accumulate duplicates. Deleting the symbols also drops edges other
+      // files had INTO this one, so remember those callers to re-resolve.
+      for (const caller of this._opts.store.incomingCallerFilePaths(fileId)) dependents.add(caller);
       this._opts.store.deleteCallerEdgesForFile(fileId);
       this._opts.store.deleteSymbolsForFile(fileId);
+      reindexed.add(rel);
 
       const extracted = extractSymbols(content, lang);
+      if (extracted.extractor === "tree-sitter") extractors.treeSitter += 1;
+      else extractors.regex += 1;
       const symbolIds: Map<string, number> = new Map();
       for (const sym of extracted.symbols) {
         const id = this._opts.store.upsertSymbol({
@@ -228,60 +246,31 @@ export class RepoScanner {
       pending.push({ rel, lang, fileId, extracted, symbolIds });
     }
 
+    // Unchanged files whose edges into a re-indexed file were dropped get
+    // their calls re-resolved too, so incoming edges survive the re-index.
+    const reader = (rel: string): string | null => {
+      try {
+        return this._opts.sourceProvider.readFile(path.join(rootPath, rel));
+      } catch {
+        return null;
+      }
+    };
+    for (const dep of loadDependentEdgeFiles(this._opts.store, dependents, reindexed, reader)) {
+      pending.push(dep);
+    }
+
     // Pass 2: resolve call edges now that every reindexed file's symbols
     // are in the store, so cross-file edges land regardless of walk order.
-    for (const file of pending) {
-      const inFileByName = new Map<string, number>();
-      for (const sym of file.extracted.symbols) {
-        const key = `${sym.name}@${sym.lineStart}`;
-        const id = file.symbolIds.get(key)!;
-        inFileByName.set(sym.name, id);
-      }
-      let edgesThisFile = 0;
-      for (const call of file.extracted.calls) {
-        // Pick the *innermost* enclosing symbol -- a class body contains a
-        // method body which contains the call; the method is the caller,
-        // not the class. We score by (lineEnd - lineStart) and take the
-        // tightest range that still covers the call line.
-        let caller: ExtractedSymbolRef | null = null;
-        for (const s of file.extracted.symbols) {
-          if (call.line < s.lineStart || call.line > s.lineEnd) continue;
-          if (!caller || s.lineEnd - s.lineStart < caller.lineEnd - caller.lineStart) {
-            caller = s;
-          }
-        }
-        if (!caller) continue;
-        const callerKey = `${caller.name}@${caller.lineStart}`;
-        const callerId = file.symbolIds.get(callerKey);
-        if (!callerId) continue;
-
-        let calleeId = inFileByName.get(call.calleeName);
-        if (!calleeId) {
-          // Best-effort cross-file resolution.
-          const matches = this._opts.store.findSymbolByName(call.calleeName);
-          const first = matches[0];
-          if (matches.length === 1 && first) {
-            calleeId = first.id;
-          }
-        }
-        if (!calleeId || calleeId === callerId) continue;
-        this._opts.store.upsertCallEdge({
-          callerSymbolId: callerId,
-          calleeSymbolId: calleeId,
-          line: call.line,
-          kind: "call",
-        });
-        edgesUpserted += 1;
-        edgesThisFile += 1;
-      }
+    edgesUpserted += resolveCallEdges(this._opts.store, pending, (file, edgeCount) => {
+      if (!reindexed.has(file.rel)) return;
       onFile?.({
         path: file.rel,
         language: file.lang,
         skipped: false,
         symbolCount: file.extracted.symbols.length,
-        edgeCount: edgesThisFile,
+        edgeCount,
       });
-    }
+    });
 
     // Drop rows for files that disappeared since the prior pass.
     this._opts.store.pruneRemovedFiles(presentPaths);
@@ -296,8 +285,111 @@ export class RepoScanner {
       symbolsUpserted,
       edgesUpserted,
       elapsedMs,
+      extractors: Object.freeze({ ...extractors }),
     });
   }
+}
+
+// ---------------------------------------------------------------------------
+// Shared call-edge resolution (full and incremental scans)
+// ---------------------------------------------------------------------------
+
+/** A file whose calls are resolved into edges in the second pass. */
+export interface PendingEdgeFile {
+  readonly rel: string;
+  readonly lang: CodeGraphLanguage;
+  readonly fileId: number;
+  readonly extracted: ExtractionResult;
+  readonly symbolIds: ReadonlyMap<string, number>;
+}
+
+/** v2.17.0 T038: refuse a scan root that is missing or not a directory. */
+export function assertScanRoot(rootPath: string): void {
+  let isDir = false;
+  try {
+    isDir = fs.statSync(rootPath).isDirectory();
+  } catch {
+    isDir = false;
+  }
+  if (!isDir) {
+    throw new Error(
+      `codegraph-scan-root-missing: ${rootPath} is not a readable directory. ` +
+        "Check the workspace path; the graph was not changed.",
+    );
+  }
+}
+
+/**
+ * Re-extract unchanged caller files whose edges into a re-indexed file were
+ * dropped, using their existing symbol rows. Files that no longer exist or
+ * are themselves re-indexed are skipped.
+ */
+export function loadDependentEdgeFiles(
+  store: SqliteGraphStore,
+  dependents: ReadonlySet<string>,
+  reindexed: ReadonlySet<string>,
+  readFile: (rel: string) => string | null,
+): PendingEdgeFile[] {
+  const out: PendingEdgeFile[] = [];
+  for (const rel of [...dependents].sort()) {
+    if (reindexed.has(rel)) continue;
+    const file = store.findFileByPath(rel);
+    const lang = languageFor(rel);
+    const content = file && lang ? readFile(rel) : null;
+    if (!file || !lang || content === null) continue;
+    const symbolIds = new Map<string, number>();
+    for (const sym of store.listSymbolsForFile(file.id)) symbolIds.set(`${sym.name}@${sym.lineStart}`, sym.id);
+    store.deleteCallerEdgesForFile(file.id);
+    out.push({ rel, lang, fileId: file.id, extracted: extractSymbols(content, lang), symbolIds });
+  }
+  return out;
+}
+
+/**
+ * Resolve each file's calls into edges. The caller is the innermost symbol
+ * whose range covers the call line; the callee is a same-file symbol or a
+ * unique cross-file match. Returns the number of edges written.
+ */
+export function resolveCallEdges(
+  store: SqliteGraphStore,
+  files: readonly PendingEdgeFile[],
+  onFile?: (file: PendingEdgeFile, edgeCount: number) => void,
+): number {
+  let edgesUpserted = 0;
+  for (const file of files) {
+    const inFileByName = new Map<string, number>();
+    for (const sym of file.extracted.symbols) {
+      const id = file.symbolIds.get(`${sym.name}@${sym.lineStart}`);
+      if (id !== undefined) inFileByName.set(sym.name, id);
+    }
+    let edgesThisFile = 0;
+    for (const call of file.extracted.calls) {
+      // Pick the *innermost* enclosing symbol -- a class body contains a
+      // method body which contains the call; the method is the caller,
+      // not the class.
+      let caller: ExtractedSymbolRef | null = null;
+      for (const s of file.extracted.symbols) {
+        if (call.line < s.lineStart || call.line > s.lineEnd) continue;
+        if (!caller || s.lineEnd - s.lineStart < caller.lineEnd - caller.lineStart) caller = s;
+      }
+      if (!caller) continue;
+      const callerId = file.symbolIds.get(`${caller.name}@${caller.lineStart}`);
+      if (!callerId) continue;
+      let calleeId = inFileByName.get(call.calleeName);
+      if (!calleeId) {
+        // Best-effort cross-file resolution: only an unambiguous name.
+        const matches = store.findSymbolByName(call.calleeName);
+        const first = matches[0];
+        if (matches.length === 1 && first) calleeId = first.id;
+      }
+      if (!calleeId || calleeId === callerId) continue;
+      store.upsertCallEdge({ callerSymbolId: callerId, calleeSymbolId: calleeId, line: call.line, kind: "call" });
+      edgesUpserted += 1;
+      edgesThisFile += 1;
+    }
+    onFile?.(file, edgesThisFile);
+  }
+  return edgesUpserted;
 }
 
 // ---------------------------------------------------------------------------
@@ -315,35 +407,9 @@ function languageFor(relativePath: string): CodeGraphLanguage | null {
 // Ignore-file handling
 // ---------------------------------------------------------------------------
 
-/**
- * v1.4.0 Phase 8 (gap 6.1.P3.W): build the scanner's ignore set through the
- * shared `core/storage/NexusIgnore` parser, so the full-scan path here and the
- * watcher path (`core/storage/FileWatcher`) apply one identical parser instead
- * of two divergent inline copies. The codegraph-specific default excludes
- * (`CODEGRAPH_DEFAULT_EXCLUDES`) seed the merge, followed by the repo's
- * `.gitignore`, `.nexusignore`, and the caller's `extraExcludes`. Matching is
- * delegated to `matchesIgnore` at the call site.
- */
-function loadIgnorePatterns(
-  rootPath: string,
-  extraExcludes: readonly string[],
-): IgnorePatterns {
-  const sets: IgnorePatterns[] = [
-    parseIgnoreFile(CODEGRAPH_DEFAULT_EXCLUDES.join("\n")),
-  ];
-  for (const name of [".gitignore", ".nexusignore"]) {
-    const p = path.join(rootPath, name);
-    try {
-      sets.push(parseIgnoreFile(fs.readFileSync(p, "utf-8")));
-    } catch {
-      // file missing -- fine
-    }
-  }
-  if (extraExcludes.length > 0) {
-    sets.push(parseIgnoreFile(extraExcludes.join("\n")));
-  }
-  return mergeIgnorePatterns(...sets);
-}
+// v2.17.0 T042 (DF-250/DF-254): the inline loader that lived here is gone.
+// The full scan, the watcher and the watched rescan all build their ignore set
+// through `loadCodegraphIgnore` -> `core/storage/NexusIgnore.loadIgnoreSet`.
 
 // ---------------------------------------------------------------------------
 // Symbol + call extraction (per-language regex matchers)
@@ -367,12 +433,14 @@ export function extractSymbols(
 ): ExtractionResult {
   if (isLanguageReady(language)) {
     try {
-      return extractSymbolsTreeSitter(source, language);
+      return { ...extractSymbolsTreeSitter(source, language), extractor: "tree-sitter" };
     } catch {
-      // Fall through to the regex extractor on any parse/runtime error.
+      // Fall through to the regex extractor on any parse/runtime error, and
+      // say so: a fallback result is never presented as a parser result.
+      return { ...extractSymbolsRegex(source, language), extractor: "regex", fallbackReason: "parse-error" };
     }
   }
-  return extractSymbolsRegex(source, language);
+  return { ...extractSymbolsRegex(source, language), extractor: "regex", fallbackReason: "grammar-unavailable" };
 }
 
 /** Regex-based fallback extractor (the v1.2.0 Phase 3 implementation). */
@@ -906,9 +974,9 @@ function extractGo(source: string): ExtractionResult {
 // ---------------------------------------------------------------------------
 
 class FilesystemSourceProvider implements ScannerSourceProvider {
-  listCandidateFiles(rootPath: string): readonly string[] {
+  listCandidateFiles(rootPath: string, ignore?: IgnorePatterns): readonly string[] {
     const out: string[] = [];
-    walk(rootPath, "", out);
+    walk(rootPath, "", out, ignore ?? loadCodegraphIgnore(rootPath));
     return out;
   }
   readFile(absolutePath: string): string {
@@ -916,7 +984,7 @@ class FilesystemSourceProvider implements ScannerSourceProvider {
   }
 }
 
-function walk(rootAbs: string, relPrefix: string, out: string[]): void {
+function walk(rootAbs: string, relPrefix: string, out: string[], ignore: IgnorePatterns): void {
   let entries: fs.Dirent[];
   try {
     entries = fs.readdirSync(path.join(rootAbs, relPrefix), { withFileTypes: true });
@@ -926,8 +994,10 @@ function walk(rootAbs: string, relPrefix: string, out: string[]): void {
   for (const ent of entries) {
     const rel = relPrefix.length === 0 ? ent.name : `${relPrefix}/${ent.name}`;
     if (ent.isDirectory()) {
-      if (CODEGRAPH_DEFAULT_EXCLUDES.includes(ent.name)) continue;
-      walk(rootAbs, rel, out);
+      // Skip an ignored subtree through the shared rules (defaults, ignore
+      // files, extras) instead of an inline name list.
+      if (isIgnoredDirectory(rel, ignore)) continue;
+      walk(rootAbs, rel, out, ignore);
     } else if (ent.isFile()) {
       out.push(rel);
     }

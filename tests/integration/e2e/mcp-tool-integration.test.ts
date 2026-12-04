@@ -7,11 +7,11 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { ToolRegistry } from "../../../src/tools/ToolRegistry.js";
-import { computeToolActivation } from "../../../src/tools/ToolActivationRules.js";
-import { TOOL_CATALOG, toDynamicMetadata } from "../../../src/tools/ToolCatalog.js";
-import type { DynamicToolMetadata } from "../../../src/tools/ToolCatalog.js";
-import type { ToolHandler, ToolName } from "../../../src/tools/types.js";
+import { ToolRegistry } from "../../../modules/coding/tools/ToolRegistry.js";
+import { computeToolActivation } from "../../../modules/coding/tools/ToolActivationRules.js";
+import { TOOL_CATALOG, toDynamicMetadata } from "../../../modules/coding/tools/ToolCatalog.js";
+import type { DynamicToolMetadata } from "../../../modules/coding/tools/ToolCatalog.js";
+import type { ToolHandler, ToolName } from "../../../modules/coding/tools/types.js";
 
 describe("e2e: MCP tool integration", () => {
   it("MCP tool registers and is returned as enabled", async () => {

@@ -1,8 +1,7 @@
 @import "./tokens.css";
+@import "./tailwind.css";
 
-/* Utility classes that are referenced before Tailwind v4 lands; trimmed to
- * what Phase 1 needs so we do not block on the Tailwind pipeline. Tailwind v4
- * will be wired in Phase 2 once the rebrand carves the build pipeline. */
+/* Existing component classes remain alongside the compiled shared utilities. */
 
 .nx-stack {
   display: flex;
@@ -408,22 +407,30 @@ button {
     var(--nexus-beam-color, var(--accent-coding)) 8%,
     transparent 22%
   );
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
+  /* The prefixed shorthand resets the composite, so the standard pair must come
+   * LAST: in WebView2 the old order computed mask-composite "add, add" and the
+   * conic wedge painted across the composer fill instead of only its outline. */
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
 }
 
 .nexus-accent-beam[data-beam-playing="true"]::before {
   opacity: var(--nexus-beam-strength, 0.8);
 }
 
+/* v2.17.0 T115 (DF-308): the masked beam repaints on every display frame
+ * (about 38% of one CPU core on a 360 Hz panel while the composer is merely
+ * focused), so both beams step at about 30 changes per second, the same
+ * MOTION_FPS budget the canvas loops use: 72 steps over the 2.4 s sweep and
+ * 33 steps per 1.1 s half of the breath. */
 .nexus-accent-beam[data-beam-playing="true"][data-beam-mode="traveling"]::before {
-  animation: nexus-beam-travel 2.4s linear infinite;
+  animation: nexus-beam-travel 2.4s steps(72, jump-none) infinite;
 }
 
 .nexus-accent-beam[data-beam-playing="true"][data-beam-mode="breathing"]::before {
-  animation: nexus-beam-breathe 2.2s var(--motion-ease-in-out) infinite;
+  animation: nexus-beam-breathe 2.2s steps(33, jump-none) infinite;
 }
 
 /* v2.2.3 Phase 2 (2.2): breathing is a full-perimeter ring, not a conic
@@ -449,7 +456,11 @@ button {
   }
 }
 
-.nexus-accent-beam[data-reduced-motion="true"]::before {
+/* v2.17.0 T115 (DF-310): the extra [data-beam-mode] attribute gives this rule
+ * the same specificity as the playing/mode rules above, so, coming later, it
+ * wins; with one attribute the breathing animation kept running under
+ * reduced motion. */
+.nexus-accent-beam[data-reduced-motion="true"][data-beam-mode]::before {
   animation: none;
   background: transparent;
   mask: none;

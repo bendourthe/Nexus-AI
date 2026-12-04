@@ -35,6 +35,22 @@ export interface OwnedAgenticFeedDeps {
   readonly snapshot?: SelectionSnapshot | null;
   readonly probe?: InstalledProbe;
   readonly ollamaTags?: ReadonlySet<string>;
+  /**
+   * v2.17.0 T118: the runtime's served model names (Ollama tags), read through the caller's LLM
+   * port. Without them every Ollama-served model looked absent and the picker was always empty.
+   * A failing lister counts as no tags.
+   */
+  readonly listModelNames?: () => Promise<readonly string[]>;
+}
+
+async function runtimeTags(deps: OwnedAgenticFeedDeps): Promise<ReadonlySet<string>> {
+  if (deps.ollamaTags) return deps.ollamaTags;
+  if (!deps.listModelNames) return new Set();
+  try {
+    return new Set(await deps.listModelNames());
+  } catch {
+    return new Set();
+  }
 }
 
 export async function listOwnedAgenticModels(
@@ -49,7 +65,7 @@ export async function listOwnedAgenticModels(
     deps.probe ??
     (await collectWeightsProbe(
       modelsRoot(deps.homeDirFn),
-      deps.ollamaTags ?? new Set(),
+      await runtimeTags(deps),
     ));
   return enumerateOwnedAgenticModels(catalog, snapshot, probe);
 }

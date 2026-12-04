@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-26T02:30:00+00:00",
+  "task": "T088",
+  "requirements": ["DF-76", "DF-79", "DF-108", "DF-119", "DF-182", "DF-190", "NI-5"],
+  "supportTier": "internal-compatible",
+  "authority": {
+    "DF-76": "The approved v2.17 plan action ('Reconcile or retire the dead dispatch chain') supersedes the v1.11 IO.P3.A retain decision recorded in docs/DEVLOG.md."
+  },
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": {
+        "DF-76": "scripts/installer/src/nexus_installer/engine/provisioner_dispatch.py and its test retired: nothing called chain_for/run_chain. The live runtime step already installs Node, the verified managed ffmpeg pair, the verified media venv for a selected image/video/audio model (per OS/arch/GPU target) and records actual nodePath/diffusionPython/diffusionCwd in runtime.json; OllamaInstaller covers Windows, Linux and macOS. Chain-only provisioner modules remain, unreachable (DF-269).",
+        "DF-79": "OllamaInstaller.installed_version is public (API, then CLI fallback, unchanged behavior); ensure_ollama_supports and the install skip check call it; the SLF001 noqa lines are gone; tests renamed accordingly.",
+        "DF-108": "The selection snapshot writer is the shared RuntimeProvisioner path on every OS (atomic: exclusive lock, temp file, fsync, compare, os.replace). desktop/tests/sidecar-node/installer-unix-snapshot-handoff.test.ts completes the installer's real runtime step as a Linux host (platform forced, host steps stubbed, real catalog) and reads the result with the sidecar loader.",
+        "DF-119": "Fixed: cancelling a media repair no longer discards the failed turn, so a later successful repair retries it with the same prompt and attachment (desktop/src/modules/video/VideoLabPage.tsx). Fixed: runtime-lock.json and versions.lock.json pinned diffusers==0.38.0 with safetensors==0.5.3, which pip cannot resolve (diffusers 0.38 needs safetensors>=0.8.0), so every repair and fresh media install failed with PACKAGE_INSTALL_FAILED; safetensors is now 0.8.0. The yanked av==18.1.0 (upstream memory-corruption yank) is now 18.1.1. A NEXUS_LIVE_PYPI=1 test resolves the exact pinned set and refuses yanked selections.",
+        "DF-182": "Runtime resolution from T027 is unchanged (verified managed pair, no PATH lookup). The frozen installer now binds the staged pair in build-receipt.json.",
+        "DF-190": "fetch-payload.py refuses every placeholder pin before any download (wheel sets and models were previously fetched unverified) and deletes a mismatched download. nexus_installer/engine/build_receipt.py: the spec writes build-receipt.json (bundle path, SHA-256, size of every frozen file plus a digest of the list) after the last data entry and bundles it; verify_build_receipt reports missing/changed files and an edited receipt. tests/test_selected_payload_pins.py maps the Windows selected paths to their pins (Node, Ollama digest + Authenticode, hashed cu121 torch/torchvision/torchaudio per cp311/cp312 which carry CUDA, Python ABI refusal, media payload). Hub sourcing: the bundled snapshot with a real sha256 (T047) replaces the former tarball.",
+        "NI-5": "Every one of the 211 weights files across the 20 HTTP catalog entries was compared with Hugging Face's canonical digest (LFS oid, or the downloaded bytes for non-LFS files): 211 match, 0 mismatches, 0 unverifiable. The three entries without a source commit now pin the main commit at which all their files matched (sam2:hiera-tiny, sana-video-2b-720p, dc-ae-f32c32-sana-1.1). catalog-digests.test.ts asserts real per-file digests (variants included) and a pinned commit for every HTTP entry."
+      }
+    },
+    "qualification": {
+      "state": "live-observed",
+      "observed": {
+        "DF-79": "installed_version against the live Ollama API returned 0.32.15; with the API unreachable the CLI fallback returned 0.32.15.",
+        "DF-119/DF-182": "Isolated venv (fresh Python 3.12.3), scratch home, installed runtime untouched. Sidecar status for a stale contract: repairable TORCH_TOO_OLD with the preserved-prompt detail. diffusion.runtime.repair downloaded the hashed cu121 wheels, installed them and the pinned media set, smoke-tested CUDA and reported ready after 514 s (diffusers 0.38.0, transformers 4.53.2). A real SANA-Video 2B text-to-video job then completed in 64 s: H.264 832x480, 49 frames at 24 fps, file sha256 35a21cde... equal to the store hash, workflow metadata read back (mode, model, prompt, seed). PATH contained no ffmpeg; encoding used the staged verified pair ffmpeg N-126335-gb32f8d1c23-20260830 (sha256 765c0965...). The first attempt, before the safetensors fix, failed at the pinned media packages step (retained).",
+        "NI-5": "ni5_verify.json, 211/211 canonical matches."
+      },
+      "notProvenHere": [
+        "The job submitted while the contract was stale was accepted into the durable queue; its terminal event was not streamed by the harness. The refusal at dispatch (runtime-unavailable with the typed message) is code-level and covered by the Video Lab recovery tests.",
+        "The stale state was a recorded contract (status ready, torch 2.3.0) over an empty venv, not an installed torch 2.3.",
+        "A real PyInstaller freeze writing build-receipt.json (needs the staged desktop and media payloads; the final installer build owns it).",
+        "macOS and Linux hosts (WN-31); macOS hash pins (DF-270).",
+        "DF-182 installed qualification remains with T114/T113/T109."
+      ],
+      "retainedEvidence": "Nexus-AI-retained-evidence/v2.17/T088: repair-to-video.json (4258B6DB...), repaired-sana-video.mp4 (35A21CDE...), sidecar-stderr.log, repair-to-video.attempt1-safetensors-conflict.json, ni5_verify.json (7EBE979B...), harness scripts"
+    }
+  },
+  "verification": {
+    "installerTests": "full scripts/installer suite passing (one optional skip); new test_build_receipt, test_selected_payload_pins, fetch-payload placeholder/mismatch tests; NEXUS_LIVE_PYPI=1 test_media_requirements_resolve passing with the base Python 3.12",
+    "rootTests": "tests/unit/core/registry 23 files 308 tests",
+    "desktopTests": "installer-unix-snapshot-handoff 2/2; video-lab-repair-retry 1/1 (fails with the old cancel behavior restored), VideoLabPage and video-lab-stop-and-failure: 38 passing",
+    "typecheck": "root and desktop tsc --noEmit exit 0",
+    "lint": "desktop eslint exit 0; ruff clean on changed installer files (two pre-existing findings in untouched files)"
+  },
+  "knownGaps": ["DF-269", "DF-270", "WN-31", "WN-32"]
+}

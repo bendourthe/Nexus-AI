@@ -1,0 +1,1 @@
+Create two files with the write_file tool, one call per file: first notes/a.txt containing exactly A, then notes/b.txt containing exactly B. Do not do anything else.

@@ -27,6 +27,43 @@ const CATALOG = {
   ],
 } as unknown as CatalogFile;
 
+// v2.17.0 T118: the installed VS Code extension said "No agentic model" because its callers never
+// passed Ollama's tags, and Ollama reports the runtime tag (gemma4:12b), not the catalog id.
+describe("listOwnedAgenticModels with live runtime tags", () => {
+  const owned = {
+    schemaVersion: 1 as const,
+    orderedIds: ["gemma-4-12b-it-gguf"],
+    recommendedByTask: { agentic: "gemma-4-12b-it-gguf" },
+    downloadedSinceInstall: [],
+  };
+
+  it("finds an owned model served under its runtime tag through the model-name lister", async () => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), "nexus-feed-tags-"));
+    try {
+      const entries = await listOwnedAgenticModels({
+        catalog: CATALOG, snapshot: owned, homeDirFn: () => dir,
+        listModelNames: async () => ["gemma4:12b", "nomic-embed-text:latest"],
+      });
+      expect(entries.map((entry) => entry.id)).toEqual(["gemma-4-12b-it-gguf"]);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("treats an unreachable runtime as no tags rather than failing", async () => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), "nexus-feed-tags-"));
+    try {
+      const entries = await listOwnedAgenticModels({
+        catalog: CATALOG, snapshot: owned, homeDirFn: () => dir,
+        listModelNames: async () => { throw new Error("connect ECONNREFUSED"); },
+      });
+      expect(entries).toEqual([]);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("listOwnedAgenticModels", () => {
   it("does not surface an installed-but-unowned fixture", async () => {
     const entries = await listOwnedAgenticModels({

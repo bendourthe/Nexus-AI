@@ -88,6 +88,8 @@ export interface ScanReport {
   readonly symbolsUpserted: number;
   readonly edgesUpserted: number;
   readonly elapsedMs: number;
+  /** v2.17.0 T038: files extracted by each extractor in this scan. */
+  readonly extractors?: { readonly treeSitter: number; readonly regex: number };
 }
 
 /** Public input shape for `codegraph_search` (FTS lookup). */

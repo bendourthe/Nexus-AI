@@ -22,7 +22,7 @@ import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 import Database from "better-sqlite3";
-import { ToolOutputCache } from "../../src/storage/ToolOutputCache.js";
+import { ToolOutputCache } from "../../modules/coding/storage/ToolOutputCache.js";
 
 describe("ToolOutputCache migration ordering (integration)", () => {
   let tmpdir: string;

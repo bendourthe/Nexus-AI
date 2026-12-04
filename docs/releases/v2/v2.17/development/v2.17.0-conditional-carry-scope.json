@@ -1,0 +1,1275 @@
+{
+  "schemaVersion": 1,
+  "status": "PROPOSED_FOR_ONE_GENUINE_UPFRONT_APPROVAL_NOT_YET_APPROVED",
+  "purpose": "Exact plan-side operational restriction for an honestly broad native carry-gaps recording class; no implementation waiver.",
+  "sources": {
+    "matrixPath": "docs/releases/v2/v2.17/development/v2.17.0-requirements-matrix.json",
+    "matrixSha256": "4948fc1ae4b87239e70686e4b0ce19c0ad34ccbf0791d74337634f4e72db1a2f",
+    "frozenMapPath": "docs/releases/v2/v2.17/development/v2.17.0-source-assessment-snapshot.json",
+    "frozenMapSha256": "86459031ad9d031c3bf574b9e3d6beb5e0060a394499d496c18b403117f3dcb5",
+    "ledgerPath": "docs/releases/v2/v2.17/known-gaps.md",
+    "ledgerSha256": "93ac3f2bedfaf1c73709311bdb6fd11989f83c9d3ef57b3fddc581286ae1bd29"
+  },
+  "nativeClassCandidate": {
+    "class": "carry-gaps"
+  },
+  "nativeEnforcementLimit": "Native carry-gaps is broad to every remaining open gap; this annex is a frozen-plan operational restriction, not an enforced native bound. Schema-1 create_page omits named and cannot genuinely display named sensitive exceptions.",
+  "eligibilityRule": {
+    "matrixAssessments": [
+      "conditional-watch",
+      "conditional-watch-needs-living-owner"
+    ],
+    "oneOriginalOptionalException": "DF-22, explicit original optional long-fill proposal",
+    "nativeSensitiveCandidatesExcluded": true
+  },
+  "operationalRule": {
+    "mandatoryOriginalConditionsMustAllBeSatisfiedBeforeCarry": true,
+    "mandatoryChildrenAndLivingOwnerWorkMustBeSatisfied": true,
+    "onlyExactEligibleIdsMayBeSelected": true,
+    "explicitIdSelectionRequired": true,
+    "freshOriginalGateEvidenceRequired": true,
+    "noCurrentFalseGateEvidenceAssumed": true,
+    "wholeOriginalBodiesAndProvenancePreserved": true,
+    "optionalWatchDispositionIsNotImplementedFeature": true,
+    "newDefectsExcluded": true,
+    "carryAllWithoutIdSelectionForbidden": true,
+    "unsupportedSensitiveItemsExcluded": true,
+    "paidSpendingAuthorized": 0
+  },
+  "eligibleCount": 36,
+  "eligibleIds": [
+    "DF-1",
+    "DF-5",
+    "DF-9",
+    "DF-10",
+    "DF-11",
+    "DF-13",
+    "DF-15",
+    "DF-16",
+    "DF-19",
+    "DF-20",
+    "DF-21",
+    "DF-22",
+    "DF-25",
+    "DF-27",
+    "DF-32",
+    "DF-37",
+    "DF-38",
+    "DF-39",
+    "DF-43",
+    "QG-6",
+    "NI-2",
+    "DF-129",
+    "DF-130",
+    "DF-131",
+    "DF-132",
+    "DF-133",
+    "WN-18",
+    "DF-140",
+    "DF-145",
+    "DF-146",
+    "DF-148",
+    "DF-150",
+    "DF-240",
+    "DF-256",
+    "DF-262",
+    "DF-264"
+  ],
+  "eligible": [
+    {
+      "id": "DF-1",
+      "title": " - Tailwind v4 `@theme inline` is source-level, not compiled",
+      "matrixClassification": "conditional-watch",
+      "frozenMapClassification": "conditional-watch",
+      "originalBodySha256": "75f0fe27389dc8bc3ca39d9486509de1d1a23c1c00e06144ab0e267b6b5f083b",
+      "originalBody": "\r\n- **Source phase**: Phase 1 - Motion Foundation (A4-foundation)\r\n- **Plan reference**: `docs/archive/v1/v1.17/plans/v1.17.0-adoption-ui-motion-identity.md` (sub-task 1.1)\r\n- **Reason**: Motion tokens live in `:root` and are aliased in an `@theme inline` block in `desktop/src/styles/tokens.css`, matching the plan's Tailwind mapping. The desktop Vite pipeline still does not run Tailwind (pre-existing v1.0 gap: tokens are consumed as `var(--token)`). Browsers ignore the unknown `@theme` at-rule. The tokens therefore resolve in the shell as CSS custom properties, which is how every other token already works.\r\n- **Suggested next step**: When a later cycle wires Tailwind v4 into `desktop/`, the existing `@theme inline` motion aliases should emit utilities with no second palette. Do not add `tailwindcss` in this plan (no new frontend dependency).\r\n\r\n- **Migrated from**: v1.17.0#DF-1 on 2026-10-21 (reason: user-deferred)\r\n- **Migration evidence**: v2.15.1 recorded triage; source v1.17.0#DF-1; still owed: Optional candidate/watch; next: Carry the compilation boundary. Establish an actual required utility consumer before adding Tailwind; do not call the source aliases compiled.\r\n\r\n- **Migrated from**: v2.16#DF-1 on 2026-10-29 (reason: user-deferred)\r\n- **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.\r\n\r\n",
+      "originalGate": {
+        "originalTriggerText": "Carry the compilation boundary. Establish an actual required utility consumer before adding Tailwind; do not call the source aliases compiled.",
+        "conditionsPreservedFromSource": [
+          "Motion tokens live in `:root` and are aliased in an `@theme inline` block in `desktop/src/styles/tokens.css`, matching the plan's Tailwind mapping. The desktop Vite pipeline still does not run Tailwind (pre-existing v1.0 gap: tokens are consumed as `var(--token)`). Browsers ignore the unknown `@theme` at-rule. The tokens therefore resolve in the shell as CSS custom properties, which is how every other token already works.",
+          "When a later cycle wires Tailwind v4 into `desktop/`, the existing `@theme inline` motion aliases should emit utilities with no second palette. Do not add `tailwindcss` in this plan (no new frontend dependency)."
+        ],
+        "disposition": "Condition remains accountable and OPEN. Do not adopt an optional model/tool or change defaults solely for bookkeeping."
+      },
+      "nativeSensitivity": {
+        "sensitive": false,
+        "subsection": "Open Items",
+        "legacy": null
+      },
+      "currentFalseGateEvidence": [],
+      "carrySelected": false
+    },
+    {
+      "id": "DF-5",
+      "title": " - gigatoken remains a watch item (N5)",
+      "matrixClassification": "conditional-watch",
+      "frozenMapClassification": "conditional-watch",
+      "originalBodySha256": "d47e20440fe7d15556cee27fdaa6c3788549b726dbc83b521cb7e1f960efc444",
+      "originalBody": "\r\n- **Source phase**: Phase 6 - Architecture refactor, known-gaps, CI/CD\r\n- **Plan reference**: `docs/archive/v1/v1.17/plans/v1.17.0-adoption-ui-motion-identity.md` (sub-task 6.2; comparison N5)\r\n- **Reason**: gigatoken is Python-only against Nexus's JS `tiktoken` per-request path, targets a bulk corpus workload Nexus does not have, and has incomplete Windows testing against a Windows-first product with an OS-parity principle. N4 (tiktoken replacement) stays rejected. N5 is the hypothetical Python-side bulk-tokenization need; no such workload exists in the diffusion/ASR/TTS Python runtimes today.\r\n- **Suggested next step**: Revisit only if a genuine Python-side bulk-tokenization need emerges AND gigatoken's Windows/ARM support matures. Do not add a Python tokenizer dependency on speculation.\r\n\r\n- **Migrated from**: v1.17.0#DF-9 on 2026-10-21 (reason: user-deferred)\r\n- **Migration evidence**: v2.15.1 recorded triage; source v1.17.0#DF-9; still owed: Optional candidate/watch; next: Carry watch decision with those exact reopen conditions, or explicitly close the proposal as unnecessary; do not install a tokenizer to satisfy bookkeeping.\r\n\r\n- **Migrated from**: v2.16#DF-5 on 2026-10-29 (reason: user-deferred)\r\n- **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.\r\n\r\n",
+      "originalGate": {
+        "originalTriggerText": "Carry watch decision with those exact reopen conditions, or explicitly close the proposal as unnecessary; do not install a tokenizer to satisfy bookkeeping.",
+        "conditionsPreservedFromSource": [
+          "gigatoken is Python-only against Nexus's JS `tiktoken` per-request path, targets a bulk corpus workload Nexus does not have, and has incomplete Windows testing against a Windows-first product with an OS-parity principle. N4 (tiktoken replacement) stays rejected. N5 is the hypothetical Python-side bulk-tokenization need; no such workload exists in the diffusion/ASR/TTS Python runtimes today.",
+          "Revisit only if a genuine Python-side bulk-tokenization need emerges AND gigatoken's Windows/ARM support matures. Do not add a Python tokenizer dependency on speculation."
+        ],
+        "disposition": "Condition remains accountable and OPEN. Do not adopt an optional model/tool or change defaults solely for bookkeeping."
+      },
+      "nativeSensitivity": {
+        "sensitive": false,
+        "subsection": "Open Items",
+        "legacy": null
+      },
+      "currentFalseGateEvidence": [],
+      "carrySelected": false
+    },
+    {
+      "id": "DF-9",
+      "title": " - Deeper scaffold knobs remain off `HarnessProfile` (EM.P1.C remainder)",
+      "matrixClassification": "conditional-watch",
+      "frozenMapClassification": "conditional-watch",
+      "originalBodySha256": "728fa1c9922f9832ecb04784f6743e725675d0cd819074792203d7a9e7793113",
+      "originalBody": "\r\n- **Source phase**: Phase 2 - Named per-family harness profiles (OI-A2)\r\n- **Plan reference**: `docs/archive/v1/v1.18/plans/v1.18.0-adoption-agent-harness-and-governance.md` (sub-task 2.2); v1.12 EM.P1.C\r\n- **Reason**: Named family profiles (`concise-loop`, `plan-first`, `structured-edit`, `minimal`) now exist as data and drive the three existing `PromptContext` knobs. Tool-exposure verbosity and retry / step granularity are still described in `docs/reference/low-cost-model-optimization.md` and are not fields on `HarnessProfile` / `PromptContext`.\r\n- **Suggested next step**: After a live weak-model A/B (EM.P1.B), extend `PromptContext` only if the A/B shows those knobs move quality. Do not add a fourth prompt style without a `PromptBuilder` change.\r\n\r\n- **Migrated from**: v1.18.0#DF-5 on 2026-10-21 (reason: user-deferred)\r\n- **Migration evidence**: v2.15.1 recorded triage; source v1.18.0#DF-5; still owed: Optional candidate/watch; next: Carry conditional implementation until live weak-model A/B demonstrates useful knobs; then add named fields and behavioral tests.\r\n\r\n- **Migrated from**: v2.16#DF-9 on 2026-10-29 (reason: user-deferred)\r\n- **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.\r\n\r\n",
+      "originalGate": {
+        "originalTriggerText": "Carry conditional implementation until live weak-model A/B demonstrates useful knobs; then add named fields and behavioral tests.",
+        "conditionsPreservedFromSource": [
+          "Named family profiles (`concise-loop`, `plan-first`, `structured-edit`, `minimal`) now exist as data and drive the three existing `PromptContext` knobs. Tool-exposure verbosity and retry / step granularity are still described in `docs/reference/low-cost-model-optimization.md` and are not fields on `HarnessProfile` / `PromptContext`.",
+          "After a live weak-model A/B (EM.P1.B), extend `PromptContext` only if the A/B shows those knobs move quality. Do not add a fourth prompt style without a `PromptBuilder` change."
+        ],
+        "disposition": "Condition remains accountable and OPEN. Do not adopt an optional model/tool or change defaults solely for bookkeeping."
+      },
+      "nativeSensitivity": {
+        "sensitive": false,
+        "subsection": "Open Items",
+        "legacy": null
+      },
+      "currentFalseGateEvidence": [],
+      "carrySelected": false
+    },
+    {
+      "id": "DF-10",
+      "title": " - `gemma4:26b` MoE copy has no published active/total counts",
+      "matrixClassification": "conditional-watch",
+      "frozenMapClassification": "conditional-watch",
+      "originalBodySha256": "769b8eefc59f83b2a6defc24da790c9a01a7391a06523cee63952e8b4772066a",
+      "originalBody": "\r\n- **Source phase**: Phase 3 - Catalog schema (LG-A3)\r\n- **Plan reference**: `docs/archive/v1/v1.18/plans/v1.18.0-adoption-agent-harness-and-governance.md` (sub-task 3.1)\r\n- **Reason**: The 26B entry describes MoE routing. No in-repo published active-parameter count was available, so `activeParams` / `totalParams` stay omitted (dense-schema default). MoE numbers are populated only on `deepseek-coder-v2:16b` (2.4B active / 16B total, already in that entry's copy).\r\n- **Suggested next step**: When Google publishes a stable active-parameter figure for Gemma 4 26B, add both MoE fields together. Do not guess.\r\n\r\n- **Migrated from**: v1.18.0#DF-7 on 2026-10-21 (reason: user-deferred)\r\n- **Migration evidence**: v2.15.1 recorded triage; source v1.18.0#DF-7; still owed: Optional candidate/watch; next: Carry external metadata hold. Add both fields only from a stable publisher figure with cited provenance.\r\n\r\n- **Migrated from**: v2.16#DF-10 on 2026-10-29 (reason: user-deferred)\r\n- **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.\r\n\r\n",
+      "originalGate": {
+        "originalTriggerText": "Carry external metadata hold. Add both fields only from a stable publisher figure with cited provenance.",
+        "conditionsPreservedFromSource": [
+          "The 26B entry describes MoE routing. No in-repo published active-parameter count was available, so `activeParams` / `totalParams` stay omitted (dense-schema default). MoE numbers are populated only on `deepseek-coder-v2:16b` (2.4B active / 16B total, already in that entry's copy).",
+          "When Google publishes a stable active-parameter figure for Gemma 4 26B, add both MoE fields together. Do not guess."
+        ],
+        "disposition": "Condition remains accountable and OPEN. Do not adopt an optional model/tool or change defaults solely for bookkeeping."
+      },
+      "nativeSensitivity": {
+        "sensitive": false,
+        "subsection": "Open Items",
+        "legacy": null
+      },
+      "currentFalseGateEvidence": [],
+      "carrySelected": false
+    },
+    {
+      "id": "DF-11",
+      "title": " - ACP is HTTP JSON-RPC on the shared listener, not a stdio subprocess",
+      "matrixClassification": "conditional-watch",
+      "frozenMapClassification": "conditional-watch",
+      "originalBodySha256": "48e136ea867b8732400aaa9a74b8586d1fa707f80129bdeec1c21cb36663fff0",
+      "originalBody": "\r\n- **Source phase**: Phase 5 - ACP agent surface (OI-A3)\r\n- **Plan reference**: `docs/archive/v1/v1.18/plans/v1.18.0-adoption-agent-harness-and-governance.md` (sub-task 5.1 / 5.2)\r\n- **Reason**: The open ACP spec commonly uses stdio. This cycle mounts JSON-RPC 2.0 at `POST /acp` on the v1.16 serving `LoopbackHttpServer` so there is one loopback bind and one bearer token (`nexus.serving.token`). `session/update` notifications are returned on `session/prompt` as `updates[]`, and also flushed as SSE when the client sends `Accept: text/event-stream`.\r\n- **Suggested next step**: If an editor requires stdio ACP, add a thin stdio bridge that forwards to `POST /acp` rather than a second agent engine. Do not vendor Open Interpreter.\r\n\r\n- **Migrated from**: v1.18.0#DF-10 on 2026-10-21 (reason: user-deferred)\r\n- **Migration evidence**: v2.15.1 recorded triage; source v1.18.0#DF-10; still owed: Optional candidate/watch; next: Carry optional stdio-bridge proposal until a concrete consuming editor requires it; if implemented, bridge to the existing authenticated engine.\r\n\r\n- **Migrated from**: v2.16#DF-11 on 2026-10-29 (reason: user-deferred)\r\n- **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.\r\n\r\n",
+      "originalGate": "Editor requires stdio ACP",
+      "nativeSensitivity": {
+        "sensitive": false,
+        "subsection": "Open Items",
+        "legacy": null
+      },
+      "currentFalseGateEvidence": [],
+      "carrySelected": false
+    },
+    {
+      "id": "DF-13",
+      "title": " - Laguna-S-2.1 catalog entry stays gated (LG-A1)",
+      "matrixClassification": "conditional-watch",
+      "frozenMapClassification": "conditional-watch",
+      "originalBodySha256": "3a3e93aa85d7d113886ce1d178e6473707f89b62f0b580b98b2b0ec08fb8000c",
+      "originalBody": "\r\n- **Source phase**: Phase 7 - Known-gaps reconciliation (gated this cycle)\r\n- **Plan reference**: `docs/archive/v1/v1.18/plans/v1.18.0-adoption-agent-harness-and-governance.md` (Deferred and Gated Items)\r\n- **Reason**: EM.P3 (`extremeLowBit.ts` fail-closed at `999.0.0`) and EM.P4 (`patientTier.ts` disabled) stay closed. Phase 3 prepared schema and UD-label recognition only. No Laguna catalog row, and no independent benchmark.\r\n- **Suggested next step**: After those gates open and a benchmark exists, add the entry in a serving-oriented cycle. Do not guess quant or VRAM numbers.\r\n\r\n- **Migrated from**: v1.18.0#DF-12 on 2026-10-21 (reason: user-deferred)\r\n- **Migration evidence**: v2.15.1 recorded triage; source v1.18.0#DF-12; still owed: Optional candidate/watch; next: Carry model gate until the named low-bit/patient-tier gates and independent local benchmark are proven.\r\n\r\n- **Migrated from**: v2.16#DF-13 on 2026-10-29 (reason: user-deferred)\r\n- **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.\r\n\r\n",
+      "originalGate": {
+        "originalTriggerText": "Carry model gate until the named low-bit/patient-tier gates and independent local benchmark are proven.",
+        "conditionsPreservedFromSource": [
+          "EM.P3 (`extremeLowBit.ts` fail-closed at `999.0.0`) and EM.P4 (`patientTier.ts` disabled) stay closed. Phase 3 prepared schema and UD-label recognition only. No Laguna catalog row, and no independent benchmark.",
+          "After those gates open and a benchmark exists, add the entry in a serving-oriented cycle. Do not guess quant or VRAM numbers."
+        ],
+        "disposition": "Condition remains accountable and OPEN. Do not adopt an optional model/tool or change defaults solely for bookkeeping."
+      },
+      "nativeSensitivity": {
+        "sensitive": false,
+        "subsection": "Open Items",
+        "legacy": null
+      },
+      "currentFalseGateEvidence": [],
+      "carrySelected": false
+    },
+    {
+      "id": "DF-15",
+      "title": " - Native-app computer-use driver is not built (OI-A4-native)",
+      "matrixClassification": "conditional-watch",
+      "frozenMapClassification": "conditional-watch",
+      "originalBodySha256": "e9bf9319f974036fa4605716567faaecbb53f3e16e265d202b35c8f9b04ea95e",
+      "originalBody": "\r\n- **Source phase**: Phase 7 - Known-gaps reconciliation (gated this cycle)\r\n- **Plan reference**: `docs/archive/v1/v1.18/plans/v1.18.0-adoption-agent-harness-and-governance.md` (Deferred and Gated Items)\r\n- **Reason**: High effort, new local capability. Browser-half is skill-native (`browser-testing-with-devtools`). Native driver must be internal (no `trycua`), permission-tiered, and confirmation-gated.\r\n- **Suggested next step**: A later cycle after the Hub browser-QA skill has proven the workflow. Do not vendor Open Interpreter or CUA runtimes.\r\n\r\n- **Migrated from**: v1.18.0#DF-14 on 2026-10-21 (reason: user-deferred)\r\n- **Migration evidence**: v2.15.1 recorded triage; source v1.18.0#DF-14; still owed: Optional candidate/watch; next: Implement through a dedicated bounded native-driver plan, or retain an explicit conditional product decision. Browser tooling does not prove native support.\r\n\r\n- **Migrated from**: v2.16#DF-15 on 2026-10-29 (reason: user-deferred)\r\n- **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.\r\n\r\n",
+      "originalGate": {
+        "originalTriggerText": "Implement through a dedicated bounded native-driver plan, or retain an explicit conditional product decision. Browser tooling does not prove native support.",
+        "conditionsPreservedFromSource": [
+          "High effort, new local capability. Browser-half is skill-native (`browser-testing-with-devtools`). Native driver must be internal (no `trycua`), permission-tiered, and confirmation-gated.",
+          "A later cycle after the Hub browser-QA skill has proven the workflow. Do not vendor Open Interpreter or CUA runtimes."
+        ],
+        "disposition": "Condition remains accountable and OPEN. Do not adopt an optional model/tool or change defaults solely for bookkeeping."
+      },
+      "nativeSensitivity": {
+        "sensitive": false,
+        "subsection": "Open Items",
+        "legacy": null
+      },
+      "currentFalseGateEvidence": [],
+      "carrySelected": false
+    },
+    {
+      "id": "DF-16",
+      "title": " - Harness selector shipped default stays off (EM.P1.B)",
+      "matrixClassification": "conditional-watch",
+      "frozenMapClassification": "conditional-watch",
+      "originalBodySha256": "d71b433fbc8e52b6d4f5356e360f05bafa0fda306d10deea00969be21dadeff5",
+      "originalBody": "\r\n- **Source phase**: Phase 2 - Live harness activation; recorded in Phase 7\r\n- **Plan reference**: `docs/archive/v1/v1.18/plans/v1.18.0-adoption-agent-harness-and-governance.md` (sub-task 2.1); v1.12 EM.P1.B\r\n- **Reason**: `HARNESS_SELECTOR_SHIPPED_DEFAULT` remains `false`. No live weak-model A/B was run, so the no-degradation gate does not flip `nexus.coding.harnessSelector.enabled`.\r\n- **Suggested next step**: Run `runHarnessAb` on a weak local model with the live driver; flip the default only on a measured net win.\r\n\r\n- **Migrated from**: v1.18.0#DF-15 on 2026-10-21 (reason: user-deferred)\r\n- **Migration evidence**: v2.15.1 recorded triage; source v1.18.0#DF-15; still owed: Optional candidate/watch; next: Carry live no-degradation hold. Run the live weak-model golden split before changing default; record pass rate, duration, model, and driver. Default-off is deliberate. A live A/B is a prerequisite for a future default-on decision; do not infer enabling is mandatory merely to close a watch item.\r\n\r\n- **Migrated from**: v2.16#DF-16 on 2026-10-29 (reason: user-deferred)\r\n- **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.\r\n\r\n",
+      "originalGate": {
+        "originalTriggerText": "Carry live no-degradation hold. Run the live weak-model golden split before changing default; record pass rate, duration, model, and driver. Default-off is deliberate. A live A/B is a prerequisite for a future default-on decision; do not infer enabling is mandatory merely to close a watch item.",
+        "conditionsPreservedFromSource": [
+          "`HARNESS_SELECTOR_SHIPPED_DEFAULT` remains `false`. No live weak-model A/B was run, so the no-degradation gate does not flip `nexus.coding.harnessSelector.enabled`.",
+          "Run `runHarnessAb` on a weak local model with the live driver; flip the default only on a measured net win."
+        ],
+        "disposition": "Condition remains accountable and OPEN. Do not adopt an optional model/tool or change defaults solely for bookkeeping."
+      },
+      "nativeSensitivity": {
+        "sensitive": false,
+        "subsection": "Open Items",
+        "legacy": null
+      },
+      "currentFalseGateEvidence": [],
+      "carrySelected": false
+    },
+    {
+      "id": "DF-19",
+      "title": " - LFM2.5-8B-A1B catalog row declined this cycle (win not demonstrated)",
+      "matrixClassification": "conditional-watch",
+      "frozenMapClassification": "conditional-watch",
+      "originalBodySha256": "a2d94d07111a5ba8686df7db59917a8b4dc8e0291828ccbc156647e66ebc5f0a",
+      "originalBody": "\r\n- **Source phase**: Phase 3 - 8B-A1B bake-off (A2)\r\n- **Plan reference**: `docs/archive/v1/v1.19/plans/v1.19.0-adoption-liquid-lfm-agentic.md` (sub-task 3.1)\r\n- **Reason**: Pre-committed rule requires a measured golden-task quality/GB win against `qwen2.5-coder:14b` and `deepseek-coder-v2:16b`. That three-model local run was not completed (8B-A1B GGUF not pulled; DeepSeek 16B not installed). `not_observed != absent`. No catalog row. Record: [development/2026-08-18_lfm25-8b-a1b-bake-off.md](../../../archive/v1/v1.19/development/2026-08-18_lfm25-8b-a1b-bake-off.md).\r\n- **Suggested next step**: Re-open only with a dated pass_rate/vramGB table for all three local GGUFs on the same golden split. Do not add the row on vendor blog numbers.\r\n\r\n- **Migrated from**: v1.19.0#DF-7 on 2026-10-21 (reason: user-deferred)\r\n- **Migration evidence**: v2.15.1 recorded triage; source v1.19.0#DF-7; still owed: Owner decision; next: Carry explicit 8B-A1B decline/watch. Reopen only with its original dated same-split three-model quality/VRAM table.\r\n\r\n- **Migrated from**: v2.16#DF-19 on 2026-10-29 (reason: user-deferred)\r\n- **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.\r\n\r\n",
+      "originalGate": {
+        "originalTriggerText": "Carry explicit 8B-A1B decline/watch. Reopen only with its original dated same-split three-model quality/VRAM table.",
+        "conditionsPreservedFromSource": [
+          "Pre-committed rule requires a measured golden-task quality/GB win against `qwen2.5-coder:14b` and `deepseek-coder-v2:16b`. That three-model local run was not completed (8B-A1B GGUF not pulled; DeepSeek 16B not installed). `not_observed != absent`. No catalog row. Record: [development/2026-08-18_lfm25-8b-a1b-bake-off.md](../../../archive/v1/v1.19/development/2026-08-18_lfm25-8b-a1b-bake-off.md).",
+          "Re-open only with a dated pass_rate/vramGB table for all three local GGUFs on the same golden split. Do not add the row on vendor blog numbers."
+        ],
+        "disposition": "Condition remains accountable and OPEN. Do not adopt an optional model/tool or change defaults solely for bookkeeping."
+      },
+      "nativeSensitivity": {
+        "sensitive": false,
+        "subsection": "Open Items",
+        "legacy": null
+      },
+      "currentFalseGateEvidence": [],
+      "carrySelected": false
+    },
+    {
+      "id": "DF-20",
+      "title": " - LFM2.5-VL (and other VL siblings) stay off the catalog",
+      "matrixClassification": "conditional-watch",
+      "frozenMapClassification": "conditional-watch",
+      "originalBodySha256": "bbd2fe498fb408ca92f8a2a0f17a44026752fc1107244c114892826797064060",
+      "originalBody": "\r\n- **Source phase**: Phase 3 - P3 watchlist\r\n- **Plan reference**: `docs/archive/v1/v1.19/plans/v1.19.0-adoption-liquid-lfm-agentic.md` (sub-task 3.2)\r\n- **Reason**: Image Studio already has a multimodal path. A second VL family is catalog expansion, not the low-VRAM agentic gap this cycle closed.\r\n- **Suggested next step**: Revisit under a vision-catalog plan (v1.19.2 modality schema or a later Image Studio cycle). Do not add a VL row from this watchlist alone.\r\n\r\n- **Migrated from**: v1.19.0#DF-8 on 2026-10-21 (reason: user-deferred)\r\n- **Migration evidence**: v2.15.1 recorded triage; source v1.19.0#DF-8; still owed: Optional candidate/watch; next: Carry vision-catalog proposal with measured uncovered job requirement; no automatic catalog expansion.\r\n\r\n- **Migrated from**: v2.16#DF-20 on 2026-10-29 (reason: user-deferred)\r\n- **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.\r\n\r\n",
+      "originalGate": {
+        "originalTriggerText": "Carry vision-catalog proposal with measured uncovered job requirement; no automatic catalog expansion.",
+        "conditionsPreservedFromSource": [
+          "Image Studio already has a multimodal path. A second VL family is catalog expansion, not the low-VRAM agentic gap this cycle closed.",
+          "Revisit under a vision-catalog plan (v1.19.2 modality schema or a later Image Studio cycle). Do not add a VL row from this watchlist alone."
+        ],
+        "disposition": "Condition remains accountable and OPEN. Do not adopt an optional model/tool or change defaults solely for bookkeeping."
+      },
+      "nativeSensitivity": {
+        "sensitive": false,
+        "subsection": "Open Items",
+        "legacy": null
+      },
+      "currentFalseGateEvidence": [],
+      "carrySelected": false
+    },
+    {
+      "id": "DF-21",
+      "title": " - Liquid PII-extract Nano is not wired into redactSecrets",
+      "matrixClassification": "conditional-watch",
+      "frozenMapClassification": "conditional-watch",
+      "originalBodySha256": "3342fdffe5277fceadd204b17ebad4b6033eed21cf6a720cd3cd1a1afe772325",
+      "originalBody": "\r\n- **Source phase**: Phase 3 - P3 watchlist\r\n- **Plan reference**: `docs/archive/v1/v1.19/plans/v1.19.0-adoption-liquid-lfm-agentic.md` (sub-task 3.2)\r\n- **Reason**: Task-specific Nano. Nexus already has `redactSecrets` / env scrubbing. No weights bundled (N2).\r\n- **Suggested next step**: If a later observability cycle wants a local PII model as an aid to those scrubbers, evaluate it as an optional local tool, not a default catalog row.\r\n\r\n- **Migrated from**: v1.19.0#DF-9 on 2026-10-21 (reason: user-deferred)\r\n- **Migration evidence**: v2.15.1 recorded triage; source v1.19.0#DF-9; still owed: Optional candidate/watch; next: Carry optional-model decision; evaluate false negatives and local runtime fit before integration.\r\n\r\n- **Migrated from**: v2.16#DF-21 on 2026-10-29 (reason: user-deferred)\r\n- **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.\r\n\r\n",
+      "originalGate": {
+        "originalTriggerText": "Carry optional-model decision; evaluate false negatives and local runtime fit before integration.",
+        "conditionsPreservedFromSource": [
+          "Task-specific Nano. Nexus already has `redactSecrets` / env scrubbing. No weights bundled (N2).",
+          "If a later observability cycle wants a local PII model as an aid to those scrubbers, evaluate it as an optional local tool, not a default catalog row."
+        ],
+        "disposition": "Condition remains accountable and OPEN. Do not adopt an optional model/tool or change defaults solely for bookkeeping."
+      },
+      "nativeSensitivity": {
+        "sensitive": false,
+        "subsection": "Open Items",
+        "legacy": null
+      },
+      "currentFalseGateEvidence": [],
+      "carrySelected": false
+    },
+    {
+      "id": "DF-22",
+      "title": " - 128K context is GGUF metadata plus a short-prompt generate, not a full-length fill",
+      "matrixClassification": "qualification-gap",
+      "frozenMapClassification": "qualification-gap",
+      "originalBodySha256": "680bdeda02f7963fabe0bbb25b11d52686e9fb178f56d34e291d9219cf422711",
+      "originalBody": "\r\n- **Source phase**: Phase 2 - context probe; recorded Phase 4\r\n- **Plan reference**: `docs/archive/v1/v1.19/plans/v1.19.0-adoption-liquid-lfm-agentic.md` (sub-task 2.1)\r\n- **Reason**: Local `api/show` reports `lfm2.context_length: 128000`. Generates with `num_ctx=40960` and `num_ctx=131072` succeeded on a short prompt. A 128K-token fill was not run. Catalog `contextWindow` is 128000.\r\n- **Suggested next step**: Optionally probe a long fill on a machine that can hold KV at 128K. Do not lower the catalog figure without a failed generate.\r\n\r\n- **Migrated from**: v1.19.0#DF-10 on 2026-10-21 (reason: user-deferred)\r\n- **Migration evidence**: v2.15.1 recorded triage; source v1.19.0#DF-10; still owed: Historical limitation; next: Carry full-fill proof gap. Run a dated long-context fill on adequate hardware; do not claim short-prompt success proves 128K occupancy.\r\n\r\n- **Migrated from**: v2.16#DF-22 on 2026-10-29 (reason: user-deferred)\r\n- **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.\r\n\r\n",
+      "originalGate": {
+        "originalTriggerText": "Optionally probe a long fill on a machine that can hold KV at 128K. Do not lower the catalog figure without a failed generate.",
+        "conditionsPreservedFromSource": [
+          "Original DF-22 explicitly says optionally; eligible KV hardware and genuine opt-in precede any full-fill probe. Mandatory 4K/8K safe request budgeting remains independently required."
+        ],
+        "interpretation": "Explicit original optional requirement overrides frozen assessment shorthand; no full-fill capacity pass or metadata reduction is inferred."
+      },
+      "nativeSensitivity": {
+        "sensitive": false,
+        "subsection": "Open Items",
+        "legacy": null
+      },
+      "currentFalseGateEvidence": [],
+      "carrySelected": false
+    },
+    {
+      "id": "DF-25",
+      "title": " - Pass-state one-shot nudge means the no-action budget rarely trips in production",
+      "matrixClassification": "conditional-watch",
+      "frozenMapClassification": "conditional-watch",
+      "originalBodySha256": "55fcb4d688cc5293f1e6ad9cc269ad80211ee6d3762dccb9dc777c61bc720f33",
+      "originalBody": "\r\n- **Source phase**: Phase 2 - Unified loop guards (2.2)\r\n- **Plan reference**: `docs/archive/v1/v1.19/plans/v1.19.1-adoption-agent-loop-and-guardrail-hardening.md` (sub-task 2.2)\r\n- **Reason**: AgentLoop records a no-action on the pass-state gate continue path. `_gateNudgeIssued` still fires only once, so a live run typically gets one nudge and then proceeds rather than three consecutive no-action turns. Unit tests trip the guard by setting `noActionBudget: 1`. Production default remains 3.\r\n- **Suggested next step**: If live auto-mode \"thinking loops\" still burn iterations, count every no-tool turn (not only the gated continue) toward the budget, or lower the default after a dated measurement.\r\n\r\n- **Migrated from**: v1.19.1#DF-4 on 2026-10-21 (reason: user-deferred)\r\n- **Migration evidence**: v2.15.1 recorded triage; source v1.19.1#DF-4; still owed: Optional candidate/watch; next: Implement counting every applicable no-tool turn, or retain measured decision. Add a production-default multi-turn regression proving the actual budget can trip. Original rule is conditional on measured live thinking-loop waste. Proposed production guard change needs explicit implementation acceptance and a default-budget regression, not a silent change in this no-production-edit triage phase.\r\n\r\n- **Migrated from**: v2.16#DF-25 on 2026-10-29 (reason: user-deferred)\r\n- **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.\r\n\r\n",
+      "originalGate": {
+        "originalTriggerText": "Implement counting every applicable no-tool turn, or retain measured decision. Add a production-default multi-turn regression proving the actual budget can trip. Original rule is conditional on measured live thinking-loop waste. Proposed production guard change needs explicit implementation acceptance and a default-budget regression, not a silent change in this no-production-edit triage phase.",
+        "conditionsPreservedFromSource": [
+          "AgentLoop records a no-action on the pass-state gate continue path. `_gateNudgeIssued` still fires only once, so a live run typically gets one nudge and then proceeds rather than three consecutive no-action turns. Unit tests trip the guard by setting `noActionBudget: 1`. Production default remains 3.",
+          "If live auto-mode \"thinking loops\" still burn iterations, count every no-tool turn (not only the gated continue) toward the budget, or lower the default after a dated measurement."
+        ],
+        "disposition": "Condition remains accountable and OPEN. Do not adopt an optional model/tool or change defaults solely for bookkeeping."
+      },
+      "nativeSensitivity": {
+        "sensitive": false,
+        "subsection": "Open Items",
+        "legacy": null
+      },
+      "currentFalseGateEvidence": [],
+      "carrySelected": false
+    },
+    {
+      "id": "DF-27",
+      "title": " - Inkling-Small GGUF is catalogued text-only; native multimodal is unverified at this quant",
+      "matrixClassification": "conditional-watch",
+      "frozenMapClassification": "conditional-watch",
+      "originalBodySha256": "67529a6dd7b500da8e73194ac5272987937c80e9363817617946704513bf7710",
+      "originalBody": "\r\n- **Source phase**: Phase 1 - Inkling-Small patient-tier entry (1.6)\r\n- **Plan reference**: `docs/archive/v1/v1.19/plans/v1.19.2-adoption-catalog-and-model-expansion.md` (sub-task 1.6)\r\n- **Reason**: The native Inkling-Small checkpoint is text+image+audio. The curated GGUF (`unsloth/Inkling-Small-GGUF`, UD-IQ1_S, three shards) has no verified llama.cpp multimodal projector at implementation time. The row ships `modalities: [\"text\"]` with copy that names the gap. Adding image/audio would over-claim.\r\n- **Suggested next step**: If a later llama.cpp / GGUF line grows a working projector, add those modalities only after a dated local load of an image and an audio clip. Keep the row out of `recommended.json`.\r\n\r\n- **Migrated from**: v1.19.2#DF-2 on 2026-10-21 (reason: user-deferred)\r\n- **Migration evidence**: v2.15.1 recorded triage; source v1.19.2#DF-2; still owed: Optional candidate/watch; next: Keep this identity separately open; do not apply the proposed supersession without a complete unique-requirement comparison. Supersede to v2.0.0#DF-13, preserving image and audio local-load proof before enabling modalities.\r\n\r\n- **Migrated from**: v2.16#DF-27 on 2026-10-29 (reason: user-deferred)\r\n- **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.\r\n\r\n",
+      "originalGate": {
+        "originalTriggerText": "Keep this identity separately open; do not apply the proposed supersession without a complete unique-requirement comparison. Supersede to v2.0.0#DF-13, preserving image and audio local-load proof before enabling modalities.",
+        "conditionsPreservedFromSource": [
+          "The native Inkling-Small checkpoint is text+image+audio. The curated GGUF (`unsloth/Inkling-Small-GGUF`, UD-IQ1_S, three shards) has no verified llama.cpp multimodal projector at implementation time. The row ships `modalities: [\"text\"]` with copy that names the gap. Adding image/audio would over-claim.",
+          "If a later llama.cpp / GGUF line grows a working projector, add those modalities only after a dated local load of an image and an audio clip. Keep the row out of `recommended.json`."
+        ],
+        "disposition": "Condition remains accountable and OPEN. Do not adopt an optional model/tool or change defaults solely for bookkeeping."
+      },
+      "nativeSensitivity": {
+        "sensitive": false,
+        "subsection": "Open Items",
+        "legacy": null
+      },
+      "currentFalseGateEvidence": [],
+      "carrySelected": false
+    },
+    {
+      "id": "DF-32",
+      "title": " - Playwright is an optional local install, not a lockfile pin",
+      "matrixClassification": "conditional-watch",
+      "frozenMapClassification": "conditional-watch",
+      "originalBodySha256": "17140e69ceed56b3f5c55161f15a8e788f9ac7c73e62bb8b5b70317b00a44f83",
+      "originalBody": "\r\n- **Source phase**: Phase 2 - Browser tool family (2.2)\r\n- **Plan reference**: `docs/archive/v2/v2.0/plans/v2.0.0-adoption-governed-autonomy-multimodal.md` (sub-task 2.2)\r\n- **Reason**: Adding Playwright to `package.json` would make `npm ci` in CI download Chromium. Tests use `InMemoryBrowser` and a fake loader. The documented pin is Playwright 1.55.x via `npx playwright@1.55.0 install chromium`.\r\n- **Suggested next step**: If a nightly job can cache browsers, add `playwright` as an optionalDependency with that pin and keep CI on InMemory.\r\n\r\n- **Migrated from**: v2.0.0#DF-6 on 2026-10-21 (reason: user-deferred)\r\n- **Migration evidence**: v2.15.1 recorded triage; source v2.0.0#DF-6; still owed: Optional candidate/watch; next: Carry optional local-browser install boundary. An actual nightly requirement must specify cached pinned browser and skip behavior before changing CI.\r\n\r\n- **Migrated from**: v2.16#DF-32 on 2026-10-29 (reason: user-deferred)\r\n- **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.\r\n\r\n",
+      "originalGate": {
+        "originalTriggerText": "Carry optional local-browser install boundary. An actual nightly requirement must specify cached pinned browser and skip behavior before changing CI.",
+        "conditionsPreservedFromSource": [
+          "Adding Playwright to `package.json` would make `npm ci` in CI download Chromium. Tests use `InMemoryBrowser` and a fake loader. The documented pin is Playwright 1.55.x via `npx playwright@1.55.0 install chromium`.",
+          "If a nightly job can cache browsers, add `playwright` as an optionalDependency with that pin and keep CI on InMemory."
+        ],
+        "disposition": "Condition remains accountable and OPEN. Do not adopt an optional model/tool or change defaults solely for bookkeeping."
+      },
+      "nativeSensitivity": {
+        "sensitive": false,
+        "subsection": "Open Items",
+        "legacy": null
+      },
+      "currentFalseGateEvidence": [],
+      "carrySelected": false
+    },
+    {
+      "id": "DF-37",
+      "title": " - VRM Chat presence pane is not built",
+      "matrixClassification": "conditional-watch",
+      "frozenMapClassification": "conditional-watch",
+      "originalBodySha256": "370982bdb1eff6bf8d58ac5a05a9ebbbe373bc243825d82770398449a759e535",
+      "originalBody": "\r\n- **Source phase**: Phase 4 - VRM avatar presence layer (4.7)\r\n- **Plan reference**: `docs/archive/v2/v2.0/plans/v2.0.0-adoption-governed-autonomy-multimodal.md` (sub-task 4.7)\r\n- **Reason**: The plan ships this only if Chat demand justifies it. No Chat demand was observed this cycle. Live2D stays rejected (proprietary Cubism Core). Depends on Phase 1.3 TTS timing for lip-sync.\r\n- **Suggested next step**: If Chat users ask for a presence pane, add an optional three-vrm renderer, off by default, VRM only, local, with zero cost when disabled.\r\n\r\n- **Migrated from**: v2.0.0#DF-12 on 2026-10-21 (reason: user-deferred)\r\n- **Migration evidence**: v2.15.1 recorded triage; source v2.0.0#DF-12; still owed: Optional candidate/watch; next: Carry demand-gated proposal; do not build renderer merely to close inventory. If accepted, prove no disabled cost and local VRM-only behavior.\r\n\r\n- **Migrated from**: v2.16#DF-37 on 2026-10-29 (reason: user-deferred)\r\n- **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.\r\n\r\n",
+      "originalGate": "Accepted Chat presence demand",
+      "nativeSensitivity": {
+        "sensitive": false,
+        "subsection": "Open Items",
+        "legacy": null
+      },
+      "currentFalseGateEvidence": [],
+      "carrySelected": false
+    },
+    {
+      "id": "DF-38",
+      "title": " - Inkling-Small GGUF stays text-only (v1.19.2 DF-2)",
+      "matrixClassification": "conditional-watch",
+      "frozenMapClassification": "conditional-watch",
+      "originalBodySha256": "7e7e3dd279d8169a6d71dbd411c694fa121b1e757a0f5ea245484a34020420af",
+      "originalBody": "\r\n- **Source phase**: Phase 5 - Known-gaps reconciliation (5.2); origin v1.19.2 task 1.6\r\n- **Plan reference**: `docs/archive/v1/v1.19/plans/v1.19.2-adoption-catalog-and-model-expansion.md` (sub-task 1.6)\r\n- **Reason**: Native Inkling-Small accepts text, image, and audio. The curated UD-IQ1_S GGUF has no verified llama.cpp multimodal projector. Catalog `modalities` is `[\"text\"]`.\r\n- **Suggested next step**: Add image/audio modalities only after a dated local load of an image and an audio clip on that GGUF. Keep the row out of `recommended.json`.\r\n\r\n- **Migrated from**: v2.0.0#DF-13 on 2026-10-21 (reason: user-deferred)\r\n- **Migration evidence**: v2.15.1 recorded triage; source v2.0.0#DF-13; still owed: Optional candidate/watch; next: Carry accountable Inkling image/audio proof hold, incorporating v1.19.2#DF-2 obligations; both modalities need real local load before enabling.\r\n\r\n- **Migrated from**: v2.16#DF-38 on 2026-10-29 (reason: user-deferred)\r\n- **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.\r\n\r\n",
+      "originalGate": {
+        "originalTriggerText": "Carry accountable Inkling image/audio proof hold, incorporating v1.19.2#DF-2 obligations; both modalities need real local load before enabling.",
+        "conditionsPreservedFromSource": [
+          "Native Inkling-Small accepts text, image, and audio. The curated UD-IQ1_S GGUF has no verified llama.cpp multimodal projector. Catalog `modalities` is `[\"text\"]`.",
+          "Add image/audio modalities only after a dated local load of an image and an audio clip on that GGUF. Keep the row out of `recommended.json`."
+        ],
+        "disposition": "Condition remains accountable and OPEN. Do not adopt an optional model/tool or change defaults solely for bookkeeping."
+      },
+      "nativeSensitivity": {
+        "sensitive": false,
+        "subsection": "Open Items",
+        "legacy": null
+      },
+      "currentFalseGateEvidence": [],
+      "carrySelected": false
+    },
+    {
+      "id": "DF-39",
+      "title": " - Kimi K3 is not a catalog LLM entry",
+      "matrixClassification": "conditional-watch",
+      "frozenMapClassification": "conditional-watch",
+      "originalBodySha256": "411c4bb933b35b9561b3ec6cd738528adbd6208fff7670cd538fd2cc3ad8bd3a",
+      "originalBody": "\r\n- **Source phase**: Phase 5 - Known-gaps reconciliation (5.2); origin kimi-k3-in-c K4\r\n- **Plan reference**: `docs/archive/v2/v2.0/comparisons/v2.0.6-comparison-kimi-k3-in-c.md` (K4)\r\n- **Reason**: v1.19.2 calibrated the patient tier. A Kimi K3 row waits on a GGUF in the Ollama-wrapped lineage. The C99 engine from kimi-k3-in-c stays rejected.\r\n- **Suggested next step**: If an Ollama-served GGUF lands with a pin, add a patient-tier catalog row. Do not vendor the C engine or the 1.56 TB checkpoint.\r\n\r\n- **Migrated from**: v2.0.0#DF-14 on 2026-10-21 (reason: user-deferred)\r\n- **Migration evidence**: v2.15.1 recorded triage; source v2.0.0#DF-14; still owed: Optional candidate/watch; next: Carry model watch with serving/pin/job acceptance before any catalog row.\r\n\r\n- **Migrated from**: v2.16#DF-39 on 2026-10-29 (reason: user-deferred)\r\n- **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.\r\n\r\n",
+      "originalGate": {
+        "originalTriggerText": "Carry model watch with serving/pin/job acceptance before any catalog row.",
+        "conditionsPreservedFromSource": [
+          "v1.19.2 calibrated the patient tier. A Kimi K3 row waits on a GGUF in the Ollama-wrapped lineage. The C99 engine from kimi-k3-in-c stays rejected.",
+          "If an Ollama-served GGUF lands with a pin, add a patient-tier catalog row. Do not vendor the C engine or the 1.56 TB checkpoint."
+        ],
+        "disposition": "Condition remains accountable and OPEN. Do not adopt an optional model/tool or change defaults solely for bookkeeping."
+      },
+      "nativeSensitivity": {
+        "sensitive": false,
+        "subsection": "Open Items",
+        "legacy": null
+      },
+      "currentFalseGateEvidence": [],
+      "carrySelected": false
+    },
+    {
+      "id": "DF-43",
+      "title": " - Muse Glimmer hf.co GGUF is gated vision:false",
+      "matrixClassification": "conditional-watch",
+      "frozenMapClassification": "conditional-watch",
+      "originalBodySha256": "d6509acca04f3620fe0a1eceeb14b2c00d4ae7f4da154fdc7676ed99833ab866",
+      "originalBody": "\r\n- **Source phase**: Phase 4 - Chat attachment ingestion + visual-token budgeting (4.1)\r\n- **Plan reference**: `docs/archive/v2/v2.1/plans/v2.1.0-adoption-open-local-ai-wave.md` (sub-task 4.1)\r\n- **Reason**: Native Muse is multimodal. The catalog pull is `ollama://hf.co/meta-models/Muse-Glimmer-30B-GGUF:...`. This cycle did not prove that GGUF ships mmproj. `vision` is false so Chat will not send image bytes to a text-only serving path.\r\n- **Suggested next step**: After a local Ollama load of the K-Quant-17GB tag, check for a vision projector. If present, set `vision: true` and a visual-token budget. If absent, keep the gate and leave the native library tag as a follow-up.\r\n\r\n- **Migrated from**: v2.1.0#DF-8 on 2026-10-21 (reason: user-deferred)\r\n- **Migration evidence**: v2.15.1 recorded triage; source v2.1.0#DF-8; still owed: Optional candidate/watch; next: Carry projector hold. Verify actual installed GGUF image inference before enabling vision and visual budget.\r\n\r\n- **Migrated from**: v2.16#DF-43 on 2026-10-29 (reason: user-deferred)\r\n- **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.\r\n\r\n",
+      "originalGate": {
+        "originalTriggerText": "Carry projector hold. Verify actual installed GGUF image inference before enabling vision and visual budget.",
+        "conditionsPreservedFromSource": [
+          "Native Muse is multimodal. The catalog pull is `ollama://hf.co/meta-models/Muse-Glimmer-30B-GGUF:...`. This cycle did not prove that GGUF ships mmproj. `vision` is false so Chat will not send image bytes to a text-only serving path.",
+          "After a local Ollama load of the K-Quant-17GB tag, check for a vision projector. If present, set `vision: true` and a visual-token budget. If absent, keep the gate and leave the native library tag as a follow-up."
+        ],
+        "disposition": "Condition remains accountable and OPEN. Do not adopt an optional model/tool or change defaults solely for bookkeeping."
+      },
+      "nativeSensitivity": {
+        "sensitive": false,
+        "subsection": "Open Items",
+        "legacy": null
+      },
+      "currentFalseGateEvidence": [],
+      "carrySelected": false
+    },
+    {
+      "id": "QG-6",
+      "title": " - Model-prompting freshness helper is absent",
+      "matrixClassification": "conditional-watch",
+      "frozenMapClassification": "conditional-watch",
+      "originalBodySha256": "f97896089f64fc1be803fc91732281097746ba766e834558bd5449463bda3cab",
+      "originalBody": "\r\n- **Source phase**: Generation-recovery Phase 7 advisory governance check\r\n- **Plan reference**: implement-phase 9.0 duty 8\r\n- **Reason**: `python scripts/check_model_prompting_freshness.py --advisory` cannot run because the file is absent. The duty is advisory and does not block the phase.\r\n- **Suggested next step**: Add the helper in a later tooling change, or keep the logged no-op.\r\n\r\n- **Migrated from**: v2.4.1#QG-6 on 2026-10-21 (reason: user-deferred)\r\n- **Migration evidence**: v2.15.1 recorded triage; source v2.4.1#QG-6; still owed: Optional candidate/watch; next: Carry advisory tooling decision: add a local helper with explicit date/source contract and tests, or document the advisory no-op. No model guidance freshness was verified here.\r\n\r\n- **Migrated from**: v2.16#QG-6 on 2026-10-29 (reason: user-deferred)\r\n- **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.\r\n\r\n",
+      "originalGate": {
+        "originalTriggerText": "Carry advisory tooling decision: add a local helper with explicit date/source contract and tests, or document the advisory no-op. No model guidance freshness was verified here.",
+        "conditionsPreservedFromSource": [
+          "`python scripts/check_model_prompting_freshness.py --advisory` cannot run because the file is absent. The duty is advisory and does not block the phase.",
+          "Add the helper in a later tooling change, or keep the logged no-op."
+        ],
+        "disposition": "Condition remains accountable and OPEN. Do not adopt an optional model/tool or change defaults solely for bookkeeping."
+      },
+      "nativeSensitivity": {
+        "sensitive": false,
+        "subsection": "Open Items",
+        "legacy": null
+      },
+      "currentFalseGateEvidence": [],
+      "carrySelected": false
+    },
+    {
+      "id": "NI-2",
+      "title": " - Crash classes were not derived from data, because there is no data",
+      "matrixClassification": "conditional-watch",
+      "frozenMapClassification": "conditional-watch",
+      "originalBodySha256": "325c40682e0179640c9d6cdcb06f50e748113fc0cad189353e01eb9d7b8a972b",
+      "originalBody": "\r\n- **Source**: v2.4.9 Phase 4 (sub-task 4.2)\r\n- **Plan reference**: [v2.4.9 plan](../../../archive/v2/v2.4/plans/v2.4.9-adoption-voicestudio-field-discipline.md), Phase 4\r\n- **Impact**: The plan bounds the classification work by sampling the 50 most recent issues. `gh issue list --state all --limit 100` returns **zero** issues for this repository, so there was nothing to cluster. The five classes in `scripts/crash-class-report.mjs` (`install-provision`, `model-load`, `gpu-handoff`, `generation-failure`, `data-persistence`) are derived instead from this repository's own recorded field failures across the v2.4.x cycles, each carrying its provenance in the source. They are a defensible first pass and they are **not** evidence about what users actually report. A class that never matches, or one that swallows everything, will only become visible once real reports exist; the per-class counts the report prints are what make that visible.\r\n- **Reason not done in this cycle**: No input existed. Inventing five classes and calling them a sample would have been worse than saying so.\r\n- **Owner**: Unassigned\r\n- **Exit condition**: Re-derive the classes from at least 20 issues filed through the bug form, and record the sample. Clears on the same trigger as \"first non-empty crash-class report\".\r\n- **Suggested next step**: Do both at once, once the form has collected reports; a re-derivation and a first real distribution are the same exercise.\r\n\r\n- **Migrated from**: v2.4.9#NI-2 on 2026-10-21 (reason: user-deferred)\r\n- **Migration evidence**: v2.15.1 recorded triage; source v2.4.9#NI-2; still owed: Optional candidate/watch; next: Carry data-dependent qualification: read current issue population, retain a real sample when threshold exists, and re-derive classes. If fewer than 20, record exact observed count and keep pending; never manufacture reports.\r\n\r\n- **Migrated from**: v2.16#NI-2 on 2026-10-29 (reason: user-deferred)\r\n- **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.\r\n\r\n",
+      "originalGate": {
+        "originalTriggerText": "Carry data-dependent qualification: read current issue population, retain a real sample when threshold exists, and re-derive classes. If fewer than 20, record exact observed count and keep pending; never manufacture reports.",
+        "conditionsPreservedFromSource": [
+          "Do both at once, once the form has collected reports; a re-derivation and a first real distribution are the same exercise."
+        ],
+        "disposition": "Condition remains accountable and OPEN. Do not adopt an optional model/tool or change defaults solely for bookkeeping."
+      },
+      "nativeSensitivity": {
+        "sensitive": false,
+        "subsection": "Open Items",
+        "legacy": null
+      },
+      "currentFalseGateEvidence": [],
+      "carrySelected": false
+    },
+    {
+      "id": "DF-129",
+      "title": " - Candidate runtime compatibility blocks scoring",
+      "matrixClassification": "conditional-watch",
+      "frozenMapClassification": "conditional-watch",
+      "originalBodySha256": "fb020dd2bf2121032f4b554a2d81d0de1204562c72ea456cad1951ddf350dc99",
+      "originalBody": "\r\n- **Source phase**: Phase 2.\r\n- **Plan reference**: T005; embedding-eval-results.json.\r\n- **Reason**: Ollama 0.32.15 rejected embeddinggemma-2:270m with HTTP 412 and required a newer runtime. The preflight manifest is pinned at 9e1df58d197e80e5a6c12110efb67b38ba6c8e23790a5044e1cafe6bea34b8f4, 378346995 artifact bytes; installation did not complete. Positive candidate inference and paired quality are not proven here. No runtime/default/index was changed.\r\n- **Suggested next step**: Qualify a compatible Ollama runtime without interrupting other sessions, then explicitly rerun the frozen evaluator to a new evidence file.\r\n\r\n- **Migrated from**: v2.13.0#DF-1 on 2026-10-16 (reason: user-deferred)\r\n- **Migration evidence**: left open by v2.13.0, the last plan of v2.13\r\n\r\n- **Migrated from**: v2.14#DF-1 on 2026-10-19 (reason: user-deferred)\r\n- **Migration evidence**: left open at the v2.14 close (v2.14.2 released 2026-10-19); needs an owner decision or evidence outside this run\r\n\r\n- **Migrated from**: v2.15.0#DF-4 on 2026-10-21 (reason: user-deferred)\r\n- **Migration evidence**: v2.15.1 recorded triage; source v2.15.0#DF-4; still owed: Optional candidate/watch with runtime hold; v2.13 Phase 3 HOLD/RETAIN disposition.; next: Retain candidate inference as unproven. A separately controlled compatible runtime/preflight can reopen evaluation; no global Ollama upgrade or overwritten attempt. This is not missing implementation of an already admitted embedder.\r\n\r\n- **Migrated from**: v2.16#DF-129 on 2026-10-29 (reason: user-deferred)\r\n- **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.\r\n\r\n",
+      "originalGate": {
+        "originalTriggerText": "Retain candidate inference as unproven. A separately controlled compatible runtime/preflight can reopen evaluation; no global Ollama upgrade or overwritten attempt. This is not missing implementation of an already admitted embedder.",
+        "conditionsPreservedFromSource": [
+          "Ollama 0.32.15 rejected embeddinggemma-2:270m with HTTP 412 and required a newer runtime. The preflight manifest is pinned at 9e1df58d197e80e5a6c12110efb67b38ba6c8e23790a5044e1cafe6bea34b8f4, 378346995 artifact bytes; installation did not complete. Positive candidate inference and paired quality are not proven here. No runtime/default/index was changed.",
+          "Qualify a compatible Ollama runtime without interrupting other sessions, then explicitly rerun the frozen evaluator to a new evidence file."
+        ],
+        "disposition": "Condition remains accountable and OPEN. Do not adopt an optional model/tool or change defaults solely for bookkeeping."
+      },
+      "nativeSensitivity": {
+        "sensitive": false,
+        "subsection": "Open Items",
+        "legacy": null
+      },
+      "currentFalseGateEvidence": [],
+      "carrySelected": false
+    },
+    {
+      "id": "DF-130",
+      "title": " - Universal admission evidence is missing",
+      "matrixClassification": "conditional-watch",
+      "frozenMapClassification": "conditional-watch",
+      "originalBodySha256": "8e96666db052130b0aa1781118c849e64073584d65cd2e708c7a4d53043a5a4f",
+      "originalBody": "\r\n- **Source phase**: Phase 2.\r\n- **Plan reference**: T005 and conditional T007-T010; embedding-eval-results.json.\r\n- **Reason**: Required hardware tiers, whole-runtime peak RAM, supported-context/precision behavior, controlled coding coexistence, process-level offline containment and authoritative distribution terms remain unproven. Every corresponding gate is HOLD; there is no model-admission approval or waived gate.\r\n- **Suggested next step**: Gather each required gate under the frozen contract before proposing a default takeover. Retain the current default and alternative jobs; Phase 3 migration stays conditional. Plan tasks T008-T010 (migration design, identity enforcement, reversible rebuild) were moved out of the plan's task list on 2026-10-15 and are owned by this gap; restore them as tasks in the version that admits the model.\r\n\r\n- **Migrated from**: v2.13.0#DF-2 on 2026-10-16 (reason: user-deferred)\r\n- **Migration evidence**: left open by v2.13.0, the last plan of v2.13\r\n\r\n- **Migrated from**: v2.14#DF-2 on 2026-10-19 (reason: user-deferred)\r\n- **Migration evidence**: left open at the v2.14 close (v2.14.2 released 2026-10-19); needs an owner decision or evidence outside this run\r\n\r\n- **Migrated from**: v2.15.0#DF-5 on 2026-10-21 (reason: user-deferred)\r\n- **Migration evidence**: v2.15.1 recorded triage; source v2.15.0#DF-5; still owed: Optional candidate/watch with admission and migration hold; conditional T008-T010 were explicitly skipped, not implemented.; next: Retain all hardware, distribution, offline containment and reindex gates. Only an admitting plan restores migration design/identity/reversible-rebuild tasks. A watch disposition must preserve `skipIsNotImplementation`, not certify those features.\r\n\r\n- **Migrated from**: v2.16#DF-130 on 2026-10-29 (reason: user-deferred)\r\n- **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.\r\n\r\n",
+      "originalGate": {
+        "originalTriggerText": "Retain all hardware, distribution, offline containment and reindex gates. Only an admitting plan restores migration design/identity/reversible-rebuild tasks. A watch disposition must preserve `skipIsNotImplementation`, not certify those features.",
+        "conditionsPreservedFromSource": [
+          "Required hardware tiers, whole-runtime peak RAM, supported-context/precision behavior, controlled coding coexistence, process-level offline containment and authoritative distribution terms remain unproven. Every corresponding gate is HOLD; there is no model-admission approval or waived gate.",
+          "Gather each required gate under the frozen contract before proposing a default takeover. Retain the current default and alternative jobs; Phase 3 migration stays conditional. Plan tasks T008-T010 (migration design, identity enforcement, reversible rebuild) were moved out of the plan's task list on 2026-10-15 and are owned by this gap; restore them as tasks in the version that admits the model."
+        ],
+        "disposition": "Condition remains accountable and OPEN. Do not adopt an optional model/tool or change defaults solely for bookkeeping."
+      },
+      "nativeSensitivity": {
+        "sensitive": false,
+        "subsection": "Open Items",
+        "legacy": null
+      },
+      "currentFalseGateEvidence": [],
+      "carrySelected": false
+    },
+    {
+      "id": "DF-131",
+      "title": " - Live rewrite quality remains unmeasured after pilot format HOLD",
+      "matrixClassification": "conditional-watch",
+      "frozenMapClassification": "conditional-watch",
+      "originalBodySha256": "88adef72a46e81881c508cdef91d6cce2ff53481de2947d2462646af8c0a908f",
+      "originalBody": "\r\n- **Source phase**: v2.14.1 Phase 1, T002-T004.\r\n- **Plan reference**: [local rewrite evaluation](../../../archives/v2/v2.14/plans/v2.14.1-adoption-humanizer-handwired.md), blocked-run continuation.\r\n- **Reason**: The sole started pilot response completed but fenced its JSON. The frozen envelope rejects fences without repair or retry. Three pilot items and all sixteen held-out items are not run; no semantic, readability or language-quality verdict is available.\r\n- **Owner**: Maintainer.\r\n- **Suggested next step**: If another evaluation is wanted, separately preregister a revised experiment with retained ancestry and obtain qualified language review. Do not replay this experiment, infer a quality loss or admit Humanizer from this observation.\r\n\r\n- **Migrated from**: v2.14#DF-5 on 2026-10-19 (reason: user-deferred)\r\n- **Migration evidence**: left open at the v2.14 close (v2.14.2 released 2026-10-19); needs an owner decision or evidence outside this run\r\n\r\n- **Migrated from**: v2.15.0#DF-8 on 2026-10-21 (reason: user-deferred)\r\n- **Migration evidence**: v2.15.1 recorded triage; source v2.15.0#DF-8; still owed: Optional candidate/watch with a frozen experimental limitation; v2.14.1 format HOLD.; next: Preserve the failed envelope and unrun items. Another experiment needs a new preregistration and qualified language review. Do not replay the old pilot or infer rewriting quality from its format failure.\r\n\r\n- **Migrated from**: v2.16#DF-131 on 2026-10-29 (reason: user-deferred)\r\n- **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.\r\n\r\n",
+      "originalGate": {
+        "originalTriggerText": "Preserve the failed envelope and unrun items. Another experiment needs a new preregistration and qualified language review. Do not replay the old pilot or infer rewriting quality from its format failure.",
+        "conditionsPreservedFromSource": [
+          "The sole started pilot response completed but fenced its JSON. The frozen envelope rejects fences without repair or retry. Three pilot items and all sixteen held-out items are not run; no semantic, readability or language-quality verdict is available.",
+          "If another evaluation is wanted, separately preregister a revised experiment with retained ancestry and obtain qualified language review. Do not replay this experiment, infer a quality loss or admit Humanizer from this observation."
+        ],
+        "disposition": "Condition remains accountable and OPEN. Do not adopt an optional model/tool or change defaults solely for bookkeeping."
+      },
+      "nativeSensitivity": {
+        "sensitive": false,
+        "subsection": "Open Items",
+        "legacy": null
+      },
+      "currentFalseGateEvidence": [],
+      "carrySelected": false
+    },
+    {
+      "id": "DF-132",
+      "title": " - Legacy history for OpenAI-compatible backends",
+      "matrixClassification": "conditional-watch",
+      "frozenMapClassification": "conditional-watch",
+      "originalBodySha256": "ff98a84dd9970dd1ea7200b04714ba6c0d5b0947184f9ea07859dfd41daf6c5c",
+      "originalBody": "\r\n- **Source phase**: Phase 3 - native tool history.\r\n- **Plan reference**: [outline-promotion-readiness](../../../archives/v2/v2.12/plans/v2.12.0-outline-promotion-readiness.md), sub-task 3.1.\r\n- **Reason**: The LM Studio and headless OpenAI clients convert coding history to the existing assistant-text plus user-role envelope format. Native Ollama history is proven locally on qwen3.5:9b and gemma4:12b; native round trips through other backends are not proven here.\r\n- **Suggested next step**: Measure a live OpenAI-compatible native round trip and resume behavior before adding that backend's native message converter. Owner: the maintainer. Support tier: future for that native-history path.\r\n\r\n- **Why still owed**: OpenAI-compatible backends still use the legacy history format, and native round trips through them are unproven.\r\n- **Next step**: Record a live LM Studio native tool round trip and a resume, then add an 'openai' shape to toolHistory.toRequestMessages.\r\n- **Migrated from**: v2.12#DF-v212-4 on 2026-10-19 (reason: user-deferred)\r\n- **Migration evidence**: triaged in `docs/releases/v2/v2.15/development/v2.15.0-gap-triage.md` (v2.15.0 T009 and T010)\r\n\r\n- **Migrated from**: v2.15.0#DF-9 on 2026-10-21 (reason: user-deferred)\r\n- **Migration evidence**: v2.15.1 recorded triage; source v2.15.0#DF-9; still owed: Optional future compatibility enhancement; v2.12 explicitly retained legacy OpenAI-compatible history.; next: Keep native OpenAI history unproven. A13 may add provider-correct conversion only after retained LM Studio round-trip/resume evidence. Legacy compatibility must continue; no live backend is assumed available here.\r\n\r\n- **Migrated from**: v2.16#DF-132 on 2026-10-29 (reason: user-deferred)\r\n- **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.\r\n\r\n",
+      "originalGate": {
+        "originalTriggerText": "Keep native OpenAI history unproven. A13 may add provider-correct conversion only after retained LM Studio round-trip/resume evidence. Legacy compatibility must continue; no live backend is assumed available here.",
+        "conditionsPreservedFromSource": [
+          "The LM Studio and headless OpenAI clients convert coding history to the existing assistant-text plus user-role envelope format. Native Ollama history is proven locally on qwen3.5:9b and gemma4:12b; native round trips through other backends are not proven here.",
+          "Measure a live OpenAI-compatible native round trip and resume behavior before adding that backend's native message converter. Owner: the maintainer. Support tier: future for that native-history path."
+        ],
+        "disposition": "Condition remains accountable and OPEN. Do not adopt an optional model/tool or change defaults solely for bookkeeping."
+      },
+      "nativeSensitivity": {
+        "sensitive": false,
+        "subsection": "Open Items",
+        "legacy": null
+      },
+      "currentFalseGateEvidence": [],
+      "carrySelected": false
+    },
+    {
+      "id": "DF-133",
+      "title": " - MiniCPM tool tags are stripped by Ollama before Nexus can parse them.",
+      "matrixClassification": "conditional-watch",
+      "frozenMapClassification": "conditional-watch",
+      "originalBodySha256": "87ee8846ad45a66a23e4d59dcc61ce25b2bf9bffad13a84ba0f51db39afbc56f",
+      "originalBody": "\r\n- **Archived record**: `docs/archive/v2/v2.4/known-gaps.md`\r\n\r\n- **Why still owed**: A runtime-boundary blocker that waits on an Ollama change; neither exit route is open on the current version.\r\n- **Next step**: On an Ollama newer than 0.32.15, re-run the recorded echo prompt (`/api/generate`, `raw: true`) and check whether `<function` survives.\r\n- **Migrated from**: v2.12#DF-1 on 2026-10-19 (reason: user-deferred)\r\n- **Migration evidence**: triaged in `docs/releases/v2/v2.15/development/v2.15.0-gap-triage.md` (v2.15.0 T009 and T010)\r\n\r\n- **Migrated from**: v2.15.0#DF-10 on 2026-10-21 (reason: user-deferred)\r\n- **Migration evidence**: v2.15.1 recorded triage; source v2.15.0#DF-10; still owed: Optional watch on an external runtime boundary; OQ-6 and the v2.4.10 raw-output evidence.; next: Preserve the exact MiniCPM re-probe trigger. Recheck actual returned tokens on a recorded runtime before proposing a parser; absent delimiters cannot be repaired by a parser test. Pair with WN-11.\r\n\r\n- **Migrated from**: v2.16#DF-133 on 2026-10-29 (reason: user-deferred)\r\n- **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.\r\n\r\n",
+      "originalGate": {
+        "originalTriggerText": "Preserve the exact MiniCPM re-probe trigger. Recheck actual returned tokens on a recorded runtime before proposing a parser; absent delimiters cannot be repaired by a parser test. Pair with WN-11.",
+        "conditionsPreservedFromSource": [],
+        "disposition": "Condition remains accountable and OPEN. Do not adopt an optional model/tool or change defaults solely for bookkeeping."
+      },
+      "nativeSensitivity": {
+        "sensitive": false,
+        "subsection": "Open Items",
+        "legacy": null
+      },
+      "currentFalseGateEvidence": [],
+      "carrySelected": false
+    },
+    {
+      "id": "WN-18",
+      "title": " - The bundled MiniCPM template has no tools section.",
+      "matrixClassification": "conditional-watch",
+      "frozenMapClassification": "conditional-watch",
+      "originalBodySha256": "00f2d01784af0ceb08e293b2dcb85071cee45542b697aa6f955918a775e979b2",
+      "originalBody": "\r\nThat template is outside this repo.\r\n\r\n- **Archived record**: `docs/archive/v2/v2.4/known-gaps.md`\r\n\r\n- **Why still owed**: The recorded exit check still fails, though the Jinja template may already open the /api/chat route; not proven here.\r\n- **Next step**: Send one /api/chat request with a `tools` array to the MiniCPM tag and check whether the tool definitions reach the prompt; fold the result into the DF-1 re-probe.\r\n- **Migrated from**: v2.12#WN-2 on 2026-10-19 (reason: user-deferred)\r\n- **Migration evidence**: triaged in `docs/releases/v2/v2.15/development/v2.15.0-gap-triage.md` (v2.15.0 T009 and T010)\r\n\r\n- **Migrated from**: v2.15.0#WN-11 on 2026-10-21 (reason: user-deferred)\r\n- **Migration evidence**: v2.15.1 recorded triage; source v2.15.0#WN-11; still owed: Optional external-template watch coupled to MiniCPM runtime hold.; next: Propose conditional carry only with DF-10's concrete runtime re-probe and existing approval coverage. Test the actual installed Ollama template/tools request; no repository-only template claim suffices.\r\n\r\n- **Migrated from**: v2.16#WN-18 on 2026-10-29 (reason: user-deferred)\r\n- **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.\r\n\r\n",
+      "originalGate": {
+        "originalTriggerText": "Propose conditional carry only with DF-10's concrete runtime re-probe and existing approval coverage. Test the actual installed Ollama template/tools request; no repository-only template claim suffices.",
+        "conditionsPreservedFromSource": [],
+        "disposition": "Condition remains accountable and OPEN. Do not adopt an optional model/tool or change defaults solely for bookkeeping."
+      },
+      "nativeSensitivity": {
+        "sensitive": false,
+        "subsection": "Open Items",
+        "legacy": null
+      },
+      "currentFalseGateEvidence": [],
+      "carrySelected": false
+    },
+    {
+      "id": "DF-140",
+      "title": " - Qwen3.8-27B is not admitted.",
+      "matrixClassification": "conditional-watch",
+      "frozenMapClassification": "conditional-watch",
+      "originalBodySha256": "fd4e4012a03927ac1d283b560af22b51f96534d8af98c532091a68b81598bd38",
+      "originalBody": "\r\n- **Archived record**: `docs/archive/v2/v2.6/known-gaps.md`\r\n\r\n- **Why still owed**: Proposed for closure at v2.15.0 triage, not accepted by the owner (T010): The decision and its reopen conditions live in the acceptance bar and are enforced by the invariant; nothing is owed until a trigger fires.\r\n- **Next step**: Accept or reject the proposed closure recorded in `docs/releases/v2/v2.15/development/v2.15.0-gap-triage.md`.\r\n- **Migrated from**: v2.12#DF-v260-4 on 2026-10-19 (reason: user-deferred)\r\n- **Migration evidence**: triaged in `docs/releases/v2/v2.15/development/v2.15.0-gap-triage.md` (v2.15.0 T009 and T010)\r\n\r\n- **Migrated from**: v2.15.0#DF-17 on 2026-10-21 (reason: user-deferred)\r\n- **Migration evidence**: v2.15.1 recorded triage; source v2.15.0#DF-17; still owed: Optional candidate/watch with an existing decline; acceptance-bar allowlist remains empty.; next: Propose owner acceptance of closing the old adoption request while preserving the live denial and reopen conditions. This records an active decision; it admits no Qwen3.8 model and supplies no fresh vendor qualification.\r\n\r\n- **Migrated from**: v2.16#DF-140 on 2026-10-29 (reason: user-deferred)\r\n- **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.\r\n\r\n",
+      "originalGate": {
+        "originalTriggerText": "Propose owner acceptance of closing the old adoption request while preserving the live denial and reopen conditions. This records an active decision; it admits no Qwen3.8 model and supplies no fresh vendor qualification.",
+        "conditionsPreservedFromSource": [],
+        "disposition": "Condition remains accountable and OPEN. Do not adopt an optional model/tool or change defaults solely for bookkeeping."
+      },
+      "nativeSensitivity": {
+        "sensitive": false,
+        "subsection": "Open Items",
+        "legacy": null
+      },
+      "currentFalseGateEvidence": [],
+      "carrySelected": false
+    },
+    {
+      "id": "DF-145",
+      "title": " - Hosted Jev, Laya 0.3.20, and Kev 0.8B, 4B, 9B, and 27B are not admitted.",
+      "matrixClassification": "conditional-watch",
+      "frozenMapClassification": "conditional-watch",
+      "originalBodySha256": "08753feb76f285236d08cc7699571bedfec0c7356ca40deeabfdf955bf592caf",
+      "originalBody": "\r\nNo catalog row.\r\n\r\n- **Archived record**: `docs/archive/v2/v2.10/known-gaps.md`\r\n\r\n- **Why still owed**: Proposed for closure at v2.15.0 triage, not accepted by the owner (T010): The decline is in the living index with its reasons and a guard test enforces it; nothing is owed.\r\n- **Next step**: Accept or reject the proposed closure recorded in `docs/releases/v2/v2.15/development/v2.15.0-gap-triage.md`.\r\n- **Migrated from**: v2.12#DF-v210-1 on 2026-10-19 (reason: user-deferred)\r\n- **Migration evidence**: triaged in `docs/releases/v2/v2.15/development/v2.15.0-gap-triage.md` (v2.15.0 T009 and T010)\r\n\r\n- **Migrated from**: v2.15.0#DF-22 on 2026-10-21 (reason: user-deferred)\r\n- **Migration evidence**: v2.15.1 recorded triage; source v2.15.0#DF-22; still owed: Historical declined hosted integration; v2.10 record and exclusion guard.; next: Propose owner acceptance of closure against the indexed decision and guard. Hosted Jev/Laya/Kev implementation is not owed by a completed local-first decline.\r\n\r\n- **Migrated from**: v2.16#DF-145 on 2026-10-29 (reason: user-deferred)\r\n- **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.\r\n\r\n",
+      "originalGate": {
+        "originalTriggerText": "Propose owner acceptance of closure against the indexed decision and guard. Hosted Jev/Laya/Kev implementation is not owed by a completed local-first decline.",
+        "conditionsPreservedFromSource": [],
+        "disposition": "Condition remains accountable and OPEN. Do not adopt an optional model/tool or change defaults solely for bookkeeping."
+      },
+      "nativeSensitivity": {
+        "sensitive": false,
+        "subsection": "Open Items",
+        "legacy": null
+      },
+      "currentFalseGateEvidence": [],
+      "carrySelected": false
+    },
+    {
+      "id": "DF-146",
+      "title": " - CLM-8B is not admitted, no catalog row.",
+      "matrixClassification": "conditional-watch",
+      "frozenMapClassification": "conditional-watch",
+      "originalBodySha256": "006364750d6a061f1a22a08dbf7a1804165c90baef4dd37f862be675c25308a9",
+      "originalBody": "\r\nIts README gives Apache-2.0 code and weights, two frozen Qwen3-8B encoders with 20M-parameter heads, ranking over a closed candidate set, and a serve path of vLLM plus `clm-serve` with no Windows instructions. It does not close DF-11. The v2.10 hosted and license grounds no longer apply to it; the runtime, single-GPU, and job-map grounds still do. The PageIndex package and PageIndex Cloud are not adopted: default models are hosted, local mode asks for an OpenAI key, and OCR and MCP are cloud-only. The local equivalent is PI-1 in the v2.11.0 plan. AIRI was re-checked through 0.12.0-beta.5 with no new adoption.\r\n\r\n- **Archived record**: `docs/archive/v2/v2.11/comparisons/v2.11.0-comparison-pageindex-airi-clm.md`\r\n\r\n- **Why still owed**: Proposed for closure at v2.15.0 triage, not accepted by the owner (T010): Recorded and indexed with the grounds that still apply, and enforced by a guard test; nothing is owed.\r\n- **Next step**: Accept or reject the proposed closure recorded in `docs/releases/v2/v2.15/development/v2.15.0-gap-triage.md`.\r\n- **Migrated from**: v2.12#DF-v211-1 on 2026-10-19 (reason: user-deferred)\r\n- **Migration evidence**: triaged in `docs/releases/v2/v2.15/development/v2.15.0-gap-triage.md` (v2.15.0 T009 and T010)\r\n\r\n- **Migrated from**: v2.15.0#DF-23 on 2026-10-21 (reason: user-deferred)\r\n- **Migration evidence**: v2.15.1 recorded triage; source v2.15.0#DF-23; still owed: Historical declined CLM/PageIndex adoption; v2.11 corrected grounds, index and guard.; next: Propose owner acceptance of closure while preserving corrected runtime/job-map grounds and original evidence. This is neither a CLM implementation nor an admission result.\r\n\r\n- **Migrated from**: v2.16#DF-146 on 2026-10-29 (reason: user-deferred)\r\n- **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.\r\n\r\n",
+      "originalGate": {
+        "originalTriggerText": "Propose owner acceptance of closure while preserving corrected runtime/job-map grounds and original evidence. This is neither a CLM implementation nor an admission result.",
+        "conditionsPreservedFromSource": [],
+        "disposition": "Condition remains accountable and OPEN. Do not adopt an optional model/tool or change defaults solely for bookkeeping."
+      },
+      "nativeSensitivity": {
+        "sensitive": false,
+        "subsection": "Open Items",
+        "legacy": null
+      },
+      "currentFalseGateEvidence": [],
+      "carrySelected": false
+    },
+    {
+      "id": "DF-148",
+      "title": " - Aleph Alpha's Kolibri-1 (released 2026-10-03, Apache-2.0, 78B total and 3.46B active parameters, about 78 GB in FP8) is not admitted, no catalog row.",
+      "matrixClassification": "conditional-watch",
+      "frozenMapClassification": "conditional-watch",
+      "originalBodySha256": "981d11c76df2bbdf7ae2026389145ecc865ba03afdff1e25ac13dd41b9782ef5",
+      "originalBody": "\r\nThe smallest community GGUF (Q3_K_S, about 3.47 bits per weight) is roughly 34 GB by arithmetic, above the 24 GB top tier. Stock Ollama, llama.cpp, and LM Studio cannot load it; the official path needs vLLM with the vendor `aleph-alpha-inference` package. The trained context is 262,144 tokens; 1M is an extrapolation. It fails gates 3, 4, and 5 of the v2.3.0 admission record. Reopen conditions: BOTH a runtime condition (an official `ollama.com/library` tag, or Kolibri support merged into a released upstream llama.cpp) AND a size condition (a first-party Kolibri variant whose quantized weights plus KV cache at the tier's context fit 24 GB, or a raised top tier in `core/registry/recommended.json`). Meeting both reopens the acceptance bar; neither admits the model. Owner: the maintainer.\r\n\r\n- **Archived record**: `docs/v2/v2.12/comparisons/v2.12.0-comparison-kolibri-1.md`\r\n\r\n- **Why still owed**: Proposed for closure at v2.15.0 triage, not accepted by the owner (T010): Recorded with explicit reopen conditions and enforced by a guard test. The guard test reads the register entry, so the entry text must stay in place when closed.\r\n- **Next step**: Accept or reject the proposed closure recorded in `docs/releases/v2/v2.15/development/v2.15.0-gap-triage.md`.\r\n- **Migrated from**: v2.12#DF-v212-1 on 2026-10-19 (reason: user-deferred)\r\n- **Migration evidence**: triaged in `docs/releases/v2/v2.15/development/v2.15.0-gap-triage.md` (v2.15.0 T009 and T010)\r\n\r\n- **Migrated from**: v2.15.0#DF-28 on 2026-10-21 (reason: user-deferred)\r\n- **Migration evidence**: v2.15.1 recorded triage; source v2.15.0#DF-28; still owed: Historical declined Kolibri adoption plus combined size/runtime reopen watch; seed guard and index.; next: Propose owner acceptance of closed-decline disposition, preserving exact original entry text, evidence and combined trigger. The original accepted task is to record/enforce the decline, not implement the model.\r\n\r\n- **Migrated from**: v2.16#DF-148 on 2026-10-29 (reason: user-deferred)\r\n- **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.\r\n\r\n",
+      "originalGate": {
+        "originalTriggerText": "Propose owner acceptance of closed-decline disposition, preserving exact original entry text, evidence and combined trigger. The original accepted task is to record/enforce the decline, not implement the model.",
+        "conditionsPreservedFromSource": [],
+        "disposition": "Condition remains accountable and OPEN. Do not adopt an optional model/tool or change defaults solely for bookkeeping."
+      },
+      "nativeSensitivity": {
+        "sensitive": false,
+        "subsection": "Open Items",
+        "legacy": null
+      },
+      "currentFalseGateEvidence": [],
+      "carrySelected": false
+    },
+    {
+      "id": "DF-150",
+      "title": " - No catalog field separates a vendor's trained context from its extrapolated maximum (comparison KOL-2).",
+      "matrixClassification": "conditional-watch-needs-living-owner",
+      "frozenMapClassification": "conditional-watch-needs-living-owner",
+      "originalBodySha256": "1ea5052268d16af60b9e465b8191f4d470509b621e30ff516fb50b36fb449832",
+      "originalBody": "\r\nSource phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adoption-kolibri-1.md`, parked gaps. Owner: the maintainer. Next step: reopen when a second model with an extrapolated context claim reaches review.\r\n\r\n- **Archived record**: `docs/v2/v2.12/comparisons/v2.12.0-comparison-kolibri-1.md`\r\n\r\n- **Why still owed**: A watch item with a trigger that only this entry and a plan carry; closing it would lose the watch.\r\n- **Next step**: Move the trigger into model-acceptance.md as an open question, then close the entry against it.\r\n- **Migrated from**: v2.12#DF-v212-3 on 2026-10-19 (reason: user-deferred)\r\n- **Migration evidence**: triaged in `docs/releases/v2/v2.15/development/v2.15.0-gap-triage.md` (v2.15.0 T009 and T010)\r\n\r\n- **Migrated from**: v2.15.0#DF-30 on 2026-10-21 (reason: user-deferred)\r\n- **Migration evidence**: v2.15.1 recorded triage; source v2.15.0#DF-30; still owed: Optional metadata watch whose trigger needs a durable living owner; seed KOL-2 scope.; next: Implement A15's living open-question transfer, then propose closure of this tracking entry against that exact retained trigger. Do not add a trained-context schema field before the second relevant model reaches review.\r\n\r\n- **Migrated from**: v2.16#DF-150 on 2026-10-29 (reason: user-deferred)\r\n- **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.\r\n\r\n",
+      "originalGate": "Second extrapolated-context model reaches review",
+      "nativeSensitivity": {
+        "sensitive": false,
+        "subsection": "Open Items",
+        "legacy": null
+      },
+      "currentFalseGateEvidence": [],
+      "carrySelected": false
+    },
+    {
+      "id": "DF-240",
+      "title": " - 3.4.P3.H -- Codegraph MCP server is in-process only; no stdio/socket transport (DF, P3)",
+      "matrixClassification": "conditional-watch",
+      "frozenMapClassification": "conditional-watch",
+      "originalBodySha256": "5c3b35b6aff1febdf80eb8ea2b31a7ebdc95d988b8c217b1956a68d5d607a41f",
+      "originalBody": "\r\n- **Source phase**: Phase 3 (sub-task 3.4)\r\n- **Plan reference**: [adoption-ecosystem-2026-05.md](../../../archive/v1/v1.2/plans/adoption-ecosystem-2026-05.md) sub-task 3.4 (\"The server runs in-process with the Node sidecar; it must not bind a network port\").\r\n- **Reason**: `CodeGraphMcpServer` implements the `McpHarnessAdapter` interface from `core/coding/McpBridge.ts` and is registered via the existing in-process harness path; it is intentionally NOT exposed via stdio or any socket, per the plan's acceptance criteria. An external MCP client (e.g. a separate IDE session) cannot reach it. This is by design and matches the privacy-by-construction stance. The DF entry exists for future cycles that may want to expose the codegraph tools to a sibling Nexus instance.\r\n- **Suggested next step**: If a future cycle needs cross-instance access (e.g. a desktop shell and a CLI both querying the same graph), expose `CodeGraphMcpServer` via `src/mcp/McpServer.ts` style stdio with a read-only-by-default allowlist mirroring `DEFAULT_MCP_EXPOSED_TOOLS`. Do not add a network listener.\r\n\r\n- **Migrated from**: v1.2#DF-3-4-P3-H on 2026-10-31 (reason: user-deferred)\r\n- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.\r\n\r\n",
+      "originalGate": "Concrete CLI/sibling crossinstance need",
+      "nativeSensitivity": {
+        "sensitive": false,
+        "subsection": "Open Items",
+        "legacy": {
+          "raw": "3.4.P3.H",
+          "name": "Codegraph MCP server is in-process only; no stdio/socket transport",
+          "kind": "DF",
+          "extra": "",
+          "priority": "3",
+          "status": ""
+        }
+      },
+      "currentFalseGateEvidence": [],
+      "carrySelected": false
+    },
+    {
+      "id": "DF-256",
+      "title": " - 6.2.P3.Y -- LSP client implements a minimal subset of LSP, not full protocol (DF, P3)",
+      "matrixClassification": "conditional-watch",
+      "frozenMapClassification": "conditional-watch",
+      "originalBodySha256": "231473ed7d30f9f706db5610fd38fd15073a314f3556786a1b5bfe7c0378b1ef",
+      "originalBody": "\r\n- **Source phase**: Phase 6 (sub-task 6.2)\r\n- **Plan reference**: Internal -- introduced by the Phase 6.2 narrow-scope decision.\r\n- **Reason**: `LspClient` issues `initialize` -> `initialized` (notification) -> `textDocument/didOpen` -> `textDocument/definition` or `textDocument/references` -> `shutdown` / `exit` at teardown. It does NOT support: text-document version sync, code completion, diagnostics subscription, workspace symbols, semantic tokens, or any LSP server-to-client request. The two MCP tools listed in the plan are the only public surface. If a downstream feature needs broader LSP coverage (e.g. \"show diagnostics inline\"), the client will need substantial expansion (request routing, server-initiated `window/showMessage` handling, document version tracking).\r\n- **Suggested next step**: Stage broader LSP coverage as a separate phase when the requirement materializes. The JSON-RPC framing + child-process management at the heart of `LspClient` is already factored; new request types are additive.\r\n\r\n- **Migrated from**: v1.2#DF-6-2-P3-Y on 2026-10-31 (reason: user-deferred)\r\n- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.\r\n\r\n",
+      "originalGate": "Accepted downstream broader LSP feature",
+      "nativeSensitivity": {
+        "sensitive": false,
+        "subsection": "Open Items",
+        "legacy": {
+          "raw": "6.2.P3.Y",
+          "name": "LSP client implements a minimal subset of LSP, not full protocol",
+          "kind": "DF",
+          "extra": "",
+          "priority": "3",
+          "status": ""
+        }
+      },
+      "currentFalseGateEvidence": [],
+      "carrySelected": false
+    },
+    {
+      "id": "DF-262",
+      "title": " - T013.P3.D -- Content-similarity detection is O(N^2); MinHash/LSH deferred (DF, P3)",
+      "matrixClassification": "conditional-watch",
+      "frozenMapClassification": "conditional-watch",
+      "originalBodySha256": "be9c5acfdf77d6d3edba761b4eab000a8f92fd51dea6b3f52bc851be046ebc86",
+      "originalBody": "\r\n- **Source phase**: adoption-skill-cleaner Phase 4 (T011 / T013)\r\n- **Plan reference**: [plans/adoption-skill-cleaner.md](../../../archive/v1/v1.3/plans/adoption-skill-cleaner.md) Phase 4 sub-task T011 (implementation note)\r\n- **Reason**: `findSimilarPairs` compares every skill pair (`~N^2/2`). For the current catalog (16 builtin here; ~213 on a full Nexus-Hub sync) this is well under ~22,700 comparisons and runs in milliseconds, so no indexing is warranted yet. The plan explicitly defers a MinHash / LSH pre-filter until catalog size roughly doubles.\r\n- **Suggested next step**: Capture the similarity-detection runtime separately in the Phase 7 benchmark (T020); if it becomes the cost driver as the catalog grows, add a MinHash band pre-filter before the exact Jaccard pass.\r\n- **Phase 7 update (2026-05-29)**: T020 captured the isolated similarity runtime in [benchmarks/skills-audit-2026-05-28.md](../../../archive/v1/v1.3/benchmarks/skills-audit-2026-05-28.md) (4.4ms median over 120 comparisons on the 16-skill builtin catalog). The suggested measurement is now done; the item **stays open** because the MinHash/LSH pre-filter itself is not implemented (deferred until the catalog roughly doubles past the ~213-skill scale). A future cycle reruns the benchmark on the full catalog and decides.\r\n\r\n- **Migrated from**: v1.3#DF-T013-P3-D on 2026-10-31 (reason: user-deferred)\r\n- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.\r\n\r\n",
+      "originalGate": {
+        "originalTriggerText": "Capture the similarity-detection runtime separately in the Phase 7 benchmark (T020); if it becomes the cost driver as the catalog grows, add a MinHash band pre-filter before the exact Jaccard pass.",
+        "conditionsPreservedFromSource": [
+          "`findSimilarPairs` compares every skill pair (`~N^2/2`). For the current catalog (16 builtin here; ~213 on a full Nexus-Hub sync) this is well under ~22,700 comparisons and runs in milliseconds, so no indexing is warranted yet. The plan explicitly defers a MinHash / LSH pre-filter until catalog size roughly doubles.",
+          "Capture the similarity-detection runtime separately in the Phase 7 benchmark (T020); if it becomes the cost driver as the catalog grows, add a MinHash band pre-filter before the exact Jaccard pass."
+        ],
+        "disposition": "Condition remains accountable and OPEN. Do not adopt an optional model/tool or change defaults solely for bookkeeping."
+      },
+      "nativeSensitivity": {
+        "sensitive": false,
+        "subsection": "Open Items",
+        "legacy": {
+          "raw": "T013.P3.D",
+          "name": "Content-similarity detection is O(N^2); MinHash/LSH deferred",
+          "kind": "DF",
+          "extra": "",
+          "priority": "3",
+          "status": ""
+        }
+      },
+      "currentFalseGateEvidence": [],
+      "carrySelected": false
+    },
+    {
+      "id": "DF-264",
+      "title": " - Bolt 74B-A9B not measured for the 24 GB MoE worker job",
+      "matrixClassification": "conditional-watch",
+      "frozenMapClassification": "conditional-watch",
+      "originalBodySha256": "5a95a9e52caa3254801b37c12dc794d95b6e146eeb674a3e7ca00edbd4d66565",
+      "originalBody": "\r\n- **Source phase**: v2.16.0 Phase 1, T003 (planned follow-on record, not an implementation of the 24 GB trial).\r\n- **Plan reference**: [v2.16.0 model trial](../../../archives/v2/v2.16/plans/v2.16.0-adoption-humanizer-handwired-nemotron-deepseek.md), T003.\r\n- **Reason**: The seeding comparison records the official `nemotron-3.5-bolt:74b-a9b` artifact at 25 GB with vision, tools, and thinking. Its candidate seat is the 24 GB MoE worker job held by `nemotron-lightning:30b-a3b`. The reference host has 16 GB VRAM, so the required paired golden-task A/B cannot be measured here. No model admission or capability claim is made.\r\n- **Owner**: Maintainer with a 24 GB host.\r\n- **Suggested next step**: Run the v2.14-style A/B on a 24 GB host, recording RAM spill and the parser recovering tool calls. On a measured win, move the job and mark `nemotron-lightning:30b-a3b` a removal candidate.\r\n- **Scope disposition**: The owner-approved plan deliberately records this follow-on; the full-run approval carries it forward without pretending the missing hardware trial ran. The plan's provisional DF-1 maps to DF-151 because inherited DF-1 already exists.\r\n\r\n- **Migrated from**: v2.16#DF-151 on 2026-10-31 (reason: user-deferred)\r\n- **Migration evidence**: No admitted golden slots under signed E-3 HOLD; approved follow-on carry to v2.17.0.\r\n\r\n",
+      "originalGate": {
+        "originalTriggerText": "Run the v2.14-style A/B on a 24 GB host, recording RAM spill and the parser recovering tool calls. On a measured win, move the job and mark `nemotron-lightning:30b-a3b` a removal candidate.",
+        "conditionsPreservedFromSource": [
+          "The seeding comparison records the official `nemotron-3.5-bolt:74b-a9b` artifact at 25 GB with vision, tools, and thinking. Its candidate seat is the 24 GB MoE worker job held by `nemotron-lightning:30b-a3b`. The reference host has 16 GB VRAM, so the required paired golden-task A/B cannot be measured here. No model admission or capability claim is made.",
+          "Run the v2.14-style A/B on a 24 GB host, recording RAM spill and the parser recovering tool calls. On a measured win, move the job and mark `nemotron-lightning:30b-a3b` a removal candidate."
+        ],
+        "disposition": "Condition remains accountable and OPEN. Do not adopt an optional model/tool or change defaults solely for bookkeeping.",
+        "specificHardware": "Actual24GB-tier seat and original paired golden protocol; current16GB host only."
+      },
+      "nativeSensitivity": {
+        "sensitive": false,
+        "subsection": "Open Items",
+        "legacy": null
+      },
+      "currentFalseGateEvidence": [],
+      "carrySelected": false
+    }
+  ],
+  "excludedSensitiveCandidates": [
+    {
+      "id": "NI-4",
+      "title": " - 4.P1.V -- HTML5 drag-drop instead of `@dnd-kit/core` for the folder tree (NI, P1)",
+      "matrixClassification": "conditional-watch",
+      "frozenMapClassification": "conditional-watch",
+      "originalBodySha256": "b47897beb7f3d451b71a6afad5c60e91b3df4922da10b3cdb080a1d2d1f25e8e",
+      "originalBody": "\r\n- **Source phase**: Phase 4 (4.3)\r\n- **Plan reference**: [phase-04-chat-module.md](../../../archive/v1/v1.0/plans/phase-04-chat-module.md) sub-task 4.3 (\"Use `@dnd-kit/core` for drag-drop\").\r\n- **Reason**: The `<FolderTree>` ships drag-drop via the native HTML5 `dragstart` / `dragover` / `drop` events instead of `@dnd-kit/core`. The plan called for `@dnd-kit/core` explicitly; native dnd was chosen to avoid (a) a new third-party dependency in the v1.0.0 cycle, (b) the `@dnd-kit` testing-utility setup cost, and (c) one extra cold-start cost in the Vite bundle. Native HTML5 dnd is sufficient for folder-into-folder and chat-into-folder moves; the FolderTree refuses cycles at the store layer. The component is structured so the dnd surface is contained in a few handlers and a follow-on swap to `@dnd-kit/core` does not need to reshape the FolderTree internals -- it only re-implements the four `handleDragStart` / `handleDragOver` / `handleDrop` / `dragSourceRef` paths.\r\n- **Suggested next step**: When a future phase adds another drag-drop surface (Image Studio canvas in Phase 6 or Video Lab timeline in Phase 7), evaluate `@dnd-kit/core` against the in-place HTML5 path; if the new surface needs it, swap the FolderTree implementation in the same commit so the dependency cost is amortised.\r\n\r\n- **Migrated from**: v1.0#NI-4-P1-V on 2026-10-31 (reason: user-deferred)\r\n- **Migration evidence**: Unresolved historical obligation; explicitly carried by the signed v2.16 supplement with original body and priority retained.\r\n\r\n",
+      "originalGate": "New DnD surface requires richer interaction",
+      "nativeSensitivity": {
+        "sensitive": true,
+        "subsection": "Open Items",
+        "legacy": {
+          "raw": "4.P1.V",
+          "name": "HTML5 drag-drop instead of `@dnd-kit/core` for the folder tree",
+          "kind": "NI",
+          "extra": "",
+          "priority": "1",
+          "status": ""
+        }
+      },
+      "currentFalseGateEvidence": [],
+      "carrySelected": false,
+      "reason": "Installed GapItem.sensitive identifies legacy 4.P1.V priority 1. Native schema-1 page drops named; this proposal does not carry or waive it."
+    }
+  ],
+  "excludedOtherRequirementIds": [
+    "DF-2",
+    "DF-3",
+    "DF-4",
+    "DF-6",
+    "DF-7",
+    "DF-8",
+    "DF-12",
+    "DF-14",
+    "DF-17",
+    "DF-18",
+    "DF-23",
+    "DF-24",
+    "DF-26",
+    "DF-28",
+    "DF-29",
+    "DF-30",
+    "DF-31",
+    "DF-33",
+    "DF-34",
+    "DF-35",
+    "DF-36",
+    "DF-40",
+    "DF-41",
+    "DF-42",
+    "DF-44",
+    "DF-45",
+    "MT-1",
+    "DF-46",
+    "DF-47",
+    "DF-48",
+    "WN-1",
+    "DF-49",
+    "QG-1",
+    "QG-2",
+    "BG-1",
+    "MT-2",
+    "DF-50",
+    "DF-51",
+    "DF-52",
+    "DF-53",
+    "DF-54",
+    "DF-55",
+    "DF-56",
+    "DF-57",
+    "DF-58",
+    "DF-59",
+    "WN-2",
+    "WN-3",
+    "DF-60",
+    "DF-61",
+    "DF-62",
+    "DF-63",
+    "DF-64",
+    "DF-65",
+    "DF-66",
+    "DF-67",
+    "DF-68",
+    "DF-69",
+    "DF-70",
+    "DF-71",
+    "DF-72",
+    "DF-73",
+    "DF-74",
+    "DF-75",
+    "DF-76",
+    "DF-77",
+    "DF-78",
+    "DF-79",
+    "DF-80",
+    "DF-81",
+    "DF-82",
+    "DF-83",
+    "DF-84",
+    "DF-85",
+    "DF-86",
+    "DF-87",
+    "DF-88",
+    "DF-89",
+    "DF-90",
+    "MT-3",
+    "MT-4",
+    "MT-5",
+    "DF-91",
+    "WN-4",
+    "WN-5",
+    "MT-6",
+    "DF-92",
+    "DF-93",
+    "MT-7",
+    "DF-94",
+    "DF-95",
+    "DF-96",
+    "DF-97",
+    "DF-98",
+    "DF-99",
+    "WN-6",
+    "DF-100",
+    "DF-101",
+    "DF-102",
+    "DF-103",
+    "DF-104",
+    "DF-105",
+    "DF-106",
+    "DF-107",
+    "DF-108",
+    "MT-8",
+    "MT-9",
+    "MT-10",
+    "MT-11",
+    "MT-12",
+    "MT-13",
+    "QG-3",
+    "MT-14",
+    "MT-15",
+    "MT-16",
+    "MT-17",
+    "MT-18",
+    "MT-19",
+    "MT-20",
+    "MT-21",
+    "MT-22",
+    "MT-23",
+    "MT-24",
+    "MT-25",
+    "MT-26",
+    "DF-109",
+    "DF-110",
+    "DF-111",
+    "DF-112",
+    "DF-113",
+    "QG-4",
+    "QG-5",
+    "DF-114",
+    "DF-115",
+    "QG-7",
+    "NI-1",
+    "MT-27",
+    "DF-116",
+    "BG-2",
+    "BG-3",
+    "QG-8",
+    "QG-9",
+    "DF-117",
+    "DF-118",
+    "BG-4",
+    "MT-28",
+    "BG-5",
+    "BG-6",
+    "MT-29",
+    "MT-30",
+    "MT-31",
+    "MT-32",
+    "MT-33",
+    "MT-34",
+    "MT-35",
+    "DF-119",
+    "DF-120",
+    "DF-121",
+    "DF-122",
+    "MT-36",
+    "DF-123",
+    "MT-37",
+    "MT-38",
+    "MT-39",
+    "MT-40",
+    "MT-41",
+    "MT-42",
+    "MT-43",
+    "WN-7",
+    "MT-44",
+    "MT-45",
+    "WN-8",
+    "DF-124",
+    "DF-125",
+    "WN-9",
+    "DF-126",
+    "DF-127",
+    "WN-10",
+    "WN-11",
+    "WN-12",
+    "WN-13",
+    "WN-14",
+    "DF-128",
+    "QG-10",
+    "WN-15",
+    "WN-16",
+    "WN-17",
+    "QG-11",
+    "BG-7",
+    "DF-134",
+    "DF-135",
+    "DF-136",
+    "MT-46",
+    "QG-12",
+    "QG-13",
+    "DF-137",
+    "QG-14",
+    "DF-138",
+    "DF-139",
+    "DF-141",
+    "DF-142",
+    "WN-19",
+    "QG-15",
+    "QG-16",
+    "QG-17",
+    "QG-18",
+    "DF-143",
+    "DF-144",
+    "DF-147",
+    "WN-20",
+    "WN-21",
+    "DF-149",
+    "QG-19",
+    "BG-8",
+    "BG-9",
+    "DF-151",
+    "DF-152",
+    "NI-3",
+    "DF-153",
+    "DF-154",
+    "DF-155",
+    "DF-156",
+    "DF-157",
+    "DF-158",
+    "DF-159",
+    "DF-160",
+    "DF-161",
+    "DF-162",
+    "DF-163",
+    "DF-164",
+    "DF-165",
+    "DF-166",
+    "DF-167",
+    "DF-168",
+    "NI-4",
+    "DF-169",
+    "DF-170",
+    "DF-171",
+    "DF-172",
+    "DF-173",
+    "NI-5",
+    "DF-174",
+    "DF-175",
+    "DF-176",
+    "DF-177",
+    "DF-178",
+    "DF-179",
+    "NI-6",
+    "DF-180",
+    "MT-47",
+    "DF-181",
+    "DF-182",
+    "DF-183",
+    "NI-7",
+    "DF-184",
+    "NI-8",
+    "DF-185",
+    "DF-186",
+    "DF-187",
+    "DF-188",
+    "NI-9",
+    "DF-189",
+    "WN-22",
+    "DF-190",
+    "DF-191",
+    "DF-192",
+    "DF-193",
+    "NI-10",
+    "DF-194",
+    "MT-48",
+    "DF-195",
+    "DF-196",
+    "NI-11",
+    "DF-197",
+    "DF-198",
+    "DF-199",
+    "DF-200",
+    "DF-201",
+    "DF-202",
+    "DF-203",
+    "DF-204",
+    "DF-205",
+    "DF-206",
+    "DF-207",
+    "DF-208",
+    "MT-49",
+    "DF-209",
+    "DF-210",
+    "NI-12",
+    "DF-211",
+    "DF-212",
+    "DF-213",
+    "DF-214",
+    "DF-215",
+    "DF-216",
+    "DF-217",
+    "DF-218",
+    "DF-219",
+    "DF-220",
+    "DF-221",
+    "DF-222",
+    "DF-223",
+    "DF-224",
+    "DF-225",
+    "DF-226",
+    "DF-227",
+    "DF-228",
+    "DF-229",
+    "DF-230",
+    "DF-231",
+    "MT-50",
+    "NI-13",
+    "DF-232",
+    "NI-14",
+    "DF-233",
+    "DF-234",
+    "MT-51",
+    "DF-235",
+    "WN-23",
+    "DF-236",
+    "DF-237",
+    "DF-238",
+    "DF-239",
+    "DF-241",
+    "DF-242",
+    "DF-243",
+    "DF-244",
+    "MT-52",
+    "DF-245",
+    "DF-246",
+    "DF-247",
+    "DF-248",
+    "DF-249",
+    "WN-24",
+    "DF-250",
+    "DF-251",
+    "DF-252",
+    "DF-253",
+    "DF-254",
+    "DF-255",
+    "DF-257",
+    "DF-258",
+    "DF-259",
+    "DF-260",
+    "BG-10",
+    "WN-25",
+    "DF-261",
+    "DF-263",
+    "BG-11",
+    "BG-12",
+    "BG-13",
+    "BG-14"
+  ],
+  "explicitlyExcludedStudioPrerequisiteIds": [
+    "DF-30",
+    "DF-31",
+    "DF-40",
+    "WN-1",
+    "MT-2",
+    "DF-50",
+    "DF-60",
+    "DF-68",
+    "DF-74",
+    "DF-127",
+    "DF-143",
+    "DF-144",
+    "NI-3",
+    "MT-47",
+    "DF-192",
+    "DF-201"
+  ],
+  "selectedCarryIds": [],
+  "migrationsPerformed": 0
+}

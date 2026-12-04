@@ -7,7 +7,7 @@
  * binds the loopback listener so `nexus session` works without enabling `/v1`.
  *
  * Resolution order, highest precedence first:
- *   1. the `SettingsStore` (`~/.nexus/settings.json`, written by the desktop
+ *   1. the `SettingsStore` (`~/.nexus/settings.sqlite`, written by the desktop
  *      Settings > Local API server section over the `serving.*` IPC), then
  *   2. `NEXUS_SERVING_*` environment variables (the existing sidecar override
  *      convention -- see `NEXUS_DIFFUSION_INMEMORY`, `NEXUS_CATALOG_PATH`), then
@@ -95,25 +95,25 @@ export async function resolveServingConfig(
   const env = opts.env ?? process.env;
   const gen = opts.generateToken ?? generateServingToken;
 
-  const storedEnabled = await settings.get<boolean>(SERVING_KEYS.enabled);
+  const storedEnabled = await settings.get(SERVING_KEYS.enabled);
   const enabled =
     typeof storedEnabled === "boolean"
       ? storedEnabled
       : (envFlag(env.NEXUS_SERVING_ENABLED) ?? false);
 
   const host =
-    nonEmpty(await settings.get<string>(SERVING_KEYS.host)) ??
+    nonEmpty(await settings.get(SERVING_KEYS.host)) ??
     nonEmpty(env.NEXUS_SERVING_HOST) ??
     DEFAULT_SERVING_HOST;
 
-  const storedPort = await settings.get<number>(SERVING_KEYS.port);
+  const storedPort = await settings.get(SERVING_KEYS.port);
   const port =
     typeof storedPort === "number" && Number.isInteger(storedPort) && storedPort > 0
       ? storedPort
       : (envPort(env.NEXUS_SERVING_PORT) ?? DEFAULT_SERVING_PORT);
 
   const configuredToken =
-    nonEmpty(await settings.get<string>(SERVING_KEYS.token)) ??
+    nonEmpty(await settings.get(SERVING_KEYS.token)) ??
     nonEmpty(env.NEXUS_SERVING_TOKEN);
 
   let token = configuredToken;

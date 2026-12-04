@@ -1,36 +1,36 @@
+import type { ModelPinRegistry } from "../../core/registry/ModelPinRegistry.js";
 import * as vscode from "vscode";
 import type { ConversationManager } from "../../modules/coding/chat/ConversationManager.js";
 import type { PlanMode } from "../../modules/coding/chat/PlanMode.js";
 import type { PromptBuilder } from "../../modules/coding/chat/PromptBuilder.js";
 import type { McpManager } from "../../modules/coding/mcp/McpManager.js";
-import type { McpServer } from "../../modules/coding/mcp/McpServer.js";
 import type { ChatController } from "./ChatController.js";
 import { ChatWebviewHost } from "./ChatWebviewHost.js";
 import type { ChatMessageRouter } from "./ChatMessageRouter.js";
 import type { ChatStatusReporter } from "./ChatStatusReporter.js";
 import type { ToolActivationContext } from "./ToolActivationContext.js";
-import { bootstrapChatPanel } from "./ChatPanelBootstrap.js";
-import type { ChatHistoryStore } from "../storage/ChatHistoryStore.js";
-import type { MemorySubsystem } from "../storage/MemorySubsystem.js";
-import type { MemoryStore } from "../storage/MemoryStore.js";
-import type { MemoryFiles } from "../storage/MemoryFiles.js";
-import type { ToolOutputCache } from "../storage/ToolOutputCache.js";
-import type { WebResponseCache } from "../tools/handlers/webCache.js";
+import { bootstrapChatPanel, type SharedChatServices } from "./ChatPanelBootstrap.js";
+import type { ChatHistoryStore } from "../../modules/coding/storage/ChatHistoryStore.js";
+import type { MemorySubsystem } from "../../modules/coding/storage/MemorySubsystem.js";
+import type { MemoryStore } from "../../modules/coding/storage/MemoryStore.js";
+import type { MemoryFiles } from "../../modules/coding/storage/MemoryFiles.js";
+import type { ToolOutputCache } from "../../modules/coding/storage/ToolOutputCache.js";
+import type { WebResponseCache } from "../../modules/coding/tools/handlers/webCache.js";
 import type { OperationLog } from "../../modules/coding/observability/OperationLog.js";
 import {
   getSettings,
   type GemmaCodeSettings,
 } from "../../modules/coding/config/settings.js";
-import type { DynamicToolMetadata } from "../tools/ToolCatalog.js";
+import type { DynamicToolMetadata } from "../../modules/coding/tools/ToolCatalog.js";
 import type { HardwareTierConfig } from "../../modules/coding/config/HardwareTier.types.js";
 import {
   BudgetMiddleware,
   createSessionBudget,
-} from "../tools/BudgetMiddleware.js";
-import type { AgentLoop } from "../tools/AgentLoop.js";
-import type { ToolRegistry } from "../tools/ToolRegistry.js";
+} from "../../modules/coding/tools/BudgetMiddleware.js";
+import type { AgentLoop } from "../../modules/coding/tools/AgentLoop.js";
+import type { ToolRegistry } from "../../modules/coding/tools/ToolRegistry.js";
 import type { NexusCodingRuntime } from "../../modules/coding/runtime/NexusCodingRuntime.js";
-import type { EditMode } from "../tools/types.js";
+import type { EditMode } from "../../modules/coding/tools/types.js";
 import type {
   WebviewToExtensionMessage,
   ExtensionToWebviewMessage,
@@ -78,7 +78,8 @@ export class NexusCodingPanel implements vscode.WebviewViewProvider {
   private readonly _agentLoop: AgentLoop;
   private readonly _registry: ToolRegistry;
   private readonly _mcpManager: McpManager | null;
-  private readonly _mcpServer: McpServer | null;
+  private readonly _shared: SharedChatServices;
+  private readonly _ownsShared: boolean;
   private readonly _skillLoaderStop: () => void;
 
   private _currentEditMode: EditMode;
@@ -99,6 +100,10 @@ export class NexusCodingPanel implements vscode.WebviewViewProvider {
     runtime: NexusCodingRuntime,
     globalStorageUri?: vscode.Uri,
     workspaceState?: vscode.Memento,
+    /** v2.17.0 T051 (DF-174): keep-alive for every coding inference. */
+    modelPins?: ModelPinRegistry,
+    /** v2.17.0 T132: window-wide services from the first tab; absent, this panel creates and owns them. */
+    shared?: SharedChatServices,
   ) {
     const settings = this._getSettings();
     this._currentEditMode = settings.editMode;
@@ -116,6 +121,8 @@ export class NexusCodingPanel implements vscode.WebviewViewProvider {
       globalStorageUri,
       workspaceState,
       hostPostMessage,
+      ...(modelPins ? { modelPins } : {}),
+      ...(shared ? { shared } : {}),
       hooks: {
         getSettings: () => this._getSettings(),
         invalidateSettingsCache: () => {
@@ -154,8 +161,13 @@ export class NexusCodingPanel implements vscode.WebviewViewProvider {
     this._controller = bootstrapped.controller;
     this._messageRouter = bootstrapped.messageRouter;
     this._mcpManager = bootstrapped.mcpManager;
-    this._mcpServer = bootstrapped.mcpServer;
-    this._skillLoaderStop = () => bootstrapped.skillLoader.stopWatching();
+    this._shared = bootstrapped.shared;
+    this._ownsShared = bootstrapped.ownsShared;
+    // v2.17.0 T132: a tab releases its own session hooks; the shared watchers,
+    // curator and stores stop only with the owner of the shared services.
+    this._skillLoaderStop = () => {
+      for (const hook of bootstrapped.lifecycleHooks) hook.dispose();
+    };
 
     this._host = new ChatWebviewHost(
       extensionUri,
@@ -310,9 +322,31 @@ export class NexusCodingPanel implements vscode.WebviewViewProvider {
     return this._memoryStore;
   }
 
+  /** v2.17.0 T132: the window-wide services, for opening further tabs. */
+  getShared(): SharedChatServices {
+    return this._shared;
+  }
+
+  /** v2.17.0 T133: the stored session this tab is bound to. */
+  get sessionId(): string | null {
+    return this._manager.sessionId;
+  }
+
+  /** v2.17.0 T133: stop this tab's running turn (used when its tab closes). */
+  cancelInFlight(): void {
+    this._controller.cancelInFlight();
+  }
+
   /** Load a saved session by ID. */
   loadSession(sessionId: string): void {
     if (!this._store) return;
+    // v2.17.0 T133: bind to the stored session itself, so its tab keeps the
+    // same id; the copy-into-a-new-session path remains the fallback.
+    if (this._manager.loadSession(sessionId)) {
+      this._statusReporter.postHistory();
+      this._statusReporter.postTokenCount();
+      return;
+    }
     const session = this._store.getSession(sessionId);
     if (!session) return;
     this._manager.clearHistory();
@@ -336,17 +370,13 @@ export class NexusCodingPanel implements vscode.WebviewViewProvider {
   }
 
   dispose(): void {
+    this._controller.cancelInFlight();
     this._manager.dispose();
     this._skillLoaderStop();
-    this._store?.close();
-    // MemoryStore, EpisodicMemory, and GraphMemory share a single Database
-    // owned by MemorySubsystem. One close() is sufficient.
-    this._memorySubsystem.close();
-    this._toolOutputCache?.close();
-    this._webResponseCache?.close();
-    this._operationLog?.close();
     this._mcpManager?.dispose();
-    void this._mcpServer?.stop();
+    // v2.17.0 T132: stores, memory, caches, watchers and the stdio MCP server
+    // belong to the window; only their owner closes them.
+    if (this._ownsShared) this._shared.dispose();
     this._settingsChangeDisposable?.dispose();
     this._settingsChangeDisposable = null;
     this._outputChannel?.dispose();

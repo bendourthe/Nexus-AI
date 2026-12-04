@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { PromptBuilder } from "../../../modules/coding/chat/PromptBuilder.js";
-import { TOOL_CATALOG } from "../../../src/tools/ToolCatalog.js";
+import { TOOL_CATALOG } from "../../../modules/coding/tools/ToolCatalog.js";
 import type { PromptContext } from "../../../modules/coding/chat/PromptBuilder.types.js";
 
 /**
@@ -54,7 +54,7 @@ describe("PromptBuilder locked prefix", () => {
         memoryContext: "## Recalled Memories\n- one",
       }),
     );
-    const identityIdx = result.indexOf("Gemma Code");
+    const identityIdx = result.indexOf("You are Nexus");
     const toolIdx = result.indexOf("<|tool>");
     const planIdx = result.indexOf("PLAN MODE");
     const memoryIdx = result.indexOf("Recalled Memories");

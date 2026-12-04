@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-12T19:21:57.339318Z",
+  "task": "T047",
+  "requirements": [
+    "DF-80",
+    "DF-81",
+    "DF-191"
+  ],
+  "supportTier": "internal-compatible",
+  "localConstruction": "PASS for the scoped production contract: all three platform builders pack the snapshot pinned to the versions.lock.json Nexus-Hub release and verify the release archive's real sha256; the sidecar extractor handles PAX/GNU long names, verifies header checksums, refuses links, sparse and unknown entries, absolute paths and tar-slip, requires a real digest and restores the previous catalog on a failed swap; the Ollama pins are real release assets with no zero-skip.",
+  "source": {
+    "branch": "codex/v217-local-agent-completion",
+    "baseHead": "bb6b660bf71cf04d8eacf33b506d9a5d5c9ce18f",
+    "uncommitted": true,
+    "files": {
+      "desktop/sidecar/src/cli/hubCatalogCli.ts": "da1023ea9b6a4311306d04df8df268c7d2db6d19eaec67a8b19a1cc0438cc63d",
+      "scripts/installer/build/build-hub-snapshot.py": "7e7d27b9fb448bc694972ca64acd9740779a189596106cf5f9f7df4b58554224",
+      "scripts/installer/build/fetch-payload.py": "35967d5bb77d6e697cf949e2f4b3914a42c1087dc0890971a3665b730f8eec39",
+      "scripts/installer/build/versions.lock.json": "32a70b8d96c8d3051648c596682b0e58f3c6fcee5bb0b72c732933627356f599",
+      "scripts/installer/build/build-windows.ps1": "1e29bd11548bc6a69218c7cccf6a27bb2e6c5a81ba3db45410a98ba878a1f494",
+      "scripts/installer/build/build-linux.sh": "bf3d7fbca38701489fc97143b102b7b53578f570c8c8b3e70e0acb9a141e382d",
+      "scripts/installer/build/build-macos.sh": "b59179261ab486d2e8ccc7cc73c0bdb507893222ae195a26c9141ae67dc8f468",
+      "scripts/installer/src/nexus_installer/engine/ollama_linux_provisioner.py": "c6344e2d3402ff6919161b3fb34123ab7e16c5582bf2eeb7a0ee2575833e37ca",
+      "desktop/tests/hub-snapshot-extract.test.ts": "a6629c13e6cc61fca93daef29837842445478faa7e5e513c85627c4ad3efb5f9",
+      "scripts/installer/tests/test_build_hub_snapshot.py": "c3b7c9607abc4ef6cb0eb02e9bf77f06ff4d829ef5c8dd87ea65491282fff0a8",
+      "scripts/installer/tests/test_fetch_payload_script.py": "7a8d03b2f4927b258b125fe3fdb8a083f1d43d075f035403bcd4e29fa3471150",
+      "scripts/installer/tests/test_ollama_linux_binary_payload.py": "de389f7f55d2ac76022597221536e9761bd3769d451b391faaa4e0dfbe05bb31"
+    }
+  },
+  "pins": {
+    "nexus_hub": {
+      "tag": "v4.14.8",
+      "archiveSha256": "42a1e80d1288fdbef0163b3b329e545ef38db7eeaa6cb965220f33f1742ca3d4",
+      "verifiedBy": "build-hub-snapshot.py --pin --verify-archive downloaded the archive and matched the pin"
+    },
+    "ollama": {
+      "version": "v0.3.6 (unchanged)",
+      "win-x64": "OllamaSetup.exe 8b832b4c... (from the release's published sha256sum.txt)",
+      "mac-arm64": "Ollama-darwin.zip 4a2a4ca7... (published sha256sum.txt)",
+      "linux-x64": "ollama-linux-amd64 775e0652... (published sha256sum.txt); the previous pin pointed at ollama-linux-amd64.tgz, which v0.3.6 never published (HTTP 404), so the offline Linux path could never fetch"
+    }
+  },
+  "qualification": {
+    "DF-80": [
+      "1 all builders invoke the packer: build-windows.ps1, build-linux.sh and build-macos.sh run build-hub-snapshot.py with --pin --verify-archive",
+      "2 actual archive/manifest nonzero hash: the real v4.14.8 catalog packed to a 3953 KB archive with sha256 8c5595aa..., recorded with pinnedTag v4.14.8",
+      "3 disconnected fresh install: the sidecar extracted that snapshot into an empty home with no network and /handoff ran from it (1576 files, tag 4.14.8)",
+      "4 absent pack cannot claim the guarantee: a refused pack clears the snapshot and the installer reports it will sync; extraction refuses a missing or zero digest"
+    ],
+    "DF-81": [
+      "1 generated snapshot round-trips: all 1576 files byte-identical after extraction, longest path 125 bytes",
+      "2 symlink and hardlink refused; GNU L and PAX path long names kept intact; sparse (S) and other types (FIFO) refused; the builder refuses links in the source catalog and writes PAX",
+      "3 tar-slip (../) and absolute paths denied; header checksum and truncation detected",
+      "4 atomic interrupted writes: a truncated archive left the previous catalog untouched; a failed swap restores it; the builder's archive and manifest are both written atomically"
+    ],
+    "DF-191": [
+      "1 pins tied to release assets (above)",
+      "2 corrupt mismatch fails: fetch-payload raises on a real-pin mismatch; the builder fails when the pinned archive does not match",
+      "3 the actual v4.14.8 archive matched its manifest pin",
+      "4 no legacy zero-skip for Ollama or the Hub: a zero pin is a build error in fetch-payload and in the builder",
+      "5 build assertion: tests assert the repository lock has real Ollama and Hub pins"
+    ]
+  },
+  "inspectionFindings": [
+    "Defect: the snapshot extractor silently skipped symlink, hardlink, sparse and unknown entries, ignored PAX and GNU long-name records, and did not check header checksums.",
+    "Defect: extraction ran without verification when no digest was passed, despite its comment.",
+    "Defect: a failed final rename after moving the catalog aside left no catalog.",
+    "Defect: the builder packed whatever catalog the build host had synced, with no pin, packed links, and wrote the manifest non-atomically.",
+    "Defect: all Ollama pins were zero placeholders and fetch-payload skipped verification for them; the Linux pin named a non-existent asset."
+  ],
+  "tests": {
+    "extractor": "desktop/tests/hub-snapshot-extract.test.ts 13 passed (12 crafted + 1 live round trip)",
+    "installer": "scripts/installer pytest: test_build_hub_snapshot, test_fetch_payload_script, test_ollama_linux_binary_payload, test_hub_catalog_provisioner, test_packaging -- 87 passed; ruff clean",
+    "typecheck": "desktop typecheck clean"
+  },
+  "open": [
+    "Other zero pins in versions.lock.json (SANA/DC-AE/MiniLM weights, Python, CUDA, ffmpeg) are outside DF-191 and keep the documented placeholder skip; ffmpeg's BtbN 'latest' URL is mutable and cannot be pinned as is. Recorded for follow-up.",
+    "An installed-build offline install on a clean machine is part of the Phase 9 installed qualification."
+  ]
+}

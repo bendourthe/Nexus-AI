@@ -243,6 +243,11 @@
       "reason": "shared transport or local control with no feature-inventory id"
     },
     {
+      "command": "data.restoreStatus",
+      "exempt": true,
+      "reason": "shared transport or local control with no feature-inventory id"
+    },
+    {
       "command": "diffusion.health",
       "exempt": true,
       "reason": "readiness or health probe with no user-facing capability"
@@ -652,6 +657,102 @@
     },
     {
       "command": "video.video2xPath.set",
+      "feature": "f004"
+    },
+    {
+      "command": "models.pin",
+      "feature": "f018"
+    },
+    {
+      "command": "models.pins",
+      "feature": "f018"
+    },
+    {
+      "command": "coding.session.approvals",
+      "feature": "f001"
+    },
+    {
+      "command": "coding.session.approve",
+      "feature": "f001"
+    },
+    {
+      "command": "coding.folders.read",
+      "feature": "f001"
+    },
+    {
+      "command": "coding.folders.write",
+      "feature": "f001"
+    },
+    {
+      "command": "coding.memory.forget.prepare",
+      "feature": "f013"
+    },
+    {
+      "command": "coding.memory.forget.decide",
+      "feature": "f013"
+    },
+    {
+      "command": "memory.maintenance.activity",
+      "feature": "f013"
+    },
+    {
+      "command": "memory.maintenance.status",
+      "feature": "f013"
+    },
+    {
+      "command": "memory.code.ingest",
+      "feature": "f013"
+    },
+    {
+      "command": "memory.retrieve",
+      "feature": "f014"
+    },
+    {
+      "command": "chat.session.cancel",
+      "feature": "f002"
+    },
+    {
+      "command": "chat.transcript.read",
+      "feature": "f002"
+    },
+    {
+      "command": "chat.transcript.append",
+      "feature": "f002"
+    },
+    {
+      "command": "chat.transcript.replace",
+      "feature": "f002"
+    },
+    {
+      "command": "chat.transcript.undo",
+      "feature": "f002"
+    },
+    {
+      "command": "image.loras",
+      "feature": "f003"
+    },
+    {
+      "command": "diffusion.job.stream",
+      "feature": "f003"
+    },
+    {
+      "command": "diffusion.job.unsubscribe",
+      "feature": "f003"
+    },
+    {
+      "command": "video.asset.inspect",
+      "feature": "f004"
+    },
+    {
+      "command": "video.asset.saveAs",
+      "feature": "f004"
+    },
+    {
+      "command": "video.asset.lastFrame",
+      "feature": "f004"
+    },
+    {
+      "command": "video.output.resolve",
       "feature": "f004"
     }
   ]

@@ -1,0 +1,110 @@
+﻿{
+ "label": "forget-after",
+ "takenAt": "2026-11-29T04:11:26+00:00",
+ "root": "C:\\NexusT9\\home\\.nexus",
+ "stores": {
+  "memory.db": {
+   "exists": true,
+   "bytes": 208896,
+   "sha256": "7dc75da69b0ecfab92fd350d84f11c8ad8fcfe56ca95b035dd267fea55fdeb71",
+   "wal": {
+    "bytes": 333752,
+    "sha256": "f51bb5d98d3d017e12efeab76ad23ca6d15d7ddf0c73bee01641e00667221968"
+   },
+   "rows": {
+    "memories": 0,
+    "memory_scope_state": 4,
+    "memory_audit_schema": 1,
+    "memory_audit_log": 52,
+    "memory_tombstones": 0,
+    "memory_maintenance_schema": 1,
+    "memory_compression_schema": 1,
+    "memory_compressions": 0,
+    "memory_compress_shards": 0,
+    "working_memory": 0,
+    "episodic_events": 9,
+    "graph_entities": 0,
+    "graph_relations": 0,
+    "memory_migrations": 1
+   },
+   "rowsByScope": {
+    "memories": {},
+    "memory_audit_log": {
+     "None": 10,
+     "a18fbf78-b8ca-4e77-b887-3d84257f76d5": 41,
+     "a69cfaf4-35e3-4a0e-b863-fe55806a3a6f": 1
+    },
+    "memory_tombstones": {},
+    "working_memory": {},
+    "episodic_events": {
+     "None": 2,
+     "a18fbf78-b8ca-4e77-b887-3d84257f76d5": 6,
+     "a69cfaf4-35e3-4a0e-b863-fe55806a3a6f": 1
+    },
+    "graph_entities": {},
+    "graph_relations": {}
+   }
+  },
+  "chat/explorer.db": {
+   "exists": true,
+   "bytes": 4096,
+   "sha256": "da63a52bdf62b3fc863995d79f497584be3ba97c1de4c55d1d301afbafab6cfc",
+   "wal": {
+    "bytes": 2657432,
+    "sha256": "9e0b72f9ee25a120ed6a32e0ae892caa622d1ade8ab3d3fe630696adb8fe0a3f"
+   },
+   "rows": {
+    "chat_folders": 2,
+    "chat_chats": 6,
+    "chat_chat_messages": 31,
+    "chat_transcript_snapshots": 0
+   }
+  },
+  "settings.sqlite": {
+   "exists": true,
+   "bytes": 24576,
+   "sha256": "4126688d05dc7b46f6d994c62cd5cb9eae150782e179ed7745b67ffb7acbbff0",
+   "rows": {
+    "app_settings": 2,
+    "app_settings_state": 1,
+    "app_settings_migrations": 1
+   },
+   "settingsRevision": 2,
+   "settingsKeys": [
+    "nexus.llm.modelName",
+    "nexus.serving.token"
+   ]
+  },
+  "sessions.json": {
+   "exists": true,
+   "bytes": 144850,
+   "sha256": "85b7e9977496ede8015ef28dd786d4c1904815992a68d7244ce27023cfb52ed8"
+  },
+  "coding-traces.sqlite": {
+   "exists": true,
+   "bytes": 892928,
+   "sha256": "1e2a0266a878787664aa1f5d563b04725eea8513389b43b6d1534bd06af02ff6",
+   "wal": {
+    "bytes": 1343152,
+    "sha256": "71dbb5fcb253e51cf3eaafa050ed31682f9f49dfef145fadf3838ad050d52778"
+   },
+   "rows": {
+    "traces": 897,
+    "spans": 1794
+   }
+  },
+  "audit/audit.db": {
+   "exists": true,
+   "bytes": 19791872,
+   "sha256": "3cb608674341c80afeef4fcededd26bef8e6d29af8098c266a2456ee62200267",
+   "wal": {
+    "bytes": 4132392,
+    "sha256": "301e11dd545a34d339959179476a2769c0c57895b6e06422474e918d0914e35e"
+   },
+   "rows": {
+    "meta": 1,
+    "events": 38640
+   }
+  }
+ }
+}

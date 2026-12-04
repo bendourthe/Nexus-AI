@@ -128,7 +128,7 @@ function settingsWith(
 ): Pick<SettingsStore, "get"> {
   return {
     async get<T>(key: string): Promise<T | undefined> {
-      expect(key).toBe("video.video2xPath");
+      expect(key).toBe("nexus.video.video2xPath");
       onGet?.();
       return value as T | undefined;
     },
@@ -1766,7 +1766,14 @@ describe("Video2X staged execution", () => {
       const probePromise = createAdapter(runner, {
         probeTimeoutMs: 25,
       }).probe();
-      await probeStarted;
+      // T080 (MT-28): a probe that ends before reaching the runner (for
+      // example a staging or re-hash failure) would otherwise leave this await
+      // pending until the test timeout; surface its capability instead.
+      const settledEarly = await Promise.race([
+        probeStarted.then(() => undefined),
+        probePromise,
+      ]);
+      expect(settledEarly).toBeUndefined();
       await vi.advanceTimersByTimeAsync(100);
       const capability = await probePromise;
       expect(capability).toMatchObject({

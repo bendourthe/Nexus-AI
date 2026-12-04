@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-12T21:41:23.427767Z",
+  "task": "T051",
+  "requirements": [
+    "DF-25",
+    "DF-36",
+    "DF-84",
+    "DF-174",
+    "DF-241"
+  ],
+  "supportTier": "internal-compatible",
+  "localConstruction": "PASS for construction: the no-action budget counts every continuing no-tool turn in both channels and trips at its production default; the opt-in command router runs through the normal guarded tool path with abstain and escalation in both channels; the generate_image cross-model tool (desktop, opt-in) composes runCrossModelRequest with progress on the tool card; pinned keep-alive reaches the real inference request on both hosts; the tool cap keeps per-tool reasons and a one-line model notice. Every before/after latency and live GPU measurement needs installed job-qualified models and stays OPEN.",
+  "source": {
+    "branch": "codex/v217-local-agent-completion",
+    "baseHead": "bb6b660bf71cf04d8eacf33b506d9a5d5c9ce18f",
+    "uncommitted": true,
+    "files": {
+      "modules/coding/tools/AgentLoop.ts": "3705c3ecfb9634ae862b7ec9375b755231dfc2fa47cce120dd84bba8443b8b9f",
+      "modules/coding/runtime/HeadlessAgentSession.ts": "e31281e792a5a3bf98e2722200f5a8145312c52b44bd7e530bc94818dff27a4a",
+      "modules/coding/runtime/headlessTools.ts": "331da206a1a5963da142d840deeee519623007fba7b353971aa55916fa002a4d",
+      "modules/coding/tools/ToolActivationRules.ts": "05652ab7abdb2c068a229cc354396aa54ce4589ffab22ff13f346f78cd455f89",
+      "modules/coding/tools/types.ts": "97d90b846933f387a4a5d3a2d6953f338bf14a7cafc8085e55211396db21297c",
+      "modules/coding/guardrails/permissionTierMap.ts": "a1cdfe4e47accb5beb8b11d83248e956c4f91abe492db864bd133e18c56cbaab",
+      "modules/coding/config/settings.ts": "792500a9edc0f60037815d5d65ce3850f2f788be72d28b87eaa40498f3a83ad8",
+      "src/panels/ChatController.ts": "19d3fab9a4a4dc291605e5013f586bcf91c7db152bb4ae8fc8af24753ee40954",
+      "src/panels/ChatPanelBootstrap.ts": "191061313798b057c5c0e01069fdd66ca19a74ab9537d2a1bc6ca748e360185e",
+      "src/panels/NexusCodingPanel.ts": "976297811e47eeb38ba6b398bf2daf1ee8c2c7b926a32f6497f0abd0c741830e",
+      "src/panels/ToolActivationContext.ts": "015577477f83511ba9f6a02c65dfbfb852a7ff336f5dfbae73cd4651388c8bc9",
+      "src/panels/MemoryPanel.ts": "8cf84736746f3092b73decc9141a878ba23884379510faecb55c3b01d261b47a",
+      "src/activation/extensionOnly.ts": "56664e686ea91fea3dda05bbcd44f1fad0f7fe9bf3873b86664d4af0a8045865",
+      "src/activation/mementoSettingsStore.ts": "82697f3fc7d810cf96fa63f27af9d9ca86c6ff526d8827ac6f2e93f0d273e47e",
+      "desktop/sidecar/src/main.ts": "63a82bebfc2057283a4a8e44b3908b4d45ae1dea93971fd272b04b75c08604a5",
+      "desktop/sidecar/src/handlers.ts": "acacdeadf54a2167f8bfd44400233073a06f4e7a17061489358744ead285c21b",
+      "desktop/sidecar/src/protocol.ts": "d7cb53c863d230bd6970538ac1bfd108c29cabde5ce3cf062ca71322e7db4706",
+      "desktop/sidecar/src/coding/headlessAgentRunner.ts": "cee0f3cdebe270026eedf0e8c818cd88db7fa1d1a09194852d153f6fe9613765",
+      "desktop/sidecar/src/coding/headlessRunEnrichment.ts": "d4013b6e97b738923836b0e877df6c8b81900919c359044c13dee3a24fa32b2f",
+      "desktop/sidecar/src/coding/scheduledHeadlessRunner.ts": "68ba37e5e31a11a143a005e5c1460a0a173d1e1d2ee8d485e1900b8288602887",
+      "desktop/sidecar/src/coding/crossModelImageTool.ts": "e649d6ea665696f810d8ee8d499589815481f3a524bdf47461d5871385312975",
+      "desktop/src/pages/settings/ipcModelsClient.ts": "8674de806fe328c2a372610f0f910ea2621809004d7333d3f284d5214d3c0149",
+      "desktop/src/modules/coding/toolCallCard.ts": "400fe4fb42b7754da986261373cb736a786fb7541050ac8693cb3317389c76ee",
+      "desktop/src/modules/coding/CodingPage.tsx": "62238fba4e48a7bc2f3c6fb6665421d10c3baa846cf88e1fcf8a362a0c21e69a",
+      "desktop/src/shared/chat/MessageBubble.tsx": "205ef6aa6559bfea2db049b9995509739abc5e87e3c87d8c8ed1a290240f3d1c",
+      "desktop/src/shared/chat/types.ts": "039cce2b2ea6629a21734f9f16f1c8e955ef9e9e20514136d1f822a65cc5ec09",
+      "package.json": "ce0ecf96309de30850ee0f9a1c9d179f4f45e09d17c3a587a1152a86f2e3bcf7",
+      "nexus.security.toml": "69fa509a099a7684a632fd5d6a1642e162aefc4878e2418983a9af1e5e731046",
+      "tests/integration/guardrails/no-action-budget-default.test.ts": "ccdbd0152461214393715af47ae2fe43100466960c2b2b3bb6c97879257b921f",
+      "tests/integration/coding-pillar/command-router-wiring.test.ts": "edf7a8a7452575756488f5d1a432e49db032575d48f047c9c569bfd02f0ab9b8",
+      "tests/integration/coding-pillar/model-pin-keepalive.test.ts": "5744ed7e7e8ad88b54132a0aef29bf0bae9a1f47aedb8a7b102016a68d794b21",
+      "tests/integration/coding-pillar/tool-cap-activation-prompt.test.ts": "276ecb793045648de7becac41c1a7b3c44031fc8095cd4bef23d80c3eca0b0e1",
+      "tests/unit/panels/ToolActivationContext.test.ts": "b9d5a5992f994f3c9f9ccb34777b89acc4f61ac5fbc83d3cbd7475516b17f2f5",
+      "desktop/tests/command-router-runner.test.ts": "4086f46d10c305f63fed6b423ee34a653d6cffeb70db2c82da466173d92d19b1",
+      "desktop/tests/models-pin-handler.test.ts": "d02ac53b4d95cb4f485a464d1647fdd664a6eabd9b049095f714d0f6842ceabe",
+      "desktop/tests/cross-model-image-tool.test.ts": "055524651f96d55260ca7966d00d3450cd271e33328efe753feecc2b9192a21f",
+      "desktop/tests/sharedChat.test.tsx": "2bcebd50d177d323daa7fa309748dd4361c232d0274baa9881c4c83855dc90b2"
+    }
+  },
+  "qualification": {
+    "DF-25": [
+      "original gate preserved: default budget stays 3 (no lower default); the change counts every applicable no-tool turn instead",
+      "applicable turns: the pass-state continue (already counted) and a turn whose tool calls were all unparsable, which runs no tool yet continues; uncounted, it repeated to the 60-iteration ceiling. A final answer is completion and is not counted (the headless loop used to count it, which would now turn a valid answer after two stalled turns into an error)",
+      "production-default regression (no LoopGuards override): extension AgentLoop halts after 3 stalled turns (3 model calls, no tool run) instead of running to its cap; headless halts after 3; both still accept a final answer after two stalled turns with gating off",
+      "with pass-state gating on (the extension default) two stalled turns plus the gate nudge trip the budget -- the guard now trips where it previously could not",
+      "no measured live thinking-loop waste exists here (no installed model was run): the default is unchanged, so the conditional default-lowering rule is not triggered"
+    ],
+    "DF-36": [
+      "opt-in: nexus.coding.commandRouter.enabled (default false) in the extension settings and the desktop settings store; off leaves every turn unchanged (tested in both channels)",
+      "composition: ChatController arms the classified command on AgentLoop only after the slash, orchestrator and panel paths declined the message; the sidecar runner classifies per run and passes routedCommand into the session (skipped when a skill or Hub command was selected)",
+      "same permissions: the routed call takes AgentLoop._runToolCall / the headless runCall (classification, ConfirmationGate / tier confirm, loop guards, inbound screening); the routed run_terminal gets the same actionClassification risk as the identical model-proposed call; the headless confirm guard is asked exactly once",
+      "abstain/escalate: anything not a short known command abstains; a failed or refused routed command escalates to the model, which sees the result; success ends the run with no inference",
+      "the headless per-call body was extracted into one runCall used by both the model loop and the routed command, so there is a single guarded path",
+      "before/after latency: a routed success makes 0 inferences instead of at least 1 (counted); wall-clock latency with installed job-qualified models: OPEN (not measured here)"
+    ],
+    "DF-84": [
+      "actual tool composition: desktop generate_image (opt-in nexus.coding.crossModelTools.enabled, default off) calls runCrossModelRequest with the run's coding model as agenticModelId and the Image Studio default model sana-1.6b-1024 as the target, with the Studio's own defaults",
+      "live sidecar ports: Ollama residency (/api/ps), measured free VRAM, the Studio scheduler's active job, the models service for installed checks, mediaModelVramGB, and the shared ModelPinRegistry hold; the job runs through the same interactive queue, pump and event drain as the Image Studio and is cancelled on abort",
+      "progress rendering: a new toolCallProgress session event carries CrossModelProgress phases and job steps onto the tool card (reducer + MessageBubble), proven from a real runner event stream through applyEvents and a DOM render",
+      "guards: generate_image is a built-in name with tier CONFIRM (runs a model, saves a file); per-run tools are wrapped by the same deny-file, Hub-hook and confirmation guard; nexus.security.toml regenerated",
+      "refusals: a missing image model is refused before any hold or job (model-not-installed); a switch the policy cannot size is deferred, not forced; the hold is released on success and failure",
+      "VS Code channel reconciled: the extension has no diffusion runtime, so it registers no generate_image handler and its catalog never lists it",
+      "generate_video: not built (no agent video tool); recorded as OPEN",
+      "live GPU run of generateStudioImageForAgent with an installed image model: OPEN (installed qualification)"
+    ],
+    "DF-174": [
+      "the StreamingPipeline stream path never runs in production (an agent loop is always given), so the resolver now feeds the actual inference request of the extension AgentLoop and the desktop HeadlessAgentSession; StreamingPipeline also receives it for its fallback path",
+      "each host owns one persisted ModelPinRegistry: the sidecar over its settings store, the extension over globalState through mementoSettingsStore; key nexus.llm.modelPins",
+      "pinned model -> keep_alive -1 on every inference; unpinned -> OLLAMA_KEEP_ALIVE or 5m on the next request (tested on both request paths)",
+      "extension pin/unpin/unload: the Memory panel Models tab was unwired (no records, no handlers); it now lists the registry records (each inference records its load) and handles modelPin, modelUnpin and modelUnload (keep_alive 0 to the configured Ollama URL)",
+      "desktop: models.pin / models.pins sidecar requests and the ModelsClient pin / isPinned hooks change the same registry; no pin control was added to the Settings model card because its recorded one-action design would change -- OPEN product decision",
+      "live residency effect on an installed Ollama model: OPEN (installed qualification)"
+    ],
+    "DF-241": [
+      "large catalog trims: the real extension catalog (asserted larger than the cap) trims exactly the overflow over the unchanged 20-tool cap, in the unchanged order (specialty, then codegraph); core tools kept",
+      "per-tool reasons: every trimmed tool keeps its 'Exceeds 20-tool limit' reason, now kept by ToolActivationContext (getActivationReasons) and logged when the trimmed set changes",
+      "one-line model warning: the prompt notice is one line naming every trimmed tool, with the grep fallback when codegraph is among them; verified through PromptBuilder with the actual catalog",
+      "default headless accounting explicit: HEADLESS_TOOL_CAP = null; every headless tool is declared to the model (verified)"
+    ]
+  },
+  "gate": [
+    "root tsc -b exit 0; desktop tsc --noEmit exit 0; eslint src modules exit 0; desktop eslint --max-warnings=0 exit 0",
+    "depcruise: 0 errors, 17 warnings (baseline 18; the command router is no longer an orphan)",
+    "security:check exit 0 (nexus.security.toml and the generated tier table carry generate_image under confirm); check-feature-drift OK",
+    "root vitest 7205/7248 passed after T051 (baseline 7177/7223); every failure but one was already failing before; the one new failure, memory-consolidator-large (15 s budget), passed twice alone at about 5.5 s and is load-sensitive under the full parallel suite",
+    "desktop vitest 2668/2671 passed (baseline 2656/2659), 0 failures"
+  ],
+  "open": [
+    "DF-36 wall-clock before/after latency with installed job-qualified models",
+    "DF-84 generate_video agent tool",
+    "DF-84 live generate_image run on the GPU with an installed image model",
+    "DF-174 desktop pin control on the Settings model card (product decision: the card's one-action design)",
+    "DF-174 live keep-alive residency effect on an installed model"
+  ]
+}

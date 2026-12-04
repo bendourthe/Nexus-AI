@@ -121,3 +121,26 @@ def test_layer_streaming_completes_previously_insufficient_vram(monkeypatch):
     streamed = runner.run(_payload("txt2img", layerStreaming=True))
     assert streamed["ok"] is True
     assert streamed["offloadStrategy"] == "sequential_cpu_offload"
+
+
+def test_layer_streaming_honours_the_vram_cap_on_a_large_gpu(monkeypatch):
+    """v2.17.0 T114 (DF-323): a 3 GB cap on a 16 GB card kept SDXL resident (11.4 GB)."""
+    from runtimes.diffusion import device as device_mod
+
+    monkeypatch.setattr(
+        device_mod,
+        "detect",
+        lambda: device_mod.DeviceInfo("t", "c", "gpu", 16.0, 15.5),
+    )
+    runner = base.PipelineRunner(
+        mode="txt2img", execute=base.stub_execute("txt2img"), model_size_gb=6.9
+    )
+    capped = {"maxCacheVramGB": 3, "maxCacheRamGB": 24, "workingMemReserveGB": 1}
+    streamed = runner.run(_payload("txt2img", layerStreaming=True, **capped))
+    assert streamed["ok"] is True
+    assert streamed["offloadStrategy"] == "sequential_cpu_offload"
+    # Without streaming the cap is a refusal, and without a cap the GPU is used.
+    refused = runner.run(_payload("txt2img", layerStreaming=False, **capped))
+    assert refused["ok"] is False
+    free = runner.run(_payload("txt2img"))
+    assert free["offloadStrategy"] == "keep_on_gpu"

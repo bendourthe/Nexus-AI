@@ -8,6 +8,7 @@
  */
 
 import * as fs from "node:fs";
+import * as net from "node:net";
 import * as os from "node:os";
 import * as path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -205,5 +206,47 @@ describe("CodeGraphMcpServer", () => {
     const r = await server.invokeTool("codegraph_callers", {});
     expect(r.ok).toBe(false);
     expect(r.error).toMatch(/symbolName/);
+  });
+
+  // v2.17.0 T098 (DF-240): the graph stays in-process. Building a server and
+  // driving every tool must add no listening server, socket or child process.
+  // The control proves the resource probe would see a real listener.
+  it("opens no listener, socket or child process across all tools", async () => {
+    const TRANSPORT = /^(TCPServerWrap|TCPSocketWrap|TCPWrap|PipeServerWrap|PipeWrap|UDPWrap|ProcessWrap)$/;
+    const transports = (): string[] =>
+      process.getActiveResourcesInfo().filter((kind) => TRANSPORT.test(kind));
+    // listen() with a host resolves the address asynchronously, so a listener
+    // started during construction appears only after pending I/O runs. Let it
+    // settle before each snapshot, or a deferred listener would be missed.
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 50));
+
+    const control = net.createServer();
+    await new Promise<void>((resolve) => control.listen(0, "127.0.0.1", resolve));
+    expect(transports()).toContain("TCPServerWrap");
+    await new Promise<void>((resolve) => control.close(() => resolve()));
+
+    await settle();
+    const before = transports();
+    const fresh = new CodeGraphMcpServer({ store });
+    const invocations: Array<[string, Record<string, unknown>]> = [
+      ["codegraph_search", { query: "middle" }],
+      ["codegraph_context", { symbolName: "middle" }],
+      ["codegraph_trace", { fromSymbol: "caller", toSymbol: "leaf", maxDepth: 5 }],
+      ["codegraph_callers", { symbolName: "middle" }],
+      ["codegraph_callees", { symbolName: "middle" }],
+      ["codegraph_impact", { symbolName: "leaf", maxDepth: 3 }],
+      ["codegraph_node", { symbolName: "leaf" }],
+      ["codegraph_explore", { symbolNames: ["middle", "leaf"] }],
+      ["codegraph_files", {}],
+    ];
+    expect(invocations.map(([name]) => name).sort()).toEqual(
+      fresh.listTools().map((t) => t.name).sort(),
+    );
+    for (const [name, args] of invocations) {
+      const r = await fresh.invokeTool(name, args);
+      expect(r.ok, `${name}: ${r.error ?? ""}`).toBe(true);
+    }
+    await settle();
+    expect(transports()).toEqual(before);
   });
 });

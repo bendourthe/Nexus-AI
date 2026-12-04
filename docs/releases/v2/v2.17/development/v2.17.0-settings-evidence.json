@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-25T15:45:00+00:00",
+  "task": "T085",
+  "requirements": [
+    "DF-55",
+    "DF-65",
+    "DF-72",
+    "DF-90",
+    "DF-120",
+    "DF-228"
+  ],
+  "supportTier": "internal-compatible",
+  "ownerDecisions": {
+    "favoriteModels": "2026-11-25: favorite models removed (DF-120). Pickers stop saving a favorite, default selection ignores any stored favorite, stored favorite keys are cleared once at app start. Defaults come from the installer's recommendation.",
+    "extensionSettingsStore": "2026-11-25: the VS Code extension joins the desktop's settings store (DF-228) by opening ~/.nexus/settings.sqlite with the same validated store code; no settings method is added to the loopback editor bridge.",
+    "record": "docs/releases/v2/v2.17/development/v2.17.0-product-decisions.md"
+  },
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": {
+        "routes": "desktop/src/pages/settings/SettingsPage.tsx exports SETTINGS_TAB_REGISTRY (id, label, render). The URL ?tab= value is the only source of the active tab: an invalid value falls back to the default and the URL is corrected with replace (no new history entry); the retired 'archives' value is an alias of 'data'; a tab click pushes history so back and forward move between tabs. Only the active tab body is rendered. The strip is an accessible tablist (role=tab, aria-selected). desktop/src/App.tsx redirects /profile to /settings?tab=preferences.",
+        "favorites": "desktop/src/shared/models/selectionPolicy.ts no longer reads or writes favorites (FAVORITE_STORAGE_PREFIX, readFavorite, writeFavorite and the favorite option are removed); clearLegacyFavorites() removes every nexus.ui.favoriteModel.* key and runs once on App mount. ChatPage, CodingPage, ImageStudioPage and VideoLabPage no longer save a favorite on model change.",
+        "extensionStore": "src/activation/sharedSettingsSync.ts reconciles VS Code's user-level nexus.* settings with the shared SqliteSettingsStore at activation (VS Code-only keys are copied in, equal values are left alone, differing values are one conflict prompt per distinct set, the store value stays in use until the user picks a side) and writes each later VS Code change with a revision check, retried once on a concurrent desktop write. The serving token and values the store would reject are never synced and are logged by key only. modules/coding/config/settings.ts adds createNexusSettingsMirror (user-level values only, Global update, change events). src/extension.ts starts the sync after the compat shim, contained so a failure never blocks activation."
+      }
+    },
+    "qualification": {
+      "state": "control-observed",
+      "notQualifiedHere": "DF-228 full-consumer observation in an installed desktop app plus an installed VSIX on one host is owned by T112/T113; neither is installed on this host."
+    }
+  },
+  "originalAcceptance": {
+    "predicates": {
+      "DF-55/DF-65/DF-72 /settings?tab=models opens desired tab fresh/mounted": "MET (control): settings-routes.test.tsx 'opens a deep-linked tab on a fresh page and on an already-mounted page'",
+      "DF-55/DF-65/DF-72 Back-forward works": "MET (control): 'moves between tabs with back and forward'",
+      "DF-55/DF-65/DF-72 Invalid fallback safe": "MET (control): 'falls back to the default for an unknown tab and corrects the URL without a new history entry'; 'keeps the retired archives link working'",
+      "DF-90 Deep links": "MET (control): as DF-55",
+      "DF-90 Declarative registry": "MET (control): 'renders the strip from the registry, in order, with one selected tab'",
+      "DF-90 Profile redirect correct": "MET (control): 'redirects /profile to the Preferences tab through the app routes'",
+      "DF-90 Inactive bodies lazy; fallback valid": "MET (control): 'mounts only the active tab body' plus the fallback test",
+      "DF-120 If retained, setting and clearing are accessible": "NOT APPLICABLE: favorites removed by owner decision",
+      "DF-120 Clear restores the accepted default immediately and persists": "NOT APPLICABLE: favorites removed by owner decision",
+      "DF-120 If removed, historical favorites no longer alter selection": "MET (control): selection-policy.test.ts default and clearLegacyFavorites cases; CodingPage.test.tsx asserts no favorite write on model change",
+      "DF-228 Production validated nexus get/set": "MET (control): the extension opens the same SqliteSettingsStore and validates every key and value with assertPublicSettingsKey and parseSettingValue before writing",
+      "DF-228 SQLite schema/migration/path JSON values persisted": "MET (control): store, schema, migration and path established by T021; shared-settings-sync.test.ts writes and reads through it",
+      "DF-228 Desktop/extension same store": "MET (control): shared-settings-sync.test.ts writes through the sidecar's createSettingsRuntime and reads through the extension's store handle, and the reverse, across fresh handles",
+      "DF-228 Equal no-op/conflict/nexus-only": "MET (control): equal values are not copied and report unchanged; conflicts are asked once per distinct fingerprint; the serving token and invalid values are skipped",
+      "DF-228 Restart durability/malformed handling": "MET (control): restart test with fresh handles; an unreadable store rejects reconcile and write without writing anywhere else"
+    }
+  },
+  "verification": {
+    "desktopTests": "desktop/tests/settings-routes.test.tsx 7/7, plus the Settings, hardware-settings, selection-policy and CodingPage suites (36 Settings tests and 170 tests in the focused desktop run, all passing)",
+    "rootTests": "tests/integration/storage/shared-settings-sync.test.ts 9/9 against a real SQLite file; tests/unit/extension.test.ts and tests/unit/activation-resilience.test.ts 11/11 after the sync start was contained",
+    "typecheck": "root tsc -p tsconfig.json --noEmit exit 0; desktop tsc -p desktop/tsconfig.json --noEmit exit 0",
+    "lint": "eslint on the changed src/modules files: 0 errors",
+    "boundaries": "dependency-cruiser over src core modules: 0 errors, 17 pre-existing warnings, none naming the changed files"
+  },
+  "openItems": [
+    "Installed observation of one shared store between the desktop app and the VSIX (T112/T113)."
+  ]
+}

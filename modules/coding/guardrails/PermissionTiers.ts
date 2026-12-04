@@ -1,5 +1,5 @@
-import type { BuiltinToolName, ToolName } from "../../../src/tools/types.js";
-import { isAllowlisted } from "../../../src/tools/handlers/terminal.js";
+import type { BuiltinToolName, ToolName } from "../tools/types.js";
+import { isAllowlisted } from "../tools/handlers/terminal.js";
 import { getLogger } from "../utils/logger.js";
 
 /**

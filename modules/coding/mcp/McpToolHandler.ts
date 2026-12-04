@@ -1,4 +1,4 @@
-import type { ToolHandler, ToolResult } from "../../../src/tools/types.js";
+import type { ToolHandler, ToolResult } from "../tools/types.js";
 import type { McpClient } from "./McpClient.js";
 
 /**

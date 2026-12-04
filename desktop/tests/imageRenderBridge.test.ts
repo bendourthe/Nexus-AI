@@ -12,6 +12,9 @@ afterEach(() => clearInvokeOverride());
 
 const request = {
   requestId: "7f9c2b8e-1d3a-4c5b-8e6f-0a1b2c3d4e5f",
+  claimToken: crypto.randomUUID(),
+  binding: "b".repeat(64),
+  purpose: "preview",
   revision: 2,
   sourceSha256: "a".repeat(64),
   width: 1,
@@ -49,7 +52,8 @@ describe("serveOneRenderRequest", () => {
     const render = vi.fn(async () => new Blob([new Uint8Array([1, 2, 3])], { type: "image/png" }));
     expect(await serveOneRenderRequest(render)).toBe(true);
     expect(render).toHaveBeenCalledWith(expect.any(Blob), request.adjustments, request.marks);
-    expect(completed).toEqual([{ requestId: request.requestId, ok: true, png: "AQID" }]);
+    // T078: the answer echoes the claim token and binding so it serves only this request.
+    expect(completed).toEqual([{ requestId: request.requestId, claimToken: request.claimToken, binding: request.binding, ok: true, png: "AQID" }]);
   });
 
   it("reports a render failure instead of an image", async () => {
@@ -58,6 +62,8 @@ describe("serveOneRenderRequest", () => {
       throw new Error("pixels cannot be read back");
     });
     expect(await serveOneRenderRequest(render)).toBe(true);
-    expect(completed).toEqual([{ requestId: request.requestId, ok: false, message: "pixels cannot be read back" }]);
+    expect(completed).toEqual([{
+      requestId: request.requestId, claimToken: request.claimToken, binding: request.binding, ok: false, message: "pixels cannot be read back",
+    }]);
   });
 });

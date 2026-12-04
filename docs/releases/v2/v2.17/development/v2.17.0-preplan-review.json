@@ -1,0 +1,607 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-02T22:11:18.943441+00:00",
+  "reviewedExecutableBase": "d3505880814cafd7dca9491d843ca29c7776f43b",
+  "reviewedOriginalRequirementCount": 384,
+  "currentRequirementCount": 388,
+  "purpose": "Seven-lens requirements review before full v2.17 implementation planning. This is not the requested final codebase/UI/behavior review.",
+  "lenses": [
+    "coherence",
+    "feasibility",
+    "product",
+    "design",
+    "scope-guardian",
+    "security",
+    "adversarial"
+  ],
+  "findings": [
+    {
+      "key": "coherence.operator",
+      "persona": "coherence",
+      "severity": "P1",
+      "title": "Nested operator obligations lack individual acceptance mappings",
+      "location": {
+        "document": "docs/releases/v2/v2.17/development/v2.17.0-requirements-matrix.json",
+        "requirementIds": [
+          "DF-209",
+          "DF-235"
+        ]
+      },
+      "confidence": 100,
+      "requiresVerification": false,
+      "suggestedFix": "Map OA-01..12 and OA-V1.1.0-15B/C/D/E child conditions individually; preserve parents and current equivalents for historical tags/hosts. Shared evidence needs per-child mapping."
+    },
+    {
+      "key": "coherence.search",
+      "persona": "coherence",
+      "severity": "P2",
+      "title": "Search scope was unsettled",
+      "location": {
+        "document": "docs/releases/v2/v2.17/development/v2.17.0-requirements-matrix.json",
+        "requirementIds": [
+          "DF-137"
+        ]
+      },
+      "confidence": 100,
+      "requiresVerification": false,
+      "suggestedFix": "Separate branch labels, selection and parent deletion from transcript-content indexing; retain all accepted predicates. Owner now chose title and message-content search."
+    },
+    {
+      "key": "coherence.packaging",
+      "persona": "coherence",
+      "severity": "P2",
+      "title": "Packaging duplicates retain different acceptance legs",
+      "location": {
+        "document": "docs/releases/v2/v2.17/development/v2.17.0-requirements-matrix.json",
+        "requirementIds": [
+          "DF-51",
+          "DF-61",
+          "DF-69",
+          "DF-75"
+        ]
+      },
+      "confidence": 100,
+      "requiresVerification": false,
+      "suggestedFix": "Map no-system-Node resource resolution, Complete-page installation/health, Explorer launch/no console, Chat first paint and generated MP4 asset playback separately; backend health alone cannot close them."
+    },
+    {
+      "key": "coherence.resolved",
+      "persona": "coherence",
+      "severity": "P2",
+      "title": "Historical resolved markers need current qualification",
+      "location": {
+        "document": "docs/releases/v2/v2.17/development/v2.17.0-requirements-matrix.json",
+        "requirementIds": [
+          "BG-1",
+          "DF-80",
+          "QG-3"
+        ]
+      },
+      "confidence": 100,
+      "requiresVerification": false,
+      "suggestedFix": "Separate source implementation from Windows/macOS regression, offline bundled Hub installation and actual merge-result topology/protection evidence; titles are not closure proof."
+    },
+    {
+      "key": "feasibility.order",
+      "persona": "feasibility",
+      "severity": "P1",
+      "title": "Inherited tag-before-proof cycle and ordering conflict",
+      "location": {
+        "document": "docs/releases/v2/v2.17/development/v2.17.0-requirements-matrix.json",
+        "requirementIds": [
+          "DF-233",
+          "DF-235"
+        ]
+      },
+      "confidence": 100,
+      "requiresVerification": false,
+      "suggestedFix": "Replace obsolete execution recipes with a current-source DAG: local phase proofs/commits, terminal CI reconciliation, one PR and green merged integration, exact-source packaging/signing, artifact/RTM acceptance and publication. Signed artifacts precede dependent acceptance."
+    },
+    {
+      "key": "feasibility.operator",
+      "persona": "feasibility",
+      "severity": "P1",
+      "title": "Operator rollup mixes prerelease and post-publication acceptance",
+      "location": {
+        "document": "docs/releases/v2/v2.17/development/v2.17.0-requirements-matrix.json",
+        "requirementIds": [
+          "DF-209"
+        ]
+      },
+      "confidence": 100,
+      "requiresVerification": false,
+      "suggestedFix": "Expand all OA-01..12; OA-02 SmartScreen observation is post-publication and cannot be required before publishing. Define finite observations, not a promised reputation/download count."
+    },
+    {
+      "key": "feasibility.benchmark",
+      "persona": "feasibility",
+      "severity": "P1",
+      "title": "Existing benchmark command cannot satisfy real-embedding acceptance",
+      "location": {
+        "document": "docs/releases/v2/v2.17/development/v2.17.0-requirements-matrix.json",
+        "requirementIds": [
+          "MT-52"
+        ]
+      },
+      "confidence": 100,
+      "requiresVerification": false,
+      "suggestedFix": "Current storage-benchmark forces hash fallback and samples20 synthetic queries. Qualify a public-repository100k corpus, real transformer/no silent fallback,100 queries, corpus/model identities, native/fallback graph behavior and bounded time/RAM/disk with recall/storage receipts."
+    },
+    {
+      "key": "product.agent",
+      "persona": "product",
+      "severity": "P1",
+      "title": "Component closure does not establish a usable local coding agent",
+      "location": {
+        "document": "docs/releases/v2/v2.17/development/v2.17.0-requirements-matrix.json",
+        "requirementIds": [
+          "DF-160",
+          "DF-207",
+          "DF-164",
+          "DF-165",
+          "DF-167",
+          "MT-50"
+        ]
+      },
+      "confidence": 100,
+      "requiresVerification": false,
+      "suggestedFix": "Use installed desktop and VSIX with a real local model to inspect files, change multiple files, verify meaningfully, recover from failure, cancel/resume and preserve transcript/tool evidence bound to artifacts/runtime/model/project."
+    },
+    {
+      "key": "product.context",
+      "persona": "product",
+      "severity": "P1",
+      "title": "Production enriched-context failure needs an explicit obligation",
+      "location": {
+        "document": "docs/releases/v2/v2.17/development/v2.17.0-requirements-matrix.json",
+        "requirementIds": []
+      },
+      "confidence": 100,
+      "requiresVerification": false,
+      "suggestedFix": "Track mandatory instructions, task, memory/history, selected skill, native schemas and output reserve in one effective budget. Cold/loaded4K/8K must fit safely or refuse before inference/tools with demonstrated usable recovery; tie display categories to that budget."
+    },
+    {
+      "key": "product.memory",
+      "persona": "product",
+      "severity": "P1",
+      "title": "Memory/history need cross-session correctness journeys",
+      "location": {
+        "document": "docs/releases/v2/v2.17/development/v2.17.0-requirements-matrix.json",
+        "requirementIds": [
+          "DF-102",
+          "DF-104",
+          "DF-132",
+          "DF-138",
+          "DF-170",
+          "DF-171",
+          "DF-211",
+          "DF-214",
+          "DF-215",
+          "DF-216",
+          "DF-221",
+          "DF-223"
+        ]
+      },
+      "confidence": 100,
+      "requiresVerification": false,
+      "suggestedFix": "Use a real persistent store and embedding backend: remember a project fact, restart/retrieve, reject cross-project retrieval, compact/restart/undo with branch ownership, restore tool history, export/import actual rows and forget through UI with retrieval invalidation."
+    },
+    {
+      "key": "product.hub",
+      "persona": "product",
+      "severity": "P1",
+      "title": "Catalog presence does not prove harness execution effects",
+      "location": {
+        "document": "docs/releases/v2/v2.17/development/v2.17.0-requirements-matrix.json",
+        "requirementIds": [
+          "DF-8",
+          "DF-59",
+          "DF-195",
+          "DF-196",
+          "DF-198",
+          "DF-218",
+          "DF-220",
+          "DF-249",
+          "DF-251"
+        ]
+      },
+      "confidence": 100,
+      "requiresVerification": false,
+      "suggestedFix": "Show installed catalog/version, real selected-skill effect/provenance, user/Hub collision resolution, live catalog change after sync and permitted hook success/failure/timeout through actual dispatch. Missing inputs need actionable status."
+    },
+    {
+      "key": "product.classification",
+      "persona": "product",
+      "severity": "P1",
+      "title": "Required capabilities and conditional proposals need distinct dispositions",
+      "location": {
+        "document": "docs/releases/v2/v2.17/development/v2.17.0-requirements-matrix.json",
+        "requirementIds": []
+      },
+      "confidence": 100,
+      "requiresVerification": false,
+      "suggestedFix": "Assess every original ID without narrowing scope. Distinguish missing behavior/qualification, support limits, owner decisions and original conditional reopen rules. No mandatory speculative dependencies/models, no automatic carry; A1/A2 need a genuine labeled workload."
+    },
+    {
+      "key": "product.install",
+      "persona": "product",
+      "severity": "P1",
+      "title": "Release acceptance must exercise installed product and local-only claims",
+      "location": {
+        "document": "docs/releases/v2/v2.17/development/v2.17.0-requirements-matrix.json",
+        "requirementIds": [
+          "DF-51",
+          "QG-14",
+          "WN-20"
+        ]
+      },
+      "confidence": 100,
+      "requiresVerification": false,
+      "suggestedFix": "Bind actual clean installation, Explorer launch, supported pillar work, cancellation/recovery and restart to exact artifacts. Observe relevant Mermaid/OCR child processes under declared network policy. Node mocks and unrelated health reports cannot prove offline or full UI behavior."
+    },
+    {
+      "key": "product.search",
+      "persona": "product",
+      "severity": "P2",
+      "title": "Search requires an explicit owner-selected scope",
+      "location": {
+        "document": "docs/releases/v2/v2.17/development/v2.17.0-requirements-matrix.json",
+        "requirementIds": [
+          "DF-137"
+        ]
+      },
+      "confidence": 100,
+      "requiresVerification": false,
+      "suggestedFix": "Owner chose title and message-content search. Prove a distinctive message absent from titles is found, the correct continuation opens, results persist and parent deletion obeys the capability bar."
+    },
+    {
+      "key": "product.policy",
+      "persona": "product",
+      "severity": "P2",
+      "title": "Uncensored-model admission policy requires an owner disposition",
+      "location": {
+        "document": "docs/releases/v2/v2.17/development/v2.17.0-requirements-matrix.json",
+        "requirementIds": [
+          "DF-142"
+        ]
+      },
+      "confidence": 100,
+      "requiresVerification": false,
+      "suggestedFix": "Owner chose the same existing admission bar independent of marketing labels. Record policy; retain actual job/license/fit/quality/tool gates for every candidate."
+    },
+    {
+      "key": "design.context",
+      "persona": "design",
+      "severity": "P1",
+      "title": "Complete request budget lacks a cross-layer owner",
+      "location": {
+        "document": "docs/releases/v2/v2.17/development/v2.17.0-requirements-matrix.json",
+        "requirementIds": []
+      },
+      "confidence": 100,
+      "requiresVerification": false,
+      "suggestedFix": "Unify enrichment, messages/native schemas and output reservation; distinguish input context from headlessOpenAiClient max_tokens. Establish cold/warm effective windows and check returned truncation before any answer or tool acceptance; preserve separate1M requirement."
+    },
+    {
+      "key": "design.turns",
+      "persona": "design",
+      "severity": "P1",
+      "title": "Durable tool cards and model replay need a shared turn contract",
+      "location": {
+        "document": "docs/releases/v2/v2.17/development/v2.17.0-requirements-matrix.json",
+        "requirementIds": [
+          "DF-104",
+          "DF-132"
+        ]
+      },
+      "confidence": 100,
+      "requiresVerification": false,
+      "suggestedFix": "Extend existing session/storage owners with versioned bounded native call/result groups, stable IDs, cancellation status and migrations. Derive UI/provider views using complete tool groups; prove a second turn and restart consume prior usable context with secrets bounded."
+    },
+    {
+      "key": "design.memory",
+      "persona": "design",
+      "severity": "P1",
+      "title": "Memory lacks canonical persistent read/write ports",
+      "location": {
+        "document": "docs/releases/v2/v2.17/development/v2.17.0-requirements-matrix.json",
+        "requirementIds": [
+          "DF-164",
+          "DF-170",
+          "DF-171",
+          "DF-212",
+          "DF-214",
+          "DF-215",
+          "DF-216",
+          "DF-217",
+          "DF-218",
+          "DF-219",
+          "DF-220",
+          "DF-221",
+          "DF-222",
+          "DF-223"
+        ]
+      },
+      "confidence": 100,
+      "requiresVerification": false,
+      "suggestedFix": "Reconcile existing scope_id migrations before changes. Adapt existing storage owners for scoped retrieval, audited mutations, real import/export and invalidation; UI, CLI and inference must observe the same mutation after restart."
+    },
+    {
+      "key": "design.compaction",
+      "persona": "design",
+      "severity": "P1",
+      "title": "Compaction needs transactional ownership of durable/live state",
+      "location": {
+        "document": "docs/releases/v2/v2.17/development/v2.17.0-requirements-matrix.json",
+        "requirementIds": [
+          "DF-138"
+        ]
+      },
+      "confidence": 100,
+      "requiresVerification": false,
+      "suggestedFix": "Use revisioned snapshot/replacement/undo at the existing store boundary; commit via IPC and rebuild active runner history from the same revision. Handle streaming/cancellation/concurrency; prove immediate inference and restart both consume the committed transcript."
+    },
+    {
+      "key": "design.streaming",
+      "persona": "design",
+      "severity": "P1",
+      "title": "Streaming/cancellation need manager-owned turn lifecycle",
+      "location": {
+        "document": "docs/releases/v2/v2.17/development/v2.17.0-requirements-matrix.json",
+        "requirementIds": [
+          "DF-3",
+          "DF-161"
+        ]
+      },
+      "confidence": 100,
+      "requiresVerification": false,
+      "suggestedFix": "Stable turn IDs, ordered incremental events, terminal state, actual abort propagation and durable partial turns must connect protocol/manager/runner/UI. First token precedes completion, cancellation stops work and late writes, restart renders interruption correctly."
+    },
+    {
+      "key": "design.capability",
+      "persona": "design",
+      "severity": "P1",
+      "title": "Hub and dynamic tools require enforced capabilities",
+      "location": {
+        "document": "docs/releases/v2/v2.17/development/v2.17.0-requirements-matrix.json",
+        "requirementIds": [
+          "DF-59",
+          "DF-248"
+        ]
+      },
+      "confidence": 100,
+      "requiresVerification": false,
+      "suggestedFix": "Separate instruction resources from executable hooks; bind trusted grants to bytes/arguments, bounded environment/timeouts/results. Unknown MCP capabilities stay denied; tool-name verb heuristics cannot establish read-only behavior. Keep Nexus consumption separate from upstream release ownership."
+    },
+    {
+      "key": "scope.cutline",
+      "persona": "scope-guardian",
+      "severity": "P1",
+      "title": "Required behavior and conditional proposals lack executable cut-lines",
+      "location": {
+        "document": "docs/releases/v2/v2.17/development/v2.17.0-requirements-matrix.json",
+        "requirementIds": []
+      },
+      "confidence": 100,
+      "requiresVerification": false,
+      "suggestedFix": "Give every retained ID original required behavior, conditional trigger, predicates and dependencies. DF-5/14/127 are not unconditional construction mandates. Keep A1 before A2 and HOLD without genuine labels/usable scores."
+    },
+    {
+      "key": "scope.operator",
+      "persona": "scope-guardian",
+      "severity": "P1",
+      "title": "Compound operator records hide independent obligations",
+      "location": {
+        "document": "docs/releases/v2/v2.17/development/v2.17.0-requirements-matrix.json",
+        "requirementIds": [
+          "DF-209",
+          "DF-235"
+        ]
+      },
+      "confidence": 100,
+      "requiresVerification": false,
+      "suggestedFix": "Expand signing/notary/platform smoke/Hub SHA/icons/golden replay/GPU/RTM children with owner, availability, proving action and evidence. Start genuine prerequisites early while unrelated implementation continues."
+    },
+    {
+      "key": "scope.upstream",
+      "persona": "scope-guardian",
+      "severity": "P1",
+      "title": "Cross-repository Hub ownership boundary is not explicit",
+      "location": {
+        "document": "docs/releases/v2/v2.17/development/v2.17.0-requirements-matrix.json",
+        "requirementIds": [
+          "WN-23",
+          "DF-236",
+          "DF-263"
+        ]
+      },
+      "confidence": 75,
+      "requiresVerification": true,
+      "suggestedFix": "Identify owning repository and current upstream proof, then prove actual Nexus consumption. Do not silently expand into another product release or vendor duplicate skills; missing upstream changes need explicit ownership/scope resolution."
+    },
+    {
+      "key": "security.confirm",
+      "persona": "security",
+      "severity": "P1",
+      "title": "Default desktop coding tools bypass absent confirmation",
+      "location": {
+        "document": "docs/releases/v2/v2.17/development/v2.17.0-requirements-matrix.json",
+        "requirementIds": [
+          "DF-160",
+          "DF-207"
+        ]
+      },
+      "confidence": 100,
+      "requiresVerification": false,
+      "suggestedFix": "Trace main/handlers/sessionManager/headlessAgentRunner/sidecarHeadlessTools to headlessGuards absent-confirm allowed:true. Wire real approval or fail closed/park; exercise DANGEROUS, rejection, replay/cancel and scheduler/ACP parity. Source trace/existing regression, not remote exploit proof."
+    },
+    {
+      "key": "security.truncation",
+      "persona": "security",
+      "severity": "P1",
+      "title": "Possible truncation is checked after response tools can execute",
+      "location": {
+        "document": "docs/releases/v2/v2.17/development/v2.17.0-requirements-matrix.json",
+        "requirementIds": []
+      },
+      "confidence": 100,
+      "requiresVerification": false,
+      "suggestedFix": "Validate returned prompt counters and full effective request before final-answer acceptance or tool dispatch; native schemas/output reserve/cold context belong to the same contract. Prove zero tool execution with uncertain integrity; source ordering is not a claim of observed live truncation."
+    },
+    {
+      "key": "security.instructions",
+      "persona": "security",
+      "severity": "P1",
+      "title": "Instruction-read errors allow incomplete policy continuation",
+      "location": {
+        "document": "docs/releases/v2/v2.17/development/v2.17.0-requirements-matrix.json",
+        "requirementIds": []
+      },
+      "confidence": 100,
+      "requiresVerification": false,
+      "suggestedFix": "Treat absent optional files separately from existing-source read failure. Abort before inference for unreadable mandatory sources with actionable recovery; cover rule directories, multiple roots and cancellation."
+    },
+    {
+      "key": "security.import",
+      "persona": "security",
+      "severity": "P1",
+      "title": "Live memory import needs stronger validation and authorization",
+      "location": {
+        "document": "docs/releases/v2/v2.17/development/v2.17.0-requirements-matrix.json",
+        "requirementIds": [
+          "DF-214",
+          "DF-215"
+        ]
+      },
+      "confidence": 100,
+      "requiresVerification": false,
+      "suggestedFix": "Before persistent upsert, define bounded schema/vector dimensions/finite values/provenance, destination scope, ID collision policy and transactions. Keep imported provenance untrusted; exercise hostile rows against temporary real two-project stores and restart/audit outcomes. Current CLI uses an in-memory sink, so no live-store exploit is claimed."
+    },
+    {
+      "key": "adversarial.cancel",
+      "persona": "adversarial",
+      "severity": "P1",
+      "title": "Cancellation must stop production tools",
+      "location": {
+        "document": "docs/releases/v2/v2.17/development/v2.17.0-requirements-matrix.json",
+        "requirementIds": [
+          "DF-160",
+          "DF-161"
+        ]
+      },
+      "confidence": 100,
+      "requiresVerification": false,
+      "suggestedFix": "Production cancel currently sets a flag not passed as AbortSignal to the runner. Pause before a second harmless write, invoke actual cancellation, and prove no second write or late events entering a replacement session; propagate per-run AbortController through inference/tools."
+    },
+    {
+      "key": "adversarial.truncation",
+      "persona": "adversarial",
+      "severity": "P1",
+      "title": "Near-capacity first responses need an acceptance gate",
+      "location": {
+        "document": "docs/releases/v2/v2.17/development/v2.17.0-requirements-matrix.json",
+        "requirementIds": [
+          "DF-14",
+          "DF-22"
+        ]
+      },
+      "confidence": 100,
+      "requiresVerification": false,
+      "suggestedFix": "Cover cold unknown windows, schema overhead and near-capacity final/native-tool replies through actual enrichment and production metadata, with zero dispatch or successful completion when instruction integrity is uncertain."
+    },
+    {
+      "key": "adversarial.origin",
+      "persona": "adversarial",
+      "severity": "P2",
+      "title": "Untrusted content can forge already-screened browser origin",
+      "location": {
+        "document": "docs/releases/v2/v2.17/development/v2.17.0-requirements-matrix.json",
+        "requirementIds": [
+          "DF-147",
+          "DF-221"
+        ]
+      },
+      "confidence": 100,
+      "requiresVerification": false,
+      "suggestedFix": "Replace output substring trust in _screenInbound with caller-owned screening metadata. A document containing [origin:browser_snapshot] must still reach its classifier; separately qualify actual composition, whose default classifier is undefined."
+    },
+    {
+      "key": "adversarial.browser",
+      "persona": "adversarial",
+      "severity": "P2",
+      "title": "Browser ownership needs concurrent-session/teardown acceptance",
+      "location": {
+        "document": "docs/releases/v2/v2.17/development/v2.17.0-requirements-matrix.json",
+        "requirementIds": [
+          "DF-113"
+        ]
+      },
+      "confidence": 75,
+      "requiresVerification": true,
+      "suggestedFix": "Once authorized browser execution is available, prove two projects cannot snapshot/type/close each other and a browser-free run cannot close another run's browser. Shared BrowserSession/default profile/global finally close is a source-grounded risk, not an executed attack."
+    }
+  ],
+  "counts": {
+    "P1": 25,
+    "P2": 7
+  },
+  "aggregation": {
+    "order": [
+      "fingerprint deduplication",
+      "cross-lens corroboration/promotion",
+      "late confidence gate"
+    ],
+    "fingerprintDuplicates": 0,
+    "confidenceFloor": 75,
+    "suppressed": [],
+    "corroboratedGroups": [
+      [
+        "coherence.operator",
+        "scope.operator",
+        "feasibility.operator",
+        "feasibility.order"
+      ],
+      [
+        "product.context",
+        "design.context",
+        "security.truncation",
+        "adversarial.truncation"
+      ],
+      [
+        "product.memory",
+        "design.memory",
+        "design.turns",
+        "design.compaction"
+      ],
+      [
+        "product.hub",
+        "design.capability"
+      ],
+      [
+        "design.streaming",
+        "adversarial.cancel"
+      ]
+    ],
+    "note": "All retained findings already meet the confidence gate; related findings remain individually retained because their acceptance dimensions differ."
+  },
+  "coverage": {
+    "metadata": "All384 original identities/titles inspected; selected original bodies and relevant source deeply inspected, with source-hash identity preservation checked.",
+    "limits": "No lens verified all original implementations or executed the full installed-product journeys. Security inspected five of seven selected groups; runtime/model provenance and process-level OCR egress remain unqualified. Browser isolation requires verification. No broad final review was performed.",
+    "skippedLenses": []
+  },
+  "subsequentActions": {
+    "newOpenIds": [
+      "BG-11",
+      "BG-12",
+      "BG-13",
+      "BG-14"
+    ],
+    "ownerDecisions": {
+      "DF-137": "Title and message-content search confirmed; implementation pending",
+      "DF-142": "Same admission requirements confirmed; per-model qualification remains independent"
+    },
+    "originalBodiesPreserved": 384,
+    "noObligationClosed": true
+  },
+  "verdict": "REVISE: derive full executable acceptance/dependency mapping before implementation, retain all requirements and live proof obligations."
+}

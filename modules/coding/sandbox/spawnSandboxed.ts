@@ -5,7 +5,8 @@
  * report states "unconfined". Execution is never silently unconfined.
  */
 
-import type { ChildProcess } from "child_process";
+import { execFile, type ChildProcess } from "child_process";
+import * as path from "node:path";
 
 import { createUnconfinedBackend } from "./backends/unconfined.js";
 import { deriveDefaultPolicy } from "./policy.js";
@@ -46,6 +47,15 @@ export interface SpawnSandboxedResult {
   readonly report: SandboxReport;
 }
 
+const terminators = new WeakMap<ChildProcess, () => void>();
+
+/** Only processes launched by this facade can acquire a process-tree terminator. */
+export function terminateSandboxed(child: ChildProcess): void {
+  const terminate = terminators.get(child);
+  if (terminate) terminate();
+  else child.kill();
+}
+
 function announce(report: SandboxReport, log: SandboxLog): void {
   if (report.mode === "confined") log.info(report.summary);
   else log.warn(report.summary);
@@ -67,6 +77,7 @@ function attachTeardown(child: ChildProcess, prepared: SandboxPrepared, backend:
  * that is the documented degraded path.
  */
 export function spawnSandboxed(input: SpawnSandboxedInput): SpawnSandboxedResult {
+  if (input.signal?.aborted) throw new Error("Terminal run was aborted before launch.");
   const log = input.log ?? defaultLog;
   const policy = input.policy ?? deriveDefaultPolicy(input.cwd);
   const osBackend = input.backend ?? selectSandboxBackend();
@@ -74,7 +85,8 @@ export function spawnSandboxed(input: SpawnSandboxedInput): SpawnSandboxedResult
     command: input.command,
     cwd: input.cwd,
     env: input.env,
-    signal: input.signal,
+    // Node's signal handler kills only the shell. This facade owns tree cleanup.
+    detached: process.platform !== "win32",
   };
 
   const capability = osBackend.probe();
@@ -87,6 +99,32 @@ export function spawnSandboxed(input: SpawnSandboxedInput): SpawnSandboxedResult
   }
   announce(report, log);
   const child = backend.spawn(prepared, request);
+  let stopping = false;
+  const terminate = (): void => {
+    if (stopping || !child.pid || child.exitCode !== null || child.signalCode !== null) return;
+    stopping = true;
+    if (process.platform === "win32") {
+      const taskkill = path.join(process.env["SystemRoot"] ?? "C:\\Windows", "System32", "taskkill.exe");
+      execFile(taskkill, ["/PID", String(child.pid), "/T", "/F"], { windowsHide: true, timeout: 5_000 }, (error) => {
+        if (error && child.exitCode === null && child.signalCode === null) {
+          log.warn("Could not confirm terminal descendant shutdown; stopping the shell.");
+          child.kill("SIGKILL");
+        }
+      });
+    } else {
+      try { process.kill(-child.pid, "SIGKILL"); }
+      catch { child.kill("SIGKILL"); }
+    }
+  };
+  terminators.set(child, terminate);
+  input.signal?.addEventListener("abort", terminate, { once: true });
+  const release = (): void => {
+    input.signal?.removeEventListener("abort", terminate);
+    terminators.delete(child);
+  };
+  child.once("exit", release);
+  child.once("error", release);
+  if (input.signal?.aborted) terminate();
   attachTeardown(child, prepared, backend);
   return { child, report };
 }

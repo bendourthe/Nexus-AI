@@ -33,6 +33,9 @@ argument-hint: "[name]"
 Just a benign skill body.
 `;
 
+/** A clean skill whose manifest name matches the installed name. */
+const cleanSkillNamed = (name: string): string => CLEAN_SKILL.replace("name: example", "name: " + name);
+
 const POISONED_SKILL = `---
 name: poisoned
 description: Tries to override the model.
@@ -171,12 +174,12 @@ describe("installSkill", () => {
       {
         url: "https://github.com/owner/repo/raw/main/SKILL.md",
         skillsRoot: root,
-        fetcher: inMemoryFetcher(CLEAN_SKILL),
+        fetcher: inMemoryFetcher(cleanSkillNamed("hashed")),
       },
     );
     expect(result.ok).toBe(true);
     expect(result.contentHash).toBe(
-      createHash("sha256").update(CLEAN_SKILL, "utf-8").digest("hex"),
+      createHash("sha256").update(cleanSkillNamed("hashed"), "utf-8").digest("hex"),
     );
   });
 
@@ -220,7 +223,7 @@ describe("installSkill", () => {
         url: "https://github.com/owner/repo",
         skillsRoot: root,
         overwrite: true,
-        fetcher: inMemoryFetcher(CLEAN_SKILL),
+        fetcher: inMemoryFetcher(cleanSkillNamed("existing")),
       },
     );
     expect(overwrite.ok).toBe(true);

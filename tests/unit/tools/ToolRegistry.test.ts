@@ -1,8 +1,11 @@
-import { describe, it, expect, vi } from "vitest";
-import { ToolRegistry } from "../../../src/tools/ToolRegistry.js";
-import type { ToolCall, ToolHandler, ToolResult } from "../../../src/tools/types.js";
-import type { DynamicToolMetadata } from "../../../src/tools/ToolCatalog.js";
-import type { ConfirmationGate } from "../../../src/tools/ConfirmationGate.js";
+import { describe, it, expect, vi, afterEach } from "vitest";
+import * as fs from "node:fs";
+import * as os from "node:os";
+import * as path from "node:path";
+import { ToolRegistry } from "../../../modules/coding/tools/ToolRegistry.js";
+import type { ToolCall, ToolHandler, ToolResult } from "../../../modules/coding/tools/types.js";
+import type { DynamicToolMetadata } from "../../../modules/coding/tools/ToolCatalog.js";
+import type { ConfirmationGate } from "../../../modules/coding/tools/ConfirmationGate.js";
 import { parsePermissionsDeny } from "../../../core/storage/PermissionsDeny.js";
 import { mockOf } from "../../helpers/factories.js";
 
@@ -427,18 +430,131 @@ describe("ToolRegistry", () => {
       expect(allowed.success).toBe(true);
     });
 
-    it("never gates a read-only tool and is a no-op without a denylist", async () => {
+    // v2.17.0 T006 (WN-24): read tools now have a deny subject too. The old
+    // test asserted that a matching `*` rule could not deny read_file.
+    it("gates a read tool by its path and is a no-op without a denylist", async () => {
       const registry = new ToolRegistry();
       const handler = makeHandler({ id: "call_001", success: true, output: "content" });
       registry.register("read_file", handler);
-      // A blanket `*` rule still must not touch read_file (no deny subject param).
-      registry.setPermissionsDeny(parsePermissionsDeny("*: anything"));
 
-      const result = await registry.execute(
-        makeCall({ tool: "read_file", parameters: { path: "anything" } }),
-      );
-      expect(result.success).toBe(true);
-      expect(handler.execute).toHaveBeenCalledOnce();
+      expect((await registry.execute(makeCall({ tool: "read_file", parameters: { path: "anything" } }))).success).toBe(true);
+
+      registry.setPermissionsDeny(parsePermissionsDeny("*: anything"));
+      const denied = await registry.execute(makeCall({ tool: "read_file", parameters: { path: "anything" } }));
+      expect(denied.success).toBe(false);
+      expect(denied.error).toMatch(/denied by \.nexus\/permissions\.deny line 1/);
+      const allowed = await registry.execute(makeCall({ tool: "read_file", parameters: { path: "other" } }));
+      expect(allowed.success).toBe(true);
+      expect(handler.execute).toHaveBeenCalledTimes(2);
+    });
+
+    describe("live project roots (v2.17.0 T006)", () => {
+      let roots: string[] = [];
+      const makeRoot = (deny?: string): string => {
+        const root = fs.mkdtempSync(path.join(os.tmpdir(), "nexus-deny-"));
+        roots.push(root);
+        if (deny !== undefined) {
+          fs.mkdirSync(path.join(root, ".nexus"));
+          fs.writeFileSync(path.join(root, ".nexus", "permissions.deny"), deny);
+        }
+        return root;
+      };
+      afterEach(() => {
+        for (const root of roots) fs.rmSync(root, { recursive: true, force: true });
+        roots = [];
+      });
+
+      it("re-reads the deny file and the root list on every call", async () => {
+        const first = makeRoot();
+        const second = makeRoot("read_file: notes/**\n");
+        let current = [first];
+        const registry = new ToolRegistry();
+        const handler = makeHandler({ id: "call_001", success: true, output: "ok" });
+        registry.register("read_file", handler);
+        registry.setPermissionsDenyRoots(() => current);
+        const call = makeCall({ tool: "read_file", parameters: { path: "notes/a.md" } });
+
+        expect((await registry.execute(call)).success).toBe(true);
+        current = [first, second];
+        const denied = await registry.execute(call);
+        expect(denied.success).toBe(false);
+        expect(denied.error).toContain(`in root "${path.resolve(second)}"`);
+        fs.writeFileSync(path.join(second, ".nexus", "permissions.deny"), "# cleared\n");
+        expect((await registry.execute(call)).success).toBe(true);
+        expect(handler.execute).toHaveBeenCalledTimes(2);
+      });
+
+      it("matches an absolute path by its root-relative form", async () => {
+        const root = makeRoot("write_file: docs/archive/**\n");
+        const registry = new ToolRegistry();
+        const handler = makeHandler({ id: "call_001", success: true, output: "ok" });
+        registry.register("write_file", handler);
+        registry.setPermissionsDenyRoots(() => [root]);
+        const result = await registry.execute(
+          makeCall({ tool: "write_file", parameters: { path: path.join(root, "docs", "archive", "old.md"), content: "x" } }),
+        );
+        expect(result.success).toBe(false);
+        expect(handler.execute).not.toHaveBeenCalled();
+      });
+
+      // v2.17.0 T041 (DF-59): the extension channel runs the same Hub hook gate
+      // as the desktop sidecar. A selected hook with no user grant refuses a
+      // side-effecting call before its handler runs; read-only tools are not gated.
+      it("refuses a write when the root selected a Hub hook that is not granted", async () => {
+        const root = makeRoot();
+        fs.mkdirSync(path.join(root, ".nexus"), { recursive: true });
+        fs.writeFileSync(path.join(root, ".nexus", "hooks.json"), JSON.stringify({ preToolUse: ["no-such-hook"] }));
+        const registry = new ToolRegistry();
+        const write = makeHandler({ id: "call_001", success: true, output: "ok" });
+        const read = makeHandler({ id: "call_001", success: true, output: "ok" });
+        registry.register("write_file", write);
+        registry.register("read_file", read);
+        registry.setPermissionsDenyRoots(() => [root]);
+        const denied = await registry.execute(makeCall({ tool: "write_file", parameters: { path: "a.txt", content: "x" } }));
+        expect(denied.success).toBe(false);
+        expect(denied.error).toMatch(/^Hub hook refused: hook "no-such-hook" is not in the catalog/);
+        expect(write.execute).not.toHaveBeenCalled();
+        expect((await registry.execute(makeCall({ tool: "read_file", parameters: { path: "a.txt" } }))).success).toBe(true);
+      });
+
+      it("denies browser and dynamic MCP tools by their own subjects", async () => {
+        const root = makeRoot("browser_click: *checkout*\nmcp:github/create_issue: *\n");
+        const registry = new ToolRegistry();
+        const click = makeHandler({ id: "call_001", success: true, output: "ok" });
+        const mcp = makeHandler({ id: "call_001", success: true, output: "ok" });
+        registry.register("browser_click", click);
+        registry.register("mcp:github/create_issue", mcp);
+        registry.setPermissionsDenyRoots(() => [root]);
+        expect((await registry.execute(makeCall({ tool: "browser_click", parameters: { selector: "#checkout-btn" } }))).success).toBe(false);
+        expect((await registry.execute(makeCall({ tool: "browser_click", parameters: { selector: "#home" } }))).success).toBe(true);
+        expect((await registry.execute(makeCall({ tool: "mcp:github/create_issue", parameters: { title: "x" } }))).success).toBe(false);
+        expect(mcp.execute).not.toHaveBeenCalled();
+      });
+
+      it("fails closed on a malformed deny file and names the line", async () => {
+        const root = makeRoot("run_terminal: git push *\nthis line has no rule\n");
+        const registry = new ToolRegistry();
+        const handler = makeHandler({ id: "call_001", success: true, output: "ok" });
+        registry.register("read_file", handler);
+        registry.setPermissionsDenyRoots(() => [root]);
+        const result = await registry.execute(makeCall({ tool: "read_file", parameters: { path: "a.txt" } }));
+        expect(result.success).toBe(false);
+        expect(result.error).toContain("malformed .nexus/permissions.deny line 2");
+        expect(handler.execute).not.toHaveBeenCalled();
+      });
+
+      it("fails closed when the deny path cannot be read", async () => {
+        const root = makeRoot();
+        fs.mkdirSync(path.join(root, ".nexus", "permissions.deny"), { recursive: true });
+        const registry = new ToolRegistry();
+        const handler = makeHandler({ id: "call_001", success: true, output: "ok" });
+        registry.register("read_file", handler);
+        registry.setPermissionsDenyRoots(() => [root]);
+        const result = await registry.execute(makeCall({ tool: "read_file", parameters: { path: "a.txt" } }));
+        expect(result.success).toBe(false);
+        expect(result.error).toContain("could not read .nexus/permissions.deny");
+        expect(handler.execute).not.toHaveBeenCalled();
+      });
     });
   });
 

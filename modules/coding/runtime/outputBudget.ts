@@ -1,3 +1,5 @@
+import type { LLMChatRequest } from "../llm/types.js";
+
 /**
  * v2.12.0 Phase 2 -- window-aware tool output.
  *
@@ -33,6 +35,12 @@ export function usedTokensParam(parameters: Record<string, unknown>): number | u
 export const CHARS_PER_TOKEN = 4;
 /** Tokens left free for the model's answer when a tool sizes its output. */
 export const RESERVE_TOKENS = 1024;
+
+/**
+ * v2.17.0 T118 (DF-281): a default-budget run may grow its reply room to this
+ * multiple of RESERVE_TOKENS. Shared by both coding engines (T138 parity).
+ */
+export const MAX_REPLY_GROWTH = 4;
 /** No document tool returns less than this, even in a nearly full window. */
 export const FLOOR_CHARS = 512;
 /**
@@ -180,4 +188,162 @@ export class TurnLedger {
     this.appendedChars = 0;
     this.lastPrompt = null;
   }
+}
+
+
+export type RequestContextSource = "configured" | "loaded" | "model-configured" | "cold-request";
+
+/** Shared pre-inference allocation report; estimates are never labelled provider token counts. */
+export interface RequestBudgetV1 {
+  readonly version: 1;
+  readonly contextWindowTokens: number;
+  readonly contextSource: RequestContextSource;
+  readonly estimatedInputTokens: number;
+  readonly reservedOutputTokens: number;
+  readonly framingReserveTokens: number;
+  readonly totalReservedTokens: number;
+  readonly serializedRequestBytes: number;
+  readonly serializedMessagesBytes: number;
+  readonly serializedNativeToolsBytes: number;
+  readonly requestSha256: string;
+  readonly inputIdentities: {
+    readonly policySha256: string;
+    readonly skillSha256: string;
+    readonly memorySha256: string;
+    readonly historySha256: string;
+    readonly toolContractsSha256: string;
+  };
+  readonly accuracy: "estimated";
+  readonly fits: boolean;
+  /**
+   * v2.17.0 T063 (DF-98): estimated tokens per input category. `task` is the
+   * rest of the estimated input (the task message and this run's turns).
+   */
+  readonly categoryTokens?: {
+    readonly policy: number;
+    readonly skill: number;
+    readonly memory: number;
+    readonly history: number;
+    readonly tools: number;
+    readonly task: number;
+  };
+}
+
+export interface AllocatedRequestBudget {
+  readonly request: LLMChatRequest;
+  readonly serializedWireBody: string;
+  readonly budget: Omit<RequestBudgetV1, "requestSha256" | "inputIdentities">;
+}
+
+/** Refuse an uncertain completed turn before accepting text or dispatching tools. */
+export function responseIntegrityError(
+  allocation: AllocatedRequestBudget,
+  counters: TurnCounters | undefined,
+): string | undefined {
+  const prefix = "Prompt integrity could not be verified: ";
+  const recovery = " No answer or tool calls were accepted. Reduce optional context or select a supported larger window and retry.";
+  if (!counters) return prefix + "the stream ended without terminal metadata." + recovery;
+  const promptCounts = [counters.prompt_eval_count, counters.usage?.prompt_tokens].filter((value) => value !== undefined);
+  const completionCounts = [counters.eval_count, counters.usage?.completion_tokens].filter((value) => value !== undefined);
+  if ([...promptCounts, ...completionCounts].some((value) => !Number.isSafeInteger(value) || value! < 0) ||
+    (promptCounts.length === 2 && promptCounts[0] !== promptCounts[1]) ||
+    (completionCounts.length === 2 && completionCounts[0] !== completionCounts[1])) {
+    return prefix + "the runtime returned invalid or inconsistent token counters." + recovery;
+  }
+  const budget = allocation.budget;
+  const prompt = promptCounts[0];
+  if (prompt !== undefined) {
+    if (prompt >= budget.contextWindowTokens - TRUNCATION_MARGIN_TOKENS ||
+      prompt + Math.max(budget.reservedOutputTokens, completionCounts[0] ?? 0) + budget.framingReserveTokens > budget.contextWindowTokens) {
+      return prefix + "returned prompt counters are near capacity or exceed the complete request budget; truncation is possible." + recovery;
+    }
+  } else if (budget.serializedRequestBytes + budget.reservedOutputTokens + budget.framingReserveTokens > budget.contextWindowTokens) {
+    // With no provider count, use at most one token per UTF-8 byte, including
+    // native schemas, plus framing. The normal 4-byte estimate is insufficient.
+    return prefix + "prompt counters are missing and the complete serialized request exceeds the conservative byte bound." + recovery;
+  }
+  return undefined;
+}
+
+function freezeRequestJson(value: unknown): void {
+  if (!value || typeof value !== "object" || Object.isFrozen(value)) return;
+  for (const child of Object.values(value)) freezeRequestJson(child);
+  Object.freeze(value);
+}
+
+function requestJson(value: unknown): string {
+  const text = JSON.stringify(value, (_key, item: unknown) => {
+    if (typeof item === "function" || typeof item === "symbol" || typeof item === "bigint" ||
+      (typeof item === "number" && !Number.isFinite(item))) {
+      throw new Error("Request contains data whose token cost cannot be established.");
+    }
+    return item;
+  });
+  if (text === undefined) throw new Error("Request has no serializable token-bearing body.");
+  return text;
+}
+
+/** Allocate the same immutable request and provider body that inference will consume. */
+export function allocateRequestBudget(input: {
+  readonly request: LLMChatRequest;
+  readonly contextTokens: number;
+  readonly outputTokens: number;
+  readonly contextSource: RequestContextSource;
+  readonly minimumInputTokens?: number;
+  readonly serialize?: (request: LLMChatRequest) => Readonly<Record<string, unknown>>;
+  /**
+   * v2.17.0 T138 (DF-297): measured tokens one image costs this model
+   * (`imageTokenCost`). Without it, a request carrying images is refused.
+   */
+  readonly imageTokens?: number;
+}): AllocatedRequestBudget {
+  if (!Number.isSafeInteger(input.contextTokens) || input.contextTokens <= 0 ||
+    !Number.isSafeInteger(input.outputTokens) || input.outputTokens <= 0 || input.outputTokens >= input.contextTokens) {
+    throw new Error("Context and reply limits must be verified positive token counts. Select a supported window and retry.");
+  }
+  const imageCount = input.request.messages.reduce((sum, message) => sum + (message.images?.length ?? 0), 0);
+  if (imageCount > 0 && !(Number.isSafeInteger(input.imageTokens) && (input.imageTokens ?? 0) > 0)) {
+    throw new Error("Image token cost is unknown for this coding request. Remove optional images or use a qualified vision path.");
+  }
+  const request = JSON.parse(requestJson(input.request)) as LLMChatRequest;
+  freezeRequestJson(request);
+  const wire = input.serialize?.(request) ?? request as unknown as Readonly<Record<string, unknown>>;
+  if (!wire || typeof wire !== "object" || !Array.isArray(wire.messages) || wire.messages.length !== request.messages.length) {
+    throw new Error("Provider serialization did not retain the complete message contract.");
+  }
+  for (let index = 0; index < request.messages.length; index += 1) {
+    const original = request.messages[index]!;
+    const actual = wire.messages[index] as { role?: unknown; content?: unknown; tool_calls?: unknown } | null;
+    if (!actual || actual.content !== original.content ||
+      (actual.role !== original.role && !(original.role === "tool" && actual.role === "user")) ||
+      (original.tool_calls?.length && requestJson(actual.tool_calls) !== requestJson(original.tool_calls))) {
+      throw new Error("Provider serialization changed required history or policy. Use a supported history format and retry.");
+    }
+  }
+  if (request.tools?.length && requestJson(wire.tools) !== requestJson(request.tools)) {
+    throw new Error("Provider serialization changed selected tool contracts. Refresh tools and retry.");
+  }
+  const serializedWireBody = requestJson(wire);
+  const encoder = new TextEncoder();
+  // DF-297: image bytes are base64 data, not prompt text. They are left out of
+  // the byte estimate and counted at their measured token cost instead, and the
+  // conservative one-token-per-byte bound counts each image at that cost too.
+  const imageReserve = imageCount * (input.imageTokens ?? 0);
+  const countedWire = imageCount > 0
+    ? { ...wire, messages: (wire.messages as readonly Record<string, unknown>[]).map(({ images: _images, ...rest }) => rest) }
+    : wire;
+  const serializedRequestBytes = encoder.encode(requestJson(countedWire)).length + imageReserve;
+  const serializedMessagesBytes = encoder.encode(requestJson(countedWire.messages)).length + imageReserve;
+  const serializedNativeToolsBytes = wire.tools === undefined ? 0 : encoder.encode(requestJson(wire.tools)).length;
+  const minimum = input.minimumInputTokens ?? 0;
+  if (!Number.isFinite(minimum) || minimum < 0) throw new Error("Invalid prior token accounting; reallocate the request.");
+  const estimatedInputTokens = Math.max(Math.ceil((serializedRequestBytes - imageReserve) / CHARS_PER_TOKEN) + imageReserve, Math.ceil(minimum));
+  const framingReserveTokens = 64 + request.messages.length * 8 + (request.tools?.length ?? 0) * 8;
+  const totalReservedTokens = estimatedInputTokens + input.outputTokens + framingReserveTokens;
+  return { request, serializedWireBody, budget: {
+    version: 1, contextWindowTokens: input.contextTokens, contextSource: input.contextSource,
+    estimatedInputTokens, reservedOutputTokens: input.outputTokens, framingReserveTokens,
+    totalReservedTokens, serializedRequestBytes, serializedMessagesBytes, serializedNativeToolsBytes,
+    accuracy: "estimated", fits: totalReservedTokens <= input.contextTokens,
+  } };
 }

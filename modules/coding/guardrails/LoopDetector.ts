@@ -1,5 +1,5 @@
 import { createHash } from "crypto";
-import type { ToolCall } from "../../../src/tools/types.js";
+import type { ToolCall } from "../tools/types.js";
 
 export interface LoopVerdict {
   readonly action: "ok" | "warn" | "terminate";

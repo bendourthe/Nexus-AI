@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-26T03:10:00+00:00",
+  "task": "T089",
+  "requirements": ["DF-91", "DF-123", "MT-13", "MT-17", "MT-25", "MT-34", "MT-35", "MT-42"],
+  "supportTier": "internal-compatible",
+  "ownerDecisions": {
+    "DF-123": "2026-11-25: keep the neutral category headings on the installer review page; no palette.",
+    "cardGrammar": "Reconciled to the recorded v2.4.8 operator decision (installer card parity, plan item 9) and v2.4.8 Phase 7 (one action beside the size pill). Supersedes v2.4.4 split pills / Best for bullets and the v2.4.6 Best for / Why this one ban; Details, Also agentic, Backend model and ID remain absent.",
+    "record": "docs/releases/v2/v2.17/development/v2.17.0-product-decisions.md"
+  },
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "No product code change: the current Settings > Models page already implements the reconciled grammar. Its rendered layout was checked against the predicates in a real browser."
+    },
+    "qualification": {
+      "state": "rendered-control-observed",
+      "method": "The product ModelsSettings component rendered in headless Edge 158 with the desktop's own compiled stylesheet (fresh vite build) and 17 chat-capable rows mapped from the shipped catalog, two downloaded and a 16 GB NVIDIA host, at the four supported Settings content sizes: 1000x752 (1280x800 window, full sidebar), 1224x752 (rail), 1160x852 (1440x900, full sidebar), 1384x852 (rail). Values read from computed layout and styles, not source.",
+      "observed": {
+        "searchInTabs": "search field on the tab row inside the chrome at all four sizes (vertical centers within 4 px)",
+        "noFingerprintNoise": "catalog hash absent from the Models chrome",
+        "noClipping": "no horizontal scroll, no card or child overflowing its card at any size",
+        "hugHeight": "card min-height auto at every size",
+        "actionPlacement": "size pill precedes the one action on every actionable card; centers within 0.5 px; Remove red rgb(248,113,113), Download blue rgb(96,165,250)",
+        "twoDownloadedCards": "both downloaded cards (MiniCPM5 2B, Muse Glimmer 30B K-Quant-Dynamic) fully inside the viewport at all four sizes",
+        "groups": "Downloaded 2, Compatible 4, Incompatible 3 on the Chat tab; incompatible rows aria-disabled; collapsing Downloaded hides exactly its two rows (9 -> 7)",
+        "bannedFields": "none of Details, Also agentic, Backend model, ID: on any card"
+      },
+      "notProvenHere": [
+        "DF-91 seven packaged field checks, MT-13/MT-17/MT-34/MT-35/MT-42 packaged visuals and the footer digest against installed bytes: owned by T115 on the installed product.",
+        "The real app shell (Settings header and tab strip) was not rendered; heights subtract an estimated 48 px tab strip.",
+        "Light theme was not captured; the app shipped and was rendered in its dark theme."
+      ],
+      "retainedEvidence": "Nexus-AI-retained-evidence/v2.17/T089: models-capture.json and four PNG captures (one per size)"
+    }
+  },
+  "originalAcceptance": {
+    "MT-25 predicates 1, 2, 3, 5 (T089-qualified)": "MET (rendered control): search in tabs; one action beside the size pill with no min-height (the v2.4.4 centered action row is superseded by v2.4.8 Phase 7); pills and Best for per the reconciled grammar; no fingerprint noise",
+    "DF-123": "MET by owner decision 2026-11-25 (neutral headings)"
+  }
+}

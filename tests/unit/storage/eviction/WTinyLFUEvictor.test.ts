@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { WTinyLFUEvictor } from "../../../../src/storage/eviction/WTinyLFUEvictor.js";
+import { WTinyLFUEvictor } from "../../../../modules/coding/storage/eviction/WTinyLFUEvictor.js";
 
 describe("WTinyLFUEvictor", () => {
   it("returns null when empty", () => {

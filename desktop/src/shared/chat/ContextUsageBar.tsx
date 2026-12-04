@@ -9,10 +9,32 @@
 import type { CSSProperties } from "react";
 import type { SessionContextUsage } from "../../../../core/chat/sessionContextUsage";
 
+/** v2.17.0 T063: one named part of the request the meter measures. */
+export interface ContextBreakdownLine {
+  readonly label: string;
+  readonly tokens: number;
+}
+
 export interface ContextUsageBarProps {
   readonly usage: SessionContextUsage;
   readonly testId?: string;
+  /** What fills the request, shown on hover and to screen readers. */
+  readonly breakdown?: readonly ContextBreakdownLine[];
 }
+
+/** "System policy 1,200; History 800; ..." -- plain ASCII for the tooltip. */
+export function formatBreakdown(lines: readonly ContextBreakdownLine[]): string {
+  return lines.map((line) => `${line.label} ${line.tokens.toLocaleString("en-US")}`).join("; ");
+}
+
+const visuallyHidden: CSSProperties = {
+  position: "absolute",
+  width: 1,
+  height: 1,
+  overflow: "hidden",
+  clip: "rect(0 0 0 0)",
+  whiteSpace: "nowrap",
+};
 
 function fillColor(percent: number): string {
   if (percent >= 100) return "var(--status-err)";
@@ -23,6 +45,7 @@ function fillColor(percent: number): string {
 export function ContextUsageBar({
   usage,
   testId = "context-usage-bar",
+  breakdown,
 }: ContextUsageBarProps): JSX.Element | null {
   if (usage.percent === null || usage.denominatorKind === "none") return null;
   const clamped = Math.max(0, usage.percent);
@@ -62,6 +85,8 @@ export function ContextUsageBar({
     pointerEvents: "none",
   };
   const text: CSSProperties = { position: "relative", zIndex: 1 };
+  const detail = breakdown && breakdown.length > 0 ? `Estimated: ${formatBreakdown(breakdown)}` : null;
+  const detailId = `${testId}-breakdown`;
   return (
     <div
       data-testid={testId}
@@ -70,6 +95,7 @@ export function ContextUsageBar({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={display}
+      {...(detail ? { title: detail, "aria-describedby": detailId } : {})}
       style={track}
     >
       <span style={fill} aria-hidden />
@@ -77,6 +103,11 @@ export function ContextUsageBar({
       <span data-testid="context-usage-percent" style={text}>
         {display}%
       </span>
+      {detail ? (
+        <span id={detailId} data-testid={detailId} style={visuallyHidden}>
+          {detail}
+        </span>
+      ) : null}
     </div>
   );
 }

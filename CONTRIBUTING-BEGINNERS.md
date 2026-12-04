@@ -79,7 +79,7 @@ git fetch origin main
 git checkout -b feat/my-first-change origin/main
 ```
 
-Now edit the code. The project uses strict TypeScript: do not use `any`, do not call `console.log` inside `src/` (use [src/utils/logger.ts](src/utils/logger.ts) instead). Keep new files under 500 lines.
+Now edit the code. The project uses strict TypeScript: do not use `any`, do not call `console.log` inside `src/` or `modules/` (use [modules/coding/utils/logger.ts](modules/coding/utils/logger.ts) instead). Keep new files under 500 lines.
 
 ## 7. Run the local checks
 

@@ -92,10 +92,10 @@ export interface VideoModelCapabilities {
    */
   readonly durationsSeconds: readonly number[];
   readonly fps: readonly number[];
-  /** Hard frame ceiling from the catalog's `visualTokenBudget`. */
+  /** Local generation ceiling, separate from Chat's input-frame sampling budget. */
   readonly maxFrames: number;
   /**
-   * Hard SECONDS ceiling for one generation pass, also from the catalog.
+   * Local seconds ceiling for one generation pass.
    *
    * Frames and seconds can disagree: Wan 2.2's 121 frames are 5 seconds at its
    * native 24 fps, but would be 7.5 at 16 fps -- beyond what the checkpoint was
@@ -278,7 +278,8 @@ const SANA_VIDEO: VideoModelCapabilities = {
   resolutions: [VIDEO_720P, VIDEO_480P],
   durationsSeconds: VIDEO_DURATION_CHOICES,
   fps: [24],
-  maxFrames: 96,
+  // A 4-second 24fps request rounds to 4n+1 frames in the video VAE.
+  maxFrames: 97,
   maxClipSeconds: 4,
   steps: { min: 10, max: 40, step: 1 },
   cfgScale: { min: 1, max: 10, step: 0.5 },

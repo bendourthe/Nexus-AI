@@ -1,0 +1,2 @@
+{"at":"2026-11-29T15:36:16.879Z","event":"start","prompt":"/nexus-hub/describe Give a two-sentence overview of this project after looking at its files.","policy":{"default":"approve"},"state":{"href":"http://tauri.localhost/coding","stop":false,"submit":true,"dialog":null,"otherDialog":null,"alert":""}}
+{"at":"2026-11-29T15:36:54.700Z","event":"end","ms":36435,"decisions":0,"state":{"href":"http://tauri.localhost/coding","stop":false,"submit":true,"dialog":null,"otherDialog":null,"alert":""},"timedOut":false}

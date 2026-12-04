@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-12T17:37:17.242314Z",
+  "task": "T040",
+  "requirements": [
+    "DF-107",
+    "DF-196",
+    "MT-48"
+  ],
+  "supportTier": "internal-compatible",
+  "localConstruction": "PASS for the scoped production contract: a real pinned git sync and a real HTTPS release-archive sync of the public Nexus-Hub upstream into a scoped catalog root, with scan, diff, quarantine, manifest verification and an atomic swap; a failed fetch or swap leaves the installed catalog unchanged; the weekly auto-sync worker follows the persisted setting and backs off after a failure.",
+  "source": {
+    "branch": "codex/v217-local-agent-completion",
+    "baseHead": "bb6b660bf71cf04d8eacf33b506d9a5d5c9ce18f",
+    "uncommitted": true,
+    "files": {
+      "core/skills/NexusHubSyncer.ts": "16c285ee68523d786c7f4544048b81b6668565079156eacd81bad99421f8bf23",
+      "core/skills/NexusHubAutoSync.ts": "942bc2ef119350ce9a2a4777d627f97efc68592c2b1be5b91681e10010ee38c4",
+      "bin/nexus.mjs": "19f344dfb4ffbe288b15fa59aa1749403f3577b637a522f51cab4722adfd8e2a",
+      "desktop/sidecar/src/runtime/codingBootstrap.ts": "2726dde4bf07fd88db30230d08ac9a071d695739f724dc1d7baac156bc27bf2f",
+      "desktop/sidecar/src/main.ts": "e45130dc2fa6567873b2d3686e8580d48525a09f3facde9a6e955981e2e40f09",
+      "desktop/sidecar/src/handlers.ts": "eff414a58ef66c37bb40f87a7716ea27754f756ab384612eb48ffd62cd3818e8",
+      "tests/unit/core/skills/NexusHubSyncer.test.ts": "5abed6140e320fa0ab72d58425b64e663f02975a8a3cb856d6f1b8c713885248",
+      "tests/unit/core/skills/hubSyncBounded.test.ts": "57922398c40b613790ef4f9fdbb0abd16d7b549031a59947ee2530524f2c1177",
+      "tests/integration/hub-sync-live.test.ts": "36741103ecb602adb1deef5f6c58545d7dbc96007bad6354b808adc23b583e64",
+      "desktop/tests/hub-auto-sync-wiring.test.ts": "1227466810de6f37c845af8fe729a7ebc823bd420c19e939fc6675e8d3675e0e"
+    }
+  },
+  "inspectionFindings": [
+    "Defect fixed: git clone, sparse checkout and tar ran through spawnSync with no time bound, blocking the sidecar event loop for the whole fetch and hanging forever on a stalled network; they now run asynchronously with a 5 minute bound that ends the process tree.",
+    "Defect fixed: a background git call could open a credential prompt; the fetch environment now sets GIT_TERMINAL_PROMPT=0 and GCM_INTERACTIVE=never.",
+    "Defect fixed: the release-archive download did not follow GitHub's redirect to codeload.github.com, so the tarball path always failed; redirects are followed only to api.github.com, github.com and codeload.github.com, with a 60 s bound.",
+    "Defect fixed: on Windows, Git's GNU tar on PATH read the C:\\ archive path as a remote host and failed; the syncer uses the System32 bsdtar on Windows.",
+    "Defect fixed: the up-to-date check compared the recorded plugin version (4.14.8) with the requested tag (v4.14.8), so every re-sync downloaded the release again.",
+    "Defect fixed: a failed fetch left its staging folder behind and the error did not say the installed catalog was unchanged.",
+    "Defect fixed: apply removed the old catalog before moving the new one in, so a failed rename (a Windows file lock) left no catalog; apply now renames the old catalog aside and restores it on failure.",
+    "Defect fixed: the Settings toggle wrote the setting but the weekly worker was registered only at startup; skills.autoSync.set now re-applies the registration, unset means ON (v2.2.4 owner decision) and the legacy devai-hub key migrates once.",
+    "Defect fixed: the IdleScheduler does not advance a task after a failure, so a failing sync was retried on every idle tick (once per second); the Hub task now fails fast for one hour after a failure without touching the network.",
+    "Defect fixed: MANIFEST.sha256 verification was advisory (HUB310.4.2.ADV, from when the published manifest mixed CRLF and LF hashes), so a release whose files differed from the manifest was applied. The Hub manifest is now line-ending deterministic (v4.14.8: 1570 files checked, 0 mismatches), so a differing file or a manifest with no usable entry now refuses the release before scan, quarantine or swap, and the CLI no longer prints the advisory line."
+  ],
+  "liveRun": {
+    "upstream": "bendourthe/Nexus-Hub (public)",
+    "command": "NEXUS_HUB_LIVE=1 npx vitest run --config configs/vitest.config.ts tests/integration/hub-sync-live.test.ts",
+    "result": "4 passed",
+    "git": {
+      "firstTag": "v4.14.7",
+      "secondTag": "v4.14.8",
+      "firstMs": 13953,
+      "secondMs": 15168,
+      "skills": 340,
+      "diff": {
+        "added": 1,
+        "modified": 3,
+        "removed": 0
+      },
+      "scanDecision": "block",
+      "quarantined": 1,
+      "manifestVerification": {
+        "present": true,
+        "checked": 1570,
+        "mismatched": []
+      },
+      "resyncSource": "installed"
+    },
+    "tarball": {
+      "tag": "v4.14.8",
+      "ms": 115137,
+      "skills": 340,
+      "scanDecision": "block",
+      "note": "git treated as absent; real HTTPS archive download and bsdtar extraction"
+    },
+    "failurePaths": [
+      "a nonexistent tag fails with 'Hub git fetch of <tag> failed; the installed catalog is unchanged', the version manifest and skill count are unchanged, and no staging folder remains",
+      "two concurrent sync calls share one flight and return the same result"
+    ],
+    "scanNote": "The upstream catalog contains security-methodology skills that the scanner blocks; the blocking skill is quarantined and the rest of the catalog applies, as designed.",
+    "bodyInvocation": {
+      "command": "handoff",
+      "fromTag": "v4.14.0",
+      "toTag": "v4.14.8",
+      "updateMs": 15536,
+      "beforeBodySha256": "69cad635da2ad3b7493af5fbe7e1c79ef4bba2010cc5b8391c4050cd450ea6a1",
+      "afterBodySha256": "32342c0ef185f2d2d685a551aac6106fe63c5184fe7ff29a6a48400eb0dd5ff2",
+      "afterFileSha256": "da3ae4698155f9623a76b3390b79cd18eebb1fc652b3fe38a01d7e7c527a2db0",
+      "boundary": "buildHeadlessRunEnrichment (the desktop sidecar headless-run prompt builder) with message '/handoff now' against the synced catalog root",
+      "result": "before and after bodies differ; the after body is contained in the v4.14.8 commands/handoff.md"
+    },
+    "manifestGate": "fail-closed; every live sync (v4.14.0, v4.14.7, v4.14.8 over git and v4.14.8 over the archive) passed verification"
+  },
+  "tests": {
+    "unitSkills": "17 files, 226 passed (includes mismatch-refusal and malformed-manifest refusal)",
+    "desktopWiring": "desktop/tests/hub-auto-sync-wiring.test.ts 5 passed",
+    "liveHub": "tests/integration/hub-sync-live.test.ts 4 passed with NEXUS_HUB_LIVE=1",
+    "typecheck": "root tsc -b and desktop typecheck clean"
+  },
+  "open": [
+    "A release with no MANIFEST.sha256 is still accepted (present: false); all current Hub tags publish one.",
+    "The tarball path took about 115 s on this connection; no progress is shown during a long download.",
+    "Installed-build qualification of the weekly worker inside the packaged sidecar is part of the final phase gate."
+  ]
+}

@@ -1,11 +1,4 @@
-"""Build-time staging for the embedded desktop NSIS payload.
-
-v2.4.6 Phase 1: ``build-windows.ps1`` must freeze the Tauri bundle that was
-just built from this tree, not last week's exe that happens to share the
-package version (still 2.4.1 until ``/update release``). A missing bundle,
-a filename whose version does not match the product version, or a bundle
-older than desktop source files is a failed build.
-"""
+"""Stage and verify desktop payload bytes against build-time source content."""
 
 from __future__ import annotations
 
@@ -13,29 +6,241 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import sys
-from collections.abc import Iterable, Mapping, Sequence
+import tempfile
+from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 
 STAGED_FILENAME = "Nexus-Desktop-Setup.exe"
 MANIFEST_FILENAME = "manifest.json"
 IDENTITY_FILENAME = "desktop-payload.json"
-
-_SOURCE_SUFFIXES = {".ts", ".tsx", ".js", ".jsx", ".rs", ".json", ".toml", ".css"}
-_SKIP_DIR_NAMES = {
-    "node_modules",
-    "target",
-    "dist",
-    ".git",
-    "__pycache__",
-    "coverage",
-}
+SOURCE_STAMP_FILENAME = "desktop-source-stamp.json"
+SOURCE_POLICY_PATH = "desktop/payload-source-inputs.json"
 
 
 class StageError(ValueError):
     """The desktop payload cannot be frozen into NexusSetup.exe."""
+
+
+def _object_file(path: Path) -> dict[str, object]:
+    try:
+        value = json.loads(path.read_text(encoding="utf-8-sig"))
+    except (OSError, UnicodeError, ValueError) as exc:
+        raise StageError(f"Payload metadata is unreadable: {path}") from exc
+    if not isinstance(value, dict):
+        raise StageError(f"Payload metadata must be an object: {path}")
+    return value
+
+
+def _relative_path(value: object) -> str:
+    if (
+        not isinstance(value, str)
+        or not value
+        or "\\" in value
+        or ":" in value
+        or any(ord(char) < 32 for char in value)
+        or any(part in ("", ".", "..") for part in value.split("/"))
+    ):
+        raise StageError("Payload source paths must stay inside the repository")
+    return value
+
+
+def _digest(value: object) -> str:
+    if not isinstance(value, str) or not re.fullmatch(r"[a-f0-9]{64}", value):
+        raise StageError("Payload metadata has an invalid SHA-256 digest")
+    return value
+
+
+def _source_digest(files: list[dict[str, str]]) -> str:
+    encoded = json.dumps(files, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+
+
+def _strings(value: object, field: str) -> list[str]:
+    if not isinstance(value, list) or not value:
+        raise StageError(f"Desktop source policy has invalid {field}")
+    result: list[str] = []
+    for item in value:
+        if (
+            not isinstance(item, str)
+            or not item
+            or any(ord(char) < 32 for char in item)
+        ):
+            raise StageError(f"Desktop source policy has invalid {field}")
+        result.append(item)
+    return result
+
+
+def source_snapshot(repo_root: Path) -> list[dict[str, str]]:
+    """Hash the same explicit source inputs used by the desktop build."""
+    root = repo_root.resolve(strict=True)
+    policy = _object_file(root / SOURCE_POLICY_PATH)
+    if (
+        set(policy) != {"schemaVersion", "paths", "extensions", "skipDirs"}
+        or policy.get("schemaVersion") != 1
+    ):
+        raise StageError("Desktop source policy is missing or unsupported")
+    paths = _strings(policy["paths"], "paths")
+    extensions = set(_strings(policy["extensions"], "extensions"))
+    skips = set(_strings(policy["skipDirs"], "skipDirs"))
+    files: dict[str, dict[str, str]] = {}
+
+    def visit(target: Path) -> None:
+        if target.is_symlink() or not target.resolve(strict=True).is_relative_to(root):
+            raise StageError("Desktop source input is a link or leaves the repository")
+        if target.is_dir():
+            for child in target.iterdir():
+                if (
+                    child.name not in skips
+                    and child.relative_to(root).as_posix() not in skips
+                ):
+                    visit(child)
+        elif target.is_file() and target.suffix.lower() in extensions:
+            name = _relative_path(target.relative_to(root).as_posix())
+            files[name] = {"path": name, "sha256": sha256_file(target)}
+
+    try:
+        for name in paths:
+            visit(root / _relative_path(name))
+    except OSError as exc:
+        raise StageError(
+            "Desktop source input is unavailable; restore it and rebuild"
+        ) from exc
+    if not files:
+        raise StageError("Desktop source input manifest is empty")
+    return [
+        files[name] for name in sorted(files, key=lambda name: name.encode("utf-8"))
+    ]
+
+
+def verify_source_stamp(
+    bundle: Path,
+    stamp_path: Path,
+    version: str,
+    *,
+    repo_root: Path | None = None,
+    original_name: str | None = None,
+) -> dict[str, object]:
+    """Verify build provenance and bytes, optionally against current source."""
+    stamp = _object_file(stamp_path)
+    required = {
+        "schemaVersion",
+        "version",
+        "platform",
+        "sourceSha256",
+        "sourceFiles",
+        "gitHead",
+        "uncommittedSource",
+        "payloadName",
+        "payloadSha256",
+        "payloadBytes",
+        "builtAt",
+    }
+    if (
+        set(stamp) != required
+        or type(stamp.get("schemaVersion")) is not int
+        or stamp["schemaVersion"] != 1
+    ):
+        raise StageError(
+            "Desktop source stamp is missing or unsupported; rebuild the desktop"
+        )
+    if (
+        stamp["version"] != version
+        or stamp["platform"] != "win32"
+        or stamp["payloadName"] != (original_name or bundle.name)
+    ):
+        raise StageError(
+            "Desktop source stamp version, platform or payload name mismatch"
+        )
+    if (
+        not isinstance(stamp["gitHead"], str)
+        or not re.fullmatch(r"[a-f0-9]{40,64}", stamp["gitHead"])
+        or type(stamp["uncommittedSource"]) is not bool
+    ):
+        raise StageError("Desktop source stamp has invalid source identity")
+    if not isinstance(stamp["builtAt"], str):
+        raise StageError("Desktop source stamp has no build time")
+    try:
+        datetime.fromisoformat(stamp["builtAt"].replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise StageError("Desktop source stamp has invalid build time") from exc
+    entries = stamp["sourceFiles"]
+    if not isinstance(entries, list) or not entries:
+        raise StageError("Desktop source stamp has no source files")
+    files: list[dict[str, str]] = []
+    for entry in entries:
+        if not isinstance(entry, dict) or set(entry) != {"path", "sha256"}:
+            raise StageError("Desktop source stamp has invalid source records")
+        files.append(
+            {"path": _relative_path(entry["path"]), "sha256": _digest(entry["sha256"])}
+        )
+    names = [entry["path"] for entry in files]
+    if names != sorted(
+        set(names), key=lambda name: name.encode("utf-8")
+    ) or _source_digest(files) != _digest(stamp["sourceSha256"]):
+        raise StageError("Desktop source stamp source digest mismatch")
+    if type(stamp["payloadBytes"]) is not int or stamp["payloadBytes"] <= 0:
+        raise StageError("Desktop source stamp has invalid payload size")
+    try:
+        if bundle.stat().st_size != stamp["payloadBytes"] or sha256_file(
+            bundle
+        ) != _digest(stamp["payloadSha256"]):
+            raise StageError("Desktop payload checksum mismatch against build stamp")
+    except OSError as exc:
+        raise StageError("Desktop payload bytes are unavailable") from exc
+    if repo_root is not None and (
+        _object_file(repo_root / "package.json").get("version") != version
+        or source_snapshot(repo_root) != files
+    ):
+        raise StageError(
+            "Desktop bundle is stale relative to source; rebuild the desktop"
+        )
+    return stamp
+
+
+def verify_embedded_payload(payload_dir: Path) -> dict[str, str]:
+    """The freezer and installed consumer share this fail-closed verifier."""
+    raw = _object_file(payload_dir / MANIFEST_FILENAME)
+    if any(not isinstance(value, str) for value in raw.values()):
+        raise StageError("Desktop payload manifest fields must be strings")
+    manifest = {key: str(value) for key, value in raw.items()}
+    if (
+        manifest.get("filename") != STAGED_FILENAME
+        or manifest.get("source_stamp") != SOURCE_STAMP_FILENAME
+    ):
+        raise StageError("Desktop payload manifest names are invalid")
+    stamp_path = payload_dir / SOURCE_STAMP_FILENAME
+    if sha256_file(stamp_path) != _digest(manifest.get("source_stamp_sha256")):
+        raise StageError("Desktop source stamp checksum mismatch")
+    stamp = verify_source_stamp(
+        payload_dir / STAGED_FILENAME,
+        stamp_path,
+        manifest.get("version", ""),
+        original_name=manifest.get("original_name", ""),
+    )
+    if (
+        manifest.get("sha256") != stamp["payloadSha256"]
+        or manifest.get("source_sha256") != stamp["sourceSha256"]
+        or manifest.get("platform") != stamp["platform"]
+    ):
+        raise StageError("Desktop manifest does not match its source stamp")
+    return manifest
+
+
+def verify_staged_source(payload_dir: Path, repo_root: Path) -> dict[str, str]:
+    """Refuse source changes between staging and the freezer's exit."""
+    manifest = verify_embedded_payload(payload_dir)
+    verify_source_stamp(
+        payload_dir / STAGED_FILENAME,
+        payload_dir / SOURCE_STAMP_FILENAME,
+        manifest["version"],
+        repo_root=repo_root,
+        original_name=manifest["original_name"],
+    )
+    return manifest
 
 
 def original_name_matches_version(original_name: str, version: str) -> bool:
@@ -51,19 +256,6 @@ def original_name_matches_version(original_name: str, version: str) -> bool:
     return token in original_name or original_name.rsplit(".", 1)[0].endswith(suffix)
 
 
-def default_desktop_source_roots(repo_root: Path) -> list[Path]:
-    """Files whose mtime must not be newer than a freeze-able NSIS bundle."""
-    desktop = repo_root / "desktop"
-    return [
-        desktop / "src",
-        desktop / "sidecar" / "src",
-        desktop / "src-tauri" / "src",
-        desktop / "package.json",
-        desktop / "src-tauri" / "Cargo.toml",
-        desktop / "src-tauri" / "tauri.conf.json",
-    ]
-
-
 def sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as handle:
@@ -72,65 +264,17 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def _iter_source_files(roots: Iterable[Path]) -> Iterable[Path]:
-    for root in roots:
-        if root.is_file():
-            yield root
-            continue
-        if not root.is_dir():
-            continue
-        for dirpath, dirnames, filenames in os.walk(root):
-            dirnames[:] = [name for name in dirnames if name not in _SKIP_DIR_NAMES]
-            for name in filenames:
-                if Path(name).suffix.lower() not in _SOURCE_SUFFIXES:
-                    continue
-                yield Path(dirpath) / name
-
-
-def newest_source_file(roots: Sequence[Path]) -> tuple[Path | None, float]:
-    newest_path: Path | None = None
-    newest_mtime = 0.0
-    for path in _iter_source_files(roots):
-        try:
-            mtime = path.stat().st_mtime
-        except OSError:
-            continue
-        if newest_path is None or mtime > newest_mtime:
-            newest_path = path
-            newest_mtime = mtime
-    return newest_path, newest_mtime
-
-
-def assert_bundle_fresh(bundle: Path, source_roots: Sequence[Path]) -> None:
-    """Refuse a bundle whose mtime is older than desktop source files."""
-    if not source_roots:
-        return
-    try:
-        bundle_mtime = bundle.stat().st_mtime
-    except OSError as exc:
-        raise StageError(f"desktop bundle is unreadable: {bundle}") from exc
-    newest, newest_mtime = newest_source_file(source_roots)
-    if newest is not None and newest_mtime > bundle_mtime:
-        raise StageError(
-            "desktop bundle is stale relative to source "
-            f"({newest} is newer than {bundle.name}). "
-            "Build it first: cd desktop; npm run build:shell"
-        )
-
-
 def stage_desktop_payload(
     source: Path,
     dest_dir: Path,
     product_version: str,
     *,
-    source_roots: Sequence[Path] | None = None,
+    repo_root: Path | None = None,
     platform: str = "win32",
 ) -> dict[str, str]:
     """Copy ``source`` into ``dest_dir`` and write ``manifest.json``.
 
-    Raises ``StageError`` when the source is missing, the filename version
-    does not match ``product_version``, or the bundle is older than desktop
-    sources.
+    Refuse missing or stale provenance before writing staging output.
     """
     source = Path(source)
     dest_dir = Path(dest_dir)
@@ -145,13 +289,17 @@ def stage_desktop_payload(
             f"desktop bundle name {original_name!r} does not encode product "
             f"version {product_version!r}."
         )
-    if source_roots:
-        assert_bundle_fresh(source, source_roots)
+    if repo_root is None:
+        raise StageError(
+            "Desktop source root is required; rebuild and stage with --repo-root"
+        )
+    stamp_path = source.parent / SOURCE_STAMP_FILENAME
+    stamp = verify_source_stamp(
+        source, stamp_path, product_version, repo_root=repo_root
+    )
 
     dest_dir.mkdir(parents=True, exist_ok=True)
-    staged = dest_dir / STAGED_FILENAME
-    shutil.copy2(source, staged)
-    digest = sha256_file(staged)
+    digest = str(stamp["payloadSha256"])
     source_mtime = datetime.fromtimestamp(source.stat().st_mtime, tz=UTC)
     manifest = {
         "filename": STAGED_FILENAME,
@@ -160,11 +308,35 @@ def stage_desktop_payload(
         "sha256": digest,
         "platform": platform,
         "source_mtime_utc": source_mtime.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "source_stamp": SOURCE_STAMP_FILENAME,
+        "source_stamp_sha256": sha256_file(stamp_path),
+        "source_sha256": str(stamp["sourceSha256"]),
     }
-    (dest_dir / MANIFEST_FILENAME).write_text(
-        json.dumps(manifest, indent=2) + "\n",
-        encoding="ascii",
-    )
+    lock = dest_dir / ".staging.lock"
+    try:
+        lock.touch(exist_ok=False)
+        try:
+            with tempfile.TemporaryDirectory(
+                prefix=".payload-", dir=dest_dir
+            ) as pending:
+                pending_dir = Path(pending)
+                shutil.copy2(source, pending_dir / STAGED_FILENAME)
+                shutil.copy2(stamp_path, pending_dir / SOURCE_STAMP_FILENAME)
+                (pending_dir / MANIFEST_FILENAME).write_text(
+                    json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+                )
+                verify_embedded_payload(pending_dir)
+                verify_source_stamp(
+                    source, stamp_path, product_version, repo_root=repo_root
+                )
+                for name in (STAGED_FILENAME, SOURCE_STAMP_FILENAME, MANIFEST_FILENAME):
+                    os.replace(pending_dir / name, dest_dir / name)
+        finally:
+            lock.unlink(missing_ok=True)
+    except FileExistsError as exc:
+        raise StageError(
+            "Desktop payload staging is already running; retry after it finishes"
+        ) from exc
     return manifest
 
 
@@ -216,21 +388,30 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "--repo-root", default="", help="Repo root for source freshness"
     )
+    parser.add_argument(
+        "--verify-only",
+        action="store_true",
+        help="Check staged bytes and current source without writing",
+    )
     args = parser.parse_args(list(argv) if argv is not None else None)
 
     source = Path(args.source)
     dest = Path(args.dest)
-    roots: list[Path] | None = None
-    if args.repo_root:
-        roots = default_desktop_source_roots(Path(args.repo_root))
     try:
-        manifest = stage_desktop_payload(
-            source,
-            dest,
-            args.version,
-            source_roots=roots,
-        )
-    except StageError as exc:
+        if args.verify_only:
+            if not args.repo_root:
+                raise StageError("--verify-only requires --repo-root")
+            manifest = verify_staged_source(dest, Path(args.repo_root))
+            if manifest["version"] != args.version:
+                raise StageError("Staged product version does not match --version")
+        else:
+            manifest = stage_desktop_payload(
+                source,
+                dest,
+                args.version,
+                repo_root=Path(args.repo_root) if args.repo_root else None,
+            )
+    except (StageError, OSError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
     print(

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "contractSha256": "f7f54624593f89d59247da3229d384c62874ae4ba99fc32ad41a41b3f3b641bc",
+  "amendment": 2,
+  "decidedBy": "maintainer",
+  "decidedAt": "2026-12-03",
+  "decision": "Add amendment 2 (Recommended)",
+  "decisionCapture": "Claude Code session e8e0cbdc-c4a3-4f78-9548-ff2aab00a6f1, native question tool, after the T131 pre-publication scope-guard finding",
+  "reason": "Carrying the run's open v2.17.0 known-gaps items to the next minor under the run's carry-gaps approval (minor_close.py carry --plan) creates the next minor's ledger. The frozen contract does not claim that path. The frozen contract bytes stay unchanged; this record adds exactly this path.",
+  "measuredFrom": "eb5b98b1bdfe9be4abeb31cfd72436e73d4d3c50 (the rewritten-develop twin of the develop commit the plan merged; see WN-45)",
+  "addedWriteClaims": [
+    "docs/releases/v2/v2.18/known-gaps.md"
+  ]
+}

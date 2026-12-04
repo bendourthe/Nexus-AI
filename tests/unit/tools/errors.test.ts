@@ -2,7 +2,7 @@
  * Phase 2 property-based error suite (agent-friendly tools).
  *
  * Asserts that every documented error path of every handler in
- * src/tools/handlers and src/tools/{OutputRedirector,ToolRegistry}.ts
+ * modules/coding/tools/handlers and modules/coding/tools/{OutputRedirector,ToolRegistry}.ts
  * returns a failure ToolResult whose `error` string contains:
  *   1. The failing parameter name (or a relevant identifier from the schema), and
  *   2. The substring "Usage:" (case-insensitive).
@@ -26,10 +26,10 @@ import {
   DeleteFileTool,
   ListDirectoryTool,
   GrepCodebaseTool,
-} from "../../../src/tools/handlers/filesystem.js";
-import { RunTerminalTool } from "../../../src/tools/handlers/terminal.js";
-import { TailOutputTool, GrepOutputTool, OutputRedirector } from "../../../src/tools/OutputRedirector.js";
-import type { ToolResult } from "../../../src/tools/types.js";
+} from "../../../modules/coding/tools/handlers/filesystem.js";
+import { RunTerminalTool } from "../../../modules/coding/tools/handlers/terminal.js";
+import { TailOutputTool, GrepOutputTool, OutputRedirector } from "../../../modules/coding/tools/OutputRedirector.js";
+import type { ToolResult } from "../../../modules/coding/tools/types.js";
 import { mockFs } from "../../setup.js";
 
 function expectActionableError(result: ToolResult, paramName: string): void {
@@ -238,11 +238,11 @@ describe("error messages contain parameter name + Usage: hint", () => {
 // ---------------------------------------------------------------------------
 
 const SOURCES_TO_SCAN = [
-  "src/tools/handlers/filesystem.ts",
-  "src/tools/handlers/terminal.ts",
-  "src/tools/handlers/webSearch.ts",
-  "src/tools/OutputRedirector.ts",
-  "src/tools/ToolRegistry.ts",
+  "modules/coding/tools/handlers/filesystem.ts",
+  "modules/coding/tools/handlers/terminal.ts",
+  "modules/coding/tools/handlers/webSearch.ts",
+  "modules/coding/tools/OutputRedirector.ts",
+  "modules/coding/tools/ToolRegistry.ts",
 ];
 
 interface ErrorLiteralSite {

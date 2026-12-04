@@ -26,7 +26,7 @@ vi.mock("child_process", () => ({
 }));
 
 import { spawn } from "child_process";
-import { RunTerminalTool } from "../../../src/tools/handlers/terminal.js";
+import { RunTerminalTool } from "../../../modules/coding/tools/handlers/terminal.js";
 
 const mockSpawn = vi.mocked(spawn);
 
@@ -159,8 +159,10 @@ describe("CommandCompressor wiring into RunTerminalTool", () => {
       strategyApplied?: string;
     };
     expect(payload.teePath).toBeTruthy();
-    expect(payload.footer).toContain("raw output available at");
+    // v2.17.0 T053: the footer names the read_file call that reaches the tee.
+    expect(payload.footer).toContain("full raw output is at");
     expect(payload.footer).toContain(payload.teePath!);
+    expect(payload.footer).toContain(`read_file(path="${payload.teePath!.replace(/\\/g, "/")}")`);
     expect(fs.existsSync(payload.teePath!)).toBe(true);
     expect(fs.readFileSync(payload.teePath!, "utf8")).toBe(pytestRaw);
     expect(payload.strategyApplied).toBe("dedupe");

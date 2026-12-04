@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-28T23:55:00+00:00",
+  "task": "T138",
+  "requirements": ["OWNER-EXT-1", "DF-160", "DF-207"],
+  "supportTier": "candidate",
+  "candidate": {
+    "vsix": "nexus-coding-2.16.2-win32-x64.vsix sha256 4a5e7728567ff9cf55cde61e8e6189da8bfeb3466c35c6a1222213d75b8c727a (542502719 bytes), local build-vsix.ps1 -SkipTests of codex/v217-local-agent-completion at 4680cd58 plus the uncommitted Phase 9 work",
+    "isolation": "VS Code 1.148.0 with --user-data-dir C:\\NexusT9\\vscode\\data and --extensions-dir C:\\NexusT9\\vscode\\ext, so the user's VS Code profile and extensions were untouched. PARTIAL: the test VS Code was launched without USERPROFILE=C:\\NexusT9\\home, so the extension's ~/.nexus data root was the user's real home. Test sessions wrote 13 reflection files, 13 curator dry-run reports and the nexus.llm.modelName setting (2026-11-28 08:00:09, previous value not recoverable) there; the test VS Code was closed on discovery. Restored per owner decision (2026-11-28): the 26 files moved, hash-verified, to C:\\NexusT9\\backup\\real-home-leak; nexus.llm.modelName removed; nexus.serving.token removed so the app mints a new one (its prefix had been printed during the investigation). Chat history and memory stayed in the isolated globalStorage.",
+    "driver": "Real workbench and chat webviews over the debug port (9335); no mocked webview (evidence/t118/vscode/driver)",
+    "model": "gemma-4-12b-it-gguf (Ollama gemma4:12b), Ollama 0.32.15, RTX 3080 Ti Laptop 16 GB"
+  },
+  "checks": {
+    "editorTitleLaunchIcon": {
+      "result": "PASS",
+      "observed": "The editor title bar shows the Nexus AI Studio brand icon; clicking the action labelled 'Nexus AI Studio: New Chat (Ctrl+Alt+N)' opened a new chat tab each time (the command palette route was unreliable from a focused webview, the icon was not). Tabs carry the brand icon and the product name; the page titles and all labels say Nexus AI Studio (DF-289 renamed the last four 'Nexus Code' titles).",
+      "artifacts": ["vs-twotabs/window-with-title-icon.png", "driver/newchat-click.js"]
+    },
+    "turnThatGetsAReply": {
+      "result": "PASS",
+      "observed": "'Hi' in a new tab: a collapsed 'Thought for 1s' row, then 'Hello! I'm Nexus, your local agentic coding assistant...' and 'Worked for 26.3s'; no verification nudge, no user-bubble notes (DF-290 to DF-292).",
+      "artifacts": ["vs-timeline/hi.jsonl", "vs-timeline/hi-transcript.txt", "vs-timeline/hi.png"]
+    },
+    "twoConcurrentTabs": {
+      "result": "PASS",
+      "observed": "Two new tabs sent different prompts 0.2 s apart; the turns overlapped for about 24 s and each tab received only its own answer ('apple' and 'banana').",
+      "artifacts": ["vs-twotabs/a.txt", "vs-twotabs/b.txt", "vs-twotabs/tabA.jsonl", "vs-twotabs/tabA-transcript.txt", "vs-twotabs/tabB.jsonl", "vs-twotabs/tabB-transcript.txt", "vs-twotabs/tabA.png", "vs-twotabs/tabB.png", "driver/twotabs.ps1"]
+    },
+    "pastedImageAndDroppedFile": {
+      "result": "PASS (after DF-297)",
+      "observed": "A 64x64 PNG pasted into the composer and src/price.js dropped as a VS Code URI list showed two chips and reached the host. The first attempt failed with 'Image token cost is unknown for this coding request' (DF-297). With the measured Gemma 4 cost the model answered: 'The image contains a red background with a blue diagonal stripe. The file exports the applyDiscount function.' It also read the file with read_file, as the attached-file note instructs.",
+      "artifacts": ["vs-attach/q.txt", "vs-attach/attach.jsonl", "vs-attach/attach-transcript.txt", "vs-attach/attach2.jsonl", "vs-attach/attach2-transcript.txt", "vs-attach/attach2.png", "driver/attach.mjs"]
+    },
+    "restoreAfterReload": {
+      "result": "PASS (after DF-289 and DF-290)",
+      "observed": "After closing and relaunching VS Code the chat tabs came back bound to their stored sessions; the restored tab shows all 36 rows with tool results as named collapsed rows and its title in the header.",
+      "artifacts": ["vs-restore/restored.png", "vs-restore/probe-transcript.txt"]
+    },
+    "t118Legs": {
+      "result": "Recorded in v2.17.0-agentjourney-evidence.json roles.qualification.vscode: fix-and-retest FAIL (model reasoning past the 4096 cap, same as the desktop), cancel-before-second-write PASS, resume-after-restart PASS, unknown tool NOT PROVEN"
+    },
+    "desktopProxyMode": {
+      "result": "NOT PROVEN installed",
+      "observed": "T137 routes proxy-mode chat through the same tab manager (unit-tested in tests/unit/activation/proxyChatEngine.test.ts); the isolated profile ran in-process mode because no desktop daemon was connected."
+    }
+  },
+  "defectsFound": "DF-285 to DF-298 in known-gaps.md, all resolved in this candidate."
+}

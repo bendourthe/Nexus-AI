@@ -59,7 +59,12 @@ describe("matchesIgnore", () => {
   it("matches a literal path", () => {
     const p = parseIgnoreFile("/docs/archive/legacy");
     expect(matchesIgnore("docs/archive/legacy", p)).toBe(true);
-    expect(matchesIgnore("docs/archive/legacy/x.md", p)).toBe(false);
+    // v2.17.0 T042 (DF-250): `.gitignore` semantics -- a pattern that matches
+    // a directory also ignores everything beneath it (it used to match only
+    // the exact path, so files under it were scanned).
+    expect(matchesIgnore("docs/archive/legacy/x.md", p)).toBe(true);
+    expect(matchesIgnore("docs/archive/legacy-notes.md", p)).toBe(false);
+    expect(matchesIgnore("other/docs/archive/legacy", p)).toBe(false);
   });
 
   it("matches a suffix pattern", () => {

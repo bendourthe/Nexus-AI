@@ -35,7 +35,7 @@ import {
 import { aliasesFor, foldModelId } from "../../../../core/registry/modelAliases.js";
 import { catalogFingerprint } from "../../../../core/registry/catalogFingerprint.js";
 import { HttpOllamaPullClient, InstallManager } from "./installManager.js";
-import { loadSnapshot, type SelectionSnapshot } from "./selectionSnapshot.js";
+import { loadOrMigrate, loadSnapshot, type SelectionSnapshot } from "./selectionSnapshot.js";
 
 export interface ListedModelDto {
   id: string;
@@ -47,6 +47,7 @@ export interface ListedModelDto {
   source: "registry" | "catalog-only" | "external";
   sizeBytes?: number;
   vramGB?: number;
+  requiredRamGB?: number;
   license?: string;
   /** v1.19.0 Phase 1 -- catalog task (chat | agentic | ...). */
   task?: string;
@@ -194,7 +195,7 @@ export interface ModelsServiceOptions {
   ollamaBaseUrl?: string;
   fetchFn?: typeof fetch;
   /** Test seam for `~/.nexus/selected-models.json`. */
-  loadSnapshot?: () => Promise<SelectionSnapshot | null>;
+  loadSnapshot?: (models: readonly ListedModelDto[]) => Promise<SelectionSnapshot | null>;
   /** Test seam for a slow or unavailable filesystem scan. */
   measureDisk?: () => Promise<DiskUsageDto>;
   /** Maximum time a caller waits for a fresh measurement. */
@@ -207,7 +208,7 @@ export class ModelsService {
   private readonly _modelsRoot: string;
   private readonly _ollamaBaseUrl: string;
   private readonly _fetch: typeof fetch;
-  private readonly _loadSnapshot: () => Promise<SelectionSnapshot | null>;
+  private readonly _loadSnapshot: (models: readonly ListedModelDto[]) => Promise<SelectionSnapshot | null>;
   private readonly _measureDisk: () => Promise<DiskUsageDto>;
   private readonly _diskMeasurementTimeoutMs: number;
   private _diskMeasurement: Promise<DiskUsageDto> | null = null;
@@ -230,6 +231,11 @@ export class ModelsService {
 
   get catalogHash(): string {
     return catalogFingerprint(this._catalog);
+  }
+
+  get hostRamGB(): number | null {
+    const bytes = os.totalmem();
+    return Number.isFinite(bytes) && bytes > 0 ? bytes / 1024 ** 3 : null;
   }
 
   /**
@@ -259,7 +265,7 @@ export class ModelsService {
   }
 
   private async _withSelection(dtos: ListedModelDto[]): Promise<ListedModelDto[]> {
-    const snapshot = await this._loadSnapshot();
+    const snapshot = await this._loadSnapshot(dtos);
     const selected = expandSnapshotIds(snapshot?.orderedIds ?? []);
     return dtos.map((dto) => ({
       ...dto,
@@ -379,6 +385,7 @@ function toDto(m: ListedModel): ListedModelDto {
     source: m.source,
     sizeBytes: m.sizeBytes,
     vramGB: m.vramGB,
+    requiredRamGB: m.requiredRamGB,
     license: m.license,
     task: m.task,
     licenseUrl: m.licenseUrl,
@@ -487,7 +494,9 @@ export async function createModelsRuntime(
     catalog,
     ollama: new HttpOllamaPullClient(ollamaBaseUrl, fetchFn),
   });
-  const service = new ModelsService({ registry, catalog, modelsRoot, ollamaBaseUrl, fetchFn });
+  const service = new ModelsService({ registry, catalog, modelsRoot, ollamaBaseUrl, fetchFn,
+    loadSnapshot: models => catalog.models.length ? loadOrMigrate(models) : loadSnapshot(),
+  });
   const installer = new InstallManager(registry);
   return { service, installer, catalogStatus };
 }

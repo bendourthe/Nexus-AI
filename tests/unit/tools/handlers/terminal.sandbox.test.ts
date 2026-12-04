@@ -1,6 +1,6 @@
 import { EventEmitter } from "events";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { RunTerminalTool } from "../../../../src/tools/handlers/terminal.js";
+import { RunTerminalTool } from "../../../../modules/coding/tools/handlers/terminal.js";
 import { UNCONFINED_TOKEN } from "../../../../modules/coding/sandbox/index.js";
 
 vi.mock("child_process", () => ({

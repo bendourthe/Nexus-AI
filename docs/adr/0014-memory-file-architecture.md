@@ -11,7 +11,7 @@ v0.5.0 / v0.6.0 stored cross-session memory in a single SQLite-backed `MemorySto
 1. **No user-visible editor.** Every memory write went through the model or `/memory save`. Reviewing accumulated memory required `/memory search` and could not be edited in-place. The user had to issue `/memory clear` (destructive) and then re-save individual entries to correct an erroneous fact.
 2. **No portability or audit trail.** SQL rows could not be copied between machines, exported for review, or version-controlled. A misclassified `pattern` row was effectively permanent until the user pruned the whole table.
 
-S2's "Building a second brain" article (referenced in [comparison-multi-source.md Section 9.3 entry C17](../v0.7.0/comparison-multi-source.md)) proposed a four-file architecture under `~/.<tool>/memory/<workspace-id>/`:
+S2's "Building a second brain" article (referenced in [comparison-multi-source.md Section 9.3 entry C17](../archive/v0/v0.7/comparison-multi-source.md)) proposed a four-file architecture under `~/.<tool>/memory/<workspace-id>/`:
 
 - `Instructions.md` -- "who you are / what you do / rules / what good outputs look like"
 - `Memory.md` -- preferences / corrections / patterns / decisions
@@ -24,8 +24,8 @@ The architecture is human-editable, diffable, and round-trips through `cp` / `gi
 
 Adopt the four-file architecture as a co-equal memory layer sitting alongside the SQL `MemoryStore`. Concretely:
 
-1. **New module** [src/storage/MemoryFiles.ts](../../src/storage/MemoryFiles.ts) owns I/O, mtime-keyed read caching, archive snapshots, append-to-section, regex remove, JSON export, and merge / replace import. Construction takes `(workspaceId, baseDir)`; `deriveWorkspaceId(absolutePath)` derives the stable `<basename>-<10-hex-sha1>` directory name.
-2. **PromptBuilder consumes both layers.** [src/chat/PromptBuilder.ts](../../src/chat/PromptBuilder.ts) injects the merged file contents into every prompt in the documented order: bundled system prompt -> Instructions.md -> Context.md -> SQL-backed memories (filtered) -> Memory.md (last, so the user's most-recent edits dominate).
+1. **New module** [src/storage/MemoryFiles.ts](../../modules/coding/storage/MemoryFiles.ts) owns I/O, mtime-keyed read caching, archive snapshots, append-to-section, regex remove, JSON export, and merge / replace import. Construction takes `(workspaceId, baseDir)`; `deriveWorkspaceId(absolutePath)` derives the stable `<basename>-<10-hex-sha1>` directory name.
+2. **PromptBuilder consumes both layers.** [src/chat/PromptBuilder.ts](../../modules/coding/chat/PromptBuilder.ts) injects the merged file contents into every prompt in the documented order: bundled system prompt -> Instructions.md -> Context.md -> SQL-backed memories (filtered) -> Memory.md (last, so the user's most-recent edits dominate).
 3. **On conflict, the file wins.** When the same key appears in both `Memory.md` and the SQL store, the SQL row is filtered out of the prompt. This preserves user authorship -- the file is what the user edited; the SQL row may have been written autonomously.
 4. **Slash-command surface (Phase 2 + Phase 5).** Six new verbs: `init [--force]`, `archive`, `edit [section]`, `forget <pattern> [--include-sql]`, `export <path>`, `import <path> [--mode=merge|replace]`. SQL-backed memories from a foreign export are NEVER silently re-imported.
 5. **Archive on schedule.** New setting `gemma-code.memoryAutoArchive: "off" | "weekly" | "monthly"` (default `"off"`) silently snapshots the three files on session start when the most recent archive is older than 7 / 30 days respectively.
@@ -65,10 +65,10 @@ Tests: `tests/unit/storage/MemorySnapshot.test.ts` (snapshot capture immutabilit
 
 ## Links
 
-- Related: [comparison-multi-source.md Section 9.3 entry C17](../v0.7.0/comparison-multi-source.md)
+- Related: [comparison-multi-source.md Section 9.3 entry C17](../archive/v0/v0.7/comparison-multi-source.md)
 - Implementation: Phase 2 commit `1cd5afc` (file architecture, PromptBuilder wiring, init / archive / edit verbs); Phase 5 commit (forget / export / import verbs + MemoryPanel)
-- Architecture sync: [docs/archive/versions/v0/v0.7.0/architecture.md](../v0.7.0/architecture.md) Section 2 ("Memory file architecture")
+- Architecture sync: [docs/archive/versions/v0/v0.7.0/architecture.md](../archive/v0/v0.7/architecture.md) Section 2 ("Memory file architecture")
 
 ## Numbering note
 
-The v0.7.0 plan referred to this ADR as "ADR-0007"; the slot was already taken by [ADR-0007: Permission-tier floor](./0007-permission-tier-floor.md). This is the same numbering deviation pattern as Phase 4 ([ADR-0013: Webview render protocol](./0013-webview-render-protocol.md)), where "ADR-0008" had also been previously claimed. The lesson logged in [docs/archive/versions/v0/v0.7.0/known-gaps.md](../v0.7.0/known-gaps.md) is to allocate ADR numbers at plan-time, not at write-time.
+The v0.7.0 plan referred to this ADR as "ADR-0007"; the slot was already taken by [ADR-0007: Permission-tier floor](./0007-permission-tier-floor.md). This is the same numbering deviation pattern as Phase 4 ([ADR-0013: Webview render protocol](./0013-webview-render-protocol.md)), where "ADR-0008" had also been previously claimed. The lesson logged in [docs/archive/versions/v0/v0.7.0/known-gaps.md](../archive/v0/v0.7/known-gaps.md) is to allocate ADR numbers at plan-time, not at write-time.

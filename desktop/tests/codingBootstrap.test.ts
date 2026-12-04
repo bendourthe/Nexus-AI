@@ -32,12 +32,14 @@ describe("bootstrapCoding", () => {
     expect(boot.keepAliveResolver("other")).toBe("5m");
   });
 
-  it("creates a JsonFileSettingsStore when none is injected", async () => {
+  it("persists default settings in the canonical SQLite owner across bootstrap restart", async () => {
     const boot = await bootstrapCoding({ nexusHome: root });
     await boot.modelPins.setPinned("foo", true);
-    const settingsFile = path.join(root, "settings.json");
-    const body = await fs.readFile(settingsFile, "utf8");
-    expect(JSON.parse(body)["nexus.llm.modelPins"]).toEqual(["foo"]);
+    expect(existsSync(path.join(root, "settings.sqlite"))).toBe(true);
+    expect(existsSync(path.join(root, "settings.json"))).toBe(false);
+    const restarted = await bootstrapCoding({ nexusHome: root });
+    expect(await restarted.settings.get("nexus.llm.modelPins")).toEqual(["foo"]);
+    expect(restarted.modelPins.isPinned("foo")).toBe(true);
   });
 
   it("attaches SkillsReloader when a catalog is supplied", async () => {
@@ -127,7 +129,7 @@ describe("bootstrapCoding", () => {
     });
     expect(boot.autoSyncRegistered).toBe(true);
     // The legacy value was rewritten forward to the new key.
-    expect(await settings.get<boolean>("nexus.skills.autoSync.nexus-hub")).toBe(true);
+    expect(await settings.get("nexus.skills.autoSync.nexus-hub")).toBe(true);
   });
 
   it("runs the one-shot legacy devai-hub cleanup on bootstrap and preserves app data", async () => {

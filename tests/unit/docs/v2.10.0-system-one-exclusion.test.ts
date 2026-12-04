@@ -19,7 +19,7 @@ const UNTOUCHED = [
   "core/registry/catalog.json",
   "core/registry/recommended.json",
   "core/skills/PromptInjectionScanner.ts",
-  "src/tools/ConfirmationGate.ts",
+  "modules/coding/tools/ConfirmationGate.ts",
   "modules/coding/routing/commandRouter.ts",
 ] as const;
 

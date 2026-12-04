@@ -24,6 +24,7 @@ type TitleCapableClient = InMemoryChatExplorerClient & {
   generateTitle?: (
     chatId: string,
     firstMessage: string,
+    modelId?: string,
   ) => Promise<{ title: string; source: string }>;
 };
 
@@ -81,8 +82,10 @@ describe("auto-title persistence (T005)", () => {
   it("the model title renames again after the first assistant turn completes", async () => {
     const client = new InMemoryChatExplorerClient() as TitleCapableClient;
     const calls: string[] = [];
-    client.generateTitle = async (chatId: string) => {
+    const models: (string | undefined)[] = [];
+    client.generateTitle = async (chatId: string, _first: string, modelId?: string) => {
       calls.push(chatId);
+      models.push(modelId);
       return { title: "Quantum Basics", source: "model" };
     };
     const user = userEvent.setup();
@@ -102,6 +105,9 @@ describe("auto-title persistence (T005)", () => {
       expect(client.listTree().chats[0]?.title).toBe("Quantum Basics"),
     );
     expect(calls.length).toBe(1);
+    // v2.17.0 T057: the chat's model is named, or the sidecar can only fall back.
+    expect(models).toEqual([client.listTree().chats[0]?.modelId]);
+    expect(models[0]).toBeTruthy();
   });
 
   it("a user rename (byUser) wins over a late model title", async () => {

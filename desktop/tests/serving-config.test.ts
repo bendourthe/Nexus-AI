@@ -42,7 +42,7 @@ describe("resolveServingConfig", () => {
       generateToken: () => "generated-token",
     });
     expect(config.token).toBe("generated-token");
-    expect(await settings.get<string>(SERVING_KEYS.token)).toBe("generated-token");
+    expect(await settings.get(SERVING_KEYS.token)).toBe("generated-token");
   });
 
   it("reuses the persisted token on a later resolve", async () => {

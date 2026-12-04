@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-26T06:00:00+00:00",
+  "task": "T092",
+  "requirements": ["DF-126", "WN-10", "WN-13", "QG-10", "WN-14"],
+  "supportTier": "internal-compatible",
+  "host": "Windows 11, NVIDIA GeForce RTX 3080 Ti Laptop GPU 16 GB, Ollama gemma4:12b (catalog id gemma-4-12b-it-gguf), faster-whisper-large-v3, kokoro-82m",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "changes": {
+        "WN-13": "core/audio/AudioRuntimeClient.ts retires the owned runtime child when synthesis is stuck: on the per-segment idle bound, on a speech-engine load that exceeds SPEAK_STREAM_LOAD_TIMEOUT_MS (120 s), and on a one-shot speak request timeout. Every open stream and pending request of that child is settled once; lines and exit events from a retired child are ignored; the next request spawns a fresh process. runtimes/audio emits speak.started once the engine is loaded, and the 30 s per-segment bound is armed from that notice (or the first segment), matching the runtime's own clock, so a cold engine load is not counted as a silent segment.",
+        "WN-10": "Pinned, hash-verified win-x64-cpu and linux-x64-cpu targets (torch 2.5.1+cpu, torchvision 0.20.1+cpu, torchaudio 2.5.1+cpu for cp311 and cp312, from download-r2.pytorch.org) in scripts/installer/build/versions.lock.json and runtimes/diffusion/runtime-lock.json. select_diffusion_target falls back to the CPU target when the host GPU has no target; manifest validation, the three-wheel ABI check and in-place repair (_target_key) cover the cpu backend. Audio health is available only when the weights and the engine package are both present.",
+        "WN-14(a)": "core/chat/speakable.ts drops a </think> that arrives while no reasoning block is open, so it is neither shown (prompt-opened models) nor spoken (all models). Nesting is not tracked, on purpose and documented: depth tracking would hide every answer of a prompt-opened model that also emits its own opener. WN-14(b) was proven separately by T083.",
+        "QG-10": "desktop/src/modules/chat/useSpokenReply.ts records nexus:voice:barge-in when the job is aborted, nexus:voice:silence when the sounding segment's playback returns (at once when nothing is playing) and the measure nexus:voice:barge-in-to-silence, the anchor gate V-5 needs on the installed app.",
+        "DF-126": "Spoken lead-in: the reply's first sentence is split at its first comma followed by a space when the clause has two or more plain words, identically in streaming and final projection.",
+        "regressionFound": "desktop/sidecar/src/handlers.ts: the voice job registry is now built in createHandlerContext. Since commit 0ae0908d main.ts dispatches each request with a shallow copy of the context, so the lazily built registry was lost and every audio.speakDrain answered unknown: no spoken reply could play in v2.17 (all 60 measured turns failed with no-segments before the fix). The same pattern in tuning and video enhancement is DF-271."
+      },
+      "tests": {
+        "root": "tests/unit/core/chat/speakable.test.ts (stray closer, nesting, lead-in incl. 50-seed chunking), tests/unit/core/audio/AudioRuntimeClient.stream.test.ts (hung child, collateral settle, late output ignored, slow load not retired, load bound, one-shot speak, transcription lane kept), tests/integration/audio/hung-synthesis-recovery.test.ts (real runtimes.audio.main process with a never-returning segment source): 102 root tests pass",
+        "desktop": "voice-jobs.test.ts (stray closer in display and speech, job survives per-request context copies), useSpokenReply.test.tsx (V-5 marks), runtime-config.test.ts (ready cpu environment reaches media and voice): 51 pass",
+        "python": "tests/python/audio (health honesty, speak.started ordering): 42 pass; installer suite passes incl. tests/test_cpu_media_target.py",
+        "mutationChecks": "Disabling the stray-closer branch fails 4 tests; restoring cancel-only idle handling fails the real-process recovery test; removing the eager voice registry fails the per-request copy test."
+      }
+    },
+    "qualification": {
+      "state": "observed-at-boundary",
+      "WN-13": "Real Python runtime process: a stream bounded by the idle bound, its process exited, the next stream served by a new process (different pid) with exactly one segment and no dropped or duplicate notifications. Before the load bound was separated, the live sidecar retired every cold Kokoro load (22 s cold first segment with an idle GPU, longer while Whisper and gemma4:12b share the GPU); that defect is fixed and the subsequent 90 live turns completed.",
+      "WN-10": {
+        "provisioning": "Real installer provisioner with gpu_vendor none and CUDA_VISIBLE_DEVICES=-1 in an isolated LOCALAPPDATA and home: selected win-x64-cpu, downloaded and hash-verified the pinned wheels, installed the runtime requirements, smoke ready with torch 2.5.1+cpu and cuda_available false, Python 3.12.3, 458.3 s, and wrote runtime.json through write_runtime_config.",
+        "managedInterpreter": "The built sidecar, started with that home and no audio environment knob, launched the audio runtime as <isolated>/lad/Nexus/python/venv/Scripts/python.exe -m runtimes.audio.main.",
+        "speech": "audio.health stt and tts installed; audio.transcribe of the short fixture returned exactly 'What is the capital of France? Answer in one short sentence.' (48.8 s cold, 30.5 s warm); audio.speak returned RIFF WAV (27.6 s cold, 1.0 s warm).",
+        "readiness": "Under the bare base interpreter the same weights report stt and tts unavailable with the missing package as the reason, not installed.",
+        "gap": "WN-34: CPU speech-to-text with large-v3 is too slow for conversation."
+      },
+      "DF-126": {
+        "method": "scripts/measure-voice-latency.mjs --mode streamed against the built sidecar, gemma-4-12b-it-gguf, 5 cold, 20 warm and 5 barge-in turns per fixture, as in v2.14. Before = same bundle with only the lead-in line disabled.",
+        "mediumWarm": {"before": {"ttfaP50": 4448, "ttfaP95": 6380, "lastAudioP50": 29118, "gapP95": 0}, "after": {"ttfaP50": 3254, "ttfaP95": 4128, "lastAudioP50": 27474, "gapP95": 0}, "afterFirstRegexVersion": {"ttfaP50": 3388, "ttfaP95": 3953, "lastAudioP50": 28490, "gapP95": 0}},
+        "leadInRule": "Shipped rule (T093 sweep): only the first comma followed by whitespace, checked linearly. The first version used a backtracking regex that made a 400-line streamed list 15 times slower (2,190 ms against 144 ms in the unit test); 'after' is the shipped rule, remeasured 2026-11-26 (after-medium-linear.json).",
+        "shortWarm": {"before": {"ttfaP50": 1892, "ttfaP95": 2007}, "after": {"ttfaP50": 1900, "ttfaP95": 2060}},
+        "bargeInCancelP95": {"before": 26, "after": 25},
+        "verdict": "V-1 FAIL retained: medium warm p50 3,254 ms against the 2,000 ms gate (historical 3,990 ms). The lead-in is kept because it lowers the medium p50 by 1,194 ms and the p95 by 2,252 ms with no gap or last-audio regression.",
+        "excluded": "after-medium-interrupted.json (13 of 30 turns ok, transcription up to 120 s timeout) ran while the previous session was ending; it did not reproduce on a quiet host (repro-medium.json 6 of 6 ok) and the full rerun is the recorded result."
+      },
+      "WN-14(a)": "Through the sidecar chat handler with a scripted stream: a prompt-opened model's stray second closer is absent from the shown tokens and from synthesis, and an unflagged model's split stray closer is not spoken.",
+      "notProvenHere": [
+        "Real microphone capture and speaker playback, and the barge-in-to-silence timing (V-5, 150 ms) on the installed app: QG-10 qualification is owned by T115; the marks exist but have not been read from an installed window.",
+        "A CPU-only physical host: the run hid CUDA on a GPU host.",
+        "Linux CPU target: pinned and unit-tested, not provisioned on a Linux host."
+      ],
+      "retainedEvidence": "Nexus-AI-retained-evidence/v2.17/T092: provision-result.json, provision.log, cpu-voice.json, bare-health.txt, cpu_provision.py, cpu_voice.mjs, before-short.json, before-medium.json, after-short.json, after-medium.json, after-medium-interrupted.json, repro-medium.json, voicejobs-regression-all-no-segments.json"
+    }
+  },
+  "originalAcceptance": {
+    "DF-126": "V-1 FAIL kept visible; permitted improvement measured (lead-in)",
+    "WN-10": "MET at the GPU-hidden boundary: CPU pins resolve, the installer selects the managed CPU interpreter, real STT/TTS ran, readiness is honest",
+    "WN-13": "MET: never-returning call bounded, child reclaimed, next synthesis succeeds, no orphan or duplicate segment",
+    "WN-14": "Child (a) MET at the handler boundary; child (b) by T083",
+    "QG-10": "OPEN for T115: implementation contract built, installed timing not measured"
+  },
+  "knownGaps": ["WN-34", "DF-271"]
+}

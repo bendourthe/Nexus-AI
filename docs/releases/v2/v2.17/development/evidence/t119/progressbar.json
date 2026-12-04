@@ -1,0 +1,463 @@
+{
+ "at": "2026-11-29T17:47:09.722Z",
+ "summary": {
+  "samples": 61,
+  "samplesWithBar": 26,
+  "distinctTrackWidths": [
+   93
+  ],
+  "distinctCaptions": 9,
+  "captionsSample": [
+   "0:00",
+   "0:01",
+   "0:02",
+   "0:03 04:58 left",
+   "0:04 00:02 left",
+   "0:05 00:03 left"
+  ]
+ },
+ "samples": [
+  {
+   "ms": 311,
+   "t": 1795974411309,
+   "bars": [
+    {
+     "id": "model-load-progress-77b5786e-4ee5-4cde-bdc9-8b199204f36b-1795974411005-assistant-fill",
+     "trackW": 93,
+     "trackMaxW": "none",
+     "trackCssW": "92.775px",
+     "parentW": 93,
+     "fillW": 0,
+     "caption": "0:00"
+    }
+   ],
+   "replied": false,
+   "vw": 1536
+  },
+  {
+   "ms": 621,
+   "t": 1795974411619,
+   "bars": [
+    {
+     "id": "model-load-progress-77b5786e-4ee5-4cde-bdc9-8b199204f36b-1795974411005-assistant-fill",
+     "trackW": 93,
+     "trackMaxW": "none",
+     "trackCssW": "92.775px",
+     "parentW": 93,
+     "fillW": 0,
+     "caption": "0:00"
+    }
+   ],
+   "replied": false,
+   "vw": 1536
+  },
+  {
+   "ms": 929,
+   "t": 1795974411927,
+   "bars": [
+    {
+     "id": "model-load-progress-77b5786e-4ee5-4cde-bdc9-8b199204f36b-1795974411005-assistant-fill",
+     "trackW": 93,
+     "trackMaxW": "none",
+     "trackCssW": "92.775px",
+     "parentW": 93,
+     "fillW": 0,
+     "caption": "0:00"
+    }
+   ],
+   "replied": false,
+   "vw": 1536
+  },
+  {
+   "ms": 1239,
+   "t": 1795974412237,
+   "bars": [
+    {
+     "id": "model-load-progress-77b5786e-4ee5-4cde-bdc9-8b199204f36b-1795974411005-assistant-fill",
+     "trackW": 93,
+     "trackMaxW": "none",
+     "trackCssW": "92.775px",
+     "parentW": 93,
+     "fillW": 0,
+     "caption": "0:01"
+    }
+   ],
+   "replied": false,
+   "vw": 1536
+  },
+  {
+   "ms": 1549,
+   "t": 1795974412547,
+   "bars": [
+    {
+     "id": "model-load-progress-77b5786e-4ee5-4cde-bdc9-8b199204f36b-1795974411005-assistant-fill",
+     "trackW": 93,
+     "trackMaxW": "none",
+     "trackCssW": "92.775px",
+     "parentW": 93,
+     "fillW": 0,
+     "caption": "0:01"
+    }
+   ],
+   "replied": false,
+   "vw": 1536
+  },
+  {
+   "ms": 1857,
+   "t": 1795974412855,
+   "bars": [
+    {
+     "id": "model-load-progress-77b5786e-4ee5-4cde-bdc9-8b199204f36b-1795974411005-assistant-fill",
+     "trackW": 93,
+     "trackMaxW": "none",
+     "trackCssW": "92.775px",
+     "parentW": 93,
+     "fillW": 0,
+     "caption": "0:01"
+    }
+   ],
+   "replied": false,
+   "vw": 1536
+  },
+  {
+   "ms": 2167,
+   "t": 1795974413165,
+   "bars": [
+    {
+     "id": "model-load-progress-77b5786e-4ee5-4cde-bdc9-8b199204f36b-1795974411005-assistant-fill",
+     "trackW": 93,
+     "trackMaxW": "none",
+     "trackCssW": "92.775px",
+     "parentW": 93,
+     "fillW": 0,
+     "caption": "0:02"
+    }
+   ],
+   "replied": false,
+   "vw": 1536
+  },
+  {
+   "ms": 2478,
+   "t": 1795974413476,
+   "bars": [
+    {
+     "id": "model-load-progress-77b5786e-4ee5-4cde-bdc9-8b199204f36b-1795974411005-assistant-fill",
+     "trackW": 93,
+     "trackMaxW": "none",
+     "trackCssW": "92.775px",
+     "parentW": 93,
+     "fillW": 0,
+     "caption": "0:02"
+    }
+   ],
+   "replied": false,
+   "vw": 1536
+  },
+  {
+   "ms": 2787,
+   "t": 1795974413785,
+   "bars": [
+    {
+     "id": "model-load-progress-77b5786e-4ee5-4cde-bdc9-8b199204f36b-1795974411005-assistant-fill",
+     "trackW": 93,
+     "trackMaxW": "none",
+     "trackCssW": "92.775px",
+     "parentW": 93,
+     "fillW": 0,
+     "caption": "0:02"
+    }
+   ],
+   "replied": false,
+   "vw": 1536
+  },
+  {
+   "ms": 3237,
+   "t": 1795974414234,
+   "bars": [
+    {
+     "id": "model-load-progress-77b5786e-4ee5-4cde-bdc9-8b199204f36b-1795974411005-assistant-fill",
+     "trackW": 93,
+     "trackMaxW": "none",
+     "trackCssW": "92.775px",
+     "parentW": 93,
+     "fillW": 0,
+     "caption": "0:03 04:58 left"
+    }
+   ],
+   "replied": false,
+   "vw": 1536
+  },
+  {
+   "ms": 3547,
+   "t": 1795974414545,
+   "bars": [
+    {
+     "id": "model-load-progress-77b5786e-4ee5-4cde-bdc9-8b199204f36b-1795974411005-assistant-fill",
+     "trackW": 93,
+     "trackMaxW": "none",
+     "trackCssW": "92.775px",
+     "parentW": 93,
+     "fillW": 1,
+     "caption": "0:03 04:58 left"
+    }
+   ],
+   "replied": false,
+   "vw": 1536
+  },
+  {
+   "ms": 3861,
+   "t": 1795974414859,
+   "bars": [
+    {
+     "id": "model-load-progress-77b5786e-4ee5-4cde-bdc9-8b199204f36b-1795974411005-assistant-fill",
+     "trackW": 93,
+     "trackMaxW": "none",
+     "trackCssW": "92.775px",
+     "parentW": 93,
+     "fillW": 1,
+     "caption": "0:03 04:58 left"
+    }
+   ],
+   "replied": false,
+   "vw": 1536
+  },
+  {
+   "ms": 4174,
+   "t": 1795974415171,
+   "bars": [
+    {
+     "id": "model-load-progress-77b5786e-4ee5-4cde-bdc9-8b199204f36b-1795974411005-assistant-fill",
+     "trackW": 93,
+     "trackMaxW": "none",
+     "trackCssW": "92.775px",
+     "parentW": 93,
+     "fillW": 3,
+     "caption": "0:04 00:02 left"
+    }
+   ],
+   "replied": false,
+   "vw": 1536
+  },
+  {
+   "ms": 4482,
+   "t": 1795974415480,
+   "bars": [
+    {
+     "id": "model-load-progress-77b5786e-4ee5-4cde-bdc9-8b199204f36b-1795974411005-assistant-fill",
+     "trackW": 93,
+     "trackMaxW": "none",
+     "trackCssW": "92.775px",
+     "parentW": 93,
+     "fillW": 59,
+     "caption": "0:04 00:02 left"
+    }
+   ],
+   "replied": false,
+   "vw": 1536
+  },
+  {
+   "ms": 4793,
+   "t": 1795974415790,
+   "bars": [
+    {
+     "id": "model-load-progress-77b5786e-4ee5-4cde-bdc9-8b199204f36b-1795974411005-assistant-fill",
+     "trackW": 93,
+     "trackMaxW": "none",
+     "trackCssW": "92.775px",
+     "parentW": 93,
+     "fillW": 59,
+     "caption": "0:04 00:02 left"
+    }
+   ],
+   "replied": false,
+   "vw": 1536
+  },
+  {
+   "ms": 5104,
+   "t": 1795974416102,
+   "bars": [
+    {
+     "id": "model-load-progress-77b5786e-4ee5-4cde-bdc9-8b199204f36b-1795974411005-assistant-fill",
+     "trackW": 93,
+     "trackMaxW": "none",
+     "trackCssW": "92.775px",
+     "parentW": 93,
+     "fillW": 59,
+     "caption": "0:05 00:03 left"
+    }
+   ],
+   "replied": false,
+   "vw": 1536
+  },
+  {
+   "ms": 5415,
+   "t": 1795974416413,
+   "bars": [
+    {
+     "id": "model-load-progress-77b5786e-4ee5-4cde-bdc9-8b199204f36b-1795974411005-assistant-fill",
+     "trackW": 93,
+     "trackMaxW": "none",
+     "trackCssW": "92.775px",
+     "parentW": 93,
+     "fillW": 59,
+     "caption": "0:05 00:03 left"
+    }
+   ],
+   "replied": false,
+   "vw": 1536
+  },
+  {
+   "ms": 5723,
+   "t": 1795974416721,
+   "bars": [
+    {
+     "id": "model-load-progress-77b5786e-4ee5-4cde-bdc9-8b199204f36b-1795974411005-assistant-fill",
+     "trackW": 93,
+     "trackMaxW": "none",
+     "trackCssW": "92.775px",
+     "parentW": 93,
+     "fillW": 59,
+     "caption": "0:05 00:03 left"
+    }
+   ],
+   "replied": false,
+   "vw": 1536
+  },
+  {
+   "ms": 6034,
+   "t": 1795974417032,
+   "bars": [
+    {
+     "id": "model-load-progress-77b5786e-4ee5-4cde-bdc9-8b199204f36b-1795974411005-assistant-fill",
+     "trackW": 93,
+     "trackMaxW": "none",
+     "trackCssW": "92.775px",
+     "parentW": 93,
+     "fillW": 59,
+     "caption": "0:05 00:03 left"
+    }
+   ],
+   "replied": false,
+   "vw": 1536
+  },
+  {
+   "ms": 6345,
+   "t": 1795974417343,
+   "bars": [
+    {
+     "id": "model-load-progress-77b5786e-4ee5-4cde-bdc9-8b199204f36b-1795974411005-assistant-fill",
+     "trackW": 93,
+     "trackMaxW": "none",
+     "trackCssW": "92.775px",
+     "parentW": 93,
+     "fillW": 59,
+     "caption": "0:06 00:03 left"
+    }
+   ],
+   "replied": false,
+   "vw": 1536
+  },
+  {
+   "ms": 6655,
+   "t": 1795974417653,
+   "bars": [
+    {
+     "id": "model-load-progress-77b5786e-4ee5-4cde-bdc9-8b199204f36b-1795974411005-assistant-fill",
+     "trackW": 93,
+     "trackMaxW": "none",
+     "trackCssW": "92.775px",
+     "parentW": 93,
+     "fillW": 59,
+     "caption": "0:06 00:03 left"
+    }
+   ],
+   "replied": false,
+   "vw": 1536
+  },
+  {
+   "ms": 6963,
+   "t": 1795974417960,
+   "bars": [
+    {
+     "id": "model-load-progress-77b5786e-4ee5-4cde-bdc9-8b199204f36b-1795974411005-assistant-fill",
+     "trackW": 93,
+     "trackMaxW": "none",
+     "trackCssW": "92.775px",
+     "parentW": 93,
+     "fillW": 59,
+     "caption": "0:06 00:03 left"
+    }
+   ],
+   "replied": false,
+   "vw": 1536
+  },
+  {
+   "ms": 7275,
+   "t": 1795974418273,
+   "bars": [
+    {
+     "id": "model-load-progress-77b5786e-4ee5-4cde-bdc9-8b199204f36b-1795974411005-assistant-fill",
+     "trackW": 93,
+     "trackMaxW": "none",
+     "trackCssW": "92.775px",
+     "parentW": 93,
+     "fillW": 59,
+     "caption": "0:07 00:04 left"
+    }
+   ],
+   "replied": false,
+   "vw": 1536
+  },
+  {
+   "ms": 7582,
+   "t": 1795974418580,
+   "bars": [
+    {
+     "id": "model-load-progress-77b5786e-4ee5-4cde-bdc9-8b199204f36b-1795974411005-assistant-fill",
+     "trackW": 93,
+     "trackMaxW": "none",
+     "trackCssW": "92.775px",
+     "parentW": 93,
+     "fillW": 59,
+     "caption": "0:07 00:04 left"
+    }
+   ],
+   "replied": false,
+   "vw": 1536
+  },
+  {
+   "ms": 7891,
+   "t": 1795974418889,
+   "bars": [
+    {
+     "id": "model-load-progress-77b5786e-4ee5-4cde-bdc9-8b199204f36b-1795974411005-assistant-fill",
+     "trackW": 93,
+     "trackMaxW": "none",
+     "trackCssW": "92.775px",
+     "parentW": 93,
+     "fillW": 59,
+     "caption": "0:07 00:04 left"
+    }
+   ],
+   "replied": false,
+   "vw": 1536
+  },
+  {
+   "ms": 8203,
+   "t": 1795974419201,
+   "bars": [
+    {
+     "id": "model-load-progress-77b5786e-4ee5-4cde-bdc9-8b199204f36b-1795974411005-assistant-fill",
+     "trackW": 93,
+     "trackMaxW": "none",
+     "trackCssW": "92.775px",
+     "parentW": 93,
+     "fillW": 59,
+     "caption": "0:08 00:05 left"
+    }
+   ],
+   "replied": false,
+   "vw": 1536
+  }
+ ]
+}

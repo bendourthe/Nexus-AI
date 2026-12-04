@@ -2,8 +2,8 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
-import { MemoryFiles, deriveWorkspaceId } from "../../../src/storage/MemoryFiles.js";
-import { MemorySnapshot, readWithSnapshot } from "../../../src/storage/MemorySnapshot.js";
+import { MemoryFiles, deriveWorkspaceId } from "../../../modules/coding/storage/MemoryFiles.js";
+import { MemorySnapshot, readWithSnapshot } from "../../../modules/coding/storage/MemorySnapshot.js";
 
 describe("MemorySnapshot", () => {
   let baseDir: string;

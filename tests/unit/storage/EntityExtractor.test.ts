@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { EntityExtractor } from "../../../src/storage/EntityExtractor.js";
+import { EntityExtractor } from "../../../modules/coding/storage/EntityExtractor.js";
 
 describe("EntityExtractor", () => {
   let extractor: EntityExtractor;

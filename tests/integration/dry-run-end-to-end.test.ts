@@ -14,7 +14,7 @@ import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 import * as vscode from "vscode";
-import { DeleteFileTool } from "../../src/tools/handlers/filesystem.js";
+import { DeleteFileTool } from "../../modules/coding/tools/handlers/filesystem.js";
 import { mockFs } from "../setup.js";
 
 describe("delete_file dry_run end-to-end (integration)", () => {

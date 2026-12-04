@@ -11,16 +11,16 @@ import {
   runMemoryLint,
   type MemoryLintResult,
 } from "../../modules/coding/commands/memoryLintCommand.js";
-import type { ChatHistoryStore } from "../storage/ChatHistoryStore.js";
-import type { MemoryStore } from "../storage/MemoryStore.js";
-import type { MemoryFiles } from "../storage/MemoryFiles.js";
-import type { ToolOutputCache } from "../storage/ToolOutputCache.js";
+import type { ChatHistoryStore } from "../../modules/coding/storage/ChatHistoryStore.js";
+import type { MemoryStore } from "../../modules/coding/storage/MemoryStore.js";
+import type { MemoryFiles } from "../../modules/coding/storage/MemoryFiles.js";
+import type { ToolOutputCache } from "../../modules/coding/storage/ToolOutputCache.js";
 import type { OperationLog } from "../../modules/coding/observability/OperationLog.js";
 import type { McpManager } from "../../modules/coding/mcp/McpManager.js";
-import type { DynamicToolMetadata } from "../tools/ToolCatalog.js";
+import type { DynamicToolMetadata } from "../../modules/coding/tools/ToolCatalog.js";
 import type { SubAgentManager } from "../../modules/coding/agents/SubAgentManager.js";
 import type { SubAgentConfig } from "../../modules/coding/agents/types.js";
-import type { AgentLoop } from "../tools/AgentLoop.js";
+import type { AgentLoop } from "../../modules/coding/tools/AgentLoop.js";
 import type { NexusCodingRuntime } from "../../modules/coding/runtime/NexusCodingRuntime.js";
 import type { GemmaCodeSettings } from "../../modules/coding/config/settings.js";
 import type { CompressionState } from "../../modules/coding/chat/state/CompressionState.js";
@@ -52,6 +52,7 @@ import {
   resolveOwnedAgenticId,
 } from "../../core/registry/ownedAgentic.js";
 import { listOwnedAgenticModels } from "../../modules/coding/config/ownedAgenticFeed.js";
+import { ollamaModelNames } from "../activation/ollamaModelNames.js";
 
 /**
  * Bag of dependencies the slash-command handlers need. The owning panel
@@ -357,7 +358,7 @@ export class ChatCommandHandlers {
   private async _handleModel(args: string): Promise<void> {
     let entries: Awaited<ReturnType<typeof listOwnedAgenticModels>>;
     try {
-      entries = await listOwnedAgenticModels();
+      entries = await listOwnedAgenticModels({ listModelNames: ollamaModelNames });
     } catch {
       this._post({
         type: "error",
@@ -831,9 +832,11 @@ export class ChatCommandHandlers {
       modifiedFiles: [...ctx.agentLoop.getModifiedFiles()],
       recentToolResults: [...ctx.agentLoop.getRecentToolResults()],
     };
-    const result = await ctx.subAgentManager.run(config, (msg) =>
-      this._post(msg),
-    );
+    // v2.17.0 T044 (DF-210): through the loop, so the dispatch is bracketed
+    // by lifecycle.subagent.start / .stop for the current session.
+    const post = (msg: Parameters<typeof this._post>[0]): void => this._post(msg);
+    const result =
+      (await ctx.agentLoop.spawnSubAgent?.(config, post)) ?? (await ctx.subAgentManager.run(config, post));
     const reportText = `## Verification Report\n\n${result.output || "_No issues found._"}`;
     this._emitMarkdown(reportText);
   }
@@ -852,9 +855,11 @@ export class ChatCommandHandlers {
       modifiedFiles: [...ctx.agentLoop.getModifiedFiles()],
       recentToolResults: [...ctx.agentLoop.getRecentToolResults()],
     };
-    const result = await ctx.subAgentManager.run(config, (msg) =>
-      this._post(msg),
-    );
+    // v2.17.0 T044 (DF-210): through the loop, so the dispatch is bracketed
+    // by lifecycle.subagent.start / .stop for the current session.
+    const post = (msg: Parameters<typeof this._post>[0]): void => this._post(msg);
+    const result =
+      (await ctx.agentLoop.spawnSubAgent?.(config, post)) ?? (await ctx.subAgentManager.run(config, post));
     const researchText = `## Research Results\n\n${result.output || "_No results._"}`;
     this._emitMarkdown(researchText);
   }
@@ -1193,7 +1198,7 @@ export class ChatCommandHandlers {
     const loop = ctx.getCurationLoop();
     if (!loop) {
       this._emitMarkdown(
-        "_Curator unavailable; enable via `gemma-code.workers.curator.enabled`._",
+        "_Curator unavailable; enable via `nexus.curator.enabled`._",
       );
       return;
     }

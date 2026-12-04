@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import type { EditMode } from "../../../src/tools/types.js";
+import type { EditMode } from "../tools/types.js";
 import type { PromptStyle } from "../chat/PromptBuilder.types.js";
 import type { HardwareTierId } from "./HardwareTier.types.js";
 import { SettingsCompat } from "./SettingsCompat.js";
@@ -48,6 +48,10 @@ export interface NexusSettings {
   verificationEnabled: boolean;
   verificationThreshold: number;
   subAgentMaxIterations: number;
+  /** v2.17.0 T006: extra bare command names an explore sub-agent may run. */
+  subAgentExploreReadOnlyCommands: string[];
+  /** v2.17.0 T006: operator trust entries admitting MCP tools to explore sub-agents. */
+  subAgentExploreTrustedMcpTools: string[];
   autoDetectGpu: boolean;
   gpuTierOverride: HardwareTierId | null;
   permissionOverrides: Record<string, number>;
@@ -72,6 +76,18 @@ export interface NexusSettings {
   auditWorkerEnabled: boolean;
   testgapsWorkerEnabled: boolean;
   curatorWorkerEnabled: boolean;
+  /** v2.17.0 T048: `standard` or `pruned` index tier for workspace code ingest. */
+  memoryStorageTier: string;
+  /** v2.17.0 T049: on a same-name collision, run the Nexus-Hub command instead of your skill. */
+  skillsPreferUpstream: boolean;
+  /**
+   * v2.17.0 T051 (DF-36): opt-in. A short, high-confidence command such as
+   * "run the tests" runs directly (normal confirmation) without a model call;
+   * a failure or refusal escalates to the agent. Off by default.
+   */
+  commandRouterEnabled: boolean;
+  /** v2.17.0 T066: use the running desktop app's engine over its local control surface. Off by default. */
+  desktopProxy: boolean;
   preToolCompression: boolean;
   passStateGating: boolean;
   passStateSubAgentCredit: boolean;
@@ -155,6 +171,37 @@ function getCompat(): SettingsCompat {
 }
 
 /**
+ * v2.17.0 T085 (DF-228): VS Code's user-level view of the shared `nexus.*`
+ * settings, for syncing with the desktop's store. Only values the user set at
+ * the user (global) level count: defaults never overwrite the shared store,
+ * and workspace values stay with their workspace. Lives here because this is
+ * the one module that reads VS Code configuration.
+ */
+export interface SettingsMirror {
+  readonly keys: readonly string[];
+  /** The user-level value, or undefined when the user never set it. */
+  userValue(key: string): unknown;
+  setUserValue(key: string, value: unknown): Thenable<void>;
+  /** Called with the mirrored keys a user-level change touched. */
+  onUserChange(listener: (keys: readonly string[]) => void): vscode.Disposable;
+}
+
+export function createNexusSettingsMirror(keys: readonly string[]): SettingsMirror {
+  const mirrored = keys.filter((key) => key.startsWith("nexus."));
+  return {
+    keys: mirrored,
+    userValue: (key) => vscode.workspace.getConfiguration().inspect(key)?.globalValue,
+    setUserValue: (key, value) =>
+      vscode.workspace.getConfiguration().update(key, value, vscode.ConfigurationTarget.Global),
+    onUserChange: (listener) =>
+      vscode.workspace.onDidChangeConfiguration((event) => {
+        const touched = mirrored.filter((key) => event.affectsConfiguration(key));
+        if (touched.length > 0) listener(touched);
+      }),
+  };
+}
+
+/**
  * Test-only hook used by unit tests that swap the global compat instance.
  */
 export function _setSettingsCompatForTesting(
@@ -235,6 +282,8 @@ export function getSettings(): NexusSettings {
       "nexus.coding.subAgentMaxIterations",
       10,
     ),
+    subAgentExploreReadOnlyCommands: c.get<string[]>("nexus.coding.subAgentExploreReadOnlyCommands", []),
+    subAgentExploreTrustedMcpTools: c.get<string[]>("nexus.coding.subAgentExploreTrustedMcpTools", []),
     autoDetectGpu: c.get<boolean>("nexus.autoDetectGpu", true),
     gpuTierOverride:
       gpuTier === 1 || gpuTier === 2 || gpuTier === 3
@@ -302,10 +351,15 @@ export function getSettings(): NexusSettings {
       "nexus.workers.testgaps.enabled",
       false,
     ),
-    curatorWorkerEnabled: c.get<boolean>(
-      "nexus.workers.curator.enabled",
-      false,
-    ),
+    // v2.17.0 T044 (DF-163): read the key the extension declares
+    // (`nexus.curator.enabled`, default true). The old undeclared key
+    // `nexus.workers.curator.enabled` defaulted to false, so the declared
+    // toggle had no effect and the curator never ran.
+    curatorWorkerEnabled: c.get<boolean>("nexus.curator.enabled", true),
+    memoryStorageTier: c.get<string>("nexus.memory.storageTier", "standard"),
+    skillsPreferUpstream: c.get<boolean>("nexus.skills.preferUpstream", false),
+    commandRouterEnabled: c.get<boolean>("nexus.coding.commandRouter.enabled", false),
+    desktopProxy: c.get<boolean>("nexus.coding.desktopProxy", false),
     preToolCompression: c.get<boolean>("nexus.coding.preToolCompression", true),
     passStateGating: c.get<boolean>("nexus.coding.passStateGating", true),
     passStateSubAgentCredit: c.get<boolean>(

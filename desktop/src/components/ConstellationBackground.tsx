@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useMotionActivity, useReducedMotion } from "../motion";
+import { createFrameLimiter, isWindowHidden, subscribeWindowHidden, useMotionActivity, useReducedMotion } from "../motion";
 import {
   type ConstellationNode,
   clampDpr,
@@ -70,9 +70,15 @@ export function ConstellationBackground({
       drawFrame(ctx, nodes, canvas.width, canvas.height, dpr);
     };
 
-    const loop = (): void => {
-      stepNodes(nodes, canvas.width, canvas.height);
-      drawFrame(ctx, nodes, canvas.width, canvas.height, dpr);
+    // v2.17.0 T115 (DF-308): at most MOTION_FPS draws per second on any
+    // display, advancing by elapsed 60 Hz steps so the drift keeps its speed.
+    const limiter = createFrameLimiter();
+    const loop = (now: number): void => {
+      const steps = limiter.next(now);
+      if (steps > 0) {
+        for (let i = 0; i < steps; i += 1) stepNodes(nodes, canvas.width, canvas.height);
+        drawFrame(ctx, nodes, canvas.width, canvas.height, dpr);
+      }
       raf = window.requestAnimationFrame(loop);
     };
 
@@ -97,22 +103,24 @@ export function ConstellationBackground({
       if (reduce) renderStatic();
     };
 
-    const onVisibility = (): void => {
-      if (document.hidden) stop();
+    // DF-308: hidden includes a minimized native window, which WebView2 does
+    // not report through document.hidden.
+    const onVisibility = (hidden: boolean): void => {
+      if (hidden) stop();
       else start();
     };
 
     resize();
     window.addEventListener("resize", onResize);
-    document.addEventListener("visibilitychange", onVisibility);
-    if (document.hidden) renderStatic();
+    const unsubscribe = subscribeWindowHidden(onVisibility);
+    if (isWindowHidden()) renderStatic();
     else start();
 
     return () => {
       disposed = true;
       stop();
       window.removeEventListener("resize", onResize);
-      document.removeEventListener("visibilitychange", onVisibility);
+      unsubscribe();
     };
   }, [reduce]);
 

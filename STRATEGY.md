@@ -76,3 +76,9 @@ M3 and M5 are new. M3 turns the product's central claim into something a test ca
 A plan's Goals-First section names: the Target Problem it serves, the Persona, and which Key Metric it moves. A plan that moves no metric and serves no persona is either mis-scoped or the anchor needs amending. Amend deliberately by editing this file with a dated note, never by quietly planning around it.
 
 Related: [[product-strategy]] owns this document's shape. [[implementation-plan]] reads it during grounding. [[plan-review]]'s product lens judges plans against it.
+
+## v2.17 Owner Decisions
+
+Confirmed 2026-11-02: Chat search will cover both conversation titles and message contents, preserve continuation identity, and respect local workspace boundaries. This is the accepted implementation scope, not a claim that message-content search is already implemented.
+
+Models marketed as uncensored follow the same existing job, license, hardware-fit and measured-quality admission requirements as other candidates. Marketing labels do not grant model admission or change tool permission checks. The [owner decision record](docs/releases/v2/v2.17/development/v2.17.0-product-decisions.md) retains the selected options and acceptance consequences.

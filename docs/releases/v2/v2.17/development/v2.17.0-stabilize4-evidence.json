@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-12T21:59:15.519262Z",
+  "task": "T054",
+  "requirements": [],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "Phase 4 stabilization gate with focused and live boundary runs; one local phase commit."
+    },
+    "qualification": {
+      "state": "local-boundaries-observed",
+      "owner": "T054",
+      "laterQualificationOwners": [
+        "T112",
+        "T117",
+        "T118",
+        "T124",
+        "T126",
+        "T128",
+        "T131"
+      ]
+    },
+    "originalAcceptance": {
+      "state": "OPEN",
+      "note": "No original requirement, predicate, child object or conditional trigger is closed by aggregate construction evidence."
+    }
+  },
+  "source": {
+    "baseHead": "bb6b660bf71cf04d8eacf33b506d9a5d5c9ce18f",
+    "files": {
+      "docs/releases/v2/v2.17/development/v2.17.0-phase4-evidence.md": "cc1861fd7e1da3737063e864261ef9b44e19c239f7275f7ef455360f7827f61b",
+      "docs/releases/v2/v2.17/development/history/2026-11-06_phase4-orchestration.md": "a3775c2f9d73f0482f8c98f8151e0b9fb437211595108125d7d5abf6a6a1265f",
+      ".github/workflows/sandbox.yml": "7d0bde3da9cdb7b4e0dec66efea21c7d23b453b291b4325611d8f9dcd617749e",
+      ".github/workflows/nightly.yml": "73719b971703f34d20cf5bc071ff1fc92c4dc185aacc1debce4cd13f9c073ccd"
+    }
+  },
+  "verification": {
+    "fullGate": [
+      "root tsc -b exit 0; desktop tsc --noEmit exit 0; eslint src modules exit 0; desktop eslint --max-warnings=0 exit 0",
+      "depcruise: 0 errors, 17 warnings (baseline 18; the command router is no longer an orphan)",
+      "security:check exit 0 (nexus.security.toml and the generated tier table carry generate_image under confirm); check-feature-drift OK",
+      "root vitest 7205/7248 passed after T051 (baseline 7177/7223); every failure but one was already failing before; the one new failure, memory-consolidator-large (15 s budget), passed twice alone at about 5.5 s and is load-sensitive under the full parallel suite",
+      "desktop vitest 2668/2671 passed (baseline 2656/2659), 0 failures"
+    ],
+    "focusedRoot": {
+      "files": 46,
+      "tests": 236,
+      "passed": 223,
+      "failed": 6,
+      "skipped": [
+        "/tests/integration/hub-hook-live.test.ts :: the real git-guardrails hook blocks a force push before it runs",
+        "/tests/integration/hub-hook-live.test.ts :: the real git-guardrails hook allows a harmless git command",
+        "/tests/integration/lsp-live.test.ts :: typescript: definition and references through a real server",
+        "/tests/integration/lsp-live.test.ts :: python: definition and references through a real server",
+        "/tests/integration/lsp-live.test.ts :: rust: definition and references through a real server",
+        "/tests/integration/skills-install-live.test.ts :: installs the pinned source, lists it, keeps it on a failed update, and removes it",
+        "/tests/integration/skills-install-live.test.ts :: refuses a blocked host and a wrong digest with zero writes"
+      ],
+      "failedTests": [
+        "/tests/integration/hub-upstream-consumed.test.ts :: ships the skills Nexus relies on (DF-8, WN-23, DF-236)",
+        "/tests/integration/hub-upstream-consumed.test.ts :: carries the four v1.19.1 skill edits in released bodies (DF-24)",
+        "/tests/integration/hub-upstream-consumed.test.ts :: index and catalog agree (WN-23)",
+        "/tests/integration/hub-upstream-consumed.test.ts :: invokes released Hub commands through the real headless dispatch (DF-47, DF-8)",
+        "/tests/integration/skills/audit-all-roots.test.ts :: reports unused candidates per root with namespaced identity and measures similarity",
+        "/tests/integration/skills/audit-all-roots.test.ts :: --by-root nexus-hub (and the devai-hub alias) scopes the report to the Hub root"
+      ],
+      "reportSha256": "39cd5b5e4c9906d55c7c78fe541b941943d7d2c270bf82e4b75fd7db55e09c88"
+    },
+    "focusedRootNote": "the 6 failures in the first run came from a wrong NEXUS_HUB_RELEASE_DIR argument (a subfolder, not the release root); the two affected files passed on rerun (liveHubRelease)",
+    "liveHubRelease": {
+      "files": 2,
+      "tests": 13,
+      "passed": 13,
+      "failed": 0,
+      "skipped": [],
+      "failedTests": [],
+      "reportSha256": "9889fea4b681cb6ce04524e99f6b1e941d0dfc4851d1eb95ba06a4542ed62583"
+    },
+    "focusedDesktop": {
+      "files": 13,
+      "tests": 114,
+      "passed": 112,
+      "failed": 0,
+      "skipped": [
+        "/desktop/tests/gpu-scheduler-ownership.test.ts :: streams fresh readings and leaves no process after stop",
+        "/desktop/tests/hub-snapshot-extract.test.ts :: every file of the generated snapshot round-trips byte-identical, and a command runs from it offline"
+      ],
+      "failedTests": [],
+      "reportSha256": "7f21afd8ed9ed1ac94bdc487e3971879da50c9349c2274700682728c4745b02f"
+    },
+    "liveReruns": [
+      "desktop gpu-scheduler-ownership (NEXUS_GPU_LIVE=1) and hub-snapshot-extract (v4.14.8 snapshot sha256 8c5595aa...2180): 21 of 21 passed",
+      "root hub-hook-live (NEXUS_HUB_HOOK_LIVE=1, synced catalog): 2 of 2 passed"
+    ],
+    "realFileChange": "ignores-native-watch and watched-rescan drive a real native watcher over a temporary repo: a file change re-scans the code graph and .nexusignore changes force a full scan; active-pointer-reload moves the Hub ACTIVE pointer and the scoped catalog reloads (234 ms); scoped skills follow the agent focus file"
+  },
+  "notProvenHere": [
+    "installed selected-skill turn against a running model (no model runtime was started)",
+    "lsp-live (NEXUS_LSP_LIVE_DIR not set: no pinned language-server folder)",
+    "skills-install-live (network contact not exercised)"
+  ],
+  "externalHubPrerequisites": [
+    "Nexus-Hub v4.14.8 consumed from the public tarball, sha256 42a1e80d1288fdbef0163b3b329e545ef38db7eeaa6cb965220f33f1742ca3d4, pinned in versions.lock.json",
+    "upstream residue: the 157-entry install allowlist is not drained",
+    "upstream residue: one checker false positive in capability-grant-broker.py"
+  ],
+  "ciImpact": [
+    "new root and desktop tests sit under the existing ci.yml Vitest globs; installer tests under installer-tests.yml",
+    "no pipeline file is changed in this phase: the sandbox.yml path filter and a nightly.yml comment still name src/tools/handlers/terminal.ts and src/storage/eviction/; both are reserved for the final reconciliation (T126)",
+    "no remote run started"
+  ],
+  "limits": [
+    "the private console-window fix stays uncommitted and outside the phase commit",
+    "docs/DEVLOG.md is untouched"
+  ]
+}

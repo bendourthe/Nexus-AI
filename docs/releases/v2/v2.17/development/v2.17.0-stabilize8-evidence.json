@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-27T07:45:00+00:00",
+  "task": "T107",
+  "requirements": ["cross-cutting Phase 8 stabilization"],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "Phase 8 (T096-T106) gate and one local commit; the T107 fix wraps the installer VS Code row's CLI path at separators (exposed once 1.148 became supported)"
+    },
+    "qualification": {
+      "state": "local-gate-observed",
+      "owner": "T107",
+      "notQualifiedHere": "installed-product, cross-platform and release qualification (later owners: T115, T120 and the Phase 10 tasks); every NOT RUN, NOT PROVEN, HOLD and FAIL in the T096-T106 evidence files stays as recorded"
+    }
+  },
+  "coverageReceipts": {
+    "rule": "AGENTS.md Critical Rules, per-phase coverage receipt (owner decision on MT-6, T096)",
+    "ranOn": "the working tree this commit records, on base df1cb8eba2c6aabeb4fdb8934ef5c4ae90f1bbaf, started 2026-11-27T07:19:52Z; the excluded console-window patch and the excluded headlessTools dry_run change were present in the tree. Only documentation changed after the run.",
+    "root": {
+      "command": "node node_modules/vitest/vitest.mjs run --config configs/vitest.config.ts --coverage --coverage.reportOnFailure --coverage.reporter=json-summary --coverage.reporter=text-summary --reporter=json (equivalent to npm run test -- --coverage with a summary reporter)",
+      "lines": "87.28% (26640 of 30519)",
+      "branches": "76.83% (17940 of 23350)",
+      "statements": "84.69%",
+      "functions": "86.86%",
+      "tests": "7390 passed, 11 failed, 31 skipped of 7432",
+      "reportSha256": "3b826d7e2c9f7156251e646d8a9bce790be67aa5d703cce8df581fb0de68ac43",
+      "failures": "10 fail only under the full parallel run and pass alone (9 files, 80 of 80: memory consolidator timing, release source guards, swarm and worktree integration (5), MCP HTTP adapter compatibility, dry_run adversarial; tool history and ImageEditRecipeStore failed in the first coverage run and passed in this one). The eleventh, planScopeGuard, flags the same eight Phase 4 and 5 paths already recorded."
+    },
+    "desktop": {
+      "command": "cd desktop && node ../node_modules/vitest/vitest.mjs run --config vitest.config.ts --coverage --coverage.reportOnFailure --reporter=json (the desktop test:coverage script, reached from the root by npm run test:shell:coverage)",
+      "lines": "85.01% (17292 of 20341)",
+      "branches": "74.21% (13280 of 17894)",
+      "tests": "2903 passed, 0 failed, 4 skipped of 2907",
+      "reportSha256": "b77c95804d375e614e40c86a6105f34f96e7566288bca0e6691b3507a0eaaca0",
+      "note": "image-checkpoints failed once in the first coverage run (passes alone, 10 of 10) and passed in this run."
+    },
+    "installer": {
+      "command": "cd scripts/installer && PYTHONPATH=src QT_QPA_PLATFORM=offscreen python -m pytest -q --cov=src/nexus_installer --cov-branch",
+      "lines": "87.74% (10217 of 11644)",
+      "branches": "74.22% (2341 of 3154)",
+      "tests": "1660 passed, 2 failed, 4 skipped of 1666",
+      "reportSha256": "0a367ab79b076b2b34b0b1a34557d5caef0d2d69521ca7c41ca6095612290c74",
+      "failures": "test_welcome_fits_window at both widths (WN-37): it also fails on the committed Phase 7 installer source exported to a clean folder, so it predates Phase 8 and depends on host state."
+    },
+    "notChangedThisPhase": "tests/python runtime suites (no runtime Python file changed in Phase 8)"
+  },
+  "staticChecks": [
+    "root tsc -b and eslint src modules: pass",
+    "desktop tsc --noEmit and eslint src sidecar/src tests --max-warnings=0: pass",
+    "dependency-cruiser src core modules: 0 errors, 18 warnings (unchanged from Phase 7)",
+    "security:check: all safety surfaces in sync",
+    "check-feature-drift: OK, 43 entries (four-pillars 10, featured-capabilities 19, cli-tools 14)",
+    "check-command-parity: PASS, 182 commands, 27 exempt, 0 findings",
+    "ruff check and ruff format --check on every changed installer Python file: pass",
+    "every v2.17 development JSON file parses"
+  ],
+  "ciImpact": {
+    "provider": "GitHub Actions",
+    "pipelineFilesChanged": false,
+    "notes": [
+      "New TypeScript tests sit under the existing Vitest globs (tests/integration/runtime/workspace-approval.test.ts and additions to existing files); new installer tests sit in scripts/installer/tests.",
+      "scripts/check-feature-drift.mjs now also checks configs/cli-inventory.json against the README CLI region and bin/nexus.mjs; any CI job that runs it covers the new region with no workflow change.",
+      "scripts/verify-vsix-runtime.mjs now downloads and pins VS Code 1.148.0 / Electron 43.8.10 / ABI 148, and scripts/build-vsix.ps1 rebuilds better-sqlite3 for 43.8.10. The release.yml smoke step that runs the verifier keeps its old '1.134.0' label (WN-36); T126 relabels it in the pipeline reconciliation. The runner download changes from 1.134.0 to 1.148.0.",
+      "The memory-tier benchmark suites still write to os.tmpdir() by default (WN-4 proven).",
+      "No remote run was started."
+    ]
+  },
+  "stagingExclusions": "docs/DEVLOG.md; the console-window patch (whole files and its hunk in scripts/installer/tests/test_packaging.py); the headlessTools delete_file dry_run change (modules/coding/runtime/headlessTools.ts and tests/unit/runtime/headlessTools.test.ts); the two generated files that differ only in line endings; installer work-t023-v2 output, unsloth_compiled_cache and pip/cache.",
+  "knownGapsSummaryNote": "The v2.17 known-gaps summary table is stale (last updated 2026-11-06; entry headings now reach DF-275, WN-37, BG-20 against counts of 267, 28 and 18). It is left for the closeout recount."
+}

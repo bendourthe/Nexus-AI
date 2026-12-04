@@ -87,6 +87,17 @@ export function bubbleTokenMetadata(
   const total = known.reduce((sum, value) => sum + value, 0);
   const value = (count: number | null): string => (count === null ? "unavailable" : String(count));
   const accuracy = usage?.provenance.accuracy ?? (message.tokensEstimated ? "estimated" : "legacy");
+  // v2.17.0 T062 (DF-125): an estimated split of a provider total keeps the
+  // exact total and marks only the inferred parts.
+  const inferredSplit = accuracy === "estimated" && usage?.provenance.source === "provider";
+  if (inferredSplit && message.role !== "user") {
+    const approx = (count: number | null): string => (count === null ? "unavailable" : `~${count}`);
+    return {
+      total,
+      label: `(${total} token${total === 1 ? "" : "s"})`,
+      detail: `Exact total; the reasoning and output split is estimated. Reasoning: ${approx(reasoning)}. Output: ${approx(output)}.`,
+    };
+  }
   const estimate = accuracy === "exact" ? "" : `${accuracy === "legacy" ? "Legacy count" : "Estimated"}. `;
   return {
     total,

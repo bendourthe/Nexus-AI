@@ -567,7 +567,7 @@ class TestWizardDensityV247:
         monkeypatch.setattr(
             "nexus_installer.pages.vscode_extension.detect_vscode_cli",
             lambda: VsCodeCliStatus(
-                "/usr/bin/code", "code", "1.137.0", True, "supported"
+                "/usr/bin/code", "code", "1.148.0", True, "supported"
             ),
         )
         available = ConfigurationPage(

@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-04T05:08:37.790Z",
+  "task": "T006",
+  "originalTaskId": "T014",
+  "requirements": [
+    "DF-247",
+    "DF-248",
+    "WN-24"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "owner": "T006",
+      "state": "construction-complete",
+      "summary": "Explore policy enforced at every actual child dispatch (built-in and runtime MCP tools) with trust-only MCP admission; one permissions.deny gate shared by the VS Code registry, default headless tools, desktop sidecar and child registries, re-read from live roots before any side effect."
+    },
+    "qualification": {
+      "owner": "T118 (installed local agent end to end in both channels)",
+      "state": "OPEN",
+      "installedV217Observed": false,
+      "note": "No installed VSIX or desktop build was exercised here. Requirements DF-247, DF-248 and WN-24 stay OPEN until installed qualification."
+    }
+  },
+  "source": {
+    "branch": "codex/v217-local-agent-completion",
+    "baseHead": "a3c45025af113602835bb8e33a53645617f9d5e3",
+    "files": {
+      "core/coding/SubAgentPolicy.ts": "a837f3e9bf6fb7d5a2ebe95754eef8c73f4ee762443de6c22bf842ac6243fc3c",
+      "core/storage/PermissionsDeny.ts": "4c52f3db92f9cf27ae8d11354662de0b24c072bd03ab47567a2d3060766ef62c",
+      "modules/coding/guardrails/permissionsDenyGate.ts": "dbf4b1b7e23d60087ac88b1e131920bfd3770c28230f9ac7c7d808b419d3c747",
+      "modules/coding/runtime/headlessTools.ts": "d1cd1e58409383224efb1677e7fd2119ad4e3b5b2d78f5b87b8454fec9800c10",
+      "modules/coding/agents/SubAgentManager.ts": "f59ae407c6143576b20e140ce95da630d222a35c1349498b99547e7f699ce415",
+      "modules/coding/mcp/mcpDescriptor.ts": "c3e44d8c5ea4795e201a20a1924da3811588909f84346ed0ca6cc4ceb4801439",
+      "modules/coding/mcp/McpClient.ts": "3523b35de9a5672da2035a1c17694a9135099f159dec1f4600320eeee05c4560",
+      "modules/coding/mcp/McpManager.ts": "378b1452cb294b7465b18f2fc07256f20fb5c64859929a74574ab3bece60dbd2",
+      "modules/coding/mcp/McpTypes.ts": "856266f0d51f04268bfc071d8f28b25d53dabdbdef4cc65f755526c26df4b36f",
+      "modules/coding/config/settings.ts": "e71b1f9e1eeea228cf977c6a0d6ca5ca5d79f2b4403373d5cc8a202b3eceb6f3",
+      "src/tools/ToolRegistry.ts": "6b0679426427d33b851672733234dcd1dcbc3c39f663604a5e891922b8ade203",
+      "src/tools/ToolRegistryBuilder.ts": "78b0777edcf759770394cbf2bc4730a7df014b3747dd6363e3233c2c4f6bb0d9",
+      "src/panels/ChatPanelBootstrap.ts": "0ad233d4eca751804d8968bdc48ba535142a92dffd19633694b9f86eb640cfa1",
+      "desktop/sidecar/src/coding/sidecarHeadlessTools.ts": "c808fb235526c5a9603b6a208f74fe3b6208231006beda728385713f5c097018",
+      "package.json": "370d3db19b954518c4c2d411daeb8e598003c25e686aecd27cbb05ac2c8ca992"
+    }
+  },
+  "defectsFound": [
+    "Explore run_terminal checked only the first word and ignored everything after ; | & > <, so 'ls; rm -rf x' and 'echo x > f' passed as read-only.",
+    "Allowed explore commands had write forms (find -delete/-exec, git branch -D, git config <key> <value>, git remote add, git log --output, tree -o, rg --pre).",
+    "Runtime MCP tools were admitted to explore children by a verb-name heuristic (mcpToolLooksReadOnly), which DF-248 forbids; MCP handlers never actually reached child registries.",
+    "Child sub-agent registries had no permissions.deny gate at all.",
+    "VS Code checked deny rules only for six tools (reads, listing, search, most browser tools and dynamic MCP tools were exempt), read only the first workspace folder once at startup, and silently disabled the gate on an unreadable file.",
+    "Default headless tools (CLI, optimizer, golden driver) had no deny gate; the desktop sidecar's gate ran after the approval prompt and did not check paths a shell command touches.",
+    "The deny parser split at the first colon, so a rule naming an MCP tool ('mcp:server/tool: pattern') could never match."
+  ],
+  "implementation": [
+    "core/coding/SubAgentPolicy.ts: explore terminal commands refuse any ; | & < > backtick $( or newline in every dialect (even quoted), and refuse write/execute arguments per allowed command; operator extra commands are validated bare names added to the defaults.",
+    "core/coding/SubAgentPolicy.ts: MCP admission only by operator trust: exact 'mcp:server/tool' allowlist entry, or 'mcp:server/tool@sha256:<hash>' which trusts annotations.readOnlyHint only while the live descriptor hashes to the pinned bytes. Unknown, misleading-named and self-annotated-only tools are denied; the name heuristic was removed.",
+    "modules/coding/mcp: descriptors carry a canonical SHA-256 of the raw server descriptor and the readOnlyHint; McpManager exposes a live source of the parent's exposed (not denied, connected) tools.",
+    "modules/coding/agents/SubAgentManager.ts: malformed explore settings refuse before any worktree, registry or model call; explore scope admits MCP tools only through trust; every explore tool call is re-evaluated at dispatch against live descriptor facts; non-explore children receive no MCP tools (their registry has no confirmation gate); child registries enforce the parent's deny roots plus the isolation worktree.",
+    "modules/coding/guardrails/permissionsDenyGate.ts: one subject resolver (every argument of every tool family, absolute paths also root-relative, shell-command touched paths as read/write/delete subjects) and a strict loader that re-reads every root per call and denies on unreadable or malformed files.",
+    "Wired at: VS Code ToolRegistry (live workspace folders, before confirmation), default createHeadlessTools (before the approval screen), desktop sidecar (now uses the shared default; its separate post-prompt wrapper was removed) and SubAgentManager child registries.",
+    "Settings nexus.coding.subAgentExploreReadOnlyCommands and nexus.coding.subAgentExploreTrustedMcpTools (default empty) are read live per dispatch."
+  ],
+  "observed": {
+    "childDispatch": {
+      "test": "tests/integration/sub-agent-enforcement/child-capabilities.test.ts",
+      "boundary": "SubAgentManager.run -> AgentLoop -> scoped ToolRegistry with native model tool calls, live MCP source with spy handlers, real .nexus/permissions.deny in a temp root",
+      "results": [
+        "Trusted pinned MCP tool executed once; untrusted harmless-named tool (get_info with readOnlyHint) and create_issue never executed.",
+        "write_file absent from the explore child; no file created.",
+        "'git config user.name attacker' refused by the explore policy before the terminal ran.",
+        "read_file notes/a.md returned its real content; read_file secret/b.md refused by deny line 1 and never read.",
+        "A pinned MCP tool re-described after the child started was refused at dispatch.",
+        "Malformed explore settings returned an error naming both settings with zero model calls.",
+        "A non-explore child received no MCP tool and still enforced the deny file."
+      ]
+    },
+    "channelParity": {
+      "test": "tests/integration/coding-pillar/permissions-deny-parity.test.ts",
+      "cases": 10,
+      "result": "VS Code ToolRegistry and default headless tools returned identical verdicts for read, absolute-path read, write, terminal command, terminal touched path and browser URL cases; denied calls caused no exec, navigation or file write; a deny-file edit applied to the next call; the denial preceded the approval prompt.",
+      "desktop": "desktop/tests/sidecar-parse-document.test.ts: sidecar tools deny before the approval prompt and honor a rule in a second selected root.",
+      "vscodeRoots": "tests/unit/tools/ToolRegistry.test.ts: live root list and file edits apply per call; absolute paths match root-relative rules; browser and MCP rules apply; malformed and unreadable deny files fail closed."
+    }
+  },
+  "tests": {
+    "rootFull": {
+      "files": 604,
+      "passed": 6641,
+      "failed": 1,
+      "skipped": 12,
+      "failuresClassified": "tests/unit/llm/toolHistory.test.ts timed out at 5000 ms under full-suite load; passes 23/23 twice in isolation (same load timeout recorded for T005)"
+    },
+    "desktopCodingAndSidecar": {
+      "files": 21,
+      "passed": 254,
+      "failed": 0
+    },
+    "desktopSidecarDeny": {
+      "file": "desktop/tests/sidecar-parse-document.test.ts",
+      "passed": 10,
+      "failed": 0
+    },
+    "focusedFiles": {
+      "tests/integration/sub-agent-enforcement/child-capabilities.test.ts": "f6336580b292f76ab8d8defbc28c2496bfb0b2f83c6672c085c0a8f5d0e353a6",
+      "tests/integration/coding-pillar/permissions-deny-parity.test.ts": "fda47d1df47a664e9ed813cc653ac660ccfd9b725e6ef864bff817aabd22eb40",
+      "tests/unit/core/coding/SubAgentPolicy.test.ts": "702d0817ea0ec808e948ae5826a1bf3c9177ae7bb6dca1ab6966771bf9ad2e68",
+      "tests/unit/core/storage/PermissionsDeny.test.ts": "2539e7a49409d977e10713a35069c1656fb8eceabfa7450285e01ff8ea7a7e30",
+      "tests/unit/tools/ToolRegistry.test.ts": "04e529a6c1d2391a03c02b2a3b205ec1fe5c66a7670f4b517bac1809f3007e4e",
+      "tests/unit/mcp/mcpDescriptor.test.ts": "f47161321cfd8ae348b8c7bc85e36309d7036a0a63726747c20f3793752a598c",
+      "desktop/tests/sidecar-parse-document.test.ts": "107f2467f6a0e979cd289b965a593a65c6b4ede81303c9c066a42dff4a3e54b1"
+    },
+    "redControls": [
+      "13 shell-control bypass strings refused (shell-control-not-allowed)",
+      "17 write/execute argument forms refused (argument-not-allowed)",
+      "Unknown MCP tools with read-sounding names denied; mutation-named tools denied; self-reported readOnlyHint alone never admits",
+      "Pinned descriptor mismatch, unknown bytes and non-read-only annotation each denied with a distinct reason",
+      "Read tool denied by a matching blanket rule (previous test asserted the opposite)"
+    ],
+    "legacyCorrections": "Three SubAgentPolicy tests expected pipes to be ignored after the head command and three exercised the removed name heuristic; one ToolRegistry test asserted read tools are never deny-gated. Each contradicted DF-247/DF-248/WN-24 and now asserts the required behavior."
+  },
+  "checks": {
+    "rootTypecheck": 0,
+    "desktopTypecheck": 0,
+    "eslintChangedSource": 0,
+    "gitDiffCheck": 0
+  },
+  "limits": [
+    "No installed VSIX or desktop application was exercised; requirements remain OPEN for T118.",
+    "No live MCP server was connected; the MCP boundary used a live-source fake with spy handlers over the shipping SubAgentManager, AgentLoop and ToolRegistry.",
+    "The desktop and headless runtimes have no sub-agent dispatch today; their parity is for the deny gate and default tool path, and any future headless child must use SubAgentPolicy plus createHeadlessTools.",
+    "Explore terminal refusals are string-level policy; OS confinement remains the sandbox owner's (T007).",
+    "tests/integration/sub-agent-enforcement/explore-policy.test.ts still exercises a local copy of the old wrapper and is not counted as evidence.",
+    "Task construction remains uncommitted until phase2 T013."
+  ]
+}

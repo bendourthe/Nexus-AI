@@ -1,0 +1,2 @@
+{"at":"2026-11-29T15:38:22.309Z","event":"start","prompt":"List the files in the project root and say how many there are, in one sentence.","policy":{"default":"approve"},"state":{"href":"http://tauri.localhost/coding","stop":false,"submit":true,"dialog":null,"otherDialog":null,"alert":""}}
+{"at":"2026-11-29T15:38:41.740Z","event":"end","ms":18061,"decisions":0,"state":{"href":"http://tauri.localhost/coding","stop":false,"submit":true,"dialog":null,"otherDialog":null,"alert":""},"timedOut":false}

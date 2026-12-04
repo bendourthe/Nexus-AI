@@ -29,6 +29,8 @@ import type { ControlNetRef, LoraRef } from "./diffusionClient";
 import { foldModelId } from "../../../../core/registry/modelAliases";
 import type { DiffusionTierId } from "../../../../core/config/DiffusionTier";
 import { defaultMemoryBudget, validateMemoryBudget } from "../../../../core/config/diffusionBudget";
+import { getDiffusionTierConfig } from "../../../../core/config/DiffusionTier";
+import { imageTierDefaults, runtimeSampler } from "../../shared/studio/tierDefaults";
 
 export interface PromptFormValues {
   readonly prompt: string;
@@ -54,6 +56,10 @@ export interface ImagePromptFormProps {
   readonly availableModels: readonly { id: string; displayName: string }[];
   readonly availableLoras: readonly { id: string; displayName: string }[];
   readonly availableControlNets: readonly { id: string; displayName: string }[];
+  /** v2.17.0 T075: why the LoRA list is empty or still loading, if it is. */
+  readonly loraNotice?: string | null;
+  /** v2.17.0 T075: why no ControlNet can be picked for this model, if so. */
+  readonly controlNetNotice?: string | null;
   readonly disabled?: boolean;
   readonly onChange?: (values: PromptFormValues) => void;
   /**
@@ -153,6 +159,8 @@ export function ImagePromptForm({
   availableModels,
   availableLoras,
   availableControlNets,
+  loraNotice,
+  controlNetNotice,
   disabled,
   onChange,
   diffusionTier = "diffusion-low",
@@ -161,6 +169,7 @@ export function ImagePromptForm({
   const [values, setValues] = useState<PromptFormValues>({
     ...DEFAULT_FORM_VALUES,
     ...defaultMemoryBudget(diffusionTier),
+    ...imageTierDefaults(diffusionTier, initial?.modelId ?? availableModels[0]?.id ?? DEFAULT_FORM_VALUES.modelId),
     ...initial,
   });
   /**
@@ -169,6 +178,7 @@ export function ImagePromptForm({
    * 4096x4096 on a service that caps a request at 2048.
    */
   const caps = useMemo(() => imageCapabilitiesFor(values.modelId), [values.modelId]);
+  const conditioningPolicy = getDiffusionTierConfig(diffusionTier).image;
   const allowedResolutions = useMemo(() => {
     const byTier = new Set(visibleResolutions(diffusionTier).map((r) => r.value));
     const withinTier = caps.resolutions.filter((r) => byTier.has(r.value));
@@ -199,22 +209,22 @@ export function ImagePromptForm({
     ],
   );
 
+  // v2.17.0 T108: the parent's onChange is called beside setValues, never inside
+  // a state updater. Updaters run during render (and twice under StrictMode), so
+  // calling the parent's setter there updated ImageStudioPage while this form
+  // was rendering. Each handler makes one update, so `values` is current.
   function update<K extends keyof PromptFormValues>(key: K, value: PromptFormValues[K]): void {
-    setValues((prev) => {
-      const next = { ...prev, [key]: value };
-      onChange?.(next);
-      return next;
-    });
+    const next = { ...values, [key]: value };
+    setValues(next);
+    onChange?.(next);
   }
 
   function applyResolution(value: string): void {
     const opt = RESOLUTION_OPTIONS.find((r) => r.value === value);
     if (!opt) return;
-    setValues((prev) => {
-      const next = { ...prev, width: opt.width, height: opt.height };
-      onChange?.(next);
-      return next;
-    });
+    const next = { ...values, width: opt.width, height: opt.height };
+    setValues(next);
+    onChange?.(next);
   }
 
   function addLora(): void {
@@ -382,7 +392,7 @@ export function ImagePromptForm({
               disabled={disabled}
               onChange={(e) => update("sampler", e.target.value)}
             >
-              {(caps.samplers.length > 0 ? caps.samplers : SAMPLERS).map((sampler) => (
+              {(caps.samplers.length > 0 ? caps.samplers.map(runtimeSampler) : SAMPLERS).map((sampler) => (
                 <option key={sampler} value={sampler}>
                   {sampler}
                 </option>
@@ -475,9 +485,15 @@ export function ImagePromptForm({
         <StudioSettingsSection title="LoRAs and ControlNet" testId="image-section-conditioning">
           <StudioSettingsField full label="LoRAs">
             <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
-              <Button testId="image-add-lora" type="button" onClick={addLora} disabled={disabled}>
+              <Button
+                testId="image-add-lora"
+                type="button"
+                onClick={addLora}
+                disabled={disabled || !conditioningPolicy.allowLoRA || availableLoras.length === 0}
+              >
                 + LoRA
               </Button>
+              {loraNotice ? <p data-testid="image-lora-notice">{loraNotice}</p> : null}
               {values.loras.map((lora, i) => (
                 <div
                   key={`lora-${i}`}
@@ -520,10 +536,24 @@ export function ImagePromptForm({
             <Switch
               testId="image-controlnet-toggle"
               checked={Boolean(values.controlNet)}
-              disabled={disabled}
+              disabled={
+                disabled ||
+                (!values.controlNet &&
+                  (!conditioningPolicy.allowControlNet || availableControlNets.length === 0))
+              }
               onChange={(on) => toggleControlNet(on)}
               label="Condition generation on a reference image"
             />
+            {!conditioningPolicy.allowControlNet ? <p>ControlNet is unavailable on this hardware tier.</p> : null}
+            {conditioningPolicy.allowControlNet && controlNetNotice ? (
+              <p data-testid="image-controlnet-notice">{controlNetNotice}</p>
+            ) : null}
+            {values.controlNet &&
+            !availableControlNets.some((c) => c.id === values.controlNet?.modelId) ? (
+              <p data-testid="image-controlnet-mismatch">
+                The selected ControlNet does not fit this model. Pick another or turn ControlNet off.
+              </p>
+            ) : null}
           </StudioSettingsField>
           {values.controlNet ? (
             <StudioSettingsField full label="ControlNet model and preprocessor">

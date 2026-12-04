@@ -12,13 +12,15 @@ from nexus_installer.engine.unsloth_venv_provisioner import (
     load_pins,
     pip_args,
     training_supported,
+    venv_python,
 )
 
 
 def test_pins_match_core_json() -> None:
     pins = load_pins()
     names = [p["name"] for p in pins["provisioned"]]
-    assert names == ["unsloth", "unsloth-zoo"]
+    assert names == ["unsloth", "unsloth-zoo", "gguf"]
+    assert pins["provisioned"][2]["license"] == "MIT"
     assert pins["provisioned"][0]["license"] == "Apache-2.0"
     assert pins["provisioned"][1]["license"] == "LGPL-3.0-or-later"
     assert "unsloth==2026.8.18" in pip_args(pins)
@@ -84,6 +86,10 @@ def test_install_records_pip_args_without_studio(tmp_path: Path) -> None:
 
     def runner(argv: list[str]):
         seen.append(argv)
+        if argv[1] == "venv":
+            py = venv_python(tmp_path / "venv")
+            py.parent.mkdir(parents=True)
+            py.touch()
         return SimpleNamespace(returncode=0, stdout="ok", stderr="")
 
     p = UnslothVenvProvisioner(root=tmp_path, opt_in=True, runner=runner)
@@ -94,7 +100,29 @@ def test_install_records_pip_args_without_studio(tmp_path: Path) -> None:
     assert ok is True
     pip = next(a for a in seen if "unsloth==2026.8.18" in a)
     assert not argv_is_forbidden(pip)
+    assert "--torch-backend=auto" in pip
+    assert "--reinstall-package" in pip
+    assert any("torch.cuda.synchronize()" in " ".join(argv) for argv in seen)
     assert p.state()["status"] == "ready"
+
+
+def test_gpu_smoke_failure_never_reports_ready(tmp_path: Path) -> None:
+    py = venv_python(tmp_path / "venv")
+    py.parent.mkdir(parents=True)
+    py.touch()
+
+    def runner(argv: list[str]):
+        if "-c" in argv:
+            return SimpleNamespace(
+                returncode=1, stdout="", stderr="training-accelerator-unavailable",
+            )
+        return SimpleNamespace(returncode=0, stdout="ok", stderr="")
+
+    p = UnslothVenvProvisioner(root=tmp_path, opt_in=True, runner=runner)
+    profile = HostProfile(os_family="windows", gpu_vendor="nvidia", total_vram_gb=16)
+    assert not p.install(profile, lambda *_: None)
+    assert p.state()["status"] == "failed"
+    assert "training-accelerator-unavailable" in p.state()["error"]
 
 
 def test_failed_install_is_resumable(tmp_path: Path) -> None:

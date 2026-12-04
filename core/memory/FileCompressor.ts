@@ -1,22 +1,15 @@
 /**
- * v1.1.0 Phase 9.2 -- opt-in file compressor.
+ * Opt-in file compression with approximately 2,000-token source shards and one visible semantic aggregate.
  *
- * Reads a file from disk, chunks it into ~2,000-token shards, asks a small
- * local Ollama model to extract `{summary, key_facts[], code_patterns[]}`
- * for each shard, and stores the aggregated result as a single semantic-tier
- * observation with `provenance.toolName = "memory.compress"`, the file path
- * recorded in `metadata.sourcePath`, and a back-reference link in the graph
- * layer to the original file.
+ * Every source shard receives a checked local embedding. The canonical writer commits aggregate, shards, provenance and audit together. An optional legacy graph port remains a secondary projection.
  *
- * Gated entirely on the `nexus.memory.compression.enabled` Settings key
- * (default `false`); when the gate is off, `compressFile()` short-circuits
- * before any LLM call and returns a `disabled` result.
- *
- * Adopts agentmemory A9 (see docs/archive/v1/v1.1/comparison-agentmemory.md
- * Section 11.3 P2).
+ * The setting is off by default and is rechecked during the operation. Disabled, cancelled or failed work never substitutes a partial observation for success.
  */
 
 import { promises as fs } from "node:fs";
+import { createHash } from "node:crypto";
+import { z } from "zod";
+import { redactSecrets } from "../observability/redactSecrets.js";
 import type { Embedder } from "./LocalEmbedder.js";
 import type { OllamaChatLike } from "./ContradictionResolver.js";
 import type { LifecycleProvenance } from "./types.js";
@@ -45,9 +38,14 @@ export interface CompressedObservation {
 
 /**
  * Writer port the compressor uses to materialize the semantic observation.
- * The sidecar implementation wraps `MemoryStore.upsert(...)`; the in-memory
+ * The sidecar implementation uses the canonical `MemoryCompressionStore`; the in-memory
  * hub wraps `InMemorySemanticMemory.upsert(...)`; tests record calls.
  */
+export interface EmbeddedCompressionShard extends CompressedShard {
+  readonly content: string;
+  readonly embedding: Float32Array;
+}
+
 export interface SemanticWriter {
   upsert(args: {
     readonly id: string;
@@ -55,6 +53,7 @@ export interface SemanticWriter {
     readonly provenance: LifecycleProvenance;
     readonly metadata: { readonly sourcePath: string; readonly chunkCount: number; readonly model: string };
     readonly embedding?: Float32Array | null;
+    readonly shards: readonly EmbeddedCompressionShard[];
   }): Promise<void>;
 }
 
@@ -70,19 +69,21 @@ export interface GraphLinker {
 export interface FileCompressorOptions {
   /** `nexus.memory.compression.enabled`. When `false` (default), `compressFile` is a no-op. */
   readonly enabled?: boolean;
+  readonly isEnabled?: () => boolean;
+  readonly scopeId?: string | null;
   /** Approximate tokens per chunk. Default 2,000. */
   readonly chunkTokens?: number;
   /** Maximum number of chunks per compression. Default 32 (caps cost). */
   readonly maxChunks?: number;
   /** Maximum file size in bytes. Default 10 MB. Anything larger is rejected. */
   readonly maxFileBytes?: number;
-  /** Injectable file reader (defaults to `fs.readFile`). */
-  readonly readFile?: (path: string) => Promise<string>;
+  /** Injectable file reader (defaults to a bounded UTF-8 source snapshot). */
+  readonly readFile?: (path: string, signal?: AbortSignal) => Promise<string>;
   /** Injectable clock for deterministic ids. Defaults to `Date.now`. */
   readonly now?: () => number;
 }
 
-export type CompressResultKind = "compressed" | "disabled" | "empty" | "too-large" | "llm-failed";
+export type CompressResultKind = "compressed" | "disabled" | "empty" | "too-large" | "llm-failed" | "cancelled" | "read-failed" | "embedding-failed" | "storage-failed" | "invalid-response";
 
 export interface CompressResult {
   readonly kind: CompressResultKind;
@@ -217,8 +218,31 @@ export function renderObservationContent(obs: CompressedObservation): string {
  * the same path so re-compressing the same file overwrites the previous
  * observation instead of duplicating it.
  */
-export function compressionEntryId(sourcePath: string): string {
-  return `memory.compress::${sourcePath}`;
+export function compressionEntryId(sourcePath: string, scopeId?: string | null): string {
+  return scopeId === undefined ? `memory.compress::${sourcePath}` : "memory.compress::" + createHash("sha256").update(JSON.stringify([scopeId, sourcePath])).digest("hex");
+}
+
+/** Bound allocation and reject a changing or non-UTF8 source before inference. */
+export async function readCompressionFile(sourcePath: string, maxBytes: number = DEFAULT_MAX_FILE_BYTES, signal?: AbortSignal): Promise<string> {
+  if (signal?.aborted) throw new Error("Compression was cancelled");
+  const handle = await fs.open(sourcePath, "r");
+  try {
+    const before = await handle.stat();
+    if (!before.isFile() || before.size > maxBytes) throw new Error("Compression requires a regular file within its byte ceiling");
+    const buffer = Buffer.alloc(Math.min(before.size + 1, maxBytes + 1));
+    let used = 0;
+    while (used < buffer.length) {
+      if (signal?.aborted) throw new Error("Compression was cancelled");
+      const result = await handle.read(buffer, used, buffer.length - used, used);
+      if (result.bytesRead === 0) break;
+      used += result.bytesRead;
+    }
+    const after = await handle.stat();
+    if (used !== before.size || before.size !== after.size || before.mtimeMs !== after.mtimeMs || before.ctimeMs !== after.ctimeMs) throw new Error("Compression source changed while it was read; retry the current file");
+    const text = new TextDecoder("utf-8", { fatal: true }).decode(buffer.subarray(0, used));
+    if (text.includes("\0")) throw new Error("Compression source must be text without NUL bytes");
+    return text;
+  } finally { await handle.close(); }
 }
 
 export class FileCompressor {
@@ -227,10 +251,12 @@ export class FileCompressor {
   private readonly _graph: GraphLinker | null;
   private readonly _ollama: OllamaChatLike;
   private readonly _enabled: boolean;
+  private readonly _isEnabled?: () => boolean;
+  private readonly _scopeId?: string | null;
   private readonly _chunkTokens: number;
   private readonly _maxChunks: number;
   private readonly _maxFileBytes: number;
-  private readonly _readFile: (path: string) => Promise<string>;
+  private readonly _readFile: (path: string, signal?: AbortSignal) => Promise<string>;
 
   constructor(args: {
     readonly embedder: Embedder;
@@ -245,16 +271,18 @@ export class FileCompressor {
     this._graph = args.graph ?? null;
     this._ollama = args.ollama;
     this._enabled = opts.enabled ?? false;
+    this._isEnabled = opts.isEnabled; this._scopeId = opts.scopeId;
     this._chunkTokens = opts.chunkTokens ?? DEFAULT_CHUNK_TOKENS;
     this._maxChunks = opts.maxChunks ?? 32;
     this._maxFileBytes = opts.maxFileBytes ?? DEFAULT_MAX_FILE_BYTES;
+    if (!Number.isSafeInteger(this._chunkTokens) || this._chunkTokens < 1 || this._chunkTokens > DEFAULT_CHUNK_TOKENS || !Number.isSafeInteger(this._maxChunks) || this._maxChunks < 1 || this._maxChunks > 32 || !Number.isSafeInteger(this._maxFileBytes) || this._maxFileBytes < 1 || this._maxFileBytes > DEFAULT_MAX_FILE_BYTES) throw new TypeError("Compression limits must be positive bounded integers.");
     this._readFile =
-      opts.readFile ?? (async (p) => fs.readFile(p, "utf8"));
+      opts.readFile ?? ((p, signal) => readCompressionFile(p, this._maxFileBytes, signal));
   }
 
   /** Whether the compression toggle is on. */
   get enabled(): boolean {
-    return this._enabled;
+    return this._isEnabled?.() ?? this._enabled;
   }
 
   /**
@@ -263,105 +291,44 @@ export class FileCompressor {
    * provenance chips render correctly. Returns the entry id when a row
    * was written; otherwise carries the reason in `result.kind`.
    */
-  async compressFile(
-    sourcePath: string,
-    provenance: LifecycleProvenance,
-  ): Promise<CompressResult> {
-    if (!this._enabled) {
-      return { kind: "disabled", message: "nexus.memory.compression.enabled is false" };
-    }
+  async compressFile(sourcePath: string, provenance: LifecycleProvenance, options: { readonly signal?: AbortSignal } = {}): Promise<CompressResult> {
+    const stopped = (): CompressResult | null => options.signal?.aborted ? { kind: "cancelled", message: "Compression was cancelled before commit." } : !this.enabled ? { kind: "disabled", message: "nexus.memory.compression.enabled is false" } : null;
+    const initial = stopped(); if (initial) return initial;
     let text: string;
-    try {
-      text = await this._readFile(sourcePath);
-    } catch (err) {
-      return {
-        kind: "empty",
-        message: `Failed to read file: ${err instanceof Error ? err.message : String(err)}`,
-      };
-    }
-    if (!text) return { kind: "empty", message: "File is empty." };
-    if (text.length > this._maxFileBytes) {
-      return {
-        kind: "too-large",
-        message: `File ${sourcePath} exceeds the ${this._maxFileBytes}-byte compression ceiling.`,
-      };
-    }
-    const allChunks = chunkText(text, this._chunkTokens);
-    const chunks = allChunks.slice(0, this._maxChunks);
-    if (chunks.length === 0) return { kind: "empty", message: "No chunks produced." };
-
-    const shards: CompressedShard[] = [];
+    try { text = await this._readFile(sourcePath, options.signal); }
+    catch (error) { return { kind: "read-failed", message: redactSecrets(error instanceof Error ? error.message : String(error)) }; }
+    const afterRead = stopped(); if (afterRead) return afterRead;
+    if (!text.trim()) return { kind: "empty", message: "File is empty." };
+    if (Buffer.byteLength(text, "utf8") > this._maxFileBytes) return { kind: "too-large", message: "File exceeds the compression byte ceiling." };
+    const chunks = chunkText(text, this._chunkTokens).map(redactSecrets);
+    if (chunks.length > this._maxChunks) return { kind: "too-large", message: "File exceeds the bounded shard count; split the file and retry." };
+    const shards: CompressedShard[] = [], embedded: EmbeddedCompressionShard[] = [];
+    const extraction = z.object({ summary: z.string().min(1).max(4096), key_facts: z.array(z.string().max(1024)).max(8), code_patterns: z.array(z.string().max(1024)).max(8) }).strict();
     for (let i = 0; i < chunks.length; i++) {
-      const prompt = buildCompressionPrompt(chunks[i]!, i, chunks.length);
+      const before = stopped(); if (before) return before;
       let reply: string;
+      try { reply = await this._ollama.chat(buildCompressionPrompt(chunks[i]!, i, chunks.length)); }
+      catch (error) { return stopped() ?? { kind: "llm-failed", message: redactSecrets(error instanceof Error ? error.message : String(error)) }; }
+      const afterModel = stopped(); if (afterModel) return afterModel;
+      if (reply.length > 4096) return { kind: "invalid-response", message: "Compression extraction exceeded its reply bound; no memory was written." };
+      let parsed: z.infer<typeof extraction>;
+      try { parsed = extraction.parse(JSON.parse(reply.trim().replace(/^```(?:json)?\s*|\s*```$/gi, "").trim())); }
+      catch { return { kind: "invalid-response", message: "The local model did not return the required bounded extraction JSON; no memory was written." }; }
+      const shard: CompressedShard = { index: i, summary: redactSecrets(parsed.summary), keyFacts: parsed.key_facts.map(redactSecrets), codePatterns: parsed.code_patterns.map(redactSecrets) };
+      let vector: Float32Array;
       try {
-        reply = await this._ollama.chat(prompt);
-      } catch (err) {
-        return {
-          kind: "llm-failed",
-          message: `Ollama call failed on shard ${i}: ${err instanceof Error ? err.message : String(err)}`,
-        };
-      }
-      const extracted = parseShardExtraction(reply);
-      shards.push({
-        index: i,
-        summary: extracted.summary,
-        keyFacts: extracted.keyFacts,
-        codePatterns: extracted.codePatterns,
-      });
+        vector = await this._embedder.embed(chunks[i]!);
+        if (!(vector instanceof Float32Array) || vector.length < 1 || vector.length !== this._embedder.dim || !vector.every(Number.isFinite) || !vector.some(value => value !== 0) || this._embedder.backend === "hash-fallback") throw new Error("Compression requires a real finite nonzero local embedding; no memory was written.");
+      } catch (error) { return stopped() ?? { kind: "embedding-failed", message: redactSecrets(error instanceof Error ? error.message : String(error)) }; }
+      const afterEmbedding = stopped(); if (afterEmbedding) return afterEmbedding;
+      shards.push(shard); embedded.push({ ...shard, content: chunks[i]!, embedding: new Float32Array(vector) });
     }
-
-    const aggregatedSummary = shards
-      .map((s) => s.summary)
-      .filter((s) => s.length > 0)
-      .join("\n\n");
-    const aggregatedFacts = dedupeStrings(shards.flatMap((s) => s.keyFacts));
-    const aggregatedPatterns = dedupeStrings(shards.flatMap((s) => s.codePatterns));
-
-    const observation: CompressedObservation = {
-      summary: aggregatedSummary,
-      keyFacts: aggregatedFacts,
-      codePatterns: aggregatedPatterns,
-      shards,
-      sourcePath,
-      chunkCount: chunks.length,
-      model: this._ollama.model,
-    };
-    const content = renderObservationContent(observation);
-    const entryId = compressionEntryId(sourcePath);
-
-    let embedding: Float32Array | null = null;
-    try {
-      embedding = await this._embedder.embed(content);
-    } catch {
-      embedding = null;
-    }
-
-    await this._writer.upsert({
-      id: entryId,
-      content,
-      provenance: { ...provenance, toolName: "memory.compress" },
-      metadata: {
-        sourcePath,
-        chunkCount: chunks.length,
-        model: this._ollama.model,
-      },
-      embedding,
-    });
-
-    if (this._graph) {
-      try {
-        await this._graph.link({
-          from: entryId,
-          to: `file://${sourcePath}`,
-          kind: "memory.compress.source",
-        });
-      } catch {
-        // Graph linkage is best-effort; failures here do not invalidate the
-        // observation write.
-      }
-    }
-
+    const observation: CompressedObservation = { summary: shards.map(shard => shard.summary).join("\n\n"), keyFacts: dedupeStrings(shards.flatMap(shard => shard.keyFacts)), codePatterns: dedupeStrings(shards.flatMap(shard => shard.codePatterns)), shards, sourcePath, chunkCount: chunks.length, model: this._ollama.model };
+    const entryId = compressionEntryId(sourcePath, this._scopeId);
+    const beforeCommit = stopped(); if (beforeCommit) return beforeCommit;
+    try { await this._writer.upsert({ id: entryId, content: renderObservationContent(observation), provenance: { ...provenance, toolName: "memory.compress" }, metadata: { sourcePath, chunkCount: chunks.length, model: this._ollama.model }, embedding: null, shards: embedded }); }
+    catch (error) { return stopped() ?? { kind: "storage-failed", message: redactSecrets(error instanceof Error ? error.message : String(error)) }; }
+    if (this._graph) { try { await this._graph.link({ from: entryId, to: "file://" + sourcePath, kind: "memory.compress.source" }); } catch { /* optional legacy graph projection */ } }
     return { kind: "compressed", entryId, observation };
   }
 }

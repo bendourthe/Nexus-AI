@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-12T19:34:14.746423Z",
+  "task": "T048",
+  "requirements": [
+    "DF-245"
+  ],
+  "supportTier": "internal-compatible",
+  "localConstruction": "PASS for the scoped production contract: a code-ingest composition root (WorkspaceCodeIngest) routes every workspace file through HybridRetriever.ingestFile -- AST-first chunks, size fallback, the shared ignore loader -- into the Standard or Pruned index, coherent across update, delete, newly ignored files and reload; it is reachable in production from the sidecar method memory.code.ingest and the VS Code command nexus.memory.ingestWorkspaceCode.",
+  "source": {
+    "branch": "codex/v217-local-agent-completion",
+    "baseHead": "bb6b660bf71cf04d8eacf33b506d9a5d5c9ce18f",
+    "uncommitted": true,
+    "files": {
+      "core/memory/WorkspaceCodeIngest.ts": "d9b8a065428d824ad3044bcf2f569d78f2c27d1fd990de54128454c603141f86",
+      "desktop/sidecar/src/handlers.ts": "c8a2616f7d6346c79a166990fe5cf2d3ab6595b177c890749aaf3361cb798c2c",
+      "desktop/sidecar/src/protocol.ts": "ab0dba67cf92e06f5b5b2efdca9a27aaf0c56d4d04a7832bff669764adb6ed27",
+      "src/activation/extensionOnly.ts": "628dd4cc86f2ee03ea213c69f5477236671955f2d5e20d133be24c5f1ff96fa8",
+      "modules/coding/config/settings.ts": "8e571491588d274182458c3972531f5eb594854df6ec128dcaff0c46081ea00f",
+      "package.json": "ac374926cb28bc9658e31beb2780d15156a8fbb255e1b1528525afcda5103505",
+      "tests/integration/memory/workspace-code-ingest.test.ts": "3f1bb16de579f99a369e11065fa9c13999706e9d8426c90d9a5bd21c5dd3df22",
+      "desktop/tests/memory-code-ingest-handler.test.ts": "e6a663c047aa343c218c2e51bbd07b21a2f3e3405635bc2e8621aeb91845ff13"
+    }
+  },
+  "findings": {
+    "originalPath": "The original path named by DF-245 (MemoryHub.write calling bm25.add/dense.add) no longer exists and MemoryHub is not constructed in production; WarmRebuildWorker correctly indexes memory observation rows, not source files. No production code ingest existed at all (the codegraph scanners are not run by the product either), so ingestFile had only its definition.",
+    "decision": "Following the requirement's own suggested consumer ('an ingest workspace command'), the root is started only by an explicit action, so no workspace is indexed (and no embedder load runs) without the user asking. The index lives in <nexusHome>/memory/code/<root hash>/<tier>, apart from memory rows, so ordinary memory writes are unchanged."
+  },
+  "qualification": {
+    "DF-245": [
+      "1 routes through ingestFile: the sidecar handler test spies HybridRetriever.prototype.ingestFile and sees exactly the two non-ignored workspace files; AST chunks were produced for TypeScript and Python and size-fallback chunks for Markdown",
+      "both tiers: Standard (real transformers MiniLM embeddings, dim 384 on this host) and Pruned (text, embeddings recomputed at search) each received the production-ingested chunks; BM25, dense and the chunk map sizes stayed equal after every step",
+      "update/delete coherent: a changed file's old function left both indexes and the new one was found; a deleted file and a newly ignored file left both indexes; an unchanged second pass added nothing; reopening from disk gave the same stats and search results",
+      "2 composition root: core/memory/WorkspaceCodeIngest.ts, wired to desktop memory.code.ingest and the extension command; nexus.memory.storageTier is now declared and read",
+      "3 evidence scope: the root is proven at the real handler boundary and with real files and embeddings; an installed-app run is part of Phase 9"
+    ]
+  },
+  "tests": {
+    "integration": "tests/integration/memory/workspace-code-ingest.test.ts 2 passed (standard, pruned)",
+    "handler": "desktop/tests/memory-code-ingest-handler.test.ts 3 passed (node environment; jsdom's separate realm breaks the ONNX Float32Array check, a test-environment artifact)",
+    "regression": "71 root files touching settings, package contributions and memory: 737 passed, 5 skipped",
+    "typecheck": "root tsc -b and desktop typecheck clean; eslint clean on changed extension files"
+  },
+  "open": [
+    "Retrieval consumers of the code index (for example a code-memory search tool for the agent) are not part of DF-245 and are not added.",
+    "The codegraph store is likewise never populated by a product scan; that belongs to the codegraph tasks, not this one."
+  ]
+}

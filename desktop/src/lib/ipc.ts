@@ -69,6 +69,29 @@ export async function ipcCall<T = unknown>(
   }
 }
 
+/** A channel belongs to this call and is retired when its response settles. */
+export async function ipcStream<T = unknown>(
+  method: Method,
+  params: Record<string, unknown>,
+  onEvent: (frame: unknown) => void,
+): Promise<IpcReply<T>> {
+  const invoke = await resolveInvoke();
+  if (!invoke) return { ok: false, message: "ipc-unavailable" };
+  let active = true;
+  const receive = (frame: unknown): void => { if (active) onEvent(frame); };
+  let channel: { onmessage: (frame: unknown) => void } | undefined;
+  try {
+    channel = injectedInvoke ? { onmessage: receive } : new (await import("@tauri-apps/api/core")).Channel(receive);
+    const value = await invoke("ipc_stream", { method, params, onEvent: channel });
+    return { ok: true, value: value as T };
+  } catch (err) {
+    return { ok: false, message: err instanceof Error ? err.message : String(err) };
+  } finally {
+    active = false;
+    if (channel) channel.onmessage = () => {};
+  }
+}
+
 /**
  * v2.2.0 Phase 2 (2.2): invoke a Tauri command OTHER than `ipc_call` (the
  * sidecar JSON-RPC bridge). Used by `sidecar_status` / `sidecar_restart`,
@@ -95,5 +118,6 @@ export async function invokeCommand<T = unknown>(
 
 export const ipc = {
   call: ipcCall,
+  stream: ipcStream,
   invoke: invokeCommand,
 };

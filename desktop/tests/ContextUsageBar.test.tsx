@@ -99,4 +99,26 @@ describe("ContextUsageBar", () => {
     expect(screen.getByTestId("context-usage-cta")).toHaveTextContent("This session is at 100% of context");
     expect(screen.getByTestId("context-usage-cta").textContent).not.toMatch(/at 80% of context\. Starting/);
   });
+
+  // v2.17.0 T063 (DF-98): what fills the request is on hover and for screen readers.
+  it("names the request categories in the tooltip and accessible description", () => {
+    render(
+      <ContextUsageBar
+        usage={usage({ percent: 42, estimated: true })}
+        breakdown={[
+          { label: "System policy", tokens: 1_200 },
+          { label: "Reply reserve", tokens: 1_024 },
+        ]}
+      />,
+    );
+    const bar = screen.getByTestId("context-usage-bar");
+    const text = "Estimated: System policy 1,200; Reply reserve 1,024";
+    expect(bar).toHaveAttribute("title", text);
+    expect(bar).toHaveAccessibleDescription(text);
+  });
+
+  it("adds no tooltip without a breakdown", () => {
+    render(<ContextUsageBar usage={usage({ percent: 42 })} />);
+    expect(screen.getByTestId("context-usage-bar")).not.toHaveAttribute("title");
+  });
 });

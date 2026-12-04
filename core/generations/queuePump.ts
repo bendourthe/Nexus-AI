@@ -23,6 +23,15 @@ export interface QueuePumpErrorEvent {
   readonly kind: "error";
   readonly jobId: string;
   readonly message: string;
+  /** v2.17.0 T076 (DF-92): typed reason from an error that carried one. */
+  readonly errorKind?: string;
+}
+
+const SAFE_ERROR_KIND = /^[a-z][a-z0-9-]{0,63}$/;
+
+function errorKindOf(err: unknown): string | undefined {
+  const kind = (err as { kind?: unknown } | null)?.kind;
+  return typeof kind === "string" && SAFE_ERROR_KIND.test(kind) ? kind : undefined;
 }
 
 export interface QueuePumpAdapters {
@@ -41,6 +50,13 @@ export interface QueuePumpAdapters {
   readonly onSuccess?: (result: PumpRunResult, job: GenerationJob) => void;
   /** Surfaces runner failures to the owning runtime event queue. */
   readonly onError?: (event: QueuePumpErrorEvent, job: GenerationJob) => void;
+  /**
+   * v2.17.0 T114 (DF-321): true while the app shuts down. A job the shutdown
+   * cancels stays `running`, so the next start's `recover()` re-queues a batch
+   * job (and fails an interactive one with its restart reason) instead of the
+   * cancellation being recorded as the job's own failure.
+   */
+  readonly isShuttingDown?: () => boolean;
 }
 
 function wasCancelled(queue: GenerationQueue, jobId: string): boolean {
@@ -74,6 +90,11 @@ export async function pumpOnce(
         estimatedVramGB: vram,
         priority: job.priority === "interactive" ? "foreground" : "background",
         id: job.id,
+        // v2.17.0 T043 (DF-78): name the model, so the GPU sample and the
+        // residency policy see which image/video model holds the slot.
+        ...(typeof job.parameters["modelId"] === "string" && job.parameters["modelId"]
+          ? { modelId: job.parameters["modelId"] as string }
+          : {}),
         run: execute,
       });
       adapters.onHandle?.(handle, job);
@@ -128,9 +149,14 @@ export async function pumpOnce(
     return queue.get(job.id);
   } catch (err) {
     if (wasCancelled(queue, job.id)) return queue.get(job.id);
+    if (adapters.isShuttingDown?.()) return queue.get(job.id);
     const message = err instanceof Error ? err.message : String(err);
     queue.markFailed(job.id, message);
-    adapters.onError?.({ kind: "error", jobId: job.id, message }, job);
+    const errorKind = errorKindOf(err);
+    adapters.onError?.(
+      { kind: "error", jobId: job.id, message, ...(errorKind ? { errorKind } : {}) },
+      job,
+    );
     return queue.get(job.id);
   } finally {
     if (handle) {

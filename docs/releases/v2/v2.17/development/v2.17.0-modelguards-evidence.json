@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-25T17:40:00+00:00",
+  "task": "T087",
+  "requirements": [
+    "DF-139",
+    "WN-12",
+    "WN-21"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": {
+        "DF-139": "core/registry/familyGuard.ts applies the Qwen3.8 deny-by-default rule to every identity and source-alias surface (id, name, displayName, family, tag, origin, source.url, source.repo, every weights file repo) with `p` as a separator (qwen3p8), keeping Qwen3 8B legal. It runs in validateSpec (every catalog load) and in NexusModelRegistry.install before any pull or write, including off-catalog specs. The installer's catalog validator (scripts/installer/src/nexus_installer/catalog_invariants.py) applies the same widened pattern over the same surfaces; a test pins the two patterns to the same source text. QWEN38_ADMITTED_IDS stays empty. Archived prose is untouched.",
+        "WN-21": "modules/coding/llm/ollamaToolCapability.ts reads /api/show capabilities: tools listed -> supported, a list without tools -> unsupported, absent/malformed/probe failure -> unknown (only definite answers are cached). HeadlessAgentSession (desktop) withholds native tools from an unsupported model and, when an unknown model is refused by Ollama ('does not support tools'), rebuilds that turn without native tools so its request accounting and hash match what is sent; a second refusal ends the run with the error. The extension's OllamaClient, whose loops pass a fixed tool list, sends no tools to an unsupported model and retries an unknown model once without tools when refused. In every case the prompt still declares the tools and text tool calls are parsed, so tool access keeps working. Unrelated errors are not retried.",
+        "WN-12": "core/registry/ollamaDigest.ts reads the pulled model layer digest from Ollama's own API first (/api/show modelfile FROM blob) and reads the on-disk manifest only when Ollama is local (loopback URL in HttpOllamaPullClient). A digest that is read and differs from the pin still removes the pull and fails (OllamaDigestMismatchError). When no digest can be read, the install fails with OllamaDigestUnverifiableError: nothing is deleted and nothing is recorded as installed."
+      },
+      "trustSemantics": "Unchanged for acceptance: an unverifiable pinned pull is never accepted. What changed is that an unreadable local manifest no longer causes deletion, and a remote Ollama is verified through its API instead of this machine's folder. The owner has not defined which service/WSL/container/remote topologies are supported; that decision stays open and nothing here widens acceptance."
+    },
+    "qualification": {
+      "state": "live-runtime-observed",
+      "runtime": "Ollama 0.32.15 on this host, 17 installed models",
+      "observed": [
+        "Every installed model's /api/show advertised model-layer digest equals the model layer in its on-disk manifest (17/17), including the pinned hf.co/LiquidAI/LFM2.5-24B-A2B-GGUF:QAD-Q4_0.",
+        "verifyOllamaPull with local=false (API only, as for a remote Ollama) accepted the installed LFM2.5-24B pull: advertised digest d1c03f73ecaf... equals the catalog pin; no local read, no removal.",
+        "HeadlessAgentSession over the real headless client with llama3.2:3b (capabilities completion, tools): both requests carried native tools, the model returned a native read_file call, it executed (a.txt) and the run finished done."
+      ],
+      "notProvenHere": [
+        "A live model without native tools: every installed chat model reports `tools`, and Ollama 0.32 keeps a GGUF's own chat template, so a plain-template alias (/api/create from llama3.2:3b, with and without files) still reported tools. The unsupported and refused paths are proven against the real clients with an HTTP fake of Ollama (native-tool-capability.test.ts), not against a live non-tool model. The gated live test logs this skip.",
+        "A real remote or containerized Ollama: the remote path was exercised by forcing API-only verification against the local runtime; no second machine, WSL or container Ollama was used."
+      ],
+      "retainedEvidence": "Nexus-AI-retained-evidence/v2.17/T087/live_run.log (sha256 prefix 6355F6B62BF66D5B), live_probe.json (79A86B5C48511C65)"
+    }
+  },
+  "originalAcceptance": {
+    "predicates": {
+      "DF-139 Match identity/name/family/URL surfaces and separators, Qwen3 8B legal, real validator mutations prove refusals and allowed neighbors": "MET: Python TestQwen38FamilyGuard (73 tests in the file pass) and tests/unit/core/registry/familyGuard.test.ts mutate each surface for refusal and each neighbor for acceptance; the shipped catalog passes; an off-catalog install with the family in `family` is refused before any request or write",
+      "WN-12 Keep inaccessible identity distinct from proven mismatch; never silently accept an unreadable pinned model or delete it merely because a local manifest cannot be read": "MET (control + live API path): unreadable -> OllamaDigestUnverifiableError, no removal, not installed; read mismatch -> removal + OllamaDigestMismatchError. Owner topology definition remains OPEN and is not claimed",
+      "WN-21 Read/corroborate actual capability, define unknown/probe-failure fallback, preserve functional tool access": "MET (control), supported path live-observed; unsupported/refused live path NOT PROVEN here (see notProvenHere)",
+      "Fresh behavioral evidence at the actual boundary": "Live Ollama 0.32.15 runs recorded above"
+    }
+  },
+  "verification": {
+    "rootTests": "tests/unit/core/registry 23 files 307 tests; native-tool-capability.test.ts 16; ollama-client; tests/unit/llm: 39 files 527 tests in the final combined run, all passing. tests/unit/llm/toolHistory 'never splits a native batch during regenerate' timed out once under a 145-file load and passes alone (23/23); it sends no tools.",
+    "liveTest": "NEXUS_LIVE_OLLAMA=1 native-tool-capability.live.test.ts: 4 passed, 3 of them logging the documented skip of the no-tools model cases",
+    "installerTests": "scripts/installer tests/test_catalog_invariants.py: all passing",
+    "desktopTests": "sidecar-node/ollama-pull-client-digest 10/10; install manager and models service suites 5 files 70/70",
+    "typecheck": "root and desktop tsc --noEmit exit 0",
+    "lint": "eslint on the changed modules files: 0 errors",
+    "boundaries": "dependency-cruiser 0 errors, 17 warnings (unchanged; a catalog/familyGuard cycle introduced during the work was removed)"
+  },
+  "openItems": [
+    "Owner definition of supported Ollama topologies (service, WSL, container, remote) for WN-12.",
+    "Live evidence with a chat model that does not report native tools (WN-21) once such a runtime/model is available."
+  ]
+}

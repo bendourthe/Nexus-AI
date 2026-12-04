@@ -4,8 +4,8 @@
 
 import { describe, expect, it, vi } from "vitest";
 
-import { buildParseDocumentDeps } from "../../../src/tools/parseDocumentWiring.js";
-import type { MemoryWriter } from "../../../src/tools/handlers/documentMemoryIngestor.js";
+import { buildParseDocumentDeps } from "../../../modules/coding/tools/parseDocumentWiring.js";
+import type { MemoryWriter } from "../../../modules/coding/tools/handlers/documentMemoryIngestor.js";
 
 const PARSER = {
   parse: async () => ({ engine: "stub", text: "t", markdown: null, pageCount: 1 }),

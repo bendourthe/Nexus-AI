@@ -102,7 +102,7 @@ def load_diffusion_manifest(path: Path | None = None) -> tuple[dict[str, Any], s
     for key, target_config in manifest["targets"].items():
         if not isinstance(target_config, dict):
             raise ValueError(f"diffusion target {key} is malformed")
-        if target_config.get("backend") == "cuda":
+        if target_config.get("backend") in {"cuda", "cpu"}:
             artifacts = target_config.get("referenceArtifacts")
             if not isinstance(artifacts, list) or not artifacts:
                 raise ValueError(f"diffusion target {key} has no verified artifacts")
@@ -134,6 +134,20 @@ def diffusion_target_key(gpu_vendor: str) -> str:
     if is_macos():
         return f"mac-{arch}-{vendor}"
     return f"linux-{arch}-{vendor}"
+
+
+def select_diffusion_target(targets: dict[str, Any], gpu_vendor: str) -> str | None:
+    """The lock target for this host, or its CPU target when the GPU has none.
+
+    v2.17.0 T092 (WN-10): voice shares this environment, so a host with no GPU,
+    or with a GPU that has no pinned wheels here, gets the pinned CPU build
+    instead of no environment at all.
+    """
+    key = diffusion_target_key(gpu_vendor)
+    if key in targets:
+        return key
+    cpu_key = key.rsplit("-", 1)[0] + "-cpu"
+    return cpu_key if cpu_key in targets else None
 
 
 @dataclass(frozen=True)
@@ -853,9 +867,9 @@ class DiffusionVenvProvisioner:
                 backend="unknown",
                 failure_code="MANIFEST_INVALID",
             )
-        key = diffusion_target_key(gpu_vendor)
-        target = manifest["targets"].get(key)
-        if not isinstance(target, dict):
+        key = select_diffusion_target(manifest["targets"], gpu_vendor)
+        target = manifest["targets"].get(key) if key else None
+        if key is None or not isinstance(target, dict):
             return DiffusionProvisionResult(
                 status="failed",
                 backend="unknown",
@@ -927,7 +941,7 @@ class DiffusionVenvProvisioner:
                     for artifact in target.get("referenceArtifacts", [])
                     if artifact.get("pythonAbi") == abi
                 ]
-                if backend == "cuda" and len(pinned_artifacts) != 3:
+                if backend in {"cuda", "cpu"} and len(pinned_artifacts) != 3:
                     shutil.rmtree(staging, ignore_errors=True)
                     return DiffusionProvisionResult(
                         status="failed",

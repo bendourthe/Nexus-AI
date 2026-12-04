@@ -136,24 +136,28 @@ export function createMacosSeatbeltBackend(
         extraEnv: { NEXUS_SANDBOX_PROFILE: profilePath },
       };
     },
-    spawn(prepared: SandboxPrepared, request: SandboxSpawnRequest): ChildProcess {
+    spawn(prepared: SandboxPrepared, request: SandboxSpawnRequest): ChildProcess { // nexus: console-window-ok method declaration, not a launch
       const profilePath = prepared.extraEnv.NEXUS_SANDBOX_PROFILE;
       if (!profilePath) {
         return spawn(request.command, [], {
+          windowsHide: true,
           shell: true,
           cwd: request.cwd,
           env: request.env,
           signal: request.signal,
+          detached: request.detached,
         });
       }
       return spawn(
         SEATBELT_BIN,
         ["-f", profilePath, "/bin/sh", "-c", request.command],
         {
+          windowsHide: true,
           shell: false,
           cwd: request.cwd,
           env: { ...request.env, ...prepared.extraEnv },
           signal: request.signal,
+          detached: request.detached,
         },
       );
     },

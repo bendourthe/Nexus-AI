@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
@@ -9,6 +9,29 @@ import {
 } from "../src/pages/settings/mockFineTuningClient";
 
 describe("FineTuningSettings", () => {
+  it("resumes the same checkpoint job without replacing its inputs", async () => {
+    const client = createMockFineTuningClient();
+    const seed = await client.startJob({ baseModelId: "tiny", datasetId: "control", datasetPath: "unchanged" });
+    let job = { ...seed, state: "failed" as typeof seed.state, checkpointPath: "/owned/control", error: "interrupted" as string | null };
+    const startJob = vi.fn(async () => { job = { ...job, state: "running", error: null }; return job; });
+    render(<FineTuningSettings client={{ ...client, listJobs: async () => [job], startJob }} />);
+    await userEvent.click(await screen.findByTestId(`fine-tuning-resume-${job.id}`));
+    expect(startJob).toHaveBeenCalledWith({ id: seed.id, baseModelId: seed.baseModelId, datasetId: seed.datasetId, datasetPath: seed.datasetPath });
+    await waitFor(() => expect(screen.queryByTestId(`fine-tuning-resume-${job.id}`)).not.toBeInTheDocument());
+  });
+  it("keeps Cancel available for a running background job and removes it on failure", async () => {
+    const client = createMockFineTuningClient();
+    const seed = await client.startJob({ baseModelId: "tiny", datasetId: "control", datasetPath: "unused" });
+    let job = { ...seed, state: "running" as typeof seed.state };
+    const cancelJob = vi.fn(async () => { job = { ...job, state: "failed", error: "cancelled" }; return job; });
+    render(<FineTuningSettings client={{ ...client, listJobs: async () => [job], cancelJob }} />);
+    const cancel = await screen.findByTestId(`fine-tuning-cancel-${job.id}`);
+    expect(cancel).toBeEnabled();
+    await userEvent.click(cancel);
+    await waitFor(() => expect(screen.queryByTestId(`fine-tuning-cancel-${job.id}`)).not.toBeInTheDocument());
+    expect(screen.getByTestId(`fine-tuning-job-${job.id}`).textContent).toContain("cancelled");
+    expect(cancelJob).toHaveBeenCalledWith(job.id);
+  });
   it("hides actions on unsupported hardware", async () => {
     render(
       <FineTuningSettings client={createMockFineTuningClient(MOCK_UNSUPPORTED_TUNING)} />,

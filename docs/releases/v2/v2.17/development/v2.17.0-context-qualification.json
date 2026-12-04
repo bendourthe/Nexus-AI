@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-27T01:20:00+00:00",
+  "task": "T100",
+  "requirements": ["DF-22", "DF-14"],
+  "proposals": {
+    "DF-22": {
+      "proposal": "Optional 128K full-fill and retrieval check for lfm2.5:2.6b, only on owner opt-in with hardware that holds the KV cache.",
+      "state": "HOLD",
+      "verdict": "NOT PROVEN",
+      "reason": "No owner opt-in for the optional fill was given in this run. Nothing was downloaded and no fill ran; no capacity success is claimed.",
+      "observed": {
+        "date": "2026-11-27",
+        "model": "hf.co/LiquidAI/LFM2.5-2.6B-GGUF:Q4_K_M (digest 26d07caa2ddb, installed)",
+        "runtime": "Ollama 0.32.15",
+        "declaredContextLength": "131072 (ollama show; lfm2 architecture, 2.7B parameters)",
+        "catalogContextWindow": 128000,
+        "host": "NVIDIA RTX 3080 Ti Laptop GPU, 16 GB"
+      },
+      "metadata": "Catalog contextWindow stays 128000; no failed generate exists, so it is not lowered.",
+      "reopen": "Owner opts in. Then bind model digest, runtime and effective num_ctx, fill near 128K, check retrieval at several depths, and reject silent truncation."
+    },
+    "DF-14": {
+      "proposal": "1M-context budget policy (v1.18 LG-A4), dependent on the LG-A1 gated Laguna-S-2.1 catalog entry.",
+      "state": "HOLD",
+      "reason": "LG-A1 has not shipped: no Laguna entry exists in core/registry/catalog.json. No 1M policy and no placeholder window were added.",
+      "note": "nemotron-lightning:30b-a3b and its offload sibling advertise contextWindow 1048576. That is catalog metadata, not a qualified 1M budget; the request budget measures against the window the desktop sends (contextWindowTokens), so no 1M request is implied by the advertised figure."
+    }
+  },
+  "unconditional": "BG-12 (T005), BG-13 (T009) and BG-14 (T003) keep their own complete-budget, fitting-request and zero-effect-refusal evidence at cold and loaded 4K/8K. Neither hold weakens them."
+}

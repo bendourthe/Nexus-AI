@@ -39,8 +39,9 @@ describe("ImagePromptForm", () => {
     expect(screen.getByTestId("image-prompt")).toBeInTheDocument();
     expect(screen.getByTestId("image-negative-prompt")).toBeInTheDocument();
     expect(screen.getByTestId("image-model")).toBeInTheDocument();
-    expect(screen.getByTestId("image-width")).toHaveValue(1024);
-    expect(screen.getByTestId("image-height")).toHaveValue(1024);
+    expect(screen.getByTestId("image-width")).toHaveValue(512);
+    expect(screen.getByTestId("image-height")).toHaveValue(512);
+    expect(screen.getByTestId("image-steps")).toHaveValue(20);
     expect(screen.getByTestId("image-cfg")).toHaveValue(DEFAULT_FORM_VALUES.cfgScale);
   });
 

@@ -59,6 +59,16 @@ export interface ScanUsageOptions {
    * are scanned. The look-back window still applies to every file by mtime.
    */
   deepLogs?: boolean;
+  /**
+   * v2.17.0 T050 (DF-261): the skill universe taken from the already loaded
+   * catalog instead of walking `skillsRoot`. Each entry keeps its namespaced
+   * id (`user/x`, `nexus-hub/x`, builtin `x`), so same-name skills in
+   * different roots are reported separately. A structured event naming the
+   * exact id counts for that entry; a bare-name event or text mention is
+   * ambiguous and counts for every entry with that name, so ambiguity can
+   * never turn a used skill into an "unused" suggestion.
+   */
+  universe?: ReadonlyArray<{ readonly id: string; readonly name: string; readonly path: string }>;
 }
 
 /** Default sessions root, honoring the `NEXUS_HOME` installer override. */
@@ -197,14 +207,31 @@ export async function scanUsage(opts: ScanUsageOptions): Promise<Map<string, Ski
   // --- Build the skill universe (id -> absolute SKILL.md path). ---
   // v1.4.0 Phase 8 (gap T012.P2.C): walk every supplied root in order so a
   // multi-root catalog (user + nexus-hub) produces a single combined report.
-  const roots = typeof opts.skillsRoot === "string" ? [opts.skillsRoot] : opts.skillsRoot;
-  const skillFiles: string[] = [];
-  for (const root of roots) walkSkillFiles(root, skillFiles);
   const idToPath = new Map<string, string>();
-  for (const file of skillFiles) {
-    const id = skillIdFor(file);
-    if (id && !idToPath.has(id)) idToPath.set(id, file);
+  /** id -> display name; for a root walk the id is the name. */
+  const idToName = new Map<string, string>();
+  if (opts.universe) {
+    for (const entry of opts.universe) {
+      if (!idToPath.has(entry.id)) {
+        idToPath.set(entry.id, entry.path);
+        idToName.set(entry.id, entry.name);
+      }
+    }
+  } else {
+    const roots = typeof opts.skillsRoot === "string" ? [opts.skillsRoot] : opts.skillsRoot;
+    const skillFiles: string[] = [];
+    for (const root of roots) walkSkillFiles(root, skillFiles);
+    for (const file of skillFiles) {
+      const id = skillIdFor(file);
+      if (id && !idToPath.has(id)) {
+        idToPath.set(id, file);
+        idToName.set(id, id);
+      }
+    }
   }
+  /** name -> every id sharing it (ambiguous evidence counts for all). */
+  const idsByName = new Map<string, string[]>();
+  for (const [id, name] of idToName) idsByName.set(name, [...(idsByName.get(name) ?? []), id]);
 
   const usage = new Map<string, SkillUsage>();
   for (const id of idToPath.keys()) {
@@ -258,9 +285,16 @@ export async function scanUsage(opts: ScanUsageOptions): Promise<Map<string, Ski
           const isSkillEvent = SKILL_EVENT_KINDS.some(
             (k) => kind.includes(k) || type.includes(k),
           );
-          if (isSkillEvent && typeof skillId === "string" && usage.has(skillId)) {
-            record(skillId, eventTimestamp(event) ?? fileMtime);
-            handled = true;
+          if (isSkillEvent && typeof skillId === "string") {
+            const when = eventTimestamp(event) ?? fileMtime;
+            if (usage.has(skillId)) {
+              record(skillId, when);
+              handled = true;
+            } else if (idsByName.has(skillId)) {
+              // A bare name in a structured event: evidence for every same-name entry.
+              for (const id of idsByName.get(skillId)!) record(id, when);
+              handled = true;
+            }
           }
         } catch {
           // Not JSON -- fall through to text signals.
@@ -270,7 +304,8 @@ export async function scanUsage(opts: ScanUsageOptions): Promise<Map<string, Ski
 
       // (b) + (c) text signals -- slug mention or SKILL.md path mention.
       for (const [id, skillPath] of idToPath) {
-        if (slugMentioned(id, line) || line.includes(skillPath)) {
+        const name = idToName.get(id) ?? id;
+        if (slugMentioned(name, line) || slugMentioned(id, line) || line.includes(skillPath)) {
           record(id, fileMtime);
         }
       }

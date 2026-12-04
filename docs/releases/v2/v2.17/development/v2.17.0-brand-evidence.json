@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-25T06:57:47.451913+00:00",
+  "task": "T084",
+  "requirements": [
+    "DF-192",
+    "NI-3"
+  ],
+  "supportTier": "internal-compatible",
+  "ownerDecisions": {
+    "applicationIcon": "2026-11-25: the Nexus AI mark (assets/nexus-ai-primary_no-background.png, committed e023a990 on 2026-06-16) is the final approved application icon",
+    "pillarIcons": "2026-11-25: Lucide glyphs, one accent per pillar on the Dashboard cards, uncolored rail (keeps v2.2.3)",
+    "record": "docs/releases/v2/v2.17/development/v2.17.0-product-decisions.md"
+  },
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "generate-icons.py no longer substitutes the procedural placeholder when the approved source is missing: a missing, unreadable, non-square, under-512px or fully opaque source stops before any folder or file is written, and the placeholder needs --placeholder. Regenerating from the approved mark reproduces every committed PNG, the ICNS and all ten Windows tiles byte for byte; the two ICO files keep identical pixels at all six sizes and now store bitmap frames as the generator intends for the Windows taskbar (the old commit came from a Pillow without bitmap_format and stored PNG frames)."
+    },
+    "qualification": {
+      "state": "packaging-chain-observed",
+      "owner": "T084",
+      "chain": {
+        "windowIcon": "desktop/src-tauri/src/lib.rs loads icons/window-icon.png (regenerated identical)",
+        "bundleIcons": "tauri.conf.json bundle.icon lists 32x32.png, 128x128.png, 128x128@2x.png, icon.icns, icon.ico; the app executable and its shortcuts (IconLocation = target,0) use icon.ico",
+        "installer": "nexus-installer.spec embeds assets/icon.ico and the installer window uses it; assets/icon.ico is byte-identical to the shell's icon.ico",
+        "identity": "productName Nexus AI Studio, identifier ai.nexus.shell"
+      },
+      "notQualifiedHere": "The installed taskbar, window and shortcut rendering: the desktop app is not installed on this host (only its runtimes). Owned by installed-product qualification (T111/T124)."
+    },
+    "originalAcceptance": {
+      "predicates": {
+        "DF-192 Approved source/provenance": "MET by owner decision 2026-11-25 (source committed e023a990)",
+        "DF-192 ICO/tiles/ICNS/PNG complete": "MET: 17 files regenerated from the approved source; reproducibility observed",
+        "DF-192 Installed taskbar/window/shortcuts consistent": "NOT PROVEN here: every surface traces to the one source in config and code, but no installed app exists on this host",
+        "NI-3 Distinct correctly colored pillar icons": "MET: four accent tokens are valid and pairwise distinct (closest pair about 138 RGB units); each rendered Dashboard card carries its own accent and its own Lucide glyph",
+        "NI-3 Approved icon identity": "MET by owner decision 2026-11-25",
+        "NI-3 Accessible names and routes preserved": "MET: Sidebar.test.tsx (labels and routes from the registry, uncolored rail) and the Dashboard cards with their routes"
+      }
+    }
+  },
+  "verification": {
+    "regeneration": {
+      "changedAfterRegeneration": [
+        "assets/icon.ico",
+        "desktop/src-tauri/icons/icon.ico"
+      ],
+      "otherIconFiles": "byte-identical to the committed set"
+    },
+    "desktopTests": {
+      "passed": 19,
+      "failed": 0
+    },
+    "iconTests": "........................                                                 [100%]"
+  },
+  "retainedArtifacts": {
+    "root": "Nexus-AI-retained-evidence/v2.17/t084-brand",
+    "files": {
+      "icon-tests.xml": "94d29d129dd49b428274ba836d4cc902af37a48a1c8853a43d54a07687024ee9",
+      "pillar-tests.json": "ffe13cb5a7fa90dc56e9bf60f5c69d2012769a51e38d99a0e022a37bf2f1d549"
+    }
+  },
+  "source": {
+    "baseHead": "deff0773f80107b8d3707971c36b66eb985b9ec7",
+    "approvedSourceSha256": "d4922140f1ba3b7599cd3c8d77dbc93459323205164bc38cc3ccfdcb0d7f00f1",
+    "icons": {
+      "128x128.png": "4e2444fe57c3bd2a9effda9d3813a108b25f27c58f847158c9d9485b07dbc3a3",
+      "128x128@2x.png": "6d25cab3d4356dcd65fed990c842b639b67a336f7fb83592a8829f427065b46a",
+      "32x32.png": "f2175956daeb7939ccbdcc7f2a73b0fa6c4e68661e082b3449e3e3e66ca7f23c",
+      "icon.icns": "9d2f3df089da421131d0eadf8172a7786b4e22284489c1d771e50f49e2295c55",
+      "icon.ico": "48bfbb502f42a070e83be94020ba2600a41f45e61db66c39dde31a4af1086b0a",
+      "icon.png": "2303f477758d011d6a2c73c31623b8dd2ab3a77bbee3a14b0a03cc38423e2b97",
+      "Square107x107Logo.png": "85bcf0710d8658429f1b84019057e5b0ea97f4cfbc5e5842a84ebd1640b6a07e",
+      "Square142x142Logo.png": "9e18bd668e087adf98f50be8a9f572ea47e30405896dc69df6157f4c9f7e37b4",
+      "Square150x150Logo.png": "2ad22faab11457186b850e2965b4b7f5a4545dd1fba941dae815bb485ceaa8c3",
+      "Square284x284Logo.png": "6c1c37e2b5a419f10e3576a72530b3d36c0abbd16306022940662fbb10cf043e",
+      "Square30x30Logo.png": "c1b313a63141c7c383219aee6f7b2db2e351b501d051e2394a1627368b50730b",
+      "Square310x310Logo.png": "d49a25b281a818065e8d9de7c2d8e25cfa27e1b157af79ef5d6e35b9a576edb4",
+      "Square44x44Logo.png": "7bbae749d576eb9957657dd66928b9964d3fb94d136f3c1e3c16b75e6763378c",
+      "Square71x71Logo.png": "8b92ccd97f3a7235de04f859a2f1358fe1fd12690783b9ec9179095b03c8e04b",
+      "Square89x89Logo.png": "1790e79bde8c218f3f7156ba6662d5a4c887ace62179be5149aa842acff7ea72",
+      "StoreLogo.png": "baa5dc52c5bd49be1c9ffe736e39063b6ba600f210f6a162ec621a2a48ef370d",
+      "window-icon.png": "6d25cab3d4356dcd65fed990c842b639b67a336f7fb83592a8829f427065b46a"
+    },
+    "files": {
+      "scripts/desktop/generate-icons.py": "1c8c2307ae60d451ba5b6bec4db366650262b3d25366ed7b6f3731d5e81b3fce",
+      "assets/icon.ico": "48bfbb502f42a070e83be94020ba2600a41f45e61db66c39dde31a4af1086b0a"
+    },
+    "tests": {
+      "desktop/tests/pillar-identity.test.tsx": "ad5beb5dfe754293614239692c3d96b14a7acfd187aefb9ae4262b9c0fe02a16",
+      "scripts/installer/tests/test_icon_generation.py": "3510e376d150a228f7fda6ba2db2527bbf63d31d47bfe4a03f71455d80389ea3"
+    }
+  }
+}

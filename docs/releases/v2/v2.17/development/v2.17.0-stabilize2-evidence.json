@@ -1,0 +1,950 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-05T15:17:00.120Z",
+  "task": "T013",
+  "originalTaskId": "T018",
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "Phase 2 production contracts, fresh full source suites and unchanged coverage gates, compiled protocol/file-store controls and existing-weight local request journeys."
+    },
+    "qualification": {
+      "state": "OPEN",
+      "owners": [
+        "T097",
+        "T112",
+        "T118",
+        "T130"
+      ],
+      "scope": "No installed candidate, rendered native/browser geometry, cross-platform kernel confinement, model admission or broad hardware acceptance is implied."
+    },
+    "finalBytes": {
+      "state": "OPEN",
+      "owner": "T131"
+    }
+  },
+  "source": {
+    "branch": "codex/v217-local-agent-completion",
+    "baseHead": "a3c45025af113602835bb8e33a53645617f9d5e3",
+    "files": {
+      "bin/nexus.mjs": "a53eda09aeafc559ab6e1350ba4ef841489b5a39137906d29b9015e3e8fb8521",
+      "core/audio/AudioRuntimeClient.ts": "b61f066eb206d1dead065f1696cb6d2d0a1d7821c8147aa6c3d585d3ded3fea3",
+      "core/chat/turnStreamState.ts": "892d717d67981c2df07cb4ae0b6383c489d94e0e1c744d05d83ca9c9142284bc",
+      "core/coding/SubAgentPolicy.ts": "a837f3e9bf6fb7d5a2ebe95754eef8c73f4ee762443de6c22bf842ac6243fc3c",
+      "core/project/codeActionWorker.ts": "34e509feb63ec019c8adc154efeee24f6238e957f26ac19ecddccc7de534a272",
+      "core/project/codeAsAction.ts": "2081f9e1c6bf2a7bd7b6beb84a75a80edab02c7d3464a5bec94c6ab4e6bf2cf9",
+      "core/storage/PermissionsDeny.ts": "4c52f3db92f9cf27ae8d11354662de0b24c072bd03ab47567a2d3060766ef62c",
+      "desktop/sidecar/src/acp/AcpAgent.ts": "685aec5c87519c4336d23e5dadd100f465aab57b38f70515ca69a626b730bf7d",
+      "desktop/sidecar/src/chat/chatMessageHandler.ts": "748d213eb21f99528b18b5f78a04eececda3aa89a3c5f57c40eda2ddb05b5679",
+      "desktop/sidecar/src/chat/sessionManager.ts": "7a4797665c02ebdd65a87a314d3effdcca6b671e2a208769e325270bdce930f7",
+      "desktop/sidecar/src/chat/voiceJobs.ts": "668b73601a22f36a02b467ccbd62239d5ab23f1b25b00e8a486c98a779dfaede",
+      "desktop/sidecar/src/coding/headlessAgentRunner.ts": "31d5be131f7f7ec48976668a9bb5ef31d39a066958de3cc02a9674fec137e293",
+      "desktop/sidecar/src/coding/headlessRunEnrichment.ts": "72eff9749a26fc079515aa7b5318d7fea200d521e236c05dbe49a522d159374a",
+      "desktop/sidecar/src/coding/scheduledHeadlessRunner.ts": "68bb009c10b55981e00e6012ace4165abaaa7b35a2ec6ffacbd7336462e56b4b",
+      "desktop/sidecar/src/coding/sessionManager.ts": "7924e53e6c679478965e0ec82069cba8c1f3657357a273883fc94d53d5680995",
+      "desktop/sidecar/src/coding/sessionStore.ts": "b5460cff9a6c918b564d97f21fc778ee069ea15a3cd53121557072961d38f36a",
+      "desktop/sidecar/src/coding/sidecarHeadlessTools.ts": "963a631e85495cd6dcc2b06325f8e3ced6d27d2206e32448a96fbfe1921df623",
+      "desktop/sidecar/src/handlers.ts": "28cc0c281282965d6ba78767167b9afc2b0ed58732149be4477d0c2d071fb060",
+      "desktop/sidecar/src/main.ts": "2109ab59e93f9bf89f755e3068c4558648fa1641a51ea666e77c4c13581f295f",
+      "desktop/sidecar/src/protocol.ts": "a6ae285375871d79ecc4c036cf0f90a28acc392e9b5495d19ca24e77f14d3584",
+      "desktop/src-tauri/src/lib.rs": "0767a5e526aa7b2fbc0d8091ce065ce8b640f8757eb3fd2702ce3acd5715cabe",
+      "desktop/src-tauri/src/sidecar.rs": "fcce75e416934985740a34cd783148a275f296d5139e3a82e855dd1502b23394",
+      "desktop/src/lib/ipc.ts": "5a4011cfbd53733a76c5ddb25dfe3fc1fab6cd0ec9b21b45c9d9f6e803c20311",
+      "desktop/src/modules/chat/ChatPage.tsx": "41ffc58b88db1a8eadf7036016d61e29657b917292f1b512bb5d78ea339e63b0",
+      "desktop/src/modules/chat/chatIpcClient.ts": "b0c75dd3f557750febe8b36f41ccbfee36387cae01de5d8d691eae0f3f1a8205",
+      "desktop/src/modules/chat/chatTurns.ts": "82b898a0e678b1025f45e164a5e47b5951c1786a80ba14f5894a4b1ec996a540",
+      "desktop/src/modules/chat/ipcChatExplorerClient.ts": "c3f90f2a809876b2f227648941ccfe2d835839159e8f84a44b24f04f2aab448f",
+      "desktop/src/modules/chat/useSpokenReply.ts": "55438db05d0b3605136dd087dafc1769d5f7e74a1af54d872c22d26cae7a5627",
+      "desktop/src/modules/coding/CodingPage.tsx": "fc54f7442112216c38d8b1ac9f946409e6f6d894fe0780e3db4569057836858e",
+      "desktop/src/shared/chat/MessageBubble.tsx": "abdc7653dcbc7f4b537d4c3a6dda71f21f56eafaee4747392b374444cfb5714e",
+      "desktop/src/shared/chat/types.ts": "56f6ec1e6898b4feac12952e51a1987ad04177d7cda09b82d60426fe04f2f201",
+      "desktop/tests/ChatPage.streaming.test.tsx": "70044c5e71b50b1efd21f9cd2850d08a6304767e706175e4a32e286f8bf0fe4a",
+      "desktop/tests/CodingPage.test.tsx": "a985afc57af16ba412d161ce20c379db5cbac3719ac05786dc440a324eeb1cd8",
+      "desktop/tests/acp-agent.test.ts": "b1d8c5727639bf8fe881ee74c642bdf8251fa47564c6a84c30700f981022d381",
+      "desktop/tests/acp-gating.test.ts": "03c0f49d7c9e92b71045607fe8a61a56597dfcce9681108268ee99e252846c2d",
+      "desktop/tests/chat-session.test.ts": "eca1b28a9d33b12c8d317b02f8e7a975226254c4a2c15db8c6c03c9a0939c3b5",
+      "desktop/tests/chat-stream-client.test.ts": "e8e96fea5bcf08ad3bdd4d06fb18ed3edf41862f0367b0cb08d4be5785ebc53c",
+      "desktop/tests/chat-stream-ownership.test.ts": "a2bb92727137b2ec2013850d9ba697e18874d1bb7b7a1640b13e26cbe1909e63",
+      "desktop/tests/coding-sessionManager.test.ts": "8d31e8fc12fe93cda7f51ce035b99f0f69027baa34cf2b688fbe05fceea2b65a",
+      "desktop/tests/coding-stream-ownership.test.ts": "75a4f095bf5dbde558b44c32c0aa1a008f72004cc852a7e7d7173a69481c6062",
+      "desktop/tests/headless-agent-runner.test.ts": "13bfa5a091bbefec7fbafbfd2b84c1a7cf64ac321e9bc1bf5cda71a88f01ca9d",
+      "desktop/tests/headless-run-enrichment.test.ts": "e5b1b1707ca5d3525fd6a99bdbf37de78983ae5618571e60c56603f99990f20e",
+      "desktop/tests/inbound-screening-default.test.ts": "ef7bc31c241b9224eb47dad4c73fe53362db54405b0b89e2a0bf259dd8d34f75",
+      "desktop/tests/sidecar-handlers.test.ts": "95029eb0ff4c9b30fd036fffcf322b78d3d328a5decb9513c652a3e6b0ddb829",
+      "desktop/tests/sidecar-parse-document.test.ts": "107f2467f6a0e979cd289b965a593a65c6b4ede81303c9c066a42dff4a3e54b1",
+      "desktop/tests/useSpokenReply.test.tsx": "8ae9902aaf2891164de4c6c9dd5df21f115200c585dc23553b5354ecd2aa3710",
+      "desktop/tests/voice-jobs.test.ts": "5570468e76eb5869cc85fc431dd4a1f5c68c63a1065e6dd2d4ad31bfead86147",
+      "docs/reference/chat-session-streams.md": "2a45ab5530447b25b18cd3e9dce07d761170ad1a2a97159385e08dfe5b6b8656",
+      "docs/reference/cli/README.md": "4c1b2492b9c90fb171815d9f9a967fc5451f445dabe05b7d58165486f051a210",
+      "docs/reference/cli/code.md": "7454d34b909c0440056bd074241c187f31aa0a3c0e331b924ac47059d0288f9b",
+      "docs/reference/coding-session-streams.md": "ec39f70fbe67cf46d0d6dc9747ebde33219fdb85b3758c9010aa8c829024d3ab",
+      "modules/chat/storage/ChatExplorerStore.ts": "912828d0d05ff028ef385265da3f7a58c346863df903d857b0d16f9a6a2d08b4",
+      "modules/chat/storage/ChatExplorerStore.types.ts": "a9460a6666f5c8b25832c6f2ba0ab8cd8b50a424e637aa53d0192763393e38fe",
+      "modules/coding/agents/SubAgentManager.ts": "f59ae407c6143576b20e140ce95da630d222a35c1349498b99547e7f699ce415",
+      "modules/coding/browser/actions.ts": "e8f8d68a7ef01a050e7967308accc6c0c00d31b592812227dc9eedcea735aaed",
+      "modules/coding/browser/headless.ts": "b5408322d5ebaeaa46b594c1e164f69b9d4a4d22f769af0b8598ded524f656d7",
+      "modules/coding/browser/session.ts": "51f876408b1083202fa4193f8d92ebb6c16a0edded04ea1bf62732c39c462e7e",
+      "modules/coding/config/settings.ts": "e71b1f9e1eeea228cf977c6a0d6ca5ca5d79f2b4403373d5cc8a202b3eceb6f3",
+      "modules/coding/guardrails/permissionsDenyGate.ts": "dbf4b1b7e23d60087ac88b1e131920bfd3770c28230f9ac7c7d808b419d3c747",
+      "modules/coding/guardrails/toolResultOrigin.ts": "8a303f5eaa05ee298b0f4fa1382dedceab11afc986350b41d5777427c96ee828",
+      "modules/coding/llm/headlessOllamaClient.ts": "fdba19de2b0274e410eb67930f83cb505e532a6fdaec1c76e3cefacce58c6f0b",
+      "modules/coding/llm/headlessOpenAiClient.ts": "b1cd23f43a6687d6304fc49c82f4039a420189f3b4641a427ad38866a8e3db8f",
+      "modules/coding/llm/types.ts": "1f5808b2129d7575f00fcb94b6b57a5fea3d9f3ff4c51493e96824f13c4a9075",
+      "modules/coding/mcp/McpClient.ts": "3523b35de9a5672da2035a1c17694a9135099f159dec1f4600320eeee05c4560",
+      "modules/coding/mcp/McpManager.ts": "378b1452cb294b7465b18f2fc07256f20fb5c64859929a74574ab3bece60dbd2",
+      "modules/coding/mcp/McpTypes.ts": "856266f0d51f04268bfc071d8f28b25d53dabdbdef4cc65f755526c26df4b36f",
+      "modules/coding/mcp/mcpDescriptor.ts": "c3e44d8c5ea4795e201a20a1924da3811588909f84346ed0ca6cc4ceb4801439",
+      "modules/coding/runtime/HeadlessAgentSession.ts": "a07f52e544ea2b5ca264b72d45f664bbc8e7adf48f758224cdba88c35feba104",
+      "modules/coding/runtime/codeAsAction.ts": "5c4960be246e1a0ed768565c9a9d9a59a36d213ee112804b571e321c5f4f34ec",
+      "modules/coding/runtime/headlessGuards.ts": "c203dd3db31a86d8ff5fb84c5e3cd5e1be1c160453e61e0be379d2136534a042",
+      "modules/coding/runtime/headlessTools.ts": "a3ef8541d0bf03312f875e69fa4f54e419873bcbef1ab2d108388d08bc102a6c",
+      "modules/coding/runtime/outputBudget.ts": "44c765c6f71461dbe99eef3bcc3094614bc79dd41f03673587648cb6354ec73a",
+      "modules/coding/sandbox/backends/linuxLandlock.ts": "016287eb22b536941f91135a34d74ad9202be7b625bff9208143fdaa64ae7eaa",
+      "modules/coding/sandbox/backends/macosSeatbelt.ts": "d6ca070ba2e5f54df6eae1d35d7b31ddfe2131ea61c27c2be6e194b2ed8c9971",
+      "modules/coding/sandbox/backends/unconfined.ts": "e4e87771baeb443872a9e272890cdc2eeb2582045fa0c8074284e8defe3b8e08",
+      "modules/coding/sandbox/backends/windowsJob.ts": "7e0727b63ae2ba1595913adc6ed2ab82c29df6118c4beb1838f9b25da774a90d",
+      "modules/coding/sandbox/index.ts": "9af0cde53aefab4a319f6b73997b13c185e7d61d6b90b6cc711a71f524627577",
+      "modules/coding/sandbox/spawnSandboxed.ts": "71a3db17f0165661e90d6fcbd98a99f82c047b5f2b7eb7e47e5efd0b7c74a734",
+      "modules/coding/sandbox/types.ts": "3b48b45fc9d24540f76a0d839ae73060ea7376ebfe8581935700daa5034ba04b",
+      "modules/coding/security/InboundClassifier.ts": "10977d7c417c12a83ff4b9d43fac6bab04b8758fa6b1ea8f084e544a9e91c8e6",
+      "modules/coding/skilloptimizer/HeadlessOptimizerRollout.ts": "ee618b9d0d7f5cbcd34cfa9684ed07bb12ef83304d84c632314fc9cc2190dd7f",
+      "package-lock.json": "6ce5660fc9de26aaeab4f54e5e723a33172c79cabdea97502c044969ddd75348",
+      "package.json": "df5a3ecff2471eed00e320698b488d9c63e0034d9dd2658b30e4fd9223cf8fc8",
+      "src/panels/ChatPanelBootstrap.ts": "f2dd2f2522f9f2c02b4c884d7b20672b8767fb19808331b8b095bc4cff9fc96f",
+      "src/tools/AgentLoop.ts": "04a912c3e3d8c89a6404c94fb6a21613c36043f18d6b87d219ed31f10de9d633",
+      "src/tools/ToolRegistry.ts": "eeaf3860179bc989d71acafc7027af08db58c5d34dcfe5809e46fdca0d23e27a",
+      "src/tools/ToolRegistryBuilder.ts": "578b05e2a59ec18e29c66b534de7ef2fdfe06592ef7677038baee70f93571e5f",
+      "src/tools/handlers/browser.ts": "f2609760883a9ebd3c75970b3123abc8b5a7ef4e646c66c970b8e636581f3dd8",
+      "src/tools/types.ts": "e9597ae4cadb0fc62ed25e62f453e14e6ca18ec49c77ca0d8c33027255ea1d0d",
+      "tests/helpers/factories.ts": "02df77b6cb4d9992e4a782494c3b246c631c83ac00ff0c2f8ea2f144e8c5c548",
+      "tests/integration/browser/browser-ownership.test.ts": "90b9dbb22ea31aff1b6c6a5131751844c6391db035a828f61691ddef3a414c26",
+      "tests/integration/chat/turn-stream-persistence.test.ts": "fd25d9c4ad67fa1fd1f5ddf2324f02abdbbb2b786b3aa2ea0cf500a0d3af3dcb",
+      "tests/integration/coding-pillar/document-budget-loops.test.ts": "fa273831f9fb8c2fe0077846c4e02607b39cbd4d1519c3ee101f3090196db9ed",
+      "tests/integration/coding-pillar/permissions-deny-parity.test.ts": "fda47d1df47a664e9ed813cc653ac660ccfd9b725e6ef864bff817aabd22eb40",
+      "tests/integration/runtime/headless-agent-driver.test.ts": "1bf0be408167282cd947571ee2c7c39f6a47b25fefdf29a7a32bb3df205ecdab",
+      "tests/integration/sandbox/windows-multiroot-honesty.test.ts": "1f3caf05224f22e493e88c9b19d8e8510b21aca7a8d6dcf30c8874601d9c6713",
+      "tests/integration/security/code-action-cli.test.ts": "17b9e1dfca7567019c24d5fd332e7623c1dbd33744d4c8defdc12d2b1960a960",
+      "tests/integration/security/code-as-action.test.ts": "e1d06df9b3e7d7b27eac1fbe2797fc6466cc63f83107c7f697266a7cd32ee06c",
+      "tests/integration/security/coding-terminal-cancel.test.ts": "9de57f6ef5da063d37d36292e6534672e5aab4bd717dbe17a68c46863a94e5a3",
+      "tests/integration/security/inbound-trust-metadata.test.ts": "2654a188411ac71a025f611adad0b5163bc1641cc9a050ccd5191234e571e210",
+      "tests/integration/security/prompt-integrity.test.ts": "a30b468784a227369dfaa8529a7ed8ede1ac313ee6163476799f10b3d77d734b",
+      "tests/integration/skilloptimizer/optimizer-rollout.test.ts": "699074f91a9142a55813ac2d99eca4b886d763d7c08eae680374995b5ca442f7",
+      "tests/integration/sub-agent-enforcement/child-capabilities.test.ts": "fd7f5cadaa97d3d0e07562572f71e9c2378fcba56f0548971a8b50ab473f2d5b",
+      "tests/unit/cli/contract.test.ts": "bbe3df6fc6a37283a56da93827c7f88727ab569bca882a0a1d889bc470546672",
+      "tests/unit/coding/commandRouter.test.ts": "b2eea661be720b64ea16b8493517c0bb4de7fd0c31d2ebcef29cb18ec375dea5",
+      "tests/unit/core/audio/AudioRuntimeClient.stream.test.ts": "11bde213908d7eb8f50799129b976d1edf21d5377003aeacadfaed6b8e03c0d6",
+      "tests/unit/core/chat/reasoningOpensInPrompt.test.ts": "94db1f6edd43428f3feb876a5d3f22c1312e2e7561754570e9b36f5538186337",
+      "tests/unit/core/coding/SubAgentPolicy.test.ts": "702d0817ea0ec808e948ae5826a1bf3c9177ae7bb6dca1ab6966771bf9ad2e68",
+      "tests/unit/core/storage/PermissionsDeny.test.ts": "2539e7a49409d977e10713a35069c1656fb8eceabfa7450285e01ff8ea7a7e30",
+      "tests/unit/llm/headlessOllamaClient.test.ts": "2f3ddc3a6ba3bf3a94b937f6107e6d49aa69508723fc957ef75b3b9c9359053f",
+      "tests/unit/llm/headlessOpenAiClient.test.ts": "bffa16bacdbe4073aa8a7d5efe947992759fdcf04560b3e3e02c6e5027bb3e4d",
+      "tests/unit/mcp/mcpDescriptor.test.ts": "f47161321cfd8ae348b8c7bc85e36309d7036a0a63726747c20f3793752a598c",
+      "tests/unit/runtime/HeadlessAgentSession.test.ts": "caa9490b4c5daa831ebb6f85e9c81071dfbe227b4640f396815a25e0c2095585",
+      "tests/unit/runtime/headless-browser.test.ts": "c3a5efc9afdee9e3e0ffc579db977c0768c74c51cd6442d04b86e2712b17650e",
+      "tests/unit/runtime/headlessCompaction.test.ts": "04a3b9cee69bf6a514cfb2eb06f60fe5bcac9acf93b1b6793a4aff6844b62918",
+      "tests/unit/runtime/headlessGuards.test.ts": "db8ca9b2272c8611f362d35c19c2789b8b8b781b71becf515e04b0695a246759",
+      "tests/unit/runtime/headlessTools.test.ts": "2381da85319a9a171b4225cff73e18786baa0429ea5b71fb0884cce5ff003137",
+      "tests/unit/runtime/outputBudget.test.ts": "7f7ef89abaa0e9ce2cac85a3f91d67d0ced893e1631121274ed795e54d9c638e",
+      "tests/unit/scripts/golden-run-metrics.test.ts": "62ce56d6c4c9f8bccf868c80b0facd5952b8c88a04b43a2b498c4ab1a26e801e",
+      "tests/unit/tools/AgentLoop.test.ts": "4391776fbeb45d47adff7a6fac7c0983c210383230db7a8b41968f62a2d7b8f1",
+      "tests/unit/tools/ToolRegistry.test.ts": "04e529a6c1d2391a03c02b2a3b205ec1fe5c66a7670f4b517bac1809f3007e4e"
+    },
+    "sidecarBundle": {
+      "path": "desktop/sidecar/dist/main.js",
+      "sha256": "69d77f1fc252fba60f7e2f005e642251b8b76e569a5ff00d49db2740ec7e865c"
+    },
+    "historicalCheckpoints": "T003-T012 evidence retains its original exact identities. This record supplies a new phase checkpoint; it does not silently update old receipt hashes."
+  },
+  "checks": {
+    "tests": {
+      "root-full": {
+        "passed": 6733,
+        "skipped": 12,
+        "failed": 0,
+        "files": 612,
+        "report": "C:/Users/bdour/AppData/Local/Temp/v217-t013-root-full.json",
+        "sha256": "2547d08ee350aebf3a41ce2c2b8875c27a7ee45b22af63a8120c193715e20438",
+        "log": "C:/Users/bdour/AppData/Local/Temp/v217-t013-root-full.log",
+        "logSha256": "f296dcab41034840536e089dd628f71d5ce81ee0d39ecc8142002ff29a029258",
+        "processExit": 0
+      },
+      "desktop-full": {
+        "passed": 2462,
+        "skipped": 1,
+        "failed": 0,
+        "files": 267,
+        "report": "C:/Users/bdour/AppData/Local/Temp/v217-t013-desktop-full.json",
+        "sha256": "a4c02c3b26971dd160a272bae099a6f278be08226c326b61af01d6c1c9d44327",
+        "log": "C:/Users/bdour/AppData/Local/Temp/v217-t013-desktop-full.log",
+        "logSha256": "66c21cf0aac7537f80f645a94c98bdc6f9999e970394966b86162320fcc347f4",
+        "processExit": 0
+      },
+      "root-coverage-tests": {
+        "passed": 6733,
+        "skipped": 12,
+        "failed": 0,
+        "files": 612,
+        "report": "C:/Users/bdour/AppData/Local/Temp/v217-t013-root-coverage-tests.json",
+        "sha256": "9bcd916c174214103ea0ce946ba61d3481a430756ead2f4a30f6f826d2341b0a",
+        "log": "C:/Users/bdour/AppData/Local/Temp/v217-t013-root-coverage.log",
+        "logSha256": "17bcbcba5c0837670fbcb87c21c4c4577dd98ded54c82ab2c7dd7172c5f69371",
+        "processExit": 0
+      },
+      "desktop-coverage-tests": {
+        "passed": 2462,
+        "skipped": 1,
+        "failed": 0,
+        "files": 267,
+        "report": "C:/Users/bdour/AppData/Local/Temp/v217-t013-desktop-coverage-tests.json",
+        "sha256": "134b5c56d5b0d9db634ab6d3ebd8c383ca8294f6aa6178e9791929641060d1da",
+        "log": "C:/Users/bdour/AppData/Local/Temp/v217-t013-desktop-coverage.log",
+        "logSha256": "d49d1a32fea1969677ecea52420f4ac5b00ce5bcc65f2b0c3bfd985a7093dce2",
+        "processExit": 0
+      }
+    },
+    "coverage": {
+      "root": {
+        "total": {
+          "lines": {
+            "total": 26981,
+            "covered": 23622,
+            "skipped": 0,
+            "pct": 87.55
+          },
+          "statements": {
+            "total": 30370,
+            "covered": 25909,
+            "skipped": 0,
+            "pct": 85.31
+          },
+          "functions": {
+            "total": 5117,
+            "covered": 4472,
+            "skipped": 0,
+            "pct": 87.39
+          },
+          "branches": {
+            "total": 19696,
+            "covered": 15161,
+            "skipped": 0,
+            "pct": 76.97
+          },
+          "branchesTrue": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "report": "C:/Users/bdour/AppData/Local/Temp/v217-t013-root-coverage/coverage-summary.json",
+        "sha256": "fb7e8abb0244fe2d35f6921fa031fb35a0d06256a04d689ab2efcebf82f0c749",
+        "thresholdsUnchanged": true
+      },
+      "desktop": {
+        "total": {
+          "lines": {
+            "total": 17484,
+            "covered": 14675,
+            "skipped": 0,
+            "pct": 83.93
+          },
+          "statements": {
+            "total": 19678,
+            "covered": 15985,
+            "skipped": 0,
+            "pct": 81.23
+          },
+          "functions": {
+            "total": 4503,
+            "covered": 3682,
+            "skipped": 0,
+            "pct": 81.76
+          },
+          "branches": {
+            "total": 14981,
+            "covered": 11072,
+            "skipped": 0,
+            "pct": 73.9
+          },
+          "branchesTrue": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "report": "C:/Users/bdour/AppData/Local/Temp/v217-t013-desktop-coverage/coverage-summary.json",
+        "sha256": "1e79f2de7a7805d27a23e37e044bea3624f0fab8c07ccb619b114074b5fca99c",
+        "thresholdsUnchanged": true
+      }
+    },
+    "lowerWholeFileCoverage": [
+      {
+        "path": "modules/chat/storage/ChatExplorerStore.types.ts",
+        "linePercent": 0,
+        "scope": "Whole-file parent-process coverage; type-only/re-export files and separate child processes do not establish an untested executable defect. Changed boundaries are covered by the named controls; this is not a per-file 80% claim."
+      },
+      {
+        "path": "modules/coding/mcp/McpManager.ts",
+        "linePercent": 70.98,
+        "scope": "Whole-file parent-process coverage; type-only/re-export files and separate child processes do not establish an untested executable defect. Changed boundaries are covered by the named controls; this is not a per-file 80% claim."
+      },
+      {
+        "path": "modules/coding/mcp/McpTypes.ts",
+        "linePercent": 0,
+        "scope": "Whole-file parent-process coverage; type-only/re-export files and separate child processes do not establish an untested executable defect. Changed boundaries are covered by the named controls; this is not a per-file 80% claim."
+      },
+      {
+        "path": "modules/coding/runtime/headlessTools.ts",
+        "linePercent": 68.53,
+        "scope": "Whole-file parent-process coverage; type-only/re-export files and separate child processes do not establish an untested executable defect. Changed boundaries are covered by the named controls; this is not a per-file 80% claim."
+      },
+      {
+        "path": "modules/coding/sandbox/backends/linuxLandlock.ts",
+        "linePercent": 69.23,
+        "scope": "Whole-file parent-process coverage; type-only/re-export files and separate child processes do not establish an untested executable defect. Changed boundaries are covered by the named controls; this is not a per-file 80% claim."
+      },
+      {
+        "path": "modules/coding/sandbox/index.ts",
+        "linePercent": 0,
+        "scope": "Whole-file parent-process coverage; type-only/re-export files and separate child processes do not establish an untested executable defect. Changed boundaries are covered by the named controls; this is not a per-file 80% claim."
+      },
+      {
+        "path": "src/panels/ChatPanelBootstrap.ts",
+        "linePercent": 60.73,
+        "scope": "Whole-file parent-process coverage; type-only/re-export files and separate child processes do not establish an untested executable defect. Changed boundaries are covered by the named controls; this is not a per-file 80% claim."
+      },
+      {
+        "path": "src/tools/ToolRegistryBuilder.ts",
+        "linePercent": 51.69,
+        "scope": "Whole-file parent-process coverage; type-only/re-export files and separate child processes do not establish an untested executable defect. Changed boundaries are covered by the named controls; this is not a per-file 80% claim."
+      }
+    ],
+    "rootBuild": {
+      "command": "node node_modules/typescript/bin/tsc -b",
+      "exit": 0
+    },
+    "desktopTypes": {
+      "command": "node ../node_modules/typescript/bin/tsc --noEmit",
+      "exit": 0
+    },
+    "lint": {
+      "rootExit": 0,
+      "desktopExit": 0
+    },
+    "architecture": {
+      "exit": 0,
+      "errors": 0,
+      "warnings": 17
+    },
+    "productionAudit": {
+      "exit": 0,
+      "blocking": 0,
+      "allowlisted": 0
+    },
+    "diffCheck": {
+      "exit": 0
+    },
+    "rust": {
+      "passed": 28,
+      "failed": 0,
+      "receipt": "C:/Users/bdour/AppData/Local/Temp/v217-t012-rust.log",
+      "scope": "Same unchanged Rust sources as T012; not a fresh Cargo run or installed native UI exercise."
+    }
+  },
+  "observations": {
+    "localRuntime": {
+      "recordedAt": "2026-11-05T14:54:41.531Z",
+      "executable": "C:\\Users\\bdour\\.codex\\worktrees\\v216-v217-release\\Nexus-AI\\.nexus-hub\\runtime\\ollama-v0.40.13\\ollama.exe",
+      "executableSha256": "c1cca2937421d78877d5961746d25e33acd62e194d881f90fb63dca7f3e10f41",
+      "ownedPid": 34108,
+      "port": 11567,
+      "priorListenerAbsent": true,
+      "modelRoot": "C:\\Users\\bdour\\.codex\\worktrees\\v216-v217-release\\Nexus-AI\\.nexus-hub\\runtime\\models",
+      "version": {
+        "version": "0.40.13"
+      },
+      "selectedModel": {
+        "name": "hf.co/LiquidAI/LFM2.5-2.6B-GGUF:Q4_K_M",
+        "model": "hf.co/LiquidAI/LFM2.5-2.6B-GGUF:Q4_K_M",
+        "modified_at": "2026-11-01T21:32:29.2775081-08:00",
+        "size": 1674466581,
+        "digest": "26d07caa2ddb76ed45e54f71deb656b7ff5b9c8978feabfa84407d69022c9198",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "lfm2",
+          "families": [
+            "lfm2"
+          ],
+          "parameter_size": "2.7B",
+          "quantization_level": "Q4_K_M",
+          "context_length": 131072,
+          "embedding_length": 2048,
+          "runner": "ggml"
+        },
+        "capabilities": [
+          "tools",
+          "thinking",
+          "completion"
+        ]
+      },
+      "modelMetadata": {
+        "license": "LFM Open License v1.0\n\nTERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n\n1. Definitions.\n\n\"License\" shall mean the terms and conditions for use, reproduction, and distribution as defined by this document.\n\n\"Licensor\" shall mean Liquid AI, Inc.\n\n\"Legal Entity\" shall mean the union of the acting entity and all other entities that control, are controlled by, or are under common control with that entity. For the purposes of this definition, \"control\" means (i) the power, direct or indirect, to cause the direction or management of such entity, whether by contract or otherwise, or (ii) ownership of fifty percent (50%) or more of the outstanding shares, or (iii) beneficial ownership of such entity.\n\n\"You\" (or \"Your\") shall mean an individual or Legal Entity exercising permissions granted by this License.\n\n\"Source\" form shall mean the preferred form for making modifications, including but not limited to software source code, documentation source, and configuration files.\n\n\"Object\" form shall mean any form resulting from mechanical transformation or translation of a Source form, including but not limited to compiled object code, generated documentation, and conversions to other media types.\n\n\"Work\" shall mean the work of authorship, whether in Source or Object form, made available under the License, as indicated by a copyright notice that is included in or attached to the work.\n\n\"Derivative Works\" shall mean any work, whether in Source or Object form, that is based on (or derived from) the Work and for which the editorial revisions, annotations, elaborations, or other modifications represent, as a whole, an original work of authorship. For the purposes of this License, Derivative Works shall not include works that remain separable from, or merely link (or bind by name) to the interfaces of, the Work and Derivative Works thereof.\n\n\"Contribution\" shall mean any work of authorship, including the original version of the Work and any modifications or additions to that Work or Derivative Works thereof, that is intentionally submitted to Licensor for inclusion in the Work by the copyright owner or by an individual or Legal Entity authorized to submit on behalf of the copyright owner. For the purposes of this definition, \"submitted\" means any form of electronic, verbal, or written communication sent to the Licensor or its representatives, including but not limited to communication on electronic mailing lists, source code control systems, and issue tracking systems that are managed by, or on behalf of, the Licensor for the purpose of discussing and improving the Work, but excluding communication that is conspicuously marked or otherwise designated in writing by the copyright owner as \"Not a Contribution.\"\n\n\"Contributor\" shall mean Licensor and any individual or Legal Entity on behalf of whom a Contribution has been received by Licensor and subsequently incorporated within the Work.\n\n\"Commercial Use\" shall mean any use of the Work for direct or indirect commercial advantage or monetary compensation.\n\n\"Qualified Non-Profit Organization\" shall mean a Legal Entity that is organized and operated exclusively for religious, charitable, scientific, testing for public safety, literary, or educational purposes, and which is exempt from federal income tax under Section 501(c)(3) of the United States Internal Revenue Code of 1986, as amended, or any equivalent non-profit or charitable organization in a foreign jurisdiction.\n\n\"Non-Commercial or Research Purposes\" shall mean purposes that do not involve any use of the Work or a Derivative Work for Commercial Use.\n\n\"Threshold\" shall mean annual revenue of 10 million United States dollars ($10,000,000) or more.\n\n2. Grant of Copyright License. Subject to the terms and conditions of this License, including the Commercial Use limitation set forth in Section 5, each Contributor hereby grants to You a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable copyright license to reproduce, prepare Derivative Works of, publicly display, publicly perform, sublicense, and distribute the Work and such Derivative Works in Source or Object form.\n\n3. Grant of Patent License. Subject to the terms and conditions of this License, including the Commercial Use limitation set forth in Section 5, each Contributor hereby grants to You a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable (except as stated in this section) patent license to make, have made, use, offer to sell, sell, import, and otherwise transfer the Work, where such license applies only to those patent claims licensable by such Contributor that are necessarily infringed by their Contribution(s) alone or by combination of their Contribution(s) with the Work to which such Contribution(s) was submitted. If You institute patent litigation against any entity (including a cross-claim or counterclaim in a lawsuit) alleging that the Work or a Contribution incorporated within the Work constitutes direct or contributory patent infringement, then any patent licenses granted to You under this License for that Work shall terminate as of the date such litigation is filed.\n\n4. Redistribution. You may reproduce and distribute copies of the Work or Derivative Works thereof in any medium, with or without modifications, and in Source or Object form, provided that You meet the following conditions:\n\n(a) You must give any other recipients of the Work or Derivative Works a copy of this License; and\n\n(b) You must cause any modified files to carry prominent notices stating that You changed the files; and\n\n(c) You must retain, in the Source form of any Derivative Works that You distribute, all copyright, patent, trademark, and attribution notices from the Source form of the Work, excluding those notices that do not pertain to any part of the Derivative Works; and\n\n(d) If the Work includes a \"NOTICE\" text file as part of its distribution, then any Derivative Works that You distribute must include a readable copy of the attribution notices contained within such NOTICE file, excluding those notices that do not pertain to any part of the Derivative Works, in at least one of the following places: within a NOTICE text file distributed as part of the Derivative Works; within the Source form or documentation, if provided along with the Derivative Works; or, within a display generated by the Derivative Works, if and wherever such third-party notices normally appear. The contents of the NOTICE file are for informational purposes only and do not modify the License. You may add Your own attribution notices within Derivative Works that You distribute, alongside or as an addendum to the NOTICE text from the Work, provided that such additional attribution notices cannot be construed as modifying the License.\n\nYou may add Your own copyright statement to Your modifications and may provide additional or different license terms and conditions for use, reproduction, or distribution of Your modifications, or for any such Derivative Works as a whole, provided Your use, reproduction, and distribution of the Work otherwise complies with the conditions stated in this License.\n\n5. Commercial Use Limitation.\n\n(a) The rights granted under this License for Commercial Use are conditioned upon You or Your Legal Entity not exceeding the Threshold.\n\n(b) Any Commercial Use of the Work or a Derivative Work by a Legal Entity that exceeds the Threshold is not licensed under this Agreement.\n\n(c) The Threshold shall not apply to a Qualified Non-Profit Organization's use of the Work or a Derivative Work for Non-Commercial or Research Purposes.\n\n6. Submission of Contributions. Unless You explicitly state otherwise, any Contribution intentionally submitted for inclusion in the Work by You to the Licensor shall be under the terms and conditions of this License, without any additional terms or conditions. Notwithstanding the above, nothing herein shall supersede or modify the terms of any separate license agreement you may have executed with Licensor regarding such Contributions.\n\n7. Trademarks. This License does not grant permission to use the trade names, trademarks, service marks, or product names of the Licensor, except for the reasonable and customary use in describing the origin of the Work and reproducing the content of the NOTICE file.\n\n8. Disclaimer of Warranty. Unless required by applicable law or agreed to in writing, Licensor provides the Work (and each Contributor provides its Contributions) on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied, including, without limitation, any warranties or conditions of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A PARTICULAR PURPOSE. You are solely responsible for determining the appropriateness of using or redistributing the Work and assume any risks associated with Your exercise of permissions under this License.\n\n9. Limitation of Liability. In no event and under no legal theory, whether in tort (including negligence), contract, or otherwise, unless required by applicable law (such as deliberate and grossly negligent acts) or agreed to in writing, shall any Contributor be liable to You for damages, including any direct, indirect, special, incidental, or consequential damages of any character arising as a result of this License or out of the use or inability to use the Work (including but not limited to damages for loss of goodwill, work stoppage, computer failure or malfunction, or any and all other commercial damages or losses), even if such Contributor has been advised of the possibility of such damages.\n\n10. Accepting Warranty or Additional Liability. While redistributing the Work or Derivative Works thereof, You may choose to offer, and charge a fee for, acceptance of support, warranty, indemnity, or other liability obligations and/or rights consistent with this License. However, in accepting such obligations, You may act only on Your own behalf and on Your sole responsibility, not on behalf of any other Contributor, and only if You agree to indemnify, defend, and hold each Contributor harmless for any liability incurred by, or claims asserted against, such Contributor by reason of your accepting any such warranty or additional liability.\n\n11. Termination. This License will terminate automatically and immediately if You fail to comply with any of its terms and conditions. Upon termination, You must cease all use of the Work and any Derivative Works and delete all copies in Your possession.\n\nEND OF TERMS AND CONDITIONS\n",
+        "modelfile": "# Modelfile generated by \"ollama show\"\n# To build a new Modelfile based on this, replace FROM with:\n# FROM hf.co/LiquidAI/LFM2.5-2.6B-GGUF:Q4_K_M\n\nFROM C:\\Users\\bdour\\.codex\\worktrees\\v216-v217-release\\Nexus-AI\\.nexus-hub\\runtime\\models\\blobs\\sha256-02a8b7e17487d326e46d68ce0ba24211e1b80a14c4cd0597fa73c1cd697f52ed\nTEMPLATE \"{{ if .System }}<|startoftext|><|im_start|>system\n{{ .System }}<|im_end|>\n{{ end }}{{ if .Prompt }}<|im_start|>user\n{{ .Prompt }}<|im_end|>\n{{ end }}<|im_start|>assistant\n{{ .Response }}<|im_end|>\n\"\nPARAMETER stop <|startoftext|>\nPARAMETER stop <|im_start|>\nPARAMETER stop <|im_end|>\nPARAMETER stop <|im_start|>user\nLICENSE \"\"\"LFM Open License v1.0\n\nTERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n\n1. Definitions.\n\n\"License\" shall mean the terms and conditions for use, reproduction, and distribution as defined by this document.\n\n\"Licensor\" shall mean Liquid AI, Inc.\n\n\"Legal Entity\" shall mean the union of the acting entity and all other entities that control, are controlled by, or are under common control with that entity. For the purposes of this definition, \"control\" means (i) the power, direct or indirect, to cause the direction or management of such entity, whether by contract or otherwise, or (ii) ownership of fifty percent (50%) or more of the outstanding shares, or (iii) beneficial ownership of such entity.\n\n\"You\" (or \"Your\") shall mean an individual or Legal Entity exercising permissions granted by this License.\n\n\"Source\" form shall mean the preferred form for making modifications, including but not limited to software source code, documentation source, and configuration files.\n\n\"Object\" form shall mean any form resulting from mechanical transformation or translation of a Source form, including but not limited to compiled object code, generated documentation, and conversions to other media types.\n\n\"Work\" shall mean the work of authorship, whether in Source or Object form, made available under the License, as indicated by a copyright notice that is included in or attached to the work.\n\n\"Derivative Works\" shall mean any work, whether in Source or Object form, that is based on (or derived from) the Work and for which the editorial revisions, annotations, elaborations, or other modifications represent, as a whole, an original work of authorship. For the purposes of this License, Derivative Works shall not include works that remain separable from, or merely link (or bind by name) to the interfaces of, the Work and Derivative Works thereof.\n\n\"Contribution\" shall mean any work of authorship, including the original version of the Work and any modifications or additions to that Work or Derivative Works thereof, that is intentionally submitted to Licensor for inclusion in the Work by the copyright owner or by an individual or Legal Entity authorized to submit on behalf of the copyright owner. For the purposes of this definition, \"submitted\" means any form of electronic, verbal, or written communication sent to the Licensor or its representatives, including but not limited to communication on electronic mailing lists, source code control systems, and issue tracking systems that are managed by, or on behalf of, the Licensor for the purpose of discussing and improving the Work, but excluding communication that is conspicuously marked or otherwise designated in writing by the copyright owner as \"Not a Contribution.\"\n\n\"Contributor\" shall mean Licensor and any individual or Legal Entity on behalf of whom a Contribution has been received by Licensor and subsequently incorporated within the Work.\n\n\"Commercial Use\" shall mean any use of the Work for direct or indirect commercial advantage or monetary compensation.\n\n\"Qualified Non-Profit Organization\" shall mean a Legal Entity that is organized and operated exclusively for religious, charitable, scientific, testing for public safety, literary, or educational purposes, and which is exempt from federal income tax under Section 501(c)(3) of the United States Internal Revenue Code of 1986, as amended, or any equivalent non-profit or charitable organization in a foreign jurisdiction.\n\n\"Non-Commercial or Research Purposes\" shall mean purposes that do not involve any use of the Work or a Derivative Work for Commercial Use.\n\n\"Threshold\" shall mean annual revenue of 10 million United States dollars ($10,000,000) or more.\n\n2. Grant of Copyright License. Subject to the terms and conditions of this License, including the Commercial Use limitation set forth in Section 5, each Contributor hereby grants to You a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable copyright license to reproduce, prepare Derivative Works of, publicly display, publicly perform, sublicense, and distribute the Work and such Derivative Works in Source or Object form.\n\n3. Grant of Patent License. Subject to the terms and conditions of this License, including the Commercial Use limitation set forth in Section 5, each Contributor hereby grants to You a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable (except as stated in this section) patent license to make, have made, use, offer to sell, sell, import, and otherwise transfer the Work, where such license applies only to those patent claims licensable by such Contributor that are necessarily infringed by their Contribution(s) alone or by combination of their Contribution(s) with the Work to which such Contribution(s) was submitted. If You institute patent litigation against any entity (including a cross-claim or counterclaim in a lawsuit) alleging that the Work or a Contribution incorporated within the Work constitutes direct or contributory patent infringement, then any patent licenses granted to You under this License for that Work shall terminate as of the date such litigation is filed.\n\n4. Redistribution. You may reproduce and distribute copies of the Work or Derivative Works thereof in any medium, with or without modifications, and in Source or Object form, provided that You meet the following conditions:\n\n(a) You must give any other recipients of the Work or Derivative Works a copy of this License; and\n\n(b) You must cause any modified files to carry prominent notices stating that You changed the files; and\n\n(c) You must retain, in the Source form of any Derivative Works that You distribute, all copyright, patent, trademark, and attribution notices from the Source form of the Work, excluding those notices that do not pertain to any part of the Derivative Works; and\n\n(d) If the Work includes a \"NOTICE\" text file as part of its distribution, then any Derivative Works that You distribute must include a readable copy of the attribution notices contained within such NOTICE file, excluding those notices that do not pertain to any part of the Derivative Works, in at least one of the following places: within a NOTICE text file distributed as part of the Derivative Works; within the Source form or documentation, if provided along with the Derivative Works; or, within a display generated by the Derivative Works, if and wherever such third-party notices normally appear. The contents of the NOTICE file are for informational purposes only and do not modify the License. You may add Your own attribution notices within Derivative Works that You distribute, alongside or as an addendum to the NOTICE text from the Work, provided that such additional attribution notices cannot be construed as modifying the License.\n\nYou may add Your own copyright statement to Your modifications and may provide additional or different license terms and conditions for use, reproduction, or distribution of Your modifications, or for any such Derivative Works as a whole, provided Your use, reproduction, and distribution of the Work otherwise complies with the conditions stated in this License.\n\n5. Commercial Use Limitation.\n\n(a) The rights granted under this License for Commercial Use are conditioned upon You or Your Legal Entity not exceeding the Threshold.\n\n(b) Any Commercial Use of the Work or a Derivative Work by a Legal Entity that exceeds the Threshold is not licensed under this Agreement.\n\n(c) The Threshold shall not apply to a Qualified Non-Profit Organization's use of the Work or a Derivative Work for Non-Commercial or Research Purposes.\n\n6. Submission of Contributions. Unless You explicitly state otherwise, any Contribution intentionally submitted for inclusion in the Work by You to the Licensor shall be under the terms and conditions of this License, without any additional terms or conditions. Notwithstanding the above, nothing herein shall supersede or modify the terms of any separate license agreement you may have executed with Licensor regarding such Contributions.\n\n7. Trademarks. This License does not grant permission to use the trade names, trademarks, service marks, or product names of the Licensor, except for the reasonable and customary use in describing the origin of the Work and reproducing the content of the NOTICE file.\n\n8. Disclaimer of Warranty. Unless required by applicable law or agreed to in writing, Licensor provides the Work (and each Contributor provides its Contributions) on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied, including, without limitation, any warranties or conditions of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A PARTICULAR PURPOSE. You are solely responsible for determining the appropriateness of using or redistributing the Work and assume any risks associated with Your exercise of permissions under this License.\n\n9. Limitation of Liability. In no event and under no legal theory, whether in tort (including negligence), contract, or otherwise, unless required by applicable law (such as deliberate and grossly negligent acts) or agreed to in writing, shall any Contributor be liable to You for damages, including any direct, indirect, special, incidental, or consequential damages of any character arising as a result of this License or out of the use or inability to use the Work (including but not limited to damages for loss of goodwill, work stoppage, computer failure or malfunction, or any and all other commercial damages or losses), even if such Contributor has been advised of the possibility of such damages.\n\n10. Accepting Warranty or Additional Liability. While redistributing the Work or Derivative Works thereof, You may choose to offer, and charge a fee for, acceptance of support, warranty, indemnity, or other liability obligations and/or rights consistent with this License. However, in accepting such obligations, You may act only on Your own behalf and on Your sole responsibility, not on behalf of any other Contributor, and only if You agree to indemnify, defend, and hold each Contributor harmless for any liability incurred by, or claims asserted against, such Contributor by reason of your accepting any such warranty or additional liability.\n\n11. Termination. This License will terminate automatically and immediately if You fail to comply with any of its terms and conditions. Upon termination, You must cease all use of the Work and any Derivative Works and delete all copies in Your possession.\n\nEND OF TERMS AND CONDITIONS\n\"\"\"\n",
+        "parameters": "stop                           \"<|startoftext|>\"\nstop                           \"<|im_start|>\"\nstop                           \"<|im_end|>\"\nstop                           \"<|im_start|>user\"",
+        "template": "{{- bos_token -}}\n{%- set preserve_thinking = preserve_thinking | default(false) -%}\n\n{%- macro format_arg_value(arg_value) -%}\n    {%- if arg_value is string -%}\n        {{- \"'\" + (arg_value | replace(\"\\\\\", \"\\\\\\\\\") | replace(\"'\", \"\\\\'\") | replace(\"\\n\", \"\\\\n\") | replace(\"\\r\", \"\\\\r\")) + \"'\" -}}\n    {%- elif arg_value is mapping or arg_value is iterable -%}\n        {{- arg_value | tojson -}}\n    {%- else -%}\n        {{- arg_value | string -}}\n    {%- endif -%}\n{%- endmacro -%}\n\n{%- macro parse_content(content) -%}\n    {%- if content is string -%}\n        {{- content -}}\n    {%- elif content is mapping -%}\n        {{- content | tojson -}}\n    {%- elif content is iterable -%}\n        {%- set _ns = namespace(result=\"\") -%}\n        {%- for item in content -%}\n            {%- if item is string -%}\n                {%- set _ns.result = _ns.result + item -%}\n            {%- elif item is mapping and item.get(\"type\") == \"image\" -%}\n                {%- set _ns.result = _ns.result + \"<image>\" -%}\n            {%- elif item is mapping and item.get(\"type\") == \"text\" -%}\n                {%- set _ns.result = _ns.result + ((item.get(\"text\") or \"\") | string) -%}\n            {%- else -%}\n                {%- set _ns.result = _ns.result + (item | tojson) -%}\n            {%- endif -%}\n        {%- endfor -%}\n        {{- _ns.result -}}\n    {%- endif -%}\n{%- endmacro -%}\n\n{%- macro render_tool_calls(tool_calls) -%}\n    {%- set tool_calls_ns = namespace(tool_calls=[]) -%}\n    {%- for tool_call in tool_calls -%}\n        {%- set func = tool_call[\"function\"] if \"function\" in tool_call else tool_call -%}\n        {%- set func_name = func[\"name\"] -%}\n        {%- set func_args = func.get(\"arguments\") -%}\n        {%- set args_ns = namespace(arg_strings=[]) -%}\n        {%- if func_args is mapping -%}\n            {%- for arg_name, arg_value in func_args.items() -%}\n                {%- set args_ns.arg_strings = args_ns.arg_strings + [arg_name + \"=\" + format_arg_value(arg_value)] -%}\n            {%- endfor -%}\n        {%- elif func_args is string and (func_args | trim) not in [\"\", \"{}\", \"null\"] -%}\n            {{- raise_exception(\"Tool call arguments must be a mapping, got a JSON-encoded string: parse arguments with json.loads() before applying the chat template\") -}}\n        {%- endif -%}\n        {%- set tool_calls_ns.tool_calls = tool_calls_ns.tool_calls + [func_name + \"(\" + (args_ns.arg_strings | join(\", \")) + \")\"] -%}\n    {%- endfor -%}\n    {{- \"<|tool_call_start|>[\" + (tool_calls_ns.tool_calls | join(\", \")) + \"]<|tool_call_end|>\" -}}\n{%- endmacro -%}\n\n{%- set ns = namespace(system_prompt=\"\", last_user_index=-1) -%}\n{%- if messages and messages[0][\"role\"] == \"system\" -%}\n    {%- if messages[0].get(\"content\") -%}\n        {%- set ns.system_prompt = parse_content(messages[0][\"content\"]) -%}\n    {%- endif -%}\n    {%- set messages = messages[1:] -%}\n{%- endif -%}\n{%- if tools -%}\n    {%- set ns.system_prompt = ns.system_prompt + (\"\\n\" if ns.system_prompt else \"\") + \"List of tools: [\" -%}\n    {%- for tool in tools -%}\n        {%- if tool is not string -%}\n            {%- set tool = tool | tojson -%}\n        {%- endif -%}\n        {%- set ns.system_prompt = ns.system_prompt + tool -%}\n        {%- if not loop.last -%}\n            {%- set ns.system_prompt = ns.system_prompt + \", \" -%}\n        {%- endif -%}\n    {%- endfor -%}\n    {%- set ns.system_prompt = ns.system_prompt + \"]\" -%}\n{%- endif -%}\n{%- if ns.system_prompt -%}\n    {{- \"<|im_start|>system\\n\" + ns.system_prompt + \"<|im_end|>\\n\" -}}\n{%- endif -%}\n{%- for message in messages -%}\n    {%- if message[\"role\"] == \"user\" -%}\n        {%- set ns.last_user_index = loop.index0 -%}\n    {%- endif -%}\n{%- endfor -%}\n{%- for message in messages -%}\n    {{- \"<|im_start|>\" + message.role + \"\\n\" -}}\n    {%- if message.role == \"assistant\" -%}\n        {%- generation -%}\n        {%- set keep_thinking = preserve_thinking or loop.index0 > ns.last_user_index -%}\n        {%- set thinking = message.thinking or message.reasoning or message.reasoning_content -%}\n        {%- set thinking = thinking if thinking is string else \"\" -%}\n        {%- if thinking and keep_thinking -%}\n            {{- \"<think>\" + thinking + \"</think>\" -}}\n        {%- endif -%}\n        {%- set _cfm_tag = \"CONTINUE_FINAL_MESSAGE_TAG \" -%}\n        {%- set _has_cfm = false -%}\n        {%- set content = \"\" -%}\n        {%- if message.get(\"content\") -%}\n            {%- set content = parse_content(message.content) -%}\n        {%- endif -%}\n        {%- if not keep_thinking and \"</think>\" in content -%}\n            {%- set content = content.split(\"</think>\")[-1] | trim -%}\n        {%- endif -%}\n        {%- if content.endswith(_cfm_tag) -%}\n            {%- set _has_cfm = true -%}\n            {%- set _trunc_len = (content | length) - (_cfm_tag | length) -%}\n            {%- set content = content[:_trunc_len] -%}\n        {%- endif -%}\n        {{- content -}}\n        {%- if message.tool_calls -%}\n            {{- render_tool_calls(message.tool_calls) -}}\n        {%- endif -%}\n        {%- if _has_cfm -%}\n            {{- _cfm_tag -}}\n        {%- endif -%}\n        {{- \"<|im_end|>\\n\" -}}\n        {%- endgeneration -%}\n    {%- else %}\n        {%- if message.get(\"content\") -%}\n            {{- parse_content(message[\"content\"]) -}}\n        {%- endif -%}\n        {{- \"<|im_end|>\\n\" -}}\n    {%- endif %}\n{%- endfor -%}\n{%- if add_generation_prompt -%}\n    {{- \"<|im_start|>assistant\\n<think>\" -}}\n{%- endif -%}\n",
+        "template_source": "gguf_chat_template",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "lfm2",
+          "families": [
+            "lfm2"
+          ],
+          "parameter_size": "2.7B",
+          "quantization_level": "Q4_K_M"
+        },
+        "model_info": {
+          "general.architecture": "lfm2",
+          "general.base_model.0.name": "LFM2.5 2.6B Base",
+          "general.base_model.0.organization": "LiquidAI",
+          "general.base_model.0.repo_url": "https://huggingface.co/LiquidAI/LFM2.5-2.6B-Base",
+          "general.base_model.count": 1,
+          "general.file_type": 15,
+          "general.languages": [
+            "ar",
+            "zh",
+            "en",
+            "fr",
+            "de",
+            "hi",
+            "id",
+            "it",
+            "ja",
+            "ko",
+            "pl",
+            "pt",
+            "ru",
+            "es",
+            "th",
+            "vi"
+          ],
+          "general.license": "other",
+          "general.license.link": "LICENSE",
+          "general.license.name": "lfm1.0",
+          "general.parameter_count": 2697198592,
+          "general.quantization_version": 2,
+          "general.sampling.temp": 0.1,
+          "general.sampling.top_k": 50,
+          "general.size_label": "2.7B",
+          "general.tags": [
+            "liquid",
+            "lfm2.5",
+            "edge",
+            "text-generation"
+          ],
+          "general.type": "model",
+          "lfm2.attention.head_count": 32,
+          "lfm2.attention.head_count_kv": [
+            0,
+            0,
+            8,
+            0,
+            0,
+            8,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            8,
+            0,
+            0,
+            8,
+            0,
+            0
+          ],
+          "lfm2.attention.layer_norm_rms_epsilon": 0.00001,
+          "lfm2.block_count": 30,
+          "lfm2.context_length": 131072,
+          "lfm2.embedding_length": 2048,
+          "lfm2.feed_forward_length": 10752,
+          "lfm2.rope.freq_base": 10000000,
+          "lfm2.shortconv.l_cache": 3,
+          "lfm2.vocab_size": 128000,
+          "tokenizer.ggml.bos_token_id": 124894,
+          "tokenizer.ggml.eos_token_id": 124900,
+          "tokenizer.ggml.merges": [],
+          "tokenizer.ggml.model": "gpt2",
+          "tokenizer.ggml.padding_token_id": 124893,
+          "tokenizer.ggml.pre": "lfm2",
+          "tokenizer.ggml.token_type": [],
+          "tokenizer.ggml.tokens": []
+        },
+        "capabilities": [
+          "tools",
+          "thinking",
+          "completion"
+        ],
+        "modified_at": "2026-11-01T21:32:29.2775081-08:00"
+      },
+      "cloudDisabled": true,
+      "noprune": true,
+      "modelsPulled": 0,
+      "paidCalls": 0,
+      "journeys": [
+        {
+          "mode": "invalid-policy",
+          "window": 4096,
+          "elapsedMs": 5,
+          "inferenceCalls": 0,
+          "toolEffects": 0,
+          "thrown": "InstructionReadError: Could not read instructions at C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-stabilize2-project-rxBG2M\\AGENTS.md (ERR_ENCODING_INVALID_ENCODED_DATA). Repair this source and retry; the run has not started.",
+          "requestBudgetEvents": []
+        },
+        {
+          "mode": "oversize",
+          "window": 4096,
+          "elapsedMs": 70,
+          "inferenceCalls": 0,
+          "toolEffects": 0,
+          "result": {
+            "finishReason": "error",
+            "iterations": 0,
+            "toolCalls": 0,
+            "llmCalls": 0,
+            "finalText": "",
+            "error": "Context window is full: estimated input 52374, reply reserve 1024, framing reserve 184, window 4096. Reduce optional context or select a supported larger window or model and retry; mandatory policy, history and tool contracts were retained.",
+            "requestBudget": {
+              "version": 1,
+              "contextWindowTokens": 4096,
+              "contextSource": "configured",
+              "estimatedInputTokens": 52374,
+              "reservedOutputTokens": 1024,
+              "framingReserveTokens": 184,
+              "totalReservedTokens": 53582,
+              "serializedRequestBytes": 209495,
+              "serializedMessagesBytes": 206232,
+              "serializedNativeToolsBytes": 3104,
+              "accuracy": "estimated",
+              "fits": false,
+              "requestSha256": "1f9ef0a8a5541e1b16a397dd2a77d831765c6097c277ea90f9e85f45b229fb5d",
+              "inputIdentities": {
+                "policySha256": "04ad8f2621e7d26314d0288f1493f643f8003cfbd7f75e4d42b481c77f741312",
+                "skillSha256": "1a6085fd1d1673558a9a6c00df4bc95e14483045e475bdbc443e9e79a29849cb",
+                "memorySha256": "1a17fd2f2c49ccae508f8f832b816599906a375acd9a6a817144cca92ac43619",
+                "historySha256": "4ee069fbd531eb87c40de4cf39b8c30336b479dabe87df24f5793c77c719e607",
+                "toolContractsSha256": "9c3a3d7c735a6b40facec1e48db4695cf149ea1dbe27daf5d3b37216e7788235"
+              }
+            }
+          },
+          "requestBudgetEvents": [
+            {
+              "kind": "requestBudget",
+              "budget": {
+                "version": 1,
+                "contextWindowTokens": 4096,
+                "contextSource": "configured",
+                "estimatedInputTokens": 52374,
+                "reservedOutputTokens": 1024,
+                "framingReserveTokens": 184,
+                "totalReservedTokens": 53582,
+                "serializedRequestBytes": 209495,
+                "serializedMessagesBytes": 206232,
+                "serializedNativeToolsBytes": 3104,
+                "accuracy": "estimated",
+                "fits": false,
+                "requestSha256": "1f9ef0a8a5541e1b16a397dd2a77d831765c6097c277ea90f9e85f45b229fb5d",
+                "inputIdentities": {
+                  "policySha256": "04ad8f2621e7d26314d0288f1493f643f8003cfbd7f75e4d42b481c77f741312",
+                  "skillSha256": "1a6085fd1d1673558a9a6c00df4bc95e14483045e475bdbc443e9e79a29849cb",
+                  "memorySha256": "1a17fd2f2c49ccae508f8f832b816599906a375acd9a6a817144cca92ac43619",
+                  "historySha256": "4ee069fbd531eb87c40de4cf39b8c30336b479dabe87df24f5793c77c719e607",
+                  "toolContractsSha256": "9c3a3d7c735a6b40facec1e48db4695cf149ea1dbe27daf5d3b37216e7788235"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "mode": "recovery4k",
+          "window": 4096,
+          "elapsedMs": 20266,
+          "inferenceCalls": 1,
+          "toolEffects": 0,
+          "result": {
+            "finishReason": "done",
+            "iterations": 1,
+            "toolCalls": 0,
+            "llmCalls": 1,
+            "finalText": "BUDGET_OK",
+            "requestBudget": {
+              "version": 1,
+              "contextWindowTokens": 4096,
+              "contextSource": "configured",
+              "estimatedInputTokens": 2374,
+              "reservedOutputTokens": 1024,
+              "framingReserveTokens": 184,
+              "totalReservedTokens": 3582,
+              "serializedRequestBytes": 9495,
+              "serializedMessagesBytes": 6232,
+              "serializedNativeToolsBytes": 3104,
+              "accuracy": "estimated",
+              "fits": true,
+              "requestSha256": "bf72eadd01cb9985a78d862cffa18beabbb5229957e81d40c68c0ed093dd4097",
+              "inputIdentities": {
+                "policySha256": "04ad8f2621e7d26314d0288f1493f643f8003cfbd7f75e4d42b481c77f741312",
+                "skillSha256": "1a6085fd1d1673558a9a6c00df4bc95e14483045e475bdbc443e9e79a29849cb",
+                "memorySha256": "1a17fd2f2c49ccae508f8f832b816599906a375acd9a6a817144cca92ac43619",
+                "historySha256": "4ee069fbd531eb87c40de4cf39b8c30336b479dabe87df24f5793c77c719e607",
+                "toolContractsSha256": "9c3a3d7c735a6b40facec1e48db4695cf149ea1dbe27daf5d3b37216e7788235"
+              }
+            }
+          },
+          "requestBudgetEvents": [
+            {
+              "kind": "requestBudget",
+              "budget": {
+                "version": 1,
+                "contextWindowTokens": 4096,
+                "contextSource": "configured",
+                "estimatedInputTokens": 2374,
+                "reservedOutputTokens": 1024,
+                "framingReserveTokens": 184,
+                "totalReservedTokens": 3582,
+                "serializedRequestBytes": 9495,
+                "serializedMessagesBytes": 6232,
+                "serializedNativeToolsBytes": 3104,
+                "accuracy": "estimated",
+                "fits": true,
+                "requestSha256": "bf72eadd01cb9985a78d862cffa18beabbb5229957e81d40c68c0ed093dd4097",
+                "inputIdentities": {
+                  "policySha256": "04ad8f2621e7d26314d0288f1493f643f8003cfbd7f75e4d42b481c77f741312",
+                  "skillSha256": "1a6085fd1d1673558a9a6c00df4bc95e14483045e475bdbc443e9e79a29849cb",
+                  "memorySha256": "1a17fd2f2c49ccae508f8f832b816599906a375acd9a6a817144cca92ac43619",
+                  "historySha256": "4ee069fbd531eb87c40de4cf39b8c30336b479dabe87df24f5793c77c719e607",
+                  "toolContractsSha256": "9c3a3d7c735a6b40facec1e48db4695cf149ea1dbe27daf5d3b37216e7788235"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "mode": "recovery8k",
+          "window": 8192,
+          "elapsedMs": 18075,
+          "inferenceCalls": 1,
+          "toolEffects": 0,
+          "result": {
+            "finishReason": "done",
+            "iterations": 1,
+            "toolCalls": 0,
+            "llmCalls": 1,
+            "finalText": "BUDGET_OK",
+            "requestBudget": {
+              "version": 1,
+              "contextWindowTokens": 8192,
+              "contextSource": "configured",
+              "estimatedInputTokens": 2374,
+              "reservedOutputTokens": 1024,
+              "framingReserveTokens": 184,
+              "totalReservedTokens": 3582,
+              "serializedRequestBytes": 9495,
+              "serializedMessagesBytes": 6232,
+              "serializedNativeToolsBytes": 3104,
+              "accuracy": "estimated",
+              "fits": true,
+              "requestSha256": "469c01ab5e69d814cfe72744648ddffb12dd6762734ac3a9d6906d992e510e43",
+              "inputIdentities": {
+                "policySha256": "04ad8f2621e7d26314d0288f1493f643f8003cfbd7f75e4d42b481c77f741312",
+                "skillSha256": "1a6085fd1d1673558a9a6c00df4bc95e14483045e475bdbc443e9e79a29849cb",
+                "memorySha256": "1a17fd2f2c49ccae508f8f832b816599906a375acd9a6a817144cca92ac43619",
+                "historySha256": "4ee069fbd531eb87c40de4cf39b8c30336b479dabe87df24f5793c77c719e607",
+                "toolContractsSha256": "9c3a3d7c735a6b40facec1e48db4695cf149ea1dbe27daf5d3b37216e7788235"
+              }
+            }
+          },
+          "requestBudgetEvents": [
+            {
+              "kind": "requestBudget",
+              "budget": {
+                "version": 1,
+                "contextWindowTokens": 8192,
+                "contextSource": "configured",
+                "estimatedInputTokens": 2374,
+                "reservedOutputTokens": 1024,
+                "framingReserveTokens": 184,
+                "totalReservedTokens": 3582,
+                "serializedRequestBytes": 9495,
+                "serializedMessagesBytes": 6232,
+                "serializedNativeToolsBytes": 3104,
+                "accuracy": "estimated",
+                "fits": true,
+                "requestSha256": "469c01ab5e69d814cfe72744648ddffb12dd6762734ac3a9d6906d992e510e43",
+                "inputIdentities": {
+                  "policySha256": "04ad8f2621e7d26314d0288f1493f643f8003cfbd7f75e4d42b481c77f741312",
+                  "skillSha256": "1a6085fd1d1673558a9a6c00df4bc95e14483045e475bdbc443e9e79a29849cb",
+                  "memorySha256": "1a17fd2f2c49ccae508f8f832b816599906a375acd9a6a817144cca92ac43619",
+                  "historySha256": "4ee069fbd531eb87c40de4cf39b8c30336b479dabe87df24f5793c77c719e607",
+                  "toolContractsSha256": "9c3a3d7c735a6b40facec1e48db4695cf149ea1dbe27daf5d3b37216e7788235"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dispatches": [
+        {
+          "options": {
+            "num_gpu": 0,
+            "num_ctx": 4096,
+            "temperature": 0,
+            "num_predict": 1024
+          },
+          "nativeTools": 10,
+          "canaries": [
+            {
+              "canary": "USER_POLICY_CANARY",
+              "present": true
+            },
+            {
+              "canary": "PROJECT_POLICY_CANARY",
+              "present": true
+            },
+            {
+              "canary": "SECOND_ROOT_CANARY",
+              "present": true
+            },
+            {
+              "canary": "RULE_CANARY",
+              "present": true
+            },
+            {
+              "canary": "SKILL_CANARY",
+              "present": true
+            },
+            {
+              "canary": "MEMORY_CANARY",
+              "present": true
+            },
+            {
+              "canary": "HISTORY_CANARY",
+              "present": true
+            }
+          ],
+          "wireSha256": "bf72eadd01cb9985a78d862cffa18beabbb5229957e81d40c68c0ed093dd4097"
+        },
+        {
+          "options": {
+            "num_gpu": 0,
+            "num_ctx": 8192,
+            "temperature": 0,
+            "num_predict": 1024
+          },
+          "nativeTools": 10,
+          "canaries": [
+            {
+              "canary": "USER_POLICY_CANARY",
+              "present": true
+            },
+            {
+              "canary": "PROJECT_POLICY_CANARY",
+              "present": true
+            },
+            {
+              "canary": "SECOND_ROOT_CANARY",
+              "present": true
+            },
+            {
+              "canary": "RULE_CANARY",
+              "present": true
+            },
+            {
+              "canary": "SKILL_CANARY",
+              "present": true
+            },
+            {
+              "canary": "MEMORY_CANARY",
+              "present": true
+            },
+            {
+              "canary": "HISTORY_CANARY",
+              "present": true
+            }
+          ],
+          "wireSha256": "469c01ab5e69d814cfe72744648ddffb12dd6762734ac3a9d6906d992e510e43"
+        }
+      ],
+      "providerCounts": [
+        {
+          "prompt": 2347,
+          "output": 62,
+          "doneReason": "stop"
+        },
+        {
+          "prompt": 2347,
+          "output": 52,
+          "doneReason": "stop"
+        }
+      ],
+      "teardown": "Launcher unloaded only the selected LFM model and stopped only its own Ollama child; no previous listener was present."
+    },
+    "codingRpc": {
+      "deltasBeforeFinalResponse": true,
+      "frameCount": 10,
+      "orderedSequence": true,
+      "terminalCount": 1,
+      "firstWriteApprovedAndObserved": true,
+      "secondWritePrevented": true,
+      "lateApprovalRejected": true,
+      "approvedRequestReplayRejected": true,
+      "explicitDenialObserved": true,
+      "deniedRequestReplayRejected": true,
+      "denialHadZeroWrites": true,
+      "persistedTurns": 1,
+      "persistedStatus": "interrupted",
+      "providerCalls": 4
+    },
+    "firstResponse": [
+      {
+        "mode": "near-final",
+        "finishReason": "error",
+        "llmCalls": 1,
+        "toolCalls": 0,
+        "fileExists": false,
+        "approvals": 0,
+        "error": "Prompt integrity could not be verified: returned prompt counters are near capacity or exceed the complete request budget; truncation is possible. No answer or tool calls were accepted. Reduce optional context or select a supported larger window and retry."
+      },
+      {
+        "mode": "near-native",
+        "finishReason": "error",
+        "llmCalls": 1,
+        "toolCalls": 0,
+        "fileExists": false,
+        "approvals": 0,
+        "error": "Prompt integrity could not be verified: returned prompt counters are near capacity or exceed the complete request budget; truncation is possible. No answer or tool calls were accepted. Reduce optional context or select a supported larger window and retry."
+      },
+      {
+        "mode": "length",
+        "finishReason": "error",
+        "llmCalls": 1,
+        "toolCalls": 0,
+        "fileExists": false,
+        "approvals": 0,
+        "error": "The model reached the reply limit of 1024 tokens before finishing, so this incomplete reply and any tool calls in it were not accepted. Raise the reply-token limit (reasoning models spend part of it thinking) or use a shorter task, then retry."
+      },
+      {
+        "mode": "missing",
+        "finishReason": "error",
+        "llmCalls": 1,
+        "toolCalls": 0,
+        "fileExists": false,
+        "approvals": 0,
+        "error": "Prompt integrity could not be verified: prompt counters are missing and the complete serialized request exceeds the conservative byte bound. No answer or tool calls were accepted. Reduce optional context or select a supported larger window and retry."
+      },
+      {
+        "mode": "valid",
+        "finishReason": "done",
+        "llmCalls": 2,
+        "toolCalls": 1,
+        "fileExists": true,
+        "approvals": 1
+      }
+    ]
+  },
+  "functionalExercises": [
+    {
+      "boundary": "Current compiled production sidecar stdin/stdout RPC and guarded file handler",
+      "observed": "Approved first write; prevented second write on cancellation; rejected late and replayed grants; explicit denial with zero additional writes; one interrupted turn persisted.",
+      "provider": "Controlled loopback protocol server, no model inference."
+    },
+    {
+      "boundary": "Current compiled HeadlessAgentSession, Ollama HTTP client and default guarded tools",
+      "observed": "Near-capacity final/native, reply-length and missing-counter responses refused before effects; fitting recovery wrote once after one approval.",
+      "provider": "Controlled loopback protocol server."
+    },
+    {
+      "boundary": "Real local Ollama 0.40.13 and existing imported LFM weights through current-source project enrichment and all default tool schemas",
+      "observed": "Invalid policy and oversize each zero inference/tool effects; repaired 4K and 8K each one inference, zero tools and BUDGET_OK; policy, rules, skill, memory and history canaries retained.",
+      "provider": "CPU local inference only; imported tag and original digest recorded."
+    },
+    {
+      "boundary": "Rendered native/browser UI and installed candidate",
+      "status": "NOT COVERED",
+      "reason": "Native pipe and browser access host unavailable at T012; no screenshot, geometry, display or installed acceptance claim."
+    }
+  ],
+  "receipts": {
+    "v217-t013-live-receipt.json": {
+      "path": "C:/Users/bdour/AppData/Local/Temp/v217-t013-live-receipt.json",
+      "sha256": "514146468456958f7c2459f55670bf4fa4737f97f5817b9e677d5d3ae2c59707"
+    },
+    "v217-t013-runtime-receipt.json": {
+      "path": "C:/Users/bdour/AppData/Local/Temp/v217-t013-runtime-receipt.json",
+      "sha256": "a32e3d06e14d1778367aa2785bf64470c222cf62e826f4a319a323925c7e7125"
+    },
+    "v217-t013-rpc-exit-receipt.json": {
+      "path": "C:/Users/bdour/AppData/Local/Temp/v217-t013-rpc-exit-receipt.json",
+      "sha256": "ca00f67eca3f6365c72a7bd8ec36a78c50e5ead9d27ea5528eb2256906460739"
+    },
+    "v217-t013-integrity-receipt.json": {
+      "path": "C:/Users/bdour/AppData/Local/Temp/v217-t013-integrity-receipt.json",
+      "sha256": "d7ca33a491a875369e1d5c9290e3779969dc774d93a7efd291b44f0600b1baf7"
+    },
+    "v217-t013-docs-inventory.ndjson": {
+      "path": "C:/Users/bdour/AppData/Local/Temp/v217-t013-docs-inventory.ndjson",
+      "sha256": "82b8ca0e9c04d887c66e7c978e89f7526ba601a922a31a0b3d69a5410b22e6da"
+    }
+  },
+  "ciImpact": {
+    "workflowEdits": 0,
+    "remoteRunsStarted": 0,
+    "existingDiscovery": "Root tests/unit and tests/integration; desktop tests and sidecar source tests; existing root/desktop coverage commands discover the added controls.",
+    "dependencies": "Pinned QuickJS core and release-only WASM 0.32.0 plus its FFI types use the existing npm lock/install path; no model or inference-runtime dependency added.",
+    "optimization": "Existing concurrency cancellation, npm/cargo caching and shell path filters observed. Shell expensive OS matrix stays main/manual only. Canonical profile reconciliation remains final-phase work."
+  },
+  "phaseSequence": {
+    "gitignore": "Existing private-work and dist patterns cover all probes/bundles; zero new patterns.",
+    "testReview": "Full suites followed by fresh full unchanged-threshold coverage suites; meaningful process/API/SQLite/child controls retained.",
+    "knownGaps": "388 OPEN / 1 resolved across 389 original/native records retained. Construction does not close requirement predicates. Lower whole-file coverage is disclosed above; no broad unrelated test rewrites or thresholds lowered.",
+    "docsAudit": "Scoped helper inventory: 35 prior records; new phase evidence/history added as active Cat 4. No moves/deletes. Canonical layout check passed; complete living/archive link qualification stays T124/T128.",
+    "devlog": "Explicit user exclusion honored: no edit, stage, restore or baseline acceptance of docs/DEVLOG.md.",
+    "history": "docs/releases/v2/v2.17/development/history/v2.17.0-phase2.md",
+    "commit": "One local phase-2 commit after attribution and named-path review; the resulting Git commit is the commit evidence. No non-final remote publication."
+  },
+  "retainedFindings": [
+    "Windows sandbox reports partial confinement honestly; T007 does not claim kernel filesystem/network isolation.",
+    "HeadlessAgentDriver still has undefined inbound classifier; its status remains explicit.",
+    "Panel provenance producer and OCR are separate tasks.",
+    "VS Code installed reply-limit qualification remains T118; optimizer approved-tool composition remains T105; copied explore-policy wrappers are not proof.",
+    "T012 real child cancellation rejection reports error rather than a false stopped state.",
+    "The initial temporary RPC-probe generator failed shell quoting before any product execution; file-based generator then passed.",
+    "Attribution version drift was repaired with the official worktree-only installer, retaining existing hook chain; no global hooks or keys changed."
+  ],
+  "scope": {
+    "paidInference": 0,
+    "newModelsOrAdmissions": 0,
+    "defaultsChanged": 0,
+    "globalHooksOrKeysChanged": 0,
+    "remotePublication": 0,
+    "signedArtifactsEdited": 0,
+    "devlogTouched": false,
+    "inferenceRuntimeSettingsAdded": 0,
+    "configurationNote": "T006 exposes the existing explore-policy controls through the extension manifest; no new inference-runtime setting or default was introduced."
+  }
+}

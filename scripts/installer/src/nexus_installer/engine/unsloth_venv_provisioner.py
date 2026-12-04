@@ -170,7 +170,11 @@ class UnslothVenvProvisioner:
                 log(err, "error")
                 self._write_state({"status": "failed", "error": err})
                 return False
-        argv = ["uv", "pip", "install", "--python", str(py), *args]
+        argv = [
+            "uv", "pip", "install", "--python", str(py), "--torch-backend=auto",
+            "--reinstall-package", "torch", "--reinstall-package", "torchvision",
+            "--reinstall-package", "torchaudio", *args,
+        ]
         if argv_is_forbidden(argv, pins):
             self._write_state(
                 {"status": "failed", "error": "refusing AGPL studio/cli extra"}
@@ -183,6 +187,11 @@ class UnslothVenvProvisioner:
             log(err, "error")
             self._write_state({"status": "failed", "error": err})
             return False
+        ready, message = self.preflight()
+        if not ready:
+            log(message, "error")
+            self._write_state({"status": "failed", "error": message})
+            return False
         self._write_state({"status": "ready", "packages": args})
         log("Unsloth Core venv ready.", "info")
         return True
@@ -191,7 +200,18 @@ class UnslothVenvProvisioner:
         py = venv_python(venv_dir(self.root))
         if not py.exists():
             return False, "tuning venv python is missing; re-provision from Settings."
-        result = self._runner([str(py), "-c", "import unsloth; print('ok')"])
+        smoke = (
+            "import importlib.metadata as metadata,json,sys; "
+            "pins=json.loads(sys.argv[1]); "
+            "assert all(metadata.version(p['name']) == p['version'] for p in pins), "
+            "'training-runtime-pin-mismatch'; import torch; "
+            "assert torch.cuda.is_available(), 'training-accelerator-unavailable'; "
+            "probe=torch.ones(1,device='cuda'); probe.add_(1); "
+            "torch.cuda.synchronize(); import unsloth; print('ok')"
+        )
+        result = self._runner([
+            str(py), "-c", smoke, json.dumps(load_pins()["provisioned"]),
+        ])
         if result.returncode != 0:
             return False, (
                 result.stderr or result.stdout or "import unsloth failed"

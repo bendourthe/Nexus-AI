@@ -1,0 +1,23 @@
+{
+ "query": "marlin-tundra-8823",
+ "at": "2026-11-29T06:32:17.663Z",
+ "result": {
+  "empty": null,
+  "chatError": null,
+  "memoryError": null,
+  "groups": {
+   "messages": [
+    {
+     "id": "top-bar-message-23466b55-153d-4a1e-8bf3-cabab748e400-1795930845064-user",
+     "text": "Remember the codeword marlin-tundra-8823 for this test. Reply with exactly: OK1. - in Codeword Verification Test"
+    }
+   ],
+   "memories": [
+    {
+     "id": "top-bar-memory-b077d288-72cc-4cf6-a289-fac8e87828b5",
+     "text": "User: Remember the codeword marlin-tundra-8823 for this test. Reply with exactly: OK1. Assistant: OK1"
+    }
+   ]
+  }
+ }
+}

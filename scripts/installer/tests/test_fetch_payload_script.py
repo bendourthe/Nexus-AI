@@ -61,3 +61,67 @@ def test_filename_for() -> None:
     mod = _load_module()
     assert mod.filename_for("https://example.com/a/b.tar.gz", "fallback") == "b.tar.gz"
     assert mod.filename_for("", "fallback") == "fallback"
+
+
+def test_required_pins_never_take_the_placeholder_skip(tmp_path) -> None:
+    """v2.17.0 T047 (DF-191): a zero pin for Ollama or the Hub is a build error."""
+    mod = _load_module()
+    for name in ("ollama", "nexus_hub"):
+        asset = mod.PinnedAsset(
+            name=name, url="https://example.invalid/x", sha256="0" * 64
+        )
+        with pytest.raises(RuntimeError, match="placeholder sha256"):
+            mod.download(asset, tmp_path / name)
+
+
+def test_every_placeholder_is_refused_before_download(tmp_path, monkeypatch) -> None:
+    """v2.17.0 T088 (DF-190): no asset is fetched without a real pin."""
+    mod = _load_module()
+    opened: list[str] = []
+    monkeypatch.setattr(
+        mod.urlrequest, "urlopen", lambda url, timeout: opened.append(url)
+    )
+    for name in ("python", "cuda_runtime", "ffmpeg", "wheel:torch", "sana_1_6b_1024"):
+        asset = mod.PinnedAsset(
+            name=name, url="https://example.invalid/x", sha256="0" * 64
+        )
+        with pytest.raises(RuntimeError, match="placeholder sha256"):
+            mod.download(asset, tmp_path / name)
+    assert opened == []
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_mismatched_download_is_deleted_and_fails(tmp_path, monkeypatch) -> None:
+    mod = _load_module()
+
+    class _Body:
+        def __init__(self) -> None:
+            self._chunks = [b"not the pinned bytes", b""]
+
+        def read(self, _n: int) -> bytes:
+            return self._chunks.pop(0)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_exc) -> None:
+            return None
+
+    monkeypatch.setattr(mod.urlrequest, "urlopen", lambda url, timeout: _Body())
+    asset = mod.PinnedAsset(
+        name="node", url="https://example.invalid/node.zip", sha256="a" * 64
+    )
+    dest = tmp_path / "node" / "node.zip"
+    with pytest.raises(RuntimeError, match="hash mismatch"):
+        mod.download(asset, dest)
+    assert not dest.exists()
+
+
+def test_repository_ollama_pins_are_real() -> None:
+    mod = _load_module()
+    lock = mod.load_lockfile(
+        Path(__file__).resolve().parents[1] / "build" / "versions.lock.json"
+    )
+    for platform in ("win-x64", "mac-arm64", "linux-x64"):
+        sha = lock["platforms"][platform]["ollama"]["sha256"]
+        assert len(sha) == 64 and sha != "0" * 64, platform

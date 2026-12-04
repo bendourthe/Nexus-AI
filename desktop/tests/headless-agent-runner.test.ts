@@ -46,9 +46,12 @@ function scriptedLlm(responses: string[]): LLMClient {
     async listModels() {
       return [];
     },
+    async inspectContextWindow(model) {
+      return { model, loadedContextTokens: 8_192, maximumContextTokens: 32_768, configuredContextTokens: null };
+    },
     async *streamChat() {
       const text = responses[i++] ?? "Done.";
-      yield { message: { role: "assistant", content: text }, done: true };
+      yield { message: { role: "assistant", content: text }, done: true, prompt_eval_count: 1_000 };
     },
   };
 }
@@ -62,6 +65,7 @@ describe("createHeadlessAgentRunner", () => {
   });
   it("maps a real agent turn onto the CodingSessionEvent IPC union, scoped to the session workspace", async () => {
     const runner = createHeadlessAgentRunner({
+      confirm: async () => true,
       llm: scriptedLlm([
         toolCall("write_file", { path: "note.txt", content: "hello" }),
         "Wrote it. Done.",
@@ -94,6 +98,22 @@ describe("createHeadlessAgentRunner", () => {
     expect(await fsp.readFile(path.join(workspace, "note.txt"), "utf8")).toBe("hello");
   });
 
+  it("forwards the model's thinking as reasoning_delta, apart from the reply (v2.17.0 DF-292)", async () => {
+    const thinking: LLMClient = {
+      ...scriptedLlm([]),
+      async *streamChat() {
+        yield { message: { role: "assistant", content: "", thinking: "The user greets me." }, done: false };
+        yield { message: { role: "assistant", content: "Hello! I'm Nexus." }, done: true, prompt_eval_count: 1_000 };
+      },
+    };
+    const runner = createHeadlessAgentRunner({ llm: thinking, tools: [], workspace });
+    const events = await runner({ sessionId: "think", message: "Hi", model: requireModel("gemma4:e4b") });
+    expect(events).toContainEqual({ kind: "reasoning_delta", text: "The user greets me." });
+    const reply = events.filter((e) => e.kind === "token").map((e) => ("text" in e ? e.text : "")).join("");
+    expect(reply).toBe("Hello! I'm Nexus.");
+    expect(events.at(-1)).toEqual({ kind: "done", finishReason: "done" });
+  });
+
   it("never throws -- an LLM failure ends with a done event", async () => {
     const failing: LLMClient = {
       async checkHealth() {
@@ -103,7 +123,10 @@ describe("createHeadlessAgentRunner", () => {
         return [];
       },
       // eslint-disable-next-line require-yield
-      async *streamChat() {
+      async inspectContextWindow(model) {
+      return { model, loadedContextTokens: 8_192, maximumContextTokens: 32_768, configuredContextTokens: null };
+    },
+    async *streamChat() {
         throw new Error(`stream down at /private/workspace/secret.txt ghp_${"a".repeat(36)}`);
       },
     };

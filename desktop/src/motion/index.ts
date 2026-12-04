@@ -5,6 +5,7 @@ export {
   subscribePrefersReducedMotion,
 } from "./reducedMotion";
 export { useReducedMotion } from "./useReducedMotion";
+export { MOTION_FPS, createFrameLimiter, isWindowHidden, subscribeWindowHidden, type FrameLimiter } from "./windowVisibility";
 export {
   MotionActivityProvider,
   MotionSurface,

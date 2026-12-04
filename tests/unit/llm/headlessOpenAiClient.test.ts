@@ -77,6 +77,21 @@ describe("createHeadlessOpenAiClient", () => {
     expect(chunks).toEqual(["done-ish", ""]);
   });
 
+  it("carries finish_reason length onto the terminal chunk as done_reason", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => sseResponse([
+        delta("partial"),
+        `data: ${JSON.stringify({ choices: [{ delta: {}, finish_reason: "length" }] })}`,
+        "data: [DONE]",
+      ])),
+    );
+    const client = createHeadlessOpenAiClient({ baseUrl: "http://127.0.0.1:1234" });
+    const chunks: LLMStreamChunk[] = [];
+    for await (const chunk of client.streamChat({ model: "m", messages: [], stream: true })) chunks.push(chunk);
+    expect(chunks.at(-1)).toMatchObject({ done: true, done_reason: "length" });
+  });
+
   it("ignores a malformed frame instead of aborting the stream", async () => {
     vi.stubGlobal(
       "fetch",
@@ -98,7 +113,7 @@ describe("createHeadlessOpenAiClient", () => {
       model: "m",
       messages: [],
       stream: true,
-      options: { temperature: 0.5, top_p: 0.8, top_k: 40, num_ctx: 512 },
+      options: { temperature: 0.5, top_p: 0.8, top_k: 40, num_ctx: 8_192, num_predict: 512 },
     })) {
       // drain
     }

@@ -46,6 +46,7 @@ _MIN_WRITE_INTERVAL_S = 0.5
 #: InstallerState attributes snapshotted so a cross-process Complete view can be
 #: rebuilt after a background-completed install (the process that ran it exited).
 _RESULT_FIELDS = (
+    "skip_models",
     "ollama_installed",
     "ollama_url",
     "python_path",
@@ -91,6 +92,17 @@ def apply_resume_to_installer_state(
     state and marks the already-satisfied steps as completed, which the engine
     reads (via ``completed_steps``) to skip them without re-execution (T704).
     """
+    skipped = install_state.results.get(
+        "skip_models",
+        not install_state.models and "model" not in install_state.components,
+    )
+    if not isinstance(skipped, bool):
+        raise ValueError(
+            "Invalid skip-models choice; restore installer state before resuming."
+        )
+    installer_state.skip_models = skipped
+    if skipped:
+        installer_state.selected_model = ""
     installer_state.components_to_install = list(install_state.components)
     installer_state.selected_model_ids = list(install_state.models.keys())
     installer_state.completed_steps = list(plan.completed_steps)
@@ -120,6 +132,7 @@ class StateRecorder:
                 step: STEP_PENDING for step in installer_state.components_to_install
             },
             models={mid: ModelState(model_id=mid) for mid in model_ids},
+            results=snapshot_results(installer_state),
             log_path=self._log_path,
             started_at=state_store.utc_now(),
         )

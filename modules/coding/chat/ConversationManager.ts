@@ -1,7 +1,7 @@
 import * as vscode from "vscode";
 import { randomUUID } from "crypto";
 import type { Message, Role } from "./types.js";
-import type { ChatHistoryStore } from "../../../src/storage/ChatHistoryStore.js";
+import type { ChatHistoryStore } from "../storage/ChatHistoryStore.js";
 import { stripLeadingThinkBlocks } from "../llm/Gemma4Parser.js";
 import { createReasoningSplitter } from "../../../core/chat/speakable.js";
 import type { LLMToolCall } from "../llm/types.js";
@@ -241,7 +241,10 @@ export class ConversationManager {
     }
 
     this._sessionId = sessionId;
-    this._titleSet = true;
+    // v2.17.0 T138: a session is titled by its first user message. A restored
+    // tab bound to a still-empty session must title it on the first message;
+    // before, it stayed "New conversation" and its header "New Session".
+    this._titleSet = session.messages.some((msg) => msg.role === "user");
 
     this._onDidChange.fire(this.getHistory());
     return true;

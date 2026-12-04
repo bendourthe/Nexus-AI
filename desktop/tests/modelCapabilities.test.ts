@@ -7,6 +7,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { capVideoFrames } from "../../core/chat/visualBudget";
 import {
   allowedDurations,
   capabilitiesFor,
@@ -256,69 +257,31 @@ describe("capability map agrees with its sources", () => {
     expect(unmapped.map((m) => m.id)).toEqual([]);
   });
 
-  /**
-   * Catalog entries whose `visualTokenBudget` is INTERNALLY INCONSISTENT and
-   * therefore cannot be enforced.
-   *
-   * Both declare `maxVideoFrames: 8` with `maxVideoSeconds: 8`, i.e. one frame
-   * per second, which is not a video. The two Wan entries are coherent by
-   * contrast (121 frames / 5 s is 24 fps; 81 / 5 is 16 fps), so the field is
-   * meaningful where it was filled in properly and a placeholder here. The
-   * capability map keeps conservative hand-set values for these two.
-   *
-   * This is an allowlist, not a skip: if the catalog is corrected, the guard
-   * below fails and tells us to delete the entry rather than letting a real
-   * budget go unenforced.
-   */
-  const INCOHERENT_FRAME_BUDGETS = new Set([
-    "longcat-video-avatar-1.5",
-    "sana-video-2b-720p",
-  ]);
-
-  function budgetIsCoherent(frames: number, seconds: number): boolean {
-    // A real clip runs at 8 fps or better.
-    return frames / Math.max(1, seconds) >= 8;
-  }
-
-  it("flags a catalog frame budget that is not internally coherent", () => {
-    const incoherent = mediaModels
-      .filter((m) => m.type === "video")
-      .filter((m) => {
-        const frames = m.visualTokenBudget?.["maxVideoFrames"];
-        const seconds = m.visualTokenBudget?.["maxVideoSeconds"];
-        if (typeof frames !== "number" || typeof seconds !== "number") return false;
-        return !budgetIsCoherent(frames, seconds);
-      })
-      .map((m) => m.id);
-    // Fails when the catalog is fixed (delete the id) or when a NEW model
-    // arrives with the same placeholder (investigate, then add it knowingly).
-    expect(new Set(incoherent)).toEqual(INCOHERENT_FRAME_BUDGETS);
-  });
-
-  it("never advertises more frames than a coherent catalog budget", () => {
+  it("samples Chat input frames independently of generation frame limits", () => {
     for (const model of mediaModels) {
       if (model.type !== "video") continue;
-      if (INCOHERENT_FRAME_BUDGETS.has(model.id)) continue;
       const budget = model.visualTokenBudget?.["maxVideoFrames"];
       if (typeof budget !== "number") continue;
       const caps = videoCapabilitiesFor(model.id);
-      expect(caps.maxFrames, `${model.id} maxFrames`).toBeLessThanOrEqual(budget);
+      const sampled = capVideoFrames(caps.maxFrames, {
+        maxImages: 1, maxPixels: 1024 * 1024,
+        maxVideoFrames: budget, maxVideoSeconds: 8,
+      });
+      expect(sampled.keep).toBe(Math.min(caps.maxFrames, budget));
+      if (caps.maxFrames > budget) expect(sampled.notice).toContain("Sampled");
     }
   });
 
-  it("keeps each SEGMENT inside the catalog's own seconds budget", () => {
-    // The offered duration may exceed the budget, because it is a chain. The
-    // per-pass segment may not -- that is the number the checkpoint renders.
+  it("keeps each segment inside its local generation seconds and frame limits", () => {
     for (const model of mediaModels) {
       if (model.type !== "video") continue;
-      const budget = model.visualTokenBudget?.["maxVideoSeconds"];
-      if (typeof budget !== "number") continue;
       const caps = videoCapabilitiesFor(model.id);
       for (const fps of caps.fps) {
         expect(
           nativeClipSeconds(caps, fps),
           `${model.id} segment at ${fps} fps`,
-        ).toBeLessThanOrEqual(budget);
+        ).toBeLessThanOrEqual(caps.maxClipSeconds);
+        expect(nativeClipSeconds(caps, fps) * fps).toBeLessThanOrEqual(caps.maxFrames);
       }
     }
   });

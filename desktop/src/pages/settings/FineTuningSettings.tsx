@@ -35,6 +35,7 @@ export function FineTuningSettings({
   const [baseModelId, setBaseModelId] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const hasActiveJobs = jobs.some((job) => job.state === "queued" || job.state === "running" || job.state === "interrupted");
   const liveHardwareExpected = hostVramGB !== undefined || gpuVendor !== undefined;
   const hardwareDetecting =
     liveHardwareExpected && (hostVramGB === null || gpuVendor === null);
@@ -67,6 +68,17 @@ export function FineTuningSettings({
       active = false;
     };
   }, [client, gpuVendor, hardwareDetecting, hostVramGB]);
+
+  useEffect(() => {
+    if (!hasActiveJobs) return;
+    let active = true;
+    const timer = setInterval(() => {
+      void client.listJobs().then((listed) => { if (active) setJobs(listed); }).catch((error: unknown) => {
+        if (active) setError(error instanceof Error ? error.message : String(error));
+      });
+    }, 1000);
+    return () => { active = false; clearInterval(timer); };
+  }, [client, hasActiveJobs]);
 
   const run = useCallback(
     async (fn: () => Promise<void>) => {
@@ -234,7 +246,13 @@ export function FineTuningSettings({
                   <li key={job.id} data-testid={`fine-tuning-job-${job.id}`}>
                     {job.id}: {job.state}
                     {job.error ? ` (${job.error})` : ""}
-                    {job.state !== "done" && job.state !== "quarantined" && job.state !== "export-failed" ? (
+                    {job.checkpointPath && (job.state === "failed" || job.state === "queued" || job.state === "interrupted") ? (
+                      <Button type="button" disabled={busy} testId={`fine-tuning-resume-${job.id}`} onClick={() => void run(async () => {
+                        await client.startJob({ id: job.id, baseModelId: job.baseModelId, datasetId: job.datasetId, datasetPath: job.datasetPath });
+                        setJobs(await client.listJobs());
+                      })}>Resume</Button>
+                    ) : null}
+                    {job.state === "queued" || job.state === "running" || job.state === "interrupted" ? (
                       <Button
                         type="button"
                         testId={`fine-tuning-cancel-${job.id}`}
@@ -262,6 +280,8 @@ export function FineTuningSettings({
 }
 
 const sectionStyle: React.CSSProperties = {
+  minWidth: 0,
+  overflowWrap: "anywhere",
   display: "flex",
   flexDirection: "column",
   gap: "var(--space-3)",

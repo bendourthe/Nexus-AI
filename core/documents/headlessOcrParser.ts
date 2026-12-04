@@ -27,12 +27,40 @@ export interface BytesDocumentParser {
     /** Number of pages actually returned. */
     readonly pagesParsed: number;
     /**
-     * True when the result may not cover the whole document: the page list
-     * disagrees with `pageCount`, or it reached the requested page cap (the
-     * runtime reports a capped `pageCount`, so a full cap is not proof of the end).
+     * v2.17.0 T093 (DF-147): the document's own page total before any cap;
+     * null when its format has no page boundaries or the runtime is older.
+     */
+    readonly totalPages: number | null;
+    /**
+     * True when the result does not cover the whole document. With a known
+     * total it is exact; without one, a page list that disagrees with
+     * `pageCount` or reaches the requested cap is treated as partial.
      */
     readonly partial: boolean;
   }>;
+}
+
+/**
+ * v2.17.0 T093 (DF-147): the page summary both `parse_document` tools print.
+ * A known total that exceeds what was parsed is stated as truncation; a
+ * partial result with no known total (format without pages, or an older
+ * runtime) says it may be truncated.
+ */
+export function describeParsedPages(parsed: {
+  readonly pageCount: number;
+  readonly pagesParsed?: number;
+  readonly totalPages?: number | null;
+  readonly partial?: boolean;
+}): string {
+  const done = parsed.pagesParsed ?? parsed.pageCount;
+  const total = parsed.totalPages;
+  if (typeof total === "number" && done < total) {
+    return `${done} of ${total} page(s); truncated at the page cap`;
+  }
+  if (typeof total !== "number" && parsed.partial === true) {
+    return `${done} page(s); may be truncated at the page cap`;
+  }
+  return `${done} page(s)`;
 }
 
 export const DOCUMENT_PARSER_BUSY =
@@ -104,7 +132,11 @@ export function createHeadlessOcrParser(
           pageCount: result.pageCount,
           pages,
           pagesParsed: pages.length,
-          partial: pages.length !== result.pageCount || (cap !== undefined && pages.length >= cap),
+          totalPages: result.totalPages,
+          partial:
+            result.totalPages !== null
+              ? result.truncated || pages.length < result.totalPages
+              : pages.length !== result.pageCount || (cap !== undefined && pages.length >= cap),
         };
       } finally {
         inflight = false;

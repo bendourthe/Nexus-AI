@@ -16,6 +16,7 @@ import type { GoldenTaskResult } from "../evaluation/GoldenTaskSuite.js";
 import type { GoldenTaskSpec } from "../evaluation/goldenTaskLoader.js";
 import type { LLMClient } from "../llm/types.js";
 import { HeadlessAgentDriver } from "../runtime/HeadlessAgentDriver.js";
+import type { HeadlessTool } from "../runtime/headlessTools.js";
 import type { OptimizerRollout, SkillOverride } from "./types.js";
 
 export interface HeadlessOptimizerRolloutOptions {
@@ -31,6 +32,12 @@ export interface HeadlessOptimizerRolloutOptions {
   readonly initGit?: boolean;
   /** Injectable clock for deterministic duration in tests. */
   readonly now?: () => number;
+  /**
+   * Tools for each run, forwarded to the driver. Omitted, the driver's default
+   * tools refuse unapproved mutations; a composition that wants rollout writes
+   * must supply approved tools rather than rely on an implicit grant.
+   */
+  readonly tools?: HeadlessTool[];
 }
 
 /**
@@ -53,6 +60,9 @@ export class HeadlessOptimizerRollout implements OptimizerRollout {
       systemInstructions: this._opts.systemInstructions,
       skillBody: skillOverride?.body,
       now: this._opts.now,
+      // v2.17.0 T099: rollouts run golden tasks in throwaway snapshot copies;
+      // default tools get a workdir-scoped approver, custom tools keep theirs.
+      ...(this._opts.tools ? { tools: this._opts.tools } : { workspaceApproval: { terminal: true } }),
     });
 
     const results: GoldenTaskResult[] = [];

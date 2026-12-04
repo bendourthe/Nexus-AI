@@ -1,25 +1,26 @@
 import * as vscode from "vscode";
 import { StreamingPipeline } from "../../modules/coding/chat/StreamingPipeline.js";
 import { detectPlan } from "../../modules/coding/chat/PlanMode.js";
-import { PlanArchive } from "../storage/PlanArchive.js";
+import { PlanArchive } from "../../modules/coding/storage/PlanArchive.js";
 import type { ConversationManager } from "../../modules/coding/chat/ConversationManager.js";
 import { ContextCompactor } from "../../modules/coding/chat/ContextCompactor.js";
 import type { PromptBuilder } from "../../modules/coding/chat/PromptBuilder.js";
 import { Orchestrator } from "../../modules/coding/orchestration/Orchestrator.js";
 import type { SkillLoader } from "../../modules/coding/skills/SkillLoader.js";
-import type { MemoryStore } from "../storage/MemoryStore.js";
-import type { UnifiedMemoryRetriever } from "../storage/UnifiedMemoryRetriever.js";
-import type { WorkingMemory } from "../storage/WorkingMemory.js";
-import type { EpisodicMemory } from "../storage/EpisodicMemory.js";
-import type { MemoryConsolidator } from "../storage/MemoryConsolidator.js";
+import type { MemoryStore } from "../../modules/coding/storage/MemoryStore.js";
+import type { UnifiedMemoryRetriever } from "../../modules/coding/storage/UnifiedMemoryRetriever.js";
+import type { WorkingMemory } from "../../modules/coding/storage/WorkingMemory.js";
+import type { EpisodicMemory } from "../../modules/coding/storage/EpisodicMemory.js";
+import type { MemoryConsolidator } from "../../modules/coding/storage/MemoryConsolidator.js";
 import { SubAgentManager } from "../../modules/coding/agents/SubAgentManager.js";
-import { AgentLoop, type PathScopedSkillSource } from "../tools/AgentLoop.js";
+import { AgentLoop, type PathScopedSkillSource } from "../../modules/coding/tools/AgentLoop.js";
+import { classifyShortImperative } from "../../modules/coding/routing/commandRouter.js";
 import {
   InboundClassifier,
   createLlmInboundScreener,
 } from "../../modules/coding/security/InboundClassifier.js";
 import type { HookBus } from "../../core/lifecycle/HookBus.js";
-import type { ToolRegistry } from "../tools/ToolRegistry.js";
+import type { ToolRegistry } from "../../modules/coding/tools/ToolRegistry.js";
 import type { OllamaToolDefinition } from "../../modules/coding/llm/types.js";
 import type { LLMClient } from "../../modules/coding/llm/types.js";
 import type { GitSafetyNet } from "../../modules/coding/guardrails/GitSafetyNet.js";
@@ -40,6 +41,8 @@ import { calculateBudget, resolveModelContextLimit } from "../../modules/coding/
 import { renderMarkdown } from "../../modules/coding/utils/MarkdownRenderer.js";
 import { getLogger } from "../../modules/coding/utils/logger.js";
 import type { ExtensionToWebviewMessage } from "./messages.js";
+import { composeTurnText, resolveComposerAttachments } from "./composerAttachments.js";
+import { isVisionCapableModel } from "../../modules/coding/config/ModelCapabilities.js";
 import { ChatCommandHandlers, type ChatCommandContext } from "./ChatCommandHandlers.js";
 
 /**
@@ -119,6 +122,8 @@ export interface AgentLoopBuildDeps {
   readonly skillCatalog?: PathScopedSkillSource;
   /** v1.4.0 Phase 8 (gap 5.2.P3.Q): supplies the active editing path at run start. */
   readonly activeEditPathProvider?: () => string | null;
+  /** v2.17.0 T051 (DF-174): keep-alive per inference from the host ModelPinRegistry. */
+  readonly resolveKeepAlive?: (model: string) => number | string | null;
 }
 
 /**
@@ -294,6 +299,7 @@ export class ChatController {
         workingMemory: deps.workingMemory ?? undefined,
         episodicMemory: deps.episodicMemory ?? undefined,
         sessionId: deps.manager.sessionId ?? undefined,
+        sessionIdProvider: () => deps.manager.sessionId,
         gitSafetyNet: deps.gitSafetyNet ?? undefined,
         loopDetector,
         loopGuards: new LoopGuards(undefined, loopDetector),
@@ -310,6 +316,7 @@ export class ChatController {
         skillCatalog: deps.skillCatalog,
         activeEditPathProvider: deps.activeEditPathProvider,
         toolFormat: toolFormatForModel(deps.modelName),
+        ...(deps.resolveKeepAlive ? { resolveKeepAlive: deps.resolveKeepAlive } : {}),
       },
     );
   }
@@ -321,6 +328,7 @@ export class ChatController {
     agentLoop: AgentLoop;
     ollamaOptions: OllamaTuning;
     ollamaTools: OllamaToolDefinition[];
+    resolveKeepAlive?: (model: string) => number | string | null;
   }): StreamingPipeline {
     return new StreamingPipeline(
       deps.client,
@@ -329,6 +337,7 @@ export class ChatController {
       (pm) => deps.agentLoop.run(pm),
       deps.ollamaOptions,
       deps.ollamaTools,
+      deps.resolveKeepAlive ?? null,
     );
   }
 
@@ -344,10 +353,19 @@ export class ChatController {
    * and finally the streaming pipeline. Errors propagate to the webview as
    * `error` messages via the supplied postMessage callback.
    */
-  async submitUserMessage(text: string): Promise<void> {
+  async submitUserMessage(rawText: string, attachments?: readonly unknown[]): Promise<void> {
     const ctx = this._ctx;
     const postMessage = (msg: ExtensionToWebviewMessage): void =>
       ctx.postMessage(msg);
+    // v2.17.0 T135: pasted images and Explorer-dropped files, bounded at this boundary.
+    const resolved = resolveComposerAttachments(attachments, {
+      workspaceRoots: (vscode.workspace.workspaceFolders ?? []).map((folder) => folder.uri.fsPath),
+      visionCapable: isVisionCapableModel(ctx.getSettings().modelName),
+      modelName: ctx.getSettings().modelName,
+    });
+    for (const notice of resolved.notices) postMessage({ type: "error", text: notice });
+    const text = composeTurnText(rawText, resolved.files);
+    const images = resolved.images.length > 0 ? resolved.images : undefined;
 
     const postWithRender = (msg: ExtensionToWebviewMessage): void => {
       if (msg.type === "messageComplete" && !msg.renderedHtml) {
@@ -382,7 +400,15 @@ export class ChatController {
         const expanded = hub.body.replace(/\$ARGUMENTS/g, command.args);
         const combined = `${expanded}\n\n${command.args}`.trim();
         await this._injectMemoryContext(command.args || combined);
-        await ctx.pipeline.send(combined, postWithRender);
+        // v2.17.0 T049 (DF-198): tool spans of a Hub command carry its id and
+        // namespace like a skill's; cleared on success, error or cancel so
+        // the next plain message is not attributed to it.
+        ctx.agentLoop.setCurrentSkill({ id: `nexus-hub/${command.name}`, namespace: "nexus-hub" as const });
+        try {
+          await ctx.pipeline.send(combined, postWithRender);
+        } finally {
+          ctx.agentLoop.setCurrentSkill(null);
+        }
         this._checkForPlan();
         return;
       }
@@ -443,8 +469,16 @@ export class ChatController {
       return;
     }
 
+    // v2.17.0 T051 (DF-36): opt-in command router. A short, high-confidence
+    // command is armed on the loop, which runs it through the normal guarded
+    // tool path before any inference; anything else abstains (null) and the
+    // turn is unchanged. Off unless `nexus.coding.commandRouter.enabled`.
+    const routed = classifyShortImperative(text, { enabled: ctx.getSettings().commandRouterEnabled === true });
+    if (routed) ctx.agentLoop.setRoutedCommand?.(routed);
+
     await this._injectMemoryContext(text);
-    await ctx.pipeline.send(text, postWithRender);
+    if (images) await ctx.pipeline.send(text, postWithRender, images);
+    else await ctx.pipeline.send(text, postWithRender);
     this._checkForPlan();
   }
 

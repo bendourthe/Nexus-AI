@@ -426,6 +426,16 @@ def _probe_windows_amd() -> tuple[str, int] | None:
     return None
 
 
+def _lspci_device_name(line: str) -> str:
+    """The device text of an `lspci` line (`BB:DD.F Class: Device`).
+
+    v2.17.0 T091 (MT-1): the bus address contains a colon, so the device text
+    follows the first ": " (colon and space), not the first colon.
+    """
+    _, sep, rest = line.partition(": ")
+    return rest.strip() if sep and rest.strip() else line.strip()
+
+
 def _probe_linux_pci_amd() -> tuple[str, int] | None:
     output = _run(["lspci"])
     if not output:
@@ -434,9 +444,7 @@ def _probe_linux_pci_amd() -> tuple[str, int] | None:
         if any(tag in line for tag in ("VGA", "3D controller", "Display controller")):
             lower = line.lower()
             if "amd" in lower or "radeon" in lower or "advanced micro" in lower:
-                _, _, rest = line.partition(":")
-                name = rest.strip() if rest else line.strip()
-                return name, 0
+                return _lspci_device_name(line), 0
     return None
 
 
@@ -455,8 +463,7 @@ def _probe_intel_gpu() -> tuple[str, int] | None:
         if output:
             for line in output.splitlines():
                 if "VGA" in line and "intel" in line.lower():
-                    _, _, rest = line.partition(":")
-                    return rest.strip() if rest else line.strip(), 0
+                    return _lspci_device_name(line), 0
     return None
 
 

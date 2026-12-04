@@ -7,8 +7,8 @@ import { mockFs } from "../../setup.js";
 import type { LLMClient } from "../../../modules/coding/llm/types.js";
 import { HeadlessAgentSession } from "../../../modules/coding/runtime/HeadlessAgentSession.js";
 import { createHeadlessTools } from "../../../modules/coding/runtime/headlessTools.js";
-import { AgentLoop } from "../../../src/tools/AgentLoop.js";
-import { ParseDocumentTool } from "../../../src/tools/handlers/parseDocument.js";
+import { AgentLoop } from "../../../modules/coding/tools/AgentLoop.js";
+import { ParseDocumentTool } from "../../../modules/coding/tools/handlers/parseDocument.js";
 import { collectMessages, makeConversationManager, makeToolRegistry } from "../../helpers/factories.js";
 
 let workdir = "";
@@ -22,7 +22,8 @@ describe.each(["headless", "extension"] as const)("%s document budget in the age
   async function run(counts: readonly (number | undefined)[], contextTokens: number, fuller: boolean): Promise<string[]> {
     const parser = { parse: async () => ({ engine: "fixture", text: "ordinary reference material ".repeat(4_000), markdown: null, pageCount: 1 }) };
     mockFs.readFile.mockResolvedValue(new TextEncoder().encode("%PDF-1.7 fixture"));
-    const tools = createHeadlessTools({ parseDocumentEnabled: true, documentParser: parser, documentContextTokens: () => contextTokens });
+    // parse_document is CONFIRM tier; the fixture approves its disposable parse explicitly.
+    const tools = createHeadlessTools({ parseDocumentEnabled: true, documentParser: parser, documentContextTokens: () => contextTokens, guards: { confirm: async () => true } });
     let turn = 0;
     const client: LLMClient = {
       checkHealth: async () => true,
@@ -56,7 +57,8 @@ describe.each(["headless", "extension"] as const)("%s document budget in the age
           }
         },
       });
-      expect(result.finishReason).toBe("done");
+      expect(result.finishReason).toBe(counts[0] === undefined ? "error" : "done");
+      if (counts[0] === undefined) expect(result.error).toContain("prompt counters are missing");
     } else {
       const registry = makeToolRegistry();
       const handler = new ParseDocumentTool({ resolveParser: () => parser, contextTokens: () => contextTokens });
@@ -84,8 +86,12 @@ describe.each(["headless", "extension"] as const)("%s document budget in the age
     expect(outputs[0]).toContain("max_pages");
   });
 
-  it("keeps the fixed document share when a large conversation has no backend count", async () => {
+  it("applies the conservative no-counter bound to the actual channel request window", async () => {
     const outputs = await run([undefined, undefined], 4_096, false);
+    if (channel === "headless") {
+      expect(outputs).toHaveLength(0);
+      return;
+    }
     expect(outputs).toHaveLength(1);
     expect(outputs[0]!.length).toBeGreaterThan(4_096);
     expect(outputs[0]!.length).toBeLessThan(5_000);

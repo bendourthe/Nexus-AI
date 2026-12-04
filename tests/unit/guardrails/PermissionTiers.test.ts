@@ -5,7 +5,7 @@ import {
   shouldRequireConfirmation,
   getDangerousWarning,
 } from "../../../modules/coding/guardrails/PermissionTiers.js";
-import type { ToolName } from "../../../src/tools/types.js";
+import type { ToolName } from "../../../modules/coding/tools/types.js";
 
 describe("PermissionTiers", () => {
   describe("getPermissionTier", () => {

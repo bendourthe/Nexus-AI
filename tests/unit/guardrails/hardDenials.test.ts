@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { HARD_DENIALS, BLOCKED_PATTERNS } from "../../../modules/coding/guardrails/policy.js";
-import { isBlocked, findBlockedPattern } from "../../../src/tools/commandBlocklist.js";
+import { isBlocked, findBlockedPattern } from "../../../modules/coding/tools/commandBlocklist.js";
 import { classifyAction, ActionRisk } from "../../../modules/coding/guardrails/ActionClassifier.js";
 import {
   confirmationRequiredForPosture,
@@ -11,7 +11,7 @@ import {
   shouldRequireConfirmation,
 } from "../../../modules/coding/guardrails/PermissionTiers.js";
 import { PermissionTier } from "../../../modules/coding/guardrails/permissionTierMap.js";
-import type { ToolCall } from "../../../src/tools/types.js";
+import type { ToolCall } from "../../../modules/coding/tools/types.js";
 
 function makeCall(command: string): ToolCall {
   return { tool: "run_terminal", id: "t1", parameters: { command } };

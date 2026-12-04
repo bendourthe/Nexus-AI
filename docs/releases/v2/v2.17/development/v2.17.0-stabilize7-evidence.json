@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-26T21:30:00+00:00",
+  "task": "T095",
+  "requirements": ["cross-cutting Phase 7 stabilization"],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {"state": "construction-complete", "scope": "Phase 7 (T083-T094) gate and one local commit"},
+    "qualification": {"state": "local-gate-observed", "owner": "T095", "notQualifiedHere": "installed-product, cross-platform and release qualification (later owners: T115, T120 and the Phase 10 tasks)"}
+  },
+  "staticChecks": [
+    "core declarations, root tsc and eslint src modules: pass",
+    "desktop tsc --noEmit and eslint src sidecar/src tests --max-warnings=0: pass",
+    "dependency-cruiser: 0 errors, 18 warnings (Phase 6: 17; the new one is no-orphans on core/storage/sqliteSnapshot.ts, used only by the desktop sidecar, which this graph does not scan)",
+    "security:check in sync; feature drift: entries agree; command parity: PASS, 182 commands, 0 findings",
+    "write claims: every one of the 141 staged paths is inside the frozen task-contract write claims",
+    "ruff: 4 findings, all in files this phase does not change (tests/python/diffusion/test_splat_triposplat.py F401, tests/python/diffusion/test_vram_release_regression.py F821, scripts/installer/src/nexus_installer/engine/hf_weights_puller.py E501, scripts/installer/tests/test_payload_source_stamp.py E501); every file this phase changes passes"
+  ],
+  "fullSuites": {
+    "root": {"passed": 7370, "failed": 11, "skipped": 31, "total": 7412, "reportSha256": "7785487907d4fb6d35aa8e0548059efdad802046c0b162b6718b8e04b9d8a187"},
+    "rootNote": "10 of the 11 failures pass when their files run alone (39 of 39: memory consolidator timing, release source guards, swarm and worktree integration, tool history). The eleventh, planScopeGuard, flags the eight paths committed in Phases 4 and 5 that Phase 6 already recorded",
+    "desktop": {"passed": 2902, "failed": 1, "skipped": 4, "total": 2907, "reportSha256": "78edd160b56d17b95279a3140244c7c815185f08f67cd66f0ef4029682f07596"},
+    "desktopNote": "the failure was sidecar-handlers' list of implemented methods, which did not name T090's data.restoreStatus; the list was updated and the file passes (27 of 27)",
+    "python": {"tests": 490, "failures": 0, "errors": 0, "skipped": 1, "reportSha256": "c9ca4cabfb95bbc8e7c41a6f181349aae6ec698f54c57f22341de14910d61eb1"},
+    "pythonNote": "the OCR default-engine test that failed in Phase 6 on this host now uses an empty models root and passes",
+    "installer": {"tests": 1664, "failures": 0, "errors": 0, "skipped": 4, "reportSha256": "dc8b59a45690a050b14c576cd5df4c96164c79e89892734e06d0fde4267c2e49"}
+  },
+  "boundaryRuns": {
+    "evidenceFiles": [
+      "v2.17.0-customspec-evidence.json", "v2.17.0-brand-evidence.json", "v2.17.0-settings-evidence.json", "v2.17.0-dialogs-evidence.json",
+      "v2.17.0-modelguards-evidence.json", "v2.17.0-provisioning-evidence.json", "v2.17.0-modelcards-evidence.json", "v2.17.0-transfer-evidence.json",
+      "v2.17.0-wizard-evidence.json", "v2.17.0-voice-evidence.json", "v2.17.0-ocr-evidence.json", "v2.17.0-ollamadetection-evidence.json"
+    ],
+    "isolatedHomes": "Managed interpreter and honest runtime health were exercised in isolated homes: the real installer provisioner built CPU (CUDA hidden) and CUDA media environments under scratch LOCALAPPDATA and home folders, and the built sidecar started with those homes launched voice and OCR on the recorded interpreter (cpu-voice.json, sidecar-ocr.json); a bare interpreter reports voice and OCR unavailable with the missing package named.",
+    "unavailablePrerequisites": [
+      "installed app window, microphone and speakers (T115)",
+      "macOS and Linux hosts; a CPU-only physical host (CUDA was hidden instead)",
+      "Unlimited-OCR at 100 pages on 16 GB (DF-273)"
+    ]
+  },
+  "ciImpact": [
+    "Detected provider GitHub Actions; no pipeline file is changed and no remote run was started",
+    "New TypeScript tests sit under the existing Vitest globs (tests/unit, tests/integration, desktop/tests); new Python tests under tests/python and scripts/installer/tests",
+    "Live tests are opt-in by environment variable (NEXUS_LIVE_OLLAMA, NEXUS_LIVE_PYPI) and skip in CI",
+    "tests/integration/audio/hung-synthesis-recovery.test.ts and tests/integration/documents/runtime-stderr-drain.test.ts start a real Python child; CI runners have python on PATH (NEXUS_TEST_PYTHON overrides)",
+    "Runtime dependency change: both locks gain CPU targets and pin the OCR set plus matplotlib, einops and easydict; the CI pytest job uses fakes, so it needs no new dependency",
+    "Release build: the installer spec writes and bundles a build receipt"
+  ],
+  "limits": [
+    "docs/DEVLOG.md is untouched",
+    "the private console-window fix (whole files and hunks in seven mixed files), the unrelated headlessTools delete_file dry_run change, the installer work-t023-v2 build outputs, a generated unsloth_compiled_cache, a pip/cache folder created by the T088 live resolution run, and two generated files that differ only in line endings stay uncommitted",
+    "the reference host's Unlimited-OCR install still lacks six files (DF-272)"
+  ],
+  "retainedArtifacts": {
+    "root": "Nexus-AI-retained-evidence/v2.17/t095-stabilize7",
+    "files": {
+      "desktop.json": "78edd160b56d17b95279a3140244c7c815185f08f67cd66f0ef4029682f07596",
+      "gate.json": "276206e3b732466bef18cf18c2adbb36b8678adac8e426d1b9d0d71a51071f65",
+      "installer.xml": "dc8b59a45690a050b14c576cd5df4c96164c79e89892734e06d0fde4267c2e49",
+      "python.xml": "c9ca4cabfb95bbc8e7c41a6f181349aae6ec698f54c57f22341de14910d61eb1",
+      "root.json": "7785487907d4fb6d35aa8e0548059efdad802046c0b162b6718b8e04b9d8a187"
+    }
+  },
+  "source": {"baseHead": "deff0773f80107b8d3707971c36b66eb985b9ec7"}
+}

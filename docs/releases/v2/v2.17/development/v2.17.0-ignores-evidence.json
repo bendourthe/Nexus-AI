@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-12T18:09:33.075959Z",
+  "task": "T042",
+  "requirements": [
+    "DF-250",
+    "DF-252",
+    "DF-254"
+  ],
+  "supportTier": "internal-compatible",
+  "localConstruction": "PASS for the scoped production contract: the code-graph full scan, its directory walk, the file watcher and the watched rescan all build their ignore set through one shared loader with .gitignore semantics; the native fs.watch watcher is retained and qualified on this host (recursive, two-second batch window, per-path dedup, stop); full and watched scans produce the same graph.",
+  "source": {
+    "branch": "codex/v217-local-agent-completion",
+    "baseHead": "bb6b660bf71cf04d8eacf33b506d9a5d5c9ce18f",
+    "uncommitted": true,
+    "files": {
+      "core/storage/NexusIgnore.ts": "b7bd0b222eab6e1bd5cb2c759cb8352dc605eb29470b30381009517b4ae52fb3",
+      "core/storage/FileWatcher.ts": "f8ee5e77130816a52ee2cc5a6b102971da1e81e2768c3df7fbc16b02c8d5f4df",
+      "core/codegraph/scanner/RepoScanner.ts": "7b2ae914065c0ef512bc3bc3e7fb9c3beabd876f0509705853f81fc583033e3c",
+      "core/codegraph/scanner/WatchedRepoScanner.ts": "c7630c02a03230a32c0b4a500ff9490f3e97c8482dfe534af5bc55cd51a1ea19",
+      "tests/unit/core/storage/NexusIgnore.test.ts": "5522fafa220827769939658d6d94ecee1abf95c401648eec2d36f1e2af3a35cf",
+      "tests/unit/core/storage/NexusIgnore.gitignore.test.ts": "bd7a6e939574484cff837469bd14d263401f6aa046e6487ed8f134af9c0a1427",
+      "tests/integration/codegraph/ignores-native-watch.test.ts": "ca0557d21e5c5d7a92a7f949980b1adfc925020afa58f9d281999adb23c51cb9"
+    }
+  },
+  "host": {
+    "platform": "win32",
+    "watcher": "Node fs.watch recursive (ReadDirectoryChangesW)"
+  },
+  "qualification": {
+    "DF-250": [
+      "1 gitignore/nexusignore/default/extra: loadIgnoreSet merges defaults, .gitignore, .nexusignore and extraExcludes in that order; covered by unit tests and by the real repository fixture",
+      "2 negation/wildcards/paths: `!` re-includes (last match wins), a file under an excluded directory stays excluded, `*`/`?` within a segment, `**` across segments, `[...]` and `[!...]` classes, anchored patterns cover everything beneath",
+      "3 watched rescans exclude: the native watched rescan indexed src/new.ts and deep/a/b/c/nested.ts and omitted generated/new.ts, src/new.gen.ts, vendor-extra/w.ts and target/u.ts",
+      "4 actual graph omits ignored files: the real SQLite graph after a full scan holds exactly docs/a/real.ts, src/a.ts and src/keep.gen.ts out of 12 files (defaults, .gitignore, .nexusignore, negation, anchored wildcard, ** pattern, extra exclude)"
+    ],
+    "DF-252": [
+      "1 fs.watch retained with watch/stop/pendingChanges, the 2 s batch window, ignore filter and per-path dedup; the original chokidar-to-native deviation stays recorded in the FileWatcher header and is not reopened: no native-watch deficiency was reproduced",
+      "2 recursive on this host: an event five directories deep was delivered; the batch fired 1.8-4 s after the first event of a burst and held each path once; stop() delivered nothing afterwards; an unreadable .nexusignore fails watch() before subscribing",
+      "3 Linux and macOS recursive behavior uses the same Node API and is exercised by the CI integration run; it was not run on this Windows host"
+    ],
+    "DF-254": [
+      "1-2 RepoScanner's inline loader and its walker's inline default-name list are removed; scan, walker pruning, watcher and watched rescan use loadCodegraphIgnore -> loadIgnoreSet with one default list (CODEGRAPH_IGNORE_DEFAULTS)",
+      "full/delta parity: after the watched session (including a .nexusignore edit), a fresh full scan of the same tree produced the identical graph file list",
+      "3 fresh evidence at the real boundary (native watcher, real store), repeated three times without a failure"
+    ]
+  },
+  "inspectionFindings": [
+    "Defect: negation lines were dropped, so `!keep.gen.ts` could not re-include a file.",
+    "Defect: patterns with wildcards other than a leading `*.` (for example `temp*`, `logs/*.txt`, `**/gen/**`) were treated as literal paths and matched nothing.",
+    "Defect: an anchored path such as `/docs/archive/legacy` matched only that exact path, so files under it were indexed. The existing unit test asserting that was updated to git's behavior.",
+    "Defect: the full scan used the code-graph default list and the watcher used the Nexus default list, so `target/`, `__pycache__/` and `.venv/` were excluded from full scans but not from watched rescans, and `.nexus/`, `.next/` the other way round.",
+    "Defect: the directory walk pruned only by an inline name list, so directories ignored by .gitignore were still walked.",
+    "Defect: a direct reindex() call applied no ignore rules at all.",
+    "Defect: after a .nexusignore edit, a newly ignored file stayed in the graph because its event was filtered out; an ignore-file change now runs the incremental full scan.",
+    "Not a defect: the watcher fires once per 2 s window that starts at the first event (documented 'at most once per window'), so continuous writes cannot postpone delivery; the qualification test measures that contract."
+  ],
+  "tests": {
+    "unit": "tests/unit/core/storage/NexusIgnore.gitignore.test.ts 10 passed",
+    "native": "tests/integration/codegraph/ignores-native-watch.test.ts 5 passed, repeated 3 times",
+    "related": "23 files, 234 passed (ignore, watcher, scanner, codegraph)",
+    "depsCheck": "0 errors, 20 warnings (baseline)",
+    "typecheck": "root tsc -b and desktop typecheck clean"
+  },
+  "open": [
+    "Recursive native watching on Linux and macOS runs in CI, not on this host.",
+    "Installed-build qualification inside the packaged sidecar is part of the final phase gate."
+  ]
+}

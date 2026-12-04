@@ -31,6 +31,49 @@ export interface ClipCost {
   readonly segmentFrames?: number | undefined;
 }
 
+/** What `fitClipToBudget` may change: the two dials a default can safely move. */
+export interface ClipFitOptions {
+  /** Durations the model offers, any order. */
+  readonly durations: readonly number[];
+  /** Resolutions the model offers, any order. */
+  readonly resolutions: readonly { readonly width: number; readonly height: number }[];
+}
+
+/**
+ * v2.17.0 T114 (DF-319): the longest offered duration at the current size whose
+ * estimate fits the limit, else the same at the next smaller offered size.
+ *
+ * On a 16 GB laptop the "diffusion-high" defaults (8 s, 24 fps, 720p, 30 steps)
+ * gave SANA-Video an estimate of about 80 minutes, so the page refused its own
+ * untouched defaults. Only untouched defaults are fitted; a user's own choice
+ * still gets the refusal that explains the numbers. Returns null when even the
+ * smallest offered clip does not fit.
+ */
+export function fitClipToBudget(
+  cost: ClipCost,
+  options: ClipFitOptions,
+): { readonly width: number; readonly height: number; readonly durationSeconds: number } | null {
+  const area = (r: { width: number; height: number }): number => r.width * r.height;
+  const sizes = [
+    { width: cost.width, height: cost.height },
+    ...[...options.resolutions]
+      .filter((r) => area(r) < cost.width * cost.height)
+      .sort((a, b) => area(b) - area(a)),
+  ];
+  const durations = [...options.durations]
+    .filter((d) => d <= cost.durationSeconds)
+    .sort((a, b) => b - a);
+  if (durations.length === 0) durations.push(cost.durationSeconds);
+  for (const size of sizes) {
+    for (const durationSeconds of durations) {
+      if (clipBudgetRefusal({ ...cost, ...size, durationSeconds }) === null) {
+        return { ...size, durationSeconds };
+      }
+    }
+  }
+  return null;
+}
+
 /**
  * The refusal text for a clip that cannot finish, or null when it can.
  *

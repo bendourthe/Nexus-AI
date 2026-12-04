@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-13T02:59:28.952490Z",
+  "task": "T055",
+  "requirements": [
+    "DF-157",
+    "DF-158",
+    "DF-226"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "Every pre-rename manifest ID accounted for; the four view and container commands VS Code generated from the old IDs now forward; current listing and legacy-note payloads prepared."
+    },
+    "qualification": {
+      "state": "local-installed-boundary-observed",
+      "owner": "T055",
+      "laterQualificationOwners": [
+        "T123",
+        "T124",
+        "T131"
+      ]
+    },
+    "originalAcceptance": {
+      "state": "OPEN",
+      "note": "DF-158 single Marketplace re-publish and DF-226 OA-V1.1.0-10A/10B need publisher tokens and live listings; they belong to the final phase and are not proven by a local VSIX."
+    }
+  },
+  "accounting": {
+    "preRenameManifest": "package.json at de219a58^ (gemma-code 0.32.1)",
+    "commands": "6 of 6 old command IDs forward to contributed nexus.coding.* commands (compat shim)",
+    "generatedViewCommands": "workbench.view.extension.gemma-code-sidebar and gemma-code.{chatView,memoryPanel,traceDashboard}.focus were not forwarded before this task; they now forward to the renamed generated commands",
+    "settings": "58 of 58 old gemma-code.* settings keys are in the SettingsCompat key map and are still contributed, so they resolve",
+    "keybindings": "the old manifest contributed no keybindings; user keybindings are covered by the forwarders; when clauses naming old view IDs cannot be forwarded and are named in the transition note",
+    "packageId": "name and publisher nexus-coding; VSIX identity nexus-coding.nexus-coding",
+    "entrypoint": "./out/src/extension.js present in the VSIX and activated in the installed host"
+  },
+  "verification": {
+    "unit": "tests/unit/activation/compatShim.test.ts: 12 of 12 passed (pre-rename coverage against the live package.json, forwarding and one deprecation line)",
+    "builtVsix": {
+      "file": "nexus-coding-2.16.1-win32-x64.vsix",
+      "build": "tsc -b, webview copy, @electron/rebuild 42.8.1 for better-sqlite3, vsce package --target win32-x64 (scripts/build-vsix.ps1 steps without npm ci; the Node-ABI binary was restored afterwards, sha256 unchanged)",
+      "vsixManifestIdentity": "Id=\"nexus-coding\" Version=\"2.16.1\" Publisher=\"nexus-coding\" TargetPlatform=\"win32-x64\"",
+      "entries": 15384,
+      "detailsAsset": "extension/readme.md"
+    },
+    "installedRuntime": [
+      "[vsix-runtime] PASS nexus-coding.nexus-coding@2.16.1 on VS Code 1.134.0 / Electron 42.8.1 / ABI 146.",
+      "[vsix-runtime] VSIX SHA-256 ab8e2fa5ac443e0c6aed842b838939b17f57af6c825baa5983a111e78744466a.",
+      "[vsix-runtime] IDENTITY {\"id\":\"nexus-coding.nexus-coding\",\"main\":\"./out/src/extension.js\",\"contributedCommands\":[\"nexus.coding.ping\",\"nexus.coding.newChat\",\"nexus.coding.focusSidebar\",\"nexus.memory.ingestWorkspaceCode\",\"nexus.coding.openSession\",\"nexus.coding.detectGpu\",\"nexus.coding.hooks.editPlanModeHook\",\"nexus.coding.selectModel\"],\"legacyForwarded\":[\"gemma-code.ping\",\"gemma-code.newChat\",\"gemma-code.focusSidebar\",\"gemma-code.openSession\",\"gemma-code.detectGpu\",\"gemma-code.hooks.editPlanModeHook\",\"workbench.view.extension.gemma-code-sidebar\",\"gemma-code.chatView.focus\",\"gemma-code.memoryPanel.focus\",\"gemma-code.traceDashboard.focus\"],\"legacyViewCommandsExecuted\":[\"workbench.view.extension.gemma-code-sidebar\",\"gemma-code.chatView.focus\",\"gemma-code.memoryPanel.focus\",\"gemma-code.traceDashboard.focus\"]}"
+    ],
+    "installedRuntimeNote": "scripts/verify-vsix-runtime.mjs installs the VSIX with the VS Code CLI into isolated user-data and extensions folders, then runs tests/e2e/vsix-runtime/suite.cjs in the extension host. The suite now also asserts every contributed command and every pre-rename ID is registered and executes the four old view commands. First attempt failed before VS Code started because the shell set ELECTRON_RUN_AS_NODE=1; rerun with it removed for the child only."
+  },
+  "payloads": "docs/releases/v2/v2.17/development/v2.17.0-marketplace-transition.md",
+  "descriptionFix": "on November 12, 2026 the owner approved re-baselining package.json; its description no longer says the shim ends in v1.2.0 and now matches the prepared listing summary",
+  "notProvenHere": [
+    "live renamed listing, Get install and legacy banner (OA-V1.1.0-10A and 10B; publisher tokens not in scope)"
+  ],
+  "source": {
+    "baseHead": "e38dadecd35e452eebecbd2c1f68171115fb5771",
+    "files": {
+      "src/activation/compatShim.ts": "fae14f013f06de36275570343e31a724e22fe2b2afa81381f96ce6ec4a015351",
+      "tests/unit/activation/compatShim.test.ts": "afb6e7767e1b30e247f75f371c38c771d058fd627a9a5e21d5475093aa7a5c49",
+      "tests/e2e/vsix-runtime/suite.cjs": "82ebef8c730451390f519a8f50e4f791e723e69e98d08d85849f436cc9ad3fb1",
+      "scripts/verify-vsix-runtime.mjs": "e482360b593205fec2d8d5010a828d07aeb69d39f92cfe9c2c3aa83aaadee855",
+      "docs/releases/v2/v2.17/development/v2.17.0-marketplace-transition.md": "70503adfa95a3cc5c65f92d1e96a8849de574125cab645c81aa9999034b4d2f2",
+      "package.json": "e5cc49c1ed486c457224bb08a8c7e8b2a637e183aba10f03605d67c79887f8ef"
+    }
+  }
+}

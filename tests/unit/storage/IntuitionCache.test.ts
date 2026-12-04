@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
-import { IntuitionCache } from "../../../src/storage/IntuitionCache.js";
-import type { MemoryEntry } from "../../../src/storage/MemoryShared.types.js";
+import { IntuitionCache } from "../../../modules/coding/storage/IntuitionCache.js";
+import type { MemoryEntry } from "../../../modules/coding/storage/MemoryShared.types.js";
 
 function makeEntry(id: string): MemoryEntry {
   return {

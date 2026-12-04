@@ -1,0 +1,251 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-05T03:21:21.760Z",
+  "task": "T009",
+  "originalTaskId": "T011",
+  "requirements": [
+    "BG-13"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "owner": "T009",
+      "state": "construction-complete",
+      "summary": "Validate the completed response before recording assistant history, accepting final text, or dispatching native/text tools in both agent channels; refuse uncertain prompt integrity and incomplete replies."
+    },
+    "qualification": {
+      "owner": "T118",
+      "state": "OPEN",
+      "installedV217Observed": false,
+      "currentLiveColdWarmObserved": false,
+      "note": "BG-13 and every assigned predicate remain OPEN for actual installed/live-runtime qualification."
+    }
+  },
+  "source": {
+    "branch": "codex/v217-local-agent-completion",
+    "baseHead": "a3c45025af113602835bb8e33a53645617f9d5e3",
+    "files": {
+      "modules/coding/runtime/HeadlessAgentSession.ts": "1db82c84dccaa0216d8b5863881fa396684ef44e0c6d676b4319462900df3b62",
+      "modules/coding/runtime/outputBudget.ts": "44c765c6f71461dbe99eef3bcc3094614bc79dd41f03673587648cb6354ec73a",
+      "src/tools/AgentLoop.ts": "04a912c3e3d8c89a6404c94fb6a21613c36043f18d6b87d219ed31f10de9d633",
+      "modules/coding/llm/headlessOllamaClient.ts": "fdba19de2b0274e410eb67930f83cb505e532a6fdaec1c76e3cefacce58c6f0b",
+      "modules/coding/llm/types.ts": "1f5808b2129d7575f00fcb94b6b57a5fea3d9f3ff4c51493e96824f13c4a9075"
+    }
+  },
+  "defectsFound": [
+    "The headless loop accepted first final answers and dispatched first native calls after recording near-capacity counters; its next-iteration truncation check occurred too late.",
+    "Both loops could treat a stream ending without terminal metadata as a completed response; invalid/inconsistent counters were not an acceptance barrier.",
+    "The VS Code loop did not reject done_reason length and could accept incomplete answers and tools. It also accepted replies after a conversation replacement during inference.",
+    "The headless loop could accept a final response after cancellation when the provider ended instead of throwing."
+  ],
+  "implementation": [
+    "One responseIntegrityError validator consumes the same allocated serialized request budget used for inference. It rejects missing terminal metadata, invalid/noninteger/negative or conflicting counters, near-capacity prompt counts, and counts exceeding the reply/framing allocation.",
+    "A provider with no prompt count can complete only when the full serialized request byte count, reply reserve and framing fit the explicitly selected window under a conservative one-token-per-byte policy. Otherwise it refuses with actionable recovery and no dispatch. Native schema bytes are included. Zero reported evaluations remain valid for cached prompts.",
+    "The headless loop rechecks abort after streamed chunks and before response acceptance, then validates integrity before parsing, history insertion, final completion and tool dispatch.",
+    "The VS Code loop allocates the full request with explicit context/reply options and selected native schemas, stops at the terminal chunk, rejects length-truncated responses and changed conversation identity/revision, then validates integrity before returning any accepted text to its iteration.",
+    "Provisional token events may already have reached the display; rejected responses never become a successful completion or an executable tool batch. Durable interrupted-turn ownership remains T011/T012 work."
+  ],
+  "tests": {
+    "newControls": {
+      "headless": 12,
+      "vscode": 5,
+      "note": "Includes final/native near-capacity, invalid and conflicting counters, missing terminal metadata, schema overhead without counters, fitting counted/uncounted controls, cancellation, length cutoff and conversation replacement."
+    },
+    "reproductionBeforeFix": {
+      "headlessFailed": 10,
+      "headlessPassed": 2,
+      "checkpoint": "T008 source, before any T009 implementation edits; native spies observed premature dispatch. The two positive fitting controls already passed."
+    },
+    "rootFull": {
+      "files": 608,
+      "passed": 6681,
+      "failed": 0,
+      "skipped": 12,
+      "startTime": "2026-11-05T03:08:40.601Z",
+      "reportSha256": "6e9687e5096e937293c1babacef0443192cc719f175eccf8f6bcd0f4eca89ee8"
+    },
+    "desktopFull": {
+      "files": 263,
+      "passed": 2416,
+      "failed": 0,
+      "skipped": 1,
+      "startTime": "2026-11-05T03:13:15.620Z",
+      "reportSha256": "381bb95be99de56f8de35a78e8e833ef1c1bc68ac1167d1e9a5274b405fd67cf"
+    },
+    "isolatedHostSensitiveRerun": {
+      "files": 9,
+      "passed": 60,
+      "failed": 0,
+      "skipped": 0,
+      "startTime": "2026-11-05T03:04:57.061Z",
+      "reportSha256": "c63d43fb6ed3c3fe1008f1b9766d00f698da2e8913961035bc4d6e7e65d8bfba"
+    },
+    "desktopAgentFocused": {
+      "files": 5,
+      "passed": 65,
+      "failed": 0,
+      "skipped": 0,
+      "startTime": "2026-11-05T03:04:15.580Z",
+      "reportSha256": "0d8736918c7412559233083d87fa4526479d44d76adc69831b4a1410d0446d0a"
+    },
+    "files": {
+      "tests/integration/security/prompt-integrity.test.ts": "a30b468784a227369dfaa8529a7ed8ede1ac313ee6163476799f10b3d77d734b",
+      "tests/unit/tools/AgentLoop.test.ts": "4391776fbeb45d47adff7a6fac7c0983c210383230db7a8b41968f62a2d7b8f1",
+      "tests/unit/runtime/HeadlessAgentSession.test.ts": "caa9490b4c5daa831ebb6f85e9c81071dfbe227b4640f396815a25e0c2095585",
+      "tests/unit/runtime/headlessCompaction.test.ts": "04a3b9cee69bf6a514cfb2eb06f60fe5bcac9acf93b1b6793a4aff6844b62918",
+      "tests/integration/coding-pillar/document-budget-loops.test.ts": "fa273831f9fb8c2fe0077846c4e02607b39cbd4d1519c3ee101f3090196db9ed",
+      "tests/helpers/factories.ts": "02df77b6cb4d9992e4a782494c3b246c631c83ac00ff0c2f8ea2f144e8c5c548",
+      "tests/unit/scripts/golden-run-metrics.test.ts": "62ce56d6c4c9f8bccf868c80b0facd5952b8c88a04b43a2b498c4ab1a26e801e",
+      "tests/unit/core/chat/reasoningOpensInPrompt.test.ts": "94db1f6edd43428f3feb876a5d3f22c1312e2e7561754570e9b36f5538186337",
+      "tests/integration/runtime/headless-agent-driver.test.ts": "1bf0be408167282cd947571ee2c7c39f6a47b25fefdf29a7a32bb3df205ecdab",
+      "tests/integration/skilloptimizer/optimizer-rollout.test.ts": "699074f91a9142a55813ac2d99eca4b886d763d7c08eae680374995b5ca442f7",
+      "tests/integration/sub-agent-enforcement/child-capabilities.test.ts": "fd7f5cadaa97d3d0e07562572f71e9c2378fcba56f0548971a8b50ab473f2d5b",
+      "desktop/tests/acp-agent.test.ts": "b1d8c5727639bf8fe881ee74c642bdf8251fa47564c6a84c30700f981022d381",
+      "desktop/tests/acp-gating.test.ts": "03c0f49d7c9e92b71045607fe8a61a56597dfcce9681108268ee99e252846c2d",
+      "desktop/tests/headless-agent-runner.test.ts": "13bfa5a091bbefec7fbafbfd2b84c1a7cf64ac321e9bc1bf5cda71a88f01ca9d",
+      "desktop/tests/headless-run-enrichment.test.ts": "e5b1b1707ca5d3525fd6a99bdbf37de78983ae5618571e60c56603f99990f20e"
+    },
+    "firstBroadRun": {
+      "root": {
+        "passed": 6649,
+        "failed": 27,
+        "skipped": 12
+      },
+      "desktop": {
+        "passed": 2393,
+        "failed": 23,
+        "skipped": 1
+      },
+      "disposition": "Retained failed runs. Source-contract failures were corrected in scripted clients/assertions; Git/temp cleanup and UI/video timing failures passed without threshold changes in isolated or final reduced-concurrency runs. Both full final sweeps pass."
+    },
+    "fixtureChanges": "Scripted clients unrelated to the missing-counter policy now report explicit terminal usage; explicit no-counter controls retain refusal assertions. Oversized document tests assert zero dispatch. Compaction tests assert earlier refusal and zero tool calls. The shared one-response factory now returns a fresh generator on every request instead of reusing an exhausted stream. No test timeout or acceptance threshold changed."
+  },
+  "functionalControl": {
+    "recordedAt": "2026-11-05T03:10:34.920Z",
+    "boundary": "Compiled production session, Ollama HTTP client and default guarded file tool against a controlled loopback protocol server; no live model inference",
+    "node": "v24.13.0",
+    "source": {
+      "modules/coding/runtime/HeadlessAgentSession.ts": "1db82c84dccaa0216d8b5863881fa396684ef44e0c6d676b4319462900df3b62",
+      "modules/coding/runtime/outputBudget.ts": "44c765c6f71461dbe99eef3bcc3094614bc79dd41f03673587648cb6354ec73a",
+      "modules/coding/llm/headlessOllamaClient.ts": "fdba19de2b0274e410eb67930f83cb505e532a6fdaec1c76e3cefacce58c6f0b",
+      "modules/coding/runtime/headlessTools.ts": "d21474f0707ecf3662614773226a8bc95316bd6f5fae32691918ff85c3254bd4"
+    },
+    "observations": [
+      {
+        "mode": "near-final",
+        "finishReason": "error",
+        "llmCalls": 1,
+        "toolCalls": 0,
+        "fileExists": false,
+        "approvals": 0,
+        "error": "Prompt integrity could not be verified: returned prompt counters are near capacity or exceed the complete request budget; truncation is possible. No answer or tool calls were accepted. Reduce optional context or select a supported larger window and retry."
+      },
+      {
+        "mode": "near-native",
+        "finishReason": "error",
+        "llmCalls": 1,
+        "toolCalls": 0,
+        "fileExists": false,
+        "approvals": 0,
+        "error": "Prompt integrity could not be verified: returned prompt counters are near capacity or exceed the complete request budget; truncation is possible. No answer or tool calls were accepted. Reduce optional context or select a supported larger window and retry."
+      },
+      {
+        "mode": "length",
+        "finishReason": "error",
+        "llmCalls": 1,
+        "toolCalls": 0,
+        "fileExists": false,
+        "approvals": 0,
+        "error": "The model reached the reply limit of 1024 tokens before finishing, so this incomplete reply and any tool calls in it were not accepted. Raise the reply-token limit (reasoning models spend part of it thinking) or use a shorter task, then retry."
+      },
+      {
+        "mode": "missing",
+        "finishReason": "error",
+        "llmCalls": 1,
+        "toolCalls": 0,
+        "fileExists": false,
+        "approvals": 0,
+        "error": "Prompt integrity could not be verified: prompt counters are missing and the complete serialized request exceeds the conservative byte bound. No answer or tool calls were accepted. Reduce optional context or select a supported larger window and retry."
+      },
+      {
+        "mode": "valid",
+        "finishReason": "done",
+        "llmCalls": 2,
+        "toolCalls": 1,
+        "fileExists": true,
+        "approvals": 1
+      }
+    ],
+    "requests": [
+      {
+        "mode": "near-final",
+        "options": {
+          "num_ctx": 8192,
+          "num_predict": 1024
+        },
+        "schemas": 10,
+        "bytes": 8523
+      },
+      {
+        "mode": "near-native",
+        "options": {
+          "num_ctx": 8192,
+          "num_predict": 1024
+        },
+        "schemas": 10,
+        "bytes": 8523
+      },
+      {
+        "mode": "length",
+        "options": {
+          "num_ctx": 8192,
+          "num_predict": 1024
+        },
+        "schemas": 10,
+        "bytes": 8523
+      },
+      {
+        "mode": "missing",
+        "options": {
+          "num_ctx": 8192,
+          "num_predict": 1024
+        },
+        "schemas": 10,
+        "bytes": 8523
+      },
+      {
+        "mode": "valid",
+        "options": {
+          "num_ctx": 8192,
+          "num_predict": 1024
+        },
+        "schemas": 10,
+        "bytes": 8523
+      },
+      {
+        "mode": "valid",
+        "options": {
+          "num_ctx": 8192,
+          "num_predict": 1024
+        },
+        "schemas": 10,
+        "bytes": 9005
+      }
+    ]
+  },
+  "checks": {
+    "rootTypecheckExit": 0,
+    "desktopTypecheckExit": 0,
+    "changedProductionSourceEslintExit": 0,
+    "desktopChangedTestsEslintExit": 0,
+    "gitDiffCheckExit": 0,
+    "note": "Root ESLint has no matching configuration for tests; ignored-test warnings are retained, not claimed as test lint coverage."
+  },
+  "limits": [
+    "No installed desktop/VSIX or actual cold/warm inference was exercised in this task. All BG-13 requirements/predicates remain OPEN for T118.",
+    "The handoff runtime at 127.0.0.1:11567 was not listening and PID 37284 no longer existed when checked; it was not restarted. Earlier T005 real-runtime receipts remain unchanged and are not represented as new T009 qualification.",
+    "The five compiled protocol cases use a controlled loopback server, not a live model. They prove real provider parsing and actual guarded file effects/refusals, not model quality or hardware capability.",
+    "No live truncation incident is asserted. Counters are runtime observations, not a proof against a dishonest provider; the contract trusts the configured local provider and refuses missing metadata outside the conservative bound.",
+    "No phase commit, remote push, PR, release, model admission, runtime setting, global hook or paid inference was performed."
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-02T22:27:39.458038+00:00",
+  "version": "2.16.1",
+  "productRelease": "published and package-verified",
+  "planTasksVerified": 11,
+  "publishedProof": "v2.16.1-published-artifacts.json",
+  "nativeNewPlanRunRecord": "absent; no captured or signed record fabricated",
+  "nativeCompletionVerdict": "INCOMPLETE",
+  "nativeUnmet": [
+    "approval.remote",
+    "integration.merged",
+    "integration.checks",
+    "gaps.carried"
+  ],
+  "actualIntegrationProof": "PR148,PR149,PR150 and exact main/tag sources are independently retained; native record verification remains separate",
+  "archive": {
+    "state": "not applied",
+    "perPlanDryRunRefusal": "approval-not-covered: no verified run record",
+    "standaloneDryRunRefusals": [
+      "register-not-finalized",
+      "register-status-open",
+      "queued-plan-outside-members v2.16.0",
+      "unreleased-member v2.16.0",
+      "unfetched dependabot dev-dependencies-minor-a97fb2ea43",
+      "unfetched dependabot runtime-dependencies-minor-8e3ea68c57",
+      "dirty-worktree",
+      "not-on-closing-branch",
+      "archive-collision docs/archives/v2/v2.16/known-gaps.md"
+    ],
+    "subsequentLocalCorrection": "The active patch register is now truthfully finalized with two unchanged resolved bodies and zero OPEN items. No complete archive rerun is claimed.",
+    "preservation": "Original v2.16.0 approved no-release disposition, archive bytes, signed records and all user/private worktrees remain unchanged. No archive helper guard was overridden."
+  },
+  "remainingGoal": {
+    "v217OpenRequirements": 388,
+    "originalIdsAndBodiesPreserved": 384,
+    "v217Implementation": "not started; complete current acceptance assessment and plan pending",
+    "fullRequestedReview": "not started; follows both releases"
+  }
+}

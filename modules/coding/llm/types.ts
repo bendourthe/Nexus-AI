@@ -36,6 +36,8 @@ export interface LLMOptions {
   top_p?: number;
   top_k?: number;
   num_ctx?: number;
+  /** Maximum generated reply tokens, separate from the context window. */
+  num_predict?: number;
   /** v2.14.0 T013 -- Ollama's spelling of the repetition penalty. */
   repeat_penalty?: number;
   /** v2.14.0 T013 -- Ollama min-p sampling. */
@@ -129,6 +131,8 @@ export interface LLMStreamChunk extends LLMUsageCounters {
     tool_calls?: LLMToolCall[];
   };
   done: boolean;
+  /** Why generation stopped ("stop", "length", ...); "length" means the reply limit cut it off. */
+  done_reason?: string;
   /** Model name echoed by the backend; may differ from the requested alias. */
   model?: string;
 }
@@ -160,7 +164,25 @@ export interface LLMEmbedResult {
   readonly available: boolean;
 }
 
+export interface LLMContextWindowInfo {
+  readonly model: string;
+  readonly loadedContextTokens: number | null;
+  readonly maximumContextTokens: number;
+  readonly configuredContextTokens: number | null;
+}
+
+export type NativeToolSupport = "supported" | "unsupported" | "unknown";
+
 export interface LLMClient {
+  /** Pure provider body projection shared with pre-inference request accounting. */
+  serializeRequest?(request: LLMChatRequest): Readonly<Record<string, unknown>>;
+  /** Read runtime/model metadata without loading a model or starting inference. */
+  inspectContextWindow?(model: string, signal?: AbortSignal): Promise<LLMContextWindowInfo>;
+  /**
+   * v2.17.0 T087 (WN-21): whether the runtime reports that this model accepts
+   * native `tools`; "unknown" when it does not say or cannot be asked.
+   */
+  nativeToolSupport?(model: string, signal?: AbortSignal): Promise<NativeToolSupport>;
   checkHealth(): Promise<boolean>;
   listModels(): Promise<LLMModel[]>;
   streamChat(
@@ -227,6 +249,8 @@ export const LLMStreamChunkSchema = z.object({
       .optional(),
   }),
   done: z.boolean(),
+  /** Why generation stopped ("stop", "length", ...); "length" means the reply limit cut it off. */
+  done_reason: z.string().optional(),
   model: z.string().optional(),
   total_duration: z.number().optional(),
   load_duration: z.number().optional(),

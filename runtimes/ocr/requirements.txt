@@ -16,9 +16,11 @@
 #     scripts/installer/src/nexus_installer/engine/diffusion_venv_provisioner.py
 #     for how the shared venv is assembled.
 #
-# Pins stay loose (>=) to match runtimes/diffusion/requirements.txt; the shipped
-# venv is built from pre-fetched wheels offline, so the resolved versions are
-# fixed at payload-build time rather than here.
+# These minimums document the runtime's needs. The installed set is pinned
+# exactly (v2.17.0 T093) in the managed media environment's runtime
+# requirements: scripts/installer/build/versions.lock.json, mirrored by
+# runtimes/diffusion/runtime-lock.json. Those pins keep rapidocr-onnxruntime on
+# opencv-python 4.11 so the lock's numpy 1.26.4 holds; torch is never added here.
 
 # PDF rasterization. Bundles PDFium in the wheel -- no Poppler, no system deps.
 # Apache-2.0 / BSD-3-Clause (explicitly not strong-copyleft).

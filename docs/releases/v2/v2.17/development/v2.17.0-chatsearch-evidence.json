@@ -1,0 +1,194 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-13T02:21:07.409948Z",
+  "task": "T060",
+  "requirements": [
+    "DF-137"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "Message contents are indexed with FTS5 and searched with titles; hits name their continuation and parent; an optional folder scope filters before ranking; the Dashboard search reaches the sidecar store and opens the exact chat."
+    },
+    "qualification": {
+      "state": "sidecar-process-boundary-observed",
+      "owner": "T060",
+      "laterQualificationOwners": [
+        "T068",
+        "T124",
+        "T131"
+      ]
+    },
+    "originalAcceptance": {
+      "state": "OPEN",
+      "note": "The joint search-and-compaction qualification (searchcompactqualification) and the packaged-app click-through remain with their later owners."
+    }
+  },
+  "before": [
+    "search matched folder names and chat titles only",
+    "a hit did not name its branch",
+    "the app's Dashboard search had no chat client (chat search returned nothing in the running app) and a chat hit only navigated to /chatbot without opening that chat"
+  ],
+  "design": {
+    "index": "chat_messages_fts (FTS5, external content on chat_chat_messages.content) with insert, update and delete triggers, so every append, edit, compaction replace, archive-independent delete and cascade updates the index in the same transaction as the write",
+    "staleIndex": "on open the index is built when new and rebuilt when its document count differs from the message count",
+    "hits": "kind message carries the chat id (the continuation), its title, folder, forkedFromChatId, parentTitle, messageId, role and a snippet; chat hits carry the same branch fields",
+    "limits": "folders and chats share the limit; message hits have their own limit so transcript-only phrases are not crowded out",
+    "scope": "optional folderId: a recursive folder subtree applied in WHERE, before bm25 ordering",
+    "local": "SQLite FTS5 inside the sidecar process; no network",
+    "ui": "TopBar accepts sync or async sources, shows a Messages group with snippet and branch label, says when chat search is unavailable; App passes the IPC explorer adapter; a hit navigates with openChatId and ChatPage opens exactly that chat or says it no longer exists"
+  },
+  "verification": {
+    "storeIntegration": "tests/integration/chat/chat-transcript-search.test.ts: 6 of 6 on a file-backed store (content-only phrase, per-continuation labelled hits, replace/delete/archive forgetting, parent-with-branches delete refused, scope without leaks, restart, damaged and missing index rebuilt)",
+    "rootChatSuites": "tests/integration/chat, tests/unit/chat, tests/unit/modules/chat: 374 of 374",
+    "desktop": "TopBar (async source, branch label, unavailable state), ChatPage (openChatId opens the chat and its transcript; a missing chat is said), Dashboard, chat-explorer-phase5, explorer-ipc-contracts, chatExplorerAdapter: all passed",
+    "sidecarProcess": [
+      {
+        "name": "content search",
+        "phraseInAnyTitle": false,
+        "hits": [
+          {
+            "kind": "message",
+            "chat": "Weekend reading",
+            "branchOf": null,
+            "messageId": "92919040-f1db-4f5b-8d7b-92472e8a4254",
+            "snippet": "What was the quetzalcoatlus wingspan?"
+          },
+          {
+            "kind": "message",
+            "chat": "Other project",
+            "branchOf": null,
+            "messageId": "6552dd61-b433-4152-8dd8-99f2899428e8",
+            "snippet": "A second quetzalcoatlus wingspan note in project B."
+          }
+        ],
+        "titleSearchStillWorks": [
+          {
+            "kind": "chat",
+            "chat": "Weekend reading",
+            "branchOf": null,
+            "messageId": null,
+            "snippet": null
+          }
+        ]
+      },
+      {
+        "name": "branches and scope",
+        "hits": [
+          {
+            "kind": "message",
+            "chat": "Weekend reading (branch)",
+            "branchOf": "Weekend reading",
+            "messageId": "00d4d090-7b00-4721-9de1-50e3125c8f23",
+            "snippet": "What was the quetzalcoatlus wingspan?"
+          },
+          {
+            "kind": "message",
+            "chat": "Weekend reading",
+            "branchOf": null,
+            "messageId": "92919040-f1db-4f5b-8d7b-92472e8a4254",
+            "snippet": "What was the quetzalcoatlus wingspan?"
+          },
+          {
+            "kind": "message",
+            "chat": "Other project",
+            "branchOf": null,
+            "messageId": "6552dd61-b433-4152-8dd8-99f2899428e8",
+            "snippet": "A second quetzalcoatlus wingspan note in project B."
+          }
+        ],
+        "branchHitOpensBranch": true,
+        "scopedA": [
+          {
+            "kind": "message",
+            "chat": "Weekend reading (branch)",
+            "branchOf": "Weekend reading",
+            "messageId": "00d4d090-7b00-4721-9de1-50e3125c8f23",
+            "snippet": "What was the quetzalcoatlus wingspan?"
+          },
+          {
+            "kind": "message",
+            "chat": "Weekend reading",
+            "branchOf": null,
+            "messageId": "92919040-f1db-4f5b-8d7b-92472e8a4254",
+            "snippet": "What was the quetzalcoatlus wingspan?"
+          }
+        ],
+        "scopedB": [
+          {
+            "kind": "message",
+            "chat": "Other project",
+            "branchOf": null,
+            "messageId": "6552dd61-b433-4152-8dd8-99f2899428e8",
+            "snippet": "A second quetzalcoatlus wingspan note in project B."
+          }
+        ]
+      },
+      {
+        "name": "parent with continuation",
+        "refused": "cannot delete a thread that still has branches"
+      },
+      {
+        "name": "after replace",
+        "state": "committed",
+        "hits": [
+          {
+            "kind": "message",
+            "chat": "Weekend reading (branch)",
+            "branchOf": "Weekend reading",
+            "messageId": "00d4d090-7b00-4721-9de1-50e3125c8f23",
+            "snippet": "What was the quetzalcoatlus wingspan?"
+          },
+          {
+            "kind": "message",
+            "chat": "Weekend reading",
+            "branchOf": null,
+            "messageId": "92919040-f1db-4f5b-8d7b-92472e8a4254",
+            "snippet": "What was the quetzalcoatlus wingspan?"
+          }
+        ]
+      },
+      {
+        "name": "restart",
+        "hits": [
+          {
+            "kind": "message",
+            "chat": "Weekend reading (branch)",
+            "branchOf": "Weekend reading",
+            "messageId": "00d4d090-7b00-4721-9de1-50e3125c8f23",
+            "snippet": "What was the quetzalcoatlus wingspan?"
+          },
+          {
+            "kind": "message",
+            "chat": "Weekend reading",
+            "branchOf": null,
+            "messageId": "92919040-f1db-4f5b-8d7b-92472e8a4254",
+            "snippet": "What was the quetzalcoatlus wingspan?"
+          }
+        ],
+        "sameAsBefore": true
+      }
+    ],
+    "harnessSha256": "06f30295a0601ebf3b31ab0ba7a8942486dac0a75f0b9d3c57d619ecb6ef3ced"
+  },
+  "notProvenHere": [
+    "the click from a Dashboard result to the opened chat inside the packaged app (installed qualification)",
+    "search ranking quality on a large personal history"
+  ],
+  "source": {
+    "baseHead": "e38dadecd35e452eebecbd2c1f68171115fb5771",
+    "files": {
+      "modules/chat/storage/ChatExplorerStore.ts": "dc23607177e8bd955c9ffb9c2d798951d008921bbc26a7a5a6d60936d74775fb",
+      "modules/chat/storage/ChatExplorerStore.types.ts": "23b66bf30c4718885088abd31ad56062f628936dfe15505cc02ca22d146d509a",
+      "desktop/sidecar/src/protocol.ts": "98519152ba93395913ba3eb53a5642f3385129b6da5580be9db994e3e860d24e",
+      "desktop/sidecar/src/chat/explorerRuntime.ts": "606d1841e3c7e9a341370f9817a467f970c61181d84d6cfb1c6efe90b97b9af4",
+      "desktop/src/components/TopBar.tsx": "03de9c136558fb888654ba496ee5a8dee8dc172206556c7ab872f7165338a91b",
+      "desktop/src/pages/Dashboard.tsx": "3c2d679ec09b1e8678eff5ab2708d73f951d16c7cfa0287918433a5e37b2c977",
+      "desktop/src/App.tsx": "06e78da480fcd3979e73d0b2a34fed09c40fb349c038f27c82a752d309537263",
+      "desktop/src/modules/chat/ChatPage.tsx": "0314248cf394654c1f42052d29fa1c76f8252f82b85709ba2914bfa85b8c6c50",
+      "desktop/src/modules/chat/ipcChatExplorerClient.ts": "cc6b1e1de7f3ecea1bfa1fc3a21ba74e7f245f0c43d24ed6e98df4e21f44a01f",
+      "tests/integration/chat/chat-transcript-search.test.ts": "f2fad9932a4e4ead04e11cc78f8203c84cfa097edec16a120e0c36aa4ea10c23"
+    }
+  }
+}

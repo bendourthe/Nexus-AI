@@ -122,3 +122,86 @@ class TestCommittedIcons:
     def test_background_not_opaque(self, rel: str) -> None:
         img = Image.open(ROOT / rel)
         assert _opaque_ratio(img) < 0.9, f"{rel} reads as a black box"
+
+
+class TestApprovedSourceRequired:
+    """v2.17.0 T084 (DF-192): the owner-approved mark is required; nothing is
+    written when it is missing or unusable, and the placeholder is opt-in."""
+
+    @pytest.fixture
+    def isolated(self, tmp_path, monkeypatch):
+        icons = tmp_path / "icons"
+        assets = tmp_path / "assets"
+        assets.mkdir()
+        monkeypatch.setattr(GEN, "ICONS_DIR", icons)
+        monkeypatch.setattr(GEN, "ASSETS_DIR", assets)
+        monkeypatch.setattr(GEN, "SOURCE_PNG", assets / "mark.png")
+        monkeypatch.setattr(GEN, "SOURCE_MONO_PNG", assets / "mark.png")
+        return icons, assets
+
+    @staticmethod
+    def _write(path: Path, size: tuple[int, int], transparent: bool) -> None:
+        img = Image.new("RGBA", size, (40, 90, 230, 255))
+        if transparent:
+            img.putpixel((0, 0), (0, 0, 0, 0))
+        img.save(path)
+
+    @pytest.mark.parametrize(
+        ("case", "reason"),
+        [
+            ("missing", "is missing"),
+            ("not-square", "must be square"),
+            ("too-small", "at least 512px"),
+            ("opaque", "no transparent pixels"),
+        ],
+    )
+    def test_unusable_source_stops_before_writing(
+        self, isolated, case: str, reason: str
+    ) -> None:
+        icons, assets = isolated
+        mark = assets / "mark.png"
+        if case == "not-square":
+            self._write(mark, (1024, 768), transparent=True)
+        elif case == "too-small":
+            self._write(mark, (256, 256), transparent=True)
+        elif case == "opaque":
+            self._write(mark, (1024, 1024), transparent=False)
+        before = sorted(p.name for p in assets.iterdir())
+        with pytest.raises(SystemExit) as excinfo:
+            GEN.main([])
+        assert reason in str(excinfo.value)
+        assert "Nothing was written" in str(excinfo.value)
+        assert not icons.exists()
+        assert sorted(p.name for p in assets.iterdir()) == before
+
+    def test_placeholder_is_opt_in(self, isolated) -> None:
+        icons, _assets = isolated
+        GEN.main(["--placeholder"])
+        assert (icons / "icon.ico").is_file()
+        assert (icons / "window-icon.png").is_file()
+
+
+class TestCommittedIcoForWindowsTaskbar:
+    """v2.17.0 T084: the committed ICO keeps every frame and stores bitmap frames
+    (the generator's intent: PNG-in-ICO can paint as the generic app glyph on the
+    Windows taskbar), for both the shell and the installer copy."""
+
+    @pytest.mark.parametrize(
+        "rel", ["desktop/src-tauri/icons/icon.ico", "assets/icon.ico"]
+    )
+    def test_every_frame_present_as_bitmap(self, rel: str) -> None:
+        import struct
+
+        data = (ROOT / rel).read_bytes()
+        _, kind, count = struct.unpack_from("<HHH", data, 0)
+        assert kind == 1
+        sizes = []
+        for index in range(count):
+            width, height, _, _, _, _, length, offset = struct.unpack_from(
+                "<BBBBHHII", data, 6 + 16 * index
+            )
+            sizes.append(width or 256)
+            assert data[offset : offset + 4] != b"\x89PNG", (
+                f"{rel} frame {width or 256} is PNG-encoded"
+            )
+        assert sorted(sizes) == [16, 32, 48, 64, 128, 256]

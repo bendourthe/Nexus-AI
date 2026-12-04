@@ -20,7 +20,7 @@ import {
   TailOutputTool,
   GrepOutputTool,
   COMPRESSED_FILE_SUFFIX,
-} from "../../src/tools/OutputRedirector.js";
+} from "../../modules/coding/tools/OutputRedirector.js";
 import {
   resetCompressionStats,
   getCompressionStats,

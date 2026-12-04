@@ -13,10 +13,10 @@ Usage:
     python scripts/installer/build/fetch-payload.py \\
         --os <win|mac|linux> --arch <x64|arm64> --out build/payload/
 
-The placeholder hashes in the lock file (all-zero) cause the script to log a
-"placeholder; skipping verification" warning and continue, so the v1.1.0
-ship can build before Phase 15 / OA-03 rotates the digests. The build step
-exits non-zero only when a real (non-placeholder) hash mismatches.
+v2.17.0 T088 (DF-190): an all-zero placeholder hash is refused before any
+download, for every asset, and a mismatched download is deleted and fails the
+run. The current Windows build does not call this script: it freezes the
+verified media payload and the pinned lock directly (see build-receipt.json).
 """
 
 from __future__ import annotations
@@ -62,11 +62,26 @@ def sha256_path(path: Path) -> str:
     return hasher.hexdigest()
 
 
+# v2.17.0 T047 (DF-191): assets whose pins are real and must never take the
+# legacy placeholder skip. A zero pin for one of them is a build error.
+REQUIRED_REAL_PINS = frozenset({"ollama", "nexus_hub"})
+
+
 def download(asset: PinnedAsset, dest: Path) -> None:
-    """Download `asset.url` to `dest` and verify the SHA-256 unless placeholder."""
+    """Download `asset.url` to `dest` and verify its pinned SHA-256.
+
+    v2.17.0 T088 (DF-190): a placeholder pin is refused for every asset, not
+    only REQUIRED_REAL_PINS, so nothing is ever fetched without a digest to
+    check it against.
+    """
+    if asset.is_placeholder:
+        raise RuntimeError(
+            f"{asset.name} has a placeholder sha256 in versions.lock.json; "
+            "pin the real release asset before building"
+        )
     if dest.exists():
         existing_hash = sha256_path(dest)
-        if existing_hash == asset.sha256 and not asset.is_placeholder:
+        if existing_hash == asset.sha256:
             LOG.info("%s already present and matches pin", dest.name)
             return
     LOG.info("downloading %s -> %s", asset.url, dest)
@@ -81,14 +96,9 @@ def download(asset: PinnedAsset, dest: Path) -> None:
     except (urlerror.URLError, OSError) as exc:
         raise RuntimeError(f"download failed for {asset.url}: {exc}") from exc
 
-    if asset.is_placeholder:
-        LOG.warning(
-            "placeholder hash for %s; verification skipped (rotated by OA-03)",
-            asset.name,
-        )
-        return
     actual = sha256_path(dest)
     if actual != asset.sha256:
+        dest.unlink(missing_ok=True)
         raise RuntimeError(
             f"hash mismatch for {asset.name}: expected {asset.sha256}, got {actual}"
         )

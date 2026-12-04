@@ -10,7 +10,7 @@ import {
   restoreArchiveSnapshot,
   sectionForType,
 } from "../../../src/panels/MemoryPanel.js";
-import { MemoryFiles } from "../../../src/storage/MemoryFiles.js";
+import { MemoryFiles } from "../../../modules/coding/storage/MemoryFiles.js";
 
 vi.mock("vscode", () => ({
   workspace: {

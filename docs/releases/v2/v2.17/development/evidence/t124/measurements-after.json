@@ -1,0 +1,181 @@
+[
+ {
+  "page": "docs/handbooks/html/atlas.html",
+  "width": 390,
+  "viewport": 390,
+  "scrollWidth": 390,
+  "tables": [
+   {
+    "wrapperLeft": 16,
+    "wrapperRight": 374,
+    "wrapperOverflowX": "auto",
+    "tableWidth": 581,
+    "scrolls": true
+   },
+   {
+    "wrapperLeft": 0,
+    "wrapperRight": 0,
+    "wrapperOverflowX": "auto",
+    "tableWidth": 0,
+    "scrolls": false
+   }
+  ],
+  "wideCount": 0,
+  "wide": [],
+  "splitWordCount": 1,
+  "splitWords": [
+   {
+    "word": "Cross-language",
+    "cellText": "Cross-language rank fixture"
+   }
+  ],
+  "screenshot": "atlas-390.png"
+ },
+ {
+  "page": "docs/handbooks/html/atlas.html",
+  "width": 1280,
+  "viewport": 1265,
+  "scrollWidth": 1265,
+  "tables": [
+   {
+    "wrapperLeft": 45,
+    "wrapperRight": 1220,
+    "wrapperOverflowX": "auto",
+    "tableWidth": 1175,
+    "scrolls": false
+   },
+   {
+    "wrapperLeft": 0,
+    "wrapperRight": 0,
+    "wrapperOverflowX": "auto",
+    "tableWidth": 0,
+    "scrolls": false
+   }
+  ],
+  "wideCount": 0,
+  "wide": [],
+  "splitWordCount": 0,
+  "splitWords": [],
+  "screenshot": "atlas-1280.png"
+ },
+ {
+  "page": "docs/handbooks/html/generation-recovery.html",
+  "width": 390,
+  "viewport": 390,
+  "scrollWidth": 390,
+  "tables": [],
+  "wideCount": 0,
+  "wide": [],
+  "splitWordCount": 0,
+  "splitWords": [],
+  "screenshot": "generation-recovery-390.png"
+ },
+ {
+  "page": "docs/handbooks/html/generation-recovery.html",
+  "width": 1280,
+  "viewport": 1265,
+  "scrollWidth": 1265,
+  "tables": [],
+  "wideCount": 0,
+  "wide": [],
+  "splitWordCount": 0,
+  "splitWords": [],
+  "screenshot": "generation-recovery-1280.png"
+ },
+ {
+  "page": "docs/handbooks/html/technical/document-outline.html",
+  "width": 390,
+  "viewport": 390,
+  "scrollWidth": 390,
+  "tables": [],
+  "wideCount": 0,
+  "wide": [],
+  "splitWordCount": 0,
+  "splitWords": [],
+  "screenshot": "document-outline-390.png"
+ },
+ {
+  "page": "docs/handbooks/html/technical/document-outline.html",
+  "width": 1280,
+  "viewport": 1265,
+  "scrollWidth": 1265,
+  "tables": [],
+  "wideCount": 0,
+  "wide": [],
+  "splitWordCount": 0,
+  "splitWords": [],
+  "screenshot": "document-outline-1280.png"
+ },
+ {
+  "page": "docs/handbooks/html/technical/installer-runtime.html",
+  "width": 390,
+  "viewport": 390,
+  "scrollWidth": 390,
+  "tables": [],
+  "wideCount": 0,
+  "wide": [],
+  "splitWordCount": 0,
+  "splitWords": [],
+  "screenshot": "installer-runtime-390.png"
+ },
+ {
+  "page": "docs/handbooks/html/technical/installer-runtime.html",
+  "width": 1280,
+  "viewport": 1280,
+  "scrollWidth": 1280,
+  "tables": [],
+  "wideCount": 0,
+  "wide": [],
+  "splitWordCount": 0,
+  "splitWords": [],
+  "screenshot": "installer-runtime-1280.png"
+ },
+ {
+  "page": "docs/handbooks/html/technical/media-runtime.html",
+  "width": 390,
+  "viewport": 390,
+  "scrollWidth": 390,
+  "tables": [],
+  "wideCount": 0,
+  "wide": [],
+  "splitWordCount": 0,
+  "splitWords": [],
+  "screenshot": "media-runtime-390.png"
+ },
+ {
+  "page": "docs/handbooks/html/technical/media-runtime.html",
+  "width": 1280,
+  "viewport": 1280,
+  "scrollWidth": 1280,
+  "tables": [],
+  "wideCount": 0,
+  "wide": [],
+  "splitWordCount": 0,
+  "splitWords": [],
+  "screenshot": "media-runtime-1280.png"
+ },
+ {
+  "page": "docs/handbooks/html/technical/transcript-and-workspaces.html",
+  "width": 390,
+  "viewport": 390,
+  "scrollWidth": 390,
+  "tables": [],
+  "wideCount": 0,
+  "wide": [],
+  "splitWordCount": 0,
+  "splitWords": [],
+  "screenshot": "transcript-and-workspaces-390.png"
+ },
+ {
+  "page": "docs/handbooks/html/technical/transcript-and-workspaces.html",
+  "width": 1280,
+  "viewport": 1280,
+  "scrollWidth": 1280,
+  "tables": [],
+  "wideCount": 0,
+  "wide": [],
+  "splitWordCount": 0,
+  "splitWords": [],
+  "screenshot": "transcript-and-workspaces-1280.png"
+ }
+]

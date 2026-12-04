@@ -5,7 +5,7 @@
 
 ## Context
 
-By the end of v0.5.0 [src/panels/GemmaCodePanel.ts](../../src/panels/GemmaCodePanel.ts) had grown to 1,724 lines holding the agent-loop wiring, the slash-command dispatch (a 600-line `switch`), the webview lifecycle (sidebar `WebviewView` + optional editor-area `WebviewPanel`), the postMessage routing, the plan-mode handling, the orchestrator path, the sub-agent verification trigger, and the memory injection. The companion file [src/panels/webview/index.ts](../../src/panels/webview/index.ts) was 1,573 lines of HTML + CSS + inline runtime IIFE in a single `getWebviewHtml` template literal.
+By the end of v0.5.0 [src/panels/GemmaCodePanel.ts](https://github.com/bendourthe/Nexus-AI/blob/3ef9b4b3eb7615a310c74f087fa4f404bb03d83a/src/panels/GemmaCodePanel.ts) had grown to 1,724 lines holding the agent-loop wiring, the slash-command dispatch (a 600-line `switch`), the webview lifecycle (sidebar `WebviewView` + optional editor-area `WebviewPanel`), the postMessage routing, the plan-mode handling, the orchestrator path, the sub-agent verification trigger, and the memory injection. The companion file [src/panels/webview/index.ts](../../src/panels/webview/index.ts) was 1,573 lines of HTML + CSS + inline runtime IIFE in a single `getWebviewHtml` template literal.
 
 The codebase-review pass surfaced this as findings #2 and #3 (single-file dragon hoard; webview template hard to navigate). Phase 4 (module-boundary ratchet) deferred its panel-storage cleanup explicitly to Phase 6 so the messaging port could be designed once during the split rather than retrofitted twice. Three forces drove the work:
 
@@ -17,7 +17,7 @@ The codebase-review pass surfaced this as findings #2 and #3 (single-file dragon
 
 Decompose the panel into four modules with explicit responsibilities:
 
-- **[src/panels/GemmaCodePanel.ts](../../src/panels/GemmaCodePanel.ts)** — composition root. Owns the deeply-coupled construction graph (memory subsystem -> streaming pipeline -> agent loop -> orchestrator -> sub-agent manager, all sharing a single OllamaClient), the VS Code lifecycle hooks (`resolveWebviewView`, `attachToWebviewPanel`), and the dependency wiring. Delegates flow to `ChatController` and surface to `ChatWebviewHost`.
+- **[src/panels/GemmaCodePanel.ts](https://github.com/bendourthe/Nexus-AI/blob/3ef9b4b3eb7615a310c74f087fa4f404bb03d83a/src/panels/GemmaCodePanel.ts)** — composition root. Owns the deeply-coupled construction graph (memory subsystem -> streaming pipeline -> agent loop -> orchestrator -> sub-agent manager, all sharing a single OllamaClient), the VS Code lifecycle hooks (`resolveWebviewView`, `attachToWebviewPanel`), and the dependency wiring. Delegates flow to `ChatController` and surface to `ChatWebviewHost`.
 - **[src/panels/ChatController.ts](../../src/panels/ChatController.ts)** — chat flow. Owns `submitUserMessage`, `cancelInFlight`, `approveStep`, plan detection, memory injection. Composes a `ChatCommandHandlers` instance internally. Receives dependencies through a `ChatControllerContext` getter bag.
 - **[src/panels/ChatCommandHandlers.ts](../../src/panels/ChatCommandHandlers.ts)** — slash-command dispatch. Twelve commands (`help`, `clear`, `history`, `plan`, `compact`, `model`, `memory`, `mcp`, `verify`, `research`, `cache`, `operation-log`). Each dispatch path is a function over a `ChatCommandContext` interface.
 - **[src/panels/ChatWebviewHost.ts](../../src/panels/ChatWebviewHost.ts)** — webview surface lifecycle. Owns the sidebar `WebviewView` and the optional editor-area `WebviewPanel`, the streaming-vs-broadcast routing rule (route to focused if focused, else broadcast for non-streaming events), HTML scaffolding via `getWebviewHtml`, and the rehydrate-on-show callback.
@@ -54,9 +54,9 @@ The chat-controller takes a *flow-only* split, not a *full ownership* split. The
 
 ## Links
 
-- Implementation: [src/panels/GemmaCodePanel.ts](../../src/panels/GemmaCodePanel.ts), [src/panels/ChatController.ts](../../src/panels/ChatController.ts), [src/panels/ChatCommandHandlers.ts](../../src/panels/ChatCommandHandlers.ts), [src/panels/ChatWebviewHost.ts](../../src/panels/ChatWebviewHost.ts)
+- Implementation: [src/panels/GemmaCodePanel.ts](https://github.com/bendourthe/Nexus-AI/blob/3ef9b4b3eb7615a310c74f087fa4f404bb03d83a/src/panels/GemmaCodePanel.ts), [src/panels/ChatController.ts](../../src/panels/ChatController.ts), [src/panels/ChatCommandHandlers.ts](../../src/panels/ChatCommandHandlers.ts), [src/panels/ChatWebviewHost.ts](../../src/panels/ChatWebviewHost.ts)
 - Webview split: [src/panels/webview/scaffold.ts](../../src/panels/webview/scaffold.ts), [src/panels/webview/styles.ts](../../src/panels/webview/styles.ts), [src/panels/webview/bodyMarkup.ts](../../src/panels/webview/bodyMarkup.ts), [src/panels/webview/runtime.ts](../../src/panels/webview/runtime.ts), [src/panels/webview/index.ts](../../src/panels/webview/index.ts)
 - Tests: [tests/unit/panels/ChatController.test.ts](../../tests/unit/panels/ChatController.test.ts), [tests/unit/panels/ChatCommandHandlers.test.ts](../../tests/unit/panels/ChatCommandHandlers.test.ts), [tests/unit/panels/ChatWebviewHost.test.ts](../../tests/unit/panels/ChatWebviewHost.test.ts)
-- Phase 6 history: [docs/archive/versions/v0/v0.6.0/development/history/2026-05_phase-6-panel-decomposition.md](../v0.6.0/development/history/2026-05_phase-6-panel-decomposition.md)
-- v0.6.0 Phase 6 plan: [docs/archive/versions/v0/v0.6.0/plans/v0.6.0-cycle.md](../v0.6.0/plans/v0.6.0-cycle.md) sub-tasks 6.1-6.6
+- Phase 6 history: [docs/archive/versions/v0/v0.6.0/development/history/2026-05_phase-6-panel-decomposition.md](../archive/v0/v0.6/development/history/2026-05_phase-6-panel-decomposition.md)
+- v0.6.0 Phase 6 plan: [docs/archive/versions/v0/v0.6.0/plans/v0.6.0-cycle.md](../archive/v0/v0.6/plans/v0.6.0-cycle.md) sub-tasks 6.1-6.6
 - Codebase-review findings closed: #2, #3, #16, #23

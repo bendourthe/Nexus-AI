@@ -12,6 +12,7 @@
 
 import type { OllamaPullClient, InstallProgress } from "../../../../core/registry/NexusModelRegistry.js";
 import type { NexusModelRegistry } from "../../../../core/registry/NexusModelRegistry.js";
+import { advertisedModelDigest } from "../../../../core/registry/ollamaDigest.js";
 
 const DEFAULT_OLLAMA_URL = "http://127.0.0.1:11434";
 
@@ -77,6 +78,30 @@ export class HttpOllamaPullClient implements OllamaPullClient {
     }
   }
 
+  /**
+   * v2.17.0 T087 (WN-12): Ollama's model store is this machine's only when the
+   * URL is loopback; for any other host Nexus never reads a local manifest.
+   */
+  get local(): boolean {
+    try {
+      const host = new URL(this._baseUrl).hostname.replace(/^\[|\]$/g, "").toLowerCase();
+      return host === "localhost" || host === "::1" || /^127(?:\.\d{1,3}){3}$/.test(host);
+    } catch {
+      return false;
+    }
+  }
+
+  /** v2.17.0 T087 (WN-12): the model layer digest Ollama's `/api/show` reports, or null. */
+  async advertisedModelDigest(modelTag: string): Promise<string | null> {
+    const res = await this._fetch(`${this._baseUrl}/api/show`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ model: modelTag }),
+    });
+    if (!res.ok) return null;
+    return advertisedModelDigest(await res.json().catch(() => null));
+  }
+
   /** v2.14.0 T016 -- Ollama `DELETE /api/delete`; a missing model is not an error. */
   async remove(modelTag: string): Promise<void> {
     const res = await this._fetch(`${this._baseUrl}/api/delete`, {
@@ -114,10 +139,9 @@ export class InstallManager {
           job.buffer.push({ kind: "progress", id: job.id, bytes, total });
         },
       });
+      const { appendDownloadedId } = await import("./selectionSnapshot.js");
+      await appendDownloadedId(job.id);
       job.buffer.push({ kind: "complete", id: job.id });
-      void import("./selectionSnapshot.js")
-        .then(({ appendDownloadedId }) => appendDownloadedId(job.id))
-        .catch(() => undefined);
     } catch (err) {
       const message = job.controller.signal.aborted
         ? "cancelled"

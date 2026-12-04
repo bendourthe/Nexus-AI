@@ -11,6 +11,7 @@ import {
   formatDuration,
   jobPhase,
   MODEL_LOAD_SECONDS,
+  PROGRESS_BAR_MAX_WIDTH,
   loadFraction,
   progressLines,
   type JobPhase,
@@ -19,6 +20,7 @@ import { GenerationClockRow, GenerationProgressBar } from "./GenerationProgressB
 import { GenerationFailureCard } from "../studio/GenerationFailureCard";
 import { ImageViewer } from "../studio/ImageViewer";
 import type { ChatMessage, ToolCard } from "./types";
+import { SEVERITY_COLOR, cardSeverity, classifyOutputLine, colorsOutputLines } from "./outputSeverity";
 import { AgentStateOrb } from "../../components/agentState/AgentStateOrb";
 import {
   bubbleTokenMetadata,
@@ -91,6 +93,43 @@ export interface MessageBubbleProps {
   branchControl?: Omit<BranchControlProps, "messageId">;
   onRetrySam2?: (message: ChatMessage) => void;
   sam2InstallDisabled?: boolean;
+}
+
+/**
+ * v2.17.0 T117 (owner request 2026-11-29): a long pasted user message (a
+ * document or log) filled the whole transcript. It now shows a preview with
+ * a toggle; the full text is unchanged in storage and in the request.
+ */
+const LONG_USER_TEXT_CHARS = 1_200;
+const LONG_USER_TEXT_LINES = 24;
+const USER_PREVIEW_CHARS = 600;
+const USER_PREVIEW_LINES = 12;
+
+export function isLongUserText(content: string): boolean {
+  return content.length > LONG_USER_TEXT_CHARS || content.split("\n").length > LONG_USER_TEXT_LINES;
+}
+
+function LongUserText({ messageId, content }: { messageId: string; content: string }): JSX.Element {
+  const [expanded, setExpanded] = useState(false);
+  const preview = content.split("\n").slice(0, USER_PREVIEW_LINES).join("\n").slice(0, USER_PREVIEW_CHARS).trimEnd();
+  return (
+    <div data-testid={`message-long-${messageId}`} data-expanded={expanded ? "true" : "false"}>
+      {expanded ? (
+        <MessageBody messageId={messageId} content={content} />
+      ) : (
+        <div style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{preview}...</div>
+      )}
+      <button
+        type="button"
+        data-testid={`message-long-toggle-${messageId}`}
+        aria-expanded={expanded}
+        onClick={() => setExpanded((value) => !value)}
+        style={{ marginTop: "var(--space-1)", padding: 0, border: "none", background: "transparent", color: "var(--fg-muted)", cursor: "pointer", fontSize: "var(--text-xs)" }}
+      >
+        {expanded ? "Show less" : `Show full message (${content.length.toLocaleString()} characters)`}
+      </button>
+    </div>
+  );
 }
 
 function MessageBody({
@@ -210,7 +249,21 @@ export function MessageBubble({
           />
         ) : null}
         {caption}
-        {message.content ? <MessageBody messageId={message.id} content={message.content} /> : null}
+        {message.tone ? (
+          <strong
+            data-testid={`message-tone-${message.id}`}
+            style={{ display: "block", fontSize: "var(--text-xs)", color: message.tone === "error" ? "var(--status-err)" : "var(--status-warn)" }}
+          >
+            {message.tone === "error" ? "Error" : "Warning"}
+          </strong>
+        ) : null}
+        {message.content ? (
+          message.role === "user" && isLongUserText(message.content) ? (
+            <LongUserText messageId={message.id} content={message.content} />
+          ) : (
+            <MessageBody messageId={message.id} content={message.content} />
+          )
+        ) : null}
         {message.attachments && message.attachments.length > 0 && (
           <div
             data-testid={`message-attachments-${message.id}`}
@@ -342,6 +395,11 @@ export function MessageBubble({
             ) : null}
           </>
         ) : null}
+        {message.turnState && (message.turnState.status === "interrupted" || message.turnState.status === "error") && (
+          <p role="status" data-testid={`message-turn-status-${message.id}`} style={{ color: "var(--fg-muted)", margin: "var(--space-1) 0 0" }}>
+            {message.turnState.finishReason === "aborted" ? "Stopped" : "Reply interrupted"}
+          </p>
+        )}
         {enableTools && message.toolCards && message.toolCards.length > 0 && (
           <ul
             data-testid={`message-bubble-tools-${message.id}`}
@@ -483,6 +541,11 @@ function PendingWork({
         flexDirection: "column",
         alignItems: "stretch",
         gap: "var(--space-1)",
+        // v2.17.0 T119 (DF-309): while loading, the bar is the reference
+        // width. In the real renderer the centered parent shrink-wrapped this
+        // column to the "Loading model" caption (93 px), so the track took the
+        // caption's width instead of its fixed 22rem; jsdom could not see it.
+        ...(generating ? {} : { width: PROGRESS_BAR_MAX_WIDTH }),
         maxWidth: "100%",
       }}
     >
@@ -818,26 +881,75 @@ function BubbleMeta({
 }
 
 function ToolCardView({ card }: { card: ToolCard }): JSX.Element {
+  const severity = cardSeverity(card);
+  const edge = severity === "error"
+    ? "color-mix(in srgb, var(--status-err) 45%, transparent)"
+    : severity === "warning" ? "color-mix(in srgb, var(--status-warn) 45%, transparent)" : "var(--border-1)";
   return (
     <div
       data-testid={`tool-card-${card.callId}`}
+      data-severity={severity}
       style={{
-        border: "1px solid var(--border-1)",
+        border: `1px solid ${edge}`,
         padding: "var(--space-2)",
         borderRadius: "var(--radius-md)",
-        backgroundColor: "var(--bg-1)",
+        backgroundColor: severity === "error"
+          ? "color-mix(in srgb, var(--status-err) 7%, var(--bg-1))"
+          : "var(--bg-1)",
       }}
     >
       <header>
         <strong>{card.name}</strong>
+        {card.status === "interrupted"
+          ? <span style={{ color: "var(--status-warn)" }}> Interrupted before a result was saved.</span>
+          : card.status === "error" ? <span style={{ color: "var(--status-err)" }}> Tool failed.</span> : null}
       </header>
-      <pre style={{ whiteSpace: "pre-wrap", margin: 0 }}>{card.args}</pre>
-      {card.result !== null && (
-        <p style={{ margin: "var(--space-1) 0 0", color: "var(--fg-muted)" }}>
-          -&gt; {card.result}
-        </p>
+      <pre style={{ whiteSpace: "pre-wrap", margin: 0, fontFamily: "var(--font-mono)", fontSize: "var(--text-xs)", overflowWrap: "anywhere" }}>{card.args}</pre>
+      {card.progress && card.progress.length > 0 && (
+        <ul
+          data-testid={`tool-card-progress-${card.callId}`}
+          style={{ margin: "var(--space-1) 0 0", paddingLeft: "var(--space-4)", color: "var(--fg-muted)" }}
+        >
+          {card.progress.map((line, index) => (
+            <li key={index}>{line}</li>
+          ))}
+        </ul>
       )}
+      {card.result !== null && <ToolResultView card={card} result={card.result} />}
     </div>
+  );
+}
+
+/** Output keeps its lines; command output and failures color each line by severity. */
+function ToolResultView({ card, result }: { card: ToolCard; result: string }): JSX.Element {
+  const colored = colorsOutputLines(card);
+  return (
+    <pre
+      data-testid={`tool-card-result-${card.callId}`}
+      style={{
+        margin: "var(--space-1) 0 0",
+        padding: "var(--space-1) var(--space-2)",
+        maxHeight: "18rem",
+        overflow: "auto",
+        whiteSpace: "pre-wrap",
+        overflowWrap: "anywhere",
+        fontFamily: "var(--font-mono)",
+        fontSize: "var(--text-xs)",
+        color: "var(--fg-muted)",
+        backgroundColor: "color-mix(in srgb, var(--bg-0, #000) 35%, transparent)",
+        borderRadius: "var(--radius-sm)",
+      }}
+    >
+      {result.split(/\r?\n/).map((line, index) => {
+        const level = colored ? classifyOutputLine(line) : "plain";
+        return (
+          <span key={index} data-severity={level} style={level === "plain" ? undefined : { color: SEVERITY_COLOR[level] }}>
+            {line}
+            {"\n"}
+          </span>
+        );
+      })}
+    </pre>
   );
 }
 
@@ -1063,5 +1175,18 @@ function bubbleStyle(message: ChatMessage): CSSProperties {
         ? "var(--bubble-user, var(--bg-2))"
         : "var(--bubble-assistant, var(--bg-1))",
     color: "var(--fg-0)",
+    ...(message.tone ? toneStyle(message.tone) : {}),
+  };
+}
+
+/**
+ * v2.17.0: errors and warnings carry an even tinted border and a faint tint of the same status
+ * color. Never a one-sided accent bar: the owner rejected left-edge bars across the app.
+ */
+function toneStyle(tone: "error" | "warning"): CSSProperties {
+  const color = tone === "error" ? "var(--status-err)" : "var(--status-warn)";
+  return {
+    borderColor: `color-mix(in srgb, ${color} 45%, transparent)`,
+    backgroundColor: `color-mix(in srgb, ${color} 9%, var(--bubble-assistant, var(--bg-1)))`,
   };
 }

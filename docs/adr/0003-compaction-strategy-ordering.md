@@ -9,7 +9,7 @@ Gemma 4 supports 128K context (`gemma4:e4b`) up to 256K (`gemma4:26b`/`31b`). Mu
 
 ## Decision
 
-Run a six-stage pipeline ordered cheapest-first, short-circuiting as soon as the conversation fits the budget. The pipeline is composed in [src/chat/ContextCompactor.ts](../../src/chat/ContextCompactor.ts) and the strategy classes live in [src/chat/CompactionStrategy.ts](../../src/chat/CompactionStrategy.ts) (with `RegenerateFromSource` in its own file at [src/chat/RegenerateFromSource.ts](../../src/chat/RegenerateFromSource.ts)). Each strategy implements `canApply(messages, budget)` and `apply(messages, budget)`; the pipeline visits them in order and skips any whose `canApply` returns false.
+Run a six-stage pipeline ordered cheapest-first, short-circuiting as soon as the conversation fits the budget. The pipeline is composed in [src/chat/ContextCompactor.ts](../../modules/coding/chat/ContextCompactor.ts) and the strategy classes live in [src/chat/CompactionStrategy.ts](../../modules/coding/chat/CompactionStrategy.ts) (with `RegenerateFromSource` in its own file at [src/chat/RegenerateFromSource.ts](../../modules/coding/chat/RegenerateFromSource.ts)). Each strategy implements `canApply(messages, budget)` and `apply(messages, budget)`; the pipeline visits them in order and skips any whose `canApply` returns false.
 
 | # | Stage | Trigger | Cost | Loss |
 |---|-------|---------|------|------|
@@ -50,7 +50,7 @@ The pipeline is invoked when `estimateTokens() >= maxTokens * compactionThreshol
 
 ## Links
 
-- v0.3.0 implementation plan (RegenerateFromSource): [docs/archive/versions/v0/v0.3.0/implementation-plan.md](../v0.3.0/implementation-plan.md)
-- v0.5.0 Phase 3 (compression foundation, settings reactivity): [docs/archive/versions/v0/v0.5.0/plans/implementation-plan.md](../v0.5.0/plans/implementation-plan.md)
-- Strategy implementations: [src/chat/CompactionStrategy.ts](../../src/chat/CompactionStrategy.ts), [src/chat/RegenerateFromSource.ts](../../src/chat/RegenerateFromSource.ts)
-- Pipeline composition: [src/chat/ContextCompactor.ts](../../src/chat/ContextCompactor.ts)
+- v0.3.0 implementation plan (RegenerateFromSource): [docs/archive/versions/v0/v0.3.0/implementation-plan.md](../archive/v0/v0.3/implementation-plan.md)
+- v0.5.0 Phase 3 (compression foundation, settings reactivity): [docs/archive/versions/v0/v0.5.0/plans/implementation-plan.md](../archive/v0/v0.5/plans/implementation-plan.md)
+- Strategy implementations: [src/chat/CompactionStrategy.ts](../../modules/coding/chat/CompactionStrategy.ts), [src/chat/RegenerateFromSource.ts](../../modules/coding/chat/RegenerateFromSource.ts)
+- Pipeline composition: [src/chat/ContextCompactor.ts](../../modules/coding/chat/ContextCompactor.ts)

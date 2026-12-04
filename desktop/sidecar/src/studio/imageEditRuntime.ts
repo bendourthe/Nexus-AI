@@ -57,7 +57,10 @@ type AccessState = "pending" | "approved" | "denied" | "expired";
 interface AccessRequest {
   readonly callerId: string;
   readonly runId: string;
-  readonly identity: ImageEditIdentity;
+  readonly sessionId: string;
+  readonly turnId: string;
+  /** Null when no owned image matched; such a request can only be denied or expire. */
+  readonly identity: ImageEditIdentity | null;
   readonly generation: number;
   state: AccessState;
   grantId?: string;
@@ -138,6 +141,8 @@ export interface ImageEditOps {
 export interface ImageEditOpsOptions {
   readonly mediaRoot?: string;
   readonly exportsRoot?: string;
+  /** Exports-path levels at or below this folder must not be links. Defaults to the Nexus home. */
+  readonly exportsTrustRoot?: string;
   /** The human confirmation owner for agent access requests. */
   readonly askInbox?: { parkAndWait(input: ParkAskInput, prepare?: TrustedApprovalPreparation): Promise<"approved" | "denied" | "expired"> };
   readonly renderBridge?: ImageRenderBridge;
@@ -265,15 +270,54 @@ export function createImageEditOps(
     };
   };
 
-  // Exports go only under an owned root whose canonical path is fixed now.
-  const exportsDir = opts.exportsRoot ?? generatedExportsRoot();
+  // Exports go only under an owned root whose canonical path is fixed at first use.
+  // v2.17.0 T078 (WN-15 c): every ancestor is lstat-checked then and on every
+  // export. From the exports folder up to and including the trust root (the
+  // Nexus home) each level must be a real folder, never a link or junction;
+  // levels above it belong to the OS or profile and may be links, but the whole
+  // resolved path is pinned, so a later swap anywhere is refused.
+  const exportsDir = path.resolve(opts.exportsRoot ?? generatedExportsRoot());
+  const trustRoot = path.resolve(opts.exportsTrustRoot ?? nexusHome());
+  const levels = ((): { dir: string; owned: boolean }[] => {
+    const inside = (dir: string): boolean => {
+      const rel = path.relative(trustRoot, dir);
+      return rel === "" || (!rel.startsWith("..") && !path.isAbsolute(rel));
+    };
+    // An exports folder outside the trust root trusts no level but the filesystem root.
+    const contained = inside(exportsDir);
+    const chain: { dir: string; owned: boolean }[] = [];
+    for (let dir = exportsDir; ; dir = path.dirname(dir)) {
+      const isFsRoot = path.dirname(dir) === dir;
+      chain.unshift({ dir, owned: !isFsRoot && (contained ? inside(dir) : true) });
+      if (isFsRoot) return chain;
+    }
+  })();
+  const unsafeLevel = (): ImageEditError =>
+    new ImageEditError("EXPORT_UNSAFE", "A folder on the path to the exports folder is a link or junction; refusing to write through it.");
+  /** Throws EXPORT_UNSAFE unless every owned level is a real folder; creates missing levels one at a time. */
+  const checkLevels = (create: boolean): void => {
+    for (const level of levels) {
+      let stat;
+      try {
+        stat = lstatSync(level.dir);
+      } catch (error) {
+        if (!create || (error as NodeJS.ErrnoException).code !== "ENOENT") throw unsafeLevel();
+        try {
+          mkdirSync(level.dir);
+        } catch (made) {
+          if ((made as NodeJS.ErrnoException).code !== "EEXIST") throw unsafeLevel();
+        }
+        stat = lstatSync(level.dir);
+      }
+      if (level.owned ? stat.isSymbolicLink() || !stat.isDirectory() : !stat.isDirectory() && !stat.isSymbolicLink()) {
+        throw unsafeLevel();
+      }
+    }
+  };
   let exportsRoot: string | null = null;
   const canonicalExportsRoot = (): string => {
     if (exportsRoot) return exportsRoot;
-    mkdirSync(exportsDir, { recursive: true });
-    if (lstatSync(exportsDir).isSymbolicLink()) {
-      throw new ImageEditError("EXPORT_UNSAFE", "The exports folder is a link; refusing to write through it.");
-    }
+    checkLevels(true);
     exportsRoot = realpathSync(exportsDir);
     return exportsRoot;
   };
@@ -281,7 +325,8 @@ export function createImageEditOps(
     const root = canonicalExportsRoot();
     const inRoot = (): boolean => {
       try {
-        return realpathSync(exportsDir) === root && !lstatSync(exportsDir).isSymbolicLink();
+        checkLevels(false);
+        return realpathSync(exportsDir) === root;
       } catch {
         return false;
       }
@@ -329,7 +374,7 @@ export function createImageEditOps(
   };
 
   const issueAgentGrant = (request: AccessRequest): string => {
-    if (!request.checkpointId || request.generation !== generation(request.identity)) {
+    if (!request.identity || !request.checkpointId || request.generation !== generation(request.identity)) {
       throw new ImageEditError("FORBIDDEN", "Approval has no current recovery checkpoint.");
     }
     const grantId = randomUUID();
@@ -386,7 +431,7 @@ export function createImageEditOps(
         const recipe = recipes.restoreCheckpoint(grant.identity, uiAccess(input.grantId), input.checkpointId, input.expectedRevision);
         generations.set(key, generation(grant.identity) + 1);
         for (const [id, agent] of agentGrants) if (sameImage(agent.identity, grant.identity)) dropGrant(id);
-        for (const request of requests.values()) if (sameImage(request.identity, grant.identity)) {
+        for (const request of requests.values()) if (request.identity && sameImage(request.identity, grant.identity)) {
           request.state = "denied";
           delete request.grantId;
           delete request.checkpointId;
@@ -404,7 +449,7 @@ export function createImageEditOps(
       for (const [id, grant] of grants) if (grant.identity.studioSessionId === sessionId) grants.delete(id);
       for (const [id, grant] of agentGrants) if (grant.identity.studioSessionId === sessionId) dropGrant(id);
       for (const request of requests.values()) {
-        if (request.identity.studioSessionId === sessionId && request.state !== "denied") {
+        if (request.sessionId === sessionId && request.state !== "denied") {
           request.state = "denied";
           delete request.grantId;
         }
@@ -418,10 +463,24 @@ export function createImageEditOps(
       if (!opts.askInbox) {
         throw new ImageEditError("APPROVAL_UNAVAILABLE", "No Ask inbox is available to approve image access.");
       }
-      const { identity } = recipes.describe(input.sessionId, input.turnId);
+      const sessionId = requireName(input.sessionId, "sessionId");
+      const turnId = requireName(input.turnId, "turnId");
+      // v2.17.0 T078 (WN-15 b): nothing the caller sees before a human decides
+      // depends on whether this turn owns an image. A missing, unreadable or
+      // recovering image still becomes a pending ask; only the human is told
+      // that nothing matches, and such a request can only end denied or expired.
+      const identity: ImageEditIdentity | null = (() => {
+        try {
+          return recipes.describe(sessionId, turnId).identity;
+        } catch {
+          return null;
+        }
+      })();
       // A repeated request for the same image, caller and run is the same ask.
       const pending = [...requests.entries()].filter(([, r]) => r.state === "pending");
-      const existing = pending.find(([, r]) => r.callerId === callerId && r.runId === agentRun && sameImage(r.identity, identity));
+      const existing = pending.find(([, r]) => r.callerId === callerId && r.runId === agentRun
+        && r.sessionId === sessionId && r.turnId === turnId
+        && (r.identity === null ? identity === null : identity !== null && sameImage(r.identity, identity)));
       if (existing) return { requestId: existing[0], state: "pending" as const };
       if (pending.length >= MAX_PENDING_REQUESTS
         || pending.filter(([, r]) => r.callerId === callerId).length >= MAX_PENDING_REQUESTS_PER_CALLER) {
@@ -430,27 +489,34 @@ export function createImageEditOps(
       const decided = [...requests.entries()].filter(([, r]) => r.state !== "pending");
       for (const [id] of decided.slice(0, Math.max(0, decided.length - MAX_DECIDED_REQUESTS + 1))) requests.delete(id);
       const requestId = randomUUID();
-      if (restoring.has(imageKey(identity))) throw new ImageEditError("FORBIDDEN", "Image recovery is in progress.");
-      const request: AccessRequest = { callerId, runId: agentRun, identity, generation: generation(identity), state: "pending" };
+      const request: AccessRequest = {
+        callerId, runId: agentRun, sessionId, turnId, identity,
+        generation: identity ? generation(identity) : 0, state: "pending",
+      };
       requests.set(requestId, request);
       // Caller and run ids are whatever the requester sent; the request code lets
       // the user match this ask to the agent that is actually waiting for it.
       const code = requestId.slice(0, 8);
+      const target = identity
+        ? `Session ${identity.studioSessionId}, turn ${identity.studioTurnId}, source sha256 ${identity.sourceSha256}. `
+          + "For one hour the agent may change adjustments and marks, undo and redo (including undoing your own edits, "
+          + "which a new edit then replaces), and export a copy. Approval saves a recoverable checkpoint of all current edits and redo history. "
+          + "You can restore it in the image viewer; restoration ends this image's agent access. The original image is never changed."
+        : `No Image Studio image matches session ${sessionId}, turn ${turnId}, so approving grants nothing. Deny this request.`;
       void opts.askInbox.parkAndWait({
         toolName: "image_edit_access",
         summary: `Allow "${callerId}" (run ${agentRun}) to edit an Image Studio image. Request code ${code}`,
         detail: `Request code ${code}: approve only if the agent you are running shows this code. `
           + "The caller and run names are reported by the requester and are not verified. "
-          + `Session ${identity.studioSessionId}, turn ${identity.studioTurnId}, source sha256 ${identity.sourceSha256}. `
-          + "For one hour the agent may change adjustments and marks, undo and redo (including undoing your own edits, "
-          + "which a new edit then replaces), and export a copy. Approval saves a recoverable checkpoint of all current edits and redo history. "
-          + "You can restore it in the image viewer; restoration ends this image's agent access. The original image is never changed.",
-        args: { sessionId: identity.studioSessionId, turnId: identity.studioTurnId, callerId, runId: agentRun },
+          + target,
+        args: { sessionId, turnId, callerId, runId: agentRun },
         runMode: "headless",
         runId: agentRun,
-        sessionId: identity.studioSessionId,
+        sessionId,
         ttlMs: AGENT_GRANT_TTL_MS,
       }, (approvalId, attemptId) => {
+        // Nothing matched, so there is nothing to grant: the inbox reports the approval as no longer valid.
+        if (!identity) return { isValid: () => false };
         if (request.state !== "pending" || request.generation !== generation(identity) || restoring.has(imageKey(identity))) {
           throw new ImageEditError("FORBIDDEN", "This image approval is no longer current.");
         }
@@ -464,7 +530,7 @@ export function createImageEditOps(
       }).then(
         (decision) => {
           if (request.state !== "pending") return;
-          if (decision === "approved" && (!request.checkpointId || request.generation !== generation(identity))) {
+          if (decision === "approved" && (!identity || !request.checkpointId || request.generation !== generation(identity))) {
             request.state = "denied";
             return;
           }
@@ -544,6 +610,7 @@ export function createImageEditOps(
         const source = recipes.readSource(grant.identity, access);
         const state = deriveImageEditState(recipe);
         const png = await opts.renderBridge.render({
+          purpose: input.mode,
           revision: recipe.revision,
           sourceSha256: source.sha256,
           width: source.width,

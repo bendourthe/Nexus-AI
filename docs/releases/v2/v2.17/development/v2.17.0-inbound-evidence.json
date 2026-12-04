@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-05T03:07:13.272Z",
+  "task": "T008",
+  "originalTaskId": "T016",
+  "requirements": [
+    "DF-147",
+    "DF-221"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "owner": "T008",
+      "state": "construction-complete",
+      "summary": "Producer-owned origin and pre-screen metadata replace text-substring trust; the desktop coding, scheduled and ACP compositions use the existing heuristic classifier by default and explicitly report disabled or missing screening."
+    },
+    "qualification": {
+      "owner": "T118 (installed agent); OCR and memory-provenance qualification remain with their designated owners",
+      "state": "OPEN",
+      "installedV217Observed": false
+    }
+  },
+  "source": {
+    "branch": "codex/v217-local-agent-completion",
+    "baseHead": "a3c45025af113602835bb8e33a53645617f9d5e3",
+    "files": {
+      "modules/coding/guardrails/toolResultOrigin.ts": "8a303f5eaa05ee298b0f4fa1382dedceab11afc986350b41d5777427c96ee828",
+      "modules/coding/browser/actions.ts": "e8f8d68a7ef01a050e7967308accc6c0c00d31b592812227dc9eedcea735aaed",
+      "modules/coding/runtime/headlessTools.ts": "d21474f0707ecf3662614773226a8bc95316bd6f5fae32691918ff85c3254bd4",
+      "modules/coding/browser/headless.ts": "b5408322d5ebaeaa46b594c1e164f69b9d4a4d22f769af0b8598ded524f656d7",
+      "modules/coding/runtime/HeadlessAgentSession.ts": "cd0b754c3c060bdac3f7207dab89fa1d5b0b0b5c4f2b897ce886dca1302acefa",
+      "modules/coding/security/InboundClassifier.ts": "10977d7c417c12a83ff4b9d43fac6bab04b8758fa6b1ea8f084e544a9e91c8e6",
+      "src/tools/types.ts": "e9597ae4cadb0fc62ed25e62f453e14e6ca18ec49c77ca0d8c33027255ea1d0d",
+      "src/tools/handlers/browser.ts": "f2609760883a9ebd3c75970b3123abc8b5a7ef4e646c66c970b8e636581f3dd8",
+      "src/tools/AgentLoop.ts": "874928d29b015119e0cd226368aed0e7aa7e2486f95161118e79bd877c042764",
+      "desktop/sidecar/src/coding/sidecarHeadlessTools.ts": "963a631e85495cd6dcc2b06325f8e3ced6d27d2206e32448a96fbfe1921df623",
+      "desktop/sidecar/src/coding/headlessAgentRunner.ts": "7cdde6b5856555113250cb39bf8b94a982e2fba7c527eefc24a738cb6297de5a",
+      "desktop/sidecar/src/coding/scheduledHeadlessRunner.ts": "68bb009c10b55981e00e6012ace4165abaaa7b35a2ec6ffacbd7336462e56b4b",
+      "desktop/sidecar/src/acp/AcpAgent.ts": "685aec5c87519c4336d23e5dadd100f465aab57b38f70515ca69a626b730bf7d"
+    },
+    "checkpoint": "Exact T008 source, before T009 integrity edits. Loop hashes recovered from the official edit guard immutable snapshots; all other listed production files were unchanged during these checks."
+  },
+  "defectsFound": [
+    "A document containing [origin:browser_snapshot] bypassed every headless inbound screen; the VS Code loop also skipped its heuristic wrapper based on that text.",
+    "Desktop coding, scheduled and ACP sessions were constructed without an inbound classifier, unlike the default VS Code composition."
+  ],
+  "observed": [
+    "A document containing the browser marker and an injection reaches the classifier and its annotated context copy; a clean document carrying the marker gets no false injection banner.",
+    "Real browser producers mark their own heuristic screen in metadata, preventing duplicate heuristic wrapping; a configured classifier still screens that browser result.",
+    "Default coding and scheduled runners classify the document; an explicitly disabled classifier leaves it unscreened and reports the existing setting that disabled it.",
+    "ACP default screening is exercised through ServingGateway and real loopback JSON-RPC HTTP requests with a scripted model client.",
+    "Undefined, disabled, heuristic and heuristic+model screening statuses are distinct; the default adds no model inference."
+  ],
+  "tests": {
+    "newControls": {
+      "root": {
+        "passed": 8,
+        "failed": 0
+      },
+      "desktop": {
+        "passed": 6,
+        "failed": 0
+      },
+      "files": {
+        "tests/integration/security/inbound-trust-metadata.test.ts": "2654a188411ac71a025f611adad0b5163bc1641cc9a050ccd5191234e571e210",
+        "desktop/tests/inbound-screening-default.test.ts": "ef7bc31c241b9224eb47dad4c73fe53362db54405b0b89e2a0bf259dd8d34f75"
+      }
+    },
+    "relatedRoot": {
+      "files": 6,
+      "passed": 126,
+      "failed": 0
+    },
+    "relatedDesktop": {
+      "files": 5,
+      "passed": 44,
+      "failed": 0
+    },
+    "rootFull": {
+      "success": true,
+      "files": 607,
+      "passed": 6664,
+      "failed": 0,
+      "skipped": 12,
+      "reportSha256": "9e9f4da7a380918097fbe26db73d71b4489f4313965f27925f1110e4f1ba6972",
+      "startTime": "2026-11-05T02:47:36.772Z"
+    },
+    "desktopFull": {
+      "success": true,
+      "files": 263,
+      "passed": 2416,
+      "failed": 0,
+      "skipped": 1,
+      "reportSha256": "cc7fe9cb0707955aaec7197577f25d3083fc9ddead6515afeb4b369e37b95dcf",
+      "startTime": "2026-11-05T02:50:08.714Z"
+    },
+    "initialDesktopFailure": {
+      "failed": 7,
+      "cause": "Legacy ACP test clients omitted runtime context metadata and were refused by the T005 budget contract before reaching their intended assertions.",
+      "repair": "Give those test clients explicit 8K loaded metadata; no runtime refusal was bypassed."
+    }
+  },
+  "checks": {
+    "rootTypecheckExit": 0,
+    "desktopTypecheckExit": 0,
+    "rootChangedSourceEslintExit": 0,
+    "desktopChangedSourceEslintExit": 0,
+    "gitDiffCheckExit": 0,
+    "note": "Root ESLint ignores desktop; those source files were checked separately from desktop. Existing Vite/jsdom warnings were retained."
+  },
+  "limits": [
+    "No installed desktop or VSIX was exercised. DF-147 and DF-221 and all their qualification predicates remain OPEN.",
+    "HeadlessAgentDriver still constructs a session without a classifier and its status is undefined. This task does not claim the CLI driver screens inbound documents.",
+    "panelData.ts remains the separate DF-221 memory/lifecycle provenance producer obligation; T008 did not implement it.",
+    "OCR page metadata, real GPU OCR performance and truncation qualification stay with the OCR task. Browser controls use the in-memory test driver, not Chromium.",
+    "Scripted-model tests are boundary controls, not evidence of live-model or installed behavior. The handoff reports five root failures against the base loop and three desktop failures without default classifiers; these counterfactual runs were not repeated in this turn.",
+    "T009 subsequently edits the same loops; its own evidence must qualify that later source. This receipt claims the preceding T008 checkpoint only."
+  ]
+}

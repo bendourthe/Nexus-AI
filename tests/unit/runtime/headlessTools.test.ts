@@ -13,6 +13,11 @@ import {
   type HeadlessTool,
 } from "../../../modules/coding/runtime/headlessTools.js";
 
+// These tool-behavior fixtures provide explicit approval; host absence is tested in headlessGuards.
+function createApprovedTools(options: Parameters<typeof createHeadlessTools>[0] = {}): HeadlessTool[] {
+  return createHeadlessTools({ guards: { confirm: async () => true }, ...options });
+}
+
 let workdir: string;
 
 beforeEach(async () => {
@@ -75,7 +80,7 @@ describe("resolveInsideWorkdir", () => {
 
 describe("createHeadlessTools -- file tools", () => {
   it("exposes the canonical tool vocabulary", () => {
-    const names = createHeadlessTools().map((t) => t.name).sort();
+    const names = createApprovedTools().map((t) => t.name).sort();
     expect(names).toEqual(
       [
         "create_file",
@@ -93,7 +98,7 @@ describe("createHeadlessTools -- file tools", () => {
   });
 
   it("write_file then read_file round-trips through a nested dir", async () => {
-    const tools = createHeadlessTools();
+    const tools = createApprovedTools();
     const w = await tool(tools, "write_file").execute(
       { path: "src/a.ts", content: "hello" },
       { workdir },
@@ -105,7 +110,7 @@ describe("createHeadlessTools -- file tools", () => {
   });
 
   it("create_file fails when the file already exists", async () => {
-    const tools = createHeadlessTools();
+    const tools = createApprovedTools();
     await tool(tools, "create_file").execute({ path: "x.ts", content: "1" }, { workdir });
     const again = await tool(tools, "create_file").execute(
       { path: "x.ts", content: "2" },
@@ -115,7 +120,7 @@ describe("createHeadlessTools -- file tools", () => {
   });
 
   it("edit_file replaces the first occurrence and fails when old_text is absent", async () => {
-    const tools = createHeadlessTools();
+    const tools = createApprovedTools();
     await tool(tools, "write_file").execute({ path: "e.ts", content: "TODO here" }, { workdir });
     const edited = await tool(tools, "edit_file").execute(
       { path: "e.ts", old_text: "TODO", new_text: "DONE" },
@@ -132,7 +137,7 @@ describe("createHeadlessTools -- file tools", () => {
   });
 
   it("delete_file removes a file and errors on a missing one", async () => {
-    const tools = createHeadlessTools();
+    const tools = createApprovedTools();
     await tool(tools, "write_file").execute({ path: "d.ts", content: "1" }, { workdir });
     const del = await tool(tools, "delete_file").execute({ path: "d.ts" }, { workdir });
     expect(del.success).toBe(true);
@@ -142,7 +147,7 @@ describe("createHeadlessTools -- file tools", () => {
   });
 
   it("list_directory lists entries and defaults to the root", async () => {
-    const tools = createHeadlessTools();
+    const tools = createApprovedTools();
     await tool(tools, "write_file").execute({ path: "f.ts", content: "1" }, { workdir });
     await fsp.mkdir(path.join(workdir, "dir"));
     const listed = await tool(tools, "list_directory").execute({}, { workdir });
@@ -152,7 +157,7 @@ describe("createHeadlessTools -- file tools", () => {
   });
 
   it("grep_codebase finds a literal match and skips node_modules", async () => {
-    const tools = createHeadlessTools();
+    const tools = createApprovedTools();
     await tool(tools, "write_file").execute(
       { path: "src/hit.ts", content: "const needle = 1;" },
       { workdir },
@@ -165,7 +170,7 @@ describe("createHeadlessTools -- file tools", () => {
   });
 
   it("refuses a traversal write (fail-closed)", async () => {
-    const tools = createHeadlessTools();
+    const tools = createApprovedTools();
     const res = await tool(tools, "write_file").execute(
       { path: "../escape.ts", content: "x" },
       { workdir },
@@ -177,7 +182,7 @@ describe("createHeadlessTools -- file tools", () => {
   it("writes to a selected secondary root but rejects it after removal from the snapshot", async () => {
     const second = await fsp.mkdtemp(path.join(os.tmpdir(), "nexus-headless-write-second-"));
     try {
-      const tools = createHeadlessTools();
+      const tools = createApprovedTools();
       const target = path.join(second, "secondary.txt");
       const allowed = await tool(tools, "write_file").execute(
         { path: target, content: "ok" },
@@ -203,7 +208,7 @@ describe("createHeadlessTools -- run_terminal", () => {
       stdout: `ran ${command} in ${path.basename(cwd)}`,
       stderr: "",
     });
-    const tools = createHeadlessTools({ exec });
+    const tools = createApprovedTools({ exec });
     const res = await tool(tools, "run_terminal").execute({ command: "echo hi" }, { workdir });
     expect(res.success).toBe(true);
     expect(res.output).toContain("stdout:");
@@ -212,7 +217,7 @@ describe("createHeadlessTools -- run_terminal", () => {
 
   it("reports failure on a non-zero exit code", async () => {
     const exec: HeadlessExec = async () => ({ code: 1, stdout: "", stderr: "boom" });
-    const tools = createHeadlessTools({ exec });
+    const tools = createApprovedTools({ exec });
     const res = await tool(tools, "run_terminal").execute({ command: "false" }, { workdir });
     expect(res.success).toBe(false);
     expect(res.output).toContain("stderr:");
@@ -220,7 +225,7 @@ describe("createHeadlessTools -- run_terminal", () => {
 
   it("caps oversized terminal output", async () => {
     const exec: HeadlessExec = async () => ({ code: 0, stdout: "A".repeat(5000), stderr: "" });
-    const tools = createHeadlessTools({ exec, byteCap: 1000 });
+    const tools = createApprovedTools({ exec, byteCap: 1000 });
     const res = await tool(tools, "run_terminal").execute({ command: "x" }, { workdir });
     expect(res.output).toContain("[truncated");
   });
@@ -236,7 +241,7 @@ describe("createHeadlessTools -- run_terminal", () => {
         return { code: 0, stdout: "", stderr: "" };
       };
       const roots = Object.freeze([workdir, second]);
-      const res = await tool(createHeadlessTools({ exec }), "run_terminal").execute(
+      const res = await tool(createApprovedTools({ exec }), "run_terminal").execute(
         { command: "pwd", cwd: second },
         { workdir, workspaceRoots: roots },
       );
@@ -251,11 +256,11 @@ describe("createHeadlessTools -- run_terminal", () => {
 
 describe("createHeadlessTools -- parse_document", () => {
   it("omits parse_document when no parser is supplied", () => {
-    expect(createHeadlessTools().map((t) => t.name)).not.toContain("parse_document");
+    expect(createApprovedTools().map((t) => t.name)).not.toContain("parse_document");
   });
 
   it("omits parse_document when the flag is off even if a parser exists", () => {
-    const tools = createHeadlessTools({
+    const tools = createApprovedTools({
       parseDocumentEnabled: false,
       documentParser: {
         parse: async () => ({ engine: "stub", text: "t", markdown: null, pageCount: 1 }),
@@ -266,7 +271,7 @@ describe("createHeadlessTools -- parse_document", () => {
 
   it("hands the parser base64 only and redacts secrets in the output", async () => {
     const seen: string[] = [];
-    const tools = createHeadlessTools({
+    const tools = createApprovedTools({
       documentParser: {
         parse: async (documentBase64) => {
           seen.push(documentBase64);
@@ -285,5 +290,25 @@ describe("createHeadlessTools -- parse_document", () => {
     expect(seen).toHaveLength(1);
     expect(seen[0]).toBe(Buffer.from("%PDF-1.7 fake").toString("base64"));
     expect(res.output).not.toContain("ghp_0123456789abcdef");
+  });
+
+  // v2.17.0 T093 (DF-147): the headless twin states truncation the same way.
+  it("states the true total when the page cap stopped the parse", async () => {
+    const tools = createApprovedTools({
+      documentParser: {
+        parse: async () => ({
+          engine: "stub",
+          text: "Chapter one.",
+          markdown: null,
+          pageCount: 50,
+          pagesParsed: 50,
+          totalPages: 230,
+          partial: true,
+        }),
+      },
+    });
+    await fsp.writeFile(path.join(workdir, "book.pdf"), "%PDF-1.7 fake");
+    const res = await tool(tools, "parse_document").execute({ path: "book.pdf" }, { workdir });
+    expect(res.output).toContain("(50 of 230 page(s); truncated at the page cap)");
   });
 });

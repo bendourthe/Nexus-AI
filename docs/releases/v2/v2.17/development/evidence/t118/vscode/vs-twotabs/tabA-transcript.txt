@@ -1,0 +1,7 @@
+Reply with exactly the word: apple
+Thought for 1s
+
+apple
+
+•
+Worked for 23s

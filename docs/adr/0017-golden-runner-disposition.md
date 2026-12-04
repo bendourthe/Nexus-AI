@@ -41,6 +41,6 @@ Concrete changes the decision requires:
 
 ## Links
 
-- Related known-gap: [docs/archive/versions/v0/v0.7.0/known-gaps.md](../v0.7.0/known-gaps.md) Section 10.2 row `10.O.17`.
-- Related plan: [docs/archive/versions/v0/v0.8.0/plans/v0.8.0-cycle.md](../v0.8.0/plans/v0.8.0-cycle.md) sub-task 0.13.
+- Related known-gap: [docs/archive/versions/v0/v0.7.0/known-gaps.md](../archive/v0/v0.7/known-gaps.md) Section 10.2 row `10.O.17`.
+- Related plan: [docs/archive/versions/v0/v0.8.0/plans/v0.8.0-cycle.md](../archive/v0/v0.8/plans/v0.8.0-cycle.md) sub-task 0.13.
 - Implementation: this ADR + README / CONTRIBUTING golden-suite section update.

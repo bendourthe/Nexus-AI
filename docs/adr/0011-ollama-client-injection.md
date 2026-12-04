@@ -5,7 +5,7 @@
 
 ## Context
 
-By the end of v0.6.0 [src/panels/GemmaCodePanel.ts](../../src/panels/GemmaCodePanel.ts) had shrunk from 1,724 to 935 lines but the remaining bulk was constructor wiring: ten dependent subsystems (ConversationManager, ContextCompactor, SubAgentManager, Orchestrator, AgentLoop, StreamingPipeline, MemorySubsystem, ConfirmationGate, ToolRegistry, MCP) all reaching into the panel's private fields and into the same `OllamaClient` instance via `this._runtime.getOllamaClient()`. ADR-0008 explicitly logged the < 400-line target as a partial deviation and deferred the "full ownership split" to v0.7.0 because hoisting required re-architecting the OllamaClient sharing model.
+By the end of v0.6.0 [src/panels/GemmaCodePanel.ts](https://github.com/bendourthe/Nexus-AI/blob/3ef9b4b3eb7615a310c74f087fa4f404bb03d83a/src/panels/GemmaCodePanel.ts) had shrunk from 1,724 to 935 lines but the remaining bulk was constructor wiring: ten dependent subsystems (ConversationManager, ContextCompactor, SubAgentManager, Orchestrator, AgentLoop, StreamingPipeline, MemorySubsystem, ConfirmationGate, ToolRegistry, MCP) all reaching into the panel's private fields and into the same `OllamaClient` instance via `this._runtime.getOllamaClient()`. ADR-0008 explicitly logged the < 400-line target as a partial deviation and deferred the "full ownership split" to v0.7.0 because hoisting required re-architecting the OllamaClient sharing model.
 
 Three forces drove the v0.7.0 cleanup:
 
@@ -17,7 +17,7 @@ Three forces drove the v0.7.0 cleanup:
 
 The composition graph for the chat panel uses **factory injection rooted in `GemmaRuntime`**. Three concrete changes implement the pattern:
 
-1. **`GemmaRuntime` is the canonical OllamaClient source.** `GemmaRuntime.getOllamaClient()` returns the cached vendor-neutral `LLMClient` for the current `(ollamaUrl, requestTimeout)` pair, invalidating the cache when either input changes via `onSettingsChange`. No subsystem may instantiate an `OllamaClient` directly; every consumer threads the runtime in and asks for the port. A new regression test [tests/unit/runtime/GemmaRuntime.test.ts](../../tests/unit/runtime/GemmaRuntime.test.ts) asserts this contract.
+1. **`GemmaRuntime` is the canonical OllamaClient source.** `GemmaRuntime.getOllamaClient()` returns the cached vendor-neutral `LLMClient` for the current `(ollamaUrl, requestTimeout)` pair, invalidating the cache when either input changes via `onSettingsChange`. No subsystem may instantiate an `OllamaClient` directly; every consumer threads the runtime in and asks for the port. A new regression test [tests/unit/runtime/GemmaRuntime.test.ts](https://github.com/bendourthe/Nexus-AI/blob/3ef9b4b3eb7615a310c74f087fa4f404bb03d83a/tests/unit/runtime/GemmaRuntime.test.ts) asserts this contract.
 2. **Static factories on `ChatController` build the agent-loop construction graph.** `ChatController.buildContextCompactor`, `buildSubAgentManager`, `buildOrchestrator`, `buildAgentLoop`, and `buildStreamingPipeline` accept typed deps objects and return the constructed subsystem. These keep the existing `ChatControllerContext` injection contract (so the unit tests already covering `ChatController` continue to assert behaviour) but move the wiring out of `GemmaCodePanel`.
 3. **A new `bootstrapChatPanel` function in [src/panels/ChatPanelBootstrap.ts](../../src/panels/ChatPanelBootstrap.ts) owns the ordered construction.** It accepts the panel's late-binding hooks (mcpTools, edit mode, ollama reachability, hardware tier, settings cache) via a `ChatPanelHooks` interface and returns a `BootstrappedPanel` record holding every subsystem the panel needs. The panel constructor is now < 60 lines: it builds the host, runs the bootstrap, hangs the returned subsystems on `private readonly` fields, and wires the configuration-change subscription.
 
@@ -27,7 +27,7 @@ Companion modules extracted from the same hoist:
 - **[src/panels/ChatStatusReporter.ts](../../src/panels/ChatStatusReporter.ts)** — the `post*` status pushes plus the assistant-message render cache.
 - **[src/panels/ChatMessageRouter.ts](../../src/panels/ChatMessageRouter.ts)** — the webview `WebviewToExtensionMessage` dispatcher (ready / sendMessage / clearChat / cancelStream / loadSession / setEditMode / rollbackRequest).
 - **[src/panels/ToolActivationContext.ts](../../src/panels/ToolActivationContext.ts)** — `buildPromptContext`, `getEnabledToolMetadata`, `buildOllamaTools`.
-- **[src/tools/ToolRegistryBuilder.ts](../../src/tools/ToolRegistryBuilder.ts)** — `buildToolRegistry` free function.
+- **[src/tools/ToolRegistryBuilder.ts](../../modules/coding/tools/ToolRegistryBuilder.ts)** — `buildToolRegistry` free function.
 
 ## Consequences
 
@@ -58,7 +58,7 @@ Companion modules extracted from the same hoist:
 
 ## Links
 
-- Implementation: [src/panels/GemmaCodePanel.ts](../../src/panels/GemmaCodePanel.ts), [src/panels/ChatPanelBootstrap.ts](../../src/panels/ChatPanelBootstrap.ts), [src/panels/ChatController.ts](../../src/panels/ChatController.ts), [src/panels/ChatStatusReporter.ts](../../src/panels/ChatStatusReporter.ts), [src/panels/ChatMessageRouter.ts](../../src/panels/ChatMessageRouter.ts), [src/panels/ToolActivationContext.ts](../../src/panels/ToolActivationContext.ts), [src/panels/ChatPanelInit.ts](../../src/panels/ChatPanelInit.ts), [src/tools/ToolRegistryBuilder.ts](../../src/tools/ToolRegistryBuilder.ts), [src/runtime/GemmaRuntime.ts](../../src/runtime/GemmaRuntime.ts)
-- Tests: [tests/unit/runtime/GemmaRuntime.test.ts](../../tests/unit/runtime/GemmaRuntime.test.ts), [tests/unit/panels/ChatController.test.ts](../../tests/unit/panels/ChatController.test.ts), [tests/unit/panels/GemmaCodePanel.test.ts](../../tests/unit/panels/GemmaCodePanel.test.ts)
+- Implementation: [src/panels/GemmaCodePanel.ts](https://github.com/bendourthe/Nexus-AI/blob/3ef9b4b3eb7615a310c74f087fa4f404bb03d83a/src/panels/GemmaCodePanel.ts), [src/panels/ChatPanelBootstrap.ts](../../src/panels/ChatPanelBootstrap.ts), [src/panels/ChatController.ts](../../src/panels/ChatController.ts), [src/panels/ChatStatusReporter.ts](../../src/panels/ChatStatusReporter.ts), [src/panels/ChatMessageRouter.ts](../../src/panels/ChatMessageRouter.ts), [src/panels/ToolActivationContext.ts](../../src/panels/ToolActivationContext.ts), [src/panels/ChatPanelInit.ts](../../src/panels/ChatPanelInit.ts), [src/tools/ToolRegistryBuilder.ts](../../modules/coding/tools/ToolRegistryBuilder.ts), [src/runtime/GemmaRuntime.ts](https://github.com/bendourthe/Nexus-AI/blob/3ef9b4b3eb7615a310c74f087fa4f404bb03d83a/src/runtime/GemmaRuntime.ts)
+- Tests: [tests/unit/runtime/GemmaRuntime.test.ts](https://github.com/bendourthe/Nexus-AI/blob/3ef9b4b3eb7615a310c74f087fa4f404bb03d83a/tests/unit/runtime/GemmaRuntime.test.ts), [tests/unit/panels/ChatController.test.ts](../../tests/unit/panels/ChatController.test.ts), [tests/unit/panels/GemmaCodePanel.test.ts](https://github.com/bendourthe/Nexus-AI/blob/3ef9b4b3eb7615a310c74f087fa4f404bb03d83a/tests/unit/panels/GemmaCodePanel.test.ts)
 - Related ADRs: [ADR-0008 panel decomposition](./0008-panel-decomposition.md) (the v0.6.0 split this work completes), [AGENTS.md Module Authorship Contract](../../AGENTS.md)
-- v0.7.0 plan: [docs/archive/versions/v0/v0.7.0/plans/v0.7.0-cycle.md](../v0.7.0/plans/v0.7.0-cycle.md) Phase 0 sub-task 0.4
+- v0.7.0 plan: [docs/archive/versions/v0/v0.7.0/plans/v0.7.0-cycle.md](../archive/v0/v0.7/plans/v0.7.0-cycle.md) Phase 0 sub-task 0.4
