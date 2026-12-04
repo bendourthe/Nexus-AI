@@ -116,7 +116,11 @@ function registerLiveProxy(
     "nexus.coding.hooks.editPlanModeHook": async () => {
       const filePath = hookFilePath("enterplanmode-improve");
       fs.mkdirSync(path.dirname(filePath), { recursive: true });
-      if (!fs.existsSync(filePath)) fs.writeFileSync(filePath, "# Plan-mode improvement rules\n\n", { mode: 0o600 });
+      try {
+        fs.writeFileSync(filePath, "# Plan-mode improvement rules\n\n", { flag: "wx", mode: 0o600 });
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+      }
       await vscode.window.showTextDocument(await vscode.workspace.openTextDocument(filePath), { preview: false });
     },
   };

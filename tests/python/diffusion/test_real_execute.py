@@ -127,7 +127,6 @@ def test_typed_kind_survives_the_json_rpc_wire(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ):
     """v2.17.0 T076 (DF-92): Python -> stdout JSON-RPC keeps `kind`."""
-    import json
 
     from runtimes.diffusion import main
 

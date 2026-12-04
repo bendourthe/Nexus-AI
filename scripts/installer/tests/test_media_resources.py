@@ -100,20 +100,24 @@ def test_provisioner_retains_verified_manifest(
     provisioner = FfmpegProvisioner(candidate.parent)
     provisioner._payload = candidate
     logs = []
-    assert provisioner.install(lambda text, level: logs.append((text, level)))
+    result = provisioner.install(lambda text, level: logs.append((text, level)))
+    assert result
     assert media.verify_media_resources(target) == media.verify_media_resources(
         candidate
     )
-    assert provisioner.verify(lambda text, level: logs.append((text, level)))
+    result = provisioner.verify(lambda text, level: logs.append((text, level)))
+    assert result
     (target / "ffprobe.exe").write_bytes(b"changed-after-install")
-    assert not provisioner.verify(lambda text, level: logs.append((text, level)))
+    result = provisioner.verify(lambda text, level: logs.append((text, level)))
+    assert not result
 
 
 def test_current_runtime_port_refuses_missing_payload(tmp_path: Path) -> None:
     from nexus_installer.engine.runtime_provisioner import provision_media_tools
 
     logs = []
-    assert not provision_media_tools(
+    result = provision_media_tools(
         tmp_path, lambda text, level: logs.append((text, level))
     )
+    assert not result
     assert any("ffmpeg payload missing" in text for text, _ in logs)

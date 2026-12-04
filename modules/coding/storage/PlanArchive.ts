@@ -20,6 +20,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 
 import { createPatch, diffWordsWithSpace, diffLines } from "diff";
+import { readRegularFileSync } from "../../../core/storage/regularFile.js";
 
 export interface PlanVersionEntry {
   /** Monotonic version number, starting at 1. */
@@ -117,8 +118,9 @@ export class PlanArchive {
       let stat: fs.Stats;
       let content: string;
       try {
-        stat = fs.statSync(filePath);
-        content = fs.readFileSync(filePath, "utf8");
+        const file = readRegularFileSync(filePath);
+        stat = file.stat;
+        content = file.bytes.toString("utf8");
       } catch {
         continue;
       }
@@ -140,7 +142,7 @@ export class PlanArchive {
       this._versionFileName(version),
     );
     try {
-      return fs.readFileSync(filePath, "utf8");
+      return readRegularFileSync(filePath).bytes.toString("utf8");
     } catch {
       return null;
     }

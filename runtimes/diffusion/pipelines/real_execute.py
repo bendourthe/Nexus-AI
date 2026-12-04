@@ -735,32 +735,32 @@ def image_execute(ctx: ExecutionContext) -> PipelineOutput:
                 raise RuntimeNotReady(f"{ctx.mode} requires source image bytes")
             source = _decode_pil(ctx.params.source_image)
             source_digest = _image_digest(_png_bytes(source))
-        if ctx.mode == "img2img":
-            # v2.4.4 Phase 3.2: an explicit None check, not `or`. A caller that
-            # deliberately sends strength 0 used to be silently rewritten to
-            # 0.75, so the number the UI chose never reached the pipeline.
-            strength = (
-                DEFAULT_IMG2IMG_STRENGTH
-                if ctx.params.strength is None
-                else ctx.params.strength
-            )
-            mode_kwargs = {"image": source, "strength": strength}
-        elif ctx.mode in {"inpaint", "outpaint"}:
-            if ctx.mode == "inpaint":
-                init = source
-                mask = _decode_mask(ctx.params.mask or "", source.size)
-                strength = 0.85 if ctx.params.strength is None else ctx.params.strength
-            else:
-                init, mask = _outpaint_canvas(
-                    source, ctx.params.direction or "right", ctx.params.pixels or 128
+            if ctx.mode == "img2img":
+                # v2.4.4 Phase 3.2: an explicit None check, not `or`. A caller that
+                # deliberately sends strength 0 used to be silently rewritten to
+                # 0.75, so the number the UI chose never reached the pipeline.
+                strength = (
+                    DEFAULT_IMG2IMG_STRENGTH
+                    if ctx.params.strength is None
+                    else ctx.params.strength
                 )
-                strength = 1.0
-            # The pipeline runs at the source (or widened canvas) size, not
-            # the form's txt2img size, so the edit lines up with the original.
-            width = _align_spatial(init.width, 8)
-            height = _align_spatial(init.height, 8)
-            mode_kwargs = {"image": init, "mask_image": mask, "strength": strength}
-            repaint = (init, mask)
+                mode_kwargs = {"image": source, "strength": strength}
+            else:
+                if ctx.mode == "inpaint":
+                    init = source
+                    mask = _decode_mask(ctx.params.mask or "", source.size)
+                    strength = 0.85 if ctx.params.strength is None else ctx.params.strength
+                else:
+                    init, mask = _outpaint_canvas(
+                        source, ctx.params.direction or "right", ctx.params.pixels or 128
+                    )
+                    strength = 1.0
+                # The pipeline runs at the source (or widened canvas) size, not
+                # the form's txt2img size, so the edit lines up with the original.
+                width = _align_spatial(init.width, 8)
+                height = _align_spatial(init.height, 8)
+                mode_kwargs = {"image": init, "mask_image": mask, "strength": strength}
+                repaint = (init, mask)
         control = ctx.params.control_net
         condition = None
         if control is not None:
@@ -1009,6 +1009,7 @@ def _safetensors_bf16_bytes(folder: Path) -> int:
             if dtypes == {"F32"}:
                 size //= 2
         except (OSError, ValueError):
+            # An unreadable header leaves the full shard size as the conservative estimate.
             pass
         total += size
     return total

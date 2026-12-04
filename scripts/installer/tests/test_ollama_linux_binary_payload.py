@@ -24,7 +24,8 @@ def test_installs_the_bare_binary_from_the_payload(tmp_path: Path) -> None:
     logs: list[str] = []
     prov = _provisioner(payload, root)
     assert prov.offline_payload_exists() is True
-    assert prov._install_offline(lambda m, level="info": logs.append(m)) is True
+    result = prov._install_offline(lambda m, level="info": logs.append(m))
+    assert result is True
     assert (root / "bin" / "ollama").read_bytes() == b"\x7fELF fake ollama"
     assert any("bundled binary" in m for m in logs)
 

@@ -39,9 +39,11 @@ class RuntimeNotReady(RuntimeError):
     `diffusers-missing`, or the generic `runtime-not-ready`.
     """
 
-    def __init__(self, message: str, kind: str = "runtime-not-ready") -> None:
+    def __init__(
+        self, message: str, kind: str = "runtime-not-ready", *, error: str = "runtime-not-ready"
+    ) -> None:
         super().__init__(message)
-        self.error = "runtime-not-ready"
+        self.error = error
         self.kind = kind
 
 
@@ -54,8 +56,7 @@ class JobCancelled(RuntimeNotReady):
     """
 
     def __init__(self, job_id: str) -> None:
-        super().__init__(f"job {job_id} was cancelled", kind="cancelled")
-        self.error = "cancelled"
+        super().__init__(f"job {job_id} was cancelled", kind="cancelled", error="cancelled")
 
 
 _CANCELLED_JOBS: set[str] = set()

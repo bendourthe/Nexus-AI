@@ -1,6 +1,7 @@
 import * as fs from "fs";
 import * as path from "path";
 import { randomUUID } from "crypto";
+import { readRegularFileSync, writePrivateTextSync } from "../../../core/storage/regularFile.js";
 import type { EpisodicEntry } from "./MemoryLayers.types.js";
 import { getLogger } from "../utils/logger.js";
 
@@ -185,12 +186,12 @@ export class ReflectJob {
 
     const memoryPath = this._opts.memoryFilePath;
     const previousBytes = fs.existsSync(memoryPath)
-      ? fs.readFileSync(memoryPath, "utf-8")
+      ? readRegularFileSync(memoryPath).bytes.toString("utf8")
       : "";
 
     const updated = this._appendLessons(previousBytes, manifest.lessons);
     fs.mkdirSync(path.dirname(memoryPath), { recursive: true });
-    fs.writeFileSync(memoryPath, updated, "utf-8");
+    writePrivateTextSync(memoryPath, updated);
 
     const rollbackId = randomUUID();
     const rollbackPath = path.join(this._opts.manifestDir, `${rollbackId}-rollback.json`);
@@ -227,7 +228,10 @@ export class ReflectJob {
       memoryFilePath: string;
       previousBytes: string;
     };
-    fs.writeFileSync(rollback.memoryFilePath, rollback.previousBytes, "utf-8");
+    if (rollback.memoryFilePath !== this._opts.memoryFilePath || typeof rollback.previousBytes !== "string") {
+      throw new Error("Rollback manifest does not match this memory file");
+    }
+    writePrivateTextSync(this._opts.memoryFilePath, rollback.previousBytes);
     return { lessonsReverted: 1 };
   }
 

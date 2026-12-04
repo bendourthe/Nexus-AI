@@ -2,6 +2,7 @@ import * as crypto from "crypto";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
+import { readRegularFileSync, writePrivateTextSync } from "../../../core/storage/regularFile.js";
 import { matchesSecretPath } from "../utils/secretPaths.js";
 import { getLogger } from "../utils/logger.js";
 import {
@@ -344,11 +345,11 @@ export class MemoryFiles {
     }
     fs.mkdirSync(this._workspaceDir, { recursive: true });
     const current = fs.existsSync(this._memoryPath)
-      ? fs.readFileSync(this._memoryPath, "utf8")
+      ? readRegularFileSync(this._memoryPath).bytes.toString("utf8")
       : MEMORY_SCAFFOLD;
     const formatted = line.trim().startsWith("-") ? line.trim() : `- ${line.trim()}`;
     const next = appendUnderHeading(current, section, formatted);
-    fs.writeFileSync(this._memoryPath, next, "utf8");
+    writePrivateTextSync(this._memoryPath, next);
     this._cache.delete(this._memoryPath);
   }
 
@@ -367,7 +368,7 @@ export class MemoryFiles {
     if (!fs.existsSync(this._memoryPath)) {
       return { removedLines: 0 };
     }
-    const before = fs.readFileSync(this._memoryPath, "utf8");
+    const before = readRegularFileSync(this._memoryPath).bytes.toString("utf8");
     const lines = before.split(/\r?\n/);
     const kept: string[] = [];
     let removed = 0;
@@ -379,7 +380,7 @@ export class MemoryFiles {
       }
     }
     if (removed === 0) return { removedLines: 0 };
-    fs.writeFileSync(this._memoryPath, kept.join("\n"), "utf8");
+    writePrivateTextSync(this._memoryPath, kept.join("\n"));
     this._cache.delete(this._memoryPath);
     return { removedLines: removed };
   }
@@ -413,7 +414,7 @@ export class MemoryFiles {
       })),
     };
     fs.mkdirSync(path.dirname(path.resolve(targetPath)), { recursive: true });
-    fs.writeFileSync(targetPath, JSON.stringify(payload, null, 2), "utf8");
+    writePrivateTextSync(targetPath, JSON.stringify(payload, null, 2));
   }
 
   /**
@@ -427,7 +428,7 @@ export class MemoryFiles {
     if (matchesSecretPath(srcPath)) {
       throw new Error(`Refused to import from a secret path: ${srcPath}`);
     }
-    const raw = fs.readFileSync(srcPath, "utf8");
+    const raw = readRegularFileSync(srcPath).bytes.toString("utf8");
     let parsed: MemoryImportInput;
     try {
       parsed = JSON.parse(raw) as MemoryImportInput;
@@ -450,17 +451,18 @@ export class MemoryFiles {
   }
 
   private _readCached(target: string): string {
-    let stat: fs.Stats | null = null;
+    let file: ReturnType<typeof readRegularFileSync>;
     try {
-      stat = fs.statSync(target);
+      const stat = fs.lstatSync(target);
+      if (!stat.isFile() || stat.nlink !== 1) return "";
+      const cached = this._cache.get(target);
+      if (cached && cached.mtimeMs === stat.mtimeMs) return cached.content;
+      file = readRegularFileSync(target);
     } catch {
       return "";
     }
-    const cached = this._cache.get(target);
-    if (cached && cached.mtimeMs === stat.mtimeMs) {
-      return cached.content;
-    }
-    const raw = fs.readFileSync(target, "utf8");
+    const { stat } = file;
+    const raw = file.bytes.toString("utf8");
     // v0.8.0 Phase 2 (item G1): fail-open scanner on the read boundary.
     // Legacy content may already contain invisible-unicode steganography
     // from an earlier model run, and a hard throw here would lock the
@@ -480,17 +482,17 @@ export class MemoryFiles {
     scaffold: string,
   ): void {
     if (mode === "replace") {
-      fs.writeFileSync(target, incoming || scaffold, "utf8");
+      writePrivateTextSync(target, incoming || scaffold);
       return;
     }
-    const existing = fs.existsSync(target) ? fs.readFileSync(target, "utf8") : scaffold;
+    const existing = fs.existsSync(target) ? readRegularFileSync(target).bytes.toString("utf8") : scaffold;
     if (!incoming) {
-      fs.writeFileSync(target, existing, "utf8");
+      writePrivateTextSync(target, existing);
       return;
     }
     const trimmedExisting = existing.replace(/\s+$/, "");
     const trimmedIncoming = incoming.replace(/^\s+/, "");
-    fs.writeFileSync(target, `${trimmedExisting}\n\n${trimmedIncoming}\n`, "utf8");
+    writePrivateTextSync(target, `${trimmedExisting}\n\n${trimmedIncoming}\n`);
   }
 }
 

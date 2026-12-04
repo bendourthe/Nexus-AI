@@ -26,6 +26,8 @@ import * as path from "node:path";
 import { CODEGRAPH_IGNORE_DEFAULTS } from "../codegraph/scanner/RepoScanner.js";
 import { isIgnoredDirectory, loadIgnoreSet, matchesIgnore, type IgnorePatterns } from "../storage/NexusIgnore.js";
 import { nexusHome } from "../storage/paths.js";
+import { resolveInsideRoots } from "../storage/pathBoundary.js";
+import { readRegularFileSync } from "../storage/regularFile.js";
 import { Bm25Index } from "./Bm25Index.js";
 import { DenseIndex } from "./DenseIndex.js";
 import { HybridRetriever } from "./HybridRetriever.js";
@@ -167,15 +169,10 @@ export class WorkspaceCodeIngest {
   /** Ingest (or refresh) one repo-relative file. Returns the chunks it added. */
   async ingestPath(rel: string): Promise<{ added: number; ast: number; size: number; unchanged: boolean }> {
     const normalized = rel.replace(/\\/g, "/");
-    const abs = path.join(this._root, normalized);
     let content: string;
     try {
-      const st = fs.statSync(abs);
-      if (!st.isFile() || st.size > CODE_INGEST_MAX_FILE_BYTES) {
-        this.removePath(normalized);
-        return { added: 0, ast: 0, size: 0, unchanged: false };
-      }
-      content = fs.readFileSync(abs, "utf8");
+      const abs = resolveInsideRoots(normalized, [this._root]);
+      content = readRegularFileSync(abs, CODE_INGEST_MAX_FILE_BYTES).bytes.toString("utf8");
     } catch {
       this.removePath(normalized);
       return { added: 0, ast: 0, size: 0, unchanged: false };

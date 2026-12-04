@@ -33,10 +33,11 @@ def test_missing_actual_catalog_cannot_publish_invented_recommendations(
     target = tmp_path / "selected-models.json"
     monkeypatch.setattr(runtime, "selection_snapshot_path", lambda: target)
     messages: list[str] = []
-    assert not runtime.write_selection_snapshot(
+    result = runtime.write_selection_snapshot(
         InstallerState(selected_model_ids=["gemma4:e4b"]),
         lambda text, _level: messages.append(text),
     )
+    assert not result
     assert not target.exists()
     assert any("catalog unavailable" in message for message in messages)
 
@@ -60,10 +61,11 @@ def test_runtime_step_reports_failure_when_actual_ownership_lock_is_held(
     lock = target.with_name(target.name + ".lock")
     lock.write_text("owned negative control", encoding="utf-8")
     messages: list[tuple[str, str]] = []
-    assert not runtime.RuntimeProvisioner().install(
+    result = runtime.RuntimeProvisioner().install(
         InstallerState(skip_models=True),
         lambda text, level: messages.append((text, level)),
     )
+    assert not result
     assert any(
         "ownership was not saved" in text and level == "error"
         for text, level in messages
@@ -138,9 +140,10 @@ def test_skipped_model_step_performs_no_server_or_download_work(tmp_path: Path) 
     router = ModelStepRouter(
         catalog_path=tmp_path / "intentionally-missing-catalog.json"
     )
-    assert router.install(
+    result = router.install(
         state, lambda text, level: messages.append((text, level)), lambda _value: None
     )
+    assert result
     assert any("Skipping model downloads" in text for text, _level in messages)
     assert not (tmp_path / "intentionally-missing-catalog.json").exists()
 
@@ -209,9 +212,10 @@ def test_invalid_existing_snapshot_is_preserved(
     )
     target.write_text(before, encoding="utf-8")
     messages: list[str] = []
-    assert not runtime.write_selection_snapshot(
+    result = runtime.write_selection_snapshot(
         InstallerState(skip_models=True), lambda text, _level: messages.append(text)
     )
+    assert not result
     assert target.read_text(encoding="utf-8") == before
     assert any("Invalid" in message for message in messages)
     assert list(tmp_path.iterdir()) == [target]
@@ -225,9 +229,10 @@ def test_installer_honors_the_same_exclusive_snapshot_lock(
     lock = target.with_name(target.name + ".lock")
     lock.write_text("another writer owns this lock", encoding="utf-8")
     messages: list[str] = []
-    assert not runtime.write_selection_snapshot(
+    result = runtime.write_selection_snapshot(
         InstallerState(skip_models=True), lambda text, _level: messages.append(text)
     )
+    assert not result
     assert not target.exists()
     assert lock.read_text(encoding="utf-8") == "another writer owns this lock"
     assert any("busy" in message and "retry" in message for message in messages)

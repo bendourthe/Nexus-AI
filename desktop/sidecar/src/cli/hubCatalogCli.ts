@@ -14,7 +14,7 @@
 // failure. stdout stays machine-readable; human text goes to stderr.
 
 import { createHash } from "node:crypto";
-import { createReadStream, existsSync, mkdirSync, readFileSync, renameSync, rmSync } from "node:fs";
+import { createReadStream, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync } from "node:fs";
 import * as path from "node:path";
 import { createGunzip } from "node:zlib";
 
@@ -144,10 +144,10 @@ export async function extractHubSnapshot(
   }
 
   const parent = path.dirname(catalogDir);
-  const staging = path.join(parent, `.catalog-staging-${process.pid}`);
+  let staging: string | undefined;
   try {
-    rmSync(staging, { recursive: true, force: true });
-    mkdirSync(staging, { recursive: true });
+    mkdirSync(parent, { recursive: true });
+    staging = mkdtempSync(path.join(parent, ".catalog-staging-"));
     emit({ kind: "progress", step: "extract", message: "extracting the bundled catalog snapshot" });
     await extractTarGz(archivePath, staging);
 
@@ -171,7 +171,7 @@ export async function extractHubSnapshot(
     const message = err instanceof Error ? err.message : String(err);
     return { kind: "error", ok: false, failureClass: classifyHubFailure(message), message };
   } finally {
-    rmSync(staging, { recursive: true, force: true });
+    if (staging) rmSync(staging, { recursive: true, force: true });
   }
 }
 
@@ -302,7 +302,7 @@ export async function extractTarGz(archivePath: string, destDir: string): Promis
       mkdir(target, { recursive: true });
     } else {
       mkdir(path.dirname(target), { recursive: true });
-      writeFileSync(target, data);
+      writeFileSync(target, data, { flag: "wx", mode: 0o600 });
     }
   }
   if (!ended) throw new Error("truncated snapshot archive (no end-of-archive marker)");

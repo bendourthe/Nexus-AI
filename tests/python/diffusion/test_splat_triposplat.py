@@ -7,7 +7,6 @@ docs/releases/v2/v2.17/development/v2.17.0-splat-evidence.json.
 from __future__ import annotations
 
 import hashlib
-import io
 import json
 import sys
 import types

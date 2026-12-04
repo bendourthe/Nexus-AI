@@ -23,6 +23,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { createHash, randomUUID } from "node:crypto";
+import { readRegularFileSync } from "../storage/regularFile.js";
 
 import { PromptInjectionScanner, type ScanResult } from "./PromptInjectionScanner.js";
 import { checkInstallUrl, type AllowlistOptions } from "./installAllowlist.js";
@@ -261,10 +262,13 @@ function assertUnlinked(target: string): void {
 }
 
 function revision(target: string): string | null {
-  if (!fs.existsSync(target)) return null;
-  const stat = fs.lstatSync(target);
-  if (!stat.isFile() || stat.size > MAX_SKILL_BYTES) throw new Error("Existing skill is not a bounded regular file");
-  return [stat.dev, stat.ino, stat.mtimeMs, stat.ctimeMs, createHash("sha256").update(fs.readFileSync(target)).digest("hex")].join(":");
+  try {
+    const { stat, bytes } = readRegularFileSync(target, MAX_SKILL_BYTES);
+    return [stat.dev, stat.ino, stat.mtimeMs, stat.ctimeMs, createHash("sha256").update(bytes).digest("hex")].join(":");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw new Error("Existing skill is not a bounded regular file", { cause: error });
+  }
 }
 
 /**

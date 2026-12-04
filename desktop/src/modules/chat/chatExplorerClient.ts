@@ -106,13 +106,9 @@ export function resolveMaybe<T>(
 }
 
 function makeId(): string {
-  // 16 random bytes hex-encoded is sufficient for in-memory uniqueness.
-  // crypto.randomUUID is unavailable in some test environments, so we use a
-  // Math.random fallback here -- the frontend never persists these ids.
-  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
-    return crypto.randomUUID();
-  }
-  return "id-" + Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
+  if (typeof globalThis.crypto.randomUUID === "function") return globalThis.crypto.randomUUID();
+  const bytes = globalThis.crypto.getRandomValues(new Uint8Array(16));
+  return "id-" + Array.from(bytes, (value) => value.toString(16).padStart(2, "0")).join("");
 }
 
 export class InMemoryChatExplorerClient implements SyncChatExplorerClient {
