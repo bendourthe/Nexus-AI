@@ -13,7 +13,7 @@ import { recipeForVram, type QloraRecipe } from "../../../../core/tuning/recipes
 import { HeadlessAgentDriver } from "../../../../modules/coding/runtime/HeadlessAgentDriver.js";
 import { createHeadlessTools } from "../../../../modules/coding/runtime/headlessTools.js";
 import { createWorkspaceFileApproval } from "./gateApproval.js";
-import { killTree } from "./killTree.js";
+import { killTree, tuningWorkerProcessOptions } from "./killTree.js";
 import { createGoldenEvalPort } from "./goldenEvalPort.js";
 import { createWorkerEvalClient } from "./workerEvalClient.js";
 import { UNSLOTH_PINS } from "../../../../core/tuning/licensePins.js";
@@ -24,7 +24,7 @@ import { UNSLOTH_PINS } from "../../../../core/tuning/licensePins.js";
  */
 function runWorker(python: string, args: readonly string[], cwd: string, signal: AbortSignal, timeoutMs: number, timeoutError: string, onLine?: (line: string, kill: (error: Error) => void) => void): Promise<void> {
   return new Promise<void>((resolve, reject) => {
-    const child = spawn(python, args, { cwd, windowsHide: true, stdio: ["ignore", "ignore", "pipe"], env: { ...process.env, HF_HUB_OFFLINE: "1", TRANSFORMERS_OFFLINE: "1", HF_HUB_DISABLE_TELEMETRY: "1" } });
+    const child = spawn(python, args, { ...tuningWorkerProcessOptions, cwd, windowsHide: true, stdio: ["ignore", "ignore", "pipe"], env: { ...process.env, HF_HUB_OFFLINE: "1", TRANSFORMERS_OFFLINE: "1", HF_HUB_DISABLE_TELEMETRY: "1" } });
     let stderr = "";
     child.stderr?.on("data", (chunk: Buffer) => { stderr = (stderr + chunk.toString("utf8")).slice(-8192); });
     let failure: Error | undefined;

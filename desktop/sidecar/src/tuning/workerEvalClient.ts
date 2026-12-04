@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 import * as path from "node:path";
 import type { LLMClient, LLMChatRequest } from "../../../../modules/coding/llm/types.js";
-import { killTree } from "./killTree.js";
+import { killTree, tuningWorkerProcessOptions } from "./killTree.js";
 
 const LOAD_TIMEOUT_MS = 5 * 60 * 1000;
 // Each golden task's own time limit cancels its requests; this only catches a
@@ -33,7 +33,7 @@ export function createWorkerEvalClient(input: { python: string; cwd: string; bas
   let queue: Promise<unknown> = Promise.resolve();
 
   function start(): Worker {
-    const child = spawn(input.python, ["-m", "runtimes.tuning.evaluate", "--serve", "--base-model", input.base, ...(input.pins ? ["--pins", input.pins] : []), ...(input.adapter ? ["--adapter", input.adapter] : [])], { cwd: input.cwd, stdio: ["pipe", "pipe", "pipe"], windowsHide: true, env: { ...process.env, HF_HUB_OFFLINE: "1", TRANSFORMERS_OFFLINE: "1", HF_HUB_DISABLE_TELEMETRY: "1" } });
+    const child = spawn(input.python, ["-m", "runtimes.tuning.evaluate", "--serve", "--base-model", input.base, ...(input.pins ? ["--pins", input.pins] : []), ...(input.adapter ? ["--adapter", input.adapter] : [])], { ...tuningWorkerProcessOptions, cwd: input.cwd, stdio: ["pipe", "pipe", "pipe"], windowsHide: true, env: { ...process.env, HF_HUB_OFFLINE: "1", TRANSFORMERS_OFFLINE: "1", HF_HUB_DISABLE_TELEMETRY: "1" } });
     let stderr = "";
     child.stderr.on("data", (chunk: Buffer) => { stderr = (stderr + chunk.toString("utf8")).slice(-8192); });
     const kill = () => killTree(child);
