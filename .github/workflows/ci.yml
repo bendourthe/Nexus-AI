@@ -80,6 +80,8 @@ jobs:
       # v2.0.0 Phase 2: browser_* tests use InMemoryBrowser HTML fixtures.
       # CI does not install Playwright or download Chromium. Live Chromium is
       # opt-in locally via NEXUS_BROWSER_PLAYWRIGHT=1.
+      - name: Build CLI artifacts for live integration tests
+        run: npm run build
       - run: npm run test -- --reporter=verbose --coverage
         env:
           CI: "true"

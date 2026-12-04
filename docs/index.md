@@ -8,9 +8,9 @@ For the ADR-level architecture see [../ARCHITECTURE.md](../ARCHITECTURE.md) and 
 
 | Module | Files | LOC | Entry point | Top exports |
 |--------|------:|----:|-------------|-------------|
-| `activation` | 7 | 1330 | [src/activation/extensionOnly.ts](../src/activation/extensionOnly.ts) | `activateExtensionOnly`, `activateProxy`, `COMPAT_COMMAND_MAP` |
+| `activation` | 10 | 1636 | [src/activation/extensionOnly.ts](../src/activation/extensionOnly.ts) | `activateExtensionOnly`, `activateProxy`, `ActivationSyncOutcome` |
 | `desktop` | 3 | 517 | [src/desktop/controlSurfaceClient.ts](../src/desktop/controlSurfaceClient.ts) | `ControlSurfaceDiscoveryOptions`, `ControlSurfaceEndpoint`, `ControlSurfaceIpcClient` |
-| `panels` | 33 | 10512 | [src/panels/webview/index.ts](../src/panels/webview/index.ts) | `ACTION_TAG_FN_SOURCE`, `ActionClassificationMessage`, `actionLabelFor` |
+| `panels` | 35 | 11399 | [src/panels/webview/index.ts](../src/panels/webview/index.ts) | `ACTION_TAG_FN_SOURCE`, `ActionClassificationMessage`, `actionLabelFor` |
 
 ## Module purposes
 

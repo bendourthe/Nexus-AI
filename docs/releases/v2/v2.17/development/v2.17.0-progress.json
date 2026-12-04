@@ -8323,6 +8323,10 @@
     {
       "file": "v2.17.0-task-contract-amendment-2.json",
       "sha256": "6188b410798bef6061f9eec6c73a94bec2b032734babf0f22e3ca8341adce1a6"
+    },
+    {
+      "file": "v2.17.0-task-contract-amendment-3.json",
+      "sha256": "1d3ff4696e2e6c495ce7273d357d16e432af48a97fd254472b58153ecd1310f9"
     }
   ]
 }

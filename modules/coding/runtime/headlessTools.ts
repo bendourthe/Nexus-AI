@@ -25,7 +25,7 @@ import { createHash } from "node:crypto";
 
 import { redactSecrets } from "../../../core/observability/redactSecrets.js";
 import { describeParsedPages } from "../../../core/documents/headlessOcrParser.js";
-import { classifyEditApply, noopEditMessage } from "../tools/handlers/editNoop.js";
+import { adaptToFileLineEndings, classifyEditApply, noopEditMessage } from "../tools/handlers/editNoop.js";
 import { nearMissToken } from "../tools/handlers/nearMiss.js";
 import {
   type HeadlessGuardOptions,
@@ -447,9 +447,8 @@ export function createHeadlessTools(options: HeadlessToolOptions = {}): Headless
     async execute(args, ctx) {
       try {
         const abs = resolveForContext(ctx, asString(args, "path"));
-        const oldText = asString(args, "old_text");
-        const newText = asString(args, "new_text");
         const current = await fsp.readFile(abs, "utf8");
+        const { oldString: oldText, newString: newText } = adaptToFileLineEndings(current, asString(args, "old_text"), asString(args, "new_text"));
         const kind = classifyEditApply(current, oldText, newText);
         if (kind === "missing") return fail("old_text not found in file.");
         if (kind === "ambiguous") return fail("old_text appears more than once; pass more context.");
