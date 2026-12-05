@@ -74,7 +74,39 @@ describe("GpuScheduler", () => {
     await expect(handle.completion).rejects.toBeDefined();
     expect(aborted).toBe(true);
     expect(sched.snapshot().active).toBeNull();
-    expect(events.some((e) => e.kind === "job.failed" || e.kind === "job.cancelled")).toBe(true);
+    // v2.17.0 T076 (WN-22): a cancel is its own kind, never a failure.
+    expect(events.some((e) => e.kind === "job.cancelled")).toBe(true);
+    expect(events.some((e) => e.kind === "job.failed")).toBe(false);
+  });
+
+  it("publishes job.cancelled for active and queued jobs to kind-filtered subscribers", async () => {
+    const cancelled: Recorded[] = [];
+    const failed: Recorded[] = [];
+    bus.subscribe({ kinds: ["job.cancelled"] }, (e) => cancelled.push(e as Recorded));
+    bus.subscribe({ kinds: ["job.failed"] }, (e) => failed.push(e as Recorded));
+    const sched = new GpuScheduler({ telemetry: bus, vramProvider: () => 24 });
+    const blocking = (signal: AbortSignal): Promise<never> =>
+      new Promise((_resolve, reject) => {
+        signal.addEventListener("abort", () => reject(new Error("aborted")));
+      });
+    const active = await sched.enqueue(
+      makeJob({ moduleId: "image", jobType: "txt2img", id: "active-1", run: blocking }),
+    );
+    const queued = await sched.enqueue(
+      makeJob({ moduleId: "video", jobType: "t2v", id: "queued-1", run: blocking }),
+    );
+    queued.cancel();
+    await expect(queued.completion).rejects.toBeInstanceOf(JobCancelledError);
+    active.cancel();
+    await expect(active.completion).rejects.toBeInstanceOf(JobCancelledError);
+    expect(cancelled.map((e) => [e.payload?.jobId, e.payload?.reason])).toEqual([
+      ["queued-1", "dequeued"],
+      ["active-1", "abort-signal"],
+    ]);
+    // Payload-aware subscribers keep reading the scheduler's own event name.
+    expect(cancelled.every((e) => e.payload?.schedulerEvent === "job.cancelled")).toBe(true);
+    expect(cancelled.every((e) => e.source === "gpu-scheduler")).toBe(true);
+    expect(failed).toEqual([]);
   });
 
   it("rejects a job whose estimatedVramGB exceeds free VRAM", async () => {

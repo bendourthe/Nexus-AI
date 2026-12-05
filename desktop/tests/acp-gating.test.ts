@@ -45,11 +45,14 @@ function scriptedLlm(first: string, rest = "ok"): LLMClient {
     async listModels(): Promise<LLMModel[]> {
       return [{ name: "gemma4:e4b", modified_at: "", size: 0 }];
     },
+    async inspectContextWindow(model) {
+      return { model, loadedContextTokens: 8_192, maximumContextTokens: 32_768, configuredContextTokens: null };
+    },
     async *streamChat(_request: LLMChatRequest) {
       n += 1;
       const text = n === 1 ? first : rest;
       yield { message: { role: "assistant", content: text }, done: false } satisfies LLMStreamChunk;
-      yield { message: { role: "assistant", content: "" }, done: true } satisfies LLMStreamChunk;
+      yield { message: { role: "assistant", content: "" }, done: true, prompt_eval_count: 1_000 } satisfies LLMStreamChunk;
     },
   };
 }

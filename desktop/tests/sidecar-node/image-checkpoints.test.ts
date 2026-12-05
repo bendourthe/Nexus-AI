@@ -188,7 +188,7 @@ describe("approval recovery checkpoints through real owners", () => {
     const job = f.bridge.claim()!;
     const checkpoint = f.ops.checkpoints({ grantId: f.viewer.grantId }).checkpoints[0]!;
     f.ops.restore({ grantId: f.viewer.grantId, checkpointId: checkpoint.id, expectedRevision: 0 });
-    f.bridge.complete({ requestId: job.requestId, ok: true, png: PNG.toString("base64") });
+    f.bridge.complete({ requestId: job.requestId, claimToken: job.claimToken, binding: job.binding, ok: true, png: PNG.toString("base64") });
     await assertion;
     expect(existsSync(join(f.root, "exports"))).toBe(false);
     expect(() => f.ops.apply(r.access(), { action: adjust(180), expectedRevision: 1, idempotencyKey: "old" })).toThrow("FORBIDDEN");
@@ -260,5 +260,9 @@ describe("approval recovery checkpoints through real owners", () => {
     expect(page[0]).not.toHaveProperty("recipe");
     expect(f.ops.restore({ grantId: f.viewer.grantId, checkpointId: older.at(-1)!.id, expectedRevision: 0 }).recipe.revision).toBe(1);
     expect(f.ops.checkpoints({ grantId: f.viewer.grantId, beforeId: page.at(-1)!.id }).checkpoints).toEqual(older);
-  });
+    // v2.17.0 T108 (WN-5): 52 approvals are needed to cross the 50-entry page,
+    // and each one commits a checkpoint to the WAL store (synchronous=FULL), about
+    // 30 ms on Windows. Measured 1.6-2.2 s quiet and 5.1 s under coverage, so the
+    // 5 s default timed out under load; the in-memory ask store did not change it.
+  }, 15_000);
 });

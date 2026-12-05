@@ -1,0 +1,11 @@
+# Native Dialogs
+
+The desktop shell already registers Tauri's dialog plugin and grants Open and Save to the main window. `desktop/src/lib/nativeDialogs.ts` reuses that capability for workspace folders, data import, data export and video export. It returns a discriminated result: `selected`, `cancelled`, `superseded`, `unavailable` or `refused`. Every result has a request ID. A selection includes its capability, dialog kind and frozen path list.
+
+The port serializes requests. A newer request for the same capability retires an older result, including a result still awaiting native path validation. Cancelling a queued request prevents it from opening. OS cancellation returns no paths and does not invoke path normalization. Missing native support returns an actionable unavailable result. Unknown capabilities, extra request fields, path-like suggested names and malformed backend responses are refused.
+
+Open uses scoped access in the installed dialog API. Open and Save results are normalized by the shell's `canonicalize_dialog_selection` command. It accepts one absolute file path, refuses control characters and parent traversal, requires an existing regular file for Open, and requires an existing destination directory for Save. Save does not create or overwrite its target and refuses link, folder and Windows file-stream destinations. The workspace port reuses `canonicalize_workspace_roots`, which checks existing directories and bounds selection to 32 roots.
+
+A selected path is not authorization for an unguarded write. Transfer and video consumers must validate the current source, destination and operation at use time. This prerequisite port does not implement backup restore, video copying or frame transfer, and does not mark their acceptance criteria complete. The existing workspace picker and selector remain their own active consumers.
+
+[T020 evidence](../releases/v2/v2.17/development/v2.17.0-dialogport-evidence.json) records local typed-port controls, real filesystem checks and two unsuccessful shell IPC probes. OS picker selection, cancellation and rapid reopen remain subject to the assigned native-host qualification. Windows Computer Use could not connect to its native pipe during this checkpoint; no OS dialog journey is claimed for Windows, macOS or Linux.

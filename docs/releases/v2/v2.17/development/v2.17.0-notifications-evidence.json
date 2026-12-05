@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-13T02:07:30.492426Z",
+  "task": "T059",
+  "requirements": [
+    "DF-173"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "The Dashboard bell badge exists only while Ask inbox asks are pending and shows their count; one shared poll per inbox client; an unreadable inbox is named on the bell."
+    },
+    "qualification": {
+      "state": "real-store-and-ipc-observed",
+      "owner": "T059",
+      "laterQualificationOwners": [
+        "T124",
+        "T131"
+      ]
+    },
+    "originalAcceptance": {
+      "state": "OPEN",
+      "note": "The packaged app showing a badge for an ask parked by a live scheduled or headless run is installed qualification."
+    }
+  },
+  "before": [
+    "the red dot rendered on the empty state (an 8 px dot whenever the count was 0)",
+    "the Sidebar and the Dashboard each ran their own 4 s poll of the same inbox",
+    "a failed read was shown as 0 with no sign the inbox could not be read"
+  ],
+  "source": {
+    "baseHead": "e38dadecd35e452eebecbd2c1f68171115fb5771",
+    "files": {
+      "desktop/src/pages/Dashboard.tsx": "d49b5315486cf5673a5bbf22fe84ee7e393ae710ef9079f264216e4b44d28141",
+      "desktop/src/pages/inbox/useAskInboxPendingCount.ts": "a79858549b96dad15a0977f0e209e1df47ae75d92429ef7fccc265945acda344",
+      "desktop/tests/dashboard-notifications.test.tsx": "8a1682d30690fb7671635a25b561f9cd91bdec4ed89da5dc2b9005f38cc881e3",
+      "modules/coding/autonomy/AskInbox.ts": "a671771043d5f56df8b0036be72e274b05bd92105635fc547ec9995df650ece1"
+    }
+  },
+  "verification": {
+    "realEvents": "desktop/tests/dashboard-notifications.test.tsx: asks parked by the production createParkingConfirm into a file-backed AskInbox in a temporary folder; no badge on the empty inbox, 2 after two parks, 1 after a deny, 1 after a restart (a new AskInbox over the same file), one poll per interval for three readers, and an unreadable inbox labelled on the bell. Passed three consecutive runs.",
+    "dashboardAndSidebar": "Dashboard.test.tsx (empty state now asserts no badge) and Sidebar.test.tsx: 28 of 28 passed",
+    "sidecarIpc": {
+      "pendingCount": {
+        "pending": 0
+      },
+      "list": {
+        "asks": []
+      },
+      "badDeny": {
+        "ok": false,
+        "reason": "Ask is not pending."
+      },
+      "inboxFileExists": false
+    }
+  },
+  "dismissalPolicy": "an ask leaves the count when it is approved, denied or expires; pending asks persist across restart in the inbox file; the bell itself has no separate dismiss",
+  "notProvenHere": [
+    "a badge raised by a live scheduled run: production does not load persisted schedules, so only the built-in daily brief can fire (recorded for known gaps)"
+  ]
+}

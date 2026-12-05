@@ -41,6 +41,7 @@ export function stdoutObeysJsonContract(stdout: string): boolean {
 
 function runNexus(args: string[]) {
   return spawnSync(process.execPath, ["bin/nexus.mjs", ...args], {
+    windowsHide: true,
     encoding: "utf8",
     timeout: 60000,
     cwd: process.cwd(),

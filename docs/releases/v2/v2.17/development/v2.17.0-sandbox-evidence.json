@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-05T00:38:47.928Z",
+  "task": "T007",
+  "originalTaskId": "T015",
+  "requirements": [
+    "DF-12",
+    "DF-113"
+  ],
+  "supportTier": "internal-compatible (Windows OS sandbox: partial)",
+  "roles": {
+    "implementation": {
+      "owner": "T007",
+      "state": "construction-complete",
+      "summary": "Windows sandbox keeps its loud partial status (filesystem and network not kernel-enforced, proven on this host); tool-layer guards allow both selected roots and refuse outside paths; browser sessions are owned per project and run, and teardown closes only the caller's own sessions in the headless and VS Code channels."
+    },
+    "qualification": {
+      "owner": "T118 (installed local agent end to end in both channels); kernel confinement needs a Windows isolation test host (external prerequisite)",
+      "state": "OPEN",
+      "installedV217Observed": false,
+      "note": "DF-12 and DF-113 stay OPEN: a confined claim requires kernel-enforced filesystem and network boundaries with coding-CLI compatibility, which this task does not provide."
+    }
+  },
+  "source": {
+    "branch": "codex/v217-local-agent-completion",
+    "baseHead": "a3c45025af113602835bb8e33a53645617f9d5e3",
+    "files": {
+      "modules/coding/sandbox/windowsMatrix.ts": "5ca3405e3e1c528360684b5d1954ac9f31707c45f012ee043ddf85dda0b5840c",
+      "modules/coding/sandbox/report.ts": "b41ee45960c9581cf4e381c90cba408691fa44f29a87f5401404f862ee74da69",
+      "modules/coding/sandbox/backends/windowsJob.ts": "0072ceea29ae37728af68416bc7b98862fd0ddf9f10bf4a3dfc96f218377b629",
+      "modules/coding/runtime/headlessTools.ts": "ed1bcfedb17a85cdc1c9e8c5ba75e313392ad738249a7d47b7b5b44cd0eac588",
+      "modules/coding/browser/session.ts": "51f876408b1083202fa4193f8d92ebb6c16a0edded04ea1bf62732c39c462e7e",
+      "modules/coding/browser/headless.ts": "43c145378fcc13bf0a640c6a01ed9b2c86b9fcf88c73c7ea9050420963d5da79",
+      "modules/coding/runtime/HeadlessAgentSession.ts": "600e910a0a6576f501f7cef4ebb188d398c8992c97ae5c64a6593d4589d1a26b",
+      "src/tools/ToolRegistry.ts": "eeaf3860179bc989d71acafc7027af08db58c5d34dcfe5809e46fdca0d23e27a",
+      "src/tools/ToolRegistryBuilder.ts": "578b05e2a59ec18e29c66b534de7ef2fdfe06592ef7677038baee70f93571e5f",
+      "src/tools/AgentLoop.ts": "f442a492afc0ebd6892723bbfd240c087f11ae359bd7c416632fdf7fddf13247",
+      "src/panels/ChatPanelBootstrap.ts": "f2dd2f2522f9f2c02b4c884d7b20672b8767fb19808331b8b095bc4cff9fc96f"
+    }
+  },
+  "host": {
+    "platform": "win32",
+    "release": "10.0.26300",
+    "node": "v24.13.0"
+  },
+  "nativeConfinementExperiment": {
+    "attempted": false,
+    "reason": "No AppContainer or equivalent filesystem/network restriction was attempted in this task. The recorded decision (capability SIDs break typical coding CLIs) stands, so the honest mode stays partial; a confined claim remains blocked."
+  },
+  "defectsFound": [
+    "Browser tools used one process-wide session: creating a tool set for a second project replaced the first project's session, so any project could snapshot, type into or close another project's page.",
+    "Every headless run and every VS Code AgentLoop run closed that shared session in its teardown, so a browser-free run (including a child sub-agent) closed another run's browser.",
+    "All sessions used one default profile directory, so projects shared browser state."
+  ],
+  "implementation": [
+    "modules/coding/browser/session.ts: sessions are acquired by an explicit owner (projectId, runId); a blank owner is refused before any browser is created; each project gets its own isolated profile under ~/.nexus/browser-profiles/; closeBrowserSessions closes only sessions matching the given run or project and an empty filter closes nothing. Legacy shared helpers now use a fixed legacy owner that cannot reach any run's session.",
+    "modules/coding/browser/headless.ts: each call resolves its owner from the tool context (workspace id, else the resolved workdir, plus the run id).",
+    "modules/coding/runtime/HeadlessAgentSession.ts: each run mints a run id, passes it in every tool context, and closes only that run's sessions.",
+    "src/tools: every ToolRegistry has its own browserRunId; the builder binds browser handlers to (browserProjectId, browserRunId); AgentLoop closes only its registry's sessions; the VS Code bootstrap passes the workspace folder as the project.",
+    "Sandbox status code was not changed: the Windows matrix keeps filesystem and network unenforced and report.ts states 'partial' with both named."
+  ],
+  "observed": {
+    "toolLayer": [
+      "read_file, write_file and list_directory succeed in both selected roots (relative to the primary root and absolute into the second root).",
+      "Absolute outside paths, parent traversal, a sibling directory sharing the root prefix, and traversal out of the second root are refused for read and write; the outside file is unchanged.",
+      "A junction inside a root that points outside is refused."
+    ],
+    "status": [
+      "probeWindowsJob on this host: available, enforced process-limits and restricted-token; report mode 'partial' with 'unenforced: filesystem, network'.",
+      "describeSandbox enabled reports partial; disabled reports the literal word 'unconfined'.",
+      "inferSandboxMode returns confined only when filesystem and network are both enforced."
+    ],
+    "realSpawn": [
+      "A sandboxed cmd command wrote a file outside both selected roots: exit 0, file created, report mode partial. The OS does not enforce the filesystem boundary, so 'partial' is the honest label.",
+      "A sandboxed node child connected to a loopback TCP server: exit 0, one connection received, report mode partial. The OS does not enforce the network boundary.",
+      "git --version and node --version run inside the Windows backend with output identical to an unsandboxed run."
+    ],
+    "browserOwnership": [
+      "Two projects: each snapshot shows only its own page, typing in one does not reach the other, profiles differ, and closing one leaves the other usable.",
+      "A browser-free HeadlessAgentSession run left another run's open session untouched; a browser-using run closed only its own session.",
+      "Two VS Code registries built by the real builder have different owners; closing in one left the other's page available.",
+      "A blank owner is refused; a blank workspace id is never used as an owner."
+    ]
+  },
+  "tests": {
+    "focused": {
+      "files": {
+        "tests/integration/sandbox/windows-multiroot-honesty.test.ts": "1f3caf05224f22e493e88c9b19d8e8510b21aca7a8d6dcf30c8874601d9c6713",
+        "tests/integration/browser/browser-ownership.test.ts": "90b9dbb22ea31aff1b6c6a5131751844c6391db035a828f61691ddef3a414c26"
+      },
+      "passed": 14,
+      "failed": 0
+    },
+    "rootFull": {
+      "files": 606,
+      "passed": 6648,
+      "failed": 8,
+      "skipped": 12,
+      "failuresClassified": "All 8 failures were 30000 ms or 5000 ms timeouts under full-suite load (worktree-isolation x3, swarm-orchestration x2, worktree-read-rooting x1, releaseSourceGuards x1, toolHistory x1); the same five files pass 38/38 twice in isolation."
+    },
+    "desktopCodingAndSidecar": {
+      "files": 21,
+      "passed": 255,
+      "failed": 0
+    }
+  },
+  "checks": {
+    "rootTypecheck": 0,
+    "desktopTypecheck": 0,
+    "eslintChangedSource": 0,
+    "gitDiffCheck": 0
+  },
+  "limits": [
+    "No installed VSIX or desktop build was exercised; DF-12 and DF-113 remain OPEN for T118 and a kernel-confinement owner.",
+    "Browser ownership was proven with the in-memory driver that Vitest selects; Playwright/Chromium was not launched.",
+    "Two concurrent runs in the same project share one per-project profile directory; Chromium may refuse the second persistent context with a profile lock error. Cross-run control is still prevented because sessions are owned per run.",
+    "In VS Code a run is the registry: sequential runs in one panel share the registry owner, while child sub-agents (separate registries) cannot close the parent's browser.",
+    "The outside-write and loopback-socket checks are intentionally positive: they prove the absence of kernel confinement, not a defect introduced here.",
+    "Task construction remains uncommitted until phase2 T013."
+  ]
+}

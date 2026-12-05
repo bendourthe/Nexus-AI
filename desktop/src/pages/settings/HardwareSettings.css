@@ -1,0 +1,15 @@
+.hardware-settings {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.hardware-settings p,
+.hardware-settings h2 {
+  margin: 0;
+}
+
+.hardware-settings select,
+.hardware-settings button {
+  min-inline-size: 0;
+  white-space: normal;
+}

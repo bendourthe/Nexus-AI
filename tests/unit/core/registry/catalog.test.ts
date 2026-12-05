@@ -334,17 +334,16 @@ describe("catalog", () => {
       "sana-1.6b-4k",
       "sana-1.6b-int4",
       "dc-ae-f32c32-sana-1.1",
-      "sana-controlnet-pose",
-      "sana-controlnet-depth",
-      "sana-controlnet-canny",
       "sana-video-2b-720p",
     ]) {
       expect(ids.has(id)).toBe(true);
     }
     const dcae = file.models.find((m) => m.id === "dc-ae-f32c32-sana-1.1");
     expect(dcae?.type).toBe("vae");
-    const cnPose = file.models.find((m) => m.id === "sana-controlnet-pose");
-    expect(cnPose?.type).toBe("controlnet");
+    // v2.17.0 T075: the SANA ControlNet repositories do not exist, so the
+    // only ControlNet is the SDXL canny one.
+    const controlNets = file.models.filter((m) => m.type === "controlnet").map((m) => m.id);
+    expect(controlNets).toEqual(["sdxl-controlnet-canny"]);
     const sana = file.models.find((m) => m.id === "sana-1.6b-1024");
     expect(sana?.type).toBe("image");
     expect(sana?.license).toBe("Apache-2.0");
@@ -555,7 +554,13 @@ describe("catalog", () => {
     const variant = avatar?.weights?.variants?.[0];
     expect(variant?.official).toBe(true);
     expect(variant?.precision).toBe("int8");
-    expect(variant?.files.length).toBe(7);
+    // v2.17: the INT8 DiT plus every component the official loader reads; the
+    // tokenizer, text encoder and VAE are pinned from the sibling base repo.
+    expect(variant?.files.length).toBe(28);
+    expect(avatar?.source.revision).toMatch(/^[a-f0-9]{40}$/);
+    const sibling = (variant?.files ?? []).filter((f) => f.repo);
+    expect(new Set(sibling.map((f) => f.path.split("/")[0]))).toEqual(new Set(["tokenizer", "text_encoder", "vae"]));
+    expect(sibling.every((f) => f.repo === "meituan-longcat/LongCat-Video" && /^[a-f0-9]{40}$/.test(f.revision ?? ""))).toBe(true);
     for (const fileEntry of variant?.files ?? []) {
       expect(fileEntry.sha256).toMatch(/^[a-f0-9]{64}$/);
       expect(fileEntry.sha256).not.toBe("0".repeat(64));
@@ -685,6 +690,17 @@ describe("catalog", () => {
         weights: { layoutVersion: 2, files: [{ path: "a.bin", sha256: "nope" }] },
       }),
     ).toThrow(/malformed sha256/);
+    const sibling = { path: "vae/a.bin", sha256: pin, repo: "org/base", revision: "b".repeat(40) };
+    expect(() => validateSpec({ ...hf, weights: { layoutVersion: 2, files: [sibling] } })).not.toThrow();
+    expect(() =>
+      validateSpec({ ...hf, weights: { layoutVersion: 2, files: [{ ...sibling, revision: undefined }] } }),
+    ).toThrow(/repo and revision together/);
+    expect(() =>
+      validateSpec({ ...hf, weights: { layoutVersion: 2, files: [{ ...sibling, revision: "main" }] } }),
+    ).toThrow(/malformed revision/);
+    expect(() =>
+      validateSpec({ ...hf, weights: { layoutVersion: 2, files: [{ ...sibling, repo: "https://evil/x" }] } }),
+    ).toThrow(/malformed repo/);
     expect(() => validateSpec({ ...hf, weights: { layoutVersion: 2 } })).toThrow(/no files or variants/);
     expect(() =>
       validateSpec({
@@ -1022,5 +1038,78 @@ describe("catalog", () => {
     expect(sam2?.vision).toBe(false);
     expect(sam2?.tags).toContain("utility");
     expect(sam2?.tags).toContain("sam2");
+  });
+});
+
+// v2.17.0 T099 (DF-149, adopted by the owner with named exceptions). Reads the
+// raw JSON, as the v2.14 measurement did, so normalization cannot hide a field.
+// Each exception names an intentional case and its reason. The check fails on
+// a new flag and on a listed exception that no longer applies, so the list
+// cannot go stale.
+describe("catalog tier-fit invariants", () => {
+  type RawEntry = {
+    id: string;
+    vramGB?: number;
+    requiredVramGB?: number;
+    hideBelowVramGB?: number;
+    sizeGB?: number;
+  };
+  const TIER_DEFAULT_EXCEPTIONS: Record<string, string> = {
+    "cpu/agentic: qwen3.5:4b":
+      "The CPU-tier agentic last-resort fallback (docs/reference/model-acceptance.md) runs from system RAM; requiredVramGB states its GPU need.",
+  };
+  const FIELD_EXCEPTIONS: Record<string, string> = {
+    "embeddinggemma: vramGB > requiredVramGB":
+      "Embedding model: needs no GPU (requiredVramGB 0) and uses about 1 GB when placed on one (vramGB).",
+    "qwen3-embedding:0.6b: vramGB > requiredVramGB":
+      "Embedding model: needs no GPU (requiredVramGB 0) and uses about 1 GB when placed on one (vramGB).",
+  };
+
+  async function readRaw(): Promise<{
+    models: RawEntry[];
+    tiers: Record<string, Record<string, string | string[]>>;
+  }> {
+    const catalog = JSON.parse(await fs.readFile(path.resolve("core/registry/catalog.json"), "utf8"));
+    const recommended = JSON.parse(await fs.readFile(path.resolve("core/registry/recommended.json"), "utf8"));
+    return { models: catalog.models, tiers: recommended.tiers };
+  }
+  const need = (m: RawEntry): number | undefined => m.requiredVramGB ?? m.vramGB;
+
+  it("every pre-ticked tier default fits its tier, apart from named exceptions", async () => {
+    const { models, tiers } = await readRaw();
+    const byId = new Map(models.map((m) => [m.id, m]));
+    const flags: string[] = [];
+    for (const [tier, sections] of Object.entries(tiers)) {
+      for (const [section, ids] of Object.entries(sections)) {
+        for (const id of ([] as string[]).concat(ids)) {
+          const m = byId.get(id);
+          if (!m) flags.push(`${tier}/${section}: ${id} not in catalog`);
+          else if (tier === "cpu" ? (m.requiredVramGB ?? 0) > 0 : (need(m) ?? 0) > Number(tier)) {
+            flags.push(`${tier}/${section}: ${id}`);
+          }
+        }
+      }
+    }
+    expect(flags.sort()).toEqual(Object.keys(TIER_DEFAULT_EXCEPTIONS).sort());
+  });
+
+  it("each entry's size fields agree, apart from named exceptions", async () => {
+    const { models } = await readRaw();
+    const flags: string[] = [];
+    for (const m of models) {
+      if (m.vramGB != null && m.requiredVramGB != null && m.vramGB > m.requiredVramGB) {
+        flags.push(`${m.id}: vramGB > requiredVramGB`);
+      }
+      // hideBelowVramGB is a hide floor beneath the gray-out threshold
+      // (core/registry/catalogVisibility.ts): hosts between the two see the row
+      // grayed, so a floor below the need is the design. A floor above the
+      // need would hide a model the host can run.
+      const n = need(m);
+      if (m.hideBelowVramGB != null && n != null && m.hideBelowVramGB > n) {
+        flags.push(`${m.id}: hideBelowVramGB > need`);
+      }
+      if (m.sizeGB == null) flags.push(`${m.id}: no sizeGB`);
+    }
+    expect(flags.sort()).toEqual(Object.keys(FIELD_EXCEPTIONS).sort());
   });
 });

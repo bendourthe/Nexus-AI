@@ -15,6 +15,8 @@
 // two skills share a display name, the `nexus.skills.preferUpstream`
 // setting controls which one appears first (closes 10.P2.JJJ).
 
+import { autocompleteSlashCommands } from "../../../../core/coding/SlashAutocomplete";
+
 export interface SlashCommand {
   /** Command name without the leading slash (e.g. "plan", "review-pr"). */
   readonly name: string;
@@ -100,41 +102,6 @@ export interface FilterOptions {
 }
 
 /**
- * Build a slash-command-shaped entry from a skill record. Skill commands
- * pre-fill the composer with `/<displayName> ` so the user can supply
- * arguments before submitting.
- */
-function toSlashCommandFromSkill(skill: SkillForAutocomplete): SlashCommand {
-  return {
-    name: skill.displayName,
-    description: skill.description ?? `Skill from ${skill.namespace}.`,
-    template: `/${skill.displayName} `,
-    namespace: skill.namespace,
-    skillId: skill.id,
-  };
-}
-
-/**
- * Stable ordering for skill entries sharing the same display name. The
- * primary key is namespace: `nexus-hub` first when `preferUpstream`, else
- * `user` first. Secondary tiebreak preserves catalog order via the
- * caller-supplied array.
- */
-function sortByPreference(
-  entries: readonly SlashCommand[],
-  preferUpstream: boolean,
-): SlashCommand[] {
-  const order: Record<string, number> = preferUpstream
-    ? { "nexus-hub": 0, user: 1, builtin: 2, "": 3 }
-    : { user: 0, "nexus-hub": 1, builtin: 2, "": 3 };
-  return [...entries].sort((a, b) => {
-    const aRank = order[a.namespace ?? ""] ?? 4;
-    const bRank = order[b.namespace ?? ""] ?? 4;
-    return aRank - bRank;
-  });
-}
-
-/**
  * Return autocomplete entries for `input`, folding skill-backed commands
  * into the catalog. Builtin entries are always listed first (preserves
  * the existing UI); skills follow, ordered by `preferUpstream`. When two
@@ -151,28 +118,24 @@ export function filterSlashCommandsWithSkills(
   skills: readonly SkillForAutocomplete[],
   opts: FilterOptions = {},
 ): readonly SlashCommand[] {
-  const builtinHits = filterSlashCommands(input);
-  if (input && !input.startsWith("/")) return builtinHits; // == []
-
-  const needle = input.startsWith("/") ? input.slice(1).toLowerCase() : "";
-  const skillHits = skills
-    .map((s) => toSlashCommandFromSkill(s))
-    .filter((c) => needle === "" || c.name.toLowerCase().startsWith(needle));
-
-  // Group skill hits by lowercased name so same-named pairs cluster.
-  const groups = new Map<string, SlashCommand[]>();
-  for (const hit of skillHits) {
-    const key = hit.name.toLowerCase();
-    const arr = groups.get(key) ?? [];
-    arr.push(hit);
-    groups.set(key, arr);
-  }
-  const skillOut: SlashCommand[] = [];
-  for (const group of groups.values()) {
-    const ordered = sortByPreference(group, opts.preferUpstream ?? false);
-    skillOut.push(...ordered);
-  }
-  return [...builtinHits, ...skillOut];
+  // v2.17.0 T067 (DF-165): the composer uses the shared projection the
+  // command router uses. Its own copy wrote the same `/name ` template for
+  // two skills that share a name, so picking either inserted ambiguous text;
+  // the shared projection writes `/<namespace>/<name> ` on a collision.
+  return autocompleteSlashCommands(
+    { input, preferUpstream: opts.preferUpstream ?? false },
+    {
+      builtins: filterSlashCommands("").map((c) => ({ name: c.name, description: c.description, template: c.template })),
+      skills: skills
+        .filter((s): s is SkillForAutocomplete & { namespace: "user" | "nexus-hub" } => s.namespace !== "builtin")
+        .map((s) => ({
+          id: s.id,
+          displayName: s.displayName,
+          namespace: s.namespace,
+          ...(s.description !== undefined ? { description: s.description } : {}),
+        })),
+    },
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -190,18 +153,26 @@ export function filterSlashCommandsWithSkills(
 export interface HubCommandDescriptor {
   readonly name: string;
   readonly description: string;
-  readonly source: "builtin" | "nexus-hub";
+  /** v2.17.0 T049: installed user skills are listed as `user`. */
+  readonly source: "builtin" | "nexus-hub" | "user";
 }
 
-/** Convert a hub descriptor into a composer entry. */
-export function toSlashCommandFromHub(descriptor: HubCommandDescriptor): SlashCommand {
+/**
+ * Convert a hub or user descriptor into a composer entry. A user skill always
+ * inserts its explicit `/user/<name>` form (that is how the dispatcher selects
+ * it); a Hub command inserts the explicit `/nexus-hub/<name>` form only when a
+ * same-name user skill exists, so the picked variant is the one that runs.
+ */
+export function toSlashCommandFromHub(descriptor: HubCommandDescriptor, collides = false): SlashCommand {
+  const user = descriptor.source === "user";
+  const builtin = descriptor.source === "builtin";
   return {
     name: descriptor.name,
     description:
       descriptor.description ||
-      `${descriptor.source === "builtin" ? "Built-in skill" : "Nexus-Hub command"}: ${descriptor.name}`,
-    template: `/${descriptor.name} `,
-    namespace: descriptor.source === "builtin" ? "builtin" : "nexus-hub",
+      `${user ? "Your skill" : builtin ? "Built-in skill" : "Nexus-Hub command"}: ${descriptor.name}`,
+    template: user ? `/user/${descriptor.name} ` : !builtin && collides ? `/nexus-hub/${descriptor.name} ` : `/${descriptor.name} `,
+    namespace: user ? "user" : builtin ? "builtin" : "nexus-hub",
   };
 }
 
@@ -216,24 +187,37 @@ export function toSlashCommandFromHub(descriptor: HubCommandDescriptor): SlashCo
 export function filterSlashCommandsWithHub(
   input: string,
   hubCommands: readonly HubCommandDescriptor[],
+  preferUpstream = false,
 ): readonly SlashCommand[] {
   const builtinHits = filterSlashCommands(input);
   if (input && !input.startsWith("/")) return builtinHits; // == []
 
   const builtinNames = new Set(SLASH_COMMANDS.map((c) => c.name.toLowerCase()));
-  const needle = input.startsWith("/") ? input.slice(1).toLowerCase() : "";
+  // The needle also matches the explicit forms (`/user/x`, `/nexus-hub/x`).
+  const needle = (input.startsWith("/") ? input.slice(1).toLowerCase() : "").replace(/^(user|nexus-hub)\//, "");
   const seen = new Set<string>();
-  const hubHits: SlashCommand[] = [];
+  const byName = new Map<string, HubCommandDescriptor[]>();
 
   for (const raw of hubCommands) {
     const name = typeof raw?.name === "string" ? raw.name.trim() : "";
     if (!name) continue; // malformed entry: skip, never throw
     const key = name.toLowerCase();
-    if (builtinNames.has(key) || seen.has(key)) continue;
+    const seenKey = `${raw.source}:${key}`;
+    if (builtinNames.has(key) || seen.has(seenKey)) continue;
     if (needle !== "" && !key.startsWith(needle)) continue;
-    seen.add(key);
-    hubHits.push(toSlashCommandFromHub({ ...raw, name }));
+    seen.add(seenKey);
+    byName.set(key, [...(byName.get(key) ?? []), { ...raw, name }]);
   }
-  hubHits.sort((a, b) => a.name.localeCompare(b.name));
+  // v2.17.0 T049 (DF-197): a same-name user skill and Hub command are both
+  // offered, ordered by `nexus.skills.preferUpstream` (false: yours first,
+  // true: Nexus-Hub first), each inserting its explicit form.
+  const rank = (s: HubCommandDescriptor["source"]): number =>
+    s === "user" ? (preferUpstream ? 1 : 0) : s === "nexus-hub" ? (preferUpstream ? 0 : 1) : 2;
+  const hubHits: SlashCommand[] = [];
+  for (const key of [...byName.keys()].sort()) {
+    const group = byName.get(key)!;
+    const collides = new Set(group.map((g) => g.source)).size > 1;
+    for (const d of [...group].sort((a, b) => rank(a.source) - rank(b.source))) hubHits.push(toSlashCommandFromHub(d, collides));
+  }
   return [...builtinHits, ...hubHits];
 }

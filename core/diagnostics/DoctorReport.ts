@@ -92,7 +92,7 @@ export const KNOWN_CACHE_DIRS: readonly string[] = [
   "web-cache",
 ];
 
-/** The marker `StorageMigration` drops after copying `~/.gemma-code/` -> `~/.nexus/`. */
+/** Marker written by the retained legacy filesystem compatibility helpers. */
 export const MIGRATION_MARKER_FILE = "migrated-from-gemma-code.txt";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -214,10 +214,10 @@ function inventoryLegacyState(inputs: DoctorInputs, fsApi: DoctorFsApi): DoctorF
     category: "legacy-state",
     severity: "warn",
     title: "Legacy ~/.gemma-code/ data root still present",
-    detail: `A real ~/.gemma-code/ directory remains (${formatBytes(size.bytes)}, ${size.files} file(s)). StorageMigration stopped reading it in v1.1.0; its contents were already copied into ~/.nexus/.`,
+    detail: `A real ~/.gemma-code/ directory remains (${formatBytes(size.bytes)}, ${size.files} file(s)). Its presence does not prove a complete migration to ~/.nexus/.`,
     path: legacy,
     sizeBytes: size.bytes,
-    suggestion: "Verify Nexus works against ~/.nexus/, then delete ~/.gemma-code/ to reclaim space.",
+    suggestion: "Keep this directory until its contents have been compared with ~/.nexus/ and any external readers have been checked.",
   });
   return findings;
 }
@@ -231,7 +231,7 @@ function inventoryMigrationMarker(inputs: DoctorInputs, fsApi: DoctorFsApi): Doc
       severity: "info",
       title: "Migration marker present",
       detail:
-        "~/.nexus/ carries the migrated-from-gemma-code marker, confirming the v1.0.0 storage migration ran.",
+        "~/.nexus/ carries a historical storage migration marker; this does not verify current data completeness.",
       path: marker,
       suggestion: "Informational only; the marker can be left in place.",
     },

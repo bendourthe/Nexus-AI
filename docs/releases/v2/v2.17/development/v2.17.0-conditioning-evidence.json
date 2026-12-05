@@ -1,0 +1,216 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-21T20:44:35.374987+00:00",
+  "task": "T075",
+  "requirements": [
+    "DF-179",
+    "NI-6",
+    "BG-6",
+    "BG-7"
+  ],
+  "supportTier": "internal-compatible",
+  "ownerDecisions": {
+    "recordedOn": "2026-11-21",
+    "sanaControlNets": "Drop all three SANA ControlNet entries and every reference, and admit diffusers/controlnet-canny-sdxl-1.0 (fp16 safetensors) as the one ControlNet. The owner lifted the no-new-admission rule for this single model only.",
+    "depthAndPose": "Typed unavailable: no estimator weights and no controlnet_aux package are admitted; depth and pose refuse with a typed reason and make no network call."
+  },
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "Catalog drops the three non-existent SANA ControlNet repositories and pins sdxl-controlnet-canny at a revision with real SHA-256s; the legacy placeholder exemption is removed. The canny preprocessor is real (OpenCV); depth and pose raise a typed PreprocessorUnavailable; an undecodable conditioning image, a missing ControlNet and a ControlNet for another base family refuse in preflight before any model load. SDXL ControlNet generation consumes the conditioning, records its digest, and loads in the runtime dtype. Image Studio lists installed LoRAs (new image.loras sidecar method) and the installed ControlNets of the selected model's family, with honest empty and error states."
+    },
+    "qualification": {
+      "state": "live-gpu-observed",
+      "owner": "T075",
+      "host": "Windows 11, NVIDIA GeForce RTX 3080 Ti Laptop GPU 16 GB (plus Intel Iris Xe), installed media runtime (torch 2.5.1+cu121, diffusers 0.36.0)",
+      "laterQualificationOwners": [
+        "T111",
+        "T124",
+        "T131"
+      ],
+      "notQualifiedHere": "Image Studio pickers in the packaged desktop app (observed through component and page tests and the sidecar handler, not the installed WebView2 build)."
+    },
+    "originalAcceptance": {
+      "state": "MET-ON-THIS-HOST",
+      "predicates": {
+        "DF-179 Real pose/depth/canny PNG previews": "MET for canny: a real 1024x1024 edge PNG from a photo (9.75% edge pixels). Pose and depth produce no preview by owner decision; they refuse with a typed reason instead of the former tagged stub bytes",
+        "DF-179 Unavailable gives typed failure not tagged stub": "MET: preprocessor-unavailable for depth and pose, condition-image-invalid for undecodable bytes, controlnet-missing and controlnet-incompatible; no code path returns tagged stub bytes",
+        "DF-179 No implicit outbound fetch": "MET: the former depth/pose code downloaded lllyasviel/Annotators; now no preprocessor imports a model loader. The live refusal and generation runs refused every non-loopback socket connection and recorded zero attempts",
+        "DF-179 Conditioning consumed by actual generation": "MET: same seed and prompt on RealVisXL V5, canny-edge agreement 0.8995 with the ControlNet against 0.441 without; the result records the conditioning digest, which matches the map fed to the pipeline",
+        "NI-6 Main model live source": "MET (unchanged): the model picker reads the installed image models from models.list",
+        "NI-6 LoRA real installed source": "MET: image.loras lists <modelsRoot>/loras with the media runtime's own lookup rules; the hard-coded lora:detail-tweaker and lora:cinematic are gone",
+        "NI-6 ControlNet available compatible source": "MET: installed controlnet entries of the selected model's family; the hard-coded controlnet:sdxl-canny and controlnet:sdxl-pose are gone",
+        "NI-6 Empty/error/update honest": "MET: empty and failed lists say why and disable their control; LoRAs are re-listed each time the settings open; a ControlNet that no longer fits the model is flagged",
+        "BG-6/BG-7 Each 3 disposition accepted": "MET: all three dropped by owner decision (repositories do not exist, so neither keep nor access is possible)",
+        "BG-6/BG-7 Kept files actual SHA verified and access posture declared": "MET (no SANA file kept): the replacement sdxl-controlnet-canny files are pinned and were verified by the product installer puller; the repository is public and ungated",
+        "BG-6/BG-7 Dropped entries/defaults/references removed": "MET: catalog entries, sana.py preprocessor map, model-acceptance rows, README claim and tests; no recommended.json default referenced them",
+        "BG-6/BG-7 Relevant PLACEHOLDER_SHA_LEGACY_EXEMPT empty": "MET: the exemption was removed entirely; an all-zero weights pin now fails for every id, and no weights file in the catalog carries one"
+      }
+    }
+  },
+  "design": {
+    "dispositions": {
+      "sana-controlnet-canny": "dropped",
+      "sana-controlnet-depth": "dropped",
+      "sana-controlnet-pose": "dropped"
+    },
+    "repositoryProbe": "GET https://huggingface.co/api/models/Efficient-Large-Model/SANA-ControlNet-{Canny,Depth,Pose} without a token returned 401 for all three, while the gated black-forest-labs/FLUX.1-dev returned its metadata with gated=auto. The organization's only ControlNets are Sana_600M_1024px_ControlNet_HED and Sana_1600M_1024px_BF16_ControlNet_HED in the native Sana format.",
+    "admitted": {
+      "id": "sdxl-controlnet-canny",
+      "repo": "diffusers/controlnet-canny-sdxl-1.0",
+      "revision": "eb115a19a10d14909256db740ed109532ab1483c",
+      "license": "OpenRAIL++ (licenseNote set; not a pre-ticked default)",
+      "files": {
+        "config.json": "81f9bfed178f666c332892cd568a78ed8918fe08aaee994d05428a75ab44f2ca",
+        "diffusion_pytorch_model.fp16.safetensors": "b2e7d3921058a442cc80430d1ec8847f42599c705e2451c95e77cf4dcf8d6c25"
+      },
+      "bytes": 2502140445
+    },
+    "legacySourceDigests": "Eleven entries still carry an all-zero legacy source.sha256 while their weights.files pins are real (sana-1.6b-4k, sana-sprint-1024, sana-1.6b-2k, sana-1.6b-1024, sam2:hiera-tiny, wan2.2-ti2v-5b, kokoro-82m, faster-whisper-large-v3, unlimited-ocr-3b, rapidocr-ppocrv4, dc-ae-f32c32-sana-1.1). weights.files[].sha256 supersedes that field per the catalog comment; recorded, not changed by T075."
+  },
+  "verification": {
+    "weightInstall": {
+      "path": "product installer HFWeightsPuller.install_model on the catalog entry, default models root",
+      "result": "both files verified against their pins",
+      "elapsedSeconds": 191.0
+    },
+    "cannyPreview": {
+      "isPng": true,
+      "bytes": 79555,
+      "shape": [
+        1024,
+        1024
+      ],
+      "edgeFraction": 0.0975,
+      "digest": "641e583dc9e35c88"
+    },
+    "refusals": {
+      "depth": {
+        "message": "image runtime is not ready: preprocessor-unavailable: depth: no depth estimator is installed in this media runtime; supply a ready depth map with preprocessor 'none'",
+        "seconds": 8.093
+      },
+      "pose": {
+        "message": "image runtime is not ready: preprocessor-unavailable: pose: no pose estimator is installed in this media runtime; supply a ready pose map with preprocessor 'none'",
+        "seconds": 0.174
+      },
+      "controlnetMissing": {
+        "message": "image runtime is not ready: controlnet-missing: ControlNet sdxl-controlnet-absent is not installed at C:\\Users\\bdour\\.nexus\\models\\weights\\sdxl-controlnet-absent",
+        "seconds": 0.199
+      },
+      "controlnetIncompatible": {
+        "message": "image runtime is not ready: controlnet-incompatible: ControlNet sdxl-controlnet-canny (ControlNetModel) does not fit sana-1.6b-2k, which needs a SanaControlNetModel",
+        "seconds": 4.281
+      },
+      "timingNote": "The first call includes the one-time torch and CUDA start-up in the handler's device probe; the later refusals return in about 0.2 s. Before the preflight change a missing ControlNet took 20.7 s because the check ran after the diffusers import inside the load phase."
+    },
+    "liveGenerate": {
+      "model": "realvisxl-v5",
+      "request": "txt2img 1024x1024, 25 steps, cfg 5.0, euler_a, seed 7, ControlNet weight 0.8, preprocessor canny",
+      "controlled": {
+        "seconds": 35.296,
+        "peakReservedGiB": 13.42,
+        "reservedAfterMiB": 20.0,
+        "controlNet": {
+          "modelId": "sdxl-controlnet-canny",
+          "preprocessor": "canny",
+          "weight": 0.8,
+          "conditioningDigest": "2b4338083907750b"
+        }
+      },
+      "baseline": {
+        "seconds": 21.704,
+        "peakReservedGiB": 10.92,
+        "reservedAfterMiB": 20.0
+      },
+      "edgeAgreement": {
+        "controlled": 0.8995,
+        "baseline": 0.441,
+        "metric": "share of conditioning Canny edge pixels with an output Canny edge within 2 px"
+      },
+      "conditioningDigestMatches": true,
+      "networkAttempts": 0
+    },
+    "dtypeFix": {
+      "finding": "diffusers 0.36.0 DiffusionPipeline.from_pipe defaults torch_dtype to float32 and casts every component, so the SDXL ControlNet pipeline held 17.77 GiB of float32 weights on a 16 GB card and ran at about 129 s per step (sliced attention, spill into shared memory).",
+      "fix": "_load_controlnet_pipe passes the runtime dtype to from_pipe; the AutoPipeline from_pipe used for img2img and inpaint constructs without a cast and was not affected.",
+      "after": {
+        "allocatedAfterLoadGiB": 8.96,
+        "peakReservedGiB": 13.42,
+        "twoStepSecondsAt1024": 3.0,
+        "componentDtypes": {
+          "vae": "torch.bfloat16",
+          "text_encoder": "torch.bfloat16",
+          "text_encoder_2": "torch.bfloat16",
+          "unet": "torch.bfloat16",
+          "controlnet": "torch.bfloat16"
+        }
+      },
+      "beforeTwoStepSecondsAt1024": 298.9
+    },
+    "tests": {
+      "diffusionPython": "308 passed",
+      "installerInvariants": "test_catalog_invariants.py and test_hf_revision_pinning.py passed",
+      "coreCatalogVitest": "117 passed",
+      "desktopSidecarAndLoras": "30 passed",
+      "imageStudioAndForm": "75 passed",
+      "modelAcceptanceDoc": "16 passed",
+      "featureDrift": "OK, 29 entries",
+      "typecheck": "desktop tsc and root tsc -b clean"
+    }
+  },
+  "retainedArtifacts": {
+    "root": "Nexus-AI-retained-evidence/v2.17/t075-conditioning",
+    "files": {
+      "baseline.png": "0683d628f61eee757c35b2fdd40c1656d4664fa7d1fce766fe9642cffceba291",
+      "canny-preview.png": "641e583dc9e35c88fdef7362edbcee35c8b90d72bfd4924120f7d6a41310754d",
+      "conditioning-1024.png": "2b4338083907750b2c3ee8195f39f9021daba436ee700293a008d901b131b70e",
+      "controlled.png": "3fe01497e8068e933e744392906c5827a45a700434d0e7e6194a2bc0e90cf275",
+      "diag-memory-after-fix.json": "8d705d2a7574a3767099a51ddda0025bda4b7bf2ae3ffef9aaecabe1ea9c7de5",
+      "diag-memory-before-fix.txt": "47e13b036ae7097ff764ff2fef3243cd927cba78e5894c3eb64c005478ed674b",
+      "diag_memory.py": "fad67f7dfea900bd2ba887c20726c8658ae9fa4732d66eea91b1aa1f4a1a5508",
+      "generate.json": "e2ca388481a9bf3d41de149b9abc67578f0e7926a0d1ae20b977e682637e69a6",
+      "install-canny.log": "664b704229688d6a601db7c7de84ba24f4788cf31bf6c6e6da3c4d8d86090707",
+      "live_conditioning.py": "d4af0543857751ca482327854c315fe01e3e634477c8275265c542fa14a64f2a",
+      "refusals.json": "19822888b826d801e580a4a5586de8515d65f261d4e659d6cac3902a861ef558",
+      "side-by-side.png": "f20a77afb79526cf8674718b6b731763ea83b763de116873e2abd6ef7e3c5120"
+    }
+  },
+  "blockers": [
+    "Installed-product qualification of the Image Studio pickers and a conditioned generation from the packaged app remains with the later qualification owners",
+    "Depth and pose conditioning are unavailable by owner decision until an estimator is admitted",
+    "Only SDXL-family models have a compatible ControlNet; SANA models offer none"
+  ],
+  "source": {
+    "baseHead": "29f2c4af96b65905b1437d86c6150bafb892d93a",
+    "files": {
+      "core/registry/catalog.json": "9d6c7376d442f982d025de21983cb47ab03ff5058cc76ad050e5e65e4f58fe06",
+      "scripts/installer/src/nexus_installer/catalog_invariants.py": "560cb7fff33c6f398af6b6b744faaa6b063ffb17755a411fa7ac4766ecbc1c0b",
+      "runtimes/diffusion/preprocessors/__init__.py": "a80a850b1504e803502f418f8795ca5be79a8019bcd772e23a01894cd6ca09d5",
+      "runtimes/diffusion/preprocessors/errors.py": "dd5ebe4b73431fee498c9aa996d98ea84a019647835fecab3508f858a6ba4124",
+      "runtimes/diffusion/preprocessors/canny.py": "add630580409f82da2a702799ec16a94eef152f52fc3d076d7ff6c286f5452f3",
+      "runtimes/diffusion/preprocessors/depth.py": "bb645a39dd082e6d450d78396b8adc8bb660334aea889547936499e5c626c4c7",
+      "runtimes/diffusion/preprocessors/pose.py": "9c11ac98bd1324f7bc39779f0fc12d17b3bc33a1bcfd3ce3bc242b09b394b0e0",
+      "runtimes/diffusion/pipelines/real_execute.py": "eec0e5ddf199245c8081f9bf0757b811bfc2b05d318ab52d524753dbf1f77467",
+      "runtimes/diffusion/pipelines/sana.py": "2b4a98d5585bdce4f721d661c3f5b48d378ec6fdc20b828e914634a3af179106",
+      "desktop/sidecar/src/image/loraSources.ts": "7cd326d9c32b6cc8c060cdf38ff5c27a4d3fe6d47ecca923e47a14191feb740a",
+      "desktop/sidecar/src/protocol.ts": "b7779481c577af0a1b8fc10b92dc97edc8fe30e8763c3d298e434aa2f3ccb945",
+      "desktop/sidecar/src/handlers.ts": "c57e1629bfd895f67f771068b7f3ad86b4d59c4cb2efc644e0eb8b9102cac757",
+      "desktop/src/modules/image/conditioningSources.ts": "c1aa50933f0c4fdd4bfca82fbeea408d4546b175f25ed998265fe9544e991d39",
+      "desktop/src/modules/image/ImageStudioPage.tsx": "a112c53199f739fad4efeedb1b227b6ce6e9c4190af8061cea2a07646d55a431",
+      "desktop/src/modules/image/ImagePromptForm.tsx": "3e95df9e1969b54ad91e2fce49f528320c316d3a8d8fca34790bd503ef307883",
+      "docs/reference/model-acceptance.md": "3ab7981863347758d4038b5f5a822ceb97e83d930795aa7f871ec0683b04033e",
+      "README.md": "52ba5f455a8b1ef92087b860d5bc546aa423236ce2a3b4095d99644c2cda5010"
+    },
+    "tests": {
+      "tests/python/diffusion/test_preprocessors.py": "4afc2f014620fbf591796868c3d35cf6025a89c281d0417884d83c575696994d",
+      "tests/python/diffusion/test_real_execute_modes.py": "d870ba38effb79e44ba809f2e3b431d74a338cfac7996dd81fdb482c5ee03474",
+      "tests/python/diffusion/test_pipelines_sana.py": "aaf92e52607e640e4cc472675a0612758d895db28cc5433bf84419706bcfd60e",
+      "scripts/installer/tests/test_catalog_invariants.py": "a4e2605123b68b290fac5a23d6cc6c5c48fe9aaca8424ef65e741fda0037f6c8",
+      "tests/unit/core/registry/catalog.test.ts": "acc07364a32a4943cdcdaa5791acd911a78f1c35bec97516a27f8b084fb86ba2",
+      "tests/unit/core/registry/catalog-digests.test.ts": "e86cf3f2471b67268e33356a9536afc2831e79f7ebc4a530ed8c9af942b3bdee",
+      "desktop/tests/image-lora-sources.test.ts": "7503b6ddbee043fbc65e18bdb466a2b2557b880b6faa8846bec9d18e9d720066",
+      "desktop/tests/image-conditioning-sources.test.tsx": "3f67c817d72a841d7b19e1e4817d6b5c1ddc18c5da6a37bc9db6793bfac13c07",
+      "desktop/tests/sidecar-handlers.test.ts": "436db9a526aa505104a7dbe8129733619b4e60acae2094bd7e14a179be239924"
+    }
+  }
+}

@@ -7,7 +7,7 @@
 import { ActionRisk, classifyAction } from "../guardrails/ActionClassifier.js";
 import { PermissionTier } from "../guardrails/permissionTierMap.js";
 import { resolveTier } from "../runtime/headlessGuards.js";
-import type { ToolCall } from "../../../src/tools/types.js";
+import type { ToolCall } from "../tools/types.js";
 import type { ParkedAsk, ReplayResult } from "./types.js";
 
 export interface ReplayAskOptions {

@@ -42,9 +42,15 @@ export interface CodingExplorerBackend {
   ): Promise<CodingSessionSummaryT>;
   deleteSession(sessionId: string): Promise<void>;
   archiveSession?(sessionId: string): Promise<void>;
+  /**
+   * v2.17.0 T061 (DF-94): durable folders beside sessions.json. When present,
+   * the sidecar is the folder store and local storage is only imported once.
+   */
+  readFolders?(): Promise<{ overlay: FolderOverlay | null; revision: number }>;
+  writeFolders?(overlay: FolderOverlay, expectedRevision: number): Promise<{ revision: number }>;
 }
 
-interface FolderOverlay {
+export interface FolderOverlay {
   folders: Folder[];
   sessionFolders: Record<string, string | null>;
   userRenamed: Record<string, boolean>;
@@ -140,6 +146,16 @@ export function createIpcCodingExplorerBackend(): CodingExplorerBackend {
     async archiveSession(sessionId) {
       unwrap(
         await ipcCall("sessions.archive", { pillar: "agents", id: sessionId }),
+      );
+    },
+    async readFolders() {
+      return unwrap(
+        await ipcCall<{ overlay: FolderOverlay | null; revision: number }>("coding.folders.read", {}),
+      );
+    },
+    async writeFolders(overlay, expectedRevision) {
+      return unwrap(
+        await ipcCall<{ revision: number }>("coding.folders.write", { overlay, expectedRevision }),
       );
     },
   };
@@ -377,16 +393,81 @@ export function createCodingSessionsAsChatExplorer(
       ? readOverlay(overlayKey)
       : emptyOverlay();
 
-  const save = (): void => {
-    if (persist) writeOverlay(overlayKey, overlay);
+  // v2.17.0 T061 (DF-94): with a durable backend the sidecar holds the
+  // folders. The first use loads them; if the sidecar has none yet, folders
+  // kept in this window's local storage are imported once and then cleared.
+  const durable =
+    persist && !opts.initialOverlay && opts.backend.readFolders && opts.backend.writeFolders
+      ? { read: opts.backend.readFolders.bind(opts.backend), write: opts.backend.writeFolders.bind(opts.backend) }
+      : null;
+  let revision = 0;
+  let loading: Promise<void> | null = null;
+  let saving: Promise<void> = Promise.resolve();
+  const isEmpty = (value: FolderOverlay): boolean =>
+    value.folders.length === 0 &&
+    Object.keys(value.sessionFolders).length === 0 &&
+    Object.keys(value.userRenamed).length === 0;
+  const ensureLoaded = (): Promise<void> => {
+    if (!durable) return Promise.resolve();
+    loading ??= (async () => {
+      const remote = await durable.read();
+      if (remote.overlay) {
+        overlay = remote.overlay;
+        revision = remote.revision;
+        return;
+      }
+      const local = readOverlay(overlayKey);
+      revision = remote.revision;
+      if (!isEmpty(local)) {
+        revision = (await durable.write(local, revision)).revision;
+        overlay = local;
+      }
+      if (typeof window !== "undefined") {
+        try {
+          window.localStorage.removeItem(overlayKey);
+        } catch {
+          /* best-effort */
+        }
+      }
+    })().catch((err: unknown) => {
+      loading = null;
+      throw err;
+    });
+    return loading;
+  };
+
+  const save = async (): Promise<void> => {
+    if (!persist) return;
+    if (!durable) {
+      writeOverlay(overlayKey, overlay);
+      return;
+    }
+    const snapshot = overlay;
+    saving = saving
+      .catch(() => undefined)
+      .then(async () => {
+        revision = (await durable.write(snapshot, revision)).revision;
+      });
+    await saving;
   };
 
   const readTreeState = async (): Promise<{
     folders: Folder[];
     chats: Chat[];
   }> => {
+    // A folder store that cannot be read must not hide the sessions: list
+    // them under their workspaces without user folders. Folder edits still
+    // call ensureLoaded() and fail with the real error instead of writing
+    // over a store this window could not read.
+    let folderView = overlay;
+    try {
+      await ensureLoaded();
+      folderView = overlay;
+    } catch {
+      folderView = emptyOverlay();
+    }
     const sessions = await opts.backend.listSessions();
-    return workspaceTreeState(sessions, overlay);
+    return workspaceTreeState(sessions, folderView);
   };
 
   const requireFolder = (id: string): Folder => {
@@ -401,6 +482,7 @@ export function createCodingSessionsAsChatExplorer(
       return buildTree(state.folders, state.chats);
     },
     async createFolder(input) {
+      await ensureLoaded();
       const name = input.name.trim();
       if (!name) throw new Error("folder name is required");
       if (input.parentId !== null) requireFolder(input.parentId);
@@ -415,10 +497,11 @@ export function createCodingSessionsAsChatExplorer(
         updatedAt: now,
       };
       overlay = { ...overlay, folders: [...overlay.folders, folder] };
-      save();
+      await save();
       return folder;
     },
     async renameFolder(id, name) {
+      await ensureLoaded();
       const trimmed = name.trim();
       if (!trimmed) throw new Error("folder name is required");
       const folder = requireFolder(id);
@@ -431,10 +514,11 @@ export function createCodingSessionsAsChatExplorer(
         ...overlay,
         folders: overlay.folders.map((row) => (row.id === id ? updated : row)),
       };
-      save();
+      await save();
       return updated;
     },
     async moveFolder(id, newParentId) {
+      await ensureLoaded();
       const folder = requireFolder(id);
       if (newParentId === id) throw new Error("cannot move folder into itself");
       if (newParentId !== null) {
@@ -452,10 +536,11 @@ export function createCodingSessionsAsChatExplorer(
         ...overlay,
         folders: overlay.folders.map((row) => (row.id === id ? updated : row)),
       };
-      save();
+      await save();
       return updated;
     },
     async deleteFolder(id) {
+      await ensureLoaded();
       const folder = overlay.folders.find((row) => row.id === id);
       if (!folder) return;
       const nextFolders = overlay.folders
@@ -472,7 +557,7 @@ export function createCodingSessionsAsChatExplorer(
         sessionFolders: nextSessionFolders,
         userRenamed: overlay.userRenamed,
       };
-      save();
+      await save();
     },
     async createChat(input) {
       const workspace = opts.getWorkspaceSelection();
@@ -499,6 +584,7 @@ export function createCodingSessionsAsChatExplorer(
       );
     },
     async renameChat(id, title, byUser) {
+      await ensureLoaded();
       const trimmed = title.trim();
       if (!trimmed) throw new Error("session title is required");
       if (byUser === true) {
@@ -506,7 +592,7 @@ export function createCodingSessionsAsChatExplorer(
           ...overlay,
           userRenamed: { ...overlay.userRenamed, [id]: true },
         };
-        save();
+        await save();
       }
       const renamed = await opts.backend.renameSession(id, trimmed);
       return sessionToChat(
@@ -518,34 +604,38 @@ export function createCodingSessionsAsChatExplorer(
       );
     },
     async moveChat(id, newFolderId) {
+      await ensureLoaded();
       if (newFolderId !== null) requireFolder(newFolderId);
       overlay = {
         ...overlay,
         sessionFolders: { ...overlay.sessionFolders, [id]: newFolderId },
       };
-      save();
+      await save();
       const chats = (await readTreeState()).chats;
       const chat = chats.find((row) => row.id === id);
       if (!chat) throw new Error(`session not found: ${id}`);
       return chat;
     },
     async deleteChat(id) {
+      await ensureLoaded();
       await opts.backend.deleteSession(id);
       const nextSessionFolders = { ...overlay.sessionFolders };
       delete nextSessionFolders[id];
       overlay = { ...overlay, sessionFolders: nextSessionFolders };
-      save();
+      await save();
     },
     async archiveChat(id) {
+      await ensureLoaded();
       if (!opts.backend.archiveSession)
         throw new Error("Archive is unavailable.");
       await opts.backend.archiveSession(id);
       const nextSessionFolders = { ...overlay.sessionFolders };
       delete nextSessionFolders[id];
       overlay = { ...overlay, sessionFolders: nextSessionFolders };
-      save();
+      await save();
     },
     async getFolder(id) {
+      await ensureLoaded();
       const state = await readTreeState();
       return state.folders.find((folder) => folder.id === id) ?? null;
     },
@@ -554,6 +644,7 @@ export function createCodingSessionsAsChatExplorer(
       return chats.find((row) => row.id === id) ?? null;
     },
     async ancestors(folderId) {
+      await ensureLoaded();
       if (folderId === null) return [];
       const state = await readTreeState();
       const byId = new Map(state.folders.map((folder) => [folder.id, folder]));

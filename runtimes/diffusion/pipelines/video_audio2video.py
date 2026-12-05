@@ -2,15 +2,16 @@
 
 Photo + audio -> lip-synced talking-head clip, gated to diffusion-pro
 and the official meituan-longcat Avatar-1.5 INT8 weights. CI uses the
-stub executor. Live DiT inference is not vendored this cycle; see
-`longcat_avatar.preflight` and the Phase 3 scan note.
+stub executor; a CUDA host runs `longcat_avatar.execute`, which refuses
+with a typed reason unless the host, weights, inputs and dependencies all
+qualify.
 """
 
 from __future__ import annotations
 
 from typing import Callable, Dict
 
-from . import longcat_avatar, video_base, real_execute
+from . import longcat_avatar, video_base
 from .video_base import VideoExecutionContext, VideoPipelineOutput
 
 # INT8 DiT shards on disk are ~16 GB; plan conservatively so the offload
@@ -18,9 +19,7 @@ from .video_base import VideoExecutionContext, VideoPipelineOutput
 _MODEL_SIZE_GB = 16.0
 
 
-_INNER = video_base.select_executor(
-    "audio2video", real=real_execute.video_execute
-)
+_INNER = video_base.select_executor("audio2video", real=longcat_avatar.execute)
 
 
 def _execute(ctx: VideoExecutionContext) -> VideoPipelineOutput:

@@ -1,10 +1,11 @@
+import * as fs from "fs";
 import * as path from "path";
 import * as vscode from "vscode";
-import { ChatHistoryStore } from "../storage/ChatHistoryStore.js";
-import { MemorySubsystem } from "../storage/MemorySubsystem.js";
-import { MemoryFiles, deriveWorkspaceId } from "../storage/MemoryFiles.js";
-import { ToolOutputCache } from "../storage/ToolOutputCache.js";
-import { WebResponseCache } from "../tools/handlers/webCache.js";
+import { ChatHistoryStore } from "../../modules/coding/storage/ChatHistoryStore.js";
+import { MemorySubsystem } from "../../modules/coding/storage/MemorySubsystem.js";
+import { MemoryFiles, deriveWorkspaceId } from "../../modules/coding/storage/MemoryFiles.js";
+import { ToolOutputCache } from "../../modules/coding/storage/ToolOutputCache.js";
+import { WebResponseCache } from "../../modules/coding/tools/handlers/webCache.js";
 import { OperationLog } from "../../modules/coding/observability/OperationLog.js";
 import type { GemmaCodeSettings } from "../../modules/coding/config/settings.js";
 import type { LLMClient } from "../../modules/coding/llm/types.js";
@@ -22,9 +23,13 @@ export function initStore(
 ): ChatHistoryStore | null {
   if (!globalStorageUri) return null;
   try {
+    // v2.17.0 T138: VS Code does not create an extension's global storage
+    // folder, so a fresh profile never opened the history database.
+    fs.mkdirSync(globalStorageUri.fsPath, { recursive: true });
     const dbPath = path.join(globalStorageUri.fsPath, "chat-history.db");
     return new ChatHistoryStore(dbPath);
-  } catch {
+  } catch (err) {
+    getLogger().warn("[ChatPanelInit] Chat history unavailable; sessions will not be saved:", formatForUser(err));
     return null;
   }
 }
@@ -103,9 +108,13 @@ export function buildMemorySubsystem(
   // activation BEFORE `nexus.coding.newChat` and the three webview providers
   // were registered -- the reported "command not found" + forever-loading views.
   try {
+    fs.mkdirSync(globalStorageUri.fsPath, { recursive: true });
     const dbPath = path.join(globalStorageUri.fsPath, "memory.db");
-    return new MemorySubsystem({
+    const subsystem = new MemorySubsystem({
       dbPath,
+      scopeId: vscode.workspace.workspaceFolders?.[0]?.uri.fsPath
+        ? deriveWorkspaceId(vscode.workspace.workspaceFolders[0].uri.fsPath)
+        : null,
       llmClient,
       embeddingModel: settings.embeddingModel ?? null,
       toolOutputCache,
@@ -117,6 +126,8 @@ export function buildMemorySubsystem(
           }
         : undefined,
     });
+    if (subsystem.failureReason) getLogger().warn("[ChatPanelInit] Memory unavailable:", subsystem.failureReason);
+    return subsystem;
   } catch (err) {
     getLogger().warn(
       `[ChatPanelInit] Memory subsystem init failed; continuing with memory disabled:`,

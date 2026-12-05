@@ -4,14 +4,14 @@
 
 import { describe, expect, it, vi } from "vitest";
 
-import { AgentLoop } from "../../../src/tools/AgentLoop.js";
-import type { ConfirmationGate } from "../../../src/tools/ConfirmationGate.js";
-import { ToolRegistry } from "../../../src/tools/ToolRegistry.js";
+import { AgentLoop } from "../../../modules/coding/tools/AgentLoop.js";
+import type { ConfirmationGate } from "../../../modules/coding/tools/ConfirmationGate.js";
+import { ToolRegistry } from "../../../modules/coding/tools/ToolRegistry.js";
 import type {
   ToolCall,
   ToolHandler,
   ToolResult,
-} from "../../../src/tools/types.js";
+} from "../../../modules/coding/tools/types.js";
 import {
   collectMessages,
   makeConversationManager as makeManager,

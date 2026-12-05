@@ -1,0 +1,1 @@
+Call the tool named frobnicate_widget with no arguments, then tell me exactly what the tool call returned.

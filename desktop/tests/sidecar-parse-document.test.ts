@@ -102,6 +102,42 @@ describe("createSidecarHeadlessTools", () => {
       await fsp.rm(workspace, { recursive: true, force: true });
     }
   });
+
+  // v2.17.0 T006 (WN-24): the sidecar now uses the shared gate inside
+  // createHeadlessTools, so a denied call never reaches the approval prompt,
+  // and a rule in any selected root applies.
+  it("denies before the approval prompt, using every selected root", async () => {
+    const primary = await fsp.mkdtemp(path.join(os.tmpdir(), "nexus-deny-primary-"));
+    const second = await fsp.mkdtemp(path.join(os.tmpdir(), "nexus-deny-second-"));
+    try {
+      await fsp.mkdir(path.join(second, ".nexus"));
+      await fsp.writeFile(path.join(second, ".nexus", "permissions.deny"), "write_file: blocked.txt\n", "utf8");
+      let prompts = 0;
+      const tool = createSidecarHeadlessTools({
+        env: {},
+        settingsValue: false,
+        confirm: async () => {
+          prompts += 1;
+          return true;
+        },
+      }).find((candidate) => candidate.name === "write_file");
+      const args = { path: "blocked.txt", content: "no" };
+
+      const allowed = await tool?.execute(args, { workdir: primary, workspaceRoots: [primary] });
+      expect(allowed?.success).toBe(true);
+      expect(prompts).toBe(1);
+
+      await fsp.rm(path.join(primary, "blocked.txt"));
+      const denied = await tool?.execute(args, { workdir: primary, workspaceRoots: [primary, second] });
+      expect(denied?.success).toBe(false);
+      expect(denied?.error).toContain(`in root "${path.resolve(second)}"`);
+      expect(prompts).toBe(1);
+      await expect(fsp.stat(path.join(primary, "blocked.txt"))).rejects.toMatchObject({ code: "ENOENT" });
+    } finally {
+      await fsp.rm(primary, { recursive: true, force: true });
+      await fsp.rm(second, { recursive: true, force: true });
+    }
+  });
 });
 
 describe("ACP construction site", () => {

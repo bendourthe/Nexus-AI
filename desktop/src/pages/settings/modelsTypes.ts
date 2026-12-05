@@ -28,6 +28,7 @@ export interface ListedModelDto {
   source: "registry" | "catalog-only" | "external";
   sizeBytes?: number;
   vramGB?: number;
+  requiredRamGB?: number;
   license?: string;
   /** v1.19.0 Phase 1 -- catalog task (chat | agentic | ...). */
   task?: string;

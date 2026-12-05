@@ -1,0 +1,35 @@
+{
+  "created_at": "2026-11-30T05:18:49.700561+00:00",
+  "scope": "v2.17.0 Phase 9 T120 installed/hardware qualification artifacts kept outside git (binary or larger than 256 KB)",
+  "store": "Nexus-AI-retained-evidence/v2.17/t120/",
+  "retained": {
+    "inputs/condition.png": {
+      "sha256": "51105b38f99ae77ea19a259bb1a856ac214dd99349f602505b2c1b9cbe1cedde",
+      "bytes": 512126
+    },
+    "inputs/ocr-sample.png": {
+      "sha256": "4b24a8bdd80e76319cc33ed53f915614ad4cb33f574effa6c31608b828ff92bb",
+      "bytes": 17796
+    },
+    "inputs/stt-sample.wav": {
+      "sha256": "73f0141df6bea0a08e6bc5bb4016a9b6a9ef5784377f5be1db0e66062204e8cc",
+      "bytes": 248266
+    },
+    "webview-netlog-bgnet.json": {
+      "sha256": "bc04ca36f39de7818de59df0ed4cfbf64f92ced011fc24a5792bd17183a1efa5",
+      "bytes": 910458
+    },
+    "webview-netlog-p9v.json": {
+      "sha256": "12f4297a9d33e072e48461fa83c8e23a7283e2d9664e3374e3ffff8185e1be77",
+      "bytes": 2085656
+    },
+    "webview-netlog-p9w.json": {
+      "sha256": "517e8ffdfa20021d08ce9b59bfac4f1d3136d8990c09da15bc5c127f786c7637",
+      "bytes": 2003545
+    },
+    "webview-netlog.json": {
+      "sha256": "9e4a3ecf1a427b25b2b4f2f80f986be3d69df5946ffd03317a2ce031c97e1257",
+      "bytes": 899770
+    }
+  }
+}

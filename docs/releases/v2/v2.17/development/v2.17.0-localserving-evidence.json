@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-27T03:00:00+00:00",
+  "task": "T104",
+  "requirements": ["DF-7", "DF-141"],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "unchanged",
+      "change": "None. LocalAdapterRegistry stays the only path (protocols ollama and openai, loopback-only manifests); no inference engine added and no runtime upgraded.",
+      "tests": "LocalAdapterRegistry.test.ts and loopback.test.ts: 40 of 40 pass."
+    },
+    "qualification": {
+      "state": "NOT PROVEN",
+      "reason": "No user-managed llama-server exists on this host. The only llama-server.exe is Ollama's internal runner (C:\\Users\\<user>\\AppData\\Local\\Programs\\Ollama\\lib\\ollama\\llama-server.exe), which Ollama starts on a private port and which was serving the DF-128 A/B at the time; it is not an owner-managed server and has no Nexus manifest, so it was not used. No llama.cpp was installed, per docs/reference/llamacpp-loopback-adapter.md ('Not a bundled runtime').",
+      "prerequisite": "The owner installs llama.cpp from its own project, runs llama-server bound to 127.0.0.1 (default port 8080) with a GGUF model and its chat template, and registers an openai-protocol manifest as in docs/reference/llamacpp-loopback-adapter.md and docs/reference/examples. Then the round trip binds server build, model, template and runtime identities and checks health, bearer auth if configured, cancellation, history and one native tool call through LocalAdapterRegistry."
+    }
+  }
+}

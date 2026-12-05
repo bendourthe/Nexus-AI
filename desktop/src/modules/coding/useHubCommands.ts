@@ -15,11 +15,14 @@ export interface HubCommandsState {
   commands: readonly HubCommandDescriptor[];
   /** False when the hub catalog is absent (drives the composer's hint). */
   catalogPresent: boolean;
+  /** v2.17.0 T049: `nexus.skills.preferUpstream` as the sidecar read it. */
+  preferUpstream?: boolean;
 }
 
 interface CommandsListDto {
   commands: HubCommandDescriptor[];
   catalogPresent: boolean;
+  preferUpstream?: boolean;
 }
 
 export function useHubCommands(
@@ -46,6 +49,7 @@ export function useHubCommands(
       setState({
         commands: reply.value.commands ?? [],
         catalogPresent: Boolean(reply.value.catalogPresent),
+        preferUpstream: reply.value.preferUpstream === true,
       });
     })();
     return () => {

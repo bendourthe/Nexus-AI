@@ -11,7 +11,8 @@
  *     Delete / Change Color).
  *   - Inline rename on F2 or double-click.
  *   - Keyboard navigation: ArrowUp / ArrowDown traverse, ArrowRight expands,
- *     ArrowLeft collapses, Enter opens, Delete deletes (with confirm).
+ *     ArrowLeft collapses, Enter opens, Delete deletes (with confirm),
+ *     Ctrl+X then Ctrl+V moves (the keyboard equivalent of drag-drop).
  *   - Folder color rendered as a 4px left border on the folder row.
  *   - Persisted expanded state in localStorage.
  *   - Empty-state CTA when no folders exist.
@@ -38,6 +39,7 @@ import {
   FolderPlus,
   MessageCirclePlus,
   Pencil,
+  Search,
   Trash2,
 } from "lucide-react";
 import {
@@ -78,6 +80,10 @@ export interface FolderTreeProps {
   onOpenChat?: (chat: Chat) => void;
   /** When the user opens a folder (Enter / click on folder row). */
   onOpenFolder?: (folder: Folder | null) => void;
+  /** v2.17.0 T112 (DF-304): opens the folder's memory view; the menu entry is hidden without it. */
+  onOpenFolderMemory?: (folder: Folder) => void;
+  /** v2.17.0 T117 (DF-306): opens chat and memory search; the header icon is hidden without it. */
+  onSearch?: () => void;
   /**
    * Persistence adapter for the expanded-state set. Defaults to
    * window.localStorage under key `nexus.chat.expanded`. Tests inject a Map
@@ -268,6 +274,8 @@ export function FolderTree({
   onSelect,
   onOpenChat,
   onOpenFolder,
+  onOpenFolderMemory,
+  onSearch,
   storageAdapter,
   refreshToken,
   defaultModelId = "gemma4:e4b",
@@ -298,6 +306,8 @@ export function FolderTree({
   const [revision, setRevision] = useState(0);
   const [multiKeys, setMultiKeys] = useState<Set<string>>(() => new Set());
   const dragSourceRef = useRef<SelectedNode[] | null>(null);
+  const [pendingMove, setPendingMove] = useState<readonly SelectedNode[] | null>(null);
+  const [moveStatus, setMoveStatus] = useState<string | null>(null);
   const selectionAnchorIdxRef = useRef<number | null>(null);
   const itemNoun = copy.itemNoun ?? "session";
 
@@ -527,10 +537,85 @@ export function FolderTree({
     [client, refresh, renameValue, renamingId],
   );
 
+  /** Move rows into a folder (null = root); drag and keyboard share this path. */
+  const moveNodes = useCallback(
+    (
+      sources: readonly SelectedNode[],
+      targetFolderId: string | null,
+      onDone: (err: unknown) => void,
+    ) => {
+      resolveMaybe(
+        () => {
+          const jobs = sources.map((source) => {
+            if (source.kind === "folder") {
+              if (source.id === null) return undefined;
+              if (source.id === targetFolderId) return undefined;
+              return client.moveFolder(source.id, targetFolderId);
+            }
+            return client.moveChat(source.id, targetFolderId);
+          });
+          return Promise.all(jobs);
+        },
+        () => {
+          refresh();
+          onDone(null);
+        },
+        (err) => {
+          refresh();
+          onDone(err);
+        },
+      );
+    },
+    [client, refresh],
+  );
+
   const handleKeyDown = useCallback(
     (e: KeyboardEvent<HTMLLIElement>, idx: number, node: FlatNode) => {
       // While renaming, the input owns the keystrokes.
       if (renamingId !== null) return;
+      // Keyboard move, the drag equivalent: Ctrl+X marks the row (or the
+      // multi-selection), Ctrl+V on a folder moves it there, Ctrl+V on a chat
+      // moves it into that chat's folder, Ctrl+Shift+V moves it to the top
+      // level (the root row is not rendered), Escape cancels.
+      const mod = e.ctrlKey || e.metaKey;
+      if (mod && (e.key === "x" || e.key === "X")) {
+        if (readOnlyFolders) return;
+        e.preventDefault();
+        const target = nodeAsTarget(node);
+        if (target.kind === "folder" && target.id === null) return;
+        const setTargets = selectedSetTargets();
+        const moving =
+          setTargets.length > 1 && multiKeys.has(nodeKey(target)) ? setTargets : [target];
+        setPendingMove(moving);
+        setMoveStatus(
+          `Moving ${moving.length === 1 ? `"${node.label}"` : `${moving.length} items`}. Focus a folder and press Ctrl+V, press Ctrl+Shift+V for the top level, or Escape to cancel.`,
+        );
+        return;
+      }
+      if (mod && (e.key === "v" || e.key === "V") && pendingMove) {
+        e.preventDefault();
+        const targetFolderId = e.shiftKey
+          ? null
+          : node.kind === "folder"
+            ? node.id
+            : (node.chat?.folderId ?? null);
+        const sources = pendingMove;
+        setPendingMove(null);
+        moveNodes(sources, targetFolderId, (err) =>
+          setMoveStatus(
+            err === null
+              ? `Moved to ${targetFolderId === null ? "the top level" : `"${node.kind === "folder" ? node.label : "this folder"}"`}.`
+              : `Could not move: ${errorMessage(err)}`,
+          ),
+        );
+        return;
+      }
+      if (e.key === "Escape" && pendingMove) {
+        e.preventDefault();
+        setPendingMove(null);
+        setMoveStatus("Move cancelled.");
+        return;
+      }
       if (e.key === "ArrowDown") {
         e.preventDefault();
         const next = flat[idx + 1];
@@ -584,8 +669,10 @@ export function FolderTree({
       flat,
       handleClick,
       handleDoubleClick,
+      moveNodes,
       multiKeys,
       nodeAsTarget,
+      pendingMove,
       readOnlyFolders,
       renamingId,
       requestDelete,
@@ -655,24 +742,9 @@ export function FolderTree({
       dragSourceRef.current = null;
       if (!sources || sources.length === 0) return;
       if (node.kind !== "folder") return;
-      const targetFolderId: string | null = node.id;
-      resolveMaybe(
-        () => {
-          const jobs = sources.map((source) => {
-            if (source.kind === "folder") {
-              if (source.id === null) return undefined;
-              if (source.id === targetFolderId) return undefined;
-              return client.moveFolder(source.id, targetFolderId);
-            }
-            return client.moveChat(source.id, targetFolderId);
-          });
-          return Promise.all(jobs);
-        },
-        () => refresh(),
-        () => refresh(),
-      );
+      moveNodes(sources, node.id, () => undefined);
     },
-    [client, readOnlyFolders, refresh],
+    [moveNodes, readOnlyFolders],
   );
 
   const closeContextMenu = useCallback(() => setContextMenu(null), []);
@@ -892,7 +964,22 @@ export function FolderTree({
         alignItems: "center",
       }}
     >
-      {/* v2.4.8 follow-up: New session leads, then New folder, Archive, Delete. */}
+      {/* v2.17.0 T117 (DF-306): Search leads when wired; then New session, New folder, Archive, Delete. */}
+      {onSearch ? (
+        <button
+          type="button"
+          data-testid="folder-tree-search"
+          aria-label="Search chats and memories"
+          title="Search chats and memories (Ctrl+K)"
+          onClick={(e) => {
+            e.stopPropagation();
+            onSearch();
+          }}
+          style={iconButtonStyle}
+        >
+          <Search size={12} aria-hidden />
+        </button>
+      ) : null}
       <button
         type="button"
         data-testid="folder-tree-new-chat"
@@ -967,7 +1054,9 @@ export function FolderTree({
   // left and the four actions sit flush right (space-between). Compact rail
   // hides the text, not the icons.
   // paddingTop stays 0: HISTORY_HAIRLINE_GAP on the sidebar rule is the only
-  // vertical gap between Videos and this title.
+  // vertical gap between Videos and this title. v2.17.0 T108: padding is set
+  // as four longhands, never a shorthand beside paddingTop, which React flags
+  // as a conflicting update when the rail collapses.
   const header = (
     <header
       data-testid="folder-tree-header"
@@ -978,10 +1067,10 @@ export function FolderTree({
         alignItems: "center",
         // Right padding matches a row's (--space-2) so the last header icon
         // sits in the same column as each row's Delete icon.
-        padding: collapsed
-          ? "0 0 var(--space-2)"
-          : "0 var(--space-2) var(--space-2) var(--space-3)",
         paddingTop: 0,
+        paddingRight: collapsed ? 0 : "var(--space-2)",
+        paddingBottom: "var(--space-2)",
+        paddingLeft: collapsed ? 0 : "var(--space-3)",
         gap: "var(--space-1)",
       }}
     >
@@ -1014,10 +1103,10 @@ export function FolderTree({
         {header}
         <div
           style={{
-            padding: collapsed
-              ? "0 var(--space-2) var(--space-2)"
-              : "0 var(--space-3) var(--space-4)",
             paddingTop: 0,
+            paddingRight: collapsed ? "var(--space-2)" : "var(--space-3)",
+            paddingBottom: collapsed ? "var(--space-2)" : "var(--space-4)",
+            paddingLeft: collapsed ? "var(--space-2)" : "var(--space-3)",
             display: "flex",
             flexDirection: "column",
             gap: "var(--space-2)",
@@ -1112,6 +1201,22 @@ export function FolderTree({
         </p>
       ) : null}
 
+      {moveStatus !== null ? (
+        <p
+          data-testid="folder-tree-move-status"
+          role="status"
+          aria-live="polite"
+          style={{
+            margin: 0,
+            padding: "0 var(--space-3)",
+            color: "var(--fg-muted)",
+            fontSize: "var(--text-sm)",
+          }}
+        >
+          {moveStatus}
+        </p>
+      ) : null}
+
       <ul
         role="tree"
         aria-label={copy.treeAria}
@@ -1157,7 +1262,7 @@ export function FolderTree({
               }}
               onContextMenu={(e) => handleContextMenu(e, node)}
               onKeyDown={(e) => handleKeyDown(e, idx, node)}
-              style={rowStyle(node, isSelected, collapsed)}
+              style={rowStyle(isSelected, collapsed)}
             >
               {collapsed ? (
                 <span
@@ -1169,7 +1274,7 @@ export function FolderTree({
                   style={railMarkStyle(isSelected)}
                 >
                   {node.kind === "folder" ? (
-                    <FolderIcon size={14} aria-hidden />
+                    <FolderIcon size={14} aria-hidden {...(node.color ? { color: node.color } : {})} />
                   ) : (
                     mark
                   )}
@@ -1190,6 +1295,15 @@ export function FolderTree({
                     ) : (
                       <ChevronRight size={12} aria-hidden />
                     )
+                  ) : null}
+                  {node.kind === "folder" && node.color ? (
+                    <FolderIcon
+                      size={13}
+                      aria-hidden
+                      color={node.color}
+                      data-testid={`tree-folder-color-${node.id ?? "root"}`}
+                      style={{ flex: "0 0 auto" }}
+                    />
                   ) : null}
                   {isRenaming ? (
                     <input
@@ -1381,6 +1495,28 @@ export function FolderTree({
               Delete
             </button>
           </li>
+          {contextMenu.target.kind === "folder" &&
+            contextMenu.target.id !== null && onOpenFolderMemory && (
+              <li>
+                <button
+                  type="button"
+                  data-testid="ctx-folder-memory"
+                  onClick={() => {
+                    const id = contextMenu.target.id;
+                    if (id !== null) {
+                      resolveMaybe(
+                        () => client.getFolder(id),
+                        (folder) => { if (folder) onOpenFolderMemory(folder); },
+                      );
+                    }
+                    closeContextMenu();
+                  }}
+                  style={ctxButtonStyle}
+                >
+                  Memory
+                </button>
+              </li>
+            )}
           {contextMenu.target.kind === "folder" &&
             contextMenu.target.id !== null && client.setFolderColor && (
               <li>
@@ -1630,7 +1766,6 @@ const iconButtonStyle: CSSProperties = {
 };
 
 function rowStyle(
-  node: FlatNode,
   selected: boolean,
   collapsed = false,
 ): CSSProperties {
@@ -1651,16 +1786,11 @@ function rowStyle(
     gap: "var(--space-2)",
     padding: "var(--space-1) var(--space-2)",
     // v2.2.9 Phase 1.4 (T004): the pane is already --bg-1, so a --bg-1 fill
-    // made the selected row invisible. Mix on --fg-0 plus a 4px accent bar.
+    // made the selected row invisible. Mix on --fg-0. v2.17.0: no left accent
+    // bar (owner direction); a folder's color is carried by its folder icon.
     backgroundColor: selected
       ? "color-mix(in srgb, var(--fg-0) 12%, transparent)"
       : "transparent",
-    borderLeft:
-      node.kind === "folder" && node.color
-        ? `4px solid ${node.color}`
-        : selected
-          ? "4px solid var(--accent-chatbot, var(--accent-coding))"
-          : "4px solid transparent",
     cursor: "pointer",
     fontSize: "var(--text-sm)",
   };

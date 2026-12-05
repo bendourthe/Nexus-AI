@@ -2,8 +2,8 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
-import { MemoryStore } from "../../../src/storage/MemoryStore.js";
-import { MemoryHealthCheck } from "../../../src/storage/MemoryHealthCheck.js";
+import { MemoryStore } from "../../../modules/coding/storage/MemoryStore.js";
+import { MemoryHealthCheck } from "../../../modules/coding/storage/MemoryHealthCheck.js";
 
 const SIXTY_DAYS_MS = 60 * 24 * 60 * 60 * 1000;
 

@@ -244,14 +244,14 @@ describe("<FolderTree> with an async IPC-shaped client", () => {
     const view = render(<FolderTree client={adapter} storageAdapter={storageAdapter} />);
     fireEvent.contextMenu(await screen.findByTestId(`tree-row-folder-${folder.id}`));
     fireEvent.click(await screen.findByTestId("ctx-change-color"));
-    await waitFor(() => expect(screen.getByTestId(`tree-row-folder-${folder.id}`).style.borderLeft).toBe("4px solid rgb(155, 93, 229)"));
+    await waitFor(() => expect(screen.getByTestId(`tree-folder-color-${folder.id}`)).toHaveAttribute("stroke", "#9b5de5"));
     expect((await adapter.getFolder(folder.id))?.color).toBe("#9b5de5");
     view.unmount();
     render(<FolderTree client={createExplorerAdapter(fake)} storageAdapter={storageAdapter} />);
     fireEvent.contextMenu(await screen.findByTestId(`tree-row-folder-${folder.id}`));
     fireEvent.click(await screen.findByTestId("ctx-clear-color"));
     await waitFor(async () => expect((await adapter.listTree()).children[0]?.folder?.color).toBeNull());
-    await waitFor(() => expect(screen.getByTestId(`tree-row-folder-${folder.id}`).style.borderLeft).toBe("4px solid transparent"));
+    await waitFor(() => expect(screen.queryByTestId(`tree-folder-color-${folder.id}`)).toBeNull());
   });
 
   it("shows rejected color mutations without changing the stored or displayed color", async () => {
@@ -263,7 +263,7 @@ describe("<FolderTree> with an async IPC-shaped client", () => {
     fireEvent.contextMenu(await screen.findByTestId(`tree-row-folder-${folder.id}`));
     fireEvent.click(await screen.findByTestId("ctx-change-color"));
     expect(await screen.findByTestId("folder-tree-error")).toHaveTextContent("database is read-only");
-    expect(screen.getByTestId(`tree-row-folder-${folder.id}`).style.borderLeft).toBe("4px solid rgb(18, 52, 86)");
+    expect(screen.getByTestId(`tree-folder-color-${folder.id}`)).toHaveAttribute("stroke", "#123456");
     expect((await fake.tree()).children[0]?.folder?.color).toBe("#123456");
   });
 

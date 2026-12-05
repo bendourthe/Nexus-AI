@@ -20,9 +20,9 @@ import {
   DeleteFileTool,
   ListDirectoryTool,
   GrepCodebaseTool,
-} from "../../../src/tools/handlers/filesystem.js";
-import { RunTerminalTool } from "../../../src/tools/handlers/terminal.js";
-import type { ToolHandler, ToolResult } from "../../../src/tools/types.js";
+} from "../../../modules/coding/tools/handlers/filesystem.js";
+import { RunTerminalTool } from "../../../modules/coding/tools/handlers/terminal.js";
+import type { ToolHandler, ToolResult } from "../../../modules/coding/tools/types.js";
 
 interface HandlerCase {
   readonly name: string;

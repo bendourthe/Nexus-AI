@@ -9,6 +9,7 @@
  */
 
 import { ipc, type IpcReply } from "../../lib/ipc";
+import { streamMediaJob, type MediaJobStreamFn } from "../../shared/studio/mediaJobStream";
 
 export type ImageMode = "txt2img" | "img2img" | "inpaint" | "outpaint";
 
@@ -63,7 +64,10 @@ export interface JobAccepted {
 }
 
 export interface ProgressEvent {
-  readonly kind: "progress" | "complete" | "error";
+  /** v2.17.0 T076: `cancelled` ends a job that was cancelled. */
+  readonly kind: "progress" | "complete" | "error" | "cancelled";
+  /** v2.17.0 T076 (DF-92): typed refusal reason beside `message`. */
+  readonly errorKind?: string;
   readonly jobId: string;
   readonly stage?: string;
   readonly step?: number;
@@ -110,6 +114,8 @@ export interface DiffusionClient {
   outpaint(req: OutpaintRequest): Promise<JobAccepted>;
   segment(req: SegmentRequest): Promise<SegmentResult>;
   drainEvents(jobId: string): Promise<readonly ProgressEvent[]>;
+  /** v2.17.0 T076: native-channel events; absent on clients that only poll. */
+  readonly streamEvents?: MediaJobStreamFn<ProgressEvent>;
   extractWorkflow(pngBase64: string): Promise<unknown | null>;
 }
 
@@ -153,6 +159,7 @@ export function createIpcDiffusionClient(): DiffusionClient {
       );
       return value.events;
     },
+    streamEvents: (jobId, afterSeq, onFrame) => streamMediaJob(jobId, afterSeq, onFrame),
     async extractWorkflow(pngBase64) {
       const value = unwrap(
         await ipc.call<{ workflow: unknown | null }>("diffusion.workflow.extract", { pngBase64 }),

@@ -341,4 +341,25 @@ describe("design tokens", () => {
       expect(tokens).toContain(`${name}:`);
     }
   });
+
+  // v2.17.0 T058 (DF-88): the four aliases are a retained contract, not a
+  // pending sweep. Each must stay exactly one var() step from a canonical
+  // token that is itself defined, so an alias can never drift to a literal.
+  it("keeps each alias exactly one var() step from a defined canonical token", () => {
+    const tokens = readFileSync(
+      path.resolve(__dirname, "../src/styles/tokens.css"),
+      "utf8",
+    );
+    const aliases: Record<string, string> = {
+      "--border-1": "--border-subtle",
+      "--accent-primary": "--accent-chatbot",
+      "--accent-danger": "--status-err",
+      "--accent-warning": "--status-warn",
+    };
+    for (const [alias, canonical] of Object.entries(aliases)) {
+      const defs = [...tokens.matchAll(new RegExp(`^\\s*${alias}:\\s*([^;]+);`, "gm"))];
+      expect(defs.map((m) => m[1]!.trim()), alias).toEqual([`var(${canonical})`]);
+      expect(tokens, canonical).toMatch(new RegExp(`^\\s*${canonical}:\\s*[^;]+;`, "m"));
+    }
+  });
 });

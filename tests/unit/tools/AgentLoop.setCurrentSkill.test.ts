@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { AgentLoop } from "../../../src/tools/AgentLoop.js";
+import { AgentLoop } from "../../../modules/coding/tools/AgentLoop.js";
 import {
   InProcessHookBus,
   type LifecycleEvent,
@@ -7,7 +7,7 @@ import {
 import { Tracer } from "../../../modules/coding/observability/Tracer.js";
 import { TraceStore } from "../../../modules/coding/observability/TraceStore.js";
 import type { ConversationManager } from "../../../modules/coding/chat/ConversationManager.js";
-import type { ToolRegistry } from "../../../src/tools/ToolRegistry.js";
+import type { ToolRegistry } from "../../../modules/coding/tools/ToolRegistry.js";
 import {
   collectMessages,
   makeConversationManager as makeManager,

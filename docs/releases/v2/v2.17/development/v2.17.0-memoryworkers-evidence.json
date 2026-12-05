@@ -1,0 +1,288 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-06T07:21:23.538Z",
+  "task": "T030",
+  "requirements": [
+    "DF-213",
+    "DF-217",
+    "DF-222"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "Production singleton idle registration, actual canonical memory providers, bounded atomic maintenance, persisted default-off consolidation setting and truthful status UI."
+    },
+    "qualification": {
+      "state": "local-boundaries-observed",
+      "owner": "T030",
+      "laterQualificationOwners": [
+        "T112",
+        "T131"
+      ],
+      "scope": "Actual SQLite, scheduler, production React-to-dispatch controls, compiled fresh-process and restart checks. Controlled configured embedder/model ports do not qualify real local neural inference, installed Tauri or final artifacts."
+    },
+    "originalAcceptance": {
+      "state": "OPEN",
+      "assignments": [
+        {
+          "address": "DF-213#predicate-1",
+          "implementationOwner": "T030",
+          "qualificationOwner": "T030",
+          "finalByteOwner": null,
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-213#predicate-2",
+          "implementationOwner": "T030",
+          "qualificationOwner": "T030",
+          "finalByteOwner": null,
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-213#predicate-3",
+          "implementationOwner": "T030",
+          "qualificationOwner": "T030",
+          "finalByteOwner": null,
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-213#predicate-4",
+          "implementationOwner": "T030",
+          "qualificationOwner": "T030",
+          "finalByteOwner": null,
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-213#predicate-5",
+          "implementationOwner": "T030",
+          "qualificationOwner": "T030",
+          "finalByteOwner": null,
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-217#predicate-1",
+          "implementationOwner": "T030",
+          "qualificationOwner": "T030",
+          "finalByteOwner": null,
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-217#predicate-2",
+          "implementationOwner": "T030",
+          "qualificationOwner": "T030",
+          "finalByteOwner": null,
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-217#predicate-3",
+          "implementationOwner": "T030",
+          "qualificationOwner": "T030",
+          "finalByteOwner": null,
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-222#predicate-1",
+          "implementationOwner": "T030",
+          "qualificationOwner": "T030",
+          "finalByteOwner": null,
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-222#predicate-2",
+          "implementationOwner": "T030",
+          "qualificationOwner": "T030",
+          "finalByteOwner": null,
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-222#predicate-3",
+          "implementationOwner": "T030",
+          "qualificationOwner": "T030",
+          "finalByteOwner": null,
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-222#predicate-4",
+          "implementationOwner": "T030",
+          "qualificationOwner": "T030",
+          "finalByteOwner": null,
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-222#predicate-5",
+          "implementationOwner": "T030",
+          "qualificationOwner": "T030",
+          "finalByteOwner": null,
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-222#predicate-6",
+          "implementationOwner": "T030",
+          "qualificationOwner": "T030",
+          "finalByteOwner": null,
+          "state": "OPEN"
+        }
+      ]
+    }
+  },
+  "source": {
+    "head": "0ae0908d880bb4ae44ada2abb08fedd37cc97059",
+    "uncommittedSource": true,
+    "files": [
+      {
+        "path": "core/memory/DecaySweep.ts",
+        "sha256": "09e6e4cb7651d64b01376ab9c163dd17ac7f7113689823517aa4ce9c14f6583b"
+      },
+      {
+        "path": "core/memory/WarmRebuildWorker.ts",
+        "sha256": "98e833e1d3a96bf377f22fce2e3b1f03595a130b1dba6476d49f1707b5ec92ac"
+      },
+      {
+        "path": "core/memory/ContradictionResolver.ts",
+        "sha256": "dc0ffa40b178925da3737e2b09c2d71f7cf386daf3b0349b488ab5a0d29106e6"
+      },
+      {
+        "path": "src/storage/MemoryMaintenanceStore.ts",
+        "sha256": "8cc9a9755b3b48fd6254d650aa6c1129a78f4832451f8d54e9feabca98a4ca88"
+      },
+      {
+        "path": "src/storage/MemoryStoreHybridAdapter.ts",
+        "sha256": "75480d33610b03e6607115692d2962ebaae35d170695032610102cab6b1fbfd7"
+      },
+      {
+        "path": "src/storage/MemorySubsystem.ts",
+        "sha256": "5af78edd5d5e71f3b6cf540b5f555bbb7fd9ba3a19f7fbd378b7dcec674fabee"
+      },
+      {
+        "path": "desktop/sidecar/src/runtime/memoryMaintenance.ts",
+        "sha256": "1a7aebc5b14fe25e17b034aeaf5c9dcdf82767167e18a96298276e939e684987"
+      },
+      {
+        "path": "desktop/sidecar/src/runtime/memoryAdjudicator.ts",
+        "sha256": "a9beb90c8d5e0e1c91bf43cd1f74a1b74d49714045592f30c54140db7547bb3e"
+      },
+      {
+        "path": "desktop/sidecar/src/main.ts",
+        "sha256": "ff6f67046f8a4b503f97edee92e6073b2417752b1f745bded19a084503602eaf"
+      },
+      {
+        "path": "desktop/sidecar/src/handlers.ts",
+        "sha256": "fa46c717a9a21bf023550f4215cc028218b0cb975b03e41221b81f2e48387331"
+      },
+      {
+        "path": "core/memory/maintenance.ts",
+        "sha256": "5bf62c9787faef602fb5bb9ccb8e13df22206b14e4935d457bf2339930806938"
+      },
+      {
+        "path": "desktop/src/modules/coding/panels/MemoryMaintenancePanel.tsx",
+        "sha256": "335361cb0523ae8a8a124e412a7506372464fb7e97f9e00fb8414fc23f03e3e8"
+      },
+      {
+        "path": "desktop/tests/memory-adjudicator.test.ts",
+        "sha256": "be27610c9ced8a7fa5a3f976eb93cc2ac2575504c07cce690cf60fe75000b455"
+      },
+      {
+        "path": "desktop/tests/memory-maintenance-boundaries.test.ts",
+        "sha256": "11ebf60ffbd83eb3e0b66d73226335bd702dbd607e770c69c71f3149b994a844"
+      },
+      {
+        "path": "desktop/tests/MemoryMaintenancePanel.test.tsx",
+        "sha256": "7e2c89b096007b192e9ac3566a7eebc0d5289c4277a3c449d9b7c2e1e2864de8"
+      },
+      {
+        "path": "desktop/tests/memory-maintenance.test.ts",
+        "sha256": "1161df6dd773664fd542615e722d5269a220e0e731dc31ae2fcc3d60416f9428"
+      },
+      {
+        "path": "tests/unit/core/memory/DecaySweep.cancellation.test.ts",
+        "sha256": "783e9a507ed0d4409fbe2c9a1606374ae5a8e072175704168b434ad0b456c108"
+      }
+    ],
+    "observedArtifacts": [
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/memoryworkers-current-probe.cjs",
+        "sha256": "733dc080c2a00c07e1e4a62370312c1686955ab34d2653b4e8049fc1d9fbdd81"
+      },
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/memoryworkers-current-process/proof-seed.json",
+        "sha256": "489283f3c384f22906be3810243ee3554684a9cd820457d82f702925b9a20f67"
+      },
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/memoryworkers-current-process/proof-restart.json",
+        "sha256": "b4052c0ed78e93886ded721b4ee3a35cd19fccc4c931aa519c8b630b971617d2"
+      }
+    ]
+  },
+  "implementation": {
+    "registration": "One registry per IdleScheduler. Warm rebuild after five idle seconds with daily cadence; decay after five idle minutes with daily cadence; contradiction after five idle minutes with hourly cadence. Dispose unregisters and cancels; activity cancels active maintenance.",
+    "warm": "Canonical count plus revision fingerprint detects same-count edits. Build publishes only after source version recheck, batches at most 32 and reports lifecycle progress. Failure/cancellation retains prior published view.",
+    "decay": "Canonical SQLite provider validates rows and compares captured payload before eviction. Tombstone with 30-day expiry, delete, revision and audit commit atomically. Cancellation now propagates before/after provider calls and between evictions instead of being swallowed as a row error.",
+    "contradiction": "Disabled before memory/model factory access. Persisted settings are reread. Actual semantic provider checks scope/revision and commits supersession/resolution log atomically; bounded real model-port adjudicator enforces context, call, output and cancellation limits. Cold context now defaults to 4096 rather than advertised maximum.",
+    "controls": "Actual component uses canonical Settings CAS and status dispatch. Trusted activity events reset idle. Conflict and worker failures remain visible.",
+    "constructionDebt": "Reuse existing worker, scheduler and SQLite owners; add no daemon or second store."
+  },
+  "verification": {
+    "rootAffected": {
+      "passed": 57,
+      "failed": 0,
+      "skipped": 0,
+      "receipt": {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/memoryworkers-root-final.json",
+        "sha256": "5d8afffc3f1252d23fdccce861876de463e99e1f74ea6a7cf389b25da5010a67"
+      }
+    },
+    "desktopAffected": {
+      "passed": 33,
+      "failed": 0,
+      "skipped": 0,
+      "receipt": {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/memoryworkers-desktop-final.json",
+        "sha256": "a8818ddeffd0a0be00423ff5be628d04ce32e7d8a509241525a3ab5ff24eecc5"
+      }
+    },
+    "newRegressionTests": 21,
+    "processes": {
+      "seed": {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/memoryworkers-current-process-seed.json",
+        "sha256": "5a510e9d43e8c9df4d3338274bfcf25d075d32853ee786c87a05d18825b1d1a9"
+      },
+      "restart": {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/memoryworkers-current-process-restart.json",
+        "sha256": "172ff38bf386348631e74bd67864a0825908207c99e5ac900c7e2d6298930055"
+      },
+      "observed": "Both fresh Node processes exit 0, warm ready at 5067/5074 ms, one durable row retained, one batch and zero disabled model calls."
+    },
+    "actualDispatch": {
+      "receipt": {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/memoryworkers-actual-dispatch-proof.json",
+        "sha256": "28fd998d322c8b56c951272aaa8c3831adc81a971ab0ee96313645fa35dd9aec"
+      },
+      "sourceBoundary": "Earlier harness build before final decay cancellation edit; proves actual settings/status CAS behavior only."
+    },
+    "checks": [
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/memoryworkers-types-final.json",
+        "sha256": "913815dc4d5e80f342615705a1f3752980ddb3d882a485bb3f7f1ab98210e6fd"
+      },
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/memoryworkers-desktop-lint-final.json",
+        "sha256": "fd2a3edef36d42a7377c4233f683c2fcd43cec81dd536a2dce0905c0647d2fff"
+      },
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/memoryworkers-source-lint-final.json",
+        "sha256": "e15d01b2319feedd468898645904c34c891cb7e983263d9c9ac7998271750f3b"
+      },
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/memoryworkers-source-lint-explicit.json",
+        "sha256": "6f83015b15b1c91fb1217f7161261c0f77df40d4543d32e1ac615fcc4d766881"
+      }
+    ],
+    "lintScope": "Desktop typecheck and changed desktop paths pass. Root canonical source lint passes for MemoryMaintenanceStore. Root config does not include core paths and ignores tests, including with --no-ignore; those invocations are not lint coverage for excluded files."
+  },
+  "limits": [
+    "Browser/native host connection unavailable during this task; no rendered browser or installed Tauri observation claimed. React controls were exercised in jsdom through actual handlers and SQLite.",
+    "Local inference endpoints unavailable during this task. Scripted model and configured numeric embedder ports prove boundary behavior only. Real model and final installed artifact qualification remain OPEN.",
+    "Original acceptance predicates and source obligation bodies remain OPEN and unchanged. No release, push or remote CI performed."
+  ]
+}

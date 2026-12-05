@@ -26,9 +26,33 @@ export const VIDEO_RUNTIME_NOT_READY =
 export interface DiffusionEnvelope {
   readonly ok?: unknown;
   readonly error?: unknown;
+  /** v2.17.0 T076 (DF-92): the runtime's typed refusal reason. */
+  readonly kind?: unknown;
   readonly message?: unknown;
   readonly pngBase64?: unknown;
   readonly mp4Path?: unknown;
+}
+
+/** A typed kind is a short lowercase slug; anything else is not trusted. */
+const SAFE_KIND = /^[a-z][a-z0-9-]{0,63}$/;
+
+export function safeErrorKind(value: unknown): string | undefined {
+  return typeof value === "string" && SAFE_KIND.test(value) ? value : undefined;
+}
+
+/**
+ * v2.17.0 T076 (DF-92): a runtime failure that keeps the readable sentence as
+ * its message and carries the typed reason beside it, so the studio pump can
+ * pass both to the renderer instead of prose only.
+ */
+export class MediaRuntimeError extends Error {
+  readonly kind: string | undefined;
+
+  constructor(message: string, kind: unknown) {
+    super(message);
+    this.name = "MediaRuntimeError";
+    this.kind = safeErrorKind(kind);
+  }
 }
 
 function failedMessage(accepted: DiffusionEnvelope | null | undefined, fallback: string): string {
@@ -48,7 +72,7 @@ export function requireUsableImagePng(
   log: (line: string) => void,
 ): string {
   if (accepted && accepted.ok === false) {
-    throw new Error(failedMessage(accepted, IMAGE_RUNTIME_NOT_READY));
+    throw new MediaRuntimeError(failedMessage(accepted, IMAGE_RUNTIME_NOT_READY), accepted.kind);
   }
   const png = typeof accepted?.pngBase64 === "string" ? accepted.pngBase64 : "";
   if (!isUsableImageBase64(png)) {
@@ -67,7 +91,7 @@ export function requireUsableVideoPath(
   log: (line: string) => void,
 ): string {
   if (accepted && accepted.ok === false) {
-    throw new Error(failedMessage(accepted, VIDEO_RUNTIME_NOT_READY));
+    throw new MediaRuntimeError(failedMessage(accepted, VIDEO_RUNTIME_NOT_READY), accepted.kind);
   }
   const mp4Path = typeof accepted?.mp4Path === "string" ? accepted.mp4Path : "";
   if (!isUsableVideoPath(mp4Path)) {

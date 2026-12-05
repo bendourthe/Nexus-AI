@@ -11,6 +11,7 @@
  */
 
 import type { ListedModelDto } from "../../pages/settings/modelsTypes";
+import { agenticPillValue } from "../../../../core/registry/catalogFacts";
 
 /**
  * Catalog `family` -> publisher. Mirror of installer
@@ -117,18 +118,15 @@ function positive(value: number | null | undefined): number {
 /** The ordered name-row pills for one catalog row (locked v2.2.9 grammar). */
 export function buildModelPills(model: PillSource): string[] {
   const pills: string[] = [];
-  const publisher = model.family
+  const publisher = model.family && Object.hasOwn(FAMILY_TO_PUBLISHER, model.family)
     ? FAMILY_TO_PUBLISHER[model.family]
     : undefined;
   if (publisher && publisher !== "Community")
     pills.push(`Company: ${publisher}`);
   if (model.origin) pills.push(`Country: ${model.origin}`);
-  if (
-    model.task === "chat" ||
-    model.task === "agentic" ||
-    model.type === "llm"
-  ) {
-    pills.push(`Agentic: ${model.agentic ? "Yes" : "No"}`);
+  const agentic = agenticPillValue(model);
+  if (agentic !== null) {
+    pills.push(`Agentic: ${agentic ? "Yes" : "No"}`);
   }
   const tokens =
     positive(model.contextWindowIn) ||

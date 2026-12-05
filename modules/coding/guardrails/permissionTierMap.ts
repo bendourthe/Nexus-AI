@@ -22,7 +22,7 @@
  * cannot tell a comment from code.
  */
 
-import type { BuiltinToolName } from "../../../src/tools/types.js";
+import type { BuiltinToolName } from "../tools/types.js";
 
 export enum PermissionTier {
   AUTO_APPROVE = 0,
@@ -69,4 +69,7 @@ export const TOOL_PERMISSION_MAP: Record<BuiltinToolName, PermissionTier> = {
   browser_type: PermissionTier.DANGEROUS,
   browser_aria_snapshot: PermissionTier.DANGEROUS,
   browser_close: PermissionTier.DANGEROUS,
+  // v2.17.0 T051 (DF-84): runs an image model on the GPU (may unload others)
+  // and saves a file, so it asks like parse_document does.
+  generate_image: PermissionTier.CONFIRM,
 };

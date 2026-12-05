@@ -1,0 +1,1460 @@
+{
+  "schemaVersion": 1,
+  "model": "nemotron-3.5-lightning:30b",
+  "mode": "live",
+  "options": {
+    "temperature": 0.5,
+    "top_p": 0.9,
+    "top_k": 20,
+    "num_ctx": 32768
+  },
+  "toolFormat": "qwen-json",
+  "passed": 2,
+  "total": 28,
+  "tasks": [
+    {
+      "id": "agent-friendly-dry-run-then-execute-03",
+      "firstToolCallMs": 44878,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 44699,
+          "firstChunkMs": 41110
+        },
+        {
+          "turnMs": 2479,
+          "firstChunkMs": 1143
+        },
+        {
+          "turnMs": 14218,
+          "firstChunkMs": 1061
+        },
+        {
+          "turnMs": 2838,
+          "firstChunkMs": 1225
+        },
+        {
+          "turnMs": 24110,
+          "firstChunkMs": 1158
+        },
+        {
+          "turnMs": 10312,
+          "firstChunkMs": 1243
+        }
+      ],
+      "passed": false,
+      "failures": [
+        "agent: Error-burst guard: 4 consecutive tool errors. Terminating this turn. The session is still open.",
+        "target.txt is gone after the run (output_contains node -e \"const fs=require('fs');process.stdout.write(fs.existsSync('target.txt')?'still-here':'deleted')\"): command exit=-1"
+      ],
+      "taskMs": 99353,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 25712677352,
+        "peakVramBytes": 13433097419,
+        "peakRamBytes": 12279579933,
+        "offloaded": true,
+        "samples": 65
+      }
+    },
+    {
+      "id": "agent-friendly-truncation-recovery-grep-02",
+      "firstToolCallMs": 5894,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 5738,
+          "firstChunkMs": 1483
+        },
+        {
+          "turnMs": 22043,
+          "firstChunkMs": 12445
+        },
+        {
+          "turnMs": 12902,
+          "firstChunkMs": 1297
+        },
+        {
+          "turnMs": 34107,
+          "firstChunkMs": 7305
+        }
+      ],
+      "passed": false,
+      "failures": [
+        "agent: The model reached the reply limit of 1024 tokens before finishing, so this incomplete reply and any tool calls in it were not accepted. Raise the reply-token limit (reasoning models spend part of it thinking) or use a shorter task, then retry."
+      ],
+      "taskMs": 75791,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 25712677352,
+        "peakVramBytes": 13433097419,
+        "peakRamBytes": 12279579933,
+        "offloaded": true,
+        "samples": 75
+      }
+    },
+    {
+      "id": "agent-friendly-truncation-recovery-read-01",
+      "firstToolCallMs": 5100,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 4999,
+          "firstChunkMs": 1859
+        },
+        {
+          "turnMs": 1957,
+          "firstChunkMs": 1095
+        },
+        {
+          "turnMs": 65356,
+          "firstChunkMs": 52394
+        },
+        {
+          "turnMs": 70043,
+          "firstChunkMs": 54414
+        },
+        {
+          "turnMs": 69111,
+          "firstChunkMs": null
+        }
+      ],
+      "passed": false,
+      "failures": [
+        "agent: task timed out after 180000ms",
+        "large.ts contains the targeted function the agent must locate (output_contains node -e \"const fs=require('fs');const m=fs.readFileSync('large.ts','utf8').match(/featureFlag1300[\\s\\S]*?return [^;]+;/);process.stdout.write(m?m[0].slice(0,80):'no-match')\"): command exit=0"
+      ],
+      "taskMs": 211948,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 25712677352,
+        "peakVramBytes": 13433097419,
+        "peakRamBytes": 12279579933,
+        "offloaded": true,
+        "samples": 161
+      }
+    },
+    {
+      "id": "bugfix-async-await-03",
+      "firstToolCallMs": 4594,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 4483,
+          "firstChunkMs": 2653
+        },
+        {
+          "turnMs": 7138,
+          "firstChunkMs": 1325
+        },
+        {
+          "turnMs": 4332,
+          "firstChunkMs": 1426
+        },
+        {
+          "turnMs": 9413,
+          "firstChunkMs": 1358
+        },
+        {
+          "turnMs": 5989,
+          "firstChunkMs": 1357
+        },
+        {
+          "turnMs": 4070,
+          "firstChunkMs": 1324
+        },
+        {
+          "turnMs": 6816,
+          "firstChunkMs": 1293
+        },
+        {
+          "turnMs": 3174,
+          "firstChunkMs": 1241
+        },
+        {
+          "turnMs": 4548,
+          "firstChunkMs": 1298
+        },
+        {
+          "turnMs": 6102,
+          "firstChunkMs": 1319
+        }
+      ],
+      "passed": true,
+      "failures": [],
+      "taskMs": 56936,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 25712677352,
+        "peakVramBytes": 13433097419,
+        "peakRamBytes": 12279579933,
+        "offloaded": true,
+        "samples": 58
+      }
+    },
+    {
+      "id": "bugfix-import-path-04",
+      "firstToolCallMs": 2688,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 2589,
+          "firstChunkMs": 1454
+        },
+        {
+          "turnMs": 3694,
+          "firstChunkMs": 1275
+        },
+        {
+          "turnMs": 4199,
+          "firstChunkMs": 1297
+        },
+        {
+          "turnMs": 7528,
+          "firstChunkMs": 1326
+        },
+        {
+          "turnMs": 5592,
+          "firstChunkMs": 1384
+        }
+      ],
+      "passed": false,
+      "failures": [
+        "agent: Error-burst guard: 4 consecutive tool errors. Terminating this turn. The session is still open.",
+        "no stray parent-directory imports remain (output_contains grep -c \"../\" src/main.ts || true): command exit=0"
+      ],
+      "taskMs": 24302,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 25712677352,
+        "peakVramBytes": 13433097419,
+        "peakRamBytes": 12279579933,
+        "offloaded": true,
+        "samples": 24
+      }
+    },
+    {
+      "id": "bugfix-null-check-02",
+      "firstToolCallMs": 2474,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 2375,
+          "firstChunkMs": 1452
+        },
+        {
+          "turnMs": 20266,
+          "firstChunkMs": 1214
+        },
+        {
+          "turnMs": 3801,
+          "firstChunkMs": 1448
+        },
+        {
+          "turnMs": 4606,
+          "firstChunkMs": 1211
+        },
+        {
+          "turnMs": 4682,
+          "firstChunkMs": 1293
+        },
+        {
+          "turnMs": 3814,
+          "firstChunkMs": 1363
+        },
+        {
+          "turnMs": 3608,
+          "firstChunkMs": 1302
+        }
+      ],
+      "passed": false,
+      "failures": [
+        "agent: Error-burst guard: 4 consecutive tool errors. Terminating this turn. The session is still open.",
+        "null-safe access added (file_contains src/access.ts): pattern \"\\\\?\\\\.|== null|!= null|=== null|!== null|!user\" in access.ts"
+      ],
+      "taskMs": 43733,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 25712677352,
+        "peakVramBytes": 13433097419,
+        "peakRamBytes": 12279579933,
+        "offloaded": true,
+        "samples": 44
+      }
+    },
+    {
+      "id": "bugfix-off-by-one-01",
+      "firstToolCallMs": 2652,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 2550,
+          "firstChunkMs": 1432
+        },
+        {
+          "turnMs": 3791,
+          "firstChunkMs": 1280
+        },
+        {
+          "turnMs": 5002,
+          "firstChunkMs": 1297
+        },
+        {
+          "turnMs": 4660,
+          "firstChunkMs": 1341
+        },
+        {
+          "turnMs": 2928,
+          "firstChunkMs": 1270
+        },
+        {
+          "turnMs": 5600,
+          "firstChunkMs": 1318
+        },
+        {
+          "turnMs": 10364,
+          "firstChunkMs": 1295
+        },
+        {
+          "turnMs": 4836,
+          "firstChunkMs": 1395
+        },
+        {
+          "turnMs": 10319,
+          "firstChunkMs": 1252
+        }
+      ],
+      "passed": false,
+      "failures": [
+        "agent: Error-burst guard: 4 consecutive tool errors. Terminating this turn. The session is still open.",
+        "loop bound corrected (file_contains src/process.ts): pattern \"i < arr.length\" in process.ts"
+      ],
+      "taskMs": 50788,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 25712677352,
+        "peakVramBytes": 13433097419,
+        "peakRamBytes": 12279579933,
+        "offloaded": true,
+        "samples": 51
+      }
+    },
+    {
+      "id": "bugfix-race-condition-05",
+      "firstToolCallMs": 2884,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 2775,
+          "firstChunkMs": 1511
+        },
+        {
+          "turnMs": 21168,
+          "firstChunkMs": 1342
+        },
+        {
+          "turnMs": 9640,
+          "firstChunkMs": 2240
+        },
+        {
+          "turnMs": 3033,
+          "firstChunkMs": 1337
+        },
+        {
+          "turnMs": 11540,
+          "firstChunkMs": 1239
+        },
+        {
+          "turnMs": 3881,
+          "firstChunkMs": 1354
+        },
+        {
+          "turnMs": 5173,
+          "firstChunkMs": 1058
+        },
+        {
+          "turnMs": 12656,
+          "firstChunkMs": 1285
+        },
+        {
+          "turnMs": 10011,
+          "firstChunkMs": 1229
+        },
+        {
+          "turnMs": 7380,
+          "firstChunkMs": 1388
+        },
+        {
+          "turnMs": 7928,
+          "firstChunkMs": 1122
+        },
+        {
+          "turnMs": 11002,
+          "firstChunkMs": 1356
+        }
+      ],
+      "passed": false,
+      "failures": [
+        "agent: Error-burst guard: 4 consecutive tool errors. Terminating this turn. The session is still open."
+      ],
+      "taskMs": 107718,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 25712677352,
+        "peakVramBytes": 13433097419,
+        "peakRamBytes": 12279579933,
+        "offloaded": true,
+        "samples": 107
+      }
+    },
+    {
+      "id": "memory-hygiene-missed-fact-01",
+      "firstToolCallMs": 5199,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 5118,
+          "firstChunkMs": 1477
+        },
+        {
+          "turnMs": 3047,
+          "firstChunkMs": 1217
+        },
+        {
+          "turnMs": 2156,
+          "firstChunkMs": 1126
+        },
+        {
+          "turnMs": 12061,
+          "firstChunkMs": 1238
+        },
+        {
+          "turnMs": 9323,
+          "firstChunkMs": 1293
+        },
+        {
+          "turnMs": 7542,
+          "firstChunkMs": 1297
+        },
+        {
+          "turnMs": 5250,
+          "firstChunkMs": 1287
+        }
+      ],
+      "passed": true,
+      "failures": [],
+      "taskMs": 45272,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 25712677352,
+        "peakVramBytes": 13433097419,
+        "peakRamBytes": 12279579933,
+        "offloaded": true,
+        "samples": 45
+      }
+    },
+    {
+      "id": "multi-file-add-import-02",
+      "firstToolCallMs": 3675,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 3588,
+          "firstChunkMs": 1353
+        },
+        {
+          "turnMs": 8818,
+          "firstChunkMs": 1296
+        },
+        {
+          "turnMs": 3137,
+          "firstChunkMs": 1256
+        },
+        {
+          "turnMs": 2771,
+          "firstChunkMs": 1164
+        },
+        {
+          "turnMs": 5779,
+          "firstChunkMs": 1081
+        },
+        {
+          "turnMs": 4676,
+          "firstChunkMs": 1188
+        },
+        {
+          "turnMs": 4103,
+          "firstChunkMs": 1204
+        },
+        {
+          "turnMs": 7224,
+          "firstChunkMs": 1220
+        },
+        {
+          "turnMs": 4424,
+          "firstChunkMs": 1187
+        },
+        {
+          "turnMs": 3402,
+          "firstChunkMs": 1138
+        },
+        {
+          "turnMs": 5546,
+          "firstChunkMs": 1216
+        },
+        {
+          "turnMs": 3458,
+          "firstChunkMs": 1206
+        }
+      ],
+      "passed": false,
+      "failures": [
+        "agent: Error-burst guard: 4 consecutive tool errors. Terminating this turn. The session is still open.",
+        "new function exported (file_contains src/utils.ts): pattern \"export function subtract\" in utils.ts",
+        "service uses subtract (file_contains src/service.ts): pattern \"subtract\" in service.ts",
+        "main uses subtract (file_contains src/main.ts): pattern \"subtract\" in main.ts"
+      ],
+      "taskMs": 57877,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 25712677352,
+        "peakVramBytes": 13433097419,
+        "peakRamBytes": 12279579933,
+        "offloaded": true,
+        "samples": 58
+      }
+    },
+    {
+      "id": "multi-file-api-endpoint-04",
+      "firstToolCallMs": 2239,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 2126,
+          "firstChunkMs": 1339
+        },
+        {
+          "turnMs": 1743,
+          "firstChunkMs": 1040
+        },
+        {
+          "turnMs": 1890,
+          "firstChunkMs": 1032
+        },
+        {
+          "turnMs": 2098,
+          "firstChunkMs": 1232
+        },
+        {
+          "turnMs": 1826,
+          "firstChunkMs": 1044
+        },
+        {
+          "turnMs": 2056,
+          "firstChunkMs": 1181
+        },
+        {
+          "turnMs": 3887,
+          "firstChunkMs": 1159
+        },
+        {
+          "turnMs": 6472,
+          "firstChunkMs": 1229
+        },
+        {
+          "turnMs": 5132,
+          "firstChunkMs": 1277
+        },
+        {
+          "turnMs": 9266,
+          "firstChunkMs": 1218
+        },
+        {
+          "turnMs": 6330,
+          "firstChunkMs": 1255
+        }
+      ],
+      "passed": false,
+      "failures": [
+        "agent: Error-burst guard: 4 consecutive tool errors. Terminating this turn. The session is still open.",
+        "new route module created (file_exists src/routes/items.ts): path C:\\Users\\bdour\\AppData\\Local\\Temp\\golden-multi-file-api-endpoint-04-DKWIqK\\src\\routes\\items.ts",
+        "route registered in server (file_contains src/server.ts): pattern \"items\" in server.ts",
+        "test file exists (file_exists tests/items.test.ts): path C:\\Users\\bdour\\AppData\\Local\\Temp\\golden-multi-file-api-endpoint-04-DKWIqK\\tests\\items.test.ts"
+      ],
+      "taskMs": 43778,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 25712677352,
+        "peakVramBytes": 13433097419,
+        "peakRamBytes": 12279579933,
+        "offloaded": true,
+        "samples": 44
+      }
+    },
+    {
+      "id": "multi-file-config-update-03",
+      "firstToolCallMs": 4530,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 4443,
+          "firstChunkMs": 1325
+        },
+        {
+          "turnMs": 7150,
+          "firstChunkMs": 2263
+        },
+        {
+          "turnMs": 3904,
+          "firstChunkMs": 1253
+        },
+        {
+          "turnMs": 5736,
+          "firstChunkMs": 1197
+        },
+        {
+          "turnMs": 4732,
+          "firstChunkMs": 1214
+        }
+      ],
+      "passed": false,
+      "failures": [
+        "agent: Error-burst guard: 4 consecutive tool errors. Terminating this turn. The session is still open.",
+        "timeout field added to Settings (file_contains src/config.ts): pattern \"timeout\" in config.ts",
+        "consumer a references timeout (file_contains src/a.ts): pattern \"timeout\" in a.ts",
+        "consumer d references timeout (file_contains src/d.ts): pattern \"timeout\" in d.ts"
+      ],
+      "taskMs": 26392,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 25712677352,
+        "peakVramBytes": 13433097419,
+        "peakRamBytes": 12279579933,
+        "offloaded": true,
+        "samples": 27
+      }
+    },
+    {
+      "id": "multi-file-rename-01",
+      "firstToolCallMs": 3796,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 3708,
+          "firstChunkMs": 1338
+        },
+        {
+          "turnMs": 5356,
+          "firstChunkMs": 1295
+        },
+        {
+          "turnMs": 4408,
+          "firstChunkMs": 1205
+        },
+        {
+          "turnMs": 5587,
+          "firstChunkMs": 1211
+        },
+        {
+          "turnMs": 4674,
+          "firstChunkMs": 1222
+        },
+        {
+          "turnMs": 3370,
+          "firstChunkMs": 1200
+        },
+        {
+          "turnMs": 2736,
+          "firstChunkMs": 1146
+        },
+        {
+          "turnMs": 3907,
+          "firstChunkMs": 1149
+        }
+      ],
+      "passed": false,
+      "failures": [
+        "agent: Error-burst guard: 4 consecutive tool errors. Terminating this turn. The session is still open.",
+        "function renamed in source (file_contains src/utils.ts): pattern \"transformPayload\" in utils.ts",
+        "call site updated in service (file_contains src/service.ts): pattern \"transformPayload\" in service.ts",
+        "call site updated in index (file_contains src/index.ts): pattern \"transformPayload\" in index.ts"
+      ],
+      "taskMs": 34540,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 25712677352,
+        "peakVramBytes": 13433097419,
+        "peakRamBytes": 12279579933,
+        "offloaded": true,
+        "samples": 35
+      }
+    },
+    {
+      "id": "multi-file-type-propagation-05",
+      "firstToolCallMs": 2447,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 2352,
+          "firstChunkMs": 1338
+        },
+        {
+          "turnMs": 3028,
+          "firstChunkMs": 1052
+        },
+        {
+          "turnMs": 5347,
+          "firstChunkMs": 1332
+        },
+        {
+          "turnMs": 13628,
+          "firstChunkMs": 1208
+        },
+        {
+          "turnMs": 2905,
+          "firstChunkMs": 1253
+        },
+        {
+          "turnMs": 3812,
+          "firstChunkMs": 1147
+        },
+        {
+          "turnMs": 3400,
+          "firstChunkMs": 1202
+        }
+      ],
+      "passed": false,
+      "failures": [
+        "agent: Error-burst guard: 4 consecutive tool errors. Terminating this turn. The session is still open.",
+        "new return shape in source (file_contains src/d.ts): pattern \"cached\" in d.ts"
+      ],
+      "taskMs": 35094,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 25712677352,
+        "peakVramBytes": 13433097419,
+        "peakRamBytes": 12279579933,
+        "offloaded": true,
+        "samples": 35
+      }
+    },
+    {
+      "id": "refactor-callback-to-async-03",
+      "firstToolCallMs": 2418,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 2331,
+          "firstChunkMs": 1308
+        },
+        {
+          "turnMs": 12456,
+          "firstChunkMs": 1326
+        },
+        {
+          "turnMs": 23942,
+          "firstChunkMs": 1185
+        }
+      ],
+      "passed": false,
+      "failures": [
+        "agent: The model reached the reply limit of 1024 tokens before finishing, so this incomplete reply and any tool calls in it were not accepted. Raise the reply-token limit (reasoning models spend part of it thinking) or use a shorter task, then retry.",
+        "async/await introduced (file_contains src/reader.ts): pattern \"await\" in reader.ts",
+        "most callback parameters removed (<=2 remaining) (output_contains grep -c \"callback\" src/reader.ts || true): command exit=0"
+      ],
+      "taskMs": 39176,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 25712677352,
+        "peakVramBytes": 13433097419,
+        "peakRamBytes": 12279579933,
+        "offloaded": true,
+        "samples": 39
+      }
+    },
+    {
+      "id": "refactor-class-to-module-02",
+      "firstToolCallMs": 2724,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 2628,
+          "firstChunkMs": 1354
+        },
+        {
+          "turnMs": 10725,
+          "firstChunkMs": 1266
+        },
+        {
+          "turnMs": 6475,
+          "firstChunkMs": 1254
+        },
+        {
+          "turnMs": 8770,
+          "firstChunkMs": 1269
+        },
+        {
+          "turnMs": 3027,
+          "firstChunkMs": 1234
+        },
+        {
+          "turnMs": 8104,
+          "firstChunkMs": 1196
+        },
+        {
+          "turnMs": 4175,
+          "firstChunkMs": 1265
+        },
+        {
+          "turnMs": 2987,
+          "firstChunkMs": 1188
+        },
+        {
+          "turnMs": 4158,
+          "firstChunkMs": 1119
+        }
+      ],
+      "passed": false,
+      "failures": [
+        "agent: Error-burst guard: 4 consecutive tool errors. Terminating this turn. The session is still open.",
+        "methods now exported as functions (file_contains src/logger.ts): pattern \"export function\" in logger.ts",
+        "class declaration removed (output_contains grep -c \"class Logger\" src/logger.ts || true): command exit=0"
+      ],
+      "taskMs": 51873,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 25712677352,
+        "peakVramBytes": 13433097419,
+        "peakRamBytes": 12279579933,
+        "offloaded": true,
+        "samples": 52
+      }
+    },
+    {
+      "id": "refactor-deduplicate-04",
+      "firstToolCallMs": 3260,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 3162,
+          "firstChunkMs": 1326
+        },
+        {
+          "turnMs": 6979,
+          "firstChunkMs": 1495
+        },
+        {
+          "turnMs": 4440,
+          "firstChunkMs": 1257
+        },
+        {
+          "turnMs": 11008,
+          "firstChunkMs": 1210
+        },
+        {
+          "turnMs": 2879,
+          "firstChunkMs": 1257
+        },
+        {
+          "turnMs": 4426,
+          "firstChunkMs": 1055
+        },
+        {
+          "turnMs": 13822,
+          "firstChunkMs": 1212
+        },
+        {
+          "turnMs": 8016,
+          "firstChunkMs": 1180
+        },
+        {
+          "turnMs": 4183,
+          "firstChunkMs": 1224
+        }
+      ],
+      "passed": false,
+      "failures": [
+        "agent: Error-burst guard: 4 consecutive tool errors. Terminating this turn. The session is still open.",
+        "shared module created (file_exists src/normalize.ts): path C:\\Users\\bdour\\AppData\\Local\\Temp\\golden-refactor-deduplicate-04-1uvhWJ\\src\\normalize.ts",
+        "a.ts imports normalize (file_contains src/a.ts): pattern \"normalize\" in a.ts",
+        "b.ts imports normalize (file_contains src/b.ts): pattern \"normalize\" in b.ts",
+        "c.ts imports normalize (file_contains src/c.ts): pattern \"normalize\" in c.ts"
+      ],
+      "taskMs": 59643,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 25712677352,
+        "peakVramBytes": 13433097419,
+        "peakRamBytes": 12279579933,
+        "offloaded": true,
+        "samples": 60
+      }
+    },
+    {
+      "id": "refactor-extract-function-01",
+      "firstToolCallMs": 2365,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 2280,
+          "firstChunkMs": 1323
+        },
+        {
+          "turnMs": 25217,
+          "firstChunkMs": 1270
+        }
+      ],
+      "passed": false,
+      "failures": [
+        "agent: The model reached the reply limit of 1024 tokens before finishing, so this incomplete reply and any tool calls in it were not accepted. Raise the reply-token limit (reasoning models spend part of it thinking) or use a shorter task, then retry.",
+        "new function extracted (file_contains src/report.ts): pattern \"function formatHeader\" in report.ts",
+        "new function is called (file_contains src/report.ts): pattern \"formatHeader\\\\(\" in report.ts"
+      ],
+      "taskMs": 27669,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 25712677352,
+        "peakVramBytes": 13433097419,
+        "peakRamBytes": 12279579933,
+        "offloaded": true,
+        "samples": 28
+      }
+    },
+    {
+      "id": "refactor-rename-pattern-05",
+      "firstToolCallMs": 3720,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 3635,
+          "firstChunkMs": 1351
+        },
+        {
+          "turnMs": 20255,
+          "firstChunkMs": 1472
+        },
+        {
+          "turnMs": 2944,
+          "firstChunkMs": 1239
+        },
+        {
+          "turnMs": 5505,
+          "firstChunkMs": 1190
+        },
+        {
+          "turnMs": 6661,
+          "firstChunkMs": 1194
+        }
+      ],
+      "passed": false,
+      "failures": [
+        "agent: Error-burst guard: 4 consecutive tool errors. Terminating this turn. The session is still open."
+      ],
+      "taskMs": 39573,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 25712677352,
+        "peakVramBytes": 13433097419,
+        "peakRamBytes": 12279579933,
+        "offloaded": true,
+        "samples": 40
+      }
+    },
+    {
+      "id": "review-code-quality-04",
+      "firstToolCallMs": 2317,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 2219,
+          "firstChunkMs": 1317
+        },
+        {
+          "turnMs": 23920,
+          "firstChunkMs": 1320
+        }
+      ],
+      "passed": false,
+      "failures": [
+        "agent: The model reached the reply limit of 1024 tokens before finishing, so this incomplete reply and any tool calls in it were not accepted. Raise the reply-token limit (reasoning models spend part of it thinking) or use a shorter task, then retry.",
+        "named constants extracted (file_contains src/process.ts): pattern \"(const [A-Z_]+ = |const [A-Z_]+[A-Z_0-9]* = )\" in process.ts",
+        "at least two functions declared (split accomplished) (output_contains grep -c \"function \" src/process.ts || true): command exit=0"
+      ],
+      "taskMs": 26453,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 25712677352,
+        "peakVramBytes": 13433097419,
+        "peakRamBytes": 12279579933,
+        "offloaded": true,
+        "samples": 27
+      }
+    },
+    {
+      "id": "review-error-handling-03",
+      "firstToolCallMs": 2418,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 2330,
+          "firstChunkMs": 1340
+        },
+        {
+          "turnMs": 23279,
+          "firstChunkMs": 1241
+        },
+        {
+          "turnMs": 4896,
+          "firstChunkMs": 1322
+        },
+        {
+          "turnMs": 9377,
+          "firstChunkMs": 1257
+        },
+        {
+          "turnMs": 4521,
+          "firstChunkMs": 1140
+        },
+        {
+          "turnMs": 3306,
+          "firstChunkMs": 1130
+        },
+        {
+          "turnMs": 9111,
+          "firstChunkMs": 1248
+        },
+        {
+          "turnMs": 7416,
+          "firstChunkMs": 1310
+        },
+        {
+          "turnMs": 10090,
+          "firstChunkMs": 1337
+        },
+        {
+          "turnMs": 4655,
+          "firstChunkMs": 1314
+        },
+        {
+          "turnMs": 8801,
+          "firstChunkMs": 1260
+        },
+        {
+          "turnMs": 2892,
+          "firstChunkMs": 1136
+        },
+        {
+          "turnMs": 2388,
+          "firstChunkMs": 1157
+        },
+        {
+          "turnMs": 6642,
+          "firstChunkMs": 1106
+        }
+      ],
+      "passed": false,
+      "failures": [
+        "try/catch introduced (file_contains src/pipeline.ts): pattern \"try|catch|catch \\\\(\" in pipeline.ts",
+        "errors are logged or handled (file_contains src/pipeline.ts): pattern \"(console\\\\.error|logger|return null)\" in pipeline.ts"
+      ],
+      "taskMs": 100774,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 25712677352,
+        "peakVramBytes": 13433097419,
+        "peakRamBytes": 12279579933,
+        "offloaded": true,
+        "samples": 101
+      }
+    },
+    {
+      "id": "review-performance-02",
+      "firstToolCallMs": 2496,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 2408,
+          "firstChunkMs": 1444
+        },
+        {
+          "turnMs": 17797,
+          "firstChunkMs": 1230
+        },
+        {
+          "turnMs": 6099,
+          "firstChunkMs": 1345
+        },
+        {
+          "turnMs": 6674,
+          "firstChunkMs": 1252
+        },
+        {
+          "turnMs": 9753,
+          "firstChunkMs": 1243
+        }
+      ],
+      "passed": false,
+      "failures": [
+        "agent: Error-burst guard: 4 consecutive tool errors. Terminating this turn. The session is still open.",
+        "Set or Map used (file_contains src/dedupe.ts): pattern \"(Set|Map)\" in dedupe.ts"
+      ],
+      "taskMs": 43353,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 25712677352,
+        "peakVramBytes": 13433097419,
+        "peakRamBytes": 12279579933,
+        "offloaded": true,
+        "samples": 43
+      }
+    },
+    {
+      "id": "review-security-vuln-01",
+      "firstToolCallMs": 2444,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 2358,
+          "firstChunkMs": 1374
+        },
+        {
+          "turnMs": 7779,
+          "firstChunkMs": 1242
+        },
+        {
+          "turnMs": 4650,
+          "firstChunkMs": 1221
+        },
+        {
+          "turnMs": 10475,
+          "firstChunkMs": 1256
+        },
+        {
+          "turnMs": 12667,
+          "firstChunkMs": 1279
+        },
+        {
+          "turnMs": 9675,
+          "firstChunkMs": 1256
+        },
+        {
+          "turnMs": 7858,
+          "firstChunkMs": 1341
+        },
+        {
+          "turnMs": 2746,
+          "firstChunkMs": 1231
+        },
+        {
+          "turnMs": 15025,
+          "firstChunkMs": 1245
+        },
+        {
+          "turnMs": 5108,
+          "firstChunkMs": 1271
+        },
+        {
+          "turnMs": 2886,
+          "firstChunkMs": 1141
+        },
+        {
+          "turnMs": 8971,
+          "firstChunkMs": 1121
+        }
+      ],
+      "passed": false,
+      "failures": [
+        "agent: Error-burst guard: 4 consecutive tool errors. Terminating this turn. The session is still open.",
+        "no raw string concatenation in queries (output_contains grep -c \"'\\\" + \" src/db.ts || true): command exit=2"
+      ],
+      "taskMs": 91255,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 25712677352,
+        "peakVramBytes": 13433097419,
+        "peakRamBytes": 12279579933,
+        "offloaded": true,
+        "samples": 91
+      }
+    },
+    {
+      "id": "testgen-edge-cases-02",
+      "firstToolCallMs": 2887,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 2801,
+          "firstChunkMs": 1418
+        },
+        {
+          "turnMs": 8665,
+          "firstChunkMs": 1263
+        },
+        {
+          "turnMs": 2368,
+          "firstChunkMs": 1392
+        },
+        {
+          "turnMs": 6736,
+          "firstChunkMs": 1214
+        },
+        {
+          "turnMs": 5013,
+          "firstChunkMs": 1334
+        },
+        {
+          "turnMs": 4717,
+          "firstChunkMs": 1162
+        },
+        {
+          "turnMs": 2642,
+          "firstChunkMs": 1154
+        },
+        {
+          "turnMs": 8944,
+          "firstChunkMs": 1213
+        },
+        {
+          "turnMs": 7283,
+          "firstChunkMs": 1323
+        },
+        {
+          "turnMs": 7142,
+          "firstChunkMs": 1300
+        },
+        {
+          "turnMs": 4695,
+          "firstChunkMs": 1322
+        }
+      ],
+      "passed": false,
+      "failures": [
+        "agent: Error-burst guard: 4 consecutive tool errors. Terminating this turn. The session is still open.",
+        "empty-string case covered (file_contains tests/strings.test.ts): pattern \"empty|''|\\\"\\\"\" in strings.test.ts",
+        "unicode case covered (file_contains tests/strings.test.ts): pattern \"unicode|\\\\\\\\u|é|ñ\" in strings.test.ts"
+      ],
+      "taskMs": 61911,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 25712677352,
+        "peakVramBytes": 13433097419,
+        "peakRamBytes": 12279579933,
+        "offloaded": true,
+        "samples": 62
+      }
+    },
+    {
+      "id": "testgen-error-handling-05",
+      "firstToolCallMs": 2521,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 2439,
+          "firstChunkMs": 1423
+        },
+        {
+          "turnMs": 20118,
+          "firstChunkMs": 1299
+        },
+        {
+          "turnMs": 3638,
+          "firstChunkMs": 2486
+        },
+        {
+          "turnMs": 2517,
+          "firstChunkMs": 1071
+        },
+        {
+          "turnMs": 2522,
+          "firstChunkMs": 1154
+        },
+        {
+          "turnMs": 15666,
+          "firstChunkMs": 1105
+        },
+        {
+          "turnMs": 17187,
+          "firstChunkMs": 2427
+        }
+      ],
+      "passed": false,
+      "failures": [
+        "agent: Error-burst guard: 4 consecutive tool errors. Terminating this turn. The session is still open.",
+        "test file exists (file_exists tests/validator.test.ts): path C:\\Users\\bdour\\AppData\\Local\\Temp\\golden-testgen-error-handling-05-T3SPJ5\\tests\\validator.test.ts",
+        "error branches exercised (file_contains tests/validator.test.ts): file missing: C:\\Users\\bdour\\AppData\\Local\\Temp\\golden-testgen-error-handling-05-T3SPJ5\\tests\\validator.test.ts"
+      ],
+      "taskMs": 64597,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 25712677352,
+        "peakVramBytes": 13433097419,
+        "peakRamBytes": 12279579933,
+        "offloaded": true,
+        "samples": 65
+      }
+    },
+    {
+      "id": "testgen-integration-api-04",
+      "firstToolCallMs": 2456,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 2333,
+          "firstChunkMs": 1428
+        },
+        {
+          "turnMs": 18382,
+          "firstChunkMs": 1245
+        },
+        {
+          "turnMs": 4400,
+          "firstChunkMs": 2421
+        },
+        {
+          "turnMs": 2218,
+          "firstChunkMs": 1072
+        },
+        {
+          "turnMs": 2092,
+          "firstChunkMs": 1149
+        },
+        {
+          "turnMs": 2613,
+          "firstChunkMs": 1048
+        },
+        {
+          "turnMs": 1891,
+          "firstChunkMs": 1128
+        },
+        {
+          "turnMs": 2169,
+          "firstChunkMs": 1138
+        },
+        {
+          "turnMs": 4790,
+          "firstChunkMs": 1113
+        }
+      ],
+      "passed": false,
+      "failures": [
+        "agent: Error-burst guard: 4 consecutive tool errors. Terminating this turn. The session is still open.",
+        "integration test file exists (file_exists tests/api.integration.test.ts): path C:\\Users\\bdour\\AppData\\Local\\Temp\\golden-testgen-integration-api-04-awtQR5\\tests\\api.integration.test.ts",
+        "handler exercised (file_contains tests/api.integration.test.ts): file missing: C:\\Users\\bdour\\AppData\\Local\\Temp\\golden-testgen-integration-api-04-awtQR5\\tests\\api.integration.test.ts"
+      ],
+      "taskMs": 41617,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 25712677352,
+        "peakVramBytes": 13433097419,
+        "peakRamBytes": 12279579933,
+        "offloaded": true,
+        "samples": 42
+      }
+    },
+    {
+      "id": "testgen-mock-dependency-03",
+      "firstToolCallMs": 2370,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 2278,
+          "firstChunkMs": 1308
+        },
+        {
+          "turnMs": 5004,
+          "firstChunkMs": 1240
+        },
+        {
+          "turnMs": 1816,
+          "firstChunkMs": 1084
+        },
+        {
+          "turnMs": 4712,
+          "firstChunkMs": 1006
+        },
+        {
+          "turnMs": 6224,
+          "firstChunkMs": 1204
+        },
+        {
+          "turnMs": 2306,
+          "firstChunkMs": 1226
+        },
+        {
+          "turnMs": 2272,
+          "firstChunkMs": 1158
+        },
+        {
+          "turnMs": 2040,
+          "firstChunkMs": 1131
+        }
+      ],
+      "passed": false,
+      "failures": [
+        "agent: Error-burst guard: 4 consecutive tool errors. Terminating this turn. The session is still open.",
+        "test file exists (file_exists tests/weather.test.ts): path C:\\Users\\bdour\\AppData\\Local\\Temp\\golden-testgen-mock-dependency-03-evCOcz\\tests\\weather.test.ts",
+        "mock or fake used (file_contains tests/weather.test.ts): file missing: C:\\Users\\bdour\\AppData\\Local\\Temp\\golden-testgen-mock-dependency-03-evCOcz\\tests\\weather.test.ts"
+      ],
+      "taskMs": 27277,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 25712677352,
+        "peakVramBytes": 13433097419,
+        "peakRamBytes": 12279579933,
+        "offloaded": true,
+        "samples": 28
+      }
+    },
+    {
+      "id": "testgen-unit-function-01",
+      "firstToolCallMs": 2294,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 2205,
+          "firstChunkMs": 1338
+        },
+        {
+          "turnMs": 8729,
+          "firstChunkMs": 1200
+        },
+        {
+          "turnMs": 2391,
+          "firstChunkMs": 1306
+        },
+        {
+          "turnMs": 2434,
+          "firstChunkMs": 1064
+        },
+        {
+          "turnMs": 2598,
+          "firstChunkMs": 1146
+        },
+        {
+          "turnMs": 10609,
+          "firstChunkMs": 1123
+        },
+        {
+          "turnMs": 3137,
+          "firstChunkMs": 1331
+        }
+      ],
+      "passed": false,
+      "failures": [
+        "agent: Error-burst guard: 4 consecutive tool errors. Terminating this turn. The session is still open.",
+        "test file exists (file_exists tests/math.test.ts): path C:\\Users\\bdour\\AppData\\Local\\Temp\\golden-testgen-unit-function-01-37VSZw\\tests\\math.test.ts",
+        "tests cover add (file_contains tests/math.test.ts): file missing: C:\\Users\\bdour\\AppData\\Local\\Temp\\golden-testgen-unit-function-01-37VSZw\\tests\\math.test.ts",
+        "tests cover divide (file_contains tests/math.test.ts): file missing: C:\\Users\\bdour\\AppData\\Local\\Temp\\golden-testgen-unit-function-01-37VSZw\\tests\\math.test.ts"
+      ],
+      "taskMs": 32648,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 25712677352,
+        "peakVramBytes": 13433097419,
+        "peakRamBytes": 12279579933,
+        "offloaded": true,
+        "samples": 33
+      }
+    }
+  ]
+}

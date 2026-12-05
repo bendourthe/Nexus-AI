@@ -236,6 +236,21 @@ export function turnUsageFromCollected(
   };
 }
 
+/**
+ * v2.17.0 T062 (DF-125): where the reasoning / output split came from. The
+ * provider total is exact; when the provider did not separate reasoning, the
+ * split above is a text proportion and must be shown as an estimate.
+ * Nothing is returned when there is no split to describe.
+ */
+export function reasoningSplitOf(
+  usage: CollectedUsage,
+  thinkingText = "",
+): { reasoningSplit?: "provider" | "inferred" } {
+  if (!usage.reported) return {};
+  if (usage.reasoningTokens !== null) return { reasoningSplit: "provider" };
+  return thinkingText.trim() ? { reasoningSplit: "inferred" } : {};
+}
+
 export function doneUsageFields(usage: ReturnType<typeof turnUsageFromCollected>): {
   inputTokens?: number | null;
   reasoningTokens?: number | null;

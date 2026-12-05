@@ -5,7 +5,8 @@ import * as path from "node:path";
 
 import { TuningJobStore } from "../../../../core/tuning/jobStore.js";
 import { decideEvalGate } from "../../../../core/tuning/evalGate.js";
-import { runTuningJob, stubTrainer } from "../../../../core/tuning/orchestrator.js";
+import { runTuningJob } from "../../../../core/tuning/orchestrator.js";
+import { controlTrainer as stubTrainer } from "../../../fixtures/tuningTrainer.js";
 import { recipeForVram } from "../../../../core/tuning/recipes.js";
 
 describe("TuningJobStore", () => {

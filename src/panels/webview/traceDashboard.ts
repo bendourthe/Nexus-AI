@@ -14,7 +14,7 @@ export function getTraceDashboardHtml(
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy"
     content="default-src 'none'; style-src ${cspSource} 'nonce-${nonce}'; script-src 'nonce-${nonce}'; img-src 'none'; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script';" />
-  <title>Nexus Code Traces</title>
+  <title>Nexus AI Studio Traces</title>
   <style nonce="${nonce}">
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -243,6 +243,14 @@ export function getTraceDashboardHtml(
     (function() {
       'use strict';
       const vscode = acquireVsCodeApi();
+      // v2.17.0 T138 (DF-289): the CSP requires Trusted Types, so plain innerHTML
+      // writes throw. The markup below escapes every value before it reaches here.
+      const htmlPolicy = window.trustedTypes && window.trustedTypes.createPolicy
+        ? window.trustedTypes.createPolicy('nexus-traces', { createHTML: (html) => html })
+        : null;
+      function setHtml(el, html) {
+        el.innerHTML = htmlPolicy ? htmlPolicy.createHTML(html) : html;
+      }
       const escapeHtml = window.__gemmaWebviewHelpers.escapeHtml;
       const escapeAttr = window.__gemmaWebviewHelpers.escapeAttr;
       const contentEl = document.getElementById('content');
@@ -317,17 +325,17 @@ export function getTraceDashboardHtml(
 
       function renderTraceList(traces) {
         if (traces.length === 0) {
-          contentEl.innerHTML = '<div id="empty-state">No traces recorded yet.</div>';
+          setHtml(contentEl, '<div id="empty-state">No traces recorded yet.</div>');
           return;
         }
-        contentEl.innerHTML = traces.map(t =>
+        setHtml(contentEl, traces.map(t =>
           '<div class="trace-item" data-id="' + escapeAttr(t.traceId) + '">' +
             '<span class="trace-date">' + escapeHtml(formatDate(t.startTime)) + '</span>' +
             '<span class="trace-duration">' + escapeHtml(formatDuration(t.durationMs)) + '</span>' +
             '<span class="trace-spans">' + escapeHtml(String(t.spanCount)) + ' spans</span>' +
             '<span class="trace-status ' + escapeAttr(t.status) + '">' + escapeHtml(String(t.status).toUpperCase()) + '</span>' +
           '</div>'
-        ).join('');
+        ).join(''));
 
         contentEl.querySelectorAll('.trace-item').forEach(el => {
           el.addEventListener('click', () => {
@@ -341,7 +349,7 @@ export function getTraceDashboardHtml(
 
       function renderWaterfall(spans) {
         if (spans.length === 0) {
-          waterfallEl.innerHTML = '<div id="empty-state">No spans in this trace.</div>';
+          setHtml(waterfallEl, '<div id="empty-state">No spans in this trace.</div>');
           return;
         }
 
@@ -349,7 +357,7 @@ export function getTraceDashboardHtml(
         const traceEnd = Math.max(...spans.map(s => s.endTime || s.startTime));
         const totalDuration = Math.max(traceEnd - traceStart, 1);
 
-        waterfallEl.innerHTML = spans.map(s => {
+        setHtml(waterfallEl, spans.map(s => {
           const left = ((s.startTime - traceStart) / totalDuration * 100).toFixed(1);
           const width = Math.max(((s.durationMs || 1) / totalDuration * 100), 0.5).toFixed(1);
           // Phase 4 (A2): indent the label by nesting depth so the run tree
@@ -366,7 +374,7 @@ export function getTraceDashboardHtml(
             '</div>' +
             '<span class="span-duration">' + escapeHtml(formatDuration(s.durationMs)) + '</span>' +
           '</div>';
-        }).join('');
+        }).join(''));
 
         waterfallEl.querySelectorAll('.span-row').forEach(el => {
           el.addEventListener('click', () => {
@@ -399,7 +407,7 @@ export function getTraceDashboardHtml(
             html += '<div class="detail-row"><span class="detail-key">' + escapeHtml(ev.name) + '</span><span class="detail-val">' + formatDate(ev.timestamp) + '</span></div>';
           }
         }
-        spanDetailEl.innerHTML = html;
+        setHtml(spanDetailEl, html);
         spanDetailEl.style.display = '';
       }
 
@@ -413,7 +421,7 @@ export function getTraceDashboardHtml(
       function renderCachePanels(payload) {
         if (!payload) {
           cachePanelsEl.style.display = 'none';
-          cachePanelsEl.innerHTML = '';
+          cachePanelsEl.replaceChildren();
           return;
         }
         const tool = payload.toolOutputCache || { entries: 0, hits: 0, misses: 0, bytes: 0, topByHits: [] };
@@ -462,7 +470,7 @@ export function getTraceDashboardHtml(
         }
         html += '</div>';
 
-        cachePanelsEl.innerHTML = html;
+        setHtml(cachePanelsEl, html);
         cachePanelsEl.style.display = '';
       }
 

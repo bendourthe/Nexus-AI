@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-11-02T22:56:07.436171+00:00",
+  "sourceHead": "68e540b56d76543ed2b23a2a0f6f9e5a861ac316",
+  "status": "preimplementation baseline; defects reproduced; no requirement closed",
+  "testBaseline": {
+    "files": 5,
+    "passed": 61,
+    "failed": 0,
+    "cases": [
+      {
+        "label": "runtime-baseline",
+        "exitCode": 0,
+        "summary": [
+          "Test Files  2 passed (2)",
+          "Tests  32 passed (32)",
+          "Duration  2.31s (transform 604ms, setup 157ms, import 853ms, tests 183ms, environment 0ms)"
+        ],
+        "rawReceiptSha256": "b5a276a4ac0db87b978d5f1d359e320d37be5a78306ab835ab2c8cba50bd2e68"
+      },
+      {
+        "label": "sidecar-baseline",
+        "exitCode": 0,
+        "summary": [
+          "Test Files  3 passed (3)",
+          "Tests  29 passed (29)",
+          "Duration  20.68s (transform 1.20s, setup 1.93s, import 2.46s, tests 278ms, environment 14.63s)"
+        ],
+        "rawReceiptSha256": "ea748e927c9fef003381c63509645f3a78b69e4d5c79575cf5b9ca6caf5dab8e"
+      }
+    ],
+    "limitation": "Existing guard test explicitly expects an allowed CONFIRM action without a host callback. Green baseline is not proof of the required safe behavior."
+  },
+  "boundaryReproductions": [
+    {
+      "requirement": "BG-11",
+      "scope": "BG11 direct guard defect reproduced; default UI approval flow remains unqualified",
+      "sourceHead": "68e540b56d76543ed2b23a2a0f6f9e5a861ac316",
+      "sourceSha256": "d739870935633d0f5ab743508946f53e48f1f7a5f244337a8641c0dde600f9fe",
+      "executableSha256": "c36e6c335a3d97cca23d72df1d62548d750e3151dd1e9af2a72b0b3f30b81ae5",
+      "expectedRedExit": 1,
+      "observedExit": 1,
+      "result": {
+        "boundary": "actual exported compiled guard; no tool executed",
+        "observations": [
+          {
+            "tool": "read_file",
+            "expectedAllowed": true,
+            "actualAllowed": true,
+            "reason": null
+          },
+          {
+            "tool": "write_file",
+            "expectedAllowed": false,
+            "actualAllowed": true,
+            "reason": null
+          },
+          {
+            "tool": "run_terminal",
+            "expectedAllowed": false,
+            "actualAllowed": true,
+            "reason": null
+          },
+          {
+            "tool": "mcp:unknown/action",
+            "expectedAllowed": false,
+            "actualAllowed": true,
+            "reason": null
+          }
+        ]
+      },
+      "rawReceiptSha256": "03c37e16b54736f303c472aeda1f83fba4ee5c824051a5ca1120114fda096f2f",
+      "correction": null
+    },
+    {
+      "requirement": "BG-14",
+      "scope": "direct current-source enrichment behavior only; no real model or full UI path claimed",
+      "sourceHead": "68e540b56d76543ed2b23a2a0f6f9e5a861ac316",
+      "sourceSha256": "9fc1b2b0c1a080fdb8bde94cf64c19461ca98c97af2e48337619c88cb44ce43c",
+      "executableSha256": "22b6e2de32de75428bfc4475eb606cb08b25c7caa268fc89e04b091ebfd8201d",
+      "expectedRedExit": 1,
+      "observedExit": 1,
+      "result": {
+        "boundary": "fresh bundle of actual source enrichment function",
+        "outcome": {
+          "aborted": false,
+          "laterRootPolicyPresent": false
+        },
+        "logs": [
+          "could not read workspace instructions: EISDIR: illegal operation on a directory, read"
+        ],
+        "inferenceRequests": 0,
+        "toolEffects": 0
+      },
+      "rawReceiptSha256": "c4d7caa69762d2ab92e3ca574f5b2913593fd36487e47a815ad3552f09f614b6",
+      "correction": null
+    },
+    {
+      "requirement": "BG-13",
+      "scope": "BG13 current loop defect reproduced with scripted port; actual backend cold/warm qualification pending",
+      "sourceHead": "68e540b56d76543ed2b23a2a0f6f9e5a861ac316",
+      "sourceSha256": "db75f47549501f4d266a898d53649bd1814d10d068856254a282c055593e484e",
+      "executableSha256": "fbb367467fa0e2a11a1732dcd47b2eeb31afacbdab14679dbde1d4176a107d4f",
+      "expectedRedExit": 1,
+      "observedExit": 1,
+      "result": {
+        "boundary": "actual compiled session and scripted LLM counters; no real inference or file/terminal effects",
+        "outcomes": [
+          {
+            "kind": "native-tool",
+            "spyDispatches": 1,
+            "scriptedCalls": 1,
+            "finishReason": "error",
+            "finalText": "",
+            "error": "Context window may have truncated the prompt and no more old tool results can be elided. Start a new session or use a shorter task.",
+            "expected": {
+              "spyDispatches": 0,
+              "finishReason": "error"
+            },
+            "toolCallEvents": 1
+          },
+          {
+            "kind": "final-answer",
+            "spyDispatches": 0,
+            "scriptedCalls": 1,
+            "finishReason": "done",
+            "finalText": "Unverified success",
+            "error": null,
+            "expected": {
+              "spyDispatches": 0,
+              "finishReason": "error"
+            },
+            "toolCallEvents": 0
+          }
+        ]
+      },
+      "rawReceiptSha256": "ba9047d9847eea4759eabb675cbdadf151350651f5167fb7c850d8eff5563358",
+      "correction": "First attempt used invalid gemma4 spelling; corrected to existing gemma4-xml registry value; original failed log retained."
+    }
+  ],
+  "safety": {
+    "actualInferenceRequests": 0,
+    "fileTerminalOrBrowserToolEffects": 0,
+    "toolSpyDispatches": 1,
+    "temporaryFixtures": "Fresh disposable project/home directories; actual user projects/data unchanged."
+  },
+  "limits": [
+    "Scripted token-counter responses establish session ordering behavior, not actual model quality or real backend counters.",
+    "Direct guard reproduction does not qualify default desktop approval UI, replay or cancellation.",
+    "Instruction reproduction invokes a fresh bundle of actual enrichment source, not installed desktop end-to-end.",
+    "BG-12 full native-schema/context/output allocation still requires implementation and cold/warm actual-backend qualification.",
+    "All 388 ledger items remain OPEN."
+  ]
+}

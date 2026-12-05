@@ -14,8 +14,11 @@ import type { Embedder } from "../../../../core/memory/LocalEmbedder.js";
 
 class FakeEmbedder implements Embedder {
   readonly dim = 8;
-  readonly backend = "hash-fallback" as const;
-  async embed(_text: string): Promise<Float32Array> {
+  readonly backend: Embedder["backend"];
+  readonly inputs: string[] = [];
+  constructor(backend: Embedder["backend"] = "configured") { this.backend = backend; }
+  async embed(text: string): Promise<Float32Array> {
+    this.inputs.push(text);
     const v = new Float32Array(this.dim);
     v[0] = 1;
     return v;
@@ -153,6 +156,36 @@ describe("buildCompressionPrompt", () => {
 });
 
 describe("FileCompressor.compressFile", () => {
+  it("embeds every source shard and passes all vectors with one aggregate", async () => {
+    const embedder = new FakeEmbedder(), writer = new RecordingWriter(), source = "abcdefghi ".repeat(1000);
+    const compressor = new FileCompressor({ embedder, writer, ollama: new FakeOllama(['{"summary":"overview","key_facts":[],"code_patterns":[]}']), options: { enabled: true, readFile: async () => source } });
+    expect((await compressor.compressFile("/file.txt", {sessionId:"s",hookKind:"test"})).kind).toBe("compressed");
+    expect(embedder.inputs).toEqual(chunkText(source)); expect(writer.rows).toHaveLength(1);
+    expect(writer.rows[0]?.shards.map(shard => shard.content)).toEqual(chunkText(source));
+    expect(writer.rows[0]?.shards.every(shard => shard.embedding[0] === 1)).toBe(true);
+    expect(writer.rows[0]?.embedding).toBeNull();
+  });
+  it("refuses a sketch backend instead of claiming compression success", async () => {
+    const writer = new RecordingWriter();
+    const compressor = new FileCompressor({ embedder: new FakeEmbedder("hash-fallback"), writer, ollama: new FakeOllama(['{"summary":"overview","key_facts":[],"code_patterns":[]}']), options: { enabled:true,readFile:async()=>"source" } });
+    expect((await compressor.compressFile("/file.txt",{sessionId:"s",hookKind:"test"})).kind).toBe("embedding-failed");expect(writer.rows).toEqual([]);
+  });
+  it("rejects malformed model output without embedding or writing", async () => {
+    const embedder = new FakeEmbedder(), writer = new RecordingWriter();
+    const compressor = new FileCompressor({embedder,writer,ollama:new FakeOllama(["not extraction JSON"]),options:{enabled:true,readFile:async()=>"source"}});
+    expect((await compressor.compressFile("/file.txt",{sessionId:"s",hookKind:"test"})).kind).toBe("invalid-response");expect(embedder.inputs).toEqual([]);expect(writer.rows).toEqual([]);
+  });
+  it("rejects a file exceeding the chunk budget without truncating it", async () => {
+    const writer = new RecordingWriter(), model = new FakeOllama([]);
+    const compressor = new FileCompressor({embedder:new FakeEmbedder(),writer,ollama:model,options:{enabled:true,chunkTokens:1,maxChunks:1,readFile:async()=>"more than one shard"}});
+    expect((await compressor.compressFile("/file.txt",{sessionId:"s",hookKind:"test"})).kind).toBe("too-large");expect(model.invocationCount).toBe(0);expect(writer.rows).toEqual([]);
+  });
+  it.each(["cancel", "disable"])("preserves storage when %s occurs during inference", async action => {
+    const controller = new AbortController(), embedder = new FakeEmbedder(), writer = new RecordingWriter();let enabled=true;
+    const compressor = new FileCompressor({embedder,writer,ollama:{model:"gemma4:e4b",chat:async()=>{if(action==="cancel")controller.abort();else enabled=false;return '{"summary":"overview","key_facts":[],"code_patterns":[]}';}},options:{enabled:true,isEnabled:()=>enabled,readFile:async()=>"source"}});
+    expect((await compressor.compressFile("/file.txt",{sessionId:"s",hookKind:"test"},{signal:controller.signal})).kind).toBe(action==="cancel"?"cancelled":"disabled");expect(embedder.inputs).toEqual([]);expect(writer.rows).toEqual([]);
+  });
+
   it("returns kind=disabled when compression is off (no LLM call)", async () => {
     const ollama = new FakeOllama([]);
     const writer = new RecordingWriter();

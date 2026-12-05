@@ -85,13 +85,14 @@ export interface SandboxSpawnRequest {
   readonly cwd: string;
   readonly env: NodeJS.ProcessEnv;
   readonly signal?: AbortSignal;
+  readonly detached?: boolean;
 }
 
 export interface SandboxBackend {
   readonly id: string;
   probe(): SandboxCapability;
   prepare(policy: SandboxPolicy, enabled: boolean): SandboxPrepared;
-  spawn(prepared: SandboxPrepared, request: SandboxSpawnRequest): ChildProcess;
+  spawn(prepared: SandboxPrepared, request: SandboxSpawnRequest): ChildProcess; // nexus: console-window-ok interface declaration, not a launch
   teardown(prepared: SandboxPrepared): void;
 }
 

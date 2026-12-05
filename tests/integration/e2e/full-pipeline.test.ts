@@ -12,13 +12,13 @@
  */
 
 import { describe, it, expect, vi } from "vitest";
-import { AgentLoop } from "../../../src/tools/AgentLoop.js";
+import { AgentLoop } from "../../../modules/coding/tools/AgentLoop.js";
 import { ConversationManager } from "../../../modules/coding/chat/ConversationManager.js";
-import { ToolRegistry } from "../../../src/tools/ToolRegistry.js";
+import { ToolRegistry } from "../../../modules/coding/tools/ToolRegistry.js";
 import type {
   ToolHandler,
   ToolResult,
-} from "../../../src/tools/types.js";
+} from "../../../modules/coding/tools/types.js";
 import type { ExtensionToWebviewMessage } from "../../../src/panels/messages.js";
 import {
   makeMultiResponseOllamaClient,

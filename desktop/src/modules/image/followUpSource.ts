@@ -12,6 +12,12 @@ export const FOLLOWUP_IMG2IMG_STRENGTH = 0.45;
  * without drifting to a different animal.
  */
 export const RESTYLE_IMG2IMG_STRENGTH = 0.85;
+/**
+ * v2.17.0 T114 (DF-317): a style change ("restyle it as a watercolor
+ * painting"). On the installed SDXL path 0.45 returned the photo and 0.7
+ * returned a clear watercolor of the same puppy, both with a descriptive prompt.
+ */
+export const STYLE_IMG2IMG_STRENGTH = 0.7;
 export const SAM2_MODEL_ID = "sam2:hiera-tiny";
 export const MISSING_RESTYLE_SOURCE_TEXT =
   "No previous image in this session to restyle. Generate or attach an image first.";
@@ -64,6 +70,8 @@ export interface RestyleRequestPlan {
 export function planRestyleRequest(input: {
   readonly restylePrompt: string;
   readonly sourceImage: string | null | undefined;
+  /** DF-317: a style change uses STYLE_IMG2IMG_STRENGTH; a color change keeps the default. */
+  readonly strength?: number;
 }): RestyleRequestPlan | null {
   const source = input.sourceImage?.trim();
   // Fail closed: no source bytes means there is nothing to restyle, and a
@@ -73,7 +81,7 @@ export function planRestyleRequest(input: {
   return {
     mode: "img2img",
     prompt: input.restylePrompt,
-    strength: RESTYLE_IMG2IMG_STRENGTH,
+    strength: input.strength ?? RESTYLE_IMG2IMG_STRENGTH,
     sourceImage: source,
   };
 }

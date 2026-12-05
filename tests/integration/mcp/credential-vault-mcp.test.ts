@@ -9,7 +9,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import * as fs from "fs";
 import * as os from "os";
-import { ToolRegistry } from "../../../src/tools/ToolRegistry.js";
+import { ToolRegistry } from "../../../modules/coding/tools/ToolRegistry.js";
 import { KeychainCredentialVault } from "../../../core/security/CredentialVault.js";
 import { InMemoryKeychainBackend } from "../../../core/security/KeychainBackend.js";
 

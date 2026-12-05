@@ -1,0 +1,265 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-11-02T21:57:16.890263+00:00",
+  "version": "2.16.1",
+  "sourceCommit": "d3505880814cafd7dca9491d843ca29c7776f43b",
+  "sourceTree": "a1af8bc3f5deeb371d1a05990d9f2b7c66d97db6",
+  "annotatedTagObject": "bfc729d72679c8e5936980c67104886bd7ba183c",
+  "releaseUrl": "https://github.com/bendourthe/Nexus-AI/releases/tag/v2.16.1",
+  "publishedAt": "2026-11-02T21:31:14Z",
+  "workflow": {
+    "runId": 41525978062,
+    "url": "https://github.com/bendourthe/Nexus-AI/actions/runs/41525978062",
+    "conclusion": "success",
+    "successfulJobs": 8,
+    "actualCheckoutBindings": [
+      {
+        "name": "Build VSIX (macos)",
+        "jobId": 125555072869,
+        "url": "https://github.com/bendourthe/Nexus-AI/actions/runs/41525978062/job/125555072869",
+        "conclusion": "success",
+        "actualCheckout": "d3505880814cafd7dca9491d843ca29c7776f43b",
+        "logSha256": "04d51c0edb6c849830dd9f8f23349ac50f64847c83c3b270107f86387b01e207"
+      },
+      {
+        "name": "Build VSIX (windows)",
+        "jobId": 125555072886,
+        "url": "https://github.com/bendourthe/Nexus-AI/actions/runs/41525978062/job/125555072886",
+        "conclusion": "success",
+        "actualCheckout": "d3505880814cafd7dca9491d843ca29c7776f43b",
+        "logSha256": "2ed61fdc057b2896304f0cef642056f645b5c62ea609e769c369582530ae6520"
+      },
+      {
+        "name": "Build VSIX (linux)",
+        "jobId": 125555073032,
+        "url": "https://github.com/bendourthe/Nexus-AI/actions/runs/41525978062/job/125555073032",
+        "conclusion": "success",
+        "actualCheckout": "d3505880814cafd7dca9491d843ca29c7776f43b",
+        "logSha256": "63a2d53d15c32f5a4a78b04910e78d2b7d238d88361d78837f1747c663731dd5"
+      },
+      {
+        "name": "Build Windows installer",
+        "jobId": 125561731161,
+        "url": "https://github.com/bendourthe/Nexus-AI/actions/runs/41525978062/job/125561731161",
+        "conclusion": "success",
+        "actualCheckout": "d3505880814cafd7dca9491d843ca29c7776f43b",
+        "logSha256": "a14e784475071150de1af17c9b5211039143898693585126870bfd99f1b51458"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "name": "nexus-coding-2.16.1-darwin-arm64.vsix",
+      "size": 212437942,
+      "sha256": "0c74180a6c757b863fa24335635f257c3e35fa82861a978e0693000fbca40a2d",
+      "githubDigestMatches": true,
+      "checksumMatches": true
+    },
+    {
+      "name": "nexus-coding-2.16.1-linux-x64.vsix",
+      "size": 443632197,
+      "sha256": "2cd9f7a2b1841b0a3a0de34f3c6fbcd0244996b16df236e6b63217e715ab7b8c",
+      "githubDigestMatches": true,
+      "checksumMatches": true
+    },
+    {
+      "name": "nexus-coding-2.16.1-win32-x64.vsix",
+      "size": 216563920,
+      "sha256": "54a143396c1e1753779a71fbd49b581efde803e7920b033a867e93fe1f90295b",
+      "githubDigestMatches": true,
+      "checksumMatches": true
+    },
+    {
+      "name": "NexusSetup.exe",
+      "size": 310958412,
+      "sha256": "8bf9e839408af2de6ef11810865e85b07801e3deefc5f1c829e6b138dbaee4c8",
+      "githubDigestMatches": true,
+      "checksumMatches": true
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "size": 387,
+      "sha256": "5149e571927eb0439eddab3cb8497aabb53c2e52106afe52861ab359703e020d",
+      "githubDigestMatches": true,
+      "checksumMatches": "not applicable: checksum index"
+    }
+  ],
+  "platformPackages": [
+    {
+      "target": "win32-x64",
+      "version": "2.16.1",
+      "main": "./out/src/extension.js",
+      "nativeFormat": "PE x64",
+      "sqliteSha256": "24e2e3ca5a829572239718fbca35b873ba4975655d29c56a93f1880e3775d9b8",
+      "declaredProductionDependenciesPresent": [
+        "@modelcontextprotocol/sdk",
+        "better-sqlite3",
+        "diff",
+        "highlight.js",
+        "isomorphic-dompurify",
+        "marked",
+        "minimatch",
+        "node-html-parser",
+        "tiktoken",
+        "tree-sitter-wasms",
+        "typescript",
+        "web-tree-sitter",
+        "zod"
+      ],
+      "entryCount": 15351,
+      "localExecution": "passed isolated post-download VS Code activation and native SQLite query"
+    },
+    {
+      "target": "linux-x64",
+      "version": "2.16.1",
+      "main": "./out/src/extension.js",
+      "nativeFormat": "ELF x64",
+      "sqliteSha256": "addaad40515979837257d538c3aa76571946582485fdd2f2f16b742d526ea23f",
+      "declaredProductionDependenciesPresent": [
+        "@modelcontextprotocol/sdk",
+        "better-sqlite3",
+        "diff",
+        "highlight.js",
+        "isomorphic-dompurify",
+        "marked",
+        "minimatch",
+        "node-html-parser",
+        "tiktoken",
+        "tree-sitter-wasms",
+        "typescript",
+        "web-tree-sitter",
+        "zod"
+      ],
+      "entryCount": 15352,
+      "localExecution": "not executed on Windows; CI host build and content validation"
+    },
+    {
+      "target": "darwin-arm64",
+      "version": "2.16.1",
+      "main": "./out/src/extension.js",
+      "nativeFormat": "Mach-O arm64",
+      "sqliteSha256": "8ebee14f1679ebbb7a1931fcd27695c270ce65f095a7dd176fc59d82016ccd9c",
+      "declaredProductionDependenciesPresent": [
+        "@modelcontextprotocol/sdk",
+        "better-sqlite3",
+        "diff",
+        "highlight.js",
+        "isomorphic-dompurify",
+        "marked",
+        "minimatch",
+        "node-html-parser",
+        "tiktoken",
+        "tree-sitter-wasms",
+        "typescript",
+        "web-tree-sitter",
+        "zod"
+      ],
+      "entryCount": 15340,
+      "localExecution": "not executed on Windows; CI host build and content validation"
+    }
+  ],
+  "publishedNotesMatchExactSource": true,
+  "windowsInstaller": {
+    "publishedBytesMatchHostedInstalledBytes": true,
+    "receipt": {
+      "nodePathMatchesProvisionedRuntime": true,
+      "installedExeSha256": "2a76f1bf4351b5c532c72b4f85ab2a9b24cc7574ad6dba05a909862bd8def89e",
+      "schema": "nexus-packaged-install/v1",
+      "sourceSha": "d3505880814cafd7dca9491d843ca29c7776f43b",
+      "nodeSha256": "7447c4ece014aa41fb2ff866c993c708e5a8213a00913cc2ac5049ea3ffc230d",
+      "payloadSha256": "156be5095dc308e5e1ea6bda75c132fdb62254c20aa14607bbd9f95c52521d56",
+      "catalogRows": 41,
+      "runId": "41525978062",
+      "stepsDone": [
+        "desktop",
+        "runtime"
+      ],
+      "modelsSelected": 0,
+      "hubCatalog": "present",
+      "status": "pass",
+      "sidecar": "ok",
+      "payloadVersion": "2.16.1",
+      "installerSha256": "8bf9e839408af2de6ef11810865e85b07801e3deefc5f1c829e6b138dbaee4c8",
+      "nodeVersion": "v22.11.0",
+      "version": "2.16.1"
+    },
+    "environment": "fresh GitHub-hosted Windows runner; fresh task-owned desktop/runtime destinations; no models selected"
+  },
+  "windowsVSIX": {
+    "status": "pass",
+    "vscode": "1.134.0",
+    "electron": "42.8.1",
+    "abi": 146,
+    "sqliteQueryResult": 42,
+    "activation": true,
+    "newChatCommandRegistered": true,
+    "exitCode": 0,
+    "durationSeconds": 78.985,
+    "logSha256": "02177ee42e4385684e5f77db2bd4864c5772a6941d88dcc93a4433096f436aed",
+    "observations": [
+      "Editor token-resolution/agent-host and deprecation warnings were observed. An unresponsive interval recovered; the extension-host test exited 0 and required Nexus failure patterns were absent."
+    ]
+  },
+  "packagedHeadlessRuntime": {
+    "status": "pass",
+    "backend": "task-owned loopback Ollama 0.40.13",
+    "model": "lfm2.5:2.6b from the retained private cache",
+    "toolCalls": 1,
+    "llmCalls": 2,
+    "proofFileMatched": true,
+    "durationMs": 18134,
+    "exitCode": 0,
+    "evidenceSha256": "f67e83de17c63d9363aa96da4a295493ffc9d1f5fef3d0147a16db800493e075",
+    "limitation": "One read-only packaged-runtime inference smoke; no quality, enriched-context, full UI, or model-admission claim."
+  },
+  "packagedCLI": {
+    "status": "pass",
+    "cases": [
+      {
+        "case": "help",
+        "exitCode": 0,
+        "expectedExitCode": 0,
+        "durationSeconds": 0.078
+      },
+      {
+        "case": "context",
+        "exitCode": 0,
+        "expectedExitCode": 0,
+        "durationSeconds": 0.109
+      },
+      {
+        "case": "auth",
+        "exitCode": 1,
+        "expectedExitCode": 1,
+        "durationSeconds": 0.109
+      },
+      {
+        "case": "invalid-options",
+        "exitCode": 2,
+        "expectedExitCode": 2,
+        "durationSeconds": 0.079
+      }
+    ],
+    "limitation": "Actual packaged CLI process/HTTP/validation/exit boundaries against a disposable loopback fixture; fixture data is not real application context or local inference proof."
+  },
+  "independentArtifactReview": {
+    "verdict": "accepted; no T011 blocker",
+    "scope": "exact published source, bytes, manifests, installation binding and bounded runtime evidence",
+    "fullApplicationReview": false
+  },
+  "modelQualification": {
+    "verdict": "HOLD",
+    "admittedSlots": 0,
+    "defaultsChanged": false
+  },
+  "limitations": [
+    "Interactive Linux/macOS desktop installation, signing/notarization and other-host GPU qualification are outside the v2.16.1 Windows-host package matrix.",
+    "Package delivery proof does not establish all local-agent, memory/history/Hub or UI requirements.",
+    "All 384 original v2.17 obligations and four newly recorded source gaps remain OPEN; the requested full review follows both releases."
+  ],
+  "testApparatusCorrections": [
+    "The initial content check wrongly expected an Ollama SDK dependency. The corrected check validates all 13 actual declared dependencies; Nexus uses its own HTTP client.",
+    "Windows MAX_PATH interrupted extraction in the long evidence folder. The partial copy was retained, and full extraction passed in a short task-owned directory. No release bytes changed.",
+    "Checkout-log matching accounts for Windows git.exe as well as POSIX git paths; all four actual checkout outputs were inspected."
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-13T03:10:18.705595Z",
+  "task": "T061",
+  "requirements": [
+    "DF-94"
+  ],
+  "supportTier": "internal-compatible",
+  "ownerDecision": "2026-11-12: Durable sidecar folders (Recommended), recorded in v2.17.0-product-decisions.md (Agents Folders)",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "Agents folders persist in <nexusHome>/coding-folders.json beside sessions.json through coding.folders.read/write with a revision check; the desktop adapter imports the window's local folders once and clears them; folder delete still moves sessions up."
+    },
+    "qualification": {
+      "state": "sidecar-process-boundary-observed",
+      "owner": "T061",
+      "laterQualificationOwners": [
+        "T068",
+        "T124",
+        "T131"
+      ]
+    },
+    "originalAcceptance": {
+      "state": "OPEN",
+      "note": "Packaged-app restart with folders, and export carrying folders, remain open; the agentic export category does not include sessions.json today (recorded as a known gap)."
+    }
+  },
+  "contract": {
+    "store": "the same overlay the adapter edits (folders, session membership, user-rename pins); workspace keying comes from the workspace parent folders the adapter builds from each session's workspaceId",
+    "concurrency": "writes name the revision they read; a stale write is refused with an actionable message; writes are serialized and replace the file atomically",
+    "validation": "zod schema in protocol.ts (strict) plus a cycle check before any write",
+    "failure": "if the folder store cannot be read, sessions are still listed under their workspaces without user folders, and folder edits fail with the real error instead of overwriting the store",
+    "deletion": "deleting a folder moves its sessions and subfolders up; coding.session.delete is never called",
+    "wipe": "removing coding-folders.json returns every session to its workspace folder; no session is affected"
+  },
+  "sidecarProcess": {
+    "empty": {
+      "overlay": null,
+      "revision": 0
+    },
+    "firstWrite": {
+      "revision": 1
+    },
+    "staleRefused": "Agents folders changed elsewhere (now at revision 1). Reload the folder list and retry.",
+    "cycleRefused": "folder cycle at a",
+    "malformedRefused": true,
+    "fileBesideSessions": true,
+    "afterRestart": {
+      "revision": 1,
+      "names": [
+        "Work"
+      ],
+      "sessionFolders": {
+        "s-1": "f0"
+      }
+    },
+    "fileRevision": 1
+  },
+  "verification": {
+    "desktop": "coding-folders-durable (one-time import and clear, restart, delete moves sessions up, stale write refused, unreadable store still lists sessions): 4 of 4; codingSessionsAsChatExplorer and CodingPage (fake sidecar now carries the two methods): 51 of 51",
+    "harnessSha256": "dcbe0a35c7708d610506bc3789dc6aa44f0578af4b80bd5a9c2eb4464421738d"
+  },
+  "notProvenHere": [
+    "packaged app restart with folders on screen",
+    "data export of agentic sessions (known gap: the category misses sessions.json)"
+  ],
+  "source": {
+    "baseHead": "e38dadecd35e452eebecbd2c1f68171115fb5771",
+    "files": {
+      "desktop/sidecar/src/coding/folderStore.ts": "c393a7f50f523630230f0fb162f81c301e1954a42c1c863925478d599ea0c44f",
+      "desktop/sidecar/src/protocol.ts": "c9850e20b762ec7dd3de83e35b4524190eea9a064b1a407101308d1bdde58818",
+      "desktop/sidecar/src/handlers.ts": "2b5c435aabadd9ead875bf0155a72d10afe83b66ae4cab9e21bd9ecf4600b851",
+      "desktop/src/shared/explorer/codingSessionsAsChatExplorer.ts": "dbed7f40cbff883ee8ffd462f4d6979c6bf4551ddd42477304fcda1959d24f07",
+      "desktop/tests/coding-folders-durable.test.ts": "9b627077d651d77029a4ec7bedc15a87ac39004cf990da0209c319bf07c17fa1",
+      "docs/releases/v2/v2.17/development/v2.17.0-product-decisions.md": "e49ea65b97675ac695764d693c8ecd1b84f9a9ae41e984b155f42739493ced78"
+    }
+  }
+}

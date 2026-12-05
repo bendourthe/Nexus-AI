@@ -1,0 +1,922 @@
+{
+ "apply": true,
+ "counts": {
+  "current": 120,
+  "pinned": 11,
+  "archived": 39,
+  "manual": 4
+ },
+ "filesChanged": 21,
+ "edits": {
+  "CONTRIBUTING-BEGINNERS.md": [
+   {
+    "old": "src/utils/logger.ts",
+    "new": "modules/coding/utils/logger.ts",
+    "rule": "current"
+   }
+  ],
+  "CONTRIBUTING.md": [
+   {
+    "old": "./src/guardrails",
+    "new": "https://github.com/bendourthe/Nexus-AI/blob/4f51e53d1b5ec0f38159bea362be3cfcdd7b4a11/src/guardrails",
+    "rule": "pinned"
+   },
+   {
+    "old": "./src/llm/OllamaClient.ts",
+    "new": "modules/coding/llm/OllamaClient.ts",
+    "rule": "current"
+   },
+   {
+    "old": "./src/llm/types.ts",
+    "new": "modules/coding/llm/types.ts",
+    "rule": "current"
+   },
+   {
+    "old": "./src/mcp/McpManager.ts",
+    "new": "modules/coding/mcp/McpManager.ts",
+    "rule": "current"
+   },
+   {
+    "old": "./src/observability",
+    "new": "https://github.com/bendourthe/Nexus-AI/blob/4f51e53d1b5ec0f38159bea362be3cfcdd7b4a11/src/observability",
+    "rule": "pinned"
+   },
+   {
+    "old": "./src/runtime/NexusCodingRuntime.ts",
+    "new": "modules/coding/runtime/NexusCodingRuntime.ts",
+    "rule": "current"
+   },
+   {
+    "old": "./src/utils/errors.ts",
+    "new": "modules/coding/utils/errors.ts",
+    "rule": "current"
+   },
+   {
+    "old": "./src/utils/logger.ts",
+    "new": "modules/coding/utils/logger.ts",
+    "rule": "current"
+   }
+  ],
+  "docs/adr/0002-memory-subsystem-layering.md": [
+   {
+    "old": "../../src/config/PromptBudget.ts",
+    "new": "../../modules/coding/config/PromptBudget.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../src/storage/EntityExtractor.ts",
+    "new": "../../modules/coding/storage/EntityExtractor.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../src/storage/EpisodicMemory.ts",
+    "new": "../../modules/coding/storage/EpisodicMemory.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../src/storage/GraphMemory.ts",
+    "new": "../../modules/coding/storage/GraphMemory.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../src/storage/GraphQueryEngine.ts",
+    "new": "../../modules/coding/storage/GraphQueryEngine.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../src/storage/MemoryConsolidator.ts",
+    "new": "../../modules/coding/storage/MemoryConsolidator.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../src/storage/MemoryHealthCheck.ts",
+    "new": "../../modules/coding/storage/MemoryHealthCheck.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../src/storage/MemoryStore.ts",
+    "new": "../../modules/coding/storage/MemoryStore.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../src/storage/MemorySubsystem.ts",
+    "new": "../../modules/coding/storage/MemorySubsystem.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../src/storage/UnifiedMemoryRetriever.ts",
+    "new": "../../modules/coding/storage/UnifiedMemoryRetriever.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../src/storage/WorkingMemory.ts",
+    "new": "../../modules/coding/storage/WorkingMemory.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../src/storage/dbPermissions.ts",
+    "new": "https://github.com/bendourthe/Nexus-AI/blob/bb6b660bf71cf04d8eacf33b506d9a5d5c9ce18f/src/storage/dbPermissions.ts",
+    "rule": "pinned"
+   },
+   {
+    "old": "../v0.3.0/implementation-plan.md",
+    "new": "../archive/v0/v0.3/implementation-plan.md",
+    "rule": "archived"
+   },
+   {
+    "old": "../v0.5.0/architecture.md",
+    "new": "../archive/v0/v0.5/architecture.md",
+    "rule": "archived"
+   },
+   {
+    "old": "../v0.5.0/comparison/comparison-foundry-vault.md",
+    "new": "../archive/v0/v0.5/comparison/comparison-foundry-vault.md",
+    "rule": "archived"
+   },
+   {
+    "old": "../v0.5.0/plans/memory-hygiene.md",
+    "new": "../archive/v0/v0.5/plans/memory-hygiene.md",
+    "rule": "archived"
+   }
+  ],
+  "docs/adr/0003-compaction-strategy-ordering.md": [
+   {
+    "old": "../../src/chat/CompactionStrategy.ts",
+    "new": "../../modules/coding/chat/CompactionStrategy.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../src/chat/ContextCompactor.ts",
+    "new": "../../modules/coding/chat/ContextCompactor.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../src/chat/RegenerateFromSource.ts",
+    "new": "../../modules/coding/chat/RegenerateFromSource.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../v0.3.0/implementation-plan.md",
+    "new": "../archive/v0/v0.3/implementation-plan.md",
+    "rule": "archived"
+   },
+   {
+    "old": "../v0.5.0/plans/implementation-plan.md",
+    "new": "../archive/v0/v0.5/plans/implementation-plan.md",
+    "rule": "archived"
+   }
+  ],
+  "docs/adr/0004-sub-agent-isolation-contract.md": [
+   {
+    "old": "../../src/agents/SpecialistLoader.ts",
+    "new": "../../modules/coding/agents/SpecialistLoader.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../src/agents/SubAgentManager.ts",
+    "new": "../../modules/coding/agents/SubAgentManager.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../src/agents/SubAgentPrompts.ts",
+    "new": "../../modules/coding/agents/SubAgentPrompts.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../src/agents/WorktreeManager.ts",
+    "new": "../../modules/coding/agents/WorktreeManager.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../src/chat/ConversationManager.ts",
+    "new": "../../modules/coding/chat/ConversationManager.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../src/guardrails/PermissionTiers.ts",
+    "new": "../../modules/coding/guardrails/PermissionTiers.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../src/orchestration/PlannerAgent.ts",
+    "new": "../../modules/coding/orchestration/PlannerAgent.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../src/tools/AgentLoop.ts",
+    "new": "../../modules/coding/tools/AgentLoop.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../src/tools/ConfirmationGate.ts",
+    "new": "../../modules/coding/tools/ConfirmationGate.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../src/tools/ToolActivationRules.ts",
+    "new": "../../modules/coding/tools/ToolActivationRules.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../src/tools/ToolCatalog.ts",
+    "new": "../../modules/coding/tools/ToolCatalog.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../v0.2.0/architecture.md",
+    "new": "../archive/v0/v0.2/architecture.md",
+    "rule": "archived"
+   },
+   {
+    "old": "../v0.5.0/plans/implementation-plan.md",
+    "new": "../archive/v0/v0.5/plans/implementation-plan.md",
+    "rule": "archived"
+   },
+   {
+    "old": "../v0.5.0/plans/routa-harness-adoption.md",
+    "new": "../archive/v0/v0.5/plans/routa-harness-adoption.md",
+    "rule": "archived"
+   }
+  ],
+  "docs/adr/0005-tool-permission-tiers.md": [
+   {
+    "old": "../../src/guardrails/ActionClassifier.ts",
+    "new": "../../modules/coding/guardrails/ActionClassifier.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../src/guardrails/PermissionTiers.ts",
+    "new": "../../modules/coding/guardrails/PermissionTiers.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../src/tools/ConfirmationGate.ts",
+    "new": "../../modules/coding/tools/ConfirmationGate.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../src/tools/handlers/terminal.ts",
+    "new": "../../modules/coding/tools/handlers/terminal.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../v0.5.0/plans/routa-harness-adoption.md",
+    "new": "../archive/v0/v0.5/plans/routa-harness-adoption.md",
+    "rule": "archived"
+   }
+  ],
+  "docs/adr/0006-unified-path-guard.md": [
+   {
+    "old": "../../src/tools/handlers/filesystem.ts",
+    "new": "../../modules/coding/tools/handlers/filesystem.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../src/tools/handlers/pathGuard.ts",
+    "new": "../../modules/coding/tools/handlers/pathGuard.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../v0.6.0/plans/v0.6.0-cycle.md",
+    "new": "../archive/v0/v0.6/plans/v0.6.0-cycle.md",
+    "rule": "archived"
+   },
+   {
+    "old": "../v0.6.0/review/penetration-test.md",
+    "new": "../archive/v0/v0.6/review/penetration-test.md",
+    "rule": "archived"
+   }
+  ],
+  "docs/adr/0007-permission-tier-floor.md": [
+   {
+    "old": "../../src/guardrails/PermissionTiers.ts",
+    "new": "../../modules/coding/guardrails/PermissionTiers.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../src/guardrails/PermissionTiers.ts#L49-L75",
+    "new": "../../modules/coding/guardrails/PermissionTiers.ts#L49-L75",
+    "rule": "current"
+   },
+   {
+    "old": "../v0.6.0/plans/v0.6.0-cycle.md",
+    "new": "../archive/v0/v0.6/plans/v0.6.0-cycle.md",
+    "rule": "archived"
+   },
+   {
+    "old": "../v0.6.0/review/penetration-test.md",
+    "new": "../archive/v0/v0.6/review/penetration-test.md",
+    "rule": "archived"
+   }
+  ],
+  "docs/adr/0008-panel-decomposition.md": [
+   {
+    "old": "../../src/panels/GemmaCodePanel.ts",
+    "new": "https://github.com/bendourthe/Nexus-AI/blob/3ef9b4b3eb7615a310c74f087fa4f404bb03d83a/src/panels/GemmaCodePanel.ts",
+    "rule": "pinned"
+   },
+   {
+    "old": "../v0.6.0/development/history/2026-05_phase-6-panel-decomposition.md",
+    "new": "../archive/v0/v0.6/development/history/2026-05_phase-6-panel-decomposition.md",
+    "rule": "archived"
+   },
+   {
+    "old": "../v0.6.0/plans/v0.6.0-cycle.md",
+    "new": "../archive/v0/v0.6/plans/v0.6.0-cycle.md",
+    "rule": "archived"
+   }
+  ],
+  "docs/adr/0009-predictive-cache-decision.md": [
+   {
+    "old": "../../src/storage/PredictiveCache.ts",
+    "new": "https://github.com/bendourthe/Nexus-AI/blob/126f417e8c664f490401f6d5fd6e003ff48b4619/src/storage/PredictiveCache.ts",
+    "rule": "pinned"
+   },
+   {
+    "old": "../v0.5.0/architecture.md",
+    "new": "../archive/v0/v0.5/architecture.md",
+    "rule": "archived"
+   },
+   {
+    "old": "../v0.5.0/plans/implementation-plan.md",
+    "new": "../archive/v0/v0.5/plans/implementation-plan.md",
+    "rule": "archived"
+   },
+   {
+    "old": "../v0.6.0/development/history/2026-05_phase-5-doc-code-drift.md",
+    "new": "../archive/v0/v0.6/development/history/2026-05_phase-5-doc-code-drift.md",
+    "rule": "archived"
+   },
+   {
+    "old": "../v0.6.0/plans/v0.6.0-cycle.md",
+    "new": "../archive/v0/v0.6/plans/v0.6.0-cycle.md",
+    "rule": "archived"
+   },
+   {
+    "old": "../v0.6.0/review/codebase-review.md",
+    "new": "../archive/v0/v0.6/review/codebase-review.md",
+    "rule": "archived"
+   },
+   {
+    "old": "../v0.6.0/review/known-gaps.md",
+    "new": "../archive/v0/v0.6/review/known-gaps.md",
+    "rule": "archived"
+   },
+   {
+    "old": "../v0.6.0/review/penetration-test.md",
+    "new": "../archive/v0/v0.6/review/penetration-test.md",
+    "rule": "archived"
+   }
+  ],
+  "docs/adr/0010-threshold-elevation-decision.md": [
+   {
+    "old": "../../src/config/settings.ts",
+    "new": "../../modules/coding/config/settings.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../src/storage/HeuristicEmbedder.ts",
+    "new": "../../modules/coding/storage/HeuristicEmbedder.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../src/storage/ToolOutputCache.ts",
+    "new": "../../modules/coding/storage/ToolOutputCache.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../src/storage/UnifiedMemoryRetriever.ts",
+    "new": "../../modules/coding/storage/UnifiedMemoryRetriever.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../v0.6.0/development/history/2026-05_phase-5-doc-code-drift.md",
+    "new": "../archive/v0/v0.6/development/history/2026-05_phase-5-doc-code-drift.md",
+    "rule": "archived"
+   },
+   {
+    "old": "../v0.6.0/plans/v0.6.0-cycle.md",
+    "new": "../archive/v0/v0.6/plans/v0.6.0-cycle.md",
+    "rule": "archived"
+   },
+   {
+    "old": "../v0.6.0/review/known-gaps.md",
+    "new": "../archive/v0/v0.6/review/known-gaps.md",
+    "rule": "archived"
+   },
+   {
+    "old": "../v0.6.0/review/penetration-test.md",
+    "new": "../archive/v0/v0.6/review/penetration-test.md",
+    "rule": "archived"
+   }
+  ],
+  "docs/adr/0011-ollama-client-injection.md": [
+   {
+    "old": "../../src/panels/GemmaCodePanel.ts",
+    "new": "https://github.com/bendourthe/Nexus-AI/blob/3ef9b4b3eb7615a310c74f087fa4f404bb03d83a/src/panels/GemmaCodePanel.ts",
+    "rule": "pinned"
+   },
+   {
+    "old": "../../src/runtime/GemmaRuntime.ts",
+    "new": "https://github.com/bendourthe/Nexus-AI/blob/3ef9b4b3eb7615a310c74f087fa4f404bb03d83a/src/runtime/GemmaRuntime.ts",
+    "rule": "pinned"
+   },
+   {
+    "old": "../../src/tools/ToolRegistryBuilder.ts",
+    "new": "../../modules/coding/tools/ToolRegistryBuilder.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../tests/unit/panels/GemmaCodePanel.test.ts",
+    "new": "https://github.com/bendourthe/Nexus-AI/blob/3ef9b4b3eb7615a310c74f087fa4f404bb03d83a/tests/unit/panels/GemmaCodePanel.test.ts",
+    "rule": "pinned"
+   },
+   {
+    "old": "../../tests/unit/runtime/GemmaRuntime.test.ts",
+    "new": "https://github.com/bendourthe/Nexus-AI/blob/3ef9b4b3eb7615a310c74f087fa4f404bb03d83a/tests/unit/runtime/GemmaRuntime.test.ts",
+    "rule": "pinned"
+   },
+   {
+    "old": "../v0.7.0/plans/v0.7.0-cycle.md",
+    "new": "../archive/v0/v0.7/plans/v0.7.0-cycle.md",
+    "rule": "archived"
+   }
+  ],
+  "docs/adr/0012-model-callable-compress-tool.md": [
+   {
+    "old": "../v0.7.0/comparison-multi-source.md",
+    "new": "../archive/v0/v0.7/comparison-multi-source.md",
+    "rule": "archived"
+   },
+   {
+    "old": "../v0.7.0/plans/v0.7.0-cycle.md",
+    "new": "../archive/v0/v0.7/plans/v0.7.0-cycle.md",
+    "rule": "archived"
+   }
+  ],
+  "docs/adr/0013-webview-render-protocol.md": [
+   {
+    "old": "../../src/tools/ConfirmationGate.ts",
+    "new": "../../modules/coding/tools/ConfirmationGate.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../src/utils/MarkdownRenderer.ts",
+    "new": "../../modules/coding/utils/MarkdownRenderer.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../v0.7.0/comparison-multi-source.md",
+    "new": "../archive/v0/v0.7/comparison-multi-source.md",
+    "rule": "archived"
+   },
+   {
+    "old": "../v0.7.0/plans/v0.7.0-cycle.md",
+    "new": "../archive/v0/v0.7/plans/v0.7.0-cycle.md",
+    "rule": "archived"
+   }
+  ],
+  "docs/adr/0014-memory-file-architecture.md": [
+   {
+    "old": "../../src/chat/PromptBuilder.ts",
+    "new": "../../modules/coding/chat/PromptBuilder.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../src/storage/MemoryFiles.ts",
+    "new": "../../modules/coding/storage/MemoryFiles.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../v0.7.0/architecture.md",
+    "new": "../archive/v0/v0.7/architecture.md",
+    "rule": "archived"
+   },
+   {
+    "old": "../v0.7.0/comparison-multi-source.md",
+    "new": "../archive/v0/v0.7/comparison-multi-source.md",
+    "rule": "archived"
+   },
+   {
+    "old": "../v0.7.0/known-gaps.md",
+    "new": "../archive/v0/v0.7/known-gaps.md",
+    "rule": "archived"
+   }
+  ],
+  "docs/adr/0015-pass-state-gating.md": [
+   {
+    "old": "../../src/tools/AgentLoop.ts",
+    "new": "../../modules/coding/tools/AgentLoop.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../v0.8.0/plans/v0.8.0-cycle.md",
+    "new": "../archive/v0/v0.8/plans/v0.8.0-cycle.md",
+    "rule": "archived"
+   }
+  ],
+  "docs/adr/0017-golden-runner-disposition.md": [
+   {
+    "old": "../v0.7.0/known-gaps.md",
+    "new": "../archive/v0/v0.7/known-gaps.md",
+    "rule": "archived"
+   },
+   {
+    "old": "../v0.8.0/plans/v0.8.0-cycle.md",
+    "new": "../archive/v0/v0.8/plans/v0.8.0-cycle.md",
+    "rule": "archived"
+   }
+  ],
+  "docs/refactor-playbook.md": [
+   {
+    "old": "../src/agents/SpecialistLoader.ts",
+    "new": "../modules/coding/agents/SpecialistLoader.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../src/agents/SubAgentPrompts.ts",
+    "new": "../modules/coding/agents/SubAgentPrompts.ts",
+    "rule": "current"
+   },
+   {
+    "old": "v0.5.0/test-pyramid.md",
+    "new": "archive/v0/v0.5/test-pyramid.md",
+    "rule": "archived"
+   }
+  ],
+  "docs/releases/v2/v2.17/comparisons/v2.17.0-comparison-deepseek-decision-evals-reylo.md": [
+   {
+    "old": "../../../../../src/storage/ChatHistoryStore.ts",
+    "new": "../../../../../modules/coding/storage/ChatHistoryStore.ts",
+    "rule": "current"
+   }
+  ],
+  "docs/releases/v2/v2.17/known-gaps.md": [
+   {
+    "old": "../../../.claude/agents/hooks-over-prompts-inventory.md",
+    "new": "../../../../.claude/agents/hooks-over-prompts-inventory.md",
+    "rule": "current"
+   },
+   {
+    "old": "../../../AGENTS.md",
+    "new": "../../../../AGENTS.md",
+    "rule": "current"
+   },
+   {
+    "old": "../../../archive/reference/feature-inventory.md",
+    "new": "../../../reference/feature-inventory.md",
+    "rule": "current"
+   },
+   {
+    "old": "../../../archive/reference/model-acceptance.md",
+    "new": "../../../reference/model-acceptance.md",
+    "rule": "current"
+   },
+   {
+    "old": "../../../bin/nexus.mjs",
+    "new": "../../../../bin/nexus.mjs",
+    "rule": "current"
+   },
+   {
+    "old": "../../../core/codegraph/scanner/RepoScanner.ts",
+    "new": "../../../../core/codegraph/scanner/RepoScanner.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../../core/codegraph/scanner/WatchedRepoScanner.ts",
+    "new": "../../../../core/codegraph/scanner/WatchedRepoScanner.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../../core/coding/McpBridge.ts",
+    "new": "../../../../core/coding/McpBridge.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../../core/coding/SettingsBridge.ts",
+    "new": "../../../../core/coding/SettingsBridge.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../../core/coding/SubAgentPolicy.ts",
+    "new": "../../../../core/coding/SubAgentPolicy.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../../core/lifecycle/SessionReflectionHook.ts",
+    "new": "../../../../core/lifecycle/SessionReflectionHook.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../../core/memory/ContradictionResolver.ts",
+    "new": "../../../../core/memory/ContradictionResolver.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../../core/memory/DecaySweep.ts",
+    "new": "../../../../core/memory/DecaySweep.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../../core/memory/LocalEmbedder.ts",
+    "new": "../../../../core/memory/LocalEmbedder.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../../core/memory/MemoryExport.ts",
+    "new": "../../../../core/memory/MemoryExport.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../../core/memory/MemoryHub.ts",
+    "new": "../../../../core/memory/MemoryHub.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../../core/memory/MemorySlashCommands.ts",
+    "new": "../../../../core/memory/MemorySlashCommands.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../../core/skills/SkillsReloader.ts",
+    "new": "../../../../core/skills/SkillsReloader.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../../core/storage/FileWatcher.ts",
+    "new": "../../../../core/storage/FileWatcher.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../../core/storage/NexusIgnore.ts",
+    "new": "../../../../core/storage/NexusIgnore.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../../core/storage/PermissionsDeny.ts",
+    "new": "../../../../core/storage/PermissionsDeny.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../../desktop/sidecar/src/coding/panelData.ts",
+    "new": "../../../../desktop/sidecar/src/coding/panelData.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../../desktop/sidecar/src/protocol.ts",
+    "new": "../../../../desktop/sidecar/src/protocol.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../../desktop/src/components/InteractiveArtifact.tsx",
+    "new": "../../../../desktop/src/components/InteractiveArtifact.tsx",
+    "rule": "current"
+   },
+   {
+    "old": "../../../desktop/src/modules/coding/panels",
+    "new": "../../../../desktop/src/modules/coding/panels",
+    "rule": "current"
+   },
+   {
+    "old": "../../../desktop/src/modules/coding/slashCommands.ts",
+    "new": "../../../../desktop/src/modules/coding/slashCommands.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../../desktop/src/modules/image/ImagePromptForm.tsx",
+    "new": "../../../../desktop/src/modules/image/ImagePromptForm.tsx",
+    "rule": "current"
+   },
+   {
+    "old": "../../../desktop/src/modules/image/ImageStudioPage.tsx",
+    "new": "../../../../desktop/src/modules/image/ImageStudioPage.tsx",
+    "rule": "current"
+   },
+   {
+    "old": "../../../desktop/src/modules/video/VideoLabPage.tsx",
+    "new": "../../../../desktop/src/modules/video/VideoLabPage.tsx",
+    "rule": "current"
+   },
+   {
+    "old": "../../../runtimes/diffusion/pipelines/base.py",
+    "new": "../../../../runtimes/diffusion/pipelines/base.py",
+    "rule": "current"
+   },
+   {
+    "old": "../../../runtimes/diffusion/requirements.txt",
+    "new": "../../../../runtimes/diffusion/requirements.txt",
+    "rule": "current"
+   },
+   {
+    "old": "../../../scripts/dev/rewrite-imports.mjs",
+    "new": "../../../../scripts/dev/rewrite-imports.mjs",
+    "rule": "current"
+   },
+   {
+    "old": "../../../scripts/installer/pyqt/src/nexus_installer/engine/diffusion_venv_provisioner.py",
+    "new": "../../../../scripts/installer/src/nexus_installer/engine/diffusion_venv_provisioner.py",
+    "rule": "current"
+   },
+   {
+    "old": "../../../src/activation/proxy.ts",
+    "new": "../../../../src/activation/proxy.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../../src/agents/SubAgentManager.ts",
+    "new": "../../../../modules/coding/agents/SubAgentManager.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../../tests/integration/coding-pillar/phase-7-token-usage.test.ts",
+    "new": "../../../../tests/integration/coding-pillar/phase-7-token-usage.test.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../../tests/integration/extension-desktop-parity.test.ts",
+    "new": "../../../../tests/integration/extension-desktop-parity.test.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../../tests/integration/memory-consolidation-optin.test.ts",
+    "new": "../../../../tests/integration/memory-consolidation-optin.test.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../../tests/python/diffusion",
+    "new": "../../../../tests/python/diffusion",
+    "rule": "current"
+   },
+   {
+    "old": "../../../tests/python/diffusion/test_pipelines_sana.py",
+    "new": "../../../../tests/python/diffusion/test_pipelines_sana.py",
+    "rule": "current"
+   },
+   {
+    "old": "../../../tests/unit/core/memory/MemoryExport.test.ts",
+    "new": "../../../../tests/unit/core/memory/MemoryExport.test.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../../tests/unit/core/memory/MemorySlashCommands.test.ts",
+    "new": "../../../../tests/unit/core/memory/MemorySlashCommands.test.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../../tests/unit/core/skills/SkillInstaller.test.ts",
+    "new": "../../../../tests/unit/core/skills/SkillInstaller.test.ts",
+    "rule": "current"
+   },
+   {
+    "old": "../../../tests/unit/storage/MemoryStore.provenance.test.ts",
+    "new": "../../../../tests/unit/storage/MemoryStore.provenance.test.ts",
+    "rule": "current"
+   }
+  ],
+  "docs/todos.md": [
+   {
+    "old": "../scripts/installer/build/nsis/nexus-setup.nsi",
+    "new": "https://github.com/bendourthe/Nexus-AI/blob/714ea89816725ab521c9ef013260f52af0cde908/scripts/installer/build/nsis/nexus-setup.nsi",
+    "rule": "pinned"
+   },
+   {
+    "old": "../scripts/installer/pyqt/build/build-linux.sh",
+    "new": "../scripts/installer/build/build-linux.sh",
+    "rule": "current"
+   },
+   {
+    "old": "../scripts/installer/pyqt/build/build-macos.sh",
+    "new": "../scripts/installer/build/build-macos.sh",
+    "rule": "current"
+   },
+   {
+    "old": "../scripts/installer/pyqt/build/build-windows.ps1",
+    "new": "../scripts/installer/build/build-windows.ps1",
+    "rule": "current"
+   },
+   {
+    "old": "../scripts/installer/pyqt/build/nexus-installer.spec",
+    "new": "../scripts/installer/build/nexus-installer.spec",
+    "rule": "current"
+   },
+   {
+    "old": "../scripts/installer/pyqt/build/smoke-windows-exe.ps1",
+    "new": "../scripts/installer/build/smoke-windows-exe.ps1",
+    "rule": "current"
+   },
+   {
+    "old": "../scripts/installer/pyqt/src/nexus_installer/constants.py",
+    "new": "../scripts/installer/src/nexus_installer/constants.py",
+    "rule": "current"
+   },
+   {
+    "old": "../scripts/installer/pyqt/src/nexus_installer/engine/desktop_provisioner.py",
+    "new": "../scripts/installer/src/nexus_installer/engine/desktop_provisioner.py",
+    "rule": "current"
+   },
+   {
+    "old": "../scripts/installer/pyqt/src/nexus_installer/engine/hf_weights_puller.py",
+    "new": "../scripts/installer/src/nexus_installer/engine/hf_weights_puller.py",
+    "rule": "current"
+   },
+   {
+    "old": "../scripts/installer/pyqt/src/nexus_installer/engine/model_router.py",
+    "new": "../scripts/installer/src/nexus_installer/engine/model_router.py",
+    "rule": "current"
+   },
+   {
+    "old": "../scripts/installer/pyqt/src/nexus_installer/installer_state.py",
+    "new": "../scripts/installer/src/nexus_installer/installer_state.py",
+    "rule": "current"
+   },
+   {
+    "old": "../scripts/installer/pyqt/src/nexus_installer/pages/installing.py",
+    "new": "../scripts/installer/src/nexus_installer/pages/installing.py",
+    "rule": "current"
+   },
+   {
+    "old": "../scripts/installer/pyqt/src/nexus_installer/pages/typed_catalog.py",
+    "new": "../scripts/installer/src/nexus_installer/pages/typed_catalog.py",
+    "rule": "current"
+   },
+   {
+    "old": "../scripts/installer/pyqt/src/nexus_installer/pages/welcome.py",
+    "new": "../scripts/installer/src/nexus_installer/pages/welcome.py",
+    "rule": "current"
+   },
+   {
+    "old": "../scripts/installer/pyqt/src/nexus_installer/registry_paths.py",
+    "new": "../scripts/installer/src/nexus_installer/registry_paths.py",
+    "rule": "current"
+   },
+   {
+    "old": "../scripts/installer/pyqt/src/nexus_installer/theme.py",
+    "new": "../scripts/installer/src/nexus_installer/theme.py",
+    "rule": "current"
+   },
+   {
+    "old": "../scripts/installer/pyqt/src/nexus_installer/tier_defaults.py",
+    "new": "../scripts/installer/src/nexus_installer/tier_defaults.py",
+    "rule": "current"
+   },
+   {
+    "old": "../scripts/installer/pyqt/src/nexus_installer/widgets/background.py",
+    "new": "../scripts/installer/src/nexus_installer/widgets/background.py",
+    "rule": "current"
+   },
+   {
+    "old": "../scripts/installer/pyqt/src/nexus_installer/widgets/constellation.py",
+    "new": "../scripts/installer/src/nexus_installer/widgets/constellation.py",
+    "rule": "current"
+   },
+   {
+    "old": "../scripts/installer/pyqt/src/nexus_installer/widgets/float_logo.py",
+    "new": "https://github.com/bendourthe/Nexus-AI/blob/5cbd12a48da1492e263440ed6aef1dcd5edd1101/scripts/installer/pyqt/src/nexus_installer/widgets/float_logo.py",
+    "rule": "pinned"
+   },
+   {
+    "old": "../scripts/installer/pyqt/src/nexus_installer/widgets/header.py",
+    "new": "../scripts/installer/src/nexus_installer/widgets/header.py",
+    "rule": "current"
+   },
+   {
+    "old": "../scripts/installer/pyqt/src/nexus_installer/widgets/phase_group.py",
+    "new": "../scripts/installer/src/nexus_installer/widgets/phase_group.py",
+    "rule": "current"
+   },
+   {
+    "old": "../scripts/installer/pyqt/src/nexus_installer/widgets/step_indicator.py",
+    "new": "../scripts/installer/src/nexus_installer/widgets/step_indicator.py",
+    "rule": "current"
+   },
+   {
+    "old": "../scripts/installer/pyqt/src/nexus_installer/widgets/title_bar.py",
+    "new": "../scripts/installer/src/nexus_installer/widgets/title_bar.py",
+    "rule": "current"
+   },
+   {
+    "old": "../src/tools/ToolRegistry.ts",
+    "new": "../modules/coding/tools/ToolRegistry.ts",
+    "rule": "current"
+   }
+  ]
+ },
+ "manual": [
+  {
+   "source": "docs/releases/v2/v2.17/known-gaps.md",
+   "link": "../../../core/coding"
+  },
+  {
+   "source": "docs/releases/v2/v2.17/known-gaps.md",
+   "link": "../../../core/skills/DevAIHubSyncer.ts"
+  },
+  {
+   "source": "docs/releases/v2/v2.17/known-gaps.md",
+   "link": "../../../src/storage"
+  },
+  {
+   "source": "docs/todos.md",
+   "link": "archive/v0/v0.4/implementation-plan.md"
+  }
+ ]
+}

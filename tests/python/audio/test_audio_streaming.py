@@ -323,3 +323,29 @@ class TestColdPipeline:
         monkeypatch.setattr(engines, "_pcm_segments", segments)
         out = list(engines.iter_speak_segments({"text": "Hi."}, clock=lambda: now[0]))
         assert len(out) == 1
+
+class TestStartedNotice:
+    """v2.17.0 T092: `speak.started` marks the end of the engine load.
+
+    The client arms its per-segment idle bound from this notice, so a cold
+    load is never counted as a silent segment.
+    """
+
+    def test_started_comes_once_after_the_load_and_before_the_first_segment(
+        self, monkeypatch, out, runtime
+    ):
+        loaded = threading.Event()
+
+        def slow_load():
+            time.sleep(0.2)
+            loaded.set()
+
+        fake_segments(monkeypatch, 2)
+        monkeypatch.setattr(engines, "_kokoro_pipeline", slow_load)
+        request(runtime, 1, "speak.stream", {"jobId": "j1", "text": "One. Two."})
+        wait_for(lambda: response(out, 1) is not None)
+        notices = [m for m in out.messages() if m.get("method") in {"speak.started", "speak.segment"}]
+        assert [m["method"] for m in notices] == ["speak.started", "speak.segment", "speak.segment"]
+        assert notices[0]["params"] == {"jobId": "j1"}
+        assert loaded.is_set()
+

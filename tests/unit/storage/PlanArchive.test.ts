@@ -4,7 +4,7 @@ import * as path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { PlanArchive } from "../../../src/storage/PlanArchive.js";
+import { PlanArchive } from "../../../modules/coding/storage/PlanArchive.js";
 
 function tmpRoot(): string {
   return fs.mkdtempSync(path.join(os.tmpdir(), "plan-archive-test-"));
@@ -133,7 +133,7 @@ describe("PlanArchive", () => {
   });
 
   it("wrapDiffRun preserves trailing newlines outside the markers", async () => {
-    const { wrapDiffRun } = await import("../../../src/storage/PlanArchive.js");
+    const { wrapDiffRun } = await import("../../../modules/coding/storage/PlanArchive.js");
     expect(wrapDiffRun("hello\n", "**")).toBe("**hello**\n");
     expect(wrapDiffRun("hello\n\n", "**")).toBe("**hello**\n\n");
     expect(wrapDiffRun("hello", "**")).toBe("**hello**");

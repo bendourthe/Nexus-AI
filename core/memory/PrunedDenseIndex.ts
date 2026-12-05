@@ -58,6 +58,13 @@ export const DEFAULT_BFS_EXPANSION = 4;
  */
 export const HNSW_MIN_NODES = 256;
 
+/**
+ * Largest live-node count `compact()` builds with the quadratic all-pairs scan
+ * when the native HNSW module is unavailable. Above it, compact() throws
+ * instead of running an O(N^2) build that looks like a hang at 100k nodes.
+ */
+export const ALLPAIRS_MAX_NODES = 10_000;
+
 /** Build path taken by the most recent `compact()`. */
 export type CompactBuildMethod = "hnsw" | "allpairs" | "none";
 
@@ -89,6 +96,11 @@ export interface PrunedDenseIndexOptions {
    * and expands their neighbors. Default 4.
    */
   readonly bfsExpansion?: number;
+  /**
+   * Native HNSW loader. Defaults to the optional hnswlib-node module; a loader
+   * returning null models the module as absent.
+   */
+  readonly loadHnsw?: () => unknown;
 }
 
 interface Node {
@@ -108,8 +120,8 @@ export class PrunedDenseIndex {
 
   private readonly _embedder: Embedder;
   private readonly _entryPoints: number;
-  private readonly _bfsExpansion: number;
   private readonly _cacheCap: number;
+  private readonly _loadHnsw: () => unknown;
 
   private _nodes: Node[] = [];
   private _byId = new Map<string, number>();
@@ -130,7 +142,7 @@ export class PrunedDenseIndex {
     this.outDegree = Math.max(2, opts.outDegree ?? DEFAULT_OUT_DEGREE);
     this._cacheCap = Math.max(0, opts.cacheSize ?? DEFAULT_EMBED_CACHE_SIZE);
     this._entryPoints = Math.max(1, opts.entryPoints ?? DEFAULT_ENTRY_POINTS);
-    this._bfsExpansion = Math.max(1, opts.bfsExpansion ?? DEFAULT_BFS_EXPANSION);
+    this._loadHnsw = opts.loadHnsw ?? loadHnsw;
   }
 
   /** Number of live (non-tombstoned) nodes. */
@@ -200,6 +212,17 @@ export class PrunedDenseIndex {
 
   /** Drop tombstones and rebuild the kNN graph. */
   async compact(): Promise<void> {
+    // Choose the build path before any state change or embedding work, so a
+    // refused all-pairs build leaves the index exactly as it was.
+    let liveCount = 0;
+    for (const node of this._nodes) if (!node.tombstoned) liveCount += 1;
+    const hnsw = liveCount > HNSW_MIN_NODES ? this._loadHnsw() ?? null : null;
+    if (!hnsw && liveCount > ALLPAIRS_MAX_NODES) {
+      throw new Error(
+        `PrunedDenseIndex.compact: ${liveCount} nodes exceed the ${ALLPAIRS_MAX_NODES}-node all-pairs limit and the native hnswlib-node module is unavailable. Reinstall dependencies so hnswlib-node builds, or keep the Standard memory tier.`,
+      );
+    }
+
     const live: Node[] = [];
     const map = new Map<string, number>();
     for (const node of this._nodes) {
@@ -235,7 +258,6 @@ export class PrunedDenseIndex {
     // to the all-pairs scan for tiny corpora (<= HNSW_MIN_NODES) or when the
     // hnswlib-node native module is unavailable.
     const adj: Set<number>[] = live.map(() => new Set<number>());
-    const hnsw = live.length > HNSW_MIN_NODES ? loadHnsw() : null;
     if (hnsw) {
       this._buildAdjHnsw(hnsw, vecs, adj);
       this._lastBuild = "hnsw";
@@ -273,7 +295,7 @@ export class PrunedDenseIndex {
     if (this._nodes.length === 0 || limit <= 0) return [];
     const fitted = this._fit(query);
 
-    if (this._dirty) {
+    if (this._dirty || limit >= this.size) {
       return this._linearSearch(fitted, limit);
     }
 

@@ -9,7 +9,15 @@
  *   opens `<think>` inside the prompt, everything is reasoning until the first
  *   `</think>`, and a stream that never closes it has no visible text. Well-
  *   formed `<think>...</think>` blocks are removed for every model. A tag split
- *   across chunks is held back until it is complete.
+ *   across chunks is held back until it is complete. A `</think>` that arrives
+ *   while no reasoning block is open is a stray closer: it is dropped from the
+ *   visible text, so it is never shown or spoken.
+ *
+ *   Nesting is not tracked, on purpose. For `<think>a<think>b</think>c</think>d`
+ *   the first closer ends reasoning, so `c` and `d` are visible and the second
+ *   closer is dropped as stray. Depth tracking would leave a model whose
+ *   template opens reasoning in the prompt, and which also emits its own
+ *   `<think>`, with no visible text at all.
  * - `createSpeakableProjector` turns visible text into complete, speakable
  *   sentences: tool-call spans removed, `redactSecrets` applied to the whole
  *   accumulated buffer before any splitting, fenced code and tables replaced
@@ -70,6 +78,13 @@ export function createReasoningSplitter(options: {
     while (buf.length > 0) {
       const tag = inReasoning ? THINK_CLOSE : THINK_OPEN;
       const at = findTag(buf, tag);
+      // Outside reasoning, a closer that comes before the next opener is stray.
+      const stray = inReasoning ? -1 : findTag(buf, THINK_CLOSE);
+      if (stray >= 0 && (at < 0 || stray < at)) {
+        visible += buf.slice(0, stray);
+        buf = buf.slice(stray + THINK_CLOSE.length);
+        continue;
+      }
       if (at >= 0) {
         if (inReasoning) reasoning += buf.slice(0, at);
         else visible += buf.slice(0, at);
@@ -77,7 +92,9 @@ export function createReasoningSplitter(options: {
         inReasoning = !inReasoning;
         continue;
       }
-      const keep = final ? 0 : partialTagSuffix(buf, tag);
+      const keep = final
+        ? 0
+        : Math.max(partialTagSuffix(buf, tag), inReasoning ? 0 : partialTagSuffix(buf, THINK_CLOSE));
       const body = buf.slice(0, buf.length - keep);
       if (inReasoning) reasoning += body;
       else visible += body;
@@ -250,6 +267,26 @@ function capSentence(sentence: string): string[] {
   return pieces;
 }
 
+/**
+ * v2.17.0 T092 (DF-126): the reply's first clause is spoken on its own, so the
+ * first audio does not wait for the model to finish a long first sentence.
+ * Only the first sentence is split, at its first comma followed by a space,
+ * and only when that clause has at least two words and no markup that could
+ * still change while the sentence is being written. The rule depends on the
+ * sentence text alone, so streaming and final projection split it identically.
+ */
+const LEAD_IN_MARKUP = /[[\]()`*_<>|#~\\]|https?:|www\./i;
+
+/** Linear: it runs on every streamed chunk while the first sentence grows. */
+function splitLeadIn(sentence: string): string[] {
+  const comma = sentence.search(/,\s/);
+  if (comma < 0) return [sentence];
+  const clause = sentence.slice(0, comma + 1);
+  const rest = sentence.slice(comma + 1).trimStart();
+  if (rest.length === 0 || LEAD_IN_MARKUP.test(clause) || !/\S\s+\S/.test(clause)) return [sentence];
+  return [clause, rest];
+}
+
 /** The safe prefix of the accumulated visible text, in raw coordinates. */
 function safePrefix(raw: string): string {
   let limit = raw.length;
@@ -281,6 +318,9 @@ export function speakableSentences(raw: string, final: boolean): string[] {
   // expose a secret the first pass could not match at a word boundary.
   const spoken = redactSecrets(projectInline(projectBlocks(redacted, final)));
   const sentences = splitSentences(spoken);
+  // A lead-in is complete once its comma is followed by more text, even while
+  // the first sentence is still open (then the sentence is the last element).
+  if (sentences.length > 0) sentences.splice(0, 1, ...splitLeadIn(sentences[0]!));
   // In streaming mode the last element is still open: only the complete
   // pieces of an over-long open sentence are spoken yet.
   const done = final ? sentences : sentences.slice(0, -1);

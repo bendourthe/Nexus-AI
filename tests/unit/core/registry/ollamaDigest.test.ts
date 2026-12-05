@@ -18,6 +18,8 @@ import { NexusModelRegistry } from "../../../../core/registry/NexusModelRegistry
 import { lookupAlias, toSidecarRuntime } from "../../../../core/registry/modelAliases.js";
 import {
   OllamaDigestMismatchError,
+  OllamaDigestUnverifiableError,
+  advertisedModelDigest,
   ollamaManifestCandidates,
   ollamaManifestPath,
   pinnedGgufDigest,
@@ -101,6 +103,25 @@ describe("pinned GGUF digest", () => {
   });
 });
 
+describe("advertised model digest (T087, WN-12)", () => {
+  const blob = "a".repeat(64);
+  it.each([
+    [`# Modelfile\nFROM C:\\Users\\me\\.ollama\\models\\blobs\\sha256-${blob}\nTEMPLATE x`, blob],
+    [`FROM /root/.ollama/models/blobs/sha256-${blob.toUpperCase()}\n`, blob],
+    [`FROM /models/blobs/sha256-${blob}\nFROM /models/blobs/sha256-${"b".repeat(64)}`, blob],
+    ["FROM qwen3:8b\n", null],
+    [`TEMPLATE sha256-${blob}\n`, null],
+    [`FROM /blobs/sha256-${blob}ff\n`, null],
+  ])("reads %j", (modelfile, expected) => {
+    expect(advertisedModelDigest({ modelfile })).toBe(expected);
+  });
+
+  it("returns null for a reply without a modelfile", () => {
+    expect(advertisedModelDigest({})).toBeNull();
+    expect(advertisedModelDigest(null)).toBeNull();
+  });
+});
+
 describe("install verification", () => {
   function registryWith(digest: string | null) {
     const pull = vi.fn(async () => undefined);
@@ -132,10 +153,54 @@ describe("install verification", () => {
     expect(await registry.isInstalled(ID)).toBe(false);
   });
 
-  it("fails closed when the digest cannot be read at all", async () => {
+  // v2.17.0 T087 (WN-12): unreadable is not a mismatch. It is never accepted
+  // and never deleted.
+  it("refuses an unreadable digest without deleting the pull", async () => {
     const { registry, remove } = await registryWith(null);
-    await expect(registry.installById(ID)).rejects.toThrow(/no readable GGUF digest/);
+    await expect(registry.installById(ID)).rejects.toBeInstanceOf(OllamaDigestUnverifiableError);
+    expect(remove).not.toHaveBeenCalled();
+    expect(await registry.isInstalled(ID)).toBe(false);
+  });
+
+  async function remoteRegistry(advertised: string | null, local: boolean) {
+    const remove = vi.fn(async () => undefined);
+    const readOllamaDigest = vi.fn(async () => PINNED);
+    const registry = new NexusModelRegistry({
+      storage: new ModelStorage(root),
+      catalog: await loadCatalog(),
+      ollama: { pull: vi.fn(async () => undefined), remove, advertisedModelDigest: vi.fn(async () => advertised), local },
+      readOllamaDigest,
+    });
+    return { registry, remove, readOllamaDigest };
+  }
+
+  it("verifies a remote Ollama through its advertised digest, never a local manifest", async () => {
+    const { registry, remove, readOllamaDigest } = await remoteRegistry(PINNED, false);
+    await expect(registry.installById(ID)).resolves.toMatchObject({ status: "installed" });
+    expect(readOllamaDigest).not.toHaveBeenCalled();
+    expect(remove).not.toHaveBeenCalled();
+  });
+
+  it("removes a remote pull whose advertised digest is proven wrong", async () => {
+    const { registry, remove } = await remoteRegistry("f".repeat(64), false);
+    await expect(registry.installById(ID)).rejects.toBeInstanceOf(OllamaDigestMismatchError);
     expect(remove).toHaveBeenCalledWith(TAG);
+  });
+
+  it("reports a remote pull it cannot read as unverifiable and keeps it", async () => {
+    const { registry, remove, readOllamaDigest } = await remoteRegistry(null, false);
+    const error = await registry.installById(ID).catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(OllamaDigestUnverifiableError);
+    expect((error as Error).message).toMatch(/runs elsewhere/);
+    expect(readOllamaDigest).not.toHaveBeenCalled();
+    expect(remove).not.toHaveBeenCalled();
+    expect(await registry.isInstalled(ID)).toBe(false);
+  });
+
+  it("falls back to the local manifest when a local Ollama advertises nothing", async () => {
+    const { registry, readOllamaDigest } = await remoteRegistry(null, true);
+    await expect(registry.installById(ID)).resolves.toMatchObject({ status: "installed" });
+    expect(readOllamaDigest).toHaveBeenCalledWith(TAG);
   });
 
   // v2.14.0 Phase 5 deep pass (adversarial finding 8).

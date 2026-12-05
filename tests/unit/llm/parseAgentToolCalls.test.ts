@@ -92,3 +92,22 @@ describe("unloadOllamaModel", () => {
     });
   });
 });
+
+
+describe("native tool-call identity", () => {
+  it("preserves a backend-supplied id and allocates an omitted id once", () => {
+    const parsed = parseAgentToolCalls("", "gemma4-xml", [
+      { id: "native-call-a", function: { name: "read_file", arguments: {} } },
+      { function: { name: "read_file", arguments: {} } },
+    ]);
+    expect(parsed.results[0]).toMatchObject({ ok: true, call: { id: "native-call-a" } });
+    expect(parsed.results[1]).toMatchObject({ ok: true, call: { id: expect.any(String) } });
+  });
+  it("rejects duplicate ids as a batch", () => {
+    const call = { id: "same-id", function: { name: "read_file", arguments: {} } };
+    expect(() => parseAgentToolCalls("", "gemma4-xml", [call, call])).toThrow(/duplicate native/);
+  });
+  it.each(["", "x".repeat(201), "bad\u0000id", "TOKEN=abcdefghijklmnop"])("rejects an invalid supplied native id %#", id => {
+    expect(() => parseAgentToolCalls("", "gemma4-xml", [{ id, function: { name: "read_file", arguments: {} } }])).toThrow(/native tool-call id/);
+  });
+});

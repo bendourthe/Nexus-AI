@@ -12,7 +12,7 @@ import {
   DEFAULT_MEMORY_INGEST_MAX_CHARS,
   createDocumentMemoryIngestor,
   type MemoryWriter,
-} from "../../../../src/tools/handlers/documentMemoryIngestor.js";
+} from "../../../../modules/coding/tools/handlers/documentMemoryIngestor.js";
 
 function writer(impl?: MemoryWriter["save"]): MemoryWriter & { save: ReturnType<typeof vi.fn> } {
   return { save: vi.fn(impl ?? (async () => ({}))) } as never;

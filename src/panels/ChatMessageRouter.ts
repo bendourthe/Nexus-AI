@@ -6,9 +6,9 @@ import type { PromptContext } from "../../modules/coding/chat/PromptBuilder.type
 import type { CommandRouter } from "../../modules/coding/commands/CommandRouter.js";
 import type { GemmaCodeSettings } from "../../modules/coding/config/settings.js";
 import type { GitSafetyNet } from "../../modules/coding/guardrails/GitSafetyNet.js";
-import type { ConfirmationGate } from "../tools/ConfirmationGate.js";
-import type { AgentLoop } from "../tools/AgentLoop.js";
-import type { EditMode } from "../tools/types.js";
+import type { ConfirmationGate } from "../../modules/coding/tools/ConfirmationGate.js";
+import type { AgentLoop } from "../../modules/coding/tools/AgentLoop.js";
+import type { EditMode } from "../../modules/coding/tools/types.js";
 import { renderHookAsSystemMessage } from "../../modules/coding/chat/ImprovementHook.js";
 import { formatForUser } from "../../modules/coding/utils/errors.js";
 import type { ChatController } from "./ChatController.js";
@@ -74,7 +74,7 @@ export class ChatMessageRouter {
         break;
 
       case "sendMessage":
-        await deps.controller.submitUserMessage(message.text);
+        await deps.controller.submitUserMessage(message.text, message.attachments);
         break;
 
       case "clearChat":
@@ -85,6 +85,9 @@ export class ChatMessageRouter {
         break;
 
       case "cancelStream":
+        // v2.17.0 T138 (DF-298): release any waiting approval first, or Stop
+        // leaves the loop blocked on the card until its 60-second timeout.
+        deps.confirmationGate.cancelPending();
         deps.controller.cancelInFlight();
         break;
 

@@ -60,7 +60,8 @@ export function ReasoningDisclosure({
             userSelect: "text",
             margin: "var(--space-1) 0 var(--space-2)",
             padding: "var(--space-2)",
-            borderLeft: "2px solid var(--bubble-border)",
+            backgroundColor: "color-mix(in srgb, var(--bg-0, #000) 35%, transparent)",
+            borderRadius: "var(--radius-sm)",
             font: "inherit",
             color: "var(--fg-1)",
           }}

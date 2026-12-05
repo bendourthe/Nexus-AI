@@ -1,0 +1,725 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-05T14:43:04.553Z",
+  "task": "T012",
+  "originalTaskId": null,
+  "requirements": [
+    "DF-3",
+    "DF-58",
+    "DF-161"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "owner": "T012",
+      "state": "construction-complete",
+      "summary": "Bounded non-agentic Chat frames and actual abort through manager, sidecar/native bridge and renderer; interrupted owned transcript and voice cancellation."
+    },
+    "qualification": {
+      "owners": [
+        "T112"
+      ],
+      "state": "OPEN",
+      "finalByteOwners": [
+        "T131"
+      ],
+      "note": "DF-3 and DF-58 are separate original identities, both still OPEN for T112. Linked DF-161 remains separately OPEN with T011 implementation and T118 qualification. No proposed supersession or installed/live acceptance is applied."
+    }
+  },
+  "source": {
+    "branch": "codex/v217-local-agent-completion",
+    "baseHead": "a3c45025af113602835bb8e33a53645617f9d5e3",
+    "files": {
+      "core/chat/turnStreamState.ts": "892d717d67981c2df07cb4ae0b6383c489d94e0e1c744d05d83ca9c9142284bc",
+      "core/audio/AudioRuntimeClient.ts": "b61f066eb206d1dead065f1696cb6d2d0a1d7821c8147aa6c3d585d3ded3fea3",
+      "modules/chat/storage/ChatExplorerStore.ts": "912828d0d05ff028ef385265da3f7a58c346863df903d857b0d16f9a6a2d08b4",
+      "modules/chat/storage/ChatExplorerStore.types.ts": "a9460a6666f5c8b25832c6f2ba0ab8cd8b50a424e637aa53d0192763393e38fe",
+      "desktop/sidecar/src/chat/chatMessageHandler.ts": "748d213eb21f99528b18b5f78a04eececda3aa89a3c5f57c40eda2ddb05b5679",
+      "desktop/sidecar/src/chat/sessionManager.ts": "7a4797665c02ebdd65a87a314d3effdcca6b671e2a208769e325270bdce930f7",
+      "desktop/sidecar/src/chat/voiceJobs.ts": "668b73601a22f36a02b467ccbd62239d5ab23f1b25b00e8a486c98a779dfaede",
+      "desktop/sidecar/src/protocol.ts": "a6ae285375871d79ecc4c036cf0f90a28acc392e9b5495d19ca24e77f14d3584",
+      "desktop/sidecar/src/handlers.ts": "28cc0c281282965d6ba78767167b9afc2b0ed58732149be4477d0c2d071fb060",
+      "desktop/sidecar/src/main.ts": "2109ab59e93f9bf89f755e3068c4558648fa1641a51ea666e77c4c13581f295f",
+      "desktop/src/modules/chat/chatIpcClient.ts": "b0c75dd3f557750febe8b36f41ccbfee36387cae01de5d8d691eae0f3f1a8205",
+      "desktop/src/modules/chat/chatTurns.ts": "82b898a0e678b1025f45e164a5e47b5951c1786a80ba14f5894a4b1ec996a540",
+      "desktop/src/modules/chat/ChatPage.tsx": "41ffc58b88db1a8eadf7036016d61e29657b917292f1b512bb5d78ea339e63b0",
+      "desktop/src/modules/chat/useSpokenReply.ts": "55438db05d0b3605136dd087dafc1769d5f7e74a1af54d872c22d26cae7a5627",
+      "desktop/src/modules/chat/ipcChatExplorerClient.ts": "c3f90f2a809876b2f227648941ccfe2d835839159e8f84a44b24f04f2aab448f",
+      "desktop/src/shared/chat/MessageBubble.tsx": "abdc7653dcbc7f4b537d4c3a6dda71f21f56eafaee4747392b374444cfb5714e",
+      "desktop/src/shared/chat/types.ts": "56f6ec1e6898b4feac12952e51a1987ad04177d7cda09b82d60426fe04f2f201",
+      "desktop/src-tauri/src/sidecar.rs": "fcce75e416934985740a34cd783148a275f296d5139e3a82e855dd1502b23394",
+      "desktop/tests/chat-stream-ownership.test.ts": "a2bb92727137b2ec2013850d9ba697e18874d1bb7b7a1640b13e26cbe1909e63",
+      "desktop/tests/chat-stream-client.test.ts": "e8e96fea5bcf08ad3bdd4d06fb18ed3edf41862f0367b0cb08d4be5785ebc53c",
+      "desktop/tests/ChatPage.streaming.test.tsx": "70044c5e71b50b1efd21f9cd2850d08a6304767e706175e4a32e286f8bf0fe4a",
+      "desktop/tests/chat-session.test.ts": "eca1b28a9d33b12c8d317b02f8e7a975226254c4a2c15db8c6c03c9a0939c3b5",
+      "desktop/tests/sidecar-handlers.test.ts": "95029eb0ff4c9b30fd036fffcf322b78d3d328a5decb9513c652a3e6b0ddb829",
+      "desktop/tests/voice-jobs.test.ts": "5570468e76eb5869cc85fc431dd4a1f5c68c63a1065e6dd2d4ad31bfead86147",
+      "desktop/tests/useSpokenReply.test.tsx": "8ae9902aaf2891164de4c6c9dd5df21f115200c585dc23553b5354ecd2aa3710",
+      "tests/integration/chat/turn-stream-persistence.test.ts": "fd25d9c4ad67fa1fd1f5ddf2324f02abdbbb2b786b3aa2ea0cf500a0d3af3dcb",
+      "tests/unit/core/audio/AudioRuntimeClient.stream.test.ts": "11bde213908d7eb8f50799129b976d1edf21d5377003aeacadfaed6b8e03c0d6",
+      "docs/reference/chat-session-streams.md": "2a45ab5530447b25b18cd3e9dce07d761170ad1a2a97159385e08dfe5b6b8656"
+    },
+    "sharedDependencies": {
+      "desktop/src/lib/ipc.ts": "5a4011cfbd53733a76c5ddb25dfe3fc1fab6cd0ec9b21b45c9d9f6e803c20311",
+      "desktop/src-tauri/src/lib.rs": "0767a5e526aa7b2fbc0d8091ce065ce8b640f8757eb3fd2702ce3acd5715cabe",
+      "modules/coding/llm/headlessOllamaClient.ts": "fdba19de2b0274e410eb67930f83cb505e532a6fdaec1c76e3cefacce58c6f0b",
+      "modules/coding/llm/headlessOpenAiClient.ts": "b1cd23f43a6687d6304fc49c82f4039a420189f3b4641a427ad38866a8e3db8f"
+    },
+    "sidecarBundle": {
+      "file": "desktop/sidecar/dist/main.js",
+      "sha256": "69d77f1fc252fba60f7e2f005e642251b8b76e569a5ff00d49db2740ec7e865c"
+    }
+  },
+  "implementation": [
+    "The manager creates version-1 session/run/turn/sequence envelopes, starting with explicit started metadata. This event is not a token and is never counted as model progress. Real token/reasoning deltas are emitted before done; the final event array is retained for existing batch consumers.",
+    "ChatRunnerInput receives an incremental sink and the actual manager AbortSignal. The manager bounds event count, individual serialized event bytes and aggregate bytes; rejects malformed events and agent-tool events; owns one terminal state; refuses concurrent sends; releases completion even for an uncooperative provider; drops replayed and late events.",
+    "chat.session.cancel is bound to an optional run ID and is idempotent. A stale ID cannot cancel a replacement. An early client cancellation is rebound when the started frame arrives. Sidecar request signals, process disconnect and the same per-request Tauri channel route used by Coding reach Chat cancellation.",
+    "The Chat handler uses the production LLM port without agent tools. Missing terminal metadata, provider output-limit endings and unexpected native tool calls produce error terminals retaining partial text. The canonical done_reason port is used, including the existing OpenAI adapter normalization.",
+    "ChatPage updates its pending bubble on actual token/reasoning frames and clears pending/beam on terminal delivery before the final RPC. The background tracker carries partial text and abort ownership across chat switching and renderer-component remount. Stop in a reopened page cancels the original run; stale frames cannot patch a replacement.",
+    "The existing explorer append path persists a terminal or stopped partial reply once. Optional turnState retains owned identity, last observed sequence, status and finish reason in an additive SQLite column. Old rows remain readable and corrupt optional state does not hide message text. Interrupted replies are visibly labeled. Per-delta crash durability is not claimed.",
+    "Cancelled/error sends do not trigger follow-up title inference or record an incomplete assistant reply in episodic memory. The source UI control verifies zero such memory writes on cancel/error and a positive write on successful completion.",
+    "Spoken sentences retain the existing splitter/projector queue. Cancel/provider failure stops the queue once and cancels the active synthesis job. Production child-process cancellation now requires an affirmative live-runtime acknowledgment, propagates rejection to the voice job, handles confirmed process exit separately, and catches cleanup failures after an already-reported stream error. Audio children launch with windowsHide. Playback Stop is scoped to its session."
+  ],
+  "predicates": [
+    {
+      "address": "DF-3#predicate-1",
+      "implementationOwner": "T012",
+      "qualificationOwner": "T112",
+      "finalByteOwner": "T131",
+      "state": "local-controls-observed; qualification OPEN"
+    },
+    {
+      "address": "DF-3#predicate-2",
+      "implementationOwner": "T012",
+      "qualificationOwner": "T112",
+      "finalByteOwner": "T131",
+      "state": "local-controls-observed; qualification OPEN"
+    },
+    {
+      "address": "DF-3#predicate-3",
+      "implementationOwner": "T012",
+      "qualificationOwner": "T112",
+      "finalByteOwner": "T131",
+      "state": "local-controls-observed; qualification OPEN"
+    },
+    {
+      "address": "DF-3#predicate-4",
+      "implementationOwner": "T012",
+      "qualificationOwner": "T112",
+      "finalByteOwner": "T131",
+      "state": "local-controls-observed; qualification OPEN"
+    },
+    {
+      "address": "DF-3#predicate-5",
+      "implementationOwner": "T012",
+      "qualificationOwner": "T112",
+      "finalByteOwner": "T131",
+      "state": "local-controls-observed; qualification OPEN"
+    },
+    {
+      "address": "DF-58#predicate-1",
+      "implementationOwner": "T012",
+      "qualificationOwner": "T112",
+      "finalByteOwner": "T131",
+      "state": "local-controls-observed; qualification OPEN"
+    },
+    {
+      "address": "DF-58#predicate-2",
+      "implementationOwner": "T012",
+      "qualificationOwner": "T112",
+      "finalByteOwner": "T131",
+      "state": "local-controls-observed; qualification OPEN"
+    },
+    {
+      "address": "DF-58#predicate-3",
+      "implementationOwner": "T012",
+      "qualificationOwner": "T112",
+      "finalByteOwner": "T131",
+      "state": "local-controls-observed; qualification OPEN"
+    },
+    {
+      "address": "DF-58#predicate-4",
+      "implementationOwner": "T012",
+      "qualificationOwner": "T112",
+      "finalByteOwner": "T131",
+      "state": "local-controls-observed; qualification OPEN"
+    }
+  ],
+  "checks": {
+    "rootFocused": {
+      "report": "C:/Users/bdour/AppData/Local/Temp/v217-t012-root-exit.json",
+      "reportSha256": "eadc77a859c8095420fa37810b10ed3e0f2bd223ffc8e06fd0f51a1ff4e5b7a1",
+      "log": "C:/Users/bdour/AppData/Local/Temp/v217-t012-root-exit.log",
+      "exit": 0,
+      "files": 7,
+      "passed": 85,
+      "failed": 0,
+      "skipped": 0
+    },
+    "desktopFocused": {
+      "report": "C:/Users/bdour/AppData/Local/Temp/v217-t012-desktop-verified.json",
+      "reportSha256": "dc3c5ec02c2b756cea0d7f50e5084690feee680020ab2aa405f72747d75bc03e",
+      "log": "C:/Users/bdour/AppData/Local/Temp/v217-t012-desktop-verified.log",
+      "exit": 0,
+      "files": 18,
+      "passed": 245,
+      "failed": 0,
+      "skipped": 0
+    },
+    "currentUiDeltaControls": {
+      "report": "C:/Users/bdour/AppData/Local/Temp/v217-t012-ui-distinct-verified.json",
+      "reportSha256": "477cf4a8524411ec3a63017d21b29e4c692940a6e8f6e6091d60b9464483b6c4",
+      "log": "C:/Users/bdour/AppData/Local/Temp/v217-t012-ui-distinct-verified.log",
+      "exit": 0,
+      "files": 1,
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "note": "The five current UI cases strengthen the same cases in the 245-case desktop checkpoint with a first-delta gate. They are not counted as five additional distinct tests. Production source did not change between those runs.",
+    "rust": {
+      "command": "cargo test --lib --quiet",
+      "passed": 28,
+      "failed": 0,
+      "log": "C:/Users/bdour/AppData/Local/Temp/v217-t012-rust.log",
+      "sha256": "d5005b8421419cea67f34efde46e292d234545138f0b11e0e3243b64e8a4ca1e"
+    },
+    "rootTypecheck": {
+      "command": "node node_modules/typescript/bin/tsc -b",
+      "exit": 0,
+      "log": "C:/Users/bdour/AppData/Local/Temp/v217-t012-audio-types.log"
+    },
+    "desktopTypecheck": {
+      "exit": 0,
+      "log": "C:/Users/bdour/AppData/Local/Temp/v217-t012-desktop-typecheck-record.log"
+    },
+    "sourceLint": {
+      "rootModuleExit": 0,
+      "desktopExit": 0,
+      "rootLog": "C:/Users/bdour/AppData/Local/Temp/v217-t012-root-lint.log",
+      "desktopLog": "C:/Users/bdour/AppData/Local/Temp/v217-t012-desktop-lint-record.log",
+      "scope": "The existing root lint configuration does not cover core files; those files are type-checked and exercised through real process/database boundaries."
+    },
+    "builds": {
+      "sidecarExit": 0,
+      "webExit": 0
+    },
+    "diffCheckExit": 0,
+    "wholeSuiteScope": "No new whole-root/whole-desktop sweep is claimed here. T013 owns the phase stabilization sweep; T009 whole-suite receipts remain historical."
+  },
+  "functionalExercises": [
+    {
+      "feature": "Chat stream transport and abort",
+      "artifact": "Compiled desktop/sidecar/dist/main.js",
+      "consumer": "Desktop RPC client",
+      "entryPoint": "chat.session.start/sendMessage/cancel over actual child stdin/stdout",
+      "command": "C:/Users/bdour/AppData/Local/Nexus/runtime/node/node.exe C:/Users/bdour/AppData/Local/Temp/v217-chat-stream-final-probe.cjs",
+      "input": "cancel, normal, unfinished, length, tool-call and network-error requests against a controlled loopback Ollama protocol server",
+      "expected": "Multiple real text frames before terminal response, consecutive owned sequence, exactly one terminal, socket closure on cancel, error terminals for uncertain/non-agentic endings and zero agent file effects",
+      "exit": 0,
+      "observed": [
+        {
+          "mode": "cancel",
+          "frames": 5,
+          "ordered": true,
+          "deltasBeforeResponse": true,
+          "terminalCount": 1,
+          "finishReason": "aborted",
+          "providerClosedOnCancel": true,
+          "agentToolEffects": 0
+        },
+        {
+          "mode": "normal",
+          "frames": 5,
+          "ordered": true,
+          "deltasBeforeResponse": true,
+          "terminalCount": 1,
+          "finishReason": "stop",
+          "providerClosedOnCancel": null,
+          "agentToolEffects": 0
+        },
+        {
+          "mode": "unfinished",
+          "frames": 5,
+          "ordered": true,
+          "deltasBeforeResponse": true,
+          "terminalCount": 1,
+          "finishReason": "error: Chat response ended without terminal metadata",
+          "providerClosedOnCancel": null,
+          "agentToolEffects": 0
+        },
+        {
+          "mode": "length",
+          "frames": 5,
+          "ordered": true,
+          "deltasBeforeResponse": true,
+          "terminalCount": 1,
+          "finishReason": "error: Chat reply reached the provider output limit",
+          "providerClosedOnCancel": null,
+          "agentToolEffects": 0
+        },
+        {
+          "mode": "tool-call",
+          "frames": 5,
+          "ordered": true,
+          "deltasBeforeResponse": true,
+          "terminalCount": 1,
+          "finishReason": "error: A non-agentic Chat reply cannot invoke tools",
+          "providerClosedOnCancel": null,
+          "agentToolEffects": 0
+        },
+        {
+          "mode": "network-error",
+          "frames": 5,
+          "ordered": true,
+          "deltasBeforeResponse": true,
+          "terminalCount": 1,
+          "finishReason": "error: terminated",
+          "providerClosedOnCancel": null,
+          "agentToolEffects": 0
+        }
+      ],
+      "comparison": "matches",
+      "environment": "Existing Node 22.11.0, Windows, disposable profile",
+      "evidence": "C:/Users/bdour/AppData/Local/Temp/v217-t012-chat-protocol-final-receipt.json",
+      "notCovered": "Live model and installed/native browser interaction remain OPEN for T112."
+    },
+    {
+      "feature": "Owned partial transcript persistence",
+      "artifact": "Real SQLite explorer store behind compiled sidecar RPC and the source ChatPage",
+      "consumer": "Chat explorer",
+      "entryPoint": "chat.explorer.appendMessage/listMessages plus automatic ChatPage persistence in the source UI flow",
+      "input": "One interrupted assistant partial with manager-generated identity",
+      "expected": "One assistant row and owned interruption metadata survive sidecar/store restart",
+      "exit": 0,
+      "observed": {
+        "assistantRows": 1,
+        "totalRows": 2,
+        "ownedTurnRetained": true,
+        "interruptedStateRetained": true,
+        "partialTextRetained": true
+      },
+      "comparison": "matches at the named API/store boundaries",
+      "note": "The compiled RPC probe acts as the consumer and explicitly calls the published explorer append API. Separate source UI controls exercise the automatic ChatPage append path against real SQLite, including component reopen. No automatic manager-to-SQLite writer or abrupt-renderer-crash durability is claimed.",
+      "evidence": [
+        "C:/Users/bdour/AppData/Local/Temp/v217-t012-chat-protocol-final-receipt.json",
+        "C:/Users/bdour/AppData/Local/Temp/v217-t012-ui-distinct-verified.json",
+        "C:/Users/bdour/AppData/Local/Temp/v217-t012-root-exit.json"
+      ],
+      "notCovered": "Full installed Chat flow and abrupt-process recovery remain outside this construction claim."
+    },
+    {
+      "feature": "Speech cancellation protocol",
+      "artifact": "Compiled VoiceJobRegistry and production ChildProcessAudioRuntime",
+      "consumer": "Chat spoken-reply job",
+      "entryPoint": "Public voice job queue through actual speak.stream/speak.cancel child-process JSON-RPC",
+      "command": "node C:/Users/bdour/AppData/Local/Temp/v217-audio-cancel-probe.cjs",
+      "input": "Confirmed and rejected cancellation while one controlled synthesis request is active and a second sentence is queued",
+      "expected": "One start and one cancel; confirmed cancel prevents a delayed synthesis marker; rejected cancel records error and does not claim physical shutdown",
+      "exit": 0,
+      "observed": [
+        {
+          "outcome": "confirmed",
+          "state": "cancelled",
+          "error": null,
+          "streamCalls": 1,
+          "cancelCalls": 1,
+          "queuedSentenceStarted": false,
+          "delayedSynthesisPrevented": true
+        },
+        {
+          "outcome": "rejected",
+          "state": "error",
+          "error": "Speech cancellation could not be confirmed",
+          "streamCalls": 1,
+          "cancelCalls": 1,
+          "queuedSentenceStarted": false,
+          "delayedSynthesisPrevented": null
+        }
+      ],
+      "comparison": "matches",
+      "environment": "Node 24, Windows, owned disposable child process with no speech model",
+      "evidence": "C:/Users/bdour/AppData/Local/Temp/v217-t012-audio-process-receipt.json",
+      "notCovered": "Installed Python speech synthesis, playback hardware and latency qualification remain OPEN."
+    },
+    {
+      "feature": "Rendered Chat interaction and geometry",
+      "artifact": "Changed ChatPage and shared message status view",
+      "consumer": "Desktop user",
+      "entryPoint": "Source UI control is exercised; real browser/native interaction cannot run here",
+      "expected": "Two separately visible deltas, terminal pending clear, cancellation, switching/reopen and persisted status",
+      "observed": "Five jsdom source UI controls pass against the production manager/handler/client and real SQLite. The browser inventory returned no available browser and an unavailable host error.",
+      "comparison": "NOT COVERED for real-browser/native interaction and visual detector",
+      "evidence": "C:/Users/bdour/AppData/Local/Temp/v217-t012-ui-distinct-verified.json",
+      "notCovered": "Computer Use native pipe is unavailable: failed to connect native pipe: The system cannot find the file specified. (os error 2). The browser access host is unavailable. No visual detector result, screenshot, native interaction or geometry pass is claimed."
+    }
+  ],
+  "receipts": {
+    "compiledChat": {
+      "recordedAt": "2026-11-05T06:48:44.579Z",
+      "boundary": "Compiled production sidecar stdin/stdout Chat RPC, actual Ollama HTTP adapter and SQLite explorer RPC against a controlled loopback provider; process restart in an owned disposable profile; no model inference or installed/native-screen claim",
+      "node": "v22.11.0",
+      "profile": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-chat-rpc-sv3dDg",
+      "sourceHashes": {
+        "core/chat/turnStreamState.ts": "892d717d67981c2df07cb4ae0b6383c489d94e0e1c744d05d83ca9c9142284bc",
+        "modules/chat/storage/ChatExplorerStore.ts": "912828d0d05ff028ef385265da3f7a58c346863df903d857b0d16f9a6a2d08b4",
+        "modules/chat/storage/ChatExplorerStore.types.ts": "a9460a6666f5c8b25832c6f2ba0ab8cd8b50a424e637aa53d0192763393e38fe",
+        "desktop/sidecar/src/main.ts": "2109ab59e93f9bf89f755e3068c4558648fa1641a51ea666e77c4c13581f295f",
+        "desktop/sidecar/src/handlers.ts": "28cc0c281282965d6ba78767167b9afc2b0ed58732149be4477d0c2d071fb060",
+        "desktop/sidecar/src/protocol.ts": "a6ae285375871d79ecc4c036cf0f90a28acc392e9b5495d19ca24e77f14d3584",
+        "desktop/sidecar/src/chat/sessionManager.ts": "7a4797665c02ebdd65a87a314d3effdcca6b671e2a208769e325270bdce930f7",
+        "desktop/sidecar/src/chat/chatMessageHandler.ts": "748d213eb21f99528b18b5f78a04eececda3aa89a3c5f57c40eda2ddb05b5679",
+        "desktop/sidecar/src/chat/voiceJobs.ts": "668b73601a22f36a02b467ccbd62239d5ab23f1b25b00e8a486c98a779dfaede"
+      },
+      "observations": [
+        {
+          "mode": "cancel",
+          "frames": 5,
+          "ordered": true,
+          "deltasBeforeResponse": true,
+          "terminalCount": 1,
+          "finishReason": "aborted",
+          "providerClosedOnCancel": true,
+          "agentToolEffects": 0
+        },
+        {
+          "mode": "normal",
+          "frames": 5,
+          "ordered": true,
+          "deltasBeforeResponse": true,
+          "terminalCount": 1,
+          "finishReason": "stop",
+          "providerClosedOnCancel": null,
+          "agentToolEffects": 0
+        },
+        {
+          "mode": "unfinished",
+          "frames": 5,
+          "ordered": true,
+          "deltasBeforeResponse": true,
+          "terminalCount": 1,
+          "finishReason": "error: Chat response ended without terminal metadata",
+          "providerClosedOnCancel": null,
+          "agentToolEffects": 0
+        },
+        {
+          "mode": "length",
+          "frames": 5,
+          "ordered": true,
+          "deltasBeforeResponse": true,
+          "terminalCount": 1,
+          "finishReason": "error: Chat reply reached the provider output limit",
+          "providerClosedOnCancel": null,
+          "agentToolEffects": 0
+        },
+        {
+          "mode": "tool-call",
+          "frames": 5,
+          "ordered": true,
+          "deltasBeforeResponse": true,
+          "terminalCount": 1,
+          "finishReason": "error: A non-agentic Chat reply cannot invoke tools",
+          "providerClosedOnCancel": null,
+          "agentToolEffects": 0
+        },
+        {
+          "mode": "network-error",
+          "frames": 5,
+          "ordered": true,
+          "deltasBeforeResponse": true,
+          "terminalCount": 1,
+          "finishReason": "error: terminated",
+          "providerClosedOnCancel": null,
+          "agentToolEffects": 0
+        }
+      ],
+      "restart": {
+        "assistantRows": 1,
+        "totalRows": 2,
+        "ownedTurnRetained": true,
+        "interruptedStateRetained": true,
+        "partialTextRetained": true
+      },
+      "requests": [
+        {
+          "mode": "cancel",
+          "model": "gemma4:e4b",
+          "tools": 0,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are Nexus, a helpful, concise local AI assistant running fully on-device."
+            },
+            {
+              "role": "user",
+              "content": "cancel"
+            }
+          ]
+        },
+        {
+          "mode": "normal",
+          "model": "gemma4:e4b",
+          "tools": 0,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are Nexus, a helpful, concise local AI assistant running fully on-device."
+            },
+            {
+              "role": "user",
+              "content": "cancel"
+            },
+            {
+              "role": "assistant",
+              "content": "First protocol delta. Second protocol delta."
+            },
+            {
+              "role": "user",
+              "content": "normal"
+            }
+          ]
+        },
+        {
+          "mode": "unfinished",
+          "model": "gemma4:e4b",
+          "tools": 0,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are Nexus, a helpful, concise local AI assistant running fully on-device."
+            },
+            {
+              "role": "user",
+              "content": "cancel"
+            },
+            {
+              "role": "assistant",
+              "content": "First protocol delta. Second protocol delta."
+            },
+            {
+              "role": "user",
+              "content": "normal"
+            },
+            {
+              "role": "assistant",
+              "content": "First protocol delta. Second protocol delta."
+            },
+            {
+              "role": "user",
+              "content": "unfinished"
+            }
+          ]
+        },
+        {
+          "mode": "length",
+          "model": "gemma4:e4b",
+          "tools": 0,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are Nexus, a helpful, concise local AI assistant running fully on-device."
+            },
+            {
+              "role": "user",
+              "content": "cancel"
+            },
+            {
+              "role": "assistant",
+              "content": "First protocol delta. Second protocol delta."
+            },
+            {
+              "role": "user",
+              "content": "normal"
+            },
+            {
+              "role": "assistant",
+              "content": "First protocol delta. Second protocol delta."
+            },
+            {
+              "role": "user",
+              "content": "unfinished"
+            },
+            {
+              "role": "assistant",
+              "content": "First protocol delta. Second protocol delta."
+            },
+            {
+              "role": "user",
+              "content": "length"
+            }
+          ]
+        },
+        {
+          "mode": "tool-call",
+          "model": "gemma4:e4b",
+          "tools": 0,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are Nexus, a helpful, concise local AI assistant running fully on-device."
+            },
+            {
+              "role": "user",
+              "content": "cancel"
+            },
+            {
+              "role": "assistant",
+              "content": "First protocol delta. Second protocol delta."
+            },
+            {
+              "role": "user",
+              "content": "normal"
+            },
+            {
+              "role": "assistant",
+              "content": "First protocol delta. Second protocol delta."
+            },
+            {
+              "role": "user",
+              "content": "unfinished"
+            },
+            {
+              "role": "assistant",
+              "content": "First protocol delta. Second protocol delta."
+            },
+            {
+              "role": "user",
+              "content": "length"
+            },
+            {
+              "role": "assistant",
+              "content": "First protocol delta. Second protocol delta."
+            },
+            {
+              "role": "user",
+              "content": "tool-call"
+            }
+          ]
+        },
+        {
+          "mode": "network-error",
+          "model": "gemma4:e4b",
+          "tools": 0,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are Nexus, a helpful, concise local AI assistant running fully on-device."
+            },
+            {
+              "role": "user",
+              "content": "cancel"
+            },
+            {
+              "role": "assistant",
+              "content": "First protocol delta. Second protocol delta."
+            },
+            {
+              "role": "user",
+              "content": "normal"
+            },
+            {
+              "role": "assistant",
+              "content": "First protocol delta. Second protocol delta."
+            },
+            {
+              "role": "user",
+              "content": "unfinished"
+            },
+            {
+              "role": "assistant",
+              "content": "First protocol delta. Second protocol delta."
+            },
+            {
+              "role": "user",
+              "content": "length"
+            },
+            {
+              "role": "assistant",
+              "content": "First protocol delta. Second protocol delta."
+            },
+            {
+              "role": "user",
+              "content": "tool-call"
+            },
+            {
+              "role": "assistant",
+              "content": "First protocol delta. Second protocol delta."
+            },
+            {
+              "role": "user",
+              "content": "network-error"
+            }
+          ]
+        }
+      ]
+    },
+    "compiledAudio": {
+      "recordedAt": "2026-11-05T06:40:26.301Z",
+      "boundary": "Compiled VoiceJobRegistry and production ChildProcessAudioRuntime through actual child-process JSON-RPC; controlled local audio process, no speech model or audio hardware",
+      "node": "v24.13.0",
+      "workdir": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-audio-cancel-W0mjZ7",
+      "baseline": false,
+      "sourceHashes": {
+        "core/audio/AudioRuntimeClient.ts": "b61f066eb206d1dead065f1696cb6d2d0a1d7821c8147aa6c3d585d3ded3fea3",
+        "desktop/sidecar/src/chat/voiceJobs.ts": "668b73601a22f36a02b467ccbd62239d5ab23f1b25b00e8a486c98a779dfaede"
+      },
+      "observations": [
+        {
+          "outcome": "confirmed",
+          "state": "cancelled",
+          "error": null,
+          "streamCalls": 1,
+          "cancelCalls": 1,
+          "queuedSentenceStarted": false,
+          "delayedSynthesisPrevented": true
+        },
+        {
+          "outcome": "rejected",
+          "state": "error",
+          "error": "Speech cancellation could not be confirmed",
+          "streamCalls": 1,
+          "cancelCalls": 1,
+          "queuedSentenceStarted": false,
+          "delayedSynthesisPrevented": null
+        }
+      ]
+    }
+  },
+  "negativeControls": [
+    {
+      "log": "C:/Users/bdour/AppData/Local/Temp/v217-t012-audio-process-red.log",
+      "sha256": "68b963506f1a401d272940cf407559366c951372d7f486417a140835779419f0",
+      "observation": "Before the adapter fix the actual controlled audio child rejected speak.cancel, but the probe timed out waiting for the required error state because the production client swallowed the failure. The baseline used only a spawn visibility wrapper to avoid a visible Windows child; the successful final probe uses the default production spawn path."
+    },
+    {
+      "report": "C:/Users/bdour/AppData/Local/Temp/v217-t012-idempotency-red.json",
+      "sha256": "eca8888c68da75beeeca12edd734f4fb36cf105860539544a4e5a1e7ae4cfc13",
+      "observation": "Two controls failed: repeated Chat cancel returned a second true result, and provider failure sent two speech cancellation requests. Both pass after terminal guards."
+    }
+  ],
+  "retainedFindings": [
+    "A malformed models.resident response in the initial source UI test bridge caused seven unhandled watcher errors despite a JSON report saying success. The fixture now validates the real response schema; final normal-reporter runs exit zero with no runtime errors.",
+    "Initial assertions assumed token was the first batch event and used Stop generation as the button name. The explicit started metadata event and existing Stop accessible name are now asserted correctly.",
+    "The broad handler stub list still classified the new cancel method as unimplemented. The list was corrected after the real compiled cancel route had been exercised."
+  ],
+  "open": [
+    "T112 owns nine DF-3/DF-58 acceptance predicates; all remain OPEN. T131 owns final-byte reconciliation.",
+    "Linked Coding DF-161 remains OPEN with T118 qualification; this Chat evidence does not qualify Coding.",
+    "NOT COVERED: real-browser/native interaction and visual geometry detector, because browser/native access hosts were unavailable. No waiver or clean geometry result is inferred.",
+    "No live local model, installed speech model, actual playback hardware, or non-Windows host was exercised by this task.",
+    "The existing terminal explorer writer is preserved; per-delta process-crash durability and broader transcript reconciliation remain later work."
+  ],
+  "scope": {
+    "paidInferenceOrServices": 0,
+    "modelAdmissions": 0,
+    "newRuntimeSettings": false,
+    "userDefaultsChanged": false,
+    "globalHooksChanged": false,
+    "productionCredentialsChanged": false,
+    "remotePublication": false,
+    "installedBuildExercised": false,
+    "immutableApprovalArtifactsEdited": false,
+    "originalV216NoReleaseDispositionPreserved": true,
+    "devlogTouched": false
+  }
+}

@@ -59,38 +59,110 @@ export const EXPLORE_READONLY_TOOLS: readonly ToolName[] = [
   "fetch_page",
 ];
 
-/**
- * v1.4.0 Phase 8 (gap 5.1.P2.P) -- write-verb tokens used to auto-classify
- * dynamically-discovered MCP tools. Built-in tools are vetted by hand into
- * `EXPLORE_READONLY_TOOLS`, but MCP tools arrive at runtime from arbitrary
- * servers and cannot be pre-listed. A conservative name heuristic keeps an
- * explore sub-agent away from any MCP tool whose name advertises a mutation.
- */
-const MCP_WRITE_VERB_TOKENS: ReadonlySet<string> = new Set([
-  "write", "create", "delete", "edit", "update", "remove", "set", "put",
-  "post", "patch", "append", "insert", "drop", "truncate", "rename", "move",
-  "copy", "mkdir", "rmdir", "exec", "execute", "run", "spawn", "kill",
-  "send", "publish", "push", "commit", "merge", "apply", "save", "upload",
-  "modify", "destroy", "purge", "clear", "reset", "revoke", "grant",
-]);
-
-/**
- * v1.4.0 Phase 8 (gap 5.1.P2.P) -- decide whether an MCP tool name looks
- * read-only (so an explore sub-agent may call it). MCP tools are named
- * `mcp:<server>/<tool>`; this returns true only for MCP-qualified names whose
- * tokens contain no write verb. Non-MCP names return false (built-in tools are
- * gated by the explicit `EXPLORE_READONLY_TOOLS` allowlist instead). The check
- * is deliberately conservative: an unrecognised verb stays allowed, but any
- * known mutation verb anywhere in the name disqualifies the tool.
- */
+/** True for a dynamically discovered MCP tool name (`mcp:<server>/<tool>` or `mcp__...`). */
 export function isMcpToolName(toolName: string): boolean {
   return toolName.startsWith("mcp:") || toolName.startsWith("mcp__");
 }
 
-export function mcpToolLooksReadOnly(toolName: string): boolean {
-  if (!isMcpToolName(toolName)) return false;
-  const tokens = toolName.toLowerCase().split(/[^a-z0-9]+/u).filter(Boolean);
-  return !tokens.some((t) => MCP_WRITE_VERB_TOKENS.has(t));
+/**
+ * v2.17.0 T006 (DF-248) -- explore admission for runtime MCP tools. A tool name
+ * proves nothing about what the tool does, so names never admit a tool. An MCP
+ * tool reaches an explore sub-agent only through an operator trust entry:
+ *   - `mcp:server/tool` -- an explicit allowlist entry for that exact name;
+ *   - `mcp:server/tool@sha256:<64 hex>` -- trust the server's read-only
+ *     annotation, but only while the tool descriptor still hashes to the
+ *     pinned bytes. A changed descriptor loses admission until re-pinned.
+ * Every other MCP tool is unknown and stays denied.
+ */
+export interface ExploreMcpTrustEntry {
+  readonly toolName: string;
+  readonly descriptorSha256?: string;
+}
+
+/** Facts about one live MCP tool, read from its current descriptor. */
+export interface McpToolFacts {
+  /** SHA-256 of the canonical descriptor the server reported; absent when unknown. */
+  readonly descriptorSha256?: string;
+  /** True only when the server's descriptor carries `annotations.readOnlyHint: true`. */
+  readonly readOnlyHint?: boolean;
+}
+
+/**
+ * Validate operator-configured extra read-only commands. Each entry must be a
+ * bare command name; the result is the default allowlist plus the valid extras.
+ */
+export function resolveExploreReadOnlyCommands(extra: readonly unknown[]): {
+  readonly commands: readonly string[];
+  readonly invalid: readonly string[];
+} {
+  const commands = new Set<string>(EXPLORE_READONLY_BASH_COMMANDS);
+  const invalid: string[] = [];
+  for (const entry of extra) {
+    if (typeof entry === "string" && /^[A-Za-z0-9._-]+$/u.test(entry)) commands.add(entry);
+    else invalid.push(typeof entry === "string" ? entry : JSON.stringify(entry));
+  }
+  return { commands: [...commands], invalid };
+}
+
+/** Parse operator trust entries. Malformed entries are returned so dispatch can refuse with their text. */
+export function parseExploreMcpTrust(entries: readonly unknown[]): {
+  readonly entries: readonly ExploreMcpTrustEntry[];
+  readonly invalid: readonly string[];
+} {
+  const parsed: ExploreMcpTrustEntry[] = [];
+  const invalid: string[] = [];
+  for (const entry of entries) {
+    const text = typeof entry === "string" ? entry.trim() : "";
+    const match = /^(mcp:[^\s@/]+\/[^\s@]+)(?:@sha256:([0-9a-f]{64}))?$/u.exec(text);
+    if (!match) {
+      invalid.push(typeof entry === "string" ? entry : JSON.stringify(entry));
+      continue;
+    }
+    parsed.push(match[2] ? { toolName: match[1]!, descriptorSha256: match[2] } : { toolName: match[1]! });
+  }
+  return { entries: parsed, invalid };
+}
+
+/** Decide whether an explore sub-agent may call one MCP tool, from trust entries and live descriptor facts. */
+export function evaluateExploreMcpAdmission(
+  toolName: string,
+  facts: McpToolFacts | undefined,
+  trust: readonly ExploreMcpTrustEntry[],
+): PolicyDecision {
+  const entries = trust.filter((entry) => entry.toolName === toolName);
+  if (!isMcpToolName(toolName) || entries.length === 0) {
+    return {
+      allow: false,
+      reason: "mcp-not-trusted",
+      message:
+        `Sub-agent with intent='explore' may not call MCP tool '${toolName}': it is not trusted as read-only. ` +
+        `An operator can admit it by adding '${toolName}' (explicit allowlist) or ` +
+        `'${toolName}@sha256:<descriptor hash>' (trust its read-only annotation for those exact bytes) ` +
+        `to nexus.coding.subAgentExploreTrustedMcpTools.`,
+    };
+  }
+  if (entries.some((entry) => entry.descriptorSha256 === undefined)) return { allow: true };
+  const current = facts?.descriptorSha256;
+  if (!current || !entries.some((entry) => entry.descriptorSha256 === current)) {
+    return {
+      allow: false,
+      reason: "mcp-descriptor-changed",
+      message:
+        `MCP tool '${toolName}' no longer matches its pinned descriptor ` +
+        `(current ${current ?? "unknown"}), so its read-only annotation is not trusted. ` +
+        `Review the tool and re-pin its descriptor hash to admit it again.`,
+    };
+  }
+  if (facts?.readOnlyHint !== true) {
+    return {
+      allow: false,
+      reason: "mcp-not-read-only",
+      message:
+        `MCP tool '${toolName}' matches its pinned descriptor but the descriptor does not declare ` +
+        `annotations.readOnlyHint: true. Use a bare-name allowlist entry only if you have verified it is read-only.`,
+    };
+  }
+  return { allow: true };
 }
 
 /**
@@ -155,7 +227,12 @@ export interface PolicyDecision {
     | "tool-not-in-allowlist"
     | "bash-command-not-allowed"
     | "git-subcommand-not-allowed"
-    | "no-command";
+    | "no-command"
+    | "shell-control-not-allowed"
+    | "argument-not-allowed"
+    | "mcp-not-trusted"
+    | "mcp-descriptor-changed"
+    | "mcp-not-read-only";
   readonly message?: string;
 }
 
@@ -175,6 +252,96 @@ export interface ToolCallContext {
    * project-by-project without editing source.
    */
   readonly extraReadOnlyBashCommands?: readonly string[];
+  /** Live descriptor facts for an MCP tool call. */
+  readonly mcp?: McpToolFacts;
+  /** Operator trust entries that may admit MCP tools; empty means every MCP tool is denied. */
+  readonly trustedMcpTools?: readonly ExploreMcpTrustEntry[];
+}
+
+/**
+ * Characters that chain, redirect, background or substitute shell commands in
+ * bash, PowerShell or cmd. Explore commands are refused when any appears, even
+ * inside quotes: quoting rules differ by dialect, so a string one shell treats as
+ * quoted another may execute.
+ */
+const SHELL_CONTROL_SEQUENCES: readonly string[] = [";", "|", "&", "<", ">", "`", "$(", "\n", "\r"];
+
+/** Arguments that make an otherwise read-only command write, delete or execute. */
+const FORBIDDEN_ARGS: Readonly<Record<string, readonly string[]>> = {
+  find: ["-delete", "-exec", "-execdir", "-ok", "-okdir", "-fprint", "-fprint0", "-fprintf", "-fls"],
+  tree: ["-o", "--output"],
+  // --hostname-bin runs a program (v2.17.0 T127, adversarial review).
+  rg: ["--pre", "--hostname-bin"],
+  // -C / --compile writes a compiled magic file (v2.17.0 T127, adversarial review).
+  file: ["-C", "--compile"],
+  git: ["--output"],
+};
+
+/**
+ * True when `arg` uses a forbidden single-letter option with its value attached
+ * (`tree -ofile.txt` writes file.txt just like `tree -o file.txt`).
+ */
+function attachedShortOption(arg: string, forbidden: string): boolean {
+  return /^-[A-Za-z]$/u.test(forbidden) && arg.length > 2 && arg.startsWith(forbidden) && !arg.startsWith("--");
+}
+
+const GIT_CONFIG_READ_FLAGS = new Set(["--get", "--get-all", "--get-regexp", "--get-urlmatch", "--list", "-l", "get", "list"]);
+const GIT_CONFIG_WRITE_FLAGS = new Set(["--add", "--unset", "--unset-all", "--replace-all", "--rename-section", "--remove-section", "-e", "--edit", "set", "unset", "rename-section", "remove-section", "edit"]);
+const GIT_BRANCH_WRITE_FLAGS = new Set(["-d", "-D", "--delete", "-m", "-M", "--move", "-c", "-C", "--copy", "-f", "--force", "-u", "--set-upstream-to", "--unset-upstream", "--edit-description", "-t", "--track", "--no-track", "--create-reflog"]);
+const GIT_BRANCH_LIST_FLAGS = new Set(["-l", "--list", "--contains", "--no-contains", "--merged", "--no-merged", "--points-at"]);
+const GIT_REMOTE_READ_ARGS = new Set(["-v", "--verbose", "show", "get-url"]);
+
+/**
+ * True when `arg` names `option` as git's option parser reads it: the exact
+ * option, `option=value`, or an abbreviation of a long option (git accepts any
+ * unambiguous prefix, and an ambiguous one is refused here on purpose).
+ * v2.17.0 T127 (adversarial D3): `git branch --set-upstream-t=x` wrote `.git/config`.
+ */
+function namesGitOption(arg: string, option: string): boolean {
+  if (arg === option || arg.startsWith(`${option}=`)) return true;
+  if (!option.startsWith("--") || !arg.startsWith("--")) return false;
+  const name = arg.split("=", 1)[0]!;
+  return name.length >= 4 && option.startsWith(name);
+}
+
+/** Single-letter git branch flags that write; a cluster such as `-df` or `-ufeat` carries them too. */
+const GIT_BRANCH_WRITE_LETTERS = /^-[A-Za-z]*[dDmMcCfut]/u;
+
+function argumentRefusal(head: string, tokens: readonly string[]): string | null {
+  const args = tokens.slice(1);
+  for (const forbidden of FORBIDDEN_ARGS[head] ?? []) {
+    const hit = args.find((arg) =>
+      head === "git"
+        ? namesGitOption(arg, forbidden)
+        : arg === forbidden || arg.startsWith(`${forbidden}=`) || attachedShortOption(arg, forbidden),
+    );
+    if (hit) return hit;
+  }
+  if (head !== "git") return null;
+  const sub = args[0];
+  const rest = args.slice(1);
+  if (sub === "config") {
+    const write = rest.find((arg) => [...GIT_CONFIG_WRITE_FLAGS].some((flag) => namesGitOption(arg, flag)));
+    if (write) return write;
+    return rest.some((arg) => GIT_CONFIG_READ_FLAGS.has(arg)) ? null : "config (without --get or --list)";
+  }
+  if (sub === "branch") {
+    const write = rest.find(
+      (arg) =>
+        [...GIT_BRANCH_WRITE_FLAGS].some((flag) => namesGitOption(arg, flag)) ||
+        (!arg.startsWith("--") && GIT_BRANCH_WRITE_LETTERS.test(arg)),
+    );
+    if (write) return write;
+    const positional = rest.find((arg) => !arg.startsWith("-"));
+    if (positional && !rest.some((arg) => GIT_BRANCH_LIST_FLAGS.has(arg.split("=")[0]!))) return positional;
+    return null;
+  }
+  if (sub === "remote") {
+    const action = rest.find((arg) => !arg.startsWith("-"));
+    if (action) return GIT_REMOTE_READ_ARGS.has(action) ? null : action;
+    return rest.find((arg) => !GIT_REMOTE_READ_ARGS.has(arg)) ?? null;
+  }
+  return null;
 }
 
 /**
@@ -185,6 +352,11 @@ export interface ToolCallContext {
  */
 export function evaluateExploreToolCall(ctx: ToolCallContext): PolicyDecision {
   if (ctx.intent !== "explore") return { allow: true };
+
+  // Runtime MCP tools: admitted only by operator trust, never by name.
+  if (isMcpToolName(ctx.toolName)) {
+    return evaluateExploreMcpAdmission(ctx.toolName, ctx.mcp, ctx.trustedMcpTools ?? []);
+  }
 
   // Non-bash tools: pure allowlist check.
   if (ctx.toolName !== "run_terminal") {
@@ -207,6 +379,18 @@ export function evaluateExploreToolCall(ctx: ToolCallContext): PolicyDecision {
       allow: false,
       reason: "no-command",
       message: "Sub-agent with intent='explore' invoked run_terminal with an empty command.",
+    };
+  }
+
+  const control = SHELL_CONTROL_SEQUENCES.find((sequence) => command.includes(sequence));
+  if (control !== undefined) {
+    return {
+      allow: false,
+      reason: "shell-control-not-allowed",
+      message:
+        `Sub-agent with intent='explore' may run only one plain read-only command; ` +
+        `refused because it contains ${JSON.stringify(control)} (chaining, piping, redirection or substitution). ` +
+        `Run a single command, or use grep_codebase / read_file for patterns that need these characters.`,
     };
   }
 
@@ -243,6 +427,17 @@ export function evaluateExploreToolCall(ctx: ToolCallContext): PolicyDecision {
           `(${EXPLORE_READONLY_GIT_SUBCOMMANDS.join(", ")}); refused '${sub ?? "(none)"}'.`,
       };
     }
+  }
+
+  const refusedArgument = argumentRefusal(head, tokens);
+  if (refusedArgument !== null) {
+    return {
+      allow: false,
+      reason: "argument-not-allowed",
+      message:
+        `Sub-agent with intent='explore' may not run '${head}' with '${refusedArgument}': ` +
+        `that form writes, deletes or executes. Use the read-only form of the command.`,
+    };
   }
 
   return { allow: true };

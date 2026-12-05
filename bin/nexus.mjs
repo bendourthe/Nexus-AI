@@ -5,7 +5,7 @@
  * Subcommands shipped in Phase 10:
  *   nexus skills sync [--tag <tag>] [--apply]
  *   nexus skills list [--namespace <ns>]
- *   nexus skills install <namespace>/<name> [--from <url>]
+ *   nexus skills install <namespace>/<name> --from <url> [--sha256 <digest>]
  *   nexus skills remove <namespace>/<name>
  *
  * Pass-through (existing CLIs from earlier phases):
@@ -20,9 +20,9 @@
 
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, resolve as resolvePath, join as joinPath, isAbsolute } from "node:path";
-import { existsSync, mkdirSync, writeFileSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync, readFileSync, readdirSync, openSync, readSync, closeSync, fstatSync, fsyncSync, linkSync, unlinkSync } from "node:fs";
 import { homedir } from "node:os";
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { createInterface } from "node:readline";
 import { createMetricsCollector, loadGoldenOptions } from "./goldenRunMetrics.mjs";
 
@@ -44,16 +44,21 @@ function writeJsonLines(stdout, rows) {
 const HELP = `nexus -- Nexus desktop CLI
 
 Usage:
+  nexus code run --enabled --source <code> [--language javascript|query] [--data <JSON>] [--json]
   nexus skills sync [--tag <tag>] [--apply]
   nexus skills list [--namespace <ns>]
-  nexus skills install <namespace>/<name> [--from <url>]
+  nexus skills install <namespace>/<name> --from <url> [--sha256 <digest>]
   nexus skills remove <namespace>/<name>
+  nexus hooks list [--workspace <dir>]
+  nexus hooks grant <hook> [--workspace <dir>]
+  nexus hooks revoke <hook> [--workspace <dir>]
   nexus skills audit [--context-tokens <N>] [--budget-percent <N>] [--months <N>] [--skills-root <dir>] [--sessions-root <dir>] [--by-root builtin|user|devai-hub] [--deep-logs] [--json]
   nexus skills optimize <id> [--apply] [--yes] [--model <name>] [--max-rounds <N>] [--skills-root <dir>] [--json]
   nexus skills frontier <id> [--apply] [--yes] [--model <name>] [--max-candidates <N>] [--skills-root <dir>] [--json]
-  nexus memory audit [--since <ISO>] [--tier <t>] [--scope <id>] [--session <id>] [--op <op>] [--format table|json]
-  nexus memory export --out <file> [--scope <id>] [--tier <list>] [--since <ISO>]
-  nexus memory import --in <file>
+  nexus memory audit [--since <ISO>] [--until <ISO>] [--tier <t>] [--scope <id>] [--session <id>] [--op <op>] [--limit <N>] [--format table|json|jsonl] [--source <replay.jsonl>]
+  nexus memory export --out <file> [--scope <id>] [--tier semantic] [--since <ISO>] [--source <replay.jsonl>]
+  nexus memory import --in <file> (--scope <id> | --root) [--apply [--yes]]
+  nexus memory import --replay --in <file> [--out <file>]
   nexus memory decay --now
   nexus memory compress --file <path> [--session <id>] [--model <name>] [--dry-run]
   nexus doctor [--migration-report] [--json] [--home <dir>] [--legacy-home <dir>] [--skills-root <dir>] [--stale-days <N>]
@@ -72,8 +77,13 @@ Usage:
   nexus image-edit access|status|describe|apply|render|release --json <body>
                                         edit a persisted Image Studio image; access needs
                                         approval in the Nexus Ask inbox
-  nexus screenshot [--out <file>] [--json] [--token t] [--host 127.0.0.1] [--port 11500]
-  nexus capture [--route <path>] [--out <file>] [--json] [--token t] [--host 127.0.0.1] [--port 11500]
+  nexus capture access --caller <id> --run <id>
+                                        ask for window-capture access; a human approves
+                                        it in the Nexus Ask inbox
+  nexus capture status --request <id> --caller <id> --run <id>
+  nexus capture release --caller <id> --run <id> --grant <id>
+  nexus screenshot --caller <id> --run <id> --grant <id> [--out <file>] [--json] [--token t] [--host 127.0.0.1] [--port 11500]
+  nexus capture [--route <path>] --caller <id> --run <id> --grant <id> [--out <file>] [--json] [--token t] [--host 127.0.0.1] [--port 11500]
   nexus check [...]                     deterministic source-code checks
   nexus image [...]                     image-pipeline helpers
   nexus video [...]                     video-pipeline helpers
@@ -121,6 +131,48 @@ export function parseArgs(argv) {
     else args.positional.push(a);
   }
   return args;
+}
+
+// v2.17.0 T041 (DF-59): Hub hook grants. A workspace selects hooks in
+// .nexus/hooks.json; only this explicit user command grants one, bound to the
+// hook file's current bytes.
+async function loadHubHookRunner() {
+  const compiled = resolvePath(__dirname, "..", "out", "core", "skills", "HubHookRunner.js");
+  if (!existsSync(compiled)) {
+    throw new Error("HubHookRunner build artifact missing. Run `npm run build` before invoking `nexus hooks` from source.");
+  }
+  return import(pathToFileURL(compiled).href);
+}
+
+async function runHooksCommand(args) {
+  const mod = await loadHubHookRunner();
+  const workspace = resolvePath(typeof args.flags.workspace === "string" ? args.flags.workspace : process.cwd());
+  const name = args.positional[0];
+  // --json: one JSON value on stdout (docs/reference/cli/contract.md).
+  const json = args.flags.json === true;
+  if (args.subcommand === "list") {
+    const selected = mod.readHookSelection(workspace) ?? [];
+    process.stdout.write(json
+      ? `${JSON.stringify({ workspace, selected })}\n`
+      : `selected in ${workspace}: ${selected.length ? selected.join(", ") : "(none)"}\n`);
+    return 0;
+  }
+  if ((args.subcommand === "grant" || args.subcommand === "revoke") && typeof name === "string") {
+    if (args.subcommand === "grant") {
+      const grant = mod.grantHubHook(workspace, name);
+      process.stdout.write(json
+        ? `${JSON.stringify({ hook: grant.hook, workspace: grant.workspace, file: grant.file, sha256: grant.sha256 })}\n`
+        : `granted ${grant.hook} for ${grant.workspace}\n  file ${grant.file}\n  sha256 ${grant.sha256}\n`);
+      return 0;
+    }
+    const removed = mod.revokeHubHook(workspace, name);
+    process.stdout.write(json
+      ? `${JSON.stringify({ hook: name, workspace, removed })}\n`
+      : removed ? `revoked ${name} for ${workspace}\n` : `no grant for ${name} in ${workspace}\n`);
+    return 0;
+  }
+  process.stderr.write(`nexus hooks: expected list, grant <hook> or revoke <hook>.\n${HELP}`);
+  return 2;
 }
 
 async function loadSyncer() {
@@ -176,14 +228,9 @@ export async function runSkillsSync(flags, stdout = process.stdout, stderr = pro
     );
   }
   const mv = result.manifestVerification;
-  if (mv.present && mv.mismatched.length > 0) {
-    // Advisory only: the Hub's published manifest is not EOL-deterministic, so a
-    // byte-level mismatch against a git-cloned bundle is expected and does not
-    // block the sync (see NexusHubSyncer). One concise line, not a noisy dump.
-    stderr.write(
-      `nexus skills sync: MANIFEST.sha256 verification is advisory -- ${mv.mismatched.length}/${mv.checked} file(s) differ (upstream manifest not EOL-deterministic; not blocking)\n`,
-    );
-  } else if (mv.present && !json) {
+  // v2.17.0 T040: a mismatch now fails the sync inside NexusHubSyncer, so a
+  // result that reaches here was verified (or the release has no manifest).
+  if (mv.present && !json) {
     stdout.write(`  verified ${mv.checked} file(s) against MANIFEST.sha256\n`);
   }
   if (!json) {
@@ -218,41 +265,22 @@ export async function runSkillsSync(flags, stdout = process.stdout, stderr = pro
 }
 
 export async function runSkillsList(flags = {}, stdout = process.stdout, stderr = process.stderr) {
-  // Thin wrapper over the installed catalog subtree (~/.nexus-ai/catalog).
-  const mod = await loadSyncer();
-  const syncer = new mod.NexusHubSyncer({});
-  const root = syncer["_catalogRoot"]; // not exported; use the well-known default
-  let version = null;
-  try {
-    version = JSON.parse(readFileSync(joinPath(root, "nexus-hub-version.json"), "utf8")).version ?? null;
-  } catch {
-    version = null;
+  const namespace = typeof flags.namespace === "string" ? flags.namespace : null;
+  if (namespace && !["builtin", "user", "nexus-hub"].includes(namespace)) {
+    stderr.write("nexus skills list: namespace must be builtin, user or nexus-hub.\n");
+    return 2;
   }
-  if (!version) {
-    const message = "nexus skills list: catalog not yet synced. Run `nexus skills sync --apply`.\n";
-    if (wantsJsonOutput(flags)) {
-      stderr.write(message);
-      stdout.write("null\n");
-    } else {
-      stdout.write(message);
-    }
-    return 0;
-  }
-  const manifest = mod.buildManifest(joinPath(root, "skills"), version, "");
+  const catalog = buildLiveCatalog(flags, await loadSkillCatalogModule());
+  const rows = catalog.list().filter((skill) => !namespace || skill.provenance.source === namespace);
   if (wantsJsonOutput(flags)) {
-    writeJsonLines(
-      stdout,
-      manifest.skills.map((skill) => ({
-        name: skill.name,
-        namespace: "nexus-hub",
-        contentHash: skill.contentHash,
-      })),
-    );
-    return 0;
-  }
-  stdout.write(`Installed catalog version: ${version}\n`);
-  for (const skill of manifest.skills) {
-    stdout.write(`  nexus-hub/${skill.name}\t${skill.contentHash.slice(0, 12)}\n`);
+    writeJsonLines(stdout, rows.map((skill) => ({
+      name: skill.id.replace(/^(user|nexus-hub)\//, ""),
+      namespace: skill.provenance.source,
+      contentHash: skill.provenance.contentHash,
+    })));
+  } else {
+    for (const skill of rows) stdout.write("  " + skill.id + "\t" + skill.provenance.contentHash.slice(0, 12) + "\n");
+    if (!rows.length) stdout.write("No skills found in the selected namespace.\n");
   }
   return 0;
 }
@@ -299,6 +327,8 @@ export async function runSkillsInstall(args, stdout = process.stdout, stderr = p
   const result = await mod.installSkill(spec, {
     url: fromUrl,
     overwrite,
+    skillsRoot: joinPath(nexusHomeDir(), "skills"),
+    expectedSha256: typeof args.flags.sha256 === "string" ? args.flags.sha256 : undefined,
   });
   if (result.ok) {
     if (wantsJsonOutput(args.flags)) {
@@ -349,7 +379,7 @@ export async function runSkillsRemove(args, stdout = process.stdout, stderr = pr
     );
     return 2;
   }
-  const result = mod.removeSkill(spec);
+  const result = mod.removeSkill(spec, { skillsRoot: joinPath(nexusHomeDir(), "skills") });
   if (result.ok) {
     if (wantsJsonOutput(args.flags)) {
       writeJsonValue(stdout, { ok: true, removed: result.removed });
@@ -452,14 +482,18 @@ function skillRootsFor(flags) {
   const override = typeof flags["skills-root"] === "string" ? flags["skills-root"] : null;
   if (override) return [{ dir: override, source: "user" }];
 
-  const roots = [{ dir: resolvePath(__dirname, "..", "src", "skills", "catalog"), source: "builtin" }];
-  const skillsRoot = joinPath(nexusHomeDir(), "skills");
-  roots.push({ dir: joinPath(skillsRoot, "user"), source: "user" });
+  const roots = [{ dir: resolvePath(__dirname, "..", "modules", "coding", "skills", "catalog"), source: "builtin" }];
+  roots.push({ dir: joinPath(nexusHomeDir(), "skills", "user"), source: "user" });
+  const hubRoot = joinPath(process.env.NEXUS_AI_HOME || joinPath(homedir(), ".nexus-ai"), "catalog");
   try {
-    const tag = readFileSync(joinPath(skillsRoot, "devai-hub", "ACTIVE"), "utf8").trim();
-    if (tag) roots.push({ dir: joinPath(skillsRoot, "devai-hub", tag), source: "devai-hub" });
+    const manifest = JSON.parse(readFileSync(joinPath(hubRoot, "nexus-hub-version.json"), "utf8"));
+    const relative = manifest.layout?.skills ?? "skills";
+    // Treat malformed catalog metadata as unavailable, never as a path grant.
+    if (typeof relative === "string" && !isAbsolute(relative) && !relative.split(/[\\/]/).includes("..")) {
+      roots.push({ dir: joinPath(hubRoot, relative), source: "nexus-hub" });
+    }
   } catch {
-    // No active DevAI-Hub tag -- skip that root.
+    // A missing Hub snapshot does not hide installed user or built-in skills.
   }
   return roots;
 }
@@ -483,7 +517,7 @@ function buildLiveCatalog(flags, catalogMod) {
       const description = parsed.meta.description ?? "";
       const contentHash = createHash("sha256").update(content).digest("hex");
       skills.push({
-        id: catalogMod.canonicalSkillId(source, name),
+        id: catalogMod.canonicalSkillId(source, source === "user" ? dirname(file).split(/[\\/]/).pop() : name),
         displayName: name,
         path: file,
         provenance: { source, contentHash },
@@ -531,13 +565,14 @@ export async function runSkillsAudit(flags, stdout = process.stdout, stderr = pr
   // `--by-root <name>` scopes every report section to one provenance source.
   if (typeof flags["by-root"] === "string") {
     const root = flags["by-root"];
-    if (root !== "builtin" && root !== "user" && root !== "devai-hub") {
+    // v2.17.0 T050: catalog records say "nexus-hub"; "devai-hub" is the legacy alias.
+    if (root !== "builtin" && root !== "user" && root !== "nexus-hub" && root !== "devai-hub") {
       stderr.write(
-        `nexus skills audit: --by-root must be one of builtin, user, devai-hub (got "${root}").\n`,
+        `nexus skills audit: --by-root must be one of builtin, user, nexus-hub (got "${root}").\n`,
       );
       return 1;
     }
-    opts.byRoot = root;
+    opts.byRoot = root === "devai-hub" ? "nexus-hub" : root;
   }
   // `--deep-logs` extends the usage scan into the sessions archive + gz logs.
   if (flags["deep-logs"] === true || flags["deep-logs"] === "true") opts.deepLogs = true;
@@ -549,10 +584,11 @@ export async function runSkillsAudit(flags, stdout = process.stdout, stderr = pr
   // so the Unused evidence aligns with the scoped report. `--sessions-root`
   // overrides the log root (used by tests for a hermetic scan); it otherwise
   // defaults to `~/.nexus/sessions/` inside `scanUsage`. Audit stays read-only.
-  const roots = skillRootsFor(flags);
-  opts.skillsRoot = opts.byRoot
-    ? (roots.find((r) => r.source === opts.byRoot)?.dir ?? roots[0]?.dir)
-    : roots[0]?.dir;
+  // v2.17.0 T050 (DF-261): the Unused scan spans every loaded root by
+  // deriving its universe from the catalog itself; only an explicit
+  // --skills-root still narrows it to that one folder.
+  if (typeof flags["skills-root"] === "string") opts.skillsRoot = flags["skills-root"];
+  else opts.scanLoadedRoots = true;
   if (typeof flags["sessions-root"] === "string") opts.sessionsRoot = flags["sessions-root"];
 
   const report = await auditorMod.auditSkills(opts);
@@ -641,6 +677,42 @@ async function loadCompiled(relParts, label) {
     );
   }
   return import(pathToFileURL(compiled).href);
+}
+
+export async function runCodeAction(flags, stdout = process.stdout, stderr = process.stderr) {
+  const invalid = (message) => { stderr.write(`nexus code run: ${message}\n`); return 2; };
+  if (flags.enabled !== true && flags.enabled !== "true") return invalid("explicit --enabled opt-in is required.");
+  if (typeof flags.source !== "string" || !flags.source.trim()) return invalid("--source is required.");
+  if (flags.language !== undefined && !["javascript", "query"].includes(flags.language)) return invalid("--language must be javascript or query.");
+  const { runCodeAsAction } = await loadCompiled(["core", "project", "codeAsAction.js"], "code-as-action");
+  let data;
+  try {
+    data = flags.data === undefined ? {} : JSON.parse(String(flags.data));
+  } catch {
+    return invalid("--data must contain a JSON object.");
+  }
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    return invalid("--data must contain a JSON object.");
+  }
+  const controller = new AbortController();
+  const cancel = () => controller.abort();
+  process.once("SIGINT", cancel);
+  try {
+    const result = await runCodeAsAction({
+      source: typeof flags.source === "string" ? flags.source : "",
+      enabled: flags.enabled === true || flags.enabled === "true",
+      language: flags.language ?? "javascript", data, signal: controller.signal,
+    });
+    if (!result.ok) {
+      stderr.write(`nexus code run: ${result.output ?? `execution refused (${result.deny})`}\n`);
+      return result.deny === "invalid" ? 2 : 1;
+    }
+    if (wantsJsonOutput(flags)) writeJsonValue(stdout, result);
+    else stdout.write(`${result.output ?? "null"}\n`);
+    return 0;
+  } finally {
+    process.removeListener("SIGINT", cancel);
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -963,6 +1035,10 @@ export async function runGoldenRun(flags, stdout = process.stdout, stderr = proc
       ...(llmOptions ? { llmOptions } : {}),
       ...(toolFormat ? { toolFormat } : {}),
       ...(metrics ? { onEvent: (event) => metrics.onEvent(event) } : {}),
+      // v2.17.0 T099: each task runs in a throwaway snapshot copy, so file
+      // edits and terminal commands inside that copy are approved; everything
+      // else stays refused (no approval host can prompt here).
+      workspaceApproval: { terminal: true },
     });
   }
 
@@ -1055,11 +1131,10 @@ export async function runTraceExport(flags, stdout = process.stdout, stderr = pr
 // `core/memory/MemoryExport.ts`, and `core/memory/DecaySweep.ts` so the
 // formatters / parsers can be unit-tested without spawning a process.
 //
-// The `--source` flag injects a JSONL file as the audit log / export
-// source / decay corpus. Production wiring (sidecar + SQLite-backed
-// implementations) connects the modules directly and never spawns the
-// CLI; the `--source` flag exists so operators can run audits against a
-// captured snapshot without touching the live database.
+// Audit/export/import default to the canonical persistent owner. Explicit
+// --source (audit/export) and --replay (import) retain captured JSONL replay
+// without silently replacing a missing live database. Decay still uses its
+// documented captured corpus; it has a separate implementation owner.
 // ---------------------------------------------------------------------------
 
 const EXPORTS_DIRNAME = "exports";
@@ -1158,24 +1233,19 @@ function readJsonl(path, stderr = process.stderr) {
 }
 
 export async function runMemoryAudit(flags, stdout = process.stdout, stderr = process.stderr) {
+  try {
   const sourcePath = typeof flags.source === "string" ? flags.source : null;
-  if (!sourcePath) {
-    stderr.write(
-      "nexus memory audit: --source <jsonl> is required. The sidecar-direct path is wired in the desktop daemon; the CLI requires a captured log.\n",
-    );
-    return 2;
-  }
-  if (!existsSync(sourcePath)) {
+  if (flags.source !== undefined && !sourcePath) throw new Error("--source requires an explicit replay path");
+  if (sourcePath && !existsSync(sourcePath)) {
     stderr.write(`nexus memory audit: source not found: ${sourcePath}\n`);
     return 2;
   }
-  const [{ formatAuditTable, formatAuditJsonl, parseSinceFlag }, { InMemoryAuditLog }] =
+  const [{ formatAuditTable, formatAuditJsonl, parseSinceFlag }, { InMemoryAuditLog, MemoryAuditFilterSchema, normalizeMemoryAuditRow }] =
     await Promise.all([loadMemoryAudit(), loadMemoryAuditLog()]);
-  const rows = readJsonl(sourcePath, stderr);
-  const log = new InMemoryAuditLog(Math.max(rows.length, 1));
-  for (const row of rows) log.append(row);
-
   const filter = {};
+  for (const key of ["since", "until", "tier", "scope", "session", "op", "limit", "format"]) {
+    if (flags[key] !== undefined && typeof flags[key] !== "string") throw new Error(`--${key} requires a value`);
+  }
   if (typeof flags.since === "string") {
     const sinceMs = parseSinceFlag(flags.since);
     if (sinceMs === null) {
@@ -1184,16 +1254,37 @@ export async function runMemoryAudit(flags, stdout = process.stdout, stderr = pr
     }
     filter.sinceMs = sinceMs;
   }
+  if (typeof flags.until === "string") {
+    const untilMs = parseSinceFlag(flags.until);
+    if (untilMs === null) throw new Error("unparseable --until value");
+    filter.untilMs = untilMs;
+  }
   if (typeof flags.tier === "string") filter.tier = flags.tier;
   if (typeof flags.session === "string") filter.sessionId = flags.session;
   if (typeof flags.op === "string") filter.op = flags.op;
+  if (typeof flags.scope === "string") filter.scopeId = flags.scope;
   if (typeof flags.limit === "string") {
-    const n = Number.parseInt(flags.limit, 10);
-    if (Number.isFinite(n) && n > 0) filter.limit = n;
+    if (!/^[1-9][0-9]*$/.test(flags.limit)) throw new Error("--limit must be a positive integer");
+    filter.limit = Number(flags.limit);
   }
-
-  const filtered = log.query(filter);
+  const checkedFilter = MemoryAuditFilterSchema.parse(filter);
   const explicitFormat = typeof flags.format === "string" ? flags.format : null;
+  if (explicitFormat && !["table", "json", "jsonl"].includes(explicitFormat)) throw new Error("--format must be table, json or jsonl");
+  let filtered;
+  if (sourcePath) {
+    const rows = readJsonl(sourcePath, stderr).map(normalizeMemoryAuditRow);
+    const log = new InMemoryAuditLog(Math.max(rows.length, 1));
+    for (const row of rows) log.append(row);
+    filtered = log.query({ ...checkedFilter, scopeId: checkedFilter.scopeId ?? null });
+  } else {
+    const dbPath = joinPath(nexusHomeDir(), "memory.db");
+    if (!existsSync(dbPath)) throw new Error(`live memory database not found: ${dbPath}. Open Nexus to initialize memory, or use --source for explicit JSONL replay`);
+    const compiled = resolvePath(__dirname, "..", "out", "modules", "coding", "storage", "MemoryStore.js");
+    if (!existsSync(compiled)) throw new Error("MemoryStore build artifact missing. Run npm run build before querying live memory");
+    const { MemoryStore } = await import(pathToFileURL(compiled).href);
+    const store = new MemoryStore(dbPath, null);
+    try { filtered = store.queryAudit(checkedFilter); } finally { store.close(); }
+  }
   const json = wantsJsonOutput(flags);
   if (json && explicitFormat && explicitFormat !== "json" && explicitFormat !== "jsonl") {
     stderr.write(`nexus memory audit: --format ${explicitFormat} overrides --json\n`);
@@ -1206,9 +1297,142 @@ export async function runMemoryAudit(flags, stdout = process.stdout, stderr = pr
     stdout.write(formatAuditTable(filtered) + (filtered.length > 0 ? "\n" : ""));
   }
   return 0;
+  } catch (error) {
+    stderr.write(`nexus memory audit: ${error instanceof Error ? error.message : String(error)}\n`);
+    return 2;
+  }
+}
+
+async function loadMemoryTransferModule(relative) {
+  const compiled = resolvePath(__dirname, "..", "out", ...relative.split("/"));
+  if (!existsSync(compiled)) throw new Error("Memory transfer build artifact missing. Run npm run build before using live transfer");
+  return import(pathToFileURL(compiled).href);
+}
+
+async function memoryTransferPath(value) {
+  if (typeof value !== "string" || !value || value.includes(String.fromCharCode(0))) throw new Error("Transfer requires an explicit file path");
+  const { resolveInsideRoots } = await loadMemoryTransferModule("core/storage/pathBoundary.js");
+  const absolute = isAbsolute(value) ? value : resolvePath(process.cwd(), value);
+  try { return resolveInsideRoots(absolute, [exportsRoot()]); }
+  catch { throw new Error("Memory transfer path traversal guard: file must resolve inside the profile exports directory"); }
+}
+
+function readBoundedMemoryText(file, maximum) {
+  const fd = openSync(file, "r");
+  try {
+    if (!fstatSync(fd).isFile()) throw new Error("Memory transfer input must be a regular file");
+    const buffer = Buffer.alloc(maximum + 1);
+    let total = 0;
+    while (total < buffer.length) {
+      const read = readSync(fd, buffer, total, buffer.length - total, null);
+      if (!read) break;
+      total += read;
+    }
+    if (total > maximum) throw new Error("Memory transfer input exceeds 32 MiB");
+    try { return new TextDecoder("utf-8", { fatal: true }).decode(buffer.subarray(0, total)); }
+    catch { throw new Error("Memory transfer input is not valid UTF-8"); }
+  } finally { closeSync(fd); }
+}
+
+function writeMemoryTransferFile(file, text, maximum) {
+  if (Buffer.byteLength(text, "utf8") > maximum) throw new Error("Memory transfer output exceeds 32 MiB");
+  mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
+  const temporary = joinPath(dirname(file), `.memory-transfer-${randomUUID()}.tmp`);
+  let created = false;
+  try {
+    const fd = openSync(temporary, "wx", 0o600);
+    created = true;
+    try { writeFileSync(fd, text, "utf8"); fsyncSync(fd); } finally { closeSync(fd); }
+    linkSync(temporary, file);
+  } finally { if (created) unlinkSync(temporary); }
+}
+
+function memoryTransferScope(flags, validate, required) {
+  if (flags.root !== undefined && flags.root !== true) throw new Error("--root is a boolean flag");
+  if (flags.scope !== undefined && typeof flags.scope !== "string") throw new Error("--scope requires an explicit ID");
+  if (flags.root === true && flags.scope !== undefined) throw new Error("Choose --scope or --root, not both");
+  if (required && flags.root !== true && flags.scope === undefined) throw new Error("Memory import requires an explicit destination: --scope <id> or --root");
+  return validate(flags.scope ?? null);
+}
+
+async function openLiveMemoryTransferStore() {
+  const dbPath = joinPath(nexusHomeDir(), "memory.db");
+  if (!existsSync(dbPath)) throw new Error(`live memory database not found: ${dbPath}. Open Nexus to initialize memory`);
+  const { MemoryStore } = await loadMemoryTransferModule("modules/coding/storage/MemoryStore.js");
+  return new MemoryStore(dbPath, null);
 }
 
 export async function runMemoryExport(flags, stdout = process.stdout, stderr = process.stderr) {
+  try {
+    if (flags.source !== undefined) {
+      if (typeof flags.source !== "string") throw new Error("--source requires an explicit replay path");
+      return await runMemoryReplayExport(flags, stdout, stderr);
+    }
+    const transfer = await loadMemoryTransferModule("core/memory/MemoryTransfer.js");
+    const scopeId = memoryTransferScope(flags, transfer.validateTransferScope, false);
+    const absolute = await memoryTransferPath(flags.out);
+    if (flags.tier !== undefined && flags.tier !== "semantic") throw new Error("Live transfer includes semantic memory only; working, episodic and graph are excluded");
+    let since;
+    if (flags.since !== undefined) {
+      if (typeof flags.since !== "string" || !Number.isSafeInteger(Date.parse(flags.since)) || Date.parse(flags.since) < 0) throw new Error("unparseable --since value");
+      since = Date.parse(flags.since);
+    }
+    const store = await openLiveMemoryTransferStore();
+    let bundle;
+    try { bundle = store.exportMemoryTransfer(scopeId, since); } finally { store.close(); }
+    writeMemoryTransferFile(absolute, transfer.serializeMemoryTransfer(bundle), transfer.MAX_MEMORY_TRANSFER_BYTES);
+    const result = { ok: true, mode: "live", rowCount: bundle.rows.length, path: absolute, partial: true, includedTiers: bundle.header.includedTiers, excludedTiers: bundle.header.excludedTiers, scopeId };
+    if (wantsJsonOutput(flags)) writeJsonValue(stdout, result);
+    else stdout.write(`nexus memory export: wrote ${result.rowCount} semantic row(s) to ${absolute}; partial export excludes working, episodic and graph\n`);
+    return 0;
+  } catch (error) { stderr.write(`nexus memory export: ${error instanceof Error ? error.message : String(error)}\n`); return 2; }
+}
+
+export async function runMemoryImport(flags, stdout = process.stdout, stderr = process.stderr) {
+  try {
+    if (flags.replay !== undefined) {
+      if (flags.replay !== true || flags.apply !== undefined || flags.yes !== undefined) throw new Error("--replay is forensic-only and cannot authorize live writes");
+      return await runMemoryReplayImport(flags, stdout, stderr);
+    }
+    if (flags.out !== undefined || flags.source !== undefined) throw new Error("Live import does not write a replay file; use --replay for forensic replay");
+    for (const key of ["apply", "yes"]) if (flags[key] !== undefined && flags[key] !== true) throw new Error(`--${key} is a boolean flag`);
+    if (flags.yes && !flags.apply) throw new Error("--yes requires --apply");
+    const transfer = await loadMemoryTransferModule("core/memory/MemoryTransfer.js");
+    const scopeId = memoryTransferScope(flags, transfer.validateTransferScope, true);
+    const file = await memoryTransferPath(flags.in);
+    const bundle = transfer.parseMemoryTransfer(readBoundedMemoryText(file, transfer.MAX_MEMORY_TRANSFER_BYTES));
+    if (bundle.header.scopeId !== scopeId) throw new Error("Transfer scope differs from the explicit destination scope");
+    const store = await openLiveMemoryTransferStore();
+    try {
+      const preview = store.previewMemoryTransfer(bundle, scopeId);
+      let authorized = false;
+      if (flags.apply) {
+        if (flags.yes) authorized = true;
+        else {
+          if (!process.stdin.isTTY) throw new Error("Interactive import confirmation requires a terminal; use --apply --yes for explicit unattended authorization");
+          const rl = createInterface({ input: process.stdin, output: stderr });
+          try {
+            const answer = await new Promise(resolve => rl.question(`Import ${preview.rowCount} semantic rows into ${scopeId ?? "root"}? Existing IDs are preserved, imported claims remain unverified, and other layers are excluded. Apply? [y/N] `, resolve));
+            authorized = /^y(es)?$/i.test(String(answer).trim());
+          } finally { rl.close(); }
+        }
+      }
+      const imported = authorized ? store.importMemoryTransfer(bundle, { scopeId, expectedVersion: preview.version, authorized }) : 0;
+      const result = { mode: "live", dryRun: !authorized, imported, previewRows: preview.rowCount, skipped: 0, errors: 0, scopeId, partial: true, includedTiers: preview.includedTiers, excludedTiers: preview.excludedTiers, provenanceTrust: "unverified-assertions" };
+      if (wantsJsonOutput(flags)) writeJsonValue(stdout, result);
+      else stdout.write(`nexus memory import: ${authorized ? `imported ${imported}` : `previewed ${preview.rowCount}; no writes`} semantic row(s); working, episodic and graph excluded\n`);
+      return 0;
+    } finally { store.close(); }
+  } catch (error) { stderr.write(`nexus memory import: ${error instanceof Error ? error.message : String(error)}\n`); return 2; }
+}
+
+function memoryReplayRows(text) {
+  return text.split(/\r?\n/).filter(line => line.trim()).map((line, index) => {
+    try { return JSON.parse(line); } catch { throw new Error(`Invalid JSON on replay line ${index + 1}`); }
+  });
+}
+
+async function runMemoryReplayExport(flags, stdout = process.stdout, stderr = process.stderr) {
   const out = typeof flags.out === "string" ? flags.out : null;
   if (!out) {
     stderr.write("nexus memory export: --out <file> is required.\n");
@@ -1217,22 +1441,14 @@ export async function runMemoryExport(flags, stdout = process.stdout, stderr = p
   const source = typeof flags.source === "string" ? flags.source : null;
   if (!source) {
     stderr.write(
-      "nexus memory export: --source <jsonl> is required when invoking from the CLI (the sidecar wires the source directly).\n",
+      "nexus memory export: replay requires --source <jsonl>.\n",
     );
     return 2;
   }
 
-  const [{ exportToJsonl, isPathInside }] = await Promise.all([loadMemoryExport()]);
-  const root = exportsRoot();
-  const absolute = isAbsolute(out) ? out : resolvePath(process.cwd(), out);
-  if (!isPathInside(absolute, root)) {
-    stderr.write(
-      `nexus memory export: --out must resolve inside ${root}. Refusing to write to ${absolute} (path traversal guard).\n`,
-    );
-    return 2;
-  }
-
-  const rows = readJsonl(source, stderr);
+  const [{ exportToJsonl }, { MAX_MEMORY_TRANSFER_BYTES }] = await Promise.all([loadMemoryExport(), loadMemoryTransferModule("core/memory/MemoryTransfer.js")]);
+  const absolute = await memoryTransferPath(out);
+  const rows = memoryReplayRows(readBoundedMemoryText(await memoryTransferPath(source), MAX_MEMORY_TRANSFER_BYTES));
   const filter = {};
   if (typeof flags.tier === "string") {
     filter.tiers = flags.tier.split(",").map((s) => s.trim()).filter((s) => s.length > 0);
@@ -1258,17 +1474,16 @@ export async function runMemoryExport(flags, stdout = process.stdout, stderr = p
   };
 
   const result = exportToJsonl(inMemorySource, filter);
-  mkdirSync(dirname(absolute), { recursive: true });
-  writeFileSync(absolute, result.text, "utf8");
+  writeMemoryTransferFile(absolute, result.text, MAX_MEMORY_TRANSFER_BYTES);
   if (wantsJsonOutput(flags)) {
-    writeJsonValue(stdout, { ok: true, rowCount: result.rowCount, path: absolute });
+    writeJsonValue(stdout, { ok: true, mode: "replay", liveMemoryRead: false, rowCount: result.rowCount, path: absolute });
   } else {
-    stdout.write(`nexus memory export: wrote ${result.rowCount} row(s) to ${absolute}\n`);
+    stdout.write(`nexus memory export: replayed ${result.rowCount} captured row(s) to ${absolute}; live memory was not read\n`);
   }
   return 0;
 }
 
-export async function runMemoryImport(flags, stdout = process.stdout, stderr = process.stderr) {
+async function runMemoryReplayImport(flags, stdout = process.stdout, stderr = process.stderr) {
   const inPath = typeof flags.in === "string" ? flags.in : null;
   if (!inPath) {
     stderr.write("nexus memory import: --in <file> is required.\n");
@@ -1278,8 +1493,8 @@ export async function runMemoryImport(flags, stdout = process.stdout, stderr = p
     stderr.write(`nexus memory import: file not found: ${inPath}\n`);
     return 2;
   }
-  const [{ importFromJsonl }] = await Promise.all([loadMemoryExport()]);
-  const text = readFileSync(inPath, "utf8");
+  const [{ importFromJsonl }, { MAX_MEMORY_TRANSFER_BYTES }] = await Promise.all([loadMemoryExport(), loadMemoryTransferModule("core/memory/MemoryTransfer.js")]);
+  const text = readBoundedMemoryText(await memoryTransferPath(inPath), MAX_MEMORY_TRANSFER_BYTES);
   const imported = [];
   const sink = {
     upsert(row) {
@@ -1289,23 +1504,23 @@ export async function runMemoryImport(flags, stdout = process.stdout, stderr = p
   const result = importFromJsonl(text, sink);
   if (wantsJsonOutput(flags)) {
     writeJsonValue(stdout, {
+      mode: "replay", liveMemoryWritten: false,
       imported: result.imported,
       skipped: result.skipped,
       errors: result.errors.length,
     });
   } else {
     stdout.write(
-      `nexus memory import: imported ${result.imported} row(s), skipped ${result.skipped}, errors ${result.errors.length}\n`,
+      `nexus memory import: replayed ${result.imported} row(s), skipped ${result.skipped}, errors ${result.errors.length}; no live memory writes\n`,
     );
   }
   for (const err of result.errors) {
-    stderr.write(`  line ${err.line}: ${err.reason}\n`);
+    stderr.write(`  line ${err.line}: replay row failed validation\n`);
   }
   if (typeof flags.out === "string" && imported.length > 0) {
-    const absolute = isAbsolute(flags.out) ? flags.out : resolvePath(process.cwd(), flags.out);
-    mkdirSync(dirname(absolute), { recursive: true });
-    writeFileSync(absolute, JSON.stringify(imported, null, 2), "utf8");
-    stdout.write(`nexus memory import: imported rows written to ${absolute}\n`);
+    const absolute = await memoryTransferPath(flags.out);
+    writeMemoryTransferFile(absolute, JSON.stringify(imported, null, 2), MAX_MEMORY_TRANSFER_BYTES);
+    stdout.write(`nexus memory import: replayed rows written to ${absolute}\n`);
   }
   return result.errors.length > 0 ? 1 : 0;
 }
@@ -1524,6 +1739,19 @@ export async function runJsonCli(args, stdout = process.stdout, stderr = process
     return 2;
   };
 
+  // v2.17.0 T078: the approved capture grant every screenshot and capture names.
+  const captureGrantFlags = (command) => {
+    const grant = {};
+    for (const [flag, key] of [["caller", "callerId"], ["run", "runId"], ["grant", "grantId"]]) {
+      if (typeof args.flags[flag] !== "string" || args.flags[flag] === "") {
+        stderr.write(`nexus ${command}: --${flag} is required; get a grant with \`nexus capture access\` and approve it in the Nexus Ask inbox\n`);
+        return null;
+      }
+      grant[key] = args.flags[flag];
+    }
+    return grant;
+  };
+
   const parseObject = () => {
     if (!rawJson) return { ok: true, value: {} };
     try {
@@ -1580,17 +1808,40 @@ export async function runJsonCli(args, stdout = process.stdout, stderr = process
     }
     const lines = typeof rawLines === "string" ? rawLines : "100";
     path = `${JSON_CLI_PREFIX}/logs?lines=${encodeURIComponent(lines)}`;
+  } else if (args.command === "capture" && ["access", "status", "release"].includes(args.subcommand ?? "")) {
+    // v2.17.0 T078: window capture needs a grant a human approves in the Ask inbox.
+    const fields = {
+      access: { path: "capture/access", flags: { caller: "callerId", run: "runId" } },
+      status: { path: "capture/access/status", flags: { request: "requestId", caller: "callerId", run: "runId" } },
+      release: { path: "capture/release", flags: { caller: "callerId", run: "runId", grant: "grantId" } },
+    }[args.subcommand];
+    body = {};
+    for (const [flag, key] of Object.entries(fields.flags)) {
+      if (typeof args.flags[flag] !== "string" || args.flags[flag] === "") {
+        stderr.write(`nexus capture ${args.subcommand}: --${flag} is required\n`);
+        return 2;
+      }
+      body[key] = args.flags[flag];
+    }
+    method = "POST";
+    path = `${JSON_CLI_PREFIX}/${fields.path}`;
   } else if (args.command === "screenshot") {
     if (args.flags.out === true) {
       stderr.write("nexus screenshot: --out requires a file path\n");
       return 2;
     }
+    const grant = captureGrantFlags("screenshot");
+    if (!grant) return 2;
+    method = "POST";
     path = `${JSON_CLI_PREFIX}/screenshot`;
+    body = grant;
   } else if (args.command === "capture") {
     if (args.flags.out === true) {
       stderr.write("nexus capture: --out requires a file path\n");
       return 2;
     }
+    const grant = captureGrantFlags("capture");
+    if (!grant) return 2;
     const route = args.flags.route;
     if (route !== undefined && route !== true) {
       if (typeof route !== "string" || !["/chatbot", "/coding", "/images", "/videos"].includes(route)) {
@@ -1600,7 +1851,7 @@ export async function runJsonCli(args, stdout = process.stdout, stderr = process
     }
     method = "POST";
     path = `${JSON_CLI_PREFIX}/capture`;
-    body = { route: typeof route === "string" ? route : null };
+    body = { route: typeof route === "string" ? route : null, ...grant };
   } else if (args.command === "image-edit") {
     // Mirrors IMAGE_EDIT_SCHEMAS in core/cli/jsonCli.ts (v2.13.0 Phase 6).
     const grant = ["callerId", "runId", "grantId"];
@@ -1766,6 +2017,16 @@ export async function main(argv) {
     return runMemoryCommand(args);
   }
 
+  if (args.command === "code") {
+    if (args.help) {
+      process.stdout.write(HELP);
+      return 0;
+    }
+    if (args.subcommand === "run") return runCodeAction(args.flags);
+    process.stderr.write(`nexus code: expected run.\n${HELP}`);
+    return 2;
+  }
+
   if (args.command === "doctor") {
     if (args.help) {
       process.stdout.write(HELP);
@@ -1786,6 +2047,19 @@ export async function main(argv) {
       `nexus trace: unknown subcommand "${args.subcommand ?? ""}". Expected: export.\n${HELP}`,
     );
     return 2;
+  }
+
+  if (args.command === "hooks") {
+    if (args.help) {
+      process.stdout.write(HELP);
+      return 0;
+    }
+    try {
+      return await runHooksCommand(args);
+    } catch (err) {
+      process.stderr.write(`nexus hooks: ${err instanceof Error ? err.message : String(err)}\n`);
+      return 1;
+    }
   }
 
   if (args.command === "golden") {

@@ -188,8 +188,14 @@ if sys.platform == "win32":
             "build-windows.ps1 (it stages build/desktop-payload/ from the "
             "Tauri NSIS bundle) instead of invoking pyinstaller directly."
         )
+    from nexus_installer.engine.desktop_payload import (
+        SOURCE_STAMP_FILENAME,
+        verify_staged_source,
+    )
+    verify_staged_source(desktop_payload, REPO_ROOT)
     datas.append((str(_bundle), "desktop-bundle"))
     datas.append((str(_manifest), "desktop-bundle"))
+    datas.append((str(desktop_payload / SOURCE_STAMP_FILENAME), "desktop-bundle"))
 
 # v2.2.0 Phase 1 (1.3): the diffusion/audio/ocr runtime Python sources. The
 # RuntimeProvisioner copies these to the per-user runtime tree and records the
@@ -201,6 +207,20 @@ _runtimes_src = REPO_ROOT / "runtimes"
 if not (_runtimes_src / "diffusion").is_dir():
     raise SystemExit(f"runtimes sources missing: expected {_runtimes_src / 'diffusion'}")
 datas.append((str(_runtimes_src), "runtimes"))
+
+# Managed media resources are required bytes, not a PATH dependency or download.
+from nexus_installer.engine.ffmpeg_provisioner import _payload_subdir
+from nexus_installer.engine.media_resources import verify_media_resources
+
+_media_payload = _payload_subdir(INSTALLER_ROOT / "build" / "media-tools")
+try:
+    verify_media_resources(_media_payload)
+except (OSError, ValueError) as exc:
+    raise SystemExit(
+        "Verified media payload missing or invalid. Run build/stage-media-tools.py "
+        f"with the host-matched encoder pair before freezing: {exc}"
+    ) from exc
+datas.append((str(_media_payload), f"payload/{_media_payload.name}"))
 
 # v2.2.0 Phase 3 (3.1): the bundled Nexus-Hub catalog snapshot, so an OFFLINE
 # install still lands a working harness. Built by
@@ -228,6 +248,31 @@ if _hub_snapshot.is_dir():
         )
     datas.append((str(_snap_archive), "hub-snapshot"))
     datas.append((str(_snap_manifest), "hub-snapshot"))
+
+# v2.17.0 T088 (DF-190): one receipt binding every frozen resource by bundle
+# path, SHA-256 and size, written after the last data entry and shipped inside
+# the executable. A resource that cannot be hashed fails the build.
+import os as _receipt_os
+import subprocess as _receipt_subprocess
+
+from nexus_installer.engine.build_receipt import RECEIPT_DIR, RECEIPT_NAME, write_build_receipt
+from nexus_installer.engine.platform_utils import no_window_kwargs as _receipt_no_window
+
+_source_commit = _receipt_os.environ.get("NEXUS_SOURCE_COMMIT", "")
+if not _source_commit:
+    _git = _receipt_subprocess.run(  # nexus: console-window-ok no_window_kwargs()
+        ["git", "-C", str(REPO_ROOT), "rev-parse", "HEAD"],
+        capture_output=True, text=True, check=False,  # stdin comes from no_window_kwargs()
+        **_receipt_no_window(),
+    )
+    _source_commit = _git.stdout.strip() if _git.returncode == 0 else "unknown"
+_receipt_path = INSTALLER_ROOT / "build" / "work" / RECEIPT_NAME  # git-ignored
+try:
+    _receipt = write_build_receipt(datas, _receipt_path, version=product_version, source_commit=_source_commit)
+except (OSError, ValueError) as exc:
+    raise SystemExit(f"Could not write the build receipt: {exc}") from exc
+print(f"build receipt: {_receipt['resourceCount']} resources, {_receipt['resourcesSha256']}")
+datas.append((str(_receipt_path), RECEIPT_DIR))
 
 a = Analysis(
     [str(INSTALLER_ROOT / "src" / "nexus_installer" / "main.py")],

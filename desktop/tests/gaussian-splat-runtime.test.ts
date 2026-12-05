@@ -73,6 +73,27 @@ describe("GaussianSplatRuntime", () => {
     expect(fs.readFileSync(png).equals(before)).toBe(true);
   });
 
+  it("records the backend that produced the splat instead of the stub label", async () => {
+    const root = tempRoot();
+    const png = sourcePng(root, "still.png");
+    const rows = new Uint8Array(64);
+    new DataView(rows.buffer).setFloat32(12, 0.1, true);
+    new DataView(rows.buffer).setFloat32(44, 0.1, true);
+    const result = await runSplatGenerate({
+      parameters: { sourceMessageId: "msg1", sourcePngPath: png, outputId: "job-real" },
+      probe: ready,
+      generationsRoot: root,
+      scheduler: scheduler([]),
+      backend: async () => ({ bytes: rows, backend: "triposplat", backendVersion: "code c0de; weights 5eed" }),
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.workflow.backend).toBe("triposplat");
+      expect(result.workflow.backendVersion).toBe("code c0de; weights 5eed");
+      expect(result.workflow.gaussianCount).toBe(2);
+    }
+  });
+
   it("keeps two jobs for one source in different directories", async () => {
     const root = tempRoot();
     const png = sourcePng(root, "still.png");

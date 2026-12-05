@@ -10,6 +10,7 @@ import { describe, it, expect, afterEach } from "vitest";
 import { setInvokeOverride, clearInvokeOverride } from "../src/lib/ipc";
 import { createIpcModelsClient } from "../src/pages/settings/ipcModelsClient";
 import type { InstallProgressDto } from "../src/pages/settings/modelsTypes";
+import type { SelectionSnapshot } from "../src/shared/models/selectionPolicy";
 
 afterEach(() => clearInvokeOverride());
 
@@ -21,6 +22,40 @@ function stub(handler: (method: string, params: Record<string, unknown>) => unkn
 }
 
 describe("createIpcModelsClient", () => {
+  it("retains concrete catalog failure status without inventing installed rows", async () => {
+    stub(() => ({ models: [], catalogStatus: "catalog-load-failed: missing control catalog" }));
+    const client = createIpcModelsClient();
+    expect(await client.list()).toEqual([]);
+    expect(client.catalogStatus).toBe("catalog-load-failed: missing control catalog");
+  });
+
+  it.each([0, -1, Number.NaN, "32", {}])("rejects malformed host RAM without replacing cached ownership: %s", async ram => {
+    let first = true;
+    stub(() => {
+      const result = { models: [], hostRamGB: first ? 32 : ram, selection: { schemaVersion: 1, orderedIds: [first ? "current" : "invalid"], recommendedByTask: {}, downloadedSinceInstall: [] } };
+      first = false;
+      return result;
+    });
+    const client = createIpcModelsClient(); await client.list();
+    await expect(client.list()).rejects.toThrow(/Invalid host RAM metadata/);
+    expect(client.hostRamGB).toBe(32);
+    expect(client.lastSelection?.orderedIds).toEqual(["current"]);
+  });
+
+  it("keeps the newest model-list ownership and RAM metadata when an older reply arrives late", async () => {
+    interface Reply { models: []; hostRamGB: number; catalogHash: string; selection: SelectionSnapshot }
+    let releaseOld: ((reply: Reply) => void) | undefined;
+    const older = new Promise<Reply>(resolve => { releaseOld = resolve; });
+    let calls = 0;
+    const reply = (id: string, ram: number): Reply => ({ models: [], hostRamGB: ram, catalogHash: id.repeat(64), selection: { schemaVersion: 1, orderedIds: [id], recommendedByTask: {}, downloadedSinceInstall: [] } });
+    stub(() => ++calls === 1 ? older : reply("b", 32));
+    const client = createIpcModelsClient(), pending = client.list();
+    await client.list();
+    if (!releaseOld) throw new Error("Older request was not captured");
+    releaseOld(reply("a", 4)); await pending;
+    expect(client.hostRamGB).toBe(32); expect(client.catalogHash).toBe("b".repeat(64)); expect(client.lastSelection?.orderedIds).toEqual(["b"]);
+  });
+
   it("list maps models.list", async () => {
     stub((m) => {
       if (m === "models.list") {

@@ -8,7 +8,7 @@ import {
   formatReflectManifest,
   formatTestgapsOutput,
 } from "../../../modules/coding/agents/BackgroundWorkers.js";
-import type { ReflectJob, ReflectManifest } from "../../../src/storage/ReflectJob.js";
+import type { ReflectJob, ReflectManifest } from "../../../modules/coding/storage/ReflectJob.js";
 
 /**
  * v0.7.0 Phase 7 (C34) -- background worker tests.

@@ -1,0 +1,408 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-06T03:05:13.170Z",
+  "task": "T027",
+  "requirements": [
+    "DF-182",
+    "NI-8"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "Prerequisite managed encoder/decoder resource and bounded execution ports, current wizard provisioning and freezer resource binding."
+    },
+    "qualification": {
+      "state": "local-port-controls-observed",
+      "scope": "Actual Windows x64 private staged/provisioned encoder pair, CPU media operations, cancellation/timeout cleanup, hash/missing/host refusals and rebuilt public sidecar extraction. Full installer GUI and final artifact acceptance remain OPEN."
+    },
+    "originalAcceptance": {
+      "state": "OPEN",
+      "assignments": [
+        {
+          "address": "DF-182#predicate-1",
+          "implementationOwner": "T088",
+          "qualificationOwner": "T114",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-182#predicate-2",
+          "implementationOwner": "T088",
+          "qualificationOwner": "T114",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-182#predicate-3",
+          "implementationOwner": "T088",
+          "qualificationOwner": "T114",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        }
+      ]
+    }
+  },
+  "source": {
+    "head": "0ae0908d880bb4ae44ada2abb08fedd37cc97059",
+    "uncommittedSource": true,
+    "files": [
+      {
+        "path": "core/video/ManagedMediaResources.ts",
+        "sha256": "a84f97b00fe2390d7acb15f4c48818b7da251a3e4ca9472cbcf75b085e77131a"
+      },
+      {
+        "path": "core/video/WorkflowMetadata.ts",
+        "sha256": "e663432d63b4be4f5de4a746400750da60c424c65b42f4bc4b2564e16d590c5f"
+      },
+      {
+        "path": "core/chat/sampleVideoFrames.ts",
+        "sha256": "5adbd9459a18538e6dc19682e6cc60d4e75d18976eddf33ceb41e668dad63afc"
+      },
+      {
+        "path": "desktop/sidecar/src/handlers.ts",
+        "sha256": "a902e74a16d681c026d921fb6ac58e465e2e4113efc4c6f46ce3725b3a199324"
+      },
+      {
+        "path": "desktop/sidecar/src/video/VideoEnhancementProcessFactory.ts",
+        "sha256": "45eef7f3043c3a84f45aed84f3c4bba14e371a3cb6062483a7600c43d5c7e232"
+      },
+      {
+        "path": "scripts/installer/src/nexus_installer/engine/media_resources.py",
+        "sha256": "3fb784b2e91e386b44590a884e8690f1a8eba77d74dc9a65f3e6d216c44302ed"
+      },
+      {
+        "path": "scripts/installer/src/nexus_installer/engine/ffmpeg_provisioner.py",
+        "sha256": "240d185bbf00ab5e4a7c7616dbe39bd2778174d5700256a1671bbea4f54db0a4"
+      },
+      {
+        "path": "scripts/installer/src/nexus_installer/engine/runtime_provisioner.py",
+        "sha256": "7687fa7fb415de8032f50c01ff77210eb53c2d59a1f0412ba57baa6fe7a623ad"
+      },
+      {
+        "path": "scripts/installer/build/stage-media-tools.py",
+        "sha256": "9e09dde5a8156c2077da888dea312a91fd6afc35df98d89497db577c6d372880"
+      },
+      {
+        "path": "scripts/installer/build/nexus-installer.spec",
+        "sha256": "0a98eb7f8340cb9cb957c24e365de754435a3390195eaf420bdde1c9da17c965"
+      },
+      {
+        "path": "scripts/installer/tests/test_phase_14_provisioners.py",
+        "sha256": "11f0aeff1853d2dde606381cd729f08ea351a7d01c820658ead7540d50a6a746"
+      },
+      {
+        "path": "scripts/installer/tests/test_media_resources.py",
+        "sha256": "e7bd9b64857cf0210d18d2a5207a029235d9f73957d8d07a5671564c233b600b"
+      },
+      {
+        "path": "scripts/installer/tests/test_runtime_provisioner.py",
+        "sha256": "ab1069e85d56cae3fd8e72b0c3cbf61f16bf5a89389bd66f44174e1e06bb44ef"
+      },
+      {
+        "path": "tests/integration/managed-media-resources.test.ts",
+        "sha256": "80415584b51c0cc47318c78c5f04b7f5b2eb8fed23ded3048017bbdd05b41d88"
+      },
+      {
+        "path": "tests/unit/core/video/WorkflowMetadata.test.ts",
+        "sha256": "96388963db9f8d3292be36549b98a3744c995d3d20156d49675b71bbc33a09e6"
+      },
+      {
+        "path": "desktop/tests/generation-queue-handlers.test.ts",
+        "sha256": "352a93e321b54f3b83010233e9874affe171306f17be7e0dcd5508a8a739f8df"
+      },
+      {
+        "path": "docs/reference/managed-media.md",
+        "sha256": "7440bc9bf17e7ac5398c6046c3515a5c4936650482734de70a44565943a39eed"
+      }
+    ],
+    "observedSidecar": {
+      "path": "C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\desktop\\sidecar\\dist\\main.js",
+      "sha256": "4d6f67e51d9f7db48c45ea73aa07b5caaf42e90a888641c26c5d976adc9f5ac9"
+    },
+    "finalRebuildMatchesObservedExecutable": true
+  },
+  "implementation": {
+    "resource": "Strict schema1 media-tools.json binds platform/architecture and canonical pair filenames to SHA256 and exact version first lines. Both hashes and binary headers are checked before executing either tool. Runtime use never rewrites the manifest to accept changed bytes.",
+    "installer": "Explicit no-download staging inspects a chosen source, validates any existing manifest, refuses a different nonempty destination and copies exact files. Freezing fails without the verified staged pair and embeds it beneath payload/. The actual current wizard RuntimeProvisioner now calls the media port; the older unused provisioner factory alone was insufficient.",
+    "provisioning": "The media provisioner verifies the source, verifies a private staged copy, replaces both binaries with the manifest last, then verifies the installed result. Packaged or selected-media runtime steps require readiness; source-only chat can remain available with an explicit repair warning.",
+    "execution": "Default sidecar paths match the per-OS installer root. Existing explicit overrides require an absolute canonical pair in one verified directory. Metadata, chat frame sampling and existing enhancement process ports verify resources before execution. Shared media commands have bounded capture/timeouts, hidden Windows children and per-call cancellation, with owned process exit observed before cancellation rejection.",
+    "output": "Metadata operations own UUID-suffixed sibling temporary files, rename only after command success and remove only their own partial outputs on failure/cancellation/timeout. Chat sampling owns a separate temporary directory. No GPU model or inference is involved in codec controls.",
+    "host": "The live launch environment leaves platform.machine empty; Python falls back to its interpreter build platform for explicit architecture matching. Actual PE architecture and manifest host checks still apply."
+  },
+  "localControlAcceptance": [
+    {
+      "address": "T027#port-control-1",
+      "state": "observed",
+      "evidence": "Manifest/hash/missing/host refusal before requested media process launch"
+    },
+    {
+      "address": "T027#port-control-2",
+      "state": "observed",
+      "evidence": "Actual paced ffmpeg cancellation and timeout are reaped; metadata partial outputs are removed"
+    },
+    {
+      "address": "T027#port-control-3",
+      "state": "observed",
+      "evidence": "Two real metadata jobs use separate owned temp paths; CPU encoding policy is explicit, one cancellation preserves the other completed output"
+    }
+  ],
+  "verification": {
+    "rootFocused": {
+      "passed": 23,
+      "failed": 0,
+      "report": {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t027-root-final.json",
+        "sha256": "2ef1c0c9dea765f7037b6fc2e4e69ca0357c6a925ae4f4ff8dc1d68019be1f32"
+      }
+    },
+    "desktopAffected": {
+      "passed": 43,
+      "failed": 0,
+      "report": {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t027-desktop-focused-v2.json",
+        "sha256": "abb06de77e129469f8d97062e69ab0298823e209f7456754d8cc8f56f8e2f3b4"
+      }
+    },
+    "installerFullSweep": {
+      "passed": 1571,
+      "skipped": 3,
+      "failed": 0,
+      "errors": 0,
+      "report": {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t027-python-full.xml",
+        "sha256": "e1c0693e2bfd3d8b4b22ec661aade80197cb4367c066d9c9d1820dd060864265"
+      }
+    },
+    "actualMedia": {
+      "receipt": {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t027-live-media-receipt-v2.json",
+        "sha256": "f830d4ee1afe647afe7f4645259e8a7dd021f211ba33f33b85b014d5d806d187"
+      },
+      "identity": {
+        "schemaVersion": 1,
+        "platform": "win32",
+        "architecture": "x64",
+        "binaries": {
+          "ffmpeg": {
+            "file": "ffmpeg.exe",
+            "sha256": "765c096588827ba21605e16446b0871be20f73a73c7700c3d5a677383bf24687",
+            "version": "ffmpeg version N-126335-gb32f8d1c23-20260830 Copyright (c) 2000-2026 the FFmpeg developers"
+          },
+          "ffprobe": {
+            "file": "ffprobe.exe",
+            "sha256": "382ddf1b2b50480970ab4115a260d85e4f5daf9405a6eaea40ca5826b086ef3b",
+            "version": "ffprobe version N-126335-gb32f8d1c23-20260830 Copyright (c) 2007-2026 the FFmpeg developers"
+          }
+        }
+      },
+      "controls": [
+        "Actual build staging and current wizard media provision port copy and verify the host-matched pair in a private profile, without system PATH or downloads",
+        "Actual CPU libx264 encoding and ffprobe decoding of 15 frames succeed through the managed production command port with empty child PATH",
+        "Actual MP4 metadata embed/extract preserves every workflow field using the exact manifest-bound ffmpeg/ffprobe versions and hashes",
+        "Actual chat frame sampling yields two JPEGs and managed last-frame decoding yields a PNG; later Save As/UI feature qualification is not claimed",
+        "Two real metadata jobs own unique temp paths; an explicit real-time pacing control permits cancellation of one process, which is reaped and cleans only its partial file while the other completes and original cancelled input is byte-identical",
+        "An actual paced ffmpeg timeout returns failure after process exit and removes its unique partial file with original bytes retained",
+        "Fresh rebuilt public sidecar workflow-extract RPC resolves the private installer-provisioned resources with no NEXUS_FFMPEG_PATH/FFPROBE overrides and empty PATH",
+        "A changed peer binary is refused by hash before launching the requested encoder",
+        "Missing peer binary and wrong-architecture manifest both refuse before media process launch; controls restore only their own private candidate bytes"
+      ],
+      "processes": [
+        {
+          "pid": 29068,
+          "kind": "media",
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "pid": 1924,
+          "kind": "media",
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "pid": 41860,
+          "kind": "media",
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "pid": 29252,
+          "kind": "media",
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "pid": 24376,
+          "kind": "media",
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "pid": 45196,
+          "kind": "media",
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "pid": 41804,
+          "kind": "media",
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "pid": 30780,
+          "kind": "media",
+          "exitCode": null,
+          "signal": "SIGKILL"
+        },
+        {
+          "pid": 19572,
+          "kind": "media",
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "pid": 43296,
+          "kind": "media",
+          "exitCode": null,
+          "signal": "SIGKILL"
+        },
+        {
+          "pid": 44692,
+          "kind": "sidecar",
+          "exitCode": 0,
+          "signal": null
+        }
+      ],
+      "rpcCalls": 2,
+      "encoded": {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-media-fXmwiL\\clip.mp4",
+        "sha256": "64c9e817acaec20805191e9b8edaae023cf78d9df4d3161f46bc7fa7113c6e48",
+        "bytes": 2323,
+        "probe": {
+          "streams": [
+            {
+              "index": 0,
+              "codec_name": "h264",
+              "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+              "profile": "High",
+              "codec_type": "video",
+              "codec_tag_string": "avc1",
+              "codec_tag": "0x31637661",
+              "mime_codec_string": "avc1.64000a",
+              "width": 64,
+              "height": 64,
+              "coded_width": 64,
+              "coded_height": 64,
+              "has_b_frames": 2,
+              "sample_aspect_ratio": "1:1",
+              "display_aspect_ratio": "1:1",
+              "pix_fmt": "yuv420p",
+              "level": 10,
+              "chroma_location": "left",
+              "field_order": "progressive",
+              "is_avc": "true",
+              "nal_length_size": "4",
+              "id": "0x1",
+              "r_frame_rate": "5/1",
+              "avg_frame_rate": "5/1",
+              "time_base": "1/10240",
+              "start_pts": 0,
+              "start_time": "0.000000",
+              "duration_ts": 30720,
+              "duration": "3.000000",
+              "bit_rate": "2448",
+              "bits_per_raw_sample": "8",
+              "nb_frames": "15",
+              "extradata_size": 45,
+              "disposition": {
+                "default": 1,
+                "dub": 0,
+                "original": 0,
+                "comment": 0,
+                "lyrics": 0,
+                "karaoke": 0,
+                "forced": 0,
+                "hearing_impaired": 0,
+                "visual_impaired": 0,
+                "clean_effects": 0,
+                "attached_pic": 0,
+                "timed_thumbnails": 0,
+                "non_diegetic": 0,
+                "captions": 0,
+                "descriptions": 0,
+                "metadata": 0,
+                "dependent": 0,
+                "still_image": 0,
+                "multilayer": 0
+              },
+              "tags": {
+                "language": "und",
+                "handler_name": "VideoHandler",
+                "encoder": "Lavc63.8.101 libx264"
+              }
+            }
+          ],
+          "format": {
+            "filename": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-media-fXmwiL\\clip.mp4",
+            "nb_streams": 1,
+            "nb_programs": 0,
+            "nb_stream_groups": 0,
+            "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+            "format_long_name": "QuickTime / MOV",
+            "start_time": "0.000000",
+            "duration": "3.000000",
+            "size": "1971",
+            "bit_rate": "5256",
+            "probe_score": 100,
+            "tags": {
+              "major_brand": "isom",
+              "minor_version": "512",
+              "compatible_brands": "isomiso2avc1mp41",
+              "encoder": "Lavf63.6.100"
+            }
+          }
+        }
+      },
+      "lastFrame": {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-media-fXmwiL\\last.png",
+        "sha256": "a2a4df1b7d0237c9bc9b34d9cc90f1d3e7e005faa71efd7fc8f4ff200a1d3e5a"
+      },
+      "childPATH": "empty",
+      "pacingControl": "Only cancellation/timeout metadata child argv gain -re; ordinary encode/extract/sample use unchanged production argv.",
+      "sourceReadOnly": {
+        "root": "C:\\Users\\bdour\\AppData\\Local\\Nexus\\runtime\\ffmpeg",
+        "sha256": {
+          "ffmpeg.exe": "765c096588827ba21605e16446b0871be20f73a73c7700c3d5a677383bf24687",
+          "ffprobe.exe": "382ddf1b2b50480970ab4115a260d85e4f5daf9405a6eaea40ca5826b086ef3b"
+        },
+        "unchanged": true
+      }
+    },
+    "checks": {
+      "rootTypesExit": 0,
+      "desktopTypesExit": 0,
+      "targetedDesktopEslintExit": 0,
+      "pythonRuffExit": 0,
+      "pythonMypyOwners": 3,
+      "pythonMypyExit": 0,
+      "sidecarBuildExit": 0,
+      "scopeGuardExit": 0,
+      "diffCheckExit": 0
+    },
+    "sidecarBuild": {
+      "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t027-sidecar-final.log",
+      "sha256": "a656a57c5c9ff08e36abbd3617fb189ab9340f0adb75427bb2e0c3768b9d47d2"
+    }
+  },
+  "limits": [
+    "DF-182 and NI-8 retain all original requirement states and assigned full-consumer/installed/final-byte predicates. T027 is prerequisite-only; its three port controls do not close original global acceptance.",
+    "Real Windows codec and public-sidecar observations are internal-compatible source proof, not installed GUI, actual model generation, full Save As/last-frame UI transfer, or final frozen-package acceptance. Other operating systems have parser/control coverage but no local runtime qualification here.",
+    "Initial live probe stopped before encoding because the parent shell still had ffmpeg on PATH. The successful v2 probe explicitly clears parent and media-child PATH during runtime work. Cancellation/timeout alone use declared -re pacing through a pass-through spawn observer; normal encode, metadata extraction and frame sampling use production arguments.",
+    "Synthetic header/version tests and actual Node-process controls are controls, not encoder capability claims. Two old metadata test doubles were corrected to write the actual argv output path after temporary names became unique.",
+    "No paid service, model admission/default, model inference, weight download, new global setting/hook, signed artifact edit, host-runtime replacement or private port11567 use. The existing encoder source bytes were read-only and remained hash-identical.",
+    "T036 owns phase-wide aggregate root/desktop stabilization. This task runs affected suites and the full installer suite; it does not claim a new clean full root/desktop sweep. The T026 loaded failures and passing isolated reruns remain recorded.",
+    "construction-debt: verified managed pair and existing consumers only; later feature owners retain their user-facing flows and final installed packaging."
+  ]
+}

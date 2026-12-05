@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LRUEvictor } from "../../../../src/storage/eviction/LRUEvictor.js";
+import { LRUEvictor } from "../../../../modules/coding/storage/eviction/LRUEvictor.js";
 
 describe("LRUEvictor", () => {
   it("evicts the least-recently-used key", () => {

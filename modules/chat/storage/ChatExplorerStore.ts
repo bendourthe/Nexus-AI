@@ -15,8 +15,11 @@
 
 import Database from "better-sqlite3";
 import { randomUUID } from "crypto";
+import { z } from "zod";
 import {
   assertCanBranch,
+  BranchCycleError,
+  BranchDepthError,
   describeChain,
   installBranchDeleteGuards,
   NewerSchemaError,
@@ -30,21 +33,26 @@ import {
   userVersion,
 } from "../../../core/storage/preMigrationSnapshot.js";
 import { redactSecrets } from "../../../core/observability/redactSecrets.js";
-import { sanitizeFtsQuery } from "../../../src/storage/embeddingUtils.js";
-import { createFtsTableAndTriggers } from "../../../src/storage/sqliteFts.js";
-import { secureDbPermissions } from "../../../src/storage/dbPermissions.js";
+import { parseTurnStreamState } from "../../../core/chat/turnStreamState.js";
+import { parseTranscriptNativeHistory, sameTranscriptOwner, TranscriptOwnerSchema, TranscriptStorageError, TranscriptConflictError, type TranscriptOwner } from "../../../core/chat/transcript.js";
+import { sanitizeFtsQuery } from "../../../core/storage/embeddingUtils.js";
+import { createFtsTableAndTriggers } from "../../../core/storage/sqliteFts.js";
+import { secureDbPermissions } from "../../../core/storage/dbPermissions.js";
 import type {
   AppendMessageInput,
   Chat,
   ChatExplorerSearchHit,
+  ChatExplorerSearchScope,
   ChatMessageRecord,
   CreateChatInput,
   CreateFolderInput,
   Folder,
   FolderTreeNode,
+  DurableTranscript,
+  TranscriptMutationResult,
 } from "./ChatExplorerStore.types.js";
 
-const SCHEMA_VERSION = 4;
+const SCHEMA_VERSION = 5;
 
 export { NewerSchemaError };
 
@@ -76,6 +84,9 @@ interface ChatRow {
   forked_from_chat_id?: string | null;
   forked_from_message_id?: string | null;
   active_leaf_chat_id?: string | null;
+  transcript_revision?: number;
+  continuation_id?: string | null;
+  family_revision?: number;
 }
 
 interface MessageRow {
@@ -92,7 +103,17 @@ interface MessageRow {
   tokens_estimated?: number | null;
   request_usage?: string | null;
   message_usage?: string | null;
+  turn_state?: string | null;
+  native_history?: string | null;
 }
+
+const SnapshotRowsSchema = z.array(z.object({
+  id: z.string().min(1), chat_id: z.string().min(1), role: z.enum(["user", "assistant"]), content: z.string(),
+  attachments: z.string().nullable(), created_at: z.number().int().nonnegative(),
+  input_tokens: z.number().nullable(), reasoning_tokens: z.number().nullable(), reasoning_text: z.string().nullable(),
+  output_tokens: z.number().nullable(), tokens_estimated: z.number(), request_usage: z.string().nullable(),
+  message_usage: z.string().nullable(), turn_state: z.string().nullable(), native_history: z.string().nullable(),
+}).strict()).max(100_000);
 
 function rowToFolder(row: FolderRow): Folder {
   return {
@@ -147,6 +168,7 @@ function parseUsageJson<T extends { version: 1 }>(value: string | null | undefin
 }
 
 function rowToMessage(row: MessageRow): ChatMessageRecord {
+  const turnState = parseTurnStreamState(row.turn_state);
   let attachments: string[] = [];
   if (row.attachments) {
     try {
@@ -171,6 +193,8 @@ function rowToMessage(row: MessageRow): ChatMessageRecord {
     tokensEstimated: row.tokens_estimated === 1,
     requestUsage: parseUsageJson<NonNullable<ChatMessageRecord["requestUsage"]>>(row.request_usage),
     messageUsage: parseUsageJson<NonNullable<ChatMessageRecord["messageUsage"]>>(row.message_usage),
+    ...(turnState ? { turnState } : {}),
+    ...(row.native_history ? { nativeHistory: parseTranscriptNativeHistory(JSON.parse(row.native_history)) } : {}),
   };
 }
 
@@ -184,6 +208,7 @@ export class ChatExplorerStore {
         secureDbPermissions(dbPath);
       }
       this._db.pragma("journal_mode = WAL");
+      this._db.pragma("busy_timeout = 0");
       this._db.pragma("foreign_keys = ON");
       this._initSchema();
     } catch (err) {
@@ -259,9 +284,30 @@ export class ChatExplorerStore {
     this._addColumnIfMissing("chat_chat_messages", "tokens_estimated", "INTEGER NOT NULL DEFAULT 0");
     this._addColumnIfMissing("chat_chat_messages", "request_usage", "TEXT");
     this._addColumnIfMissing("chat_chat_messages", "message_usage", "TEXT");
+    this._addColumnIfMissing("chat_chat_messages", "turn_state", "TEXT");
     this._addColumnIfMissing("chat_chats", "forked_from_chat_id", "TEXT");
     this._addColumnIfMissing("chat_chats", "forked_from_message_id", "TEXT");
     this._addColumnIfMissing("chat_chats", "active_leaf_chat_id", "TEXT");
+    this._addColumnIfMissing("chat_chats", "transcript_revision", "INTEGER NOT NULL DEFAULT 0");
+    this._addColumnIfMissing("chat_chats", "continuation_id", "TEXT");
+    this._addColumnIfMissing("chat_chats", "family_revision", "INTEGER NOT NULL DEFAULT 0");
+    this._addColumnIfMissing("chat_chat_messages", "native_history", "TEXT");
+    this._db.transaction(() => {
+      const rows = this._db.prepare<[], { id: string }>("SELECT id FROM chat_chats WHERE continuation_id IS NULL").all();
+      if (openingVersion >= 5 && rows.length) throw new Error("Transcript continuation identity is missing from a current database. No replacement identity was assigned.");
+      const assign = this._db.prepare("UPDATE chat_chats SET continuation_id = ? WHERE id = ? AND continuation_id IS NULL");
+      for (const row of rows) assign.run(randomUUID(), row.id);
+      this._db.exec(`CREATE TABLE IF NOT EXISTS chat_transcript_snapshots (
+        id TEXT PRIMARY KEY NOT NULL,
+        chat_id TEXT NOT NULL REFERENCES chat_chats(id) ON DELETE CASCADE,
+        continuation_id TEXT NOT NULL,
+        owner_json TEXT NOT NULL CHECK(json_valid(owner_json)),
+        rows_json TEXT NOT NULL CHECK(json_valid(rows_json)),
+        applied_revision INTEGER NOT NULL,
+        used_at INTEGER,
+        created_at INTEGER NOT NULL
+      )`);
+    }).immediate();
     installBranchDeleteGuards(this._db, {
       sessionTable: "chat_chats",
       messageTable: "chat_chat_messages",
@@ -281,6 +327,21 @@ export class ChatExplorerStore {
       columns: ["title"],
       triggerPrefix: "chat_chats_fts",
     });
+    // v2.17.0 T060 (DF-137): message contents are searchable too. The
+    // triggers update the index inside the same transaction as every insert,
+    // edit, compaction replace and delete (cascades included), so a committed
+    // write and its index entry cannot disagree.
+    const hadMessageIndex =
+      this._db
+        .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'chat_messages_fts'")
+        .get() !== undefined;
+    createFtsTableAndTriggers(this._db, {
+      ftsTable: "chat_messages_fts",
+      contentTable: "chat_chat_messages",
+      columns: ["content"],
+      triggerPrefix: "chat_messages_fts",
+    });
+    this._ensureMessageIndex(!hadMessageIndex);
 
     const version = userVersion(this._db);
     if (version > SCHEMA_VERSION) {
@@ -406,10 +467,10 @@ export class ChatExplorerStore {
     this._db
       .prepare(
         `INSERT INTO chat_chats
-           (id, folder_id, title, model_id, context_scope_id, created_at, updated_at, message_count)
-         VALUES (?, ?, ?, ?, ?, ?, ?, 0)`,
+           (id, folder_id, title, model_id, context_scope_id, created_at, updated_at, message_count, continuation_id)
+         VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?)`,
       )
-      .run(id, input.folderId, title, input.modelId, contextScopeId, now, now);
+      .run(id, input.folderId, title, input.modelId, contextScopeId, now, now, randomUUID());
     return {
       id,
       folderId: input.folderId,
@@ -431,6 +492,10 @@ export class ChatExplorerStore {
    * that message and becomes the family's active leaf.
    */
   forkFromMessage(chatId: string, messageId: string): Chat {
+    return this._storage(() => this._db.transaction(() => this._forkFromMessage(chatId, messageId)).immediate());
+  }
+
+  private _forkFromMessage(chatId: string, messageId: string): Chat {
     const source = this.getChat(chatId);
     if (!source) throw new Error(`chat not found: ${chatId}`);
     const messages = this.listMessages(chatId, 10_000);
@@ -451,8 +516,8 @@ export class ChatExplorerStore {
         .prepare(
           `INSERT INTO chat_chats (
              id, folder_id, title, model_id, context_scope_id, created_at, updated_at, message_count,
-             forked_from_chat_id, forked_from_message_id
-           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+             forked_from_chat_id, forked_from_message_id, continuation_id
+           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         )
         .run(
           id,
@@ -462,26 +527,18 @@ export class ChatExplorerStore {
           source.contextScopeId,
           now,
           now,
-          prefix.length,
+          0,
           chatId,
           messageId,
-        );
-      const insert = this._db.prepare(
-        `INSERT INTO chat_chat_messages (id, chat_id, role, content, attachments, created_at)
-         VALUES (?, ?, ?, ?, ?, ?)`,
-      );
-      for (const message of prefix) {
-        insert.run(
           randomUUID(),
-          id,
-          message.role,
-          message.content,
-          message.attachments.length > 0 ? JSON.stringify(message.attachments) : null,
-          message.createdAt,
         );
+      for (const message of prefix) {
+        this._appendMessage({ ...message, id: randomUUID(), chatId: id });
       }
+      const root = this._getChatRow(rootId);
+      if (!root || !Number.isSafeInteger(root.family_revision) || root.family_revision === Number.MAX_SAFE_INTEGER) throw new Error("Transcript family revision is exhausted or invalid.");
       this._db
-        .prepare("UPDATE chat_chats SET active_leaf_chat_id = ?, updated_at = ? WHERE id = ?")
+        .prepare("UPDATE chat_chats SET active_leaf_chat_id = ?, updated_at = ?, family_revision = family_revision + 1 WHERE id = ?")
         .run(id, now, rootId);
     });
     tx();
@@ -491,11 +548,18 @@ export class ChatExplorerStore {
   }
 
   setActiveLeaf(chatId: string, leafChatId: string): void {
+    this._storage(() => this._db.transaction(() => this._setActiveLeaf(chatId, leafChatId)).immediate());
+  }
+
+  private _setActiveLeaf(chatId: string, leafChatId: string): void {
     const parentOf = (id: string): string | null => this._getChatRow(id)?.forked_from_chat_id ?? null;
     const rootId = describeChain(chatId, parentOf).rootId;
     const leafRoot = describeChain(leafChatId, parentOf).rootId;
     if (leafRoot !== rootId) throw new Error("active leaf is not in this thread family");
-    this._db.prepare("UPDATE chat_chats SET active_leaf_chat_id = ? WHERE id = ?").run(leafChatId, rootId);
+    if (!this._getChatRow(leafChatId)) throw new Error("active leaf does not exist");
+    const root = this._getChatRow(rootId);
+    if (!root || !Number.isSafeInteger(root.family_revision) || root.family_revision === Number.MAX_SAFE_INTEGER) throw new Error("Transcript family revision is exhausted or invalid.");
+    this._db.prepare("UPDATE chat_chats SET active_leaf_chat_id = ?, family_revision = family_revision + 1 WHERE id = ? AND COALESCE(active_leaf_chat_id,id) != ?").run(leafChatId, rootId, leafChatId);
   }
 
   renameChat(id: string, title: string): Chat {
@@ -679,57 +743,131 @@ export class ChatExplorerStore {
   }
 
   /**
-   * Search folders + chats by FTS5 over name/title. Returns up to `limit`
-   * hits ordered by (folders first, then chats) and then by name/title.
+   * v2.17.0 T060: build the message index when it is new, and rebuild it when
+   * its document count no longer matches the message table (an index left
+   * behind by an interrupted write), so a search never answers from a stale
+   * index.
+   */
+  private _ensureMessageIndex(created: boolean): void {
+    const count = (sql: string): number =>
+      (this._db.prepare<[], { n: number }>(sql).get()?.n ?? 0);
+    const stale =
+      created ||
+      count("SELECT count(*) AS n FROM chat_messages_fts_docsize") !==
+        count("SELECT count(*) AS n FROM chat_chat_messages");
+    if (stale) this._db.exec("INSERT INTO chat_messages_fts(chat_messages_fts) VALUES('rebuild')");
+  }
+
+  /**
+   * Search folder names, chat titles and message contents with FTS5.
+   *
+   * Folders, then chats, are ordered by name and capped at `limit` together;
+   * message hits are ranked by relevance and capped at `limit` separately so a
+   * phrase found only in a transcript is never crowded out by title hits.
+   * Chat and message hits name the continuation they belong to (its parent
+   * chat and title when it is a branch). With a scope, rows outside that
+   * folder subtree are filtered before ranking. Archived chats are skipped.
    * Empty / whitespace queries return an empty list rather than every row.
    */
-  search(query: string, limit = 25): readonly ChatExplorerSearchHit[] {
+  search(
+    query: string,
+    limit = 25,
+    scope?: ChatExplorerSearchScope,
+  ): readonly ChatExplorerSearchHit[] {
     const sanitized = sanitizeFtsQuery(query);
     if (!sanitized) return [];
+    const scoped = scope !== undefined;
+    const inScope = (column: string): string =>
+      scoped ? `AND ${column} IN (SELECT id FROM scope)` : "";
+    const withScope = scoped
+      ? `WITH RECURSIVE scope(id) AS (
+           SELECT id FROM chat_folders WHERE id = @folderId
+           UNION ALL
+           SELECT chat_folders.id FROM chat_folders JOIN scope ON chat_folders.parent_id = scope.id
+         ) `
+      : "";
+    const params = { q: sanitized, limit, folderId: scope?.folderId ?? null };
     const folderRows = this._db
       .prepare<
-        [string, number],
+        typeof params,
         { id: string; name: string; parent_id: string | null }
       >(
-        `SELECT chat_folders.id, chat_folders.name, chat_folders.parent_id
+        `${withScope}SELECT chat_folders.id, chat_folders.name, chat_folders.parent_id
            FROM chat_folders_fts
            JOIN chat_folders ON chat_folders.rowid = chat_folders_fts.rowid
-          WHERE chat_folders_fts MATCH ?
+          WHERE chat_folders_fts MATCH @q ${inScope("chat_folders.id")}
           ORDER BY chat_folders.name ASC
-          LIMIT ?`,
+          LIMIT @limit`,
       )
-      .all(sanitized, limit);
+      .all(params);
+    type ChatHitRow = {
+      id: string;
+      title: string;
+      folder_id: string | null;
+      forked_from_chat_id: string | null;
+      parent_title: string | null;
+    };
     const chatRows = this._db
-      .prepare<
-        [string, number],
-        { id: string; title: string; folder_id: string | null }
-      >(
-        `SELECT chat_chats.id, chat_chats.title, chat_chats.folder_id
+      .prepare<typeof params, ChatHitRow>(
+        `${withScope}SELECT c.id, c.title, c.folder_id, c.forked_from_chat_id, p.title AS parent_title
            FROM chat_chats_fts
-           JOIN chat_chats ON chat_chats.rowid = chat_chats_fts.rowid
-          WHERE chat_chats_fts MATCH ? AND chat_chats.archived_at IS NULL
-          ORDER BY chat_chats.title ASC
-          LIMIT ?`,
+           JOIN chat_chats c ON c.rowid = chat_chats_fts.rowid
+           LEFT JOIN chat_chats p ON p.id = c.forked_from_chat_id
+          WHERE chat_chats_fts MATCH @q AND c.archived_at IS NULL ${inScope("c.folder_id")}
+          ORDER BY c.title ASC
+          LIMIT @limit`,
       )
-      .all(sanitized, limit);
-    const out: ChatExplorerSearchHit[] = [];
+      .all(params);
+    const messageRows = this._db
+      .prepare<
+        typeof params,
+        ChatHitRow & { message_id: string; role: string; snippet: string }
+      >(
+        `${withScope}SELECT c.id, c.title, c.folder_id, c.forked_from_chat_id, p.title AS parent_title,
+                m.id AS message_id, m.role,
+                snippet(chat_messages_fts, 0, '', '', '...', 16) AS snippet
+           FROM chat_messages_fts
+           JOIN chat_chat_messages m ON m.rowid = chat_messages_fts.rowid
+           JOIN chat_chats c ON c.id = m.chat_id
+           LEFT JOIN chat_chats p ON p.id = c.forked_from_chat_id
+          WHERE chat_messages_fts MATCH @q AND c.archived_at IS NULL ${inScope("c.folder_id")}
+          ORDER BY bm25(chat_messages_fts) ASC, m.created_at DESC, m.rowid DESC
+          LIMIT @limit`,
+      )
+      .all(params);
+    const titleHits: ChatExplorerSearchHit[] = [];
     for (const row of folderRows) {
-      out.push({
+      titleHits.push({
         kind: "folder",
         id: row.id,
         name: row.name,
         parentId: row.parent_id,
       });
     }
+    const branch = (row: ChatHitRow): { forkedFromChatId: string | null; parentTitle: string | null } => ({
+      forkedFromChatId: row.forked_from_chat_id ?? null,
+      parentTitle: row.forked_from_chat_id ? (row.parent_title ?? null) : null,
+    });
     for (const row of chatRows) {
-      out.push({
+      titleHits.push({
         kind: "chat",
         id: row.id,
         name: row.title,
         parentId: row.folder_id,
+        ...branch(row),
       });
     }
-    return out.slice(0, limit);
+    const messageHits: ChatExplorerSearchHit[] = messageRows.map((row) => ({
+      kind: "message",
+      id: row.id,
+      name: row.title,
+      parentId: row.folder_id,
+      ...branch(row),
+      messageId: row.message_id,
+      role: row.role === "assistant" ? "assistant" : "user",
+      snippet: row.snippet,
+    }));
+    return [...titleHits.slice(0, limit), ...messageHits];
   }
 
   /**
@@ -763,8 +901,181 @@ export class ChatExplorerStore {
 
   // ---- Messages (v2.2.0 Phase 5) -----------------------------------------
 
+  private _storage<T>(operation: () => T): T {
+    try { return operation(); }
+    catch (cause) {
+      if (!this._db.open) throw new TranscriptStorageError(cause);
+      if (cause instanceof TranscriptStorageError || cause instanceof TranscriptConflictError || cause instanceof BranchCycleError || cause instanceof BranchDepthError || cause instanceof z.ZodError || cause instanceof TypeError) throw cause;
+      throw new TranscriptStorageError(cause);
+    }
+  }
+
+  private _transcriptOwner(chatId: string): TranscriptOwner {
+    const row = this._getChatRow(chatId);
+    if (!row) throw new Error("Transcript continuation does not exist. Reload the chat.");
+    const parentOf = (id: string): string | null => {
+      const chat = this._getChatRow(id);
+      if (!chat) throw new Error("Transcript parent is unresolved. Reload the thread family.");
+      return chat.forked_from_chat_id ?? null;
+    };
+    const rootId = describeChain(chatId, parentOf).rootId;
+    const root = this._getChatRow(rootId);
+    if (!root) throw new Error("Transcript root is unresolved.");
+    const leafId = root.active_leaf_chat_id ?? rootId;
+    if (describeChain(leafId, parentOf).rootId !== rootId) throw new Error("Transcript active continuation belongs to another family.");
+    if (row.forked_from_chat_id) {
+      const split = this._db.prepare<[string], { chat_id: string }>("SELECT chat_id FROM chat_chat_messages WHERE id = ?").get(row.forked_from_message_id ?? "");
+      if (split?.chat_id !== row.forked_from_chat_id) throw new Error("Transcript branch point does not belong to its parent.");
+    } else if (row.forked_from_message_id) throw new Error("Transcript branch point has no parent.");
+    return TranscriptOwnerSchema.parse({ rootChatId: rootId, chatId, parentChatId: row.forked_from_chat_id ?? null,
+      parentMessageId: row.forked_from_message_id ?? null, continuationId: row.continuation_id,
+      activeLeafChatId: leafId, familyRevision: root.family_revision, revision: row.transcript_revision });
+  }
+
+  private _transcriptRows(chatId: string): MessageRow[] {
+    return SnapshotRowsSchema.parse(this._db.prepare("SELECT * FROM chat_chat_messages WHERE chat_id = ? ORDER BY created_at ASC,rowid ASC").all(chatId));
+  }
+
+  private _readTranscript(chatId: string): DurableTranscript {
+    const messages = this._transcriptRows(chatId).map(rowToMessage);
+    parseTranscriptNativeHistory(messages.flatMap(message => message.nativeHistory ?? []));
+    const owner = this._transcriptOwner(chatId);
+    const row = this._db.prepare("SELECT id,owner_json FROM chat_transcript_snapshots WHERE chat_id = ? AND continuation_id = ? AND applied_revision = ? AND used_at IS NULL ORDER BY created_at DESC,rowid DESC LIMIT 1").get(chatId, owner.continuationId, owner.revision);
+    const snapshot = z.object({ id: z.string().min(1), owner_json: z.string() }).strict().optional().parse(row);
+    const eligible = snapshot && sameTranscriptOwner({ ...TranscriptOwnerSchema.parse(JSON.parse(snapshot.owner_json)), revision: owner.revision }, owner);
+    return { owner, messages, ...(eligible ? { undoSnapshotId: snapshot.id } : {}) };
+  }
+
+  readTranscript(chatId: string): DurableTranscript {
+    return this._storage(() => this._db.transaction(() => this._readTranscript(chatId))());
+  }
+
+  private _entries(chatId: string, inputs: readonly AppendMessageInput[]): AppendMessageInput[] {
+    // Retain the declared element type across Array.isArray's mutable any[] narrowing.
+    const candidates: readonly AppendMessageInput[] = inputs;
+    if (!Array.isArray(inputs) || inputs.length > 100_000) throw new TypeError("Transcript messages must be a bounded array.");
+    const ids = new Set<string>();
+    const entries = candidates.map(input => {
+      if (!input || input.chatId !== chatId || (input.role !== "user" && input.role !== "assistant") || typeof input.content !== "string") throw new TypeError("Transcript message ownership or shape is invalid.");
+      const id = input.id ?? randomUUID(), createdAt = input.createdAt ?? Date.now();
+      if (typeof id !== "string" || !id || /[\u0000-\u001f]/.test(id) || ids.has(id) || !Number.isSafeInteger(createdAt) || createdAt < 0) throw new TypeError("Transcript message id or timestamp is invalid.");
+      ids.add(id);
+      for (const counter of [input.inputTokens, input.reasoningTokens, input.outputTokens]) {
+        if (counter !== undefined && counter !== null && (!Number.isSafeInteger(counter) || counter < 0)) throw new TypeError("Transcript token counters must be nonnegative safe integers or null.");
+      }
+      if (input.reasoningText !== undefined && input.reasoningText !== null && typeof input.reasoningText !== "string") throw new TypeError("Transcript reasoning text is invalid.");
+      if (input.tokensEstimated !== undefined && typeof input.tokensEstimated !== "boolean") throw new TypeError("Transcript token provenance is invalid.");
+      if (input.turnState !== undefined && !parseTurnStreamState(JSON.stringify(input.turnState))) throw new TypeError("Transcript turn ownership is invalid.");
+      if (input.requestUsage !== undefined) z.json().parse(input.requestUsage);
+      if (input.messageUsage !== undefined) z.json().parse(input.messageUsage);
+      const attachments = input.attachments === undefined ? undefined : z.array(z.string()).parse(input.attachments);
+      const nativeHistory = input.nativeHistory === undefined ? undefined : parseTranscriptNativeHistory(input.nativeHistory);
+      const foreign = this._db.prepare<[string], { chat_id: string }>("SELECT chat_id FROM chat_chat_messages WHERE id = ?").get(id);
+      if (foreign && foreign.chat_id !== chatId) throw new TypeError("Transcript message id belongs to another continuation.");
+      return { ...input, id, createdAt, ...(attachments ? { attachments } : {}), ...(nativeHistory ? { nativeHistory } : {}) };
+    });
+    parseTranscriptNativeHistory(entries.flatMap(entry => entry.nativeHistory ?? []));
+    return entries;
+  }
+
+  private _advanceTranscript(owner: TranscriptOwner): void {
+    if (owner.revision >= Number.MAX_SAFE_INTEGER) throw new Error("Transcript revision is exhausted.");
+    this._db.prepare("UPDATE chat_chats SET transcript_revision = ?, updated_at = ? WHERE id = ?").run(owner.revision + 1, Date.now(), owner.chatId);
+  }
+
+  private _replaceTranscriptRows(chatId: string, entries: readonly AppendMessageInput[]): void {
+    const anchors = this._db.prepare("SELECT message.* FROM chat_chat_messages AS message WHERE message.chat_id = ? AND EXISTS (SELECT 1 FROM chat_chats AS child WHERE child.forked_from_message_id = message.id)").all(chatId);
+    const retained = SnapshotRowsSchema.parse(anchors).map(rowToMessage);
+    for (const anchor of retained) {
+      const entry = entries.find(message => message.id === anchor.id);
+      if (!entry || entry.role !== anchor.role || entry.content !== anchor.content || entry.createdAt !== anchor.createdAt ||
+        JSON.stringify(entry.attachments ?? []) !== JSON.stringify(anchor.attachments) ||
+        JSON.stringify(entry.nativeHistory ?? []) !== JSON.stringify(anchor.nativeHistory ?? []) ||
+        (entry.inputTokens ?? null) !== (anchor.inputTokens ?? null) || (entry.outputTokens ?? null) !== (anchor.outputTokens ?? null) ||
+        (entry.reasoningTokens ?? null) !== (anchor.reasoningTokens ?? null) || (entry.reasoningText ?? null) !== (anchor.reasoningText ?? null) ||
+        Boolean(entry.tokensEstimated) !== Boolean(anchor.tokensEstimated) || JSON.stringify(entry.requestUsage) !== JSON.stringify(anchor.requestUsage) ||
+        JSON.stringify(entry.messageUsage) !== JSON.stringify(anchor.messageUsage) || JSON.stringify(entry.turnState) !== JSON.stringify(anchor.turnState)) throw new TypeError("Replacement must preserve each existing branch-point message unchanged.");
+    }
+    const ids = retained.map(message => message.id);
+    this._db.prepare("DELETE FROM chat_chat_messages WHERE chat_id = ? AND id NOT IN (SELECT value FROM json_each(?))").run(chatId, JSON.stringify(ids));
+    this._db.prepare("UPDATE chat_chats SET message_count = ? WHERE id = ?").run(retained.length, chatId);
+    const retainedIds = new Set(ids);
+    for (const entry of entries) if (!entry.id || !retainedIds.has(entry.id)) this._appendMessage(entry);
+  }
+
+  appendTranscript(expected: TranscriptOwner, inputs: readonly AppendMessageInput[]): TranscriptMutationResult {
+    const owner = TranscriptOwnerSchema.parse(expected);
+    return this._storage(() => this._db.transaction((): TranscriptMutationResult => {
+      const current = this._readTranscript(owner.chatId);
+      if (!sameTranscriptOwner(owner, current.owner)) return { state: "conflict", transcript: current };
+      const entries = this._entries(owner.chatId, inputs);
+      parseTranscriptNativeHistory([...current.messages, ...entries].flatMap(message => message.nativeHistory ?? []));
+      if (entries.length) {
+        for (const entry of entries) this._appendMessage(entry);
+        this._advanceTranscript(owner);
+      }
+      return { state: "committed", transcript: this._readTranscript(owner.chatId) };
+    }).immediate());
+  }
+
+  replaceTranscript(expected: TranscriptOwner, inputs: readonly AppendMessageInput[]): TranscriptMutationResult {
+    const owner = TranscriptOwnerSchema.parse(expected);
+    return this._storage(() => this._db.transaction((): TranscriptMutationResult => {
+      const current = this._readTranscript(owner.chatId);
+      if (!sameTranscriptOwner(owner, current.owner)) return { state: "conflict", transcript: current };
+      const entries = this._entries(owner.chatId, inputs), snapshotId = randomUUID();
+      this._db.prepare(`INSERT INTO chat_transcript_snapshots(id,chat_id,continuation_id,owner_json,rows_json,applied_revision,created_at)
+        VALUES(?,?,?,?,?,?,?)`).run(snapshotId, owner.chatId, owner.continuationId, JSON.stringify(owner), JSON.stringify(this._transcriptRows(owner.chatId)), owner.revision + 1, Date.now());
+      this._replaceTranscriptRows(owner.chatId, entries);
+      this._advanceTranscript(owner);
+      return { state: "committed", transcript: this._readTranscript(owner.chatId), snapshotId };
+    }).immediate());
+  }
+
+  undoTranscript(expected: TranscriptOwner, snapshotId: string): TranscriptMutationResult {
+    const owner = TranscriptOwnerSchema.parse(expected);
+    return this._storage(() => this._db.transaction((): TranscriptMutationResult => {
+      const current = this._readTranscript(owner.chatId);
+      if (!sameTranscriptOwner(owner, current.owner)) return { state: "conflict", transcript: current };
+      const snapshot = this._db.prepare("SELECT * FROM chat_transcript_snapshots WHERE id = ? AND chat_id = ? AND continuation_id = ?").get(snapshotId, owner.chatId, owner.continuationId);
+      if (!snapshot || typeof snapshot !== "object" || !("rows_json" in snapshot) || typeof snapshot.rows_json !== "string" || !("owner_json" in snapshot) || typeof snapshot.owner_json !== "string") throw new TypeError("Transcript snapshot does not belong to this continuation.");
+      const previousOwner = TranscriptOwnerSchema.parse(JSON.parse(snapshot.owner_json));
+      if (!sameTranscriptOwner({ ...previousOwner, revision: owner.revision }, owner)) throw new TypeError("Transcript snapshot branch ownership changed.");
+      if (!("applied_revision" in snapshot) || snapshot.applied_revision !== owner.revision || !("used_at" in snapshot) || snapshot.used_at !== null) return { state: "conflict", transcript: current };
+      const rows = SnapshotRowsSchema.parse(JSON.parse(snapshot.rows_json));
+      if (rows.some(row => row.chat_id !== owner.chatId)) throw new TypeError("Snapshot contains foreign transcript messages.");
+      const entries = this._entries(owner.chatId, rows.map(rowToMessage));
+      this._replaceTranscriptRows(owner.chatId, entries);
+      this._advanceTranscript(owner);
+      this._db.prepare("UPDATE chat_transcript_snapshots SET used_at = ? WHERE id = ?").run(Date.now(), snapshotId);
+      return { state: "committed", transcript: this._readTranscript(owner.chatId) };
+    }).immediate());
+  }
+
   /** Append one message turn and bump the chat's counter in a single tx. */
   appendMessage(input: AppendMessageInput): ChatMessageRecord {
+    if ((input.turnState !== undefined || input.nativeHistory !== undefined) && !input.expectedOwner) throw new TranscriptConflictError();
+    if (input.expectedOwner) {
+      if (!input.id) throw new TypeError("A revisioned message requires its stable message id.");
+      const result = this.appendTranscript(input.expectedOwner, [input]);
+      if (result.state === "conflict") throw new TranscriptConflictError();
+      const message = result.transcript.messages.find(entry => entry.id === input.id);
+      if (!message) throw new Error("Committed transcript message was not found.");
+      return message;
+    }
+    return this._storage(() => this._db.transaction(() => {
+      const owner = this._transcriptOwner(input.chatId);
+      const entries = this._entries(input.chatId, [input]);
+      const entry = entries[0];
+      if (!entry) throw new TypeError("Transcript message is missing.");
+      if (entry.nativeHistory?.length) parseTranscriptNativeHistory([...this._transcriptRows(input.chatId).map(rowToMessage), entry].flatMap(message => message.nativeHistory ?? []));
+      const message = this._appendMessage(entry);
+      this._advanceTranscript(owner);
+      return message;
+    }).immediate());
+  }
+
+  private _appendMessage(input: AppendMessageInput): ChatMessageRecord {
     const now = input.createdAt ?? Date.now();
     const id = input.id ?? `msg-${now}-${Math.random().toString(36).slice(2, 10)}`;
     const attachments =
@@ -780,6 +1091,8 @@ export class ChatExplorerStore {
     const tokensEstimated = input.tokensEstimated ? 1 : 0;
     const requestUsage = input.requestUsage ? JSON.stringify(input.requestUsage) : null;
     const messageUsage = input.messageUsage ? JSON.stringify(input.messageUsage) : null;
+    const turnState = input.turnState ? JSON.stringify(input.turnState) : null;
+    const nativeHistory = input.nativeHistory ? JSON.stringify(input.nativeHistory) : null;
     // One transaction: a message that is stored but not counted (or the
     // reverse) would make the rail disagree with the conversation.
     const tx = this._db.transaction(() => {
@@ -788,8 +1101,8 @@ export class ChatExplorerStore {
           `INSERT INTO chat_chat_messages
              (id, chat_id, role, content, attachments, created_at,
               input_tokens, reasoning_tokens, reasoning_text, output_tokens, tokens_estimated,
-              request_usage, message_usage)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+              request_usage, message_usage, turn_state, native_history)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         )
         .run(
           id,
@@ -805,6 +1118,8 @@ export class ChatExplorerStore {
           tokensEstimated,
           requestUsage,
           messageUsage,
+          turnState,
+          nativeHistory,
         );
       this._db
         .prepare(
@@ -828,6 +1143,8 @@ export class ChatExplorerStore {
       tokensEstimated: tokensEstimated === 1,
       requestUsage: input.requestUsage,
       messageUsage: input.messageUsage,
+      ...(input.turnState ? { turnState: input.turnState } : {}),
+      ...(input.nativeHistory ? { nativeHistory: input.nativeHistory } : {}),
     };
   }
 

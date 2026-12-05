@@ -3,8 +3,8 @@ import {
   CreateFileTool,
   DeleteFileTool,
   ListDirectoryTool,
-} from "../../../../src/tools/handlers/filesystem.js";
-import { ConfirmationGate } from "../../../../src/tools/ConfirmationGate.js";
+} from "../../../../modules/coding/tools/handlers/filesystem.js";
+import { ConfirmationGate } from "../../../../modules/coding/tools/ConfirmationGate.js";
 import { mockFs } from "../../../setup.js";
 
 // Targeted error-path tests for v0.7.0 known-gaps Section 4.4 (287

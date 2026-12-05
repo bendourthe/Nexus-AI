@@ -1,0 +1,20 @@
+[malformed] exit=0 :: node : nexus memory import: Invalid JSON on transfer line 2
+At line:21 char:1187
++ ... ount-1)]; $out = node bin/nexus.mjs memory import @args2 2>&1 | Out-S ...
++                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (nexus memory im...transfer line 2:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+[dims] exit=0 :: node : nexus memory import: Transfer vector dimensions differ from its header
+At line:21 char:1187
++ ... ount-1)]; $out = node bin/nexus.mjs memory import @args2 2>&1 | Out-S ...
++                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (nexus memory im...from its header:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+[preview] exit=0 :: nexus memory import: previewed 1; no writes semantic row(s); working, episodic and graph excluded
+[apply] exit=0 :: nexus memory import: imported 1 semantic row(s); working, episodic and graph excluded
+[duplicate] exit=0 :: node : nexus memory import: Memory transfer ID already exists in the destination
+At line:21 char:1187
++ ... ount-1)]; $out = node bin/nexus.mjs memory import @args2 2>&1 | Out-S ...
++                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (nexus memory im...the destination:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError

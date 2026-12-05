@@ -1,0 +1,200 @@
+{
+  "task": "T121",
+  "title": "Freeze the qualified candidate and all predicate mappings",
+  "observedAt": "2026-11-29",
+  "roles": {
+    "implementation": "Branch codex/v217-local-agent-completion, base 4680cd58; this local commit holds the Phase 9 source, tests and text evidence. It excludes the owner's console-window patch (whole files and hunks), the headless delete_file dry_run change, the two generated files, docs/DEVLOG.md, caches and build output.",
+    "qualification": "Installed candidate p9w in an isolated home on the owner's laptop (RTX 3080 Ti Laptop 16 GB, 31.7 GB RAM, Windows 11 Pro 10.0.26300)."
+  },
+  "candidate": {
+    "name": "p9w",
+    "installerSha256": "3b0698548bdd79f4ef100771f9b0a31592bd3a4835f6618ba821703a49ff197b",
+    "installedShellSha256": "6f18f241423fabec6422a8a22cea3dcf191ec13c369b647fea0fa0bd896c63d1",
+    "sourceIdentity": "After the p9w build, the commit's pre-commit lint (zero warnings) found six jsx-a11y warnings in the DF-304/DF-306 dialogs, and they were fixed in source: TopBar focuses its input from an effect (prop focusOnMount instead of autoFocus) and the Chat search and folder memory dialogs no longer close on a backdrop click (Escape and Close still do, as in ConfirmDialog). One desktop test expectation (video-continuation-restore, DF-320) also changed. No other product source changed after p9w; those two dialog behaviors are not re-observed on an installed build and the T122+ candidate rebuild must include them. Observations made on earlier candidates p9f-p9v are kept per task with their own installer hashes.",
+    "mediaRuntime": {
+      "python": "3.12.3",
+      "torch": "2.5.1+cu121",
+      "diffusers": "0.38.0",
+      "transformers": "4.53.2"
+    }
+  },
+  "gates": {
+    "rootTypecheck": "npx tsc -b: exit 0",
+    "rootLint": "npm run lint: exit 0",
+    "rootVitest": "vitest run --config configs/vitest.config.ts: 7,578 tests, 7,530 passed, 17 failed across 9 files under full-suite load; the 8 timeout files (extension, ChatPanelBootstrap, NexusCodingPanel.realSettings, dry_run.adversarial, swarm-orchestration, worktree-isolation, releaseSourceGuards, memory-consolidator-large) pass in isolation (28/28); planScopeGuard fails on 120 paths that already differ from its base at the committed HEAD (archive docs, .codex/agents, CODEOWNERS and similar from earlier phase commits and the develop merge; none uncommitted), so it is pre-existing",
+    "desktopTypecheck": "npx tsc -p tsconfig.json --noEmit: exit 0",
+    "desktopLint": "npx eslint .: 0 errors, 6 warnings",
+    "desktopVitest": "2,972 tests, 2,967 passed, 1 failed (video-continuation-restore, a DF-320 expectation on Wan 2.1) then updated to Wan 2.2 TI2V and passing 39/39 with the Videos page file",
+    "pythonRuntimes": "pytest tests/python: 496 passed, 1 skipped",
+    "pythonInstaller": "pytest scripts/installer/tests: passed",
+    "rustShell": "cargo test --lib: 32 passed; cargo clippy --lib: clean",
+    "sqliteAbiNote": "Every build leaves the root better-sqlite3 binding on Electron's ABI (148); the suites above ran after npm rebuild better-sqlite3 (Node ABI 137). The first desktop run before the rebuild failed 44 SQLite files for that reason only.",
+    "preCommitLint": "lint-staged with eslint --max-warnings=0: the first attempt failed on six jsx-a11y warnings (TopBar autoFocus; ChatSearchPanel and FolderMemoryDialog backdrop click handlers), fixed and re-linted clean; Chat search, folder memory, FolderTree and TopBar tests 71/71"
+  },
+  "tasks": {
+    "T108": {
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-harnessreliability-evidence.json"
+      ]
+    },
+    "T109": {
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-platformcandidate-evidence.json"
+      ]
+    },
+    "T110": {
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-avatarqualification-evidence.json"
+      ]
+    },
+    "T111": {
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-trainingqualification-evidence.json"
+      ]
+    },
+    "T112": {
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-durablejourney-evidence.json"
+      ]
+    },
+    "T113": {
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-windowscandidate-evidence.json"
+      ]
+    },
+    "T114": {
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-mediaqualification-evidence.json"
+      ]
+    },
+    "T115": {
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-visualautomation-evidence.json"
+      ]
+    },
+    "T116": {
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-packageinstallation-evidence.json"
+      ]
+    },
+    "T117": {
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-searchcompactqualification-evidence.json"
+      ]
+    },
+    "T118": {
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-agentjourney-evidence.json"
+      ]
+    },
+    "T119": {
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-viewport-evidence.json"
+      ]
+    },
+    "T120": {
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-offline-evidence.json"
+      ]
+    },
+    "T132": {
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-extensionredesign-evidence.json"
+      ]
+    },
+    "T133": {
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-extensionredesign-evidence.json"
+      ]
+    },
+    "T134": {
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-extensionredesign-evidence.json"
+      ]
+    },
+    "T135": {
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-extensionredesign-evidence.json"
+      ]
+    },
+    "T136": {
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-extensionredesign-evidence.json"
+      ]
+    },
+    "T137": {
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-extensionredesign-evidence.json"
+      ]
+    },
+    "T138": {
+      "state": "construction-complete",
+      "evidence": [
+        "v2.17.0-extensionredesign-evidence.json"
+      ]
+    }
+  },
+  "requirementPolicy": "No implicit closure: every requirement and predicate keeps its state (387 OPEN, 1 RESOLVED; predicates 1,329 OPEN, 2 VERIFIED). Each task's evidence file records the observed status (PASS, PARTIAL, BLOCKED or NOT PROVEN) of the requirements it qualified; later owners close them.",
+  "retainedEvidence": "227 binary or larger-than-256 KB artifacts (64.7 MB) from evidence/t112 to t120 are kept in Nexus-AI-retained-evidence/v2.17/<task>/ and pinned by SHA-256 in each folder's committed retention.json.",
+  "blockers": [
+    {
+      "id": "T109",
+      "leg": "macOS and Linux installed candidates",
+      "prerequisite": "a macOS host and a Linux host"
+    },
+    {
+      "id": "T110",
+      "leg": "real avatar output",
+      "prerequisite": "a GPU with at least 20 GB of memory for the avatar model"
+    },
+    {
+      "id": "DF-48",
+      "leg": "real Video2X enhancement",
+      "prerequisite": "Video2X 6.4.0 installed by the user and configured (the app never downloads it)"
+    },
+    {
+      "id": "MT-10/MT-19/MT-23",
+      "leg": "masked identity-preserving recolor",
+      "prerequisite": "sam2:hiera-tiny weights installed"
+    },
+    {
+      "id": "WN-42",
+      "leg": "disconnected run and one WebView2 runtime connection",
+      "prerequisite": "owner runs evidence/t120/run-offline.ps1 with every adapter off; identify the WebView2 process type"
+    },
+    {
+      "id": "WN-41",
+      "leg": "cold video and voice model loads under the host commit limit",
+      "prerequisite": "bf16 weights at install and a pre-job memory check (next release)"
+    },
+    {
+      "id": "WN-40",
+      "leg": "hardware-sized parallel agents and a running-agent count",
+      "prerequisite": "a dedicated next-release plan (owner decision)"
+    }
+  ],
+  "ciImpact": {
+    "pipelineFilesChanged": false,
+    "summary": "No workflow file changed. New and changed tests run in the existing jobs: root vitest (tests/unit, tests/integration), desktop vitest, Python runtimes and installer pytest, and cargo test for the shell (new tests in desktop/src-tauri/src/lib.rs and sidecar.rs). The scope-guard failure is pre-existing on the committed HEAD and needs the terminal CI reconciliation (T126) or a contract claim update, not a test change. Hardware, installed and offline legs stay local qualification and are not CI jobs."
+  },
+  "verdict": "CONSTRUCTION COMPLETE with the blockers above OPEN"
+}

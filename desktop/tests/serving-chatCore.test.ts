@@ -15,6 +15,7 @@ import {
   flattenContent,
   newUsage,
   normalizeRole,
+  reasoningSplitOf,
   toLlmOptions,
   turnUsageFromCollected,
 } from "../sidecar/src/serving/chatCore";
@@ -265,6 +266,27 @@ describe("collectUsage", () => {
       expect(turn.reasoningTokens).toBeGreaterThan(turn.outputTokens ?? 0);
       // 215 thinking bytes against 32 reply bytes: 72 * 215 / 247 = 62.7.
       expect(turn).toEqual({ inputTokens: 30, reasoningTokens: 63, outputTokens: 9 });
+    });
+
+    // v2.17.0 T062 (DF-125): the proportional split is an estimate and says so.
+    it("marks the 63 / 9 split of 72 as inferred and a provider split as provider", () => {
+      const usage = newUsage();
+      collectUsage(chunk({ prompt_eval_count: 30, eval_count: 72 }), usage);
+      expect(turnUsageFromCollected(usage, THINKING, REPLY)).toEqual({ inputTokens: 30, reasoningTokens: 63, outputTokens: 9 });
+      expect(reasoningSplitOf(usage, THINKING)).toEqual({ reasoningSplit: "inferred" });
+      expect(reasoningSplitOf(usage, "")).toEqual({});
+      expect(reasoningSplitOf(newUsage(), THINKING)).toEqual({});
+    });
+
+    it("gives longer reasoning a larger share of the same provider total", () => {
+      const usage = newUsage();
+      collectUsage(chunk({ eval_count: 72 }), usage);
+      const short = turnUsageFromCollected(usage, THINKING, REPLY).reasoningTokens ?? 0;
+      const long = turnUsageFromCollected(usage, `${THINKING}
+${THINKING}`, REPLY).reasoningTokens ?? 0;
+      expect(short).toBe(63);
+      expect(long).toBeGreaterThan(short);
+      expect(long).toBeLessThanOrEqual(72);
     });
 
     it("never double-counts: the sum of the parts equals eval_count", () => {

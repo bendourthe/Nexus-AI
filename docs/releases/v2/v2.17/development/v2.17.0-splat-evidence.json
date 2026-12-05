@@ -1,0 +1,241 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-21T15:41:11.942384+00:00",
+  "task": "T074",
+  "requirements": [
+    "DF-134",
+    "DF-135",
+    "MT-46"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "TripoSplat generate runs in the media runtime (`diffusion.splat.generate`) from the reviewed official inference code against the five catalog-pinned weights; the sidecar adapter calls that method instead of a bare `python`, forwards cancel as job.cancel and records the real backend in provenance; the viewer draws y-down splat data upright and exports an opaque PNG."
+    },
+    "qualification": {
+      "state": "live-gpu-observed",
+      "owner": "T074",
+      "host": "Windows 11, NVIDIA GeForce RTX 3080 Ti Laptop GPU 16 GB (plus Intel Iris Xe), installed media runtime (torch 2.5.1+cu121)",
+      "laterQualificationOwners": [
+        "T111",
+        "T124",
+        "T131"
+      ]
+    },
+    "originalAcceptance": {
+      "state": "MET-ON-THIS-HOST",
+      "predicates": {
+        "DF-134 Valid real splat artifact": "MET: 262,144 Gaussians, 8,388,608 bytes, whole 32-byte rows, finite positions, positive scales",
+        "DF-134 Timing/quality/peak VRAM": "MET: see verification.liveGenerate and verification.benchmark",
+        "DF-134 No fixture/stub accepted": "MET: provenance backend is triposplat with code and weight revisions; the stub label is only used by the stub writer",
+        "DF-135 Complete revision-bound file list": "MET: five files at 56a96e60 (the unused VAE encoder is not part of the official inference layout)",
+        "DF-135 Nonzero SHA256 verified on download": "MET: the product installer puller verified all five pins; the runtime re-verifies before every first use",
+        "DF-135 Pin checker detects placeholders/missing files": "MET: before T074 the row had no weights.files, so pin-hf-weights matched nothing for it; now `pin-hf-weights.py --check --model triposplat` reports its 5 files in scope and none unpinned (the 3 placeholders it lists are unrelated sana-controlnet rows); runtime tests refuse missing, incomplete and tampered weights",
+        "MT-46 Actual GPU context renders fixture": "MET: hardware WebGL2 on the NVIDIA GPU and on the Intel GPU (ANGLE D3D11), software rasterizer disabled",
+        "MT-46 Orbit changes scene": "MET: camera yaw 0.400 to 1.200, 13.9% of pixels changed",
+        "MT-46 Nonblank correct PNG and renderer evidence": "MET after two viewer fixes: upright, fully opaque, colors matching the source; renderer strings recorded",
+        "MT-46 Fallback not counted as GPU": "MET: the viewer reported mode webgl2 with no fallback reason, and the browser ran with --disable-software-rasterizer"
+      }
+    }
+  },
+  "design": {
+    "weights": {
+      "repo": "VAST-AI/TripoSplat",
+      "revision": "56a96e603204ec410c4da60c13ea4fa09a2169a9",
+      "files": 5,
+      "bytes": 3779189884,
+      "excluded": "vae/triposplat_vae_encoder_fp16.safetensors (not read by the official inference code)"
+    },
+    "code": {
+      "repo": "VAST-AI-Research/TripoSplat",
+      "revision": "d8db9e018b413dd9c4a9fe22463781bf98e8e68d",
+      "license": "MIT",
+      "review": "git blob ids checked against the upstream tree; weights load only through safetensors; no pickle, network, subprocess or dynamic code; two absolute imports made package-relative",
+      "newDependencies": "none (torch, torchvision, numpy, safetensors, pillow and tqdm are already in the media runtime)"
+    },
+    "runtimeContract": "typed refusals before any model load: invalid-params, source-missing, source-image-invalid, weights-missing, model-layout-invalid, weights-mismatch, gpu-not-available; cancel checked at every sampler step; output written to a partial file, validated as whole rows and moved into place; VRAM swept after the job returns",
+    "productFixes": [
+      "Viewer blending accumulated alpha below 1 (splat pixels near alpha 128), so the page and the exported PNG showed the splat washed out toward white; blendFuncSeparate keeps destination alpha at 1",
+      "Viewer drew y-down .splat data (TripoSplat exports for SparkJS/SuperSplat) with a y-up camera, so every real splat rendered upside down; both draw paths now turn the data 180 degrees about X",
+      "Splat timeout raised from 30 s to 300 s (a real job takes about 60 s); the handler used a hard-coded 30 s",
+      "Splat handler swept VRAM inside its except block, leaving 3.75 GB reserved after a cancel; it now sweeps after the job returns (10 MB reserved after cancel and after success)"
+    ]
+  },
+  "verification": {
+    "weightInstall": {
+      "path": "product installer HFWeightsPuller.install_model on the catalog entry, default models root",
+      "result": "all five files verified against their pins; one file recovered from two dropped connections through retry and resume",
+      "elapsedSeconds": 29609.5
+    },
+    "liveGenerate": {
+      "gaussians": 262144,
+      "outputBytes": 8388608,
+      "loadMs": 11052,
+      "generateMs": 44531,
+      "peakVramBytes": 4929969152,
+      "wallMs": 62812,
+      "backend": "triposplat",
+      "codeRevision": "d8db9e018b413dd9c4a9fe22463781bf98e8e68d",
+      "weightsRevision": "56a96e603204ec410c4da60c13ea4fa09a2169a9",
+      "quality": {
+        "finitePositions": true,
+        "extent": [
+          0.9939,
+          0.6803,
+          0.8678
+        ],
+        "center": [
+          0.0024,
+          -0.0009,
+          -0.0097
+        ],
+        "positiveScales": true,
+        "opaqueShare": 0.8619,
+        "distinctColors": 31292
+      },
+      "cudaReservedAfterBytes": 10485760
+    },
+    "benchmark": {
+      "command": "node scripts/bench-gaussian-splat.mjs --real --source <png> --python <media venv python>",
+      "mode": "real",
+      "platform": "win32",
+      "peakRamBytes": "not observed",
+      "wallMs": 62342,
+      "loadMs": 10409,
+      "generateMs": 42760,
+      "peakVramBytes": 4929969152,
+      "gaussianCount": 262144,
+      "outputBytes": 8388608,
+      "backend": "triposplat",
+      "codeRevision": "d8db9e018b413dd9c4a9fe22463781bf98e8e68d",
+      "weightsRevision": "56a96e603204ec410c4da60c13ea4fa09a2169a9",
+      "validation": {
+        "pass": true,
+        "count": 262144,
+        "extent": [
+          0.9943,
+          0.6867,
+          0.8677
+        ],
+        "opaqueShare": 0.8644,
+        "reason": null
+      },
+      "failure": null
+    },
+    "liveCancel": {
+      "result": {
+        "ok": false,
+        "error": "cancelled",
+        "kind": "cancelled",
+        "message": "job t074-cancel was cancelled"
+      },
+      "cancelRequestedAtSeconds": 21.43,
+      "returnedAtSeconds": 24.19,
+      "outputExists": false,
+      "partialFiles": [],
+      "cudaReservedAfterBytes": 10485760
+    },
+    "viewerCapture": {
+      "nvidia": {
+        "browser": "Edg/158.0.4370.33",
+        "rendererString": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti Laptop GPU (0x00002460) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "glVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "viewerMode": "webgl2",
+        "fallback": null,
+        "cameraYawBefore": "0.400",
+        "cameraYawAfterOrbit": "1.200",
+        "orbitInput": "ten real ArrowRight key events through CDP Input.dispatchKeyEvent",
+        "pngBefore": {
+          "width": 640,
+          "height": 480,
+          "litShare": 0.9925,
+          "sampledColors": 2789
+        },
+        "pngAfter": {
+          "width": 640,
+          "height": 480,
+          "litShare": 0.9812,
+          "sampledColors": 2698
+        },
+        "pixelsChangedByOrbit": 0.139
+      },
+      "integrated": {
+        "browser": "Edg/158.0.4370.33",
+        "rendererString": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "glVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "viewerMode": "webgl2",
+        "fallback": null,
+        "cameraYawBefore": "0.400",
+        "cameraYawAfterOrbit": "1.200",
+        "orbitInput": "ten real ArrowRight key events through CDP Input.dispatchKeyEvent",
+        "pngBefore": {
+          "width": 640,
+          "height": 480,
+          "litShare": 0.9925,
+          "sampledColors": 2787
+        },
+        "pngAfter": {
+          "width": 640,
+          "height": 480,
+          "litShare": 0.9813,
+          "sampledColors": 2692
+        },
+        "pixelsChangedByOrbit": 0.139
+      }
+    },
+    "determinism": "the same seed gives a structurally equivalent but not bit-identical splat across GPU runs (house-viewed.splat and house-rerun.splat differ)",
+    "tests": {
+      "python": "tests/python/diffusion: 301 passed (15 new splat handler controls)",
+      "installer": "scripts/installer: 1593 tests, 0 failures",
+      "typescript": "core image/registry/generations 794 passed; desktop splat and handler tests 58 passed; root and desktop tsc clean"
+    },
+    "retainedArtifacts": {
+      "location": "C:\\Users\\bdour\\Documents\\Projects\\Development\\Nexus-AI-retained-evidence\\v2.17\\t074-splat",
+      "files": {
+        "bench-real.json": "67993debcbf46aaf9181403ffa4c6bf96dbebf5675250aae764b47423eec471a",
+        "capture-final-default.json": "94db69d9f4cfd32b92c32221abf687b6273a01d0a19099b59cd33965058c1aeb",
+        "capture-final-nvidia.json": "69d1f0bbfcdb538c900a530bd3786596ef328231baedb7167feec87cf4e8fc64",
+        "frame-before-fix-washed-out.png": "204965fb103cf849504df703f383eff70aea8977301b225f7193f706304ff7e5",
+        "frame-final-default-1.png": "6ee05232545ed913b141cf8b4a6bc17e89cbdeb06c8cd57a65d64cf835bc30e0",
+        "frame-final-default-2.png": "4411d3a52a1dacc09f9fe61071ad61da864495ec0c701fb9b3ca859de5c3667e",
+        "frame-final-nvidia-1.png": "c5577ddec1f279327e35bac997c8869c3b295fd60c8f407148115bb30bb534a5",
+        "frame-final-nvidia-2.png": "10f7466fa285fff862b19160c28e244647a8c8218a5b57d55b867f29c03e14b6",
+        "house-rerun.splat": "44da6ffdeeed4c0c1f98dda458d29013ce32905924a372eb4d6ab9bda9e1d248",
+        "house-viewed.splat": "064cbcb61e403a30eac0745d9f68ff8ed3588778c7514c5b16738d67c51cbb3b",
+        "house.png": "f7de78d2858a0610ad42d436262c79e04af00bc3c02e867037d2b60d94c0a1f5",
+        "install-triposplat.log": "5c51af83d3c2830663b520943304830d45b8af7341d6a0481b458d1492ba2bf9",
+        "live-cancel.json": "64c24e7bff1339da4c64f0bbdcffaba53ec8a861b934fbe128567e5401c8eab9",
+        "live-splat.json": "159fdcd36e98650db47bd6e315c23e86df05c0c68c81087ea2e51f7b560b68b8"
+      }
+    }
+  },
+  "blockers": [
+    "Installed-product qualification (packaged desktop app, WebView2 rather than headless Edge) remains with the later qualification owners",
+    "The preview is a point-sprite renderer, not full anisotropic Gaussian rasterization; it is dimmer than a dedicated splat viewer because depth-tested translucent points hide what is behind their edges",
+    "Generate stays opt-in behind NEXUS_SPLAT_NVIDIA and NEXUS_SPLAT_CUDA; the TripoSplat weights are not pre-selected by the installer"
+  ],
+  "source": {
+    "baseHead": "29f2c4af96b65905b1437d86c6150bafb892d93a",
+    "files": {
+      "core/registry/catalog.json": "026901a8f8d31ccc7721f8f7ad7122eaa968af71d6992e4a4b66d4ecb4289fd6",
+      "core/image/SplatGenerate.ts": "b7095059f5607627679c3762838135ef36dfcc9129f84d1047e89f7fa167c965",
+      "runtimes/diffusion/pipelines/splat_triposplat.py": "3405a1833d117655aaf5ed009b751918bd1c72bd53fea971feb20b568ceba00d",
+      "runtimes/diffusion/registry.py": "2e164f95bf2bb6a6dafed4d92f3fe50404685841bc3e9b08f40be6e781fa7f52",
+      "runtimes/diffusion/vendor/triposplat/NOTICE.md": "254ba44caa52b3729841ab5ecfe16f7d36cff8ac60b7439b6b445be1bc28f12e",
+      "runtimes/diffusion/vendor/triposplat/vendor-manifest.json": "05f826773b320c8eb4a9f2d4338845a6fdcc59f19767724006a17a7bf3e98b3d",
+      "desktop/sidecar/src/image/TripoSplatAdapter.ts": "08821e0f34970f10328d5d436c9649182640e55ab39c0233bd10208b9eecd941",
+      "desktop/sidecar/src/image/GaussianSplatRuntime.ts": "e51863859d2a3cbd1940945d10b1832fa8216f52c46191391f18009a70c84dc8",
+      "desktop/sidecar/src/handlers.ts": "8e1f717d1bd0def053a3b20417e65631ccad47dc1400249d663602a0ebf5303d",
+      "desktop/src/modules/image/splatRaster.ts": "75d27b9f1db578d619957cb55d58a8a2bc63a4c99c1fb6a1f22349ef7dcea32e",
+      "scripts/bench-gaussian-splat.mjs": "2f07410f97cb1ebd2f30b3c23f28a085afc28618c937de352bf47132419fb8a7",
+      "tests/python/diffusion/test_splat_triposplat.py": "d44acffb29b651a3c709fc42d41960a15907f0c75dd8f1e50f8a9d9f79e68966",
+      "tests/python/diffusion/test_catalog_image_layouts.py": "7024f61d1fbe183283274a878e124b21ba0521878476029756c976baf61318e0",
+      "tests/unit/core/image/splatPackaging.test.ts": "f1336403f0cc055f7e792e39475a3778070533e73ba8f5df5fedcb5e490a23e8",
+      "desktop/tests/tripoSplatAdapter.test.ts": "70999a8c76104fccffb35569f9c95e18f110e810c48ffc00dec8f7af108b84fc",
+      "desktop/tests/gaussian-splat-runtime.test.ts": "c86c504248b405aec20f7103455d43013f22fcb51611e3ac894b37c785a34e84",
+      "desktop/tests/splatCamera.test.ts": "fc586531085ccb0953c89f4410de5fd27529a56e57612a9adc685c838b6eb5ef",
+      "desktop/tests/SplatViewerCanvas.test.tsx": "2f1ec9d667fe89204e86f38c8621ce983dffb364612366f3882414c8008b3a2c"
+    }
+  }
+}

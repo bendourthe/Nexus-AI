@@ -18,6 +18,8 @@ torchaudio
 diffusers
 transformers
 accelerate
+# v2.17.0 T069 -- LoRA loading backend for diffusers `load_lora_weights`.
+peft
 safetensors
 Pillow
 imageio[ffmpeg]

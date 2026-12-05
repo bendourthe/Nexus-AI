@@ -8,7 +8,6 @@ per-OS dispatch, state threading, and the local-override dev seam.
 
 from __future__ import annotations
 
-import hashlib
 import json
 import os
 import subprocess
@@ -25,8 +24,11 @@ from nexus_installer.engine.desktop_provisioner import (
     check_desktop_payload,
     first_run_health_check,
     load_payload_manifest,
+    report_first_run_health,
 )
 from nexus_installer.installer_state import InstallerState
+
+from .payload_stamp_fixtures import staged_fixture
 
 _MOD = "nexus_installer.engine.desktop_provisioner"
 
@@ -39,14 +41,11 @@ def _write_payload(
     filename: str = "Nexus-Desktop-Setup.exe",
 ) -> Path:
     """Stage a payload dir shaped like build-windows.ps1's output."""
-    payload = tmp_path / "desktop-payload"
-    payload.mkdir(parents=True, exist_ok=True)
-    (payload / filename).write_bytes(content)
-    manifest = {
-        "filename": filename,
-        "version": version,
-        "sha256": sha or hashlib.sha256(content).hexdigest(),
-    }
+    payload = staged_fixture(tmp_path, content, version)
+    manifest = json.loads((payload / "manifest.json").read_text(encoding="utf-8"))
+    manifest["filename"] = filename
+    if sha is not None:
+        manifest["sha256"] = sha
     (payload / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
     return payload
 
@@ -75,9 +74,8 @@ class TestPayloadManifest:
 
     def test_bom_manifest_loads(self, tmp_path: Path) -> None:
         """PowerShell-authored manifests may carry a BOM (IO.P2.C lesson)."""
-        payload = tmp_path / "p"
-        payload.mkdir()
-        body = json.dumps({"filename": "x.exe", "version": "1.0.0", "sha256": "a" * 64})
+        payload = _write_payload(tmp_path)
+        body = (payload / "manifest.json").read_text(encoding="utf-8")
         (payload / "manifest.json").write_bytes(b"\xef\xbb\xbf" + body.encode())
         assert load_payload_manifest(payload) is not None
 
@@ -397,27 +395,43 @@ class TestInstallOrchestration:
         assert ok is False
         mock_dispatch.assert_not_called()
 
-    def test_health_check_failure_does_not_fail_step(self, tmp_path: Path) -> None:
+    def test_install_does_not_health_check_before_runtime_wiring(
+        self, tmp_path: Path
+    ) -> None:
+        # v2.17.0 T113: the check needs the Node runtime the later runtime step
+        # provisions, so the desktop step must not run it.
         bundle = tmp_path / "bundle.exe"
         bundle.write_bytes(b"x")
         state = InstallerState(desktop_bundle_override=str(bundle))
-        log = MagicMock()
         provisioner = DesktopProvisioner()
         provisioner.identity_home = tmp_path
 
         with (
             patch.object(provisioner, "_dispatch_install", return_value=True),
-            patch(f"{_MOD}.first_run_health_check", return_value=False),
+            patch(f"{_MOD}.first_run_health_check") as check,
         ):
-            ok = provisioner.install(state, log)
+            ok = provisioner.install(state, MagicMock())
 
-        assert ok is True  # install landed; health surfaced separately
+        assert ok is True
         assert state.desktop_installed is True
+        check.assert_not_called()
+
+    def test_reported_health_failure_warns_without_failing(self) -> None:
+        state = InstallerState()
+        state.desktop_installed = True
+        log = MagicMock()
+        with patch(f"{_MOD}.first_run_health_check", return_value=False):
+            assert report_first_run_health(state, log) is False
         assert any(
             "health check" in call.args[0].lower()
             for call in log.call_args_list
             if call.args and call.args[-1] == "warn"
         )
+
+    def test_no_health_check_without_an_installed_desktop(self) -> None:
+        with patch(f"{_MOD}.first_run_health_check") as check:
+            assert report_first_run_health(InstallerState(), MagicMock()) is False
+        check.assert_not_called()
 
 
 class TestFirstRunHealthCheck:
@@ -582,4 +596,5 @@ class TestWindowsFixtureIntegration:
                     [str(uninstaller), "/S", f"_?={install_dir}"],
                     timeout=300,
                     check=False,
+                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
                 )

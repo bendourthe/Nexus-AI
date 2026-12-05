@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { MemoryMaintenancePanel } from "./MemoryMaintenancePanel";
+import type { MemoryRecordRefT, MemoryRecordT } from "../../../../../core/memory/records";
 import type {
   MemoryEntryProvenanceT,
   MemorySnapshotT,
@@ -6,13 +8,10 @@ import type {
 
 export interface MemoryPanelProps {
   snapshot: MemorySnapshotT | null;
-  /**
-   * v1.1.0 Phase 6.5 -- invoked when the user clicks "Forget" on a row.
-   * The handler is responsible for confirmation + IPC dispatch; the panel
-   * only signals intent. When omitted the Forget button is not rendered
-   * (legacy mode -- prevents an inert button in pre-Phase-6 sidecars).
-   */
-  onForget?: (layerKey: string, index: number, entry: string) => void;
+  error?: string | null;
+  busy?: boolean;
+  /** Only a durable reference can request confirmation through the page. */
+  onForget?: (ref: MemoryRecordRefT) => void;
 }
 
 /**
@@ -22,17 +21,18 @@ export interface MemoryPanelProps {
  * (added in Phase 4.1 / 4.5); when omitted (older sidecars) the toggle
  * is still rendered but the chips simply do not appear.
  */
-export function MemoryPanel({ snapshot, onForget }: MemoryPanelProps): JSX.Element {
+export function MemoryPanel({ snapshot, onForget, error, busy }: MemoryPanelProps): JSX.Element {
   const [showProvenance, setShowProvenance] = useState(false);
 
   if (!snapshot) {
     return (
       <section data-testid="memory-panel" aria-label="Memory panel">
-        <p style={{ color: "var(--fg-muted)" }}>Loading memory snapshot...</p>
+        {error ? <p role="alert">{error}</p> : <p style={{ color: "var(--fg-muted)" }}>Loading memory snapshot...</p>}
       </section>
     );
   }
   const { layers, anticipated, proposedSkills, provenance } = snapshot;
+  const actual = snapshot.recordSnapshot;
   const provFor = (
     layerKey: string,
   ): ReadonlyArray<MemoryEntryProvenanceT | null> | undefined =>
@@ -41,6 +41,9 @@ export function MemoryPanel({ snapshot, onForget }: MemoryPanelProps): JSX.Eleme
   return (
     <section data-testid="memory-panel" aria-label="Memory panel">
       <h2 style={{ marginTop: 0 }}>Memory</h2>
+      <MemoryMaintenancePanel initial={snapshot.maintenance} />
+      {error ? <p role="alert">{error}</p> : null}
+      {busy ? <p role="status">Waiting for memory confirmation or commit...</p> : null}
       <label
         data-testid="memory-show-provenance-toggle"
         style={{
@@ -60,33 +63,37 @@ export function MemoryPanel({ snapshot, onForget }: MemoryPanelProps): JSX.Eleme
         />
         Show provenance
       </label>
+      {actual ? (["working", "episodic", "semantic", "graph"] as const).map(layer => {
+        const records = actual.records.filter(record => record.ref.layer === layer);
+        const names = { working: "Working", episodic: "Episodic", semantic: "Semantic", graph: "Graph" };
+        return <MemoryLayer key={layer} name={names[layer]} layerKey={layer}
+          entries={records.map(record => record.content)} records={records}
+          provenance={showProvenance ? records.map(record => record.provenance) : undefined}
+          total={actual.totals[layer]} busy={busy} onForget={onForget} />;
+      }) : <>
       <MemoryLayer
         name="Core"
         layerKey="core"
         entries={layers.core}
         provenance={showProvenance ? provFor("core") : undefined}
-        onForget={onForget}
       />
       <MemoryLayer
         name="Recent"
         layerKey="recent"
         entries={layers.recent}
         provenance={showProvenance ? provFor("recent") : undefined}
-        onForget={onForget}
       />
       <MemoryLayer
         name="Working"
         layerKey="working"
         entries={layers.working}
         provenance={showProvenance ? provFor("working") : undefined}
-        onForget={onForget}
       />
       <MemoryLayer
         name="Project"
         layerKey="project"
         entries={layers.project}
         provenance={showProvenance ? provFor("project") : undefined}
-        onForget={onForget}
       />
       <MemoryLayer
         name="Anticipated"
@@ -94,7 +101,6 @@ export function MemoryPanel({ snapshot, onForget }: MemoryPanelProps): JSX.Eleme
         entries={anticipated}
         provenance={showProvenance ? provFor("anticipated") : undefined}
         dataTestId="memory-anticipated"
-        onForget={onForget}
       />
       <MemoryLayer
         name="Proposed skills"
@@ -102,8 +108,8 @@ export function MemoryPanel({ snapshot, onForget }: MemoryPanelProps): JSX.Eleme
         entries={proposedSkills}
         provenance={showProvenance ? provFor("proposedSkills") : undefined}
         dataTestId="memory-proposed-skills"
-        onForget={onForget}
       />
+      </>}
     </section>
   );
 }
@@ -114,7 +120,10 @@ interface MemoryLayerProps {
   entries: readonly string[];
   provenance?: ReadonlyArray<MemoryEntryProvenanceT | null>;
   dataTestId?: string;
-  onForget?: (layerKey: string, index: number, entry: string) => void;
+  records?: readonly MemoryRecordT[];
+  total?: number;
+  busy?: boolean;
+  onForget?: (ref: MemoryRecordRefT) => void;
 }
 
 function MemoryLayer({
@@ -124,25 +133,31 @@ function MemoryLayer({
   provenance,
   dataTestId,
   onForget,
+  records,
+  total,
+  busy,
 }: MemoryLayerProps): JSX.Element {
   return (
     <div data-testid={dataTestId} style={{ marginBottom: "var(--space-3)" }}>
       <h3 style={{ margin: "var(--space-2) 0" }}>{name}</h3>
+      {total !== undefined && total > entries.length ? <p>Showing {entries.length} of {total} records.</p> : null}
       {entries.length === 0 ? (
         <p style={{ color: "var(--fg-muted)", margin: 0 }}>(empty)</p>
       ) : (
         <ul style={{ margin: 0, paddingLeft: "var(--space-4)" }}>
           {entries.map((entry, i) => {
             const prov = provenance?.[i] ?? null;
+            const ref = records?.[i]?.ref;
             return (
-              <li key={`${layerKey}-${i}`}>
+              <li key={ref ? `${ref.scopeId}:${ref.layer}:${ref.graphKind ?? ""}:${ref.id}` : `${layerKey}-${i}`}>
                 <span>{entry}</span>
                 {prov ? <ProvenanceChips provenance={prov} /> : null}
-                {onForget ? (
+                {onForget && ref ? (
                   <button
                     type="button"
                     data-testid={`memory-forget-${layerKey}-${i}`}
-                    onClick={() => onForget(layerKey, i, entry)}
+                    onClick={() => onForget(ref)}
+                    disabled={busy}
                     style={{
                       marginLeft: "var(--space-2)",
                       padding: "0 var(--space-1)",
@@ -151,7 +166,7 @@ function MemoryLayer({
                       background: "transparent",
                       color: "var(--fg-muted)",
                       cursor: "pointer",
-                      fontSize: "0.7rem",
+                      fontSize: "0.875rem",
                     }}
                     aria-label={`Forget ${name} entry ${i + 1}`}
                   >

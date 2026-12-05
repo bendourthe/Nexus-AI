@@ -1,8 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import Database from "better-sqlite3";
-import { GraphMemory } from "../../../src/storage/GraphMemory.js";
-import { GraphQueryEngine } from "../../../src/storage/GraphQueryEngine.js";
-import type { MemoryProvenance } from "../../../src/storage/MemoryLayers.types.js";
+import { GraphMemory } from "../../../modules/coding/storage/GraphMemory.js";
+import { GraphQueryEngine } from "../../../modules/coding/storage/GraphQueryEngine.js";
+import type { MemoryProvenance } from "../../../modules/coding/storage/MemoryLayers.types.js";
 
 function makeProvenance(overrides?: Partial<MemoryProvenance>): MemoryProvenance {
   return {

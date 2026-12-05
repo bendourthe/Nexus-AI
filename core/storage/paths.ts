@@ -5,8 +5,7 @@
  * (memory, plans, skills, hooks, metrics, mcp.json, etc.). The post-migration
  * canonical path is `~/.nexus/`. Until `StorageMigration` has run, callers
  * may still encounter `~/.gemma-code/` populated from a prior Gemma Code
- * install; the migration copies its contents into `~/.nexus/` on first
- * launch in v1.0.0 and is removed in v1.1.0.
+ * install. Explicit compatibility helpers can copy legacy contents into `~/.nexus/`; they are retained for supported-upgrade analysis, not automatically invoked by current application startup.
  *
  * Keep this module *pure*: no filesystem reads. Callers compose `nexusHome()`
  * with `path.join(...)` and the consumer's own fs operations.

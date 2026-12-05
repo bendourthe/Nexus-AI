@@ -1,0 +1,5 @@
+{"at":"2026-11-28T23:39:35.112Z","event":"start","prompt":"Create two files with the write_file tool, one call per file: first notes/a.txt containing exactly A, then notes/b.txt containing exactly B. Do not do anything else.","policy":{"rules":[{"match":"b\\.txt","action":"stop"}],"default":"yes"}}
+{"at":"2026-11-28T23:40:07.165Z","event":"approval","n":1,"action":"yes","card":"Write file \"notes/a.txt\"? Index: notes/a.txt =================================================================== --- notes/a.txt original +++ notes/a.txt modified @@ -0,0 +1,1 @@ +A \\ No newline at end of file ✓ Apply ✗ Skip"}
+{"at":"2026-11-28T23:40:07.170Z","event":"clicked","label":"✓ Apply"}
+{"at":"2026-11-28T23:40:09.429Z","event":"approval","n":2,"action":"stop","card":"Write file \"notes/b.txt\"? Index: notes/b.txt =================================================================== --- notes/b.txt original +++ notes/b.txt modified @@ -0,0 +1,1 @@ +B \\ No newline at end of file ✓ Apply ✗ Skip"}
+{"at":"2026-11-28T23:40:13.200Z","event":"end","ms":38063,"decisions":2}

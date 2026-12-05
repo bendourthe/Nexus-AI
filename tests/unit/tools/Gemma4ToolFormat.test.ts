@@ -4,8 +4,8 @@ import {
   stripToolCalls,
   formatToolResult,
   serializeToolDefinitions,
-} from "../../../src/tools/Gemma4ToolFormat.js";
-import { TOOL_CATALOG } from "../../../src/tools/ToolCatalog.js";
+} from "../../../modules/coding/tools/Gemma4ToolFormat.js";
+import { TOOL_CATALOG } from "../../../modules/coding/tools/ToolCatalog.js";
 
 // Compatibility shim: the old parseToolCalls returned a flat array. It now
 // returns { results, hasAny }. These tests were written against the array

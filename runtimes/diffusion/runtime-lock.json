@@ -3,10 +3,11 @@
   "provisionerVersion": "2.4.1",
   "runtimeIndexUrl": "https://pypi.org/simple",
   "runtimeRequirements": [
-    "diffusers==0.36.0",
+    "diffusers==0.38.0",
     "transformers==4.53.2",
     "accelerate==1.8.1",
-    "safetensors==0.5.3",
+    "peft==0.17.1",
+    "safetensors==0.8.0",
     "Pillow==11.2.1",
     "imageio==2.37.0",
     "imageio-ffmpeg==0.6.0",
@@ -17,7 +18,17 @@
     "ftfy==6.3.1",
     "kokoro==0.9.4",
     "faster-whisper==1.2.1",
-    "av==18.1.0",
+    "av==18.1.1",
+    "rapidocr-onnxruntime==1.4.4",
+    "opencv-python==4.11.0.86",
+    "onnxruntime==1.22.1",
+    "pypdfium2==4.30.1",
+    "python-docx==1.2.0",
+    "python-pptx==1.0.2",
+    "openpyxl==3.1.5",
+    "matplotlib==3.10.3",
+    "einops==0.8.1",
+    "easydict==1.13",
     "en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl#sha256=1932429db727d4bff3deed6b34cfc05df17794f4a52eeb26cf8928f7c1a0fb85"
   ],
   "targets": {
@@ -148,6 +159,124 @@
         "torchaudio==2.5.1"
       ],
       "referenceArtifacts": []
+    },
+    "win-x64-cpu": {
+      "backend": "cpu",
+      "torchIndexUrl": "https://download.pytorch.org/whl/cpu",
+      "torchRequirements": [
+        "torch==2.5.1",
+        "torchvision==0.20.1",
+        "torchaudio==2.5.1"
+      ],
+      "referenceArtifacts": [
+        {
+          "name": "torch",
+          "pythonAbi": "cp311",
+          "url": "https://download-r2.pytorch.org/whl/cpu/torch-2.5.1%2Bcpu-cp311-cp311-win_amd64.whl",
+          "filename": "torch-2.5.1+cpu-cp311-cp311-win_amd64.whl",
+          "size": 205462169,
+          "sha256": "81531d4d5ca74163dc9574b87396531e546a60cceb6253303c7db6a21e867fdf"
+        },
+        {
+          "name": "torch",
+          "pythonAbi": "cp312",
+          "url": "https://download-r2.pytorch.org/whl/cpu/torch-2.5.1%2Bcpu-cp312-cp312-win_amd64.whl",
+          "filename": "torch-2.5.1+cpu-cp312-cp312-win_amd64.whl",
+          "size": 205405035,
+          "sha256": "a6b720410350765d3d77c01a5ce098a6c45af446284e45e87a98b8a16e7d564d"
+        },
+        {
+          "name": "torchvision",
+          "pythonAbi": "cp311",
+          "url": "https://download-r2.pytorch.org/whl/cpu/torchvision-0.20.1%2Bcpu-cp311-cp311-win_amd64.whl",
+          "filename": "torchvision-0.20.1+cpu-cp311-cp311-win_amd64.whl",
+          "size": 1556404,
+          "sha256": "ebdeb19a49da0b5d11cc512a76b24a43971e17cfb9c1ec42564d0e300670d5fa"
+        },
+        {
+          "name": "torchvision",
+          "pythonAbi": "cp312",
+          "url": "https://download-r2.pytorch.org/whl/cpu/torchvision-0.20.1%2Bcpu-cp312-cp312-win_amd64.whl",
+          "filename": "torchvision-0.20.1+cpu-cp312-cp312-win_amd64.whl",
+          "size": 1556388,
+          "sha256": "64832095b9b8b8185f24788f1a531ae96c937bf797cd3474a2ea7511852e5cd7"
+        },
+        {
+          "name": "torchaudio",
+          "pythonAbi": "cp311",
+          "url": "https://download-r2.pytorch.org/whl/cpu/torchaudio-2.5.1%2Bcpu-cp311-cp311-win_amd64.whl",
+          "filename": "torchaudio-2.5.1+cpu-cp311-cp311-win_amd64.whl",
+          "size": 2424379,
+          "sha256": "e08047b9f1997bd303ea6528e5b8009719665a55516a49b6acc359dac20c474d"
+        },
+        {
+          "name": "torchaudio",
+          "pythonAbi": "cp312",
+          "url": "https://download-r2.pytorch.org/whl/cpu/torchaudio-2.5.1%2Bcpu-cp312-cp312-win_amd64.whl",
+          "filename": "torchaudio-2.5.1+cpu-cp312-cp312-win_amd64.whl",
+          "size": 2419912,
+          "sha256": "68b58c1dae7bb738df8a36f0d147d2c9c69e56a35ff40dedb84ac30aff2e59e1"
+        }
+      ]
+    },
+    "linux-x64-cpu": {
+      "backend": "cpu",
+      "torchIndexUrl": "https://download.pytorch.org/whl/cpu",
+      "torchRequirements": [
+        "torch==2.5.1",
+        "torchvision==0.20.1",
+        "torchaudio==2.5.1"
+      ],
+      "referenceArtifacts": [
+        {
+          "name": "torch",
+          "pythonAbi": "cp311",
+          "url": "https://download-r2.pytorch.org/whl/cpu/torch-2.5.1%2Bcpu-cp311-cp311-linux_x86_64.whl",
+          "filename": "torch-2.5.1+cpu-cp311-cp311-linux_x86_64.whl",
+          "size": 174729454,
+          "sha256": "07d7c9e069123d5af08b0cf0013d74f680b2d8be7d9e2cf561a52c90c55d9409"
+        },
+        {
+          "name": "torch",
+          "pythonAbi": "cp312",
+          "url": "https://download-r2.pytorch.org/whl/cpu/torch-2.5.1%2Bcpu-cp312-cp312-linux_x86_64.whl",
+          "filename": "torch-2.5.1+cpu-cp312-cp312-linux_x86_64.whl",
+          "size": 174642530,
+          "sha256": "4856f9d6925121d13c2df07aa7580b767f449dfe71ae5acde9c27535d5da4840"
+        },
+        {
+          "name": "torchvision",
+          "pythonAbi": "cp311",
+          "url": "https://download-r2.pytorch.org/whl/cpu/torchvision-0.20.1%2Bcpu-cp311-cp311-linux_x86_64.whl",
+          "filename": "torchvision-0.20.1+cpu-cp311-cp311-linux_x86_64.whl",
+          "size": 1848068,
+          "sha256": "a4153bcc9f6219596c65761aa00588704e91e3db91d911c251e614f6140ed047"
+        },
+        {
+          "name": "torchvision",
+          "pythonAbi": "cp312",
+          "url": "https://download-r2.pytorch.org/whl/cpu/torchvision-0.20.1%2Bcpu-cp312-cp312-linux_x86_64.whl",
+          "filename": "torchvision-0.20.1+cpu-cp312-cp312-linux_x86_64.whl",
+          "size": 1847741,
+          "sha256": "5f46c7ac7f00a065cb40bfb1e1bfc4ba16a35f5d46b3fe70cca6b3cea7f822f7"
+        },
+        {
+          "name": "torchaudio",
+          "pythonAbi": "cp311",
+          "url": "https://download-r2.pytorch.org/whl/cpu/torchaudio-2.5.1%2Bcpu-cp311-cp311-linux_x86_64.whl",
+          "filename": "torchaudio-2.5.1+cpu-cp311-cp311-linux_x86_64.whl",
+          "size": 1731839,
+          "sha256": "209f8e7efff818d2066f49c27c8097f2246f8bf6fd743c69bcf8dce80c63ee80"
+        },
+        {
+          "name": "torchaudio",
+          "pythonAbi": "cp312",
+          "url": "https://download-r2.pytorch.org/whl/cpu/torchaudio-2.5.1%2Bcpu-cp312-cp312-linux_x86_64.whl",
+          "filename": "torchaudio-2.5.1+cpu-cp312-cp312-linux_x86_64.whl",
+          "size": 1728917,
+          "sha256": "b7fbd9c264dcbe28efb061364c76d3770eb13ae692d2982949b583edfb9ed7f5"
+        }
+      ]
     }
   }
 }

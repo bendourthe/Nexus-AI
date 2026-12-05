@@ -1,0 +1,54 @@
+{
+  "port": 9333,
+  "steps": [
+    {
+      "name": "target",
+      "at": "2026-11-27T20:28:50.525Z",
+      "url": "http://tauri.localhost/chatbot",
+      "title": "Nexus AI Studio"
+    },
+    {
+      "name": "firstPaint",
+      "at": "2026-11-27T20:28:50.540Z",
+      "waitedMs": 5,
+      "state": {
+        "href": "http://tauri.localhost/chatbot",
+        "ready": "complete",
+        "textLength": 244,
+        "hasRoot": true
+      }
+    },
+    {
+      "name": "screenshot",
+      "at": "2026-11-27T20:28:51.102Z",
+      "file": "chatbot-first-paint.png",
+      "bytes": 212494
+    },
+    {
+      "name": "scopedMp4",
+      "at": "2026-11-27T20:28:51.662Z",
+      "file": "C:\\Users\\WDAGUtilityAccount\\.nexus\\outputs\\videos\\t113-clip.mp4",
+      "result": {
+        "ok": true,
+        "currentTime": 0.5227,
+        "width": 320,
+        "height": 240,
+        "duration": 2
+      }
+    },
+    {
+      "name": "outsideMp4Control",
+      "at": "2026-11-27T20:28:51.668Z",
+      "file": "C:\\Users\\WDAGUtilityAccount\\AppData\\Local\\Temp\\t113-outside.mp4",
+      "result": {
+        "ok": false,
+        "error": 4
+      }
+    },
+    {
+      "name": "ping",
+      "at": "2026-11-27T20:28:51.669Z",
+      "result": 2
+    }
+  ]
+}

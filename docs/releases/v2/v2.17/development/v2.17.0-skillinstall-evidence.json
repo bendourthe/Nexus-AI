@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-10T04:21:59.965522Z",
+  "task": "T037",
+  "requirements": [
+    "NI-11",
+    "DF-219"
+  ],
+  "supportTier": "internal-compatible",
+  "localConstruction": "PASS for the scoped production contract: real CLI install/list/use/remove through the HTTPS allowlist, scanner, user-root clamp and namespace ownership, with refusals that write nothing.",
+  "source": {
+    "branch": "codex/v217-local-agent-completion",
+    "baseHead": "bb6b660bf71cf04d8eacf33b506d9a5d5c9ce18f",
+    "uncommitted": true,
+    "files": {
+      "core/skills/SkillInstaller.ts": "d8153e2fce51f1c8bcfd13d3e16c10ca5f77b250b235bd7ac47ca806e676542d",
+      "core/skills/installAllowlist.ts": "48ed0bffc3c283a71705c7b602f80f424638c954b858a580eb0ba7a43466b8d5",
+      "bin/nexus.mjs": "fde02e5c4c8e18fb77bc7a461387aeb73cf9ee77c7b2585b2b7c558d26ee4e01",
+      "desktop/sidecar/src/coding/headlessRunEnrichment.ts": "741b20c1852cac34012b84406903c2a730a34417d8963d346d974497962dcad6",
+      "tests/unit/core/skills/SkillInstaller.boundaries.test.ts": "5b13e42ab689dbe5e66ae58874b6f1a8935fa3037774ac69a55f7d5ec3ecc189",
+      "tests/unit/core/skills/SkillInstaller.test.ts": "d2b7eb7501fcad10bc8b3f3e79644e05f9db078081a7195bb2b954accfcbf16a",
+      "tests/unit/core/skills/installAllowlist.test.ts": "a9ee1c969824abefee6a7aa865496be56e11bfb73a6b154ab1d9f366e0e60c3b",
+      "tests/integration/skills-install-live.test.ts": "55c091df7eee1eda924e95b7a500d00e56dc84eec2ef77ee542501e5e9cee661",
+      "desktop/tests/headless-user-skill-invocation.test.ts": "36b739cf89b63dbb0c99a716e39fb0c11b8a35bb003f6aa1ac0f5913523df1cb"
+    }
+  },
+  "implementation": [
+    "Structured names refuse traversal, separators, trailing dots and Windows reserved names before any fetch.",
+    "Every redirect hop is re-checked against the allowlist and must stay HTTPS; credentials and non-default ports are refused; refusal text never echoes the raw URL.",
+    "Bodies are bounded to 1 MiB, optionally pinned by SHA-256, scanned, and must declare a manifest name equal to the installed name (no aliasing of another skill).",
+    "Publication uses an exclusive write lock, a pre-download revision comparison and atomic rename; linked destinations are refused; cleanup failures cannot replace the decided result.",
+    "remove acts only on unlinked directories under the user root; upstream-managed (nexus-hub) removal is refused.",
+    "CLI install/remove honor NEXUS_HOME; list reads builtin, user and Nexus-Hub roots and names user skills by directory.",
+    "Explicit /user/<name> selection dispatches the installed body through the real headless runner, re-applying link, manifest-name and scanner refusals, and attributes lifecycle.skill.entry to namespace user. Bare /<name> stays on the Hub catalog; same-name preference remains T049."
+  ],
+  "tests": {
+    "focused": {
+      "passed": 95,
+      "failed": 0,
+      "files": 5,
+      "receipt": "skillinstall-focused-claude-1.txt",
+      "scope": "SkillInstaller unit and boundary tests, installAllowlist, nexus CLI and CLI contract tests"
+    },
+    "dispatch": {
+      "passed": 39,
+      "failed": 0,
+      "files": 2,
+      "receipt": "skillinstall-dispatch-claude-1.txt",
+      "scope": "new headless-user-skill-invocation (6) plus unchanged headless-run-enrichment"
+    },
+    "liveHttps": {
+      "passed": 2,
+      "failed": 0,
+      "receipt": "skillinstall-live-https-claude-1.txt",
+      "gate": "NEXUS_LIVE_SKILL_INSTALL=1; skipped (2) without the flag"
+    },
+    "redControls": [
+      "skillinstall-red.json"
+    ],
+    "controlNote": "The earlier red receipt covers the boundary tests. The new dispatch and alias tests were reasoned against the prior code, not re-run as a separate red control in this session."
+  },
+  "processSmoke": {
+    "observed": [
+      "install user/analyze-codebase from raw.githubusercontent.com at d3505880 with --sha256: exit 0, written hash de60c9f9...7b24",
+      "list --namespace user --json returned the same name, namespace and hash",
+      "reinstall without --overwrite: exit 1 exists",
+      "blocked host evil.example: exit 1 invalid-url, zero writes",
+      "user/../escape: exit 2 invalid spec, zero writes",
+      "wrong --sha256: exit 1 hash-mismatch, zero writes",
+      "remove nexus-hub/analyze-codebase: exit 2 wrong-namespace",
+      "overwrite from a missing HTTPS path (HTTP 404): exit 1 fetch-failed, prior bytes kept with the same hash and no temp or lock files",
+      "remove user/analyze-codebase: exit 0, profile left with zero files"
+    ],
+    "profile": "isolated NEXUS_HOME under the session scratchpad",
+    "nodeVersions": [
+      "24.13.0"
+    ],
+    "offlineNote": "A failed HTTPS fetch (404) was observed; a fully disconnected host was not exercised here. Cancellation and an unresponsive source are covered by the boundary tests."
+  },
+  "checks": {
+    "rootTypecheck": "tsc -b exit 0",
+    "desktopTypecheck": "tsc -p desktop/tsconfig.json --noEmit exit 0, zero errors",
+    "desktopLint": "eslint --max-warnings=0 exit 0 on both changed desktop files",
+    "rootLintScope": "NOT PROVEN here: root ESLint is configured for src and modules only, so core/, bin/ and tests/ changes have no configured lint.",
+    "coverage": "No comprehensive collection in this non-final phase; thresholds unchanged."
+  },
+  "qualification": {
+    "requirements": [
+      "NI-11",
+      "DF-219"
+    ],
+    "state": "OPEN",
+    "implementationOwner": "T037",
+    "qualificationOwner": "not designated in the task contract; installed-product acceptance remains OPEN",
+    "installedV217Observed": false
+  }
+}

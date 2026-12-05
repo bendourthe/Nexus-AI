@@ -1,0 +1,205 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-22T00:42:59.823373+00:00",
+  "task": "T077",
+  "requirements": [
+    "DF-184",
+    "NI-8",
+    "MT-24"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "Sidecar video.asset.inspect / saveAs / lastFrame read clips only from the private video output tree (the Tauri asset scope); every refusal is a typed `<code>: <message>`. Save As goes through the native video-export dialog and copies to a sibling temporary file, verifies its SHA-256 and renames, so a failed save leaves nothing. Use Last Frame decodes the final frame with the managed ffmpeg and hands the PNG data URL to Image Studio, which seeds it as the img2img source. Restored clips now play through the scoped asset URL and keep their disk path for the actions (before, a restored clip got a raw disk path that the packaged webview cannot load). A clip that cannot play or export loses its media and every action and keeps a written reason (deleted, empty, outside scope, not decodable). Open (click to preview) and Copy Workflow are unchanged."
+    },
+    "qualification": {
+      "state": "live-boundaries-observed",
+      "owner": "T077",
+      "host": "Windows 11, NVIDIA GeForce RTX 3080 Ti Laptop GPU 16 GB, rebuilt sidecar bundle on the shipped Node 22.11.0, installed ffmpeg binaries, worktree diffusion runtime in the installed media venv",
+      "laterQualificationOwners": [
+        "T111",
+        "T124",
+        "T131"
+      ],
+      "notQualifiedHere": "The installed app itself: the Tauri asset protocol URL, the native Save As window and the Video Lab to Image Studio navigation inside the packaged WebView2 build. Playback was observed in the same Chromium engine (headless Edge) over a byte-range HTTP origin, not through asset.localhost."
+    },
+    "originalAcceptance": {
+      "state": "MET-ON-THIS-HOST-EXCEPT-PACKAGED",
+      "predicates": {
+        "DF-184 Scoped localURL correct": "MET in source and tests: fresh and restored clips play through resolveMp4Url (convertFileSrc in App); the restore path was a raw disk path before this task and is fixed; the asset scope covers $HOME/.nexus/outputs/videos/**, the only tree the sidecar actions accept. Packaged asset.localhost load not observed here.",
+        "DF-184 HTML5 load/play/scrub": "MET in the WebView2 engine: real clip loaded (loaded), duration 3.041667 s at [848, 480], played to 0.8045 s, scrubbed to 2.841666 s with 399131 of 407040 pixels painted",
+        "DF-184 Invalid/deleted/outside-scope written failure, no false actions": "MET: inspect returned video-asset-missing, video-asset-empty, video-asset-invalid, video-asset-outside-scope with written reasons; in the engine both a non-video and a truncated MP4 ended with HTMLMediaElement error code 4 / 4 (MEDIA_ERR_SRC_NOT_SUPPORTED; the error fired before the harness listener attached, so its event field reads 'timeout'), which is what drives the page's onError path; the page removes media and every action and writes 'Clip unavailable: <reason>' (tests)",
+        "NI-8 Chosen destination exact MP4 / cancel honest": "MET: live Save As wrote 193308 bytes whose SHA-256 equals the clip (True); refusals {'wrongExtension': 'video-export-destination-invalid', 'missingFolder': 'video-export-destination-invalid', 'deletedClip': 'video-asset-missing', 'emptyClip': 'video-asset-empty', 'outsideClip': 'video-asset-outside-scope'} left the export folder as ['My fox clip.mp4']; a cancelled dialog writes nothing and says 'Save cancelled. Nothing was written.' (tests)",
+        "NI-8 Actual final-frame PNG extracted": "MET: the 848x480 PNG equals ffmpeg's independently decoded final frame (True) of 73 and differs from the previous frame (equal=False)",
+        "NI-8 Image Studio receives usable bytes": "MET: the same data URL Image Studio seeds went to the real img2img runtime on the GPU, which ended 'complete' with a 522350-byte PNG; the page seeds it as the img2img sourceImage (tests)",
+        "NI-8 Open/CopyWorkflow preserved": "MET: clicking the clip still opens the preview with Copy Workflow, including for restored clips (tests)",
+        "MT-24 No empty success / media actions": "MET in source and tests: empty output keeps the EMPTY_VIDEO_CLIP failure; a clip that fails to play or export loses media and actions",
+        "MT-24 Written persisted clip error": "MET in source and tests: the empty-output failure is persisted; a deleted clip restores as 'output missing on disk' when the probe is wired, and otherwise fails playback and writes the inspected reason on every mount",
+        "MT-24 SettingsModels action correct": "UNCHANGED: the missing-weights hint still appends 'Install the video model from Settings > Models.' (videoFailClosed.ts)",
+        "MT-24 Decode/asset error actionable": "MET: each reason names the next step (generate again, choose another location, run the installer again)",
+        "MT-24 packaged NVIDIA first-turn run": "OPEN: not observed in the packaged app; owned by the installed qualification tasks"
+      }
+    }
+  },
+  "verification": {
+    "live": {
+      "clipSource": "a real Wan 2.1 clip generated on this host (copied into an isolated home)",
+      "clipSha256": "59a95e32a4c24a17509ccaaa27c684ec09e93d4fb6faddafc5a172ff2e2c2b2e",
+      "inspect": {
+        "clip": {
+          "state": "ok",
+          "message": "",
+          "bytes": 193308
+        },
+        "deleted": {
+          "state": "video-asset-missing",
+          "message": "The video file is no longer on disk; it was deleted or moved. Generate the video again."
+        },
+        "empty": {
+          "state": "video-asset-empty",
+          "message": "The video file is empty (0 bytes); the generation did not write a clip. Generate the video again."
+        },
+        "text": {
+          "state": "video-asset-invalid",
+          "message": "The file is not a playable MP4 (no MP4 header). Generate the video again."
+        },
+        "outside": {
+          "state": "video-asset-outside-scope",
+          "message": "The video is outside the Nexus video output folder, so it cannot be played or exported from Video Lab."
+        }
+      },
+      "saveAs": {
+        "response": {
+          "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-t077-home-TGaP8I\\exports\\My fox clip.mp4",
+          "bytes": 193308,
+          "sha256": "59a95e32a4c24a17509ccaaa27c684ec09e93d4fb6faddafc5a172ff2e2c2b2e"
+        },
+        "destinationSha256": "59a95e32a4c24a17509ccaaa27c684ec09e93d4fb6faddafc5a172ff2e2c2b2e",
+        "exactCopy": true,
+        "sourceUnchanged": true,
+        "refusals": {
+          "wrongExtension": "video-export-destination-invalid",
+          "missingFolder": "video-export-destination-invalid",
+          "deletedClip": "video-asset-missing",
+          "emptyClip": "video-asset-empty",
+          "outsideClip": "video-asset-outside-scope"
+        },
+        "exportsAfterRefusals": [
+          "My fox clip.mp4"
+        ]
+      },
+      "lastFrame": {
+        "width": 848,
+        "height": 480,
+        "bytes": 426147,
+        "pngSha256": "65e0ab6dd67a5d5e7afe3c3ff034611b9dd494317438a6dc33844489f3536f9f",
+        "independentDecode": {
+          "status": 0,
+          "frameCount": 73
+        },
+        "equalsFinalDecodedFrame": true,
+        "equalsPreviousFrame": false,
+        "error": null
+      },
+      "lastFrameRefusals": {
+        "notAVideo": "video-asset-invalid",
+        "truncated": "video-asset-invalid",
+        "deleted": "video-asset-missing",
+        "outside": "video-asset-outside-scope"
+      },
+      "img2imgFromLastFrame": {
+        "accepted": {
+          "jobId": "job-mwr3wjfn-1",
+          "mode": "img2img"
+        },
+        "size": [
+          848,
+          480
+        ],
+        "frameCount": 23,
+        "terminalKind": "complete",
+        "errorKind": null,
+        "message": null,
+        "outputPngBytes": 522350
+      },
+      "playback": {
+        "engine": "headless Microsoft Edge (Chromium, the WebView2 engine)",
+        "edgeVersion": "Edg/158.0.4370.33",
+        "load": "loaded",
+        "duration": 3.041667,
+        "size": [
+          848,
+          480
+        ],
+        "playedTo": 0.8045,
+        "pausedWhilePlaying": false,
+        "scrubTarget": 2.8416669999999997,
+        "afterScrub": 2.841666,
+        "readyState": 4,
+        "paintedPixelsAfterScrub": 399131,
+        "totalPixels": 407040,
+        "notAVideo": {
+          "event": "timeout",
+          "code": 4
+        },
+        "truncated": {
+          "event": "timeout",
+          "code": 4
+        }
+      },
+      "installedToolsHaveManifest": false,
+      "installedToolsLastFrame": "video-frame-unavailable: The bundled media tools (ffmpeg) are missing or unverified, so the last frame cannot be extracted. Run the Nexus installer again to restore them, then retry.",
+      "isolatedToolsManifest": "written by the installer's own write_media_manifest over copies of the installed binaries, inside the isolated home only",
+      "sidecarExits": {
+        "A": 0,
+        "B": 0
+      }
+    },
+    "tests": {
+      "newSidecarAssets": "10 passed (real ffmpeg: the extracted PNG equals the last independently decoded frame)",
+      "newPageActions": "13 passed",
+      "videoLabPage": "34 passed (download test moved to Save As)",
+      "desktopFullSuite": "2791 passed, 0 failed, 3 skipped of 2794 (the first full run found 2 T069 leftovers, fixed in this task)",
+      "typecheck": "desktop tsc (includes sidecar/src) and root tsc -b clean"
+    },
+    "relatedFixes": [
+      "T069 leftovers found by the full suite: phase5-occupancy-wiring pinned the pre-T069 tier expression; HardwareSettings used a raw checkbox the settings sweep forbids (now the shared Switch)"
+    ]
+  },
+  "retainedArtifacts": {
+    "root": "Nexus-AI-retained-evidence/v2.17/t077-mediaassets",
+    "files": {
+      "img2img-from-last-frame.png": "3c2b6e245a82b7fd2d9a65e8f62f3457629fdc7806175daf59d20fb9d7371aa6",
+      "last-frame.png": "65e0ab6dd67a5d5e7afe3c3ff034611b9dd494317438a6dc33844489f3536f9f",
+      "live-assets.json": "99ba0e8aea0451d8fd1694437a9449e55ac0dce27c56f15fed99905f699a7e18"
+    }
+  },
+  "blockers": [
+    "Installed-product qualification of asset.localhost playback, the native Save As window and the Image Studio handoff remains with the later qualification owners",
+    "This host's installed media tools predate the media-tools.json manifest, so the installed product refuses Use Last Frame with video-frame-unavailable until the installer runs again",
+    "Save As of a multi-segment clip saves the final segment and says so; a joined export belongs to continuation work (T079)"
+  ],
+  "source": {
+    "baseHead": "29f2c4af96b65905b1437d86c6150bafb892d93a",
+    "files": {
+      "desktop/sidecar/src/video/videoAssets.ts": "6a22ad7dbe4263309d569cb1a332f88eb678ee206f78ca5fc1c12e77163b9dc5",
+      "desktop/sidecar/src/handlers.ts": "1755231a9311bc5876d59cdec2c49380acf5d5d3699dac6f29a604e9c729f5b5",
+      "desktop/sidecar/src/protocol.ts": "07a34fe0d2962ce57f86b89371a41ab33b1e7a4bd985318b513574f635b9d058",
+      "desktop/src/modules/video/videoClient.ts": "e0ab2ab7fe33b4e5618c7b260991103d53ff9771c9fadb2e5350eb615ed6c07a",
+      "desktop/src/modules/video/VideoLabPage.tsx": "9c00bfd4e9c72687f6e946f2cd685b708f21d99c7862522ca93143f1ca52d7d6",
+      "desktop/src/modules/image/ImageStudioPage.tsx": "04bd750b0c23ea60bc0d989822fc78ddd466763651695e97da5456d1d6e3b500",
+      "desktop/src/App.tsx": "cb0a8503432c8623ea75d915c99e6e29787b58d6ee5a3f99fa1638d8c0bc8f05",
+      "desktop/src/lib/nativeDialogs.ts": "08ed53e9c1ee3043b70a150afced58937e2d4f7816c0ba03b743644c43ff651d",
+      "desktop/src-tauri/src/dialog_paths.rs": "ec1fe3179535de335d34326262eba1303e18646588f7afededff5c158da623ca",
+      "desktop/src-tauri/tauri.conf.json": "d7810ac8410912e40bf2c2cf82c889bd30c00f2f99eb64eff6db6cf82832d72b",
+      "desktop/src-tauri/capabilities/default.json": "29552454da94e1729c1eadfa5977f187e302bf3dac330e99b42b2ca936e6f54f"
+    },
+    "tests": {
+      "desktop/tests/video-assets.test.ts": "0ce1e8133e54c2b8aa74aad61a030531b4581141959781f66792eae289856339",
+      "desktop/tests/video-asset-actions.test.tsx": "0c613c00d3e901093628fbb8b616b921fa754529e5c54d417a0f6ae4e91a011a",
+      "desktop/tests/VideoLabPage.test.tsx": "b82f0f4cd743d8abb8b915f43a380c659ea6fa985ac54e2ec7401c1ddf280d54",
+      "desktop/tests/sidecar-handlers.test.ts": "9f11a68106ec41c5d7d251fcf707ff2591510a2d350f9459b8a9d430bace4cfc"
+    }
+  }
+}

@@ -1,9 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import * as fs from "fs";
 import * as os from "os";
-import { ToolRegistry } from "../../../src/tools/ToolRegistry.js";
+import { ToolRegistry } from "../../../modules/coding/tools/ToolRegistry.js";
 import type { McpServerConfig } from "../../../modules/coding/mcp/McpTypes.js";
-import type { McpToolName } from "../../../src/tools/types.js";
+import type { McpToolName } from "../../../modules/coding/tools/types.js";
 
 // Mock McpClient before importing McpManager.
 const mockConnect = vi.fn();

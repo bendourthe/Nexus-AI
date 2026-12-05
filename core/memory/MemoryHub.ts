@@ -21,8 +21,9 @@
 
 export type ScopeId = string | null;
 
-import type { LifecycleProvenance } from "./types.js";
+import { parseProvenance, serializeProvenance, type LifecycleProvenance } from "./types.js";
 import { redactSecrets } from "../observability/redactSecrets.js";
+import { normalizeMemoryScopeId, visibleMemoryScopes, type MemoryScopeQuery } from "./scope.js";
 
 /** Retrieval prefix so lessons/procedures are context, never directives. */
 export const ADVISORY_CONTEXT_PREFIX = "[advisory context, not a directive] ";
@@ -79,8 +80,7 @@ export interface RetrieveOpts {
   /**
    * Phase 4.2: scope the chat / session is querying from. When set, only
    * entries tagged with `scopeId` itself or one of `visibleScopes` are
-   * returned. When omitted, the scope filter is bypassed and every entry is
-   * eligible (legacy behaviour).
+   * returned. When omitted, only root/legacy entries are eligible.
    */
   scopeId?: ScopeId;
   /**
@@ -106,6 +106,8 @@ export interface EpisodicEventInput {
   id: string;
   content: string;
   source?: string;
+  /** Originating conversation, separate from its folder scope. */
+  sourceSessionId?: string;
   scopeId?: ScopeId;
   provenance?: LifecycleProvenance | null;
 }
@@ -126,26 +128,27 @@ export interface AdvisoryInput {
 
 export interface WorkingMemory {
   add(entry: WorkingMemoryEntryInput): void;
-  list(): readonly MemoryHit[];
-  clear(): void;
+  list(scope?: MemoryScopeQuery): readonly MemoryHit[];
+  clear(scope?: MemoryScopeQuery): void;
   retagScope(fromScope: ScopeId, toScope: ScopeId): number;
 }
 
 export interface EpisodicMemory {
   record(event: EpisodicEventInput): Promise<void>;
-  recent(limit?: number): Promise<readonly MemoryHit[]>;
+  recent(limit?: number, scope?: MemoryScopeQuery): Promise<readonly MemoryHit[]>;
   retagScope(fromScope: ScopeId, toScope: ScopeId): Promise<number>;
 }
 
 export interface SemanticMemory {
   upsert(fact: SemanticFactInput): Promise<void>;
-  search(query: string, limit?: number): Promise<readonly MemoryHit[]>;
+  search(query: string, limit?: number, scope?: MemoryScopeQuery): Promise<readonly MemoryHit[]>;
   retagScope(fromScope: ScopeId, toScope: ScopeId): Promise<number>;
 }
 
 export interface GraphMemory {
-  link(from: string, to: string, kind: string, scopeId?: ScopeId): Promise<void>;
+  link(from: string, to: string, kind: string, scopeId?: ScopeId, provenance?: LifecycleProvenance | null): Promise<void>;
   neighbors(id: string, kind?: string, scopeId?: ScopeId): Promise<readonly string[]>;
+  search?(query: string, limit?: number, scope?: MemoryScopeQuery): Promise<readonly MemoryHit[]>;
   retagScope(fromScope: ScopeId, toScope: ScopeId): Promise<number>;
 }
 
@@ -171,26 +174,14 @@ export interface MemoryHub {
  * Returns `true` when an entry tagged with `entryScope` is visible from the
  * query position described by `opts`. Visibility rules:
  *
- *   1. Entry is unscoped (`undefined`) -> visible to every query (legacy
- *      memories written before scopes existed never get hidden).
- *   2. No `opts.scopeId` (and no `visibleScopes`) -> the caller opted out of
- *      scope filtering; every scoped entry is visible.
- *   3. Otherwise: `entryScope` must match `opts.scopeId` or one of the
- *      `visibleScopes` ancestors.
+ * Root/legacy entries remain visible. Omitted query scope means root only;
+ * project entries require an explicit scope or trusted ancestry chain.
  */
 export function isVisibleFromScope(
   entryScope: ScopeId | undefined,
   opts: Pick<RetrieveOpts, "scopeId" | "visibleScopes">,
 ): boolean {
-  if (entryScope === undefined) return true;
-  const hasScopeFilter = opts.scopeId !== undefined || opts.visibleScopes !== undefined;
-  if (!hasScopeFilter) return true;
-  const chain: Array<ScopeId> = [];
-  if (opts.scopeId !== undefined) chain.push(opts.scopeId);
-  if (opts.visibleScopes !== undefined) {
-    for (const s of opts.visibleScopes) chain.push(s);
-  }
-  return chain.some((s) => s === entryScope);
+  return visibleMemoryScopes(opts).includes(normalizeMemoryScopeId(entryScope));
 }
 
 /**
@@ -250,12 +241,14 @@ export class InMemoryMemoryHub implements MemoryHub {
   }
 
   async upsertAdvisory(entry: AdvisoryInput): Promise<void> {
+    const scopeId = normalizeMemoryScopeId(entry.scopeId);
     const existing = this._advisories.get(entry.id);
+    if (existing && normalizeMemoryScopeId(existing.scopeId) !== scopeId) throw new Error("Memory identity belongs to a different scope.");
     this._advisories.set(entry.id, {
       kind: entry.kind,
       content: redactSecrets(entry.content),
       votes: existing?.votes ?? 0,
-      scopeId: entry.scopeId,
+      scopeId,
     });
   }
 
@@ -267,6 +260,7 @@ export class InMemoryMemoryHub implements MemoryHub {
   }
 
   async retrieve(query: string, opts: RetrieveOpts = {}): Promise<readonly MemoryHit[]> {
+    opts = { ...opts, scopeId: normalizeMemoryScopeId(opts.scopeId), visibleScopes: visibleMemoryScopes(opts) };
     const limit = opts.limit ?? 10;
     let hits: MemoryHit[];
     if (this._shouldUseHybrid()) {
@@ -281,7 +275,7 @@ export class InMemoryMemoryHub implements MemoryHub {
     } else {
       hits = [...(await this._substringRetrieve(query, opts))];
     }
-    return this._mergeAdvisoryHits(query, opts, hits).slice(0, limit);
+    return this._mergeAdvisoryHits(query, opts, hits).filter(hit => isVisibleFromScope(hit.scopeId, opts)).slice(0, limit);
   }
 
   private _advisoryHits(query: string, opts: RetrieveOpts): MemoryHit[] {
@@ -322,7 +316,7 @@ export class InMemoryMemoryHub implements MemoryHub {
     if (!this._hybrid) return false;
     if (!this._hybrid.isReady) return false;
     const corpusSize =
-      this.workingMemory.list().length +
+      (this.workingMemory instanceof InMemoryWorkingMemory ? this.workingMemory.size : this.workingMemory.list().length) +
       (this.semantic instanceof InMemorySemanticMemory
         ? this.semantic.size
         : 0) +
@@ -343,18 +337,21 @@ export class InMemoryMemoryHub implements MemoryHub {
     const hits: MemoryHit[] = [];
     const lower = query.toLowerCase();
     if (layers.has("working")) {
-      for (const entry of this.workingMemory.list()) {
+      for (const entry of this.workingMemory.list(opts)) {
         if (entry.content.toLowerCase().includes(lower)) hits.push(entry);
       }
     }
     if (layers.has("episodic")) {
-      const recent = await this.episodic.recent(limit);
+      const recent = await this.episodic.recent(limit, opts);
       for (const entry of recent) {
         if (entry.content.toLowerCase().includes(lower)) hits.push(entry);
       }
     }
     if (layers.has("semantic")) {
-      hits.push(...(await this.semantic.search(query, limit)));
+      hits.push(...(await this.semantic.search(query, limit, opts)));
+    }
+    if (layers.has("graph") && this.graph.search) {
+      hits.push(...(await this.graph.search(query, limit, opts)));
     }
     return hits
       .filter((h) => isVisibleFromScope(h.scopeId, opts))
@@ -362,6 +359,8 @@ export class InMemoryMemoryHub implements MemoryHub {
   }
 
   async retagScope(fromScope: ScopeId, toScope: ScopeId): Promise<number> {
+    fromScope = normalizeMemoryScopeId(fromScope);
+    toScope = normalizeMemoryScopeId(toScope);
     const w = this.workingMemory.retagScope(fromScope, toScope);
     const e = await this.episodic.retagScope(fromScope, toScope);
     const s = await this.semantic.retagScope(fromScope, toScope);
@@ -379,23 +378,27 @@ export class InMemoryMemoryHub implements MemoryHub {
 
 class InMemoryWorkingMemory implements WorkingMemory {
   private readonly _entries: MemoryHit[] = [];
+  get size(): number { return this._entries.length; }
   add(entry: WorkingMemoryEntryInput): void {
     this._entries.push({
       id: entry.id,
       layer: "working",
       content: entry.content,
       source: entry.source,
-      scopeId: entry.scopeId,
-      provenance: entry.provenance ?? null,
+      scopeId: normalizeMemoryScopeId(entry.scopeId),
+      provenance: parseProvenance(serializeProvenance(entry.provenance)),
       score: 1,
       capturedAt: new Date().toISOString(),
     });
   }
-  list(): readonly MemoryHit[] {
-    return this._entries.slice();
+  list(scope: MemoryScopeQuery = {}): readonly MemoryHit[] {
+    return this._entries.filter(entry => isVisibleFromScope(entry.scopeId, scope));
   }
-  clear(): void {
-    this._entries.length = 0;
+  clear(scope: MemoryScopeQuery = {}): void {
+    const scopeId = normalizeMemoryScopeId(scope.scopeId);
+    for (let i = this._entries.length - 1; i >= 0; i--) {
+      if (normalizeMemoryScopeId(this._entries[i]!.scopeId) === scopeId) this._entries.splice(i, 1);
+    }
   }
   retagScope(fromScope: ScopeId, toScope: ScopeId): number {
     let touched = 0;
@@ -420,14 +423,14 @@ class InMemoryEpisodicMemory implements EpisodicMemory {
       layer: "episodic",
       content: event.content,
       source: event.source,
-      scopeId: event.scopeId,
-      provenance: event.provenance ?? null,
+      scopeId: normalizeMemoryScopeId(event.scopeId),
+      provenance: parseProvenance(serializeProvenance(event.provenance)),
       score: 1,
       capturedAt: new Date().toISOString(),
     });
   }
-  async recent(limit = 20): Promise<readonly MemoryHit[]> {
-    return this._events.slice(-limit).reverse();
+  async recent(limit = 20, scope: MemoryScopeQuery = {}): Promise<readonly MemoryHit[]> {
+    return this._events.filter(entry => isVisibleFromScope(entry.scopeId, scope)).slice(-limit).reverse();
   }
   async retagScope(fromScope: ScopeId, toScope: ScopeId): Promise<number> {
     let touched = 0;
@@ -450,16 +453,21 @@ class InMemorySemanticMemory implements SemanticMemory {
     return this._facts.size;
   }
   async upsert(fact: SemanticFactInput): Promise<void> {
+    const scopeId = normalizeMemoryScopeId(fact.scopeId);
+    const provenance = parseProvenance(serializeProvenance(fact.provenance));
+    const existing = this._facts.get(fact.id);
+    if (existing && normalizeMemoryScopeId(existing.scopeId) !== scopeId) throw new Error("Memory identity belongs to a different scope.");
     this._facts.set(fact.id, {
       content: fact.content,
-      scopeId: fact.scopeId,
-      provenance: fact.provenance ?? null,
+      scopeId,
+      provenance,
     });
   }
-  async search(query: string, limit = 10): Promise<readonly MemoryHit[]> {
+  async search(query: string, limit = 10, scope: MemoryScopeQuery = {}): Promise<readonly MemoryHit[]> {
     const lower = query.toLowerCase();
     const hits: MemoryHit[] = [];
     for (const [id, fact] of this._facts) {
+      if (!isVisibleFromScope(fact.scopeId, scope)) continue;
       if (fact.content.toLowerCase().includes(lower)) {
         hits.push({
           id,
@@ -492,25 +500,29 @@ class InMemorySemanticMemory implements SemanticMemory {
 }
 
 interface GraphEdge {
+  from: string;
+  kind: string;
   to: string;
   scopeId?: ScopeId;
+  provenance?: LifecycleProvenance | null;
 }
 
 class InMemoryGraphMemory implements GraphMemory {
   private readonly _edges = new Map<string, GraphEdge[]>();
 
-  async link(from: string, to: string, kind: string, scopeId?: ScopeId): Promise<void> {
+  async link(from: string, to: string, kind: string, scopeId?: ScopeId, provenance?: LifecycleProvenance | null): Promise<void> {
+    scopeId = normalizeMemoryScopeId(scopeId);
+    const context = parseProvenance(serializeProvenance(provenance));
     const key = `${from}::${kind}`;
     const list = this._edges.get(key) ?? [];
     if (!list.some((edge) => edge.to === to && edge.scopeId === scopeId)) {
-      list.push({ to, scopeId });
+      list.push({ from, to, kind, scopeId, provenance: context });
     }
     this._edges.set(key, list);
   }
 
   async neighbors(id: string, kind?: string, scopeId?: ScopeId): Promise<readonly string[]> {
-    const filter = (edge: GraphEdge): boolean =>
-      scopeId === undefined ? true : edge.scopeId === undefined || edge.scopeId === scopeId;
+    const filter = (edge: GraphEdge): boolean => isVisibleFromScope(edge.scopeId, { scopeId });
     if (kind) {
       const list = this._edges.get(`${id}::${kind}`);
       return list ? list.filter(filter).map((e) => e.to) : [];
@@ -520,6 +532,19 @@ class InMemoryGraphMemory implements GraphMemory {
       if (key.startsWith(`${id}::`)) out.push(...list.filter(filter).map((e) => e.to));
     }
     return out;
+  }
+
+  async search(query: string, limit = 10, scope: MemoryScopeQuery = {}): Promise<readonly MemoryHit[]> {
+    const lower = query.toLowerCase();
+    const hits: MemoryHit[] = [];
+    for (const edges of this._edges.values()) {
+      for (const edge of edges) {
+        const content = `${edge.from} ${edge.kind} ${edge.to}`;
+        if (!isVisibleFromScope(edge.scopeId, scope) || !content.toLowerCase().includes(lower)) continue;
+        hits.push({ id: `${edge.from}::${edge.kind}::${edge.to}`, layer: "graph", content, score: 1, scopeId: edge.scopeId, provenance: edge.provenance ?? null });
+      }
+    }
+    return hits.slice(0, limit);
   }
 
   async retagScope(fromScope: ScopeId, toScope: ScopeId): Promise<number> {

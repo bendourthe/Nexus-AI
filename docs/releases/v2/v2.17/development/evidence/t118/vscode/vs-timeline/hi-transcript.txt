@@ -1,0 +1,9 @@
+Hi
+Thought for 1s
+
+Hello! I'm Nexus, your local agentic coding assistant. I'm here to help you understand, write, edit, and debug code.
+
+How can I help you with your project today?
+
+•
+Thought for 26.3s

@@ -113,7 +113,7 @@ $OutSkills  = Join-Path $OutDir 'skills'
 # shipped by the one supported VS Code host (see engines.vscode in package.json).
 # This value is intentionally not overridable because an ABI mismatch produces a
 # VSIX that installs successfully but aborts extension activation at runtime.
-$SupportedElectronVersion = '42.8.1'
+$SupportedElectronVersion = '43.8.10'
 $ResolvedTarget = Resolve-VsceTarget $Target
 
 Push-Location $RepoRoot

@@ -1,0 +1,40 @@
+{
+  "task": "T119",
+  "title": "Measure CSS layout in real viewports rather than jsdom",
+  "requirements": ["WN-9"],
+  "observedAt": "2026-11-29",
+  "roles": {
+    "implementation": "Desktop layout sources on branch codex/v217-local-agent-completion (base 4680cd58, uncommitted until the T121 gate commit), including the DF-309 fix found by this task.",
+    "qualification": "Installed shell in an isolated home (USERPROFILE=C:\\NexusT9\\home), measured inside its own WebView2 renderer over remote debugging with getBoundingClientRect and getComputedStyle; screenshots clipped to the window and capped at 1500 px."
+  },
+  "candidates": {
+    "p9l": { "installerSha256": "ba8fe1c773e73b2d404b651253257735e3d0a9d65486e3e75a278178f0fa21e4", "installedShellSha256": "fcaf4df651c91ffb8eff7a4d68315c5984205984be1783d7f7b19a4f8e8e1dae", "use": "45-case viewport matrix" },
+    "p9k": { "installerSha256": "c89b64880244dda1c8dea5aed17de62550396116b12dde62c7ddab7d867ce418", "installedShellSha256": "fa2535d2ad4471d204f905d1c1ea02598aa2e3556316209da2aba39932f19951", "use": "loading-bar geometry after DF-309; p9k to p9l changed only globals.css beam animation rules, which do not affect this geometry" },
+    "p9j": { "installerSha256": "8d26efde36a1c39932d06dfeab75194ca82ad79727d6cba5aa1527895611fe00", "use": "loading-bar geometry before DF-309" }
+  },
+  "host": { "display": "1920x1080 physical at 125% (Intel Iris Xe, 360 Hz)", "gpu": "NVIDIA RTX 3080 Ti Laptop" },
+  "method": "Emulation.setDeviceMetricsOverride in the installed shell's WebView2 sets the CSS viewport and device scale factor; layout is computed by the real Chromium engine (not jsdom). Supported sizes come from desktop/src-tauri/tauri.conf.json (minimum 1280x800, default 1440x900) plus 1920x1080; scales 100%, 125%, 150%.",
+  "matrix": {
+    "viewports": ["1280x800", "1440x900", "1920x1080"],
+    "deviceScaleFactors": [1, 1.25, 1.5],
+    "surfaces": ["chat (long-message chat at 83% context)", "agents", "images", "videos", "settings-models"],
+    "cases": 45,
+    "horizontalOverflow": 0,
+    "elementsPastRightEdge": 0,
+    "visiblyClippedText": 0,
+    "notes": "Settings > Models reports 5 nowrap elements with clientWidth 1 in every case: the icon buttons' screen-reader labels (position absolute, 1x1 px, clip rect(0,0,0,0)), not visible text.",
+    "evidence": ["evidence/t119/p9l/measurements.json", "evidence/t119/p9l/*.png", "evidence/t119/viewports.mjs"]
+  },
+  "keyGeometry": {
+    "chat-1280x800@1": { "composerContextRow": "968 px wide, no overflow", "contextUsageBar": "248 px", "contextPressureLine": "154 px", "transcript": "968 px", "messageWidthRatios": [0.649, 0.164, 0.283], "note": "user bubbles stay under the 80% cap; long messages show the DF-307 preview" }
+  },
+  "progressBar": {
+    "requirement": "WN-9: a fit-content parent must not leak caption length into the bar",
+    "before": { "candidate": "p9j", "samples": 49, "distinctTrackWidths": [93], "distinctCaptions": 16, "finding": "Width was steady while the caption changed, but 93 px instead of the fixed 22rem track: the centered loading column shrink-wrapped to the 'Loading model' caption (DF-309)." },
+    "after": { "candidate": "p9k", "samples": 35, "distinctTrackWidths": [352], "distinctCaptions": 11, "result": "PASS: fixed 22rem track, elapsed left and time left right, independent of caption text." },
+    "evidence": ["evidence/t119/progressbar.json", "evidence/t119/progressbar.png", "evidence/t119/progressbar-p9k.json", "evidence/t119/progressbar-p9k.png", "evidence/t119/progressbar.mjs"]
+  },
+  "unitHarnessLimitation": "Unchanged and still true: jsdom cannot compute CSS math functions, cascade specificity on pseudo-elements, or containing-block widths. desktop/tests/inlineStyleMathGuard.test.ts keeps guarding the asserted files; these real-renderer measurements supplement it and do not claim jsdom gained layout support.",
+  "verdict": "PASS",
+  "fixedHere": ["DF-309"]
+}

@@ -1,0 +1,664 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-11-02T23:21:30.342158+00:00",
+  "kind": "preimplementation plan review; not requested final whole-product review",
+  "targets": {
+    "plan": ".nexus-hub/work/v216-release-source/v217-plan-draft/v2.17.0-local-product-completion-DRAFT.md",
+    "planSha256": "482bc9e6afc3776f3bd6830027e74b89712f264b1305721b31d5f46b4d64afd2",
+    "taskMap": ".nexus-hub/work/v216-release-source/v217-plan-draft/v2.17.0-task-map-DRAFT.json",
+    "taskMapSha256": "86459031ad9d031c3bf574b9e3d6beb5e0060a394499d496c18b403117f3dcb5"
+  },
+  "rawFindings": [
+    {
+      "persona": "coherence",
+      "title": "Normative dependencies contain cycles and prerequisites assigned to later phases",
+      "severity": "P1",
+      "file": ".nexus-hub/work/v216-release-source/v217-plan-draft/v2.17.0-task-map-DRAFT.json",
+      "line": 23395,
+      "confidence": 100,
+      "suggested_fix": "Preserve the original assessment links but distinguish implementation prerequisites from joint qualification dependencies. DF-137 depends on DF-138, while DF-138 depends on DF-137 at line 23566. Their tasks are in Phases 5 and 3 respectively, and Phase 5 requires Phase 3. NI-9/T069 in Phase 6 also depends on DF-228/T078 in Phase 7, whose prerequisites include Phase 6. Because the plan makes annex dependencies normative and requires execution after prerequisites, these links provide no consistent execution order. Define an acyclic task schedule, place persistent settings before its media consumers, and assign joint qualification to explicit later gates.",
+      "requires_verification": false,
+      "pre_existing": false,
+      "autofix_class": "manual",
+      "id": "R1-001"
+    },
+    {
+      "persona": "coherence",
+      "title": "Exclusive write roots exclude the file explicitly assigned to T005",
+      "severity": "P2",
+      "file": ".nexus-hub/work/v216-release-source/v217-plan-draft/v2.17.0-local-product-completion-DRAFT.md",
+      "line": 50,
+      "confidence": 100,
+      "suggested_fix": "Reconcile the literal write_paths contract with task ownership before admission. Lines 50-52 make the listed roots exclusive, but omit AGENTS.md; T005 explicitly assigns AGENTS.md at line 175 and requires replacing its discovery assumptions. Add that exact in-scope file to the claims or revise T005 to use an allowed existing resolver without requiring an AGENTS.md change.",
+      "requires_verification": false,
+      "pre_existing": false,
+      "autofix_class": "manual",
+      "id": "R1-002"
+    },
+    {
+      "persona": "coherence",
+      "title": "Live acceptance predicates require historical tag actions that the plan forbids",
+      "severity": "P1",
+      "file": ".nexus-hub/work/v216-release-source/v217-plan-draft/v2.17.0-task-map-DRAFT.json",
+      "line": 30395,
+      "confidence": 100,
+      "suggested_fix": "Keep the historical wording and hashes unchanged, but explicitly distinguish provenance from executable acceptance and state the permitted current-release evidence mapping. DF-200 acceptanceAssignments[0] requires running the workflow against v1.0.0, whereas its next predicate requires current final-byte validation without replaying an old tag. DF-235 acceptanceAssignments[0] likewise requires pushing v1.1.0 at line 33859 while the next predicate forbids old tag commands. A correctly signed and published v2.17 cannot satisfy both readings under the exact-predicate rule. Preserve the originals and record any genuinely required disposition rather than silently deleting or executing historical recipes.",
+      "requires_verification": false,
+      "pre_existing": false,
+      "autofix_class": "manual",
+      "id": "R1-003"
+    },
+    {
+      "persona": "feasibility",
+      "title": "Phase 6 requires foundations that cannot run until Phase 6 completes",
+      "severity": "P1",
+      "file": ".nexus-hub/work/v216-release-source/v217-plan-draft/v2.17.0-local-product-completion-DRAFT.md",
+      "line": 987,
+      "confidence": 100,
+      "suggested_fix": "Move necessary Phase 7 foundations before Phase 6 consumers and update the normative annex. NI-9/T069 explicitly depends on DF-228/T078 for persistent settings; NI-8/T067 depends on DF-54/T079 native dialogs and DF-182/T082 bundled encoders. All three currently require completed Phase 6. Current settings.get/set handlers still throw NotImplementedError. Split foundational provisioning/settings/dialog work from later installer polish, then validate an acyclic task graph.",
+      "requires_verification": false,
+      "pre_existing": false,
+      "autofix_class": "manual",
+      "id": "R1-004"
+    },
+    {
+      "persona": "feasibility",
+      "title": "Compaction and transcript search are mutual prerequisites",
+      "severity": "P1",
+      "file": ".nexus-hub/work/v216-release-source/v217-plan-draft/v2.17.0-local-product-completion-DRAFT.md",
+      "line": 459,
+      "confidence": 100,
+      "suggested_fix": "Separate durable transcript foundation from search integration. DF-138 compaction depends on DF-137 search, while DF-137 depends on DF-138. Compaction T027 is Phase 3; search T052 is Phase 5, which requires Phase 3. Implement transactional transcript revisions/compaction first, then search and index-update integration; map corresponding predicates to ordered tasks and remove circular execution dependencies.",
+      "requires_verification": false,
+      "pre_existing": false,
+      "autofix_class": "manual",
+      "id": "R1-005"
+    },
+    {
+      "persona": "security",
+      "title": "Bound archive expansion before preview or restore",
+      "severity": "P2",
+      "file": ".nexus-hub/work/v216-release-source/v217-plan-draft/v2.17.0-local-product-completion-DRAFT.md",
+      "line": 1139,
+      "confidence": 75,
+      "suggested_fix": "Add explicit archive limits to T080 and its annex predicates. Enforce compressed and expanded byte limits during streaming, bound entry count and individual entries, reject invalid tar sizes, and support cancellation before live-store effects. Require a highly compressible archive preview test returning a typed limit error, leaving stores unchanged and keeping the sidecar responsive.",
+      "requires_verification": true,
+      "pre_existing": false,
+      "autofix_class": "manual",
+      "source_trace": "transferRuntime.ts:265-273 buffers decompressed chunks; importData:332 inflates before preview/manifest validation.",
+      "lens_verdict": "APPROVED - no critical/high findings; this is not the aggregate plan verdict",
+      "id": "R1-006"
+    },
+    {
+      "persona": "design-lens",
+      "title": "Assign Chat streaming to its own runner and session owner",
+      "severity": "P1",
+      "file": ".nexus-hub/work/v216-release-source/v217-plan-draft/v2.17.0-local-product-completion-DRAFT.md",
+      "line": 292,
+      "confidence": 75,
+      "suggested_fix": "Explicitly cover both production paths in T013. Chat uses a separate ChatRunner returning event arrays (chat/chatMessageHandler.ts:38), ChatSessionManager.sendMessage (chat/sessionManager.ts:75), and ChatPage awaited chat.session.sendMessage (:884). Extending Coding AgentRunner alone leaves DF-3/DF-58 batched and cannot cancel Chat inference. Reuse notification transport while giving non-agentic Chat its own event sink, AbortSignal, run/turn ownership and terminal persistence. Require Chat deltas before completion, actual inference cancellation and durable interrupted-turn recovery separately from Coding.",
+      "requires_verification": true,
+      "pre_existing": false,
+      "autofix_class": "manual",
+      "id": "R1-007"
+    },
+    {
+      "persona": "product-lens",
+      "title": "M3 privacy acceptance leaves Image Studio and Video Lab unobserved",
+      "severity": "P2",
+      "file": ".nexus-hub/work/v216-release-source/v217-plan-draft/v2.17.0-local-product-completion-DRAFT.md",
+      "line": 1502,
+      "confidence": 75,
+      "suggested_fix": "Extend T109 installed socket-observation workload to Image Studio and Video Lab generation/conditioning, plus changed ordinary voice/training paths. Goals First claims M3 across ordinary use, but T109 exercises Chat/Coding/Mermaid/OCR only. Pose/depth preprocessors call remote-capable from_pretrained loaders. Reuse planned real-generation runs and distinguish authorized provisioning from implicit runtime downloads.",
+      "requires_verification": true,
+      "pre_existing": false,
+      "autofix_class": "manual",
+      "id": "R1-008"
+    },
+    {
+      "persona": "scope-guardian",
+      "title": "Phase 7 cannot proceed while unrelated media hardware qualification is blocked",
+      "severity": "P1",
+      "file": ".nexus-hub/work/v216-release-source/v217-plan-draft/v2.17.0-local-product-completion-DRAFT.md",
+      "line": 1099,
+      "confidence": 100,
+      "suggested_fix": "Replace blanket Phase 6 prerequisite with actual task dependencies. DF-33 identifies the current 16 GB host as ineligible for required 20 GB+ qualification, yet every Phase 7 task waits for Phase 6, including T082 provisioning/stale-runtime repair needed by media. Move provisioning before dependent qualification and allow independent settings/installer work. Keep every mandatory GPU qualification as a final release blocker.",
+      "requires_verification": false,
+      "pre_existing": false,
+      "autofix_class": "manual",
+      "id": "R1-009"
+    },
+    {
+      "persona": "scope-guardian",
+      "title": "OCR task reintroduces a benchmark explicitly excluded by the original requirement",
+      "severity": "P2",
+      "file": ".nexus-hub/work/v216-release-source/v217-plan-draft/v2.17.0-local-product-completion-DRAFT.md",
+      "line": 1205,
+      "confidence": 100,
+      "suggested_fix": "Retarget T086 and DF-147 execution acceptance to real GPU throughput through surviving parse_document hosts. Original body expressly says do not benchmark or restore retired document_outline, while prompt/annex require first-outline timing. Preserve total/parsed pages, cap visibility and GPU qualification without resurrecting the retired tool.",
+      "requires_verification": false,
+      "pre_existing": false,
+      "autofix_class": "manual",
+      "id": "R1-010"
+    },
+    {
+      "persona": "scope-guardian",
+      "title": "Normative annex loses the optional 128K fill-probe boundary",
+      "severity": "P2",
+      "file": ".nexus-hub/work/v216-release-source/v217-plan-draft/v2.17.0-local-product-completion-DRAFT.md",
+      "line": 1348,
+      "confidence": 75,
+      "suggested_fix": "State DF-22 execution gate and permitted disposition consistently in T097 and normative annex. Original body calls long fill optional and prompt calls capacity gates optional, but annex conditionalTrigger is null with unconditional near-128K fill/hardware predicates. Preserve accountable proof gap and prohibit unsupported occupancy claims without making an optional probe mandatory hardware prerequisite.",
+      "requires_verification": true,
+      "pre_existing": false,
+      "autofix_class": "manual",
+      "id": "R1-011"
+    },
+    {
+      "persona": "adversarial",
+      "title": "Transfer preview lacks acceptance for non-progressing tar headers",
+      "severity": "P2",
+      "file": ".nexus-hub/work/v216-release-source/v217-plan-draft/v2.17.0-local-product-completion-DRAFT.md",
+      "line": 1139,
+      "confidence": 75,
+      "suggested_fix": "Add strict tar framing and parser-progress acceptance before preview/import. readTar accepts octal size -1000 as -512, advances cursor512 then retreats512, repeating same header and hanging before manifest/checksums. Require valid header checksums, supported types, finite nonnegative safe lengths, payload/padding bounds and strictly increasing bounded cursor progress. A bounded-child regression must reject typed, preserve stores and leave subsequent IPC responsive. Existing vulnerable parser predates the plan; omission is planned acceptance.",
+      "requires_verification": true,
+      "pre_existing": false,
+      "autofix_class": "manual",
+      "source_trace": "transferRuntime.ts:289-299,332; handlers.ts:1926-1932",
+      "id": "R1-012"
+    }
+  ],
+  "pipeline": [
+    "fingerprint dedup",
+    "cross-reviewer promotion",
+    "no mode-aware demotion for plan-review",
+    "late confidence gate"
+  ],
+  "promotions": [],
+  "findings": [
+    {
+      "persona": "coherence",
+      "title": "Normative dependencies contain cycles and prerequisites assigned to later phases",
+      "severity": "P1",
+      "file": ".nexus-hub/work/v216-release-source/v217-plan-draft/v2.17.0-task-map-DRAFT.json",
+      "line": 23395,
+      "confidence": 100,
+      "suggested_fix": "Preserve the original assessment links but distinguish implementation prerequisites from joint qualification dependencies. DF-137 depends on DF-138, while DF-138 depends on DF-137 at line 23566. Their tasks are in Phases 5 and 3 respectively, and Phase 5 requires Phase 3. NI-9/T069 in Phase 6 also depends on DF-228/T078 in Phase 7, whose prerequisites include Phase 6. Because the plan makes annex dependencies normative and requires execution after prerequisites, these links provide no consistent execution order. Define an acyclic task schedule, place persistent settings before its media consumers, and assign joint qualification to explicit later gates.",
+      "requires_verification": false,
+      "pre_existing": false,
+      "autofix_class": "manual",
+      "id": "R1-001",
+      "fingerprint": ".nexus-hub/work/v216-release-source/v217-plan-draft/v2.17.0-task-map-draft.json|7798|normative dependencies contain cycles and prerequisites assigned later phases",
+      "provenance": [
+        "coherence"
+      ],
+      "rawFindingIds": [
+        "R1-001"
+      ]
+    },
+    {
+      "persona": "coherence",
+      "title": "Live acceptance predicates require historical tag actions that the plan forbids",
+      "severity": "P1",
+      "file": ".nexus-hub/work/v216-release-source/v217-plan-draft/v2.17.0-task-map-DRAFT.json",
+      "line": 30395,
+      "confidence": 100,
+      "suggested_fix": "Keep the historical wording and hashes unchanged, but explicitly distinguish provenance from executable acceptance and state the permitted current-release evidence mapping. DF-200 acceptanceAssignments[0] requires running the workflow against v1.0.0, whereas its next predicate requires current final-byte validation without replaying an old tag. DF-235 acceptanceAssignments[0] likewise requires pushing v1.1.0 at line 33859 while the next predicate forbids old tag commands. A correctly signed and published v2.17 cannot satisfy both readings under the exact-predicate rule. Preserve the originals and record any genuinely required disposition rather than silently deleting or executing historical recipes.",
+      "requires_verification": false,
+      "pre_existing": false,
+      "autofix_class": "manual",
+      "id": "R1-003",
+      "fingerprint": ".nexus-hub/work/v216-release-source/v217-plan-draft/v2.17.0-task-map-draft.json|10131|live acceptance predicates require historical tag actions that plan forbids",
+      "provenance": [
+        "coherence"
+      ],
+      "rawFindingIds": [
+        "R1-003"
+      ]
+    },
+    {
+      "persona": "feasibility",
+      "title": "Phase 6 requires foundations that cannot run until Phase 6 completes",
+      "severity": "P1",
+      "file": ".nexus-hub/work/v216-release-source/v217-plan-draft/v2.17.0-local-product-completion-DRAFT.md",
+      "line": 987,
+      "confidence": 100,
+      "suggested_fix": "Move necessary Phase 7 foundations before Phase 6 consumers and update the normative annex. NI-9/T069 explicitly depends on DF-228/T078 for persistent settings; NI-8/T067 depends on DF-54/T079 native dialogs and DF-182/T082 bundled encoders. All three currently require completed Phase 6. Current settings.get/set handlers still throw NotImplementedError. Split foundational provisioning/settings/dialog work from later installer polish, then validate an acyclic task graph.",
+      "requires_verification": false,
+      "pre_existing": false,
+      "autofix_class": "manual",
+      "id": "R1-004",
+      "fingerprint": ".nexus-hub/work/v216-release-source/v217-plan-draft/v2.17.0-local-product-completion-draft.md|329|phase 6 requires foundations that cannot run until phase 6 completes",
+      "provenance": [
+        "feasibility"
+      ],
+      "rawFindingIds": [
+        "R1-004"
+      ]
+    },
+    {
+      "persona": "feasibility",
+      "title": "Compaction and transcript search are mutual prerequisites",
+      "severity": "P1",
+      "file": ".nexus-hub/work/v216-release-source/v217-plan-draft/v2.17.0-local-product-completion-DRAFT.md",
+      "line": 459,
+      "confidence": 100,
+      "suggested_fix": "Separate durable transcript foundation from search integration. DF-138 compaction depends on DF-137 search, while DF-137 depends on DF-138. Compaction T027 is Phase 3; search T052 is Phase 5, which requires Phase 3. Implement transactional transcript revisions/compaction first, then search and index-update integration; map corresponding predicates to ordered tasks and remove circular execution dependencies.",
+      "requires_verification": false,
+      "pre_existing": false,
+      "autofix_class": "manual",
+      "id": "R1-005",
+      "fingerprint": ".nexus-hub/work/v216-release-source/v217-plan-draft/v2.17.0-local-product-completion-draft.md|153|compaction and transcript search are mutual prerequisites",
+      "provenance": [
+        "feasibility"
+      ],
+      "rawFindingIds": [
+        "R1-005"
+      ]
+    },
+    {
+      "persona": "scope-guardian",
+      "title": "Phase 7 cannot proceed while unrelated media hardware qualification is blocked",
+      "severity": "P1",
+      "file": ".nexus-hub/work/v216-release-source/v217-plan-draft/v2.17.0-local-product-completion-DRAFT.md",
+      "line": 1099,
+      "confidence": 100,
+      "suggested_fix": "Replace blanket Phase 6 prerequisite with actual task dependencies. DF-33 identifies the current 16 GB host as ineligible for required 20 GB+ qualification, yet every Phase 7 task waits for Phase 6, including T082 provisioning/stale-runtime repair needed by media. Move provisioning before dependent qualification and allow independent settings/installer work. Keep every mandatory GPU qualification as a final release blocker.",
+      "requires_verification": false,
+      "pre_existing": false,
+      "autofix_class": "manual",
+      "id": "R1-009",
+      "fingerprint": ".nexus-hub/work/v216-release-source/v217-plan-draft/v2.17.0-local-product-completion-draft.md|366|phase 7 cannot proceed while unrelated media hardware qualification blocked",
+      "provenance": [
+        "scope-guardian"
+      ],
+      "rawFindingIds": [
+        "R1-009"
+      ]
+    },
+    {
+      "persona": "design-lens",
+      "title": "Assign Chat streaming to its own runner and session owner",
+      "severity": "P1",
+      "file": ".nexus-hub/work/v216-release-source/v217-plan-draft/v2.17.0-local-product-completion-DRAFT.md",
+      "line": 292,
+      "confidence": 75,
+      "suggested_fix": "Explicitly cover both production paths in T013. Chat uses a separate ChatRunner returning event arrays (chat/chatMessageHandler.ts:38), ChatSessionManager.sendMessage (chat/sessionManager.ts:75), and ChatPage awaited chat.session.sendMessage (:884). Extending Coding AgentRunner alone leaves DF-3/DF-58 batched and cannot cancel Chat inference. Reuse notification transport while giving non-agentic Chat its own event sink, AbortSignal, run/turn ownership and terminal persistence. Require Chat deltas before completion, actual inference cancellation and durable interrupted-turn recovery separately from Coding.",
+      "requires_verification": true,
+      "pre_existing": false,
+      "autofix_class": "manual",
+      "id": "R1-007",
+      "fingerprint": ".nexus-hub/work/v216-release-source/v217-plan-draft/v2.17.0-local-product-completion-draft.md|97|assign chat streaming its own runner and session owner",
+      "provenance": [
+        "design-lens"
+      ],
+      "rawFindingIds": [
+        "R1-007"
+      ]
+    },
+    {
+      "persona": "coherence",
+      "title": "Exclusive write roots exclude the file explicitly assigned to T005",
+      "severity": "P2",
+      "file": ".nexus-hub/work/v216-release-source/v217-plan-draft/v2.17.0-local-product-completion-DRAFT.md",
+      "line": 50,
+      "confidence": 100,
+      "suggested_fix": "Reconcile the literal write_paths contract with task ownership before admission. Lines 50-52 make the listed roots exclusive, but omit AGENTS.md; T005 explicitly assigns AGENTS.md at line 175 and requires replacing its discovery assumptions. Add that exact in-scope file to the claims or revise T005 to use an allowed existing resolver without requiring an AGENTS.md change.",
+      "requires_verification": false,
+      "pre_existing": false,
+      "autofix_class": "manual",
+      "id": "R1-002",
+      "fingerprint": ".nexus-hub/work/v216-release-source/v217-plan-draft/v2.17.0-local-product-completion-draft.md|16|exclusive write roots exclude file explicitly assigned t005",
+      "provenance": [
+        "coherence"
+      ],
+      "rawFindingIds": [
+        "R1-002"
+      ]
+    },
+    {
+      "persona": "scope-guardian",
+      "title": "OCR task reintroduces a benchmark explicitly excluded by the original requirement",
+      "severity": "P2",
+      "file": ".nexus-hub/work/v216-release-source/v217-plan-draft/v2.17.0-local-product-completion-DRAFT.md",
+      "line": 1205,
+      "confidence": 100,
+      "suggested_fix": "Retarget T086 and DF-147 execution acceptance to real GPU throughput through surviving parse_document hosts. Original body expressly says do not benchmark or restore retired document_outline, while prompt/annex require first-outline timing. Preserve total/parsed pages, cap visibility and GPU qualification without resurrecting the retired tool.",
+      "requires_verification": false,
+      "pre_existing": false,
+      "autofix_class": "manual",
+      "id": "R1-010",
+      "fingerprint": ".nexus-hub/work/v216-release-source/v217-plan-draft/v2.17.0-local-product-completion-draft.md|401|ocr task reintroduces benchmark explicitly excluded by original requirement",
+      "provenance": [
+        "scope-guardian"
+      ],
+      "rawFindingIds": [
+        "R1-010"
+      ]
+    },
+    {
+      "persona": "security",
+      "title": "Bound archive expansion before preview or restore",
+      "severity": "P2",
+      "file": ".nexus-hub/work/v216-release-source/v217-plan-draft/v2.17.0-local-product-completion-DRAFT.md",
+      "line": 1139,
+      "confidence": 75,
+      "suggested_fix": "Add explicit archive limits to T080 and its annex predicates. Enforce compressed and expanded byte limits during streaming, bound entry count and individual entries, reject invalid tar sizes, and support cancellation before live-store effects. Require a highly compressible archive preview test returning a typed limit error, leaving stores unchanged and keeping the sidecar responsive.",
+      "requires_verification": true,
+      "pre_existing": false,
+      "autofix_class": "manual",
+      "source_trace": "transferRuntime.ts:265-273 buffers decompressed chunks; importData:332 inflates before preview/manifest validation.",
+      "lens_verdict": "APPROVED - no critical/high findings; this is not the aggregate plan verdict",
+      "id": "R1-006",
+      "fingerprint": ".nexus-hub/work/v216-release-source/v217-plan-draft/v2.17.0-local-product-completion-draft.md|379|bound archive expansion before preview or restore",
+      "provenance": [
+        "security"
+      ],
+      "rawFindingIds": [
+        "R1-006"
+      ]
+    },
+    {
+      "persona": "product-lens",
+      "title": "M3 privacy acceptance leaves Image Studio and Video Lab unobserved",
+      "severity": "P2",
+      "file": ".nexus-hub/work/v216-release-source/v217-plan-draft/v2.17.0-local-product-completion-DRAFT.md",
+      "line": 1502,
+      "confidence": 75,
+      "suggested_fix": "Extend T109 installed socket-observation workload to Image Studio and Video Lab generation/conditioning, plus changed ordinary voice/training paths. Goals First claims M3 across ordinary use, but T109 exercises Chat/Coding/Mermaid/OCR only. Pose/depth preprocessors call remote-capable from_pretrained loaders. Reuse planned real-generation runs and distinguish authorized provisioning from implicit runtime downloads.",
+      "requires_verification": true,
+      "pre_existing": false,
+      "autofix_class": "manual",
+      "id": "R1-008",
+      "fingerprint": ".nexus-hub/work/v216-release-source/v217-plan-draft/v2.17.0-local-product-completion-draft.md|500|m3 privacy acceptance leaves image studio and video lab unobserved",
+      "provenance": [
+        "product-lens"
+      ],
+      "rawFindingIds": [
+        "R1-008"
+      ]
+    },
+    {
+      "persona": "scope-guardian",
+      "title": "Normative annex loses the optional 128K fill-probe boundary",
+      "severity": "P2",
+      "file": ".nexus-hub/work/v216-release-source/v217-plan-draft/v2.17.0-local-product-completion-DRAFT.md",
+      "line": 1348,
+      "confidence": 75,
+      "suggested_fix": "State DF-22 execution gate and permitted disposition consistently in T097 and normative annex. Original body calls long fill optional and prompt calls capacity gates optional, but annex conditionalTrigger is null with unconditional near-128K fill/hardware predicates. Preserve accountable proof gap and prohibit unsupported occupancy claims without making an optional probe mandatory hardware prerequisite.",
+      "requires_verification": true,
+      "pre_existing": false,
+      "autofix_class": "manual",
+      "id": "R1-011",
+      "fingerprint": ".nexus-hub/work/v216-release-source/v217-plan-draft/v2.17.0-local-product-completion-draft.md|449|normative annex loses optional 128k fill probe boundary",
+      "provenance": [
+        "scope-guardian"
+      ],
+      "rawFindingIds": [
+        "R1-011"
+      ]
+    },
+    {
+      "persona": "adversarial",
+      "title": "Transfer preview lacks acceptance for non-progressing tar headers",
+      "severity": "P2",
+      "file": ".nexus-hub/work/v216-release-source/v217-plan-draft/v2.17.0-local-product-completion-DRAFT.md",
+      "line": 1139,
+      "confidence": 75,
+      "suggested_fix": "Add strict tar framing and parser-progress acceptance before preview/import. readTar accepts octal size -1000 as -512, advances cursor512 then retreats512, repeating same header and hanging before manifest/checksums. Require valid header checksums, supported types, finite nonnegative safe lengths, payload/padding bounds and strictly increasing bounded cursor progress. A bounded-child regression must reject typed, preserve stores and leave subsequent IPC responsive. Existing vulnerable parser predates the plan; omission is planned acceptance.",
+      "requires_verification": true,
+      "pre_existing": false,
+      "autofix_class": "manual",
+      "source_trace": "transferRuntime.ts:289-299,332; handlers.ts:1926-1932",
+      "id": "R1-012",
+      "fingerprint": ".nexus-hub/work/v216-release-source/v217-plan-draft/v2.17.0-local-product-completion-draft.md|379|transfer preview lacks acceptance for non progressing tar headers",
+      "provenance": [
+        "adversarial"
+      ],
+      "rawFindingIds": [
+        "R1-012"
+      ]
+    }
+  ],
+  "suppressedAppendix": [],
+  "coverage": {
+    "coherence": {
+      "planScope": "All ten phases and 123 unique task contracts plus final duties/order; targeted original/source inspection varies by lens.",
+      "allBodiesSemanticallyReviewed": false,
+      "runtimeExercised": false,
+      "reviewedWholeCodebase": false,
+      "preservationChecks": "388 original body hashes and 1331 ordered parent predicates matched; canonical child objects compared structurally."
+    },
+    "feasibility": {
+      "planScope": "All ten phases and 123 unique task contracts plus final duties/order; targeted original/source inspection varies by lens.",
+      "allBodiesSemanticallyReviewed": false,
+      "runtimeExercised": false,
+      "reviewedWholeCodebase": false
+    },
+    "product-lens": {
+      "planScope": "All ten phases and 123 unique task contracts plus final duties/order; targeted original/source inspection varies by lens.",
+      "allBodiesSemanticallyReviewed": false,
+      "runtimeExercised": false,
+      "reviewedWholeCodebase": false
+    },
+    "design-lens": {
+      "planScope": "All ten phases and 123 unique task contracts plus final duties/order; targeted original/source inspection varies by lens.",
+      "allBodiesSemanticallyReviewed": false,
+      "runtimeExercised": false,
+      "reviewedWholeCodebase": false
+    },
+    "scope-guardian": {
+      "planScope": "All ten phases and 123 unique task contracts plus final duties/order; targeted original/source inspection varies by lens.",
+      "allBodiesSemanticallyReviewed": false,
+      "runtimeExercised": false,
+      "reviewedWholeCodebase": false
+    },
+    "security": {
+      "planScope": "All ten phases and 123 unique task contracts plus final duties/order; targeted original/source inspection varies by lens.",
+      "allBodiesSemanticallyReviewed": false,
+      "runtimeExercised": false,
+      "reviewedWholeCodebase": false,
+      "limits": "Transfer allocation source-traced; no exploit/test/network."
+    },
+    "adversarial": {
+      "planScope": "All ten phases and 123 unique task contracts plus final duties/order; targeted original/source inspection varies by lens.",
+      "allBodiesSemanticallyReviewed": false,
+      "runtimeExercised": false,
+      "reviewedWholeCodebase": false,
+      "limits": "Tar attack source-traced; not executed."
+    }
+  },
+  "counts": {
+    "P1": 6,
+    "P2": 6
+  },
+  "verdict": "REVISE",
+  "limitations": [
+    "No application code or records changed by reviewers.",
+    "This is not whole-codebase coverage or behavioral qualification.",
+    "Parent full reference audit found zero unresolved addresses; incidental DF89 mismatch was not reproduced and is not promoted to a finding.",
+    "Raw source assessment dependency links:150 literal strings,137 recognized ID edges,15 cyclic components; execution interpretation still needs adjudication."
+  ],
+  "normalization": "Coordinator normalized paths and suggested-fix wording from original reviewer chat replies; findings, confidence, severity and concrete cases retained. Original reviewer replies remain in chat.",
+  "reviewRounds": [
+    {
+      "round": 1,
+      "result": "REVISE",
+      "P1": 6,
+      "P2": 6,
+      "lenses": 7
+    },
+    {
+      "round": 2,
+      "result": "One new P2 qualification-owner handoff; all twelve round-one findings resolved",
+      "newP2": 1
+    },
+    {
+      "round": 3,
+      "result": "All 56 affected parent role assignments corrected; focused feasibility and canonical coherence/scope rechecks return no findings",
+      "newP2Resolved": 1
+    }
+  ],
+  "additionalFinding": {
+    "id": "R2-001",
+    "persona": "feasibility",
+    "severity": "P2",
+    "confidence": 100,
+    "title": "UI and media qualification remained assigned to foundation tasks",
+    "case": "NI-8, NI-9 and DF-175 full consumer predicates were assigned to dialog/settings foundation ports that explicitly defer the consumer behavior.",
+    "resolution": "56 parent assignments over14 requirements now belong to actual feature consumers, installed qualification and final-byte owners. Twelve narrow port controls remain separate; no original predicate is closed by factory evidence.",
+    "status": "Resolved at plan-contract level; application implementation pending"
+  },
+  "dispositions": {
+    "R1-001": {
+      "status": "resolved-at-plan-contract-level",
+      "behaviorQualified": false
+    },
+    "R1-002": {
+      "status": "resolved-at-plan-contract-level",
+      "behaviorQualified": false
+    },
+    "R1-003": {
+      "status": "resolved-at-plan-contract-level",
+      "behaviorQualified": false
+    },
+    "R1-004": {
+      "status": "resolved-at-plan-contract-level",
+      "behaviorQualified": false
+    },
+    "R1-005": {
+      "status": "resolved-at-plan-contract-level",
+      "behaviorQualified": false
+    },
+    "R1-006": {
+      "status": "resolved-at-plan-contract-level",
+      "behaviorQualified": false
+    },
+    "R1-007": {
+      "status": "resolved-at-plan-contract-level",
+      "behaviorQualified": false
+    },
+    "R1-008": {
+      "status": "resolved-at-plan-contract-level",
+      "behaviorQualified": false
+    },
+    "R1-009": {
+      "status": "resolved-at-plan-contract-level",
+      "behaviorQualified": false
+    },
+    "R1-010": {
+      "status": "resolved-at-plan-contract-level",
+      "behaviorQualified": false
+    },
+    "R1-011": {
+      "status": "resolved-at-plan-contract-level",
+      "behaviorQualified": false
+    },
+    "R1-012": {
+      "status": "resolved-at-plan-contract-level",
+      "behaviorQualified": false
+    }
+  },
+  "finalVerdict": "READY for genuine upfront approval; not implementation or release completion",
+  "unresolvedPlanFindings": [],
+  "approvalCaptured": false,
+  "applicationSourceChanges": 0,
+  "finalCanonicalBindings": {
+    "checkedAt": "2026-11-02T23:59:54.621818+00:00",
+    "plan": "docs/releases/v2/v2.17/plans/v2.17.0-local-product-completion.md",
+    "planSha256": "56202e62344b3c98ef5f6489531e57de22eece5db624d2d8f567d27b6c07b4f4",
+    "criteriaAnnexSha256": "fe2e78b2fe1270bfb5de592b41f830a69cbff81dd56b56f6fa05977c69ba8898",
+    "taskContractSha256": "f7f54624593f89d59247da3229d384c62874ae4ba99fc32ad41a41b3f3b641bc",
+    "scopeSha256": "9e08181c6bfae626061a055be52c175e1fbd5b08dd4980a4952028c4596ff543",
+    "conditionalScopeSha256": "5e0afe1dfabd97e76f0f291d37d316c63f23f649565df8e50a1f69c8eadfba3d",
+    "assetScopeSha256": "fe7e8324a71d2de9a648570cd1faff40fd5e6daae1941a6fb7bcb6e6a4ab3cc3",
+    "correctionPaths": 160,
+    "eligibleConditionalIds": [
+      "DF-1",
+      "DF-5",
+      "DF-9",
+      "DF-10",
+      "DF-11",
+      "DF-13",
+      "DF-15",
+      "DF-16",
+      "DF-19",
+      "DF-20",
+      "DF-21",
+      "DF-22",
+      "DF-25",
+      "DF-27",
+      "DF-32",
+      "DF-37",
+      "DF-38",
+      "DF-39",
+      "DF-43",
+      "QG-6",
+      "NI-2",
+      "DF-129",
+      "DF-130",
+      "DF-131",
+      "DF-132",
+      "DF-133",
+      "WN-18",
+      "DF-140",
+      "DF-145",
+      "DF-146",
+      "DF-148",
+      "DF-150",
+      "DF-240",
+      "DF-256",
+      "DF-262",
+      "DF-264"
+    ],
+    "taskObjectsUnchangedFromReviewedR3": true,
+    "parentPredicateAssignmentsUnchangedFromReviewedR3": true,
+    "applicationSourceChanges": 0,
+    "nativeRecordCreated": false,
+    "nativeChallengeRendered": false,
+    "genuineApprovalRequired": true,
+    "outputs": {
+      "docs/releases/v2/v2.17/development/v2.17.0-approval-scope-proposal.json": "9e08181c6bfae626061a055be52c175e1fbd5b08dd4980a4952028c4596ff543",
+      "docs/releases/v2/v2.17/development/v2.17.0-conditional-carry-scope.json": "5e0afe1dfabd97e76f0f291d37d316c63f23f649565df8e50a1f69c8eadfba3d",
+      "docs/releases/v2/v2.17/development/v2.17.0-asset-scope.json": "fe7e8324a71d2de9a648570cd1faff40fd5e6daae1941a6fb7bcb6e6a4ab3cc3",
+      "docs/releases/v2/v2.17/development/v2.17.0-criteria-annex.json": "fe2e78b2fe1270bfb5de592b41f830a69cbff81dd56b56f6fa05977c69ba8898",
+      "docs/releases/v2/v2.17/development/v2.17.0-task-contract.json": "f7f54624593f89d59247da3229d384c62874ae4ba99fc32ad41a41b3f3b641bc",
+      "docs/releases/v2/v2.17/development/v2.17.0-progress.json": "cbfbd7316c71ba31a8b2ebdd7f15eec1d89af3df3c8d4dfb7f2e3bc949c585cd",
+      "docs/releases/v2/v2.17/plans/v2.17.0-local-product-completion.md": "56202e62344b3c98ef5f6489531e57de22eece5db624d2d8f567d27b6c07b4f4"
+    }
+  },
+  "reviewReuse": {
+    "unchangedR2TaskContracts": [
+      "T012",
+      "T090",
+      "T093",
+      "T100",
+      "T120"
+    ],
+    "unchangedInterpretations": [
+      "DF-22",
+      "DF-147",
+      "DF-33",
+      "DF-89",
+      "DF-3",
+      "DF-58"
+    ],
+    "canonicalTasksAndParentAssignmentsUnchangedFromReviewedR3": true,
+    "qualificationNotInferred": true
+  },
+  "roundOneRevisionStatus": "Private revision-2 in progress; no acceptance pass/closure/native approval created.",
+  "revisionStatus": "All13 plan findings resolved; canonical files ready for genuine initial approval; no application qualification or approval capture.",
+  "finalMetadataCorrection": {
+    "checkedAt": "2026-11-03T00:09:56.332520+00:00",
+    "correctionPaths": {
+      "docs/releases/v2/v2.17/plans/v2.17.0-criteria-annex.json": "docs/releases/v2/v2.17/development/v2.17.0-criteria-annex.json",
+      "docs/releases/v2/v2.17/plans/v2.17.0-task-contract.json": "docs/releases/v2/v2.17/development/v2.17.0-task-contract.json",
+      "docs/releases/v2/v2.17/plans/v2.17.0-progress.json": "docs/releases/v2/v2.17/development/v2.17.0-progress.json"
+    },
+    "effect": "Three draft document paths now name their final development locations; no approval classes, bounds, task objects, criteria, gates or action paths changed. Review status prose now reflects completed rechecks.",
+    "previousPlanSha256": "db08d82421e9124ef5f93e1700367f67fe25b9aa22bba5652e770188d2a8b433",
+    "previousScopeSha256": "1abca75cd319ef33d741f63214e285740a37354b051c75006f4b2bb69f8a1580",
+    "inlineScopeOrder": "Inline literal list now matches the exact canonical proposal ordering; membership and actions unchanged."
+  }
+}

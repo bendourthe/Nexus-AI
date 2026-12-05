@@ -96,10 +96,9 @@ describe("<FolderTree>", () => {
     expect(row.style.backgroundColor).not.toBe("var(--bg-1)");
     expect(row.style.backgroundColor).not.toBe("transparent");
     expect(row.style.backgroundColor).not.toBe(idle.style.backgroundColor);
-    // 4px accent left bar marks the open chat.
-    expect(row.style.borderLeft).toContain("4px solid");
-    expect(row.style.borderLeft).not.toContain("transparent");
-    expect(idle.style.borderLeft).toContain("transparent");
+    // v2.17.0 (owner direction): the fill alone marks the open chat; no left accent bar.
+    expect(row.style.borderLeft).toBe("");
+    expect(idle.style.borderLeft).toBe("");
   });
 
   it("creates a new folder via the toolbar button", async () => {
@@ -192,6 +191,21 @@ describe("<FolderTree>", () => {
     expect(within(menu).getByTestId("ctx-rename")).toBeInTheDocument();
     expect(within(menu).getByTestId("ctx-delete")).toBeInTheDocument();
     expect(within(menu).getByTestId("ctx-change-color")).toBeInTheDocument();
+  });
+
+  it("offers Memory for a folder only when a memory view is wired, and opens it with that folder (DF-304)", async () => {
+    const client = setupClient();
+    const folder = client.createFolder({ parentId: null, name: "Alpha" });
+    const first = render(<FolderTree client={client} storageAdapter={storageAdapter} />);
+    fireEvent.contextMenu(screen.getByTestId(`tree-row-folder-${folder.id}`));
+    expect(within(await screen.findByTestId("folder-tree-context-menu")).queryByTestId("ctx-folder-memory")).toBeNull();
+    first.unmount();
+    const onOpenFolderMemory = vi.fn();
+    render(<FolderTree client={client} storageAdapter={storageAdapter} onOpenFolderMemory={onOpenFolderMemory} />);
+    fireEvent.contextMenu(screen.getByTestId(`tree-row-folder-${folder.id}`));
+    fireEvent.click(await screen.findByTestId("ctx-folder-memory"));
+    await waitFor(() => expect(onOpenFolderMemory).toHaveBeenCalledWith(expect.objectContaining({ id: folder.id, name: "Alpha" })));
+    expect(screen.queryByTestId("folder-tree-context-menu")).toBeNull();
   });
 
   it("context-menu rename triggers inline rename", async () => {
@@ -289,6 +303,55 @@ describe("<FolderTree>", () => {
     expect(client.getChat(c1.id)?.folderId).toBeNull();
   });
 
+  it("Ctrl+X then Ctrl+V moves a chat into a folder and back to the top level", async () => {
+    const client = setupClient();
+    const folder = client.createFolder({ parentId: null, name: "Target" });
+    const chat = client.createChat({ folderId: null, title: "draft", modelId: "m" });
+    render(<FolderTree client={client} storageAdapter={storageAdapter} />);
+    fireEvent.keyDown(screen.getByTestId(`tree-row-chat-${chat.id}`), { key: "x", ctrlKey: true });
+    expect(screen.getByTestId("folder-tree-move-status")).toHaveTextContent('Moving "draft"');
+    fireEvent.keyDown(screen.getByTestId(`tree-row-folder-${folder.id}`), { key: "v", ctrlKey: true });
+    await waitFor(() => expect(client.getChat(chat.id)?.folderId).toBe(folder.id));
+    expect(screen.getByTestId("folder-tree-move-status")).toHaveTextContent('Moved to "Target"');
+
+    fireEvent.click(screen.getByTestId(`tree-row-folder-${folder.id}`));
+    fireEvent.keyDown(screen.getByTestId(`tree-row-chat-${chat.id}`), { key: "x", ctrlKey: true });
+    fireEvent.keyDown(screen.getByTestId(`tree-row-folder-${folder.id}`), {
+      key: "V",
+      ctrlKey: true,
+      shiftKey: true,
+    });
+    await waitFor(() => expect(client.getChat(chat.id)?.folderId).toBeNull());
+    expect(screen.getByTestId("folder-tree-move-status")).toHaveTextContent("Moved to the top level");
+  });
+
+  it("keyboard move refuses a folder cycle and says why", async () => {
+    const client = setupClient();
+    const a = client.createFolder({ parentId: null, name: "A" });
+    const b = client.createFolder({ parentId: a.id, name: "B" });
+    render(<FolderTree client={client} storageAdapter={storageAdapter} />);
+    fireEvent.click(screen.getByTestId(`tree-row-folder-${a.id}`));
+    fireEvent.keyDown(screen.getByTestId(`tree-row-folder-${a.id}`), { key: "x", ctrlKey: true });
+    fireEvent.keyDown(screen.getByTestId(`tree-row-folder-${b.id}`), { key: "v", ctrlKey: true });
+    await waitFor(() =>
+      expect(screen.getByTestId("folder-tree-move-status")).toHaveTextContent("Could not move"),
+    );
+    expect(client.getFolder(a.id)?.parentId).toBeNull();
+  });
+
+  it("Escape cancels a pending keyboard move and Ctrl+V then does nothing", () => {
+    const client = setupClient();
+    const folder = client.createFolder({ parentId: null, name: "Target" });
+    const chat = client.createChat({ folderId: null, title: "draft", modelId: "m" });
+    render(<FolderTree client={client} storageAdapter={storageAdapter} />);
+    const chatRow = screen.getByTestId(`tree-row-chat-${chat.id}`);
+    fireEvent.keyDown(chatRow, { key: "x", ctrlKey: true });
+    fireEvent.keyDown(chatRow, { key: "Escape" });
+    expect(screen.getByTestId("folder-tree-move-status")).toHaveTextContent("Move cancelled");
+    fireEvent.keyDown(screen.getByTestId(`tree-row-folder-${folder.id}`), { key: "v", ctrlKey: true });
+    expect(client.getChat(chat.id)?.folderId).toBeNull();
+  });
+
   it("keyboard ArrowDown / ArrowUp moves focus between rows", () => {
     const client = setupClient();
     const a = client.createFolder({ parentId: null, name: "A" });
@@ -379,7 +442,7 @@ describe("<FolderTree>", () => {
     expect(storage.get("expanded")).toContain(a.id);
   });
 
-  it("context-menu Change color applies a colored left border", async () => {
+  it("context-menu Change color colors the folder icon, never a left bar", async () => {
     const client = setupClient();
     const folder = client.createFolder({ parentId: null, name: "Color" });
     render(<FolderTree client={client} storageAdapter={storageAdapter} />);
@@ -387,12 +450,13 @@ describe("<FolderTree>", () => {
     fireEvent.contextMenu(row);
     fireEvent.click(await screen.findByTestId("ctx-change-color"));
     const updated = screen.getByTestId(`tree-row-folder-${folder.id}`);
-    expect(updated.style.borderLeft).toBe("4px solid rgb(155, 93, 229)");
+    expect(screen.getByTestId(`tree-folder-color-${folder.id}`)).toHaveAttribute("stroke", "#9b5de5");
+    expect(updated.style.borderLeft).toBe("");
     expect(client.getFolder(folder.id)?.color).toBe("#9b5de5");
     fireEvent.contextMenu(updated);
     fireEvent.click(await screen.findByTestId("ctx-clear-color"));
     expect(client.getFolder(folder.id)?.color).toBeNull();
-    expect(screen.getByTestId(`tree-row-folder-${folder.id}`).style.borderLeft).toBe("4px solid transparent");
+    expect(screen.queryByTestId(`tree-folder-color-${folder.id}`)).toBeNull();
   });
 
   it("hides folder color actions when the explorer cannot persist them", async () => {
@@ -854,11 +918,11 @@ describe("history chrome and bulk actions (v2.4.4 Phase 2)", () => {
     const chatId = client.listTree().chats[0]!.id;
     const row = screen.getByTestId(`tree-row-chat-${chatId}`);
     // Chat rows have no chevron and are at depth 0, so nothing may sit
-    // between the 4px selection rail and the label.
+    // between the row edge and the label.
     expect(row.querySelectorAll("span").length).toBeGreaterThanOrEqual(1);
     const first = row.firstElementChild as HTMLElement;
     expect(first.textContent).toContain("Chat 1");
-    expect(row.style.borderLeft).toContain("4px");
+    expect(row.style.borderLeft).toBe("");
   });
 
   it("keeps the folder chevron on folder rows", () => {

@@ -14,7 +14,7 @@ import { CodingPage } from "./modules/coding/CodingPage";
 import { ChatPage } from "./modules/chat/ChatPage";
 import { ImageStudioPage } from "./modules/image/ImageStudioPage";
 import { VideoLabPage } from "./modules/video/VideoLabPage";
-import { classifyDiffusionTier } from "../../core/config/DiffusionTier";
+import { useDiffusionTier } from "./shared/studio/useDiffusionTier";
 import { createIpcChatMemoryHub } from "./modules/chat/memoryIpcClient";
 import { SettingsPage } from "./pages/settings/SettingsPage";
 import { createIpcSkillsClient } from "./pages/settings/ipcSkillsClient";
@@ -32,8 +32,13 @@ import { createMockTelemetryStream } from "./lib/telemetryMock";
 import { createLiveTelemetryStream } from "./lib/liveTelemetry";
 import type { TelemetryStream } from "./components/LocalModelStatus.types";
 import { ipcCall } from "./lib/ipc";
-import { tauriAvailable } from "./modules/chat/ipcChatExplorerClient";
+import {
+  createIpcChatExplorerAdapter,
+  tauriAvailable,
+} from "./modules/chat/ipcChatExplorerClient";
 import { useImageRenderBridge } from "./shared/studio/useImageRenderBridge";
+import { clearLegacyFavorites } from "./shared/models/selectionPolicy";
+import { useMemoryMaintenanceActivity } from "./lib/useMemoryMaintenanceActivity";
 import { MotionActivityProvider, useMotionActivity } from "./motion";
 import {
   fetchSchedulerSnapshot,
@@ -67,6 +72,13 @@ const auditClient = createIpcAuditClient();
 const mcpClient = createIpcMcpRegistryClient();
 const videoSettingsClient = createIpcVideoSettingsClient();
 const askInboxClient = createIpcAskInboxClient();
+// v2.17.0 T060: the Dashboard search reads chat titles and transcripts through
+// the sidecar store; outside Tauri there is no sidecar, so no chat search.
+const chatSearchClient = tauriAvailable() ? createIpcChatExplorerAdapter() : undefined;
+// v2.17.0 T069 (DF-231): the studios render against the saved tier override.
+const diffusionTierSettings = tauriAvailable()
+  ? { call: (method: "settings.get", params: { key: string }) => ipcCall(method, params) }
+  : undefined;
 const chatMemoryHub = createIpcChatMemoryHub();
 
 async function sampleChatVideoFrames(dataUrl: string): Promise<{ frames: string[]; notice?: string }> {
@@ -88,6 +100,7 @@ export function App({ telemetryStream }: AppProps = {}): JSX.Element {
 }
 
 function AppLayout({ telemetryStream }: AppProps): JSX.Element {
+  useMemoryMaintenanceActivity();
   const [stream, setStream] = useState<TelemetryStream | null>(telemetryStream ?? null);
   const [hostVramGB, setHostVramGB] = useState<number | null>(null);
   const [hostGpuVendor, setHostGpuVendor] = useState<string | null>(null);
@@ -98,10 +111,16 @@ function AppLayout({ telemetryStream }: AppProps): JSX.Element {
   // v2.2.3 Phase 1 (1.1): the error boundary is keyed by pathname so a crashed
   // module remounts cleanly when the user switches to another route.
   const location = useLocation();
+  const diffusionTier = useDiffusionTier(hostVramGB, diffusionTierSettings, location.pathname);
   const { isAmbientReceded } = useMotionActivity();
   const ready = useReadyGate();
   // v2.13.0: answer agent image renders with the viewer's own pixel path.
   useImageRenderBridge(tauriAvailable());
+
+  // v2.17.0 T085 (DF-120): favorites were removed; delete any stored ones once.
+  useEffect(() => {
+    clearLegacyFavorites();
+  }, []);
 
   useEffect(() => {
     if (telemetryStream !== undefined) {
@@ -223,7 +242,13 @@ function AppLayout({ telemetryStream }: AppProps): JSX.Element {
             <Route path="/" element={<Navigate to="/chatbot" replace />} />
             <Route
               path="/dashboard"
-              element={<Dashboard telemetryStream={stream} askInboxClient={askInboxClient} />}
+              element={
+                <Dashboard
+                  telemetryStream={stream}
+                  askInboxClient={askInboxClient}
+                  chatClient={chatSearchClient}
+                />
+              }
             />
             <Route
               path="/chatbot"
@@ -236,6 +261,11 @@ function AppLayout({ telemetryStream }: AppProps): JSX.Element {
                   hostVramGB={hostVramGB}
                   activeSchedulerJob={activeSchedulerJob}
                   residencyMemory={residencyMemory}
+                  openChatId={
+                    (location.state as { openChatId?: unknown } | null)?.openChatId as
+                      | string
+                      | undefined
+                  }
                 />
               }
             />
@@ -256,11 +286,16 @@ function AppLayout({ telemetryStream }: AppProps): JSX.Element {
               element={
                 <ImageStudioPage
                   onGetMoreModels={() => navigate(SETTINGS_MODELS_PATH)}
-                  diffusionTier={classifyDiffusionTier(hostVramGB ?? 0)}
+                  diffusionTier={diffusionTier}
                   hostVramFreeGB={hostVramFreeGB}
                   hostVramGB={hostVramGB}
                   activeSchedulerJob={activeSchedulerJob}
                   residencyMemory={residencyMemory}
+                  initialSourceImage={
+                    (location.state as { sourceImage?: unknown } | null)?.sourceImage as
+                      | string
+                      | undefined
+                  }
                 />
               }
             />
@@ -270,11 +305,14 @@ function AppLayout({ telemetryStream }: AppProps): JSX.Element {
                 <VideoLabPage
                   onGetMoreModels={() => navigate(SETTINGS_MODELS_PATH)}
                   vramGB={hostVramGB ?? 0}
-                  diffusionTier={classifyDiffusionTier(hostVramGB ?? 0)}
+                  diffusionTier={diffusionTier}
                   hostVramFreeGB={hostVramFreeGB}
                   activeSchedulerJob={activeSchedulerJob}
                   residencyMemory={residencyMemory}
                   resolveMp4Url={convertFileSrc}
+                  onUseLastFrameAsImage={(sourceImage) =>
+                    navigate("/images", { state: { sourceImage } })
+                  }
                 />
               }
             />
@@ -305,7 +343,8 @@ function AppLayout({ telemetryStream }: AppProps): JSX.Element {
               sidebar bell. Both redirect so old links and shortcuts still land
               somewhere real instead of on an empty screen.
             */}
-            <Route path="/profile" element={<Navigate to="/settings" replace />} />
+            {/* v2.17.0 T085 (DF-90): the profile lives with Preferences (the data export files it there). */}
+            <Route path="/profile" element={<Navigate to="/settings?tab=preferences" replace />} />
             <Route path="/inbox" element={<Navigate to="/settings" replace />} />
             <Route path="/_styleguide" element={<StyleguidePage />} />
           </Routes>

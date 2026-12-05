@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  describeRecolor,
+  describeStyle,
   inpaintPromptFor,
+  nextImageDescription,
   parseReplaceIntent,
-  restylePromptFor,
+  parseStyleIntent,
   usesSegment,
 } from "../../../../core/image/replaceIntent.js";
 
@@ -59,13 +62,54 @@ describe("inpaintPromptFor", () => {
   });
 });
 
-describe("restylePromptFor", () => {
-  it("asks to keep composition and change fur color", () => {
-    const intent = parseReplaceIntent("Make the puppy black");
-    expect(intent?.scope).toBe("image");
-    expect(restylePromptFor(intent!)).toMatch(/Keep the same composition/);
-    expect(restylePromptFor(intent!)).toMatch(/fur and color to black/);
-    expect(usesSegment(intent!)).toBe(false);
+/**
+ * v2.17.0 T114 (DF-317): follow-up edits describe the wanted picture. The
+ * instruction prompt ("Change the puppy's fur and color to black. Do not
+ * generate a different puppy.") returned the same white puppy on SDXL.
+ */
+describe("descriptive follow-up prompts (DF-317)", () => {
+  const WHITE = "A fluffy white puppy sitting on green grass, photo";
+
+  it("swaps the subject's color word and leaves other colors alone", () => {
+    expect(describeRecolor(WHITE, "puppy", "black")).toBe("A fluffy black puppy sitting on green grass, photo");
+    expect(describeRecolor("A white fluffy puppy on green grass", "puppy", "black")).toBe(
+      "A fluffy black puppy on green grass",
+    );
+    expect(describeRecolor("A puppy on green grass", "puppy", "black")).toBe("A black puppy on green grass");
+  });
+
+  it("falls back sensibly without a description, a matching subject, or a hue", () => {
+    expect(describeRecolor(null, "puppy", "black")).toBe("A black puppy");
+    expect(describeRecolor("A cabin by a lake", "puppy", "black")).toBe("A cabin by a lake, with a black puppy");
+    expect(describeRecolor("A cabin by a lake", "cabin", "snowy")).toBe("A cabin by a lake, snowy");
+  });
+
+  it("parses style requests and keeps make-that-color as a color change", () => {
+    expect(parseStyleIntent("Restyle it as a watercolor painting")).toEqual({ style: "a watercolor painting" });
+    expect(parseStyleIntent("make it look like an oil painting.")).toEqual({ style: "an oil painting" });
+    expect(parseStyleIntent("redraw the image in the style of a pencil sketch")).toEqual({ style: "a pencil sketch" });
+    expect(parseStyleIntent("Make that puppy black")).toBeNull();
+    expect(parseStyleIntent("A watercolor painting of a fox")).toBeNull();
+  });
+
+  it("describes a restyle without the words that ask for a photograph", () => {
+    expect(describeStyle(WHITE, "a watercolor painting")).toBe(
+      "A watercolor painting of a fluffy white puppy sitting on green grass",
+    );
+    expect(describeStyle(null, "a watercolor painting")).toBe("A watercolor painting");
+  });
+
+  it("chains edits into the running description", () => {
+    const black = nextImageDescription(WHITE, "Make that puppy black");
+    expect(black).toBe("A fluffy black puppy sitting on green grass, photo");
+    expect(nextImageDescription(black, "Restyle it as a watercolor painting")).toBe(
+      "A watercolor painting of a fluffy black puppy sitting on green grass",
+    );
+    expect(nextImageDescription(WHITE, "replace the puppy with a kitten")).toBe(
+      "A fluffy white kitten sitting on green grass, photo",
+    );
+    expect(nextImageDescription(WHITE, "add a red hat", { fresh: false })).toBe(WHITE);
+    expect(nextImageDescription(WHITE, "A lighthouse in a storm")).toBe("A lighthouse in a storm");
   });
 });
 
@@ -96,9 +140,9 @@ describe("restyle identity (v2.4.4 Phase 3)", () => {
     }
   });
 
-  it("keeps the identity prompt so the model edits rather than reinvents", () => {
-    const prompt = restylePromptFor(parseReplaceIntent("Make the puppy black.")!);
-    expect(prompt).toMatch(/Keep the same composition/);
-    expect(prompt).toMatch(/Do not generate a different puppy/);
+  it("describes the same subject in the new color so the model edits rather than reinvents", () => {
+    // v2.17.0 DF-317: a description of the same picture replaced the
+    // instruction prompt, which SDXL's text encoders do not follow.
+    expect(nextImageDescription("A tan puppy on a rug", "Make the puppy black.")).toBe("A black puppy on a rug");
   });
 });

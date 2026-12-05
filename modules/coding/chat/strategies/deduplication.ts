@@ -1,5 +1,5 @@
 import type { Message } from "../types.js";
-import { parseToolCalls } from "../../../../src/tools/Gemma4ToolFormat.js";
+import { parseToolCalls } from "../../tools/Gemma4ToolFormat.js";
 
 /**
  * v0.7.0 Phase 3 sub-task 3.1 -- Deduplication compaction strategy (C13).

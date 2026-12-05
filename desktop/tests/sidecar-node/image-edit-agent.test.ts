@@ -18,7 +18,7 @@ import { createJsonCliRoute } from "../../sidecar/src/controlSurface/jsonCliRout
 import { LoopbackHttpServer } from "../../sidecar/src/controlSurface/loopbackServer";
 import { persistGeneratedPng } from "../../sidecar/src/studio/generatedImages.js";
 import { AGENT_GRANT_TTL_MS, createImageEditOps, imageEditFailure, type AgentAccess } from "../../sidecar/src/studio/imageEditRuntime.js";
-import { ImageRenderBridge, isWellFormedPng } from "../../sidecar/src/studio/imageRenderBridge.js";
+import { ImageRenderBridge, isWellFormedPng, renderBinding } from "../../sidecar/src/studio/imageRenderBridge.js";
 import type { TrustedApprovalPreparation } from "../../../modules/coding/autonomy/AskInbox.js";
 
 const PNG_B64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGP4DwQACfsD/fteaysAAAAASUVORK5CYII=";
@@ -68,14 +68,17 @@ function fixture(options: { deadlineMs?: number; now?: () => number; aliasedExpo
     mkdirSync(physicalParent);
     exportParent = join(root, "temp-parent-alias");
     // Both link and target belong to this fixture; cleanup never follows it
-    // outside the temporary workspace. The export folder itself is not a link.
+    // outside the temporary workspace. The link sits ABOVE the trust root
+    // (like an OS or profile redirection), so it is allowed but pinned.
     symlinkSync(physicalParent, exportParent, process.platform === "win32" ? "junction" : "dir");
   }
-  const exportsRoot = join(exportParent, "exports");
+  // Plays the Nexus home: levels from here down to the exports folder must be real folders.
+  const home = join(exportParent, "home");
+  const exportsRoot = join(home, "generations", "exports");
   const ops = createImageEditOps(store, {
-    mediaRoot: media, exportsRoot, askInbox, renderBridge: bridge, ...(options.now ? { now: options.now } : {}),
+    mediaRoot: media, exportsRoot, exportsTrustRoot: home, askInbox, renderBridge: bridge, ...(options.now ? { now: options.now } : {}),
   });
-  return { root, media, saved, store, session, turn, askInbox, bridge, exportsRoot, ops };
+  return { root, media, saved, store, session, turn, askInbox, bridge, home, exportParent, exportsRoot, ops };
 }
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -89,14 +92,14 @@ async function grantFor(f: ReturnType<typeof fixture>, callerId = "agent-a", run
   return { callerId, runId, grantId: status.grantId! };
 }
 
-/** Plays the desktop renderer: claims each request and answers with `answer`. */
+/** Plays the desktop renderer: claims each request and answers with `answer`, echoing its token and binding. */
 function renderer(bridge: ImageRenderBridge, answer: (request: { width: number; height: number; png: string }) => object) {
-  const seen: { sourceSha256: string; revision: number }[] = [];
+  const seen: { sourceSha256: string; revision: number; purpose: string }[] = [];
   const timer = setInterval(() => {
     const request = bridge.claim();
     if (!request) return;
-    seen.push({ sourceSha256: request.sourceSha256, revision: request.revision });
-    bridge.complete({ requestId: request.requestId, ...answer(request) } as never);
+    seen.push({ sourceSha256: request.sourceSha256, revision: request.revision, purpose: request.purpose });
+    bridge.complete({ requestId: request.requestId, claimToken: request.claimToken, binding: request.binding, ...answer(request) } as never);
   }, 5);
   return { seen, stop: () => clearInterval(timer) };
 }
@@ -182,7 +185,7 @@ describe("agent access hardening (Phase 7 adversarial pass)", () => {
     const first = f.ops.render(a, { mode: "preview", expectedRevision: 0 });
     await expect(f.ops.render(a, { mode: "preview", expectedRevision: 0 })).rejects.toThrow(/^RENDERER_UNAVAILABLE: A render for this grant/);
     const request = f.bridge.claim()!;
-    f.bridge.complete({ requestId: request.requestId, ok: true, png: PNG_B64 });
+    f.bridge.complete({ requestId: request.requestId, claimToken: request.claimToken, binding: request.binding, ok: true, png: PNG_B64 });
     await expect(first).resolves.toMatchObject({ revision: 0 });
   });
 
@@ -232,7 +235,7 @@ describe("agent render and export", () => {
     try {
       const preview = await f.ops.render(a, { mode: "preview", expectedRevision: 1 });
       expect(preview).toMatchObject({ revision: 1, png: PNG_B64, bytes: Buffer.from(PNG_B64, "base64").length });
-      expect(r.seen[0]).toEqual({ sourceSha256: f.saved.outputHash, revision: 1 });
+      expect(r.seen[0]).toEqual({ sourceSha256: f.saved.outputHash, revision: 1, purpose: "preview" });
       expect(readdirSync(f.root)).not.toContain("exports-written");
 
       const exported = await f.ops.render(a, { mode: "export", expectedRevision: 1 });
@@ -312,10 +315,125 @@ describe("agent render and export", () => {
     } finally {
       r.stop();
     }
-    expect(f.bridge.complete({ requestId: "00000000-0000-4000-8000-000000000000", ok: true, png: PNG_B64 })).toEqual({ accepted: false });
+    expect(f.bridge.complete({ requestId: randomUUID(), claimToken: randomUUID(), binding: "0".repeat(64), ok: true, png: PNG_B64 }))
+      .toEqual({ accepted: false });
     const closing = f.ops.render(a, { mode: "preview", expectedRevision: 0 });
     f.bridge.close();
     await expect(closing).rejects.toThrow(/^RENDERER_UNAVAILABLE: /);
+  });
+});
+
+describe("v2.17.0 T078 image access policy (WN-15)", () => {
+  const LINK = process.platform === "win32" ? "junction" : "dir";
+
+  it("answers a request for a missing or text-only turn exactly like a real image until a human decides", async () => {
+    const f = fixture();
+    const textTurn = f.store.appendTurn({ sessionId: f.session.id, role: "assistant", content: "words only" });
+    const probes = [
+      { callerId: "probe", runId: "real", sessionId: f.session.id, turnId: f.turn.id },
+      { callerId: "probe", runId: "no-turn", sessionId: f.session.id, turnId: randomUUID() },
+      { callerId: "probe", runId: "no-session", sessionId: randomUUID(), turnId: f.turn.id },
+      { callerId: "probe", runId: "text", sessionId: f.session.id, turnId: textTurn.id },
+    ];
+    const answers = probes.map((probe) => f.ops.requestAccess(probe));
+    for (const [i, answer] of answers.entries()) {
+      expect(Object.keys(answer).sort()).toEqual(["requestId", "state"]);
+      expect(answer.state).toBe("pending");
+      expect(f.ops.requestAccess(probes[i]!).requestId).toBe(answer.requestId);
+      expect(f.ops.accessStatus({ requestId: answer.requestId, callerId: "probe", runId: probes[i]!.runId })).toEqual({ state: "pending" });
+    }
+    // Missing images count against the same per-caller cap, so the cap reveals nothing either.
+    expect(() => f.ops.requestAccess({ callerId: "probe", runId: "fifth", sessionId: randomUUID(), turnId: randomUUID() }))
+      .toThrow(/^APPROVAL_UNAVAILABLE: /);
+    // Only the human is told that nothing matches.
+    const details = f.askInbox.asks.map((ask) => (ask.input as { detail?: string }).detail ?? "");
+    expect(details[0]).toContain(`source sha256 ${f.saved.outputHash}`);
+    for (const detail of details.slice(1)) expect(detail).toMatch(/No Image Studio image matches .* approving grants nothing/);
+    // Approving a request that matched nothing grants nothing.
+    f.askInbox.asks[1]!.decide("approved");
+    f.askInbox.asks[0]!.decide("approved");
+    await flush();
+    expect(f.ops.accessStatus({ requestId: answers[1]!.requestId, callerId: "probe", runId: "no-turn" })).toEqual({ state: "denied" });
+    expect(f.ops.accessStatus({ requestId: answers[0]!.requestId, callerId: "probe", runId: "real" }).state).toBe("approved");
+  });
+
+  it("refuses a link on an exports ancestor at or below the Nexus home at first use and writes nothing through it", async () => {
+    const f = fixture();
+    const a = await grantFor(f);
+    const elsewhere = join(f.root, "elsewhere");
+    mkdirSync(join(elsewhere, "exports"), { recursive: true });
+    mkdirSync(f.home);
+    symlinkSync(elsewhere, join(f.home, "generations"), LINK);
+    const r = renderer(f.bridge, () => ({ ok: true, png: PNG_B64 }));
+    try {
+      await expect(f.ops.render(a, { mode: "export", expectedRevision: 0 })).rejects.toThrow(/^EXPORT_UNSAFE: A folder on the path/);
+    } finally {
+      r.stop();
+    }
+    expect(readdirSync(join(elsewhere, "exports"))).toEqual([]);
+  });
+
+  it("refuses an owned ancestor swapped for a link after first use", async () => {
+    const f = fixture();
+    const a = await grantFor(f);
+    const r = renderer(f.bridge, () => ({ ok: true, png: PNG_B64 }));
+    try {
+      await f.ops.render(a, { mode: "export", expectedRevision: 0 });
+      // Same contents, now reached through a link: the realpath and the lstat walk both refuse it.
+      const moved = join(f.root, "generations-moved");
+      renameSync(join(f.home, "generations"), moved);
+      symlinkSync(moved, join(f.home, "generations"), LINK);
+      f.ops.apply(a, { action: ADJUST, expectedRevision: 0, idempotencyKey: "k1" });
+      await expect(f.ops.render(a, { mode: "export", expectedRevision: 1 })).rejects.toThrow(/^EXPORT_UNSAFE: /);
+      expect(readdirSync(join(moved, "exports"))).toHaveLength(1);
+    } finally {
+      r.stop();
+    }
+  });
+
+  it("pins a link above the Nexus home and refuses it after it is re-pointed", async () => {
+    const f = fixture({ aliasedExportParent: true });
+    const a = await grantFor(f);
+    const r = renderer(f.bridge, () => ({ ok: true, png: PNG_B64 }));
+    try {
+      await f.ops.render(a, { mode: "export", expectedRevision: 0 });
+      const other = join(f.root, "other-parent");
+      mkdirSync(join(other, "home", "generations", "exports"), { recursive: true });
+      // Move the link itself (never its target), then point a new one elsewhere.
+      renameSync(f.exportParent, join(f.root, "old-alias"));
+      symlinkSync(other, f.exportParent, LINK);
+      f.ops.apply(a, { action: ADJUST, expectedRevision: 0, idempotencyKey: "k1" });
+      await expect(f.ops.render(a, { mode: "export", expectedRevision: 1 })).rejects.toThrow(/^EXPORT_UNSAFE: /);
+      expect(readdirSync(join(other, "home", "generations", "exports"))).toEqual([]);
+    } finally {
+      r.stop();
+    }
+  });
+
+  it("binds a render answer to the claimant's token and to the exact request and purpose", async () => {
+    const bridge = new ImageRenderBridge(2000);
+    const input = {
+      purpose: "preview" as const, revision: 3, sourceSha256: "a".repeat(64), width: 1, height: 1,
+      adjustments: { brightness: 120, contrast: 100, saturation: 100, sharpness: 0 }, marks: [], png: PNG_B64,
+    };
+    const preview = bridge.render(input);
+    const exported = bridge.render({ ...input, purpose: "export" });
+    const p = bridge.claim()!;
+    const e = bridge.claim()!;
+    expect([p.purpose, e.purpose]).toEqual(["preview", "export"]);
+    expect(p.binding).toBe(renderBinding({ ...input, requestId: p.requestId }));
+    expect(p.binding).not.toBe(e.binding);
+    expect(p.claimToken).not.toBe(e.claimToken);
+    // Without the claimant's token nothing changes: no answer and no failure.
+    expect(bridge.complete({ requestId: e.requestId, claimToken: p.claimToken, binding: e.binding, ok: true, png: PNG_B64 })).toEqual({ accepted: false });
+    expect(bridge.complete({ requestId: e.requestId, claimToken: randomUUID(), binding: e.binding, ok: false, message: "forged" })).toEqual({ accepted: false });
+    // The claimant answering with another request's binding fails that request.
+    expect(bridge.complete({ requestId: p.requestId, claimToken: p.claimToken, binding: e.binding, ok: true, png: PNG_B64 })).toEqual({ accepted: false });
+    await expect(preview).rejects.toMatchObject({ code: "RENDER_FAILED", message: "The renderer answered a different render request." });
+    // The real answer still completes the export after the forged ones.
+    expect(bridge.complete({ requestId: e.requestId, claimToken: e.claimToken, binding: e.binding, ok: true, png: PNG_B64 })).toEqual({ accepted: true });
+    await expect(exported).resolves.toEqual(Buffer.from(PNG_B64, "base64"));
+    expect(bridge.complete({ requestId: e.requestId, claimToken: e.claimToken, binding: e.binding, ok: true, png: PNG_B64 })).toEqual({ accepted: false });
   });
 });
 
@@ -352,10 +470,14 @@ describe("/nexus/image-edit routes", () => {
     expect(missing.status).toBe(400);
     expect(await missing.json()).toMatchObject({ error: { code: "schema" } });
 
+    // T078: a turn with no image answers exactly like one with an image.
+    const probe = await post("access", { callerId: "agent-a", runId: "probe", sessionId: f.session.id, turnId: randomUUID() });
+    expect(probe.status).toBe(202);
+    expect(await probe.json()).toMatchObject({ state: "pending" });
     const requested = await post("access", { callerId: "agent-a", runId: "run-1", sessionId: f.session.id, turnId: f.turn.id });
     expect(requested.status).toBe(202);
     const { requestId } = (await requested.json()) as { requestId: string };
-    f.askInbox.asks[0]!.decide("approved");
+    f.askInbox.asks.at(-1)!.decide("approved");
     await flush();
     const status = (await (await post("access/status", { requestId, callerId: "agent-a", runId: "run-1" })).json()) as { grantId: string };
     const grant = { callerId: "agent-a", runId: "run-1", grantId: status.grantId };

@@ -210,7 +210,8 @@ describe("Phase 9 -- opt-in memory consolidation (integration)", () => {
       ),
     );
     const compressor = new FileCompressor({
-      embedder: new FixtureEmbedder(new Map()),
+      // Controlled numeric vectors qualify storage, not a neural model.
+      embedder: { dim: 8, backend: "configured", embed: async () => buildVec(1, 0), embedBatch: async texts => texts.map(() => buildVec(1, 0)) },
       writer,
       graph,
       ollama,

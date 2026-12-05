@@ -8,7 +8,7 @@ import {
   renderProposedSkill,
   type WorkflowProposal,
 } from "../../../modules/coding/skills/WorkflowDetector.js";
-import type { EpisodicEntry } from "../../../src/storage/MemoryLayers.types.js";
+import type { EpisodicEntry } from "../../../modules/coding/storage/MemoryLayers.types.js";
 
 function makeEvent(
   sessionId: string,

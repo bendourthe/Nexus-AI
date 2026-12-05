@@ -26,9 +26,9 @@
 // injected seam (the same discipline the Phase 1 runner used for AgentDriver).
 // ---------------------------------------------------------------------------
 
-import { BudgetMiddleware } from "../../../src/tools/BudgetMiddleware.js";
+import { BudgetMiddleware } from "../tools/BudgetMiddleware.js";
 import { redactSecrets } from "../../../core/observability/redactSecrets.js";
-import type { ToolCall } from "../../../src/tools/types.js";
+import type { ToolCall } from "../tools/types.js";
 import { classifyAction } from "../guardrails/ActionClassifier.js";
 import { assertNoTestSplit } from "../evaluation/goldenSplit.js";
 import { evaluateValidationGate } from "../evaluation/validationGate.js";

@@ -28,6 +28,9 @@ concurrency:
   group: installer-build-macos-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   build-macos-installer:
     name: Build manual macOS installer rehearsal

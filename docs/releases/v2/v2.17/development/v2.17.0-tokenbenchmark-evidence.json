@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-27T06:40:00+00:00",
+  "task": "T106",
+  "requirements": ["DF-258", "DF-259", "DF-244"],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "unchanged",
+      "change": "None. tests/integration/coding-pillar/phase-7-token-usage.test.ts stays the deterministic synthesis (byte proxy), which is a control only and is not claimed as replay evidence. scripts/migrate-dense-index-to-pruned.mjs stays a .mjs wrapper over core/memory/migrateDenseToPruned.ts."
+    },
+    "qualification": {
+      "DF-258": {
+        "state": "HOLD (NOT PROVEN)",
+        "predicates": "1 and 2 not executed; 3 preserved.",
+        "reason": "The pre-adoption arm has no headless agent to replay. The last release before v1.2.0 Phase 1 (d97a6438, 2026-05-27) is tag v0.43.0 at c81e2e69 (2026-05-26). Its bin/nexus.mjs dispatches only memory (audit, export, import, decay, compress), skills (sync, list, install, remove) and check; its agent loop ran only inside the VS Code extension host, and src/evaluation/GoldenTaskSuite.ts defines task data, not a live runner. A comparable replay would need either a live VS Code extension-host driver for the 0.43.0 extension or a new harness that recreates the old tool set on current source; the second is not the original pre-adoption worktree, so it would not satisfy predicate 1.",
+        "prerequisite": "A preregistered harness that drives the v0.43.0 extension agent loop headlessly (or in a scripted extension host) and the current HeadlessAgentDriver on the same model, sampler, task (find callers, run tests, inspect failure, fix, rerun), tool budget and host, recording runtime-reported prompt and completion tokens and tool calls per arm.",
+        "control": "The deterministic synthesis remains a control: -93.76% bytes, -45.45% tool calls (archived v1.2 benchmark), byte proxy only."
+      },
+      "DF-259": {
+        "state": "closed-by-owner",
+        "ownerDecision": "2026-11-27: close. The two v1.2 benchmark reports live under docs/archive/v1/v1.2/benchmarks/; the plan's v1.1.0 path was a documentation typo and no reader is misled."
+      },
+      "DF-244": {
+        "state": "closed-by-owner",
+        "ownerDecision": "2026-11-27: close. The .mjs wrapper importing compiled out/ follows the scripts/ convention; the original scripts-to-TypeScript trigger has not occurred, so the working wrapper is not rewritten."
+      }
+    }
+  }
+}

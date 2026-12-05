@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-12T16:55:16.007663Z",
+  "task": "T038",
+  "requirements": [
+    "DF-239",
+    "DF-242",
+    "DF-253"
+  ],
+  "supportTier": "internal-compatible",
+  "localConstruction": "PASS for the scoped production contract: one shared extractor boundary for full scans, incremental scans and AST chunks; extractor identity and fallback reason are explicit; incoming cross-file edges survive full and incremental re-index; a missing scan root is refused before any write.",
+  "source": {
+    "branch": "codex/v217-local-agent-completion",
+    "baseHead": "bb6b660bf71cf04d8eacf33b506d9a5d5c9ce18f",
+    "uncommitted": true,
+    "files": {
+      "core/codegraph/scanner/RepoScanner.ts": "7decd8e043a40679317601c7f43e8c73a27e20dc18ab17bce18f6c32b7edce40",
+      "core/codegraph/scanner/WatchedRepoScanner.ts": "dfce595de37a5736e05c52e9d666fa31e618a3a36493a7ee76a2b876964ac2c4",
+      "core/codegraph/scanner/extractionTypes.ts": "4bbafec8d9a1c6f4a7cfdffb4ce4920cf64033def8c1f0eccb84aea458dd54cb",
+      "core/codegraph/store/SqliteGraphStore.ts": "a8adb765b52bbfcd1c933bf51e7ccb9642e2529cf0e37c438f07ac16307ba35b",
+      "core/codegraph/types.ts": "11c6fc0339750389a1b10b9c4054b846b5c4351abe06f6ebfe2530a5e4f58fff",
+      "core/memory/chunkers/AstChunker.ts": "ab914de5e3ad520a53f1c66f6eddb9ccd144f51c86aa89fd9468a28c94384d8d",
+      "tests/unit/core/codegraph/parserQualification.test.ts": "56a8cb53b982b81fcf10f35f1528ca651079b6dde9481b761e7ea5351d97fa0d",
+      "tests/unit/core/codegraph/parserFallback.test.ts": "e16e6cbde72c30a368f2cfa52b89c6b3f0d4e690b596dbdf2847dcfde7c557f4",
+      "tests/unit/core/codegraph/SqliteGraphStore.upsertId.test.ts": "2ec01512cd830228df4600af6c356d118e23d3e139f3c0ec334b2431c3eae4fe"
+    }
+  },
+  "inspectionFindings": [
+    "The WASM Tree-sitter extractor already existed and RepoScanner.extractSymbols already preferred it; no new extractor was added.",
+    "Defect fixed: SqliteGraphStore.upsertFile returned better-sqlite3 lastInsertRowid on the ON CONFLICT update path, which is not reset there, so a re-indexed file's symbols were deleted and written under another row id (observed: re-upsert of b.ts returned 1 while its row id was 2).",
+    "Defect fixed: re-indexing a file replaced its symbols and the callee cascade dropped edges other files had into it; the full scan skipped those unchanged callers and the incremental scanner never wrote any edges.",
+    "Defect fixed: scan() on a missing root walked zero files and the final prune deleted every graph row.",
+    "Defect fixed: the Tree-sitter-to-regex fallback was silent; results and chunks could not tell parser output from fallback output."
+  ],
+  "implementation": [
+    "extractSymbols returns extractor 'tree-sitter' or 'regex' plus fallbackReason 'grammar-unavailable' or 'parse-error'.",
+    "ScanReport and WatchedReindexSummary report per-extractor file counts; the watcher summary reports edgesUpserted.",
+    "resolveCallEdges and loadDependentEdgeFiles are shared by RepoScanner and WatchedRepoScanner; callers with edges into a re-indexed file (SqliteGraphStore.incomingCallerFilePaths) are re-extracted and re-resolved using their existing symbol rows (listSymbolsForFile).",
+    "assertScanRoot throws 'codegraph-scan-root-missing: <path> ... the graph was not changed' before any read or write.",
+    "SqliteGraphStore.upsertFile uses INSERT ... ON CONFLICT DO UPDATE ... RETURNING id.",
+    "AstChunker chunks carry extractor: 'tree-sitter' or 'regex' for symbol chunks and null for size chunks."
+  ],
+  "tests": {
+    "focused": "npx vitest run tests/unit/core/codegraph tests/unit/codegraph tests/unit/core/memory tests/integration/codegraph tests/integration/coding-pillar tests/integration/memory-tier -> 49 files, 414 tests passed",
+    "newCoverage": [
+      "Python decorated multi-line method and class envelope; Rust multi-line fn in a generic impl; Go receiver method with multi-line parameters; TypeScript getter, property arrow and computed member inside a class envelope; all report extractor tree-sitter.",
+      "Cross-file edges identical for forward and reverse walk order.",
+      "Full rescan with only the callee file changed keeps the caller's edge.",
+      "Incremental re-index uses the shared extractor, writes edges, keeps incoming edges and equals a fresh full scan symbol for symbol.",
+      "Missing root refused with the graph unchanged.",
+      "Python AST chunk names tree-sitter and keeps the class as the envelope; Markdown uses size chunks with extractor null.",
+      "HybridRetriever.ingestFile with a real .nexusignore indexes src/keep.ts (tree-sitter chunk) and returns no chunks for generated/skip.ts.",
+      "Without initTreeSitter the boundary reports regex with fallbackReason grammar-unavailable and chunks say regex.",
+      "upsertFile returns the existing row id on the update path."
+    ],
+    "redControls": "Before the store fix, the two edge-preservation tests failed (edges [] after a rescan; 0 edges from the incremental pass); they pass after it."
+  },
+  "processSmoke": {
+    "observed": "desktop build:sidecar bundled 4 grammars + runtime wasm into dist/wasm; dist/main.js (sha256 3d78ff40445d6489638d6ebe1fb41cfddba5ad8c36df2b2de4afd6671fd9b3ae) started under %LOCALAPPDATA%/Nexus/runtime/node/node.exe v22.11.0 in a temporary home and printed '[nexus-sidecar] tree-sitter codegraph scanner: ready' after 614 ms, then '[nexus-sidecar] ready'.",
+    "nativeBuild": "No native addon or node-gyp step is involved: the runtime and grammars are WASM files copied by the bundle step."
+  },
+  "limitations": [
+    "Only plain-identifier calls become edges in every language; member or selector calls such as obj.method(), self.run() and s.flush() are not captured by either extractor.",
+    "No production workspace source-ingest pathway calls HybridRetriever.ingestFile yet; the canonical ingest API was exercised directly with real indexes and a real ignore file. DF-242 predicate 5 stays OPEN for the production pathway.",
+    "An unchanged file whose previously unresolved call becomes uniquely resolvable after another file changes is only re-resolved on its own next change."
+  ],
+  "checks": {
+    "rootTypecheck": "npx tsc -b exit 0"
+  },
+  "qualification": {
+    "requirements": [
+      "DF-239",
+      "DF-242",
+      "DF-253"
+    ],
+    "state": "OPEN",
+    "implementationOwner": "T038",
+    "qualificationOwner": "not designated in the task contract; installed-product acceptance remains OPEN",
+    "installedV217Observed": false
+  }
+}

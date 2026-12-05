@@ -1,0 +1,1435 @@
+{
+  "schemaVersion": 1,
+  "model": "hf.co/LiquidAI/LFM2.5-24B-A2B-GGUF:QAD-Q4_0",
+  "mode": "live",
+  "options": {
+    "temperature": 0.1,
+    "top_k": 50,
+    "repeat_penalty": 1.05,
+    "num_ctx": 32768
+  },
+  "toolFormat": "lfm-pythonic",
+  "passed": 13,
+  "total": 28,
+  "tasks": [
+    {
+      "id": "agent-friendly-dry-run-then-execute-03",
+      "firstToolCallMs": 15274,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 15072,
+          "firstChunkMs": 13009
+        },
+        {
+          "turnMs": 1003,
+          "firstChunkMs": 189
+        },
+        {
+          "turnMs": 869,
+          "firstChunkMs": 174
+        },
+        {
+          "turnMs": 407,
+          "firstChunkMs": 181
+        },
+        {
+          "turnMs": 1362,
+          "firstChunkMs": 172
+        },
+        {
+          "turnMs": 515,
+          "firstChunkMs": 231
+        }
+      ],
+      "passed": true,
+      "failures": [],
+      "taskMs": 20307,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 14355844299,
+        "peakVramBytes": 14355844299,
+        "peakRamBytes": 0,
+        "offloaded": false,
+        "samples": 9
+      }
+    },
+    {
+      "id": "agent-friendly-truncation-recovery-grep-02",
+      "firstToolCallMs": 2159,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 2082,
+          "firstChunkMs": 258
+        },
+        {
+          "turnMs": 6717,
+          "firstChunkMs": 2199
+        },
+        {
+          "turnMs": 4909,
+          "firstChunkMs": 2311
+        },
+        {
+          "turnMs": 4549,
+          "firstChunkMs": 2495
+        },
+        {
+          "turnMs": 11161,
+          "firstChunkMs": 2592
+        }
+      ],
+      "passed": false,
+      "failures": [
+        "agent: The model reached the reply limit of 1024 tokens before finishing, so this incomplete reply and any tool calls in it were not accepted. Raise the reply-token limit (reasoning models spend part of it thinking) or use a shorter task, then retry."
+      ],
+      "taskMs": 29971,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 14355844299,
+        "peakVramBytes": 14355844299,
+        "peakRamBytes": 0,
+        "offloaded": false,
+        "samples": 30
+      }
+    },
+    {
+      "id": "agent-friendly-truncation-recovery-read-01",
+      "firstToolCallMs": 2589,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 2509,
+          "firstChunkMs": 370
+        },
+        {
+          "turnMs": 1438,
+          "firstChunkMs": 179
+        },
+        {
+          "turnMs": 18730,
+          "firstChunkMs": 8902
+        }
+      ],
+      "passed": false,
+      "failures": [
+        "agent: The model reached the reply limit of 1024 tokens before finishing, so this incomplete reply and any tool calls in it were not accepted. Raise the reply-token limit (reasoning models spend part of it thinking) or use a shorter task, then retry.",
+        "large.ts contains the targeted function the agent must locate (output_contains node -e \"const fs=require('fs');const m=fs.readFileSync('large.ts','utf8').match(/featureFlag1300[\\s\\S]*?return [^;]+;/);process.stdout.write(m?m[0].slice(0,80):'no-match')\"): command exit=0"
+      ],
+      "taskMs": 23064,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 14355844299,
+        "peakVramBytes": 14355844299,
+        "peakRamBytes": 0,
+        "offloaded": false,
+        "samples": 23
+      }
+    },
+    {
+      "id": "bugfix-async-await-03",
+      "firstToolCallMs": 871,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 788,
+          "firstChunkMs": 413
+        },
+        {
+          "turnMs": 8353,
+          "firstChunkMs": 177
+        }
+      ],
+      "passed": false,
+      "failures": [
+        "agent: The model reached the reply limit of 1024 tokens before finishing, so this incomplete reply and any tool calls in it were not accepted. Raise the reply-token limit (reasoning models spend part of it thinking) or use a shorter task, then retry."
+      ],
+      "taskMs": 9301,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 14355844299,
+        "peakVramBytes": 14355844299,
+        "peakRamBytes": 0,
+        "offloaded": false,
+        "samples": 10
+      }
+    },
+    {
+      "id": "bugfix-import-path-04",
+      "firstToolCallMs": 1190,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 1108,
+          "firstChunkMs": 242
+        },
+        {
+          "turnMs": 331,
+          "firstChunkMs": 169
+        },
+        {
+          "turnMs": 686,
+          "firstChunkMs": 160
+        },
+        {
+          "turnMs": 1391,
+          "firstChunkMs": 188
+        },
+        {
+          "turnMs": 3220,
+          "firstChunkMs": 193
+        },
+        {
+          "turnMs": 641,
+          "firstChunkMs": 202
+        },
+        {
+          "turnMs": 554,
+          "firstChunkMs": 191
+        },
+        {
+          "turnMs": 406,
+          "firstChunkMs": 207
+        },
+        {
+          "turnMs": 715,
+          "firstChunkMs": 213
+        },
+        {
+          "turnMs": 1037,
+          "firstChunkMs": 418
+        }
+      ],
+      "passed": false,
+      "failures": [
+        "no stray parent-directory imports remain (output_contains grep -c \"../\" src/main.ts || true): command exit=0"
+      ],
+      "taskMs": 13796,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 14355844299,
+        "peakVramBytes": 14355844299,
+        "peakRamBytes": 0,
+        "offloaded": false,
+        "samples": 14
+      }
+    },
+    {
+      "id": "bugfix-null-check-02",
+      "firstToolCallMs": 667,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 581,
+          "firstChunkMs": 242
+        },
+        {
+          "turnMs": 3027,
+          "firstChunkMs": 175
+        },
+        {
+          "turnMs": 2136,
+          "firstChunkMs": 197
+        },
+        {
+          "turnMs": 4219,
+          "firstChunkMs": 180
+        },
+        {
+          "turnMs": 428,
+          "firstChunkMs": 194
+        },
+        {
+          "turnMs": 1869,
+          "firstChunkMs": 183
+        },
+        {
+          "turnMs": 1434,
+          "firstChunkMs": 234
+        },
+        {
+          "turnMs": 725,
+          "firstChunkMs": 193
+        },
+        {
+          "turnMs": 1227,
+          "firstChunkMs": 245
+        },
+        {
+          "turnMs": 1801,
+          "firstChunkMs": 215
+        }
+      ],
+      "passed": true,
+      "failures": [],
+      "taskMs": 18643,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 14355844299,
+        "peakVramBytes": 14355844299,
+        "peakRamBytes": 0,
+        "offloaded": false,
+        "samples": 19
+      }
+    },
+    {
+      "id": "bugfix-off-by-one-01",
+      "firstToolCallMs": 822,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 754,
+          "firstChunkMs": 239
+        },
+        {
+          "turnMs": 840,
+          "firstChunkMs": 187
+        },
+        {
+          "turnMs": 678,
+          "firstChunkMs": 202
+        },
+        {
+          "turnMs": 632,
+          "firstChunkMs": 192
+        },
+        {
+          "turnMs": 523,
+          "firstChunkMs": 201
+        },
+        {
+          "turnMs": 757,
+          "firstChunkMs": 416
+        },
+        {
+          "turnMs": 1053,
+          "firstChunkMs": 202
+        }
+      ],
+      "passed": true,
+      "failures": [],
+      "taskMs": 8449,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 14355844299,
+        "peakVramBytes": 14355844299,
+        "peakRamBytes": 0,
+        "offloaded": false,
+        "samples": 9
+      }
+    },
+    {
+      "id": "bugfix-race-condition-05",
+      "firstToolCallMs": 1026,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 944,
+          "firstChunkMs": 244
+        },
+        {
+          "turnMs": 8191,
+          "firstChunkMs": 210
+        }
+      ],
+      "passed": false,
+      "failures": [
+        "agent: [\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"message\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  },\n  {\n    \"expected\": \"boolean\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"done\"\n    ],\n    \"message\": \"Invalid input: expected boolean, received undefined\"\n  }\n]"
+      ],
+      "taskMs": 9300,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 14355844299,
+        "peakVramBytes": 14355844299,
+        "peakRamBytes": 0,
+        "offloaded": false,
+        "samples": 10
+      }
+    },
+    {
+      "id": "memory-hygiene-missed-fact-01",
+      "firstToolCallMs": 4112,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 4042,
+          "firstChunkMs": 257
+        },
+        {
+          "turnMs": 495,
+          "firstChunkMs": 206
+        },
+        {
+          "turnMs": 5354,
+          "firstChunkMs": 253
+        },
+        {
+          "turnMs": 1150,
+          "firstChunkMs": 241
+        },
+        {
+          "turnMs": 749,
+          "firstChunkMs": 425
+        },
+        {
+          "turnMs": 5879,
+          "firstChunkMs": 672
+        }
+      ],
+      "passed": true,
+      "failures": [],
+      "taskMs": 31280,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 14355844299,
+        "peakVramBytes": 14355844299,
+        "peakRamBytes": 0,
+        "offloaded": false,
+        "samples": 31
+      }
+    },
+    {
+      "id": "multi-file-add-import-02",
+      "firstToolCallMs": 1068,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 980,
+          "firstChunkMs": 271
+        },
+        {
+          "turnMs": 566,
+          "firstChunkMs": 180
+        },
+        {
+          "turnMs": 1168,
+          "firstChunkMs": 204
+        },
+        {
+          "turnMs": 2461,
+          "firstChunkMs": 192
+        },
+        {
+          "turnMs": 2388,
+          "firstChunkMs": 217
+        },
+        {
+          "turnMs": 1175,
+          "firstChunkMs": 207
+        },
+        {
+          "turnMs": 719,
+          "firstChunkMs": 220
+        },
+        {
+          "turnMs": 485,
+          "firstChunkMs": 210
+        },
+        {
+          "turnMs": 1832,
+          "firstChunkMs": 392
+        }
+      ],
+      "passed": true,
+      "failures": [],
+      "taskMs": 15238,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 14355844299,
+        "peakVramBytes": 14355844299,
+        "peakRamBytes": 0,
+        "offloaded": false,
+        "samples": 16
+      }
+    },
+    {
+      "id": "multi-file-api-endpoint-04",
+      "firstToolCallMs": 1087,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 1012,
+          "firstChunkMs": 255
+        },
+        {
+          "turnMs": 365,
+          "firstChunkMs": 183
+        },
+        {
+          "turnMs": 351,
+          "firstChunkMs": 162
+        },
+        {
+          "turnMs": 403,
+          "firstChunkMs": 217
+        },
+        {
+          "turnMs": 389,
+          "firstChunkMs": 164
+        },
+        {
+          "turnMs": 924,
+          "firstChunkMs": 218
+        },
+        {
+          "turnMs": 1886,
+          "firstChunkMs": 235
+        },
+        {
+          "turnMs": 2575,
+          "firstChunkMs": 208
+        },
+        {
+          "turnMs": 3679,
+          "firstChunkMs": 259
+        },
+        {
+          "turnMs": 2742,
+          "firstChunkMs": 228
+        },
+        {
+          "turnMs": 4325,
+          "firstChunkMs": 268
+        },
+        {
+          "turnMs": 4787,
+          "firstChunkMs": 231
+        },
+        {
+          "turnMs": 538,
+          "firstChunkMs": 233
+        },
+        {
+          "turnMs": 2451,
+          "firstChunkMs": 494
+        }
+      ],
+      "passed": true,
+      "failures": [],
+      "taskMs": 30232,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 14355844299,
+        "peakVramBytes": 14355844299,
+        "peakRamBytes": 0,
+        "offloaded": false,
+        "samples": 31
+      }
+    },
+    {
+      "id": "multi-file-config-update-03",
+      "firstToolCallMs": 1068,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 988,
+          "firstChunkMs": 275
+        },
+        {
+          "turnMs": 680,
+          "firstChunkMs": 175
+        },
+        {
+          "turnMs": 351,
+          "firstChunkMs": 184
+        },
+        {
+          "turnMs": 370,
+          "firstChunkMs": 184
+        },
+        {
+          "turnMs": 517,
+          "firstChunkMs": 211
+        },
+        {
+          "turnMs": 402,
+          "firstChunkMs": 220
+        },
+        {
+          "turnMs": 371,
+          "firstChunkMs": 220
+        },
+        {
+          "turnMs": 6097,
+          "firstChunkMs": 213
+        },
+        {
+          "turnMs": 3476,
+          "firstChunkMs": 200
+        },
+        {
+          "turnMs": 2201,
+          "firstChunkMs": 233
+        },
+        {
+          "turnMs": 410,
+          "firstChunkMs": 195
+        },
+        {
+          "turnMs": 5209,
+          "firstChunkMs": 195
+        },
+        {
+          "turnMs": 2459,
+          "firstChunkMs": 216
+        },
+        {
+          "turnMs": 8825,
+          "firstChunkMs": 221
+        }
+      ],
+      "passed": false,
+      "failures": [
+        "agent: The model reached the reply limit of 1024 tokens before finishing, so this incomplete reply and any tool calls in it were not accepted. Raise the reply-token limit (reasoning models spend part of it thinking) or use a shorter task, then retry.",
+        "consumer a references timeout (file_contains src/a.ts): pattern \"timeout\" in a.ts",
+        "consumer d references timeout (file_contains src/d.ts): pattern \"timeout\" in d.ts"
+      ],
+      "taskMs": 33703,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 14355844299,
+        "peakVramBytes": 14355844299,
+        "peakRamBytes": 0,
+        "offloaded": false,
+        "samples": 34
+      }
+    },
+    {
+      "id": "multi-file-rename-01",
+      "firstToolCallMs": 953,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 857,
+          "firstChunkMs": 283
+        },
+        {
+          "turnMs": 585,
+          "firstChunkMs": 173
+        },
+        {
+          "turnMs": 1182,
+          "firstChunkMs": 254
+        },
+        {
+          "turnMs": 737,
+          "firstChunkMs": 202
+        },
+        {
+          "turnMs": 608,
+          "firstChunkMs": 204
+        },
+        {
+          "turnMs": 587,
+          "firstChunkMs": 182
+        },
+        {
+          "turnMs": 901,
+          "firstChunkMs": 209
+        },
+        {
+          "turnMs": 522,
+          "firstChunkMs": 222
+        },
+        {
+          "turnMs": 834,
+          "firstChunkMs": 449
+        },
+        {
+          "turnMs": 1498,
+          "firstChunkMs": 276
+        }
+      ],
+      "passed": true,
+      "failures": [],
+      "taskMs": 12109,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 14355844299,
+        "peakVramBytes": 14355844299,
+        "peakRamBytes": 0,
+        "offloaded": false,
+        "samples": 12
+      }
+    },
+    {
+      "id": "multi-file-type-propagation-05",
+      "firstToolCallMs": 1044,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 973,
+          "firstChunkMs": 235
+        },
+        {
+          "turnMs": 725,
+          "firstChunkMs": 171
+        },
+        {
+          "turnMs": 8396,
+          "firstChunkMs": 246
+        }
+      ],
+      "passed": false,
+      "failures": [
+        "agent: The model reached the reply limit of 1024 tokens before finishing, so this incomplete reply and any tool calls in it were not accepted. Raise the reply-token limit (reasoning models spend part of it thinking) or use a shorter task, then retry.",
+        "new return shape in source (file_contains src/d.ts): pattern \"cached\" in d.ts"
+      ],
+      "taskMs": 10319,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 14355844299,
+        "peakVramBytes": 14355844299,
+        "peakRamBytes": 0,
+        "offloaded": false,
+        "samples": 11
+      }
+    },
+    {
+      "id": "refactor-callback-to-async-03",
+      "firstToolCallMs": 1179,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 1105,
+          "firstChunkMs": 247
+        },
+        {
+          "turnMs": 8564,
+          "firstChunkMs": 248
+        }
+      ],
+      "passed": false,
+      "failures": [
+        "agent: [\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"message\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  },\n  {\n    \"expected\": \"boolean\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"done\"\n    ],\n    \"message\": \"Invalid input: expected boolean, received undefined\"\n  }\n]",
+        "async/await introduced (file_contains src/reader.ts): pattern \"await\" in reader.ts",
+        "most callback parameters removed (<=2 remaining) (output_contains grep -c \"callback\" src/reader.ts || true): command exit=0"
+      ],
+      "taskMs": 9920,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 14355844299,
+        "peakVramBytes": 14355844299,
+        "peakRamBytes": 0,
+        "offloaded": false,
+        "samples": 10
+      }
+    },
+    {
+      "id": "refactor-class-to-module-02",
+      "firstToolCallMs": 1264,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 1173,
+          "firstChunkMs": 237
+        },
+        {
+          "turnMs": 382,
+          "firstChunkMs": 173
+        },
+        {
+          "turnMs": 415,
+          "firstChunkMs": 184
+        },
+        {
+          "turnMs": 4521,
+          "firstChunkMs": 232
+        },
+        {
+          "turnMs": 2593,
+          "firstChunkMs": 256
+        },
+        {
+          "turnMs": 1278,
+          "firstChunkMs": 223
+        },
+        {
+          "turnMs": 599,
+          "firstChunkMs": 229
+        },
+        {
+          "turnMs": 1404,
+          "firstChunkMs": 238
+        },
+        {
+          "turnMs": 726,
+          "firstChunkMs": 239
+        },
+        {
+          "turnMs": 1062,
+          "firstChunkMs": 246
+        },
+        {
+          "turnMs": 1496,
+          "firstChunkMs": 568
+        }
+      ],
+      "passed": true,
+      "failures": [],
+      "taskMs": 20946,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 14355844299,
+        "peakVramBytes": 14355844299,
+        "peakRamBytes": 0,
+        "offloaded": false,
+        "samples": 21
+      }
+    },
+    {
+      "id": "refactor-deduplicate-04",
+      "firstToolCallMs": 1053,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 960,
+          "firstChunkMs": 252
+        },
+        {
+          "turnMs": 2621,
+          "firstChunkMs": 256
+        },
+        {
+          "turnMs": 2719,
+          "firstChunkMs": 198
+        },
+        {
+          "turnMs": 1802,
+          "firstChunkMs": 237
+        },
+        {
+          "turnMs": 1120,
+          "firstChunkMs": 225
+        },
+        {
+          "turnMs": 614,
+          "firstChunkMs": 234
+        },
+        {
+          "turnMs": 510,
+          "firstChunkMs": 219
+        },
+        {
+          "turnMs": 767,
+          "firstChunkMs": 251
+        },
+        {
+          "turnMs": 1229,
+          "firstChunkMs": 286
+        },
+        {
+          "turnMs": 2681,
+          "firstChunkMs": 209
+        },
+        {
+          "turnMs": 2097,
+          "firstChunkMs": 240
+        },
+        {
+          "turnMs": 1688,
+          "firstChunkMs": 219
+        },
+        {
+          "turnMs": 2574,
+          "firstChunkMs": 226
+        }
+      ],
+      "passed": true,
+      "failures": [],
+      "taskMs": 23458,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 14355844299,
+        "peakVramBytes": 14355844299,
+        "peakRamBytes": 0,
+        "offloaded": false,
+        "samples": 24
+      }
+    },
+    {
+      "id": "refactor-extract-function-01",
+      "firstToolCallMs": 1718,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 1645,
+          "firstChunkMs": 277
+        },
+        {
+          "turnMs": 8633,
+          "firstChunkMs": 229
+        }
+      ],
+      "passed": false,
+      "failures": [
+        "agent: The model reached the reply limit of 1024 tokens before finishing, so this incomplete reply and any tool calls in it were not accepted. Raise the reply-token limit (reasoning models spend part of it thinking) or use a shorter task, then retry.",
+        "new function extracted (file_contains src/report.ts): pattern \"function formatHeader\" in report.ts",
+        "new function is called (file_contains src/report.ts): pattern \"formatHeader\\\\(\" in report.ts"
+      ],
+      "taskMs": 10431,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 14355844299,
+        "peakVramBytes": 14355844299,
+        "peakRamBytes": 0,
+        "offloaded": false,
+        "samples": 11
+      }
+    },
+    {
+      "id": "refactor-rename-pattern-05",
+      "firstToolCallMs": 1216,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 1134,
+          "firstChunkMs": 260
+        },
+        {
+          "turnMs": 1899,
+          "firstChunkMs": 255
+        },
+        {
+          "turnMs": 1079,
+          "firstChunkMs": 208
+        },
+        {
+          "turnMs": 949,
+          "firstChunkMs": 209
+        },
+        {
+          "turnMs": 453,
+          "firstChunkMs": 185
+        },
+        {
+          "turnMs": 1387,
+          "firstChunkMs": 197
+        },
+        {
+          "turnMs": 1043,
+          "firstChunkMs": 202
+        },
+        {
+          "turnMs": 751,
+          "firstChunkMs": 221
+        },
+        {
+          "turnMs": 652,
+          "firstChunkMs": 206
+        },
+        {
+          "turnMs": 666,
+          "firstChunkMs": 206
+        },
+        {
+          "turnMs": 1310,
+          "firstChunkMs": 223
+        },
+        {
+          "turnMs": 488,
+          "firstChunkMs": 211
+        },
+        {
+          "turnMs": 1706,
+          "firstChunkMs": 231
+        },
+        {
+          "turnMs": 672,
+          "firstChunkMs": 227
+        },
+        {
+          "turnMs": 931,
+          "firstChunkMs": 223
+        }
+      ],
+      "passed": true,
+      "failures": [],
+      "taskMs": 16499,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 14355844299,
+        "peakVramBytes": 14355844299,
+        "peakRamBytes": 0,
+        "offloaded": false,
+        "samples": 17
+      }
+    },
+    {
+      "id": "review-code-quality-04",
+      "firstToolCallMs": 573,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 480,
+          "firstChunkMs": 245
+        },
+        {
+          "turnMs": 8631,
+          "firstChunkMs": 246
+        }
+      ],
+      "passed": false,
+      "failures": [
+        "agent: [\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"message\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  },\n  {\n    \"expected\": \"boolean\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"done\"\n    ],\n    \"message\": \"Invalid input: expected boolean, received undefined\"\n  }\n]",
+        "named constants extracted (file_contains src/process.ts): pattern \"(const [A-Z_]+ = |const [A-Z_]+[A-Z_0-9]* = )\" in process.ts",
+        "at least two functions declared (split accomplished) (output_contains grep -c \"function \" src/process.ts || true): command exit=0"
+      ],
+      "taskMs": 9380,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 14355844299,
+        "peakVramBytes": 14355844299,
+        "peakRamBytes": 0,
+        "offloaded": false,
+        "samples": 10
+      }
+    },
+    {
+      "id": "review-error-handling-03",
+      "firstToolCallMs": 790,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 700,
+          "firstChunkMs": 240
+        },
+        {
+          "turnMs": 6996,
+          "firstChunkMs": 224
+        },
+        {
+          "turnMs": 4049,
+          "firstChunkMs": 243
+        },
+        {
+          "turnMs": 682,
+          "firstChunkMs": 203
+        },
+        {
+          "turnMs": 3264,
+          "firstChunkMs": 241
+        },
+        {
+          "turnMs": 4845,
+          "firstChunkMs": 255
+        },
+        {
+          "turnMs": 507,
+          "firstChunkMs": 241
+        },
+        {
+          "turnMs": 4249,
+          "firstChunkMs": 277
+        },
+        {
+          "turnMs": 471,
+          "firstChunkMs": 195
+        },
+        {
+          "turnMs": 5512,
+          "firstChunkMs": 273
+        },
+        {
+          "turnMs": 535,
+          "firstChunkMs": 290
+        },
+        {
+          "turnMs": 1136,
+          "firstChunkMs": 272
+        },
+        {
+          "turnMs": 2156,
+          "firstChunkMs": 494
+        },
+        {
+          "turnMs": 1470,
+          "firstChunkMs": 348
+        }
+      ],
+      "passed": true,
+      "failures": [],
+      "taskMs": 44289,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 14355844299,
+        "peakVramBytes": 14355844299,
+        "peakRamBytes": 0,
+        "offloaded": false,
+        "samples": 45
+      }
+    },
+    {
+      "id": "review-performance-02",
+      "firstToolCallMs": 920,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 823,
+          "firstChunkMs": 580
+        },
+        {
+          "turnMs": 8627,
+          "firstChunkMs": 216
+        }
+      ],
+      "passed": false,
+      "failures": [
+        "agent: The model reached the reply limit of 1024 tokens before finishing, so this incomplete reply and any tool calls in it were not accepted. Raise the reply-token limit (reasoning models spend part of it thinking) or use a shorter task, then retry.",
+        "Set or Map used (file_contains src/dedupe.ts): pattern \"(Set|Map)\" in dedupe.ts"
+      ],
+      "taskMs": 9777,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 14355844299,
+        "peakVramBytes": 14355844299,
+        "peakRamBytes": 0,
+        "offloaded": false,
+        "samples": 10
+      }
+    },
+    {
+      "id": "review-security-vuln-01",
+      "firstToolCallMs": 758,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 684,
+          "firstChunkMs": 241
+        },
+        {
+          "turnMs": 3273,
+          "firstChunkMs": 210
+        },
+        {
+          "turnMs": 2883,
+          "firstChunkMs": 193
+        },
+        {
+          "turnMs": 2724,
+          "firstChunkMs": 211
+        },
+        {
+          "turnMs": 4040,
+          "firstChunkMs": 213
+        },
+        {
+          "turnMs": 510,
+          "firstChunkMs": 245
+        },
+        {
+          "turnMs": 930,
+          "firstChunkMs": 213
+        },
+        {
+          "turnMs": 825,
+          "firstChunkMs": 213
+        },
+        {
+          "turnMs": 1263,
+          "firstChunkMs": 214
+        },
+        {
+          "turnMs": 645,
+          "firstChunkMs": 255
+        },
+        {
+          "turnMs": 800,
+          "firstChunkMs": 220
+        },
+        {
+          "turnMs": 833,
+          "firstChunkMs": 221
+        }
+      ],
+      "passed": false,
+      "failures": [
+        "no raw string concatenation in queries (output_contains grep -c \"'\\\" + \" src/db.ts || true): command exit=2"
+      ],
+      "taskMs": 20719,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 14355844299,
+        "peakVramBytes": 14355844299,
+        "peakRamBytes": 0,
+        "offloaded": false,
+        "samples": 21
+      }
+    },
+    {
+      "id": "testgen-edge-cases-02",
+      "firstToolCallMs": 1231,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 1129,
+          "firstChunkMs": 249
+        },
+        {
+          "turnMs": 502,
+          "firstChunkMs": 183
+        },
+        {
+          "turnMs": 8409,
+          "firstChunkMs": 224
+        }
+      ],
+      "passed": false,
+      "failures": [
+        "agent: The model reached the reply limit of 1024 tokens before finishing, so this incomplete reply and any tool calls in it were not accepted. Raise the reply-token limit (reasoning models spend part of it thinking) or use a shorter task, then retry.",
+        "empty-string case covered (file_contains tests/strings.test.ts): pattern \"empty|''|\\\"\\\"\" in strings.test.ts",
+        "unicode case covered (file_contains tests/strings.test.ts): pattern \"unicode|\\\\\\\\u|é|ñ\" in strings.test.ts"
+      ],
+      "taskMs": 10300,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 14355844299,
+        "peakVramBytes": 14355844299,
+        "peakRamBytes": 0,
+        "offloaded": false,
+        "samples": 11
+      }
+    },
+    {
+      "id": "testgen-error-handling-05",
+      "firstToolCallMs": 1167,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 1089,
+          "firstChunkMs": 242
+        },
+        {
+          "turnMs": 529,
+          "firstChunkMs": 177
+        },
+        {
+          "turnMs": 426,
+          "firstChunkMs": 173
+        },
+        {
+          "turnMs": 8521,
+          "firstChunkMs": 245
+        }
+      ],
+      "passed": false,
+      "failures": [
+        "agent: [\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"message\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  },\n  {\n    \"expected\": \"boolean\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"done\"\n    ],\n    \"message\": \"Invalid input: expected boolean, received undefined\"\n  }\n]",
+        "test file exists (file_exists tests/validator.test.ts): path C:\\Users\\bdour\\AppData\\Local\\Temp\\golden-testgen-error-handling-05-nddnD9\\tests\\validator.test.ts",
+        "error branches exercised (file_contains tests/validator.test.ts): file missing: C:\\Users\\bdour\\AppData\\Local\\Temp\\golden-testgen-error-handling-05-nddnD9\\tests\\validator.test.ts"
+      ],
+      "taskMs": 10912,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 14355844299,
+        "peakVramBytes": 14355844299,
+        "peakRamBytes": 0,
+        "offloaded": false,
+        "samples": 11
+      }
+    },
+    {
+      "id": "testgen-integration-api-04",
+      "firstToolCallMs": 933,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 853,
+          "firstChunkMs": 244
+        },
+        {
+          "turnMs": 448,
+          "firstChunkMs": 179
+        },
+        {
+          "turnMs": 369,
+          "firstChunkMs": 161
+        },
+        {
+          "turnMs": 6792,
+          "firstChunkMs": 240
+        },
+        {
+          "turnMs": 1974,
+          "firstChunkMs": 200
+        },
+        {
+          "turnMs": 8434,
+          "firstChunkMs": 214
+        }
+      ],
+      "passed": false,
+      "failures": [
+        "agent: [\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"message\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  },\n  {\n    \"expected\": \"boolean\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"done\"\n    ],\n    \"message\": \"Invalid input: expected boolean, received undefined\"\n  }\n]",
+        "integration test file exists (file_exists tests/api.integration.test.ts): path C:\\Users\\bdour\\AppData\\Local\\Temp\\golden-testgen-integration-api-04-Ht9xtN\\tests\\api.integration.test.ts",
+        "handler exercised (file_contains tests/api.integration.test.ts): file missing: C:\\Users\\bdour\\AppData\\Local\\Temp\\golden-testgen-integration-api-04-Ht9xtN\\tests\\api.integration.test.ts"
+      ],
+      "taskMs": 19345,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 14355844299,
+        "peakVramBytes": 14355844299,
+        "peakRamBytes": 0,
+        "offloaded": false,
+        "samples": 20
+      }
+    },
+    {
+      "id": "testgen-mock-dependency-03",
+      "firstToolCallMs": 1065,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 983,
+          "firstChunkMs": 243
+        },
+        {
+          "turnMs": 459,
+          "firstChunkMs": 175
+        },
+        {
+          "turnMs": 930,
+          "firstChunkMs": 232
+        },
+        {
+          "turnMs": 6181,
+          "firstChunkMs": 253
+        },
+        {
+          "turnMs": 3628,
+          "firstChunkMs": 195
+        },
+        {
+          "turnMs": 834,
+          "firstChunkMs": 205
+        },
+        {
+          "turnMs": 2233,
+          "firstChunkMs": 525
+        },
+        {
+          "turnMs": 5811,
+          "firstChunkMs": 435
+        },
+        {
+          "turnMs": 1266,
+          "firstChunkMs": 485
+        },
+        {
+          "turnMs": 4315,
+          "firstChunkMs": 375
+        },
+        {
+          "turnMs": 8269,
+          "firstChunkMs": 226
+        },
+        {
+          "turnMs": 1050,
+          "firstChunkMs": 277
+        },
+        {
+          "turnMs": 3138,
+          "firstChunkMs": 590
+        },
+        {
+          "turnMs": 2683,
+          "firstChunkMs": 478
+        },
+        {
+          "turnMs": 2117,
+          "firstChunkMs": 292
+        }
+      ],
+      "passed": true,
+      "failures": [],
+      "taskMs": 70982,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 14355844299,
+        "peakVramBytes": 14355844299,
+        "peakRamBytes": 0,
+        "offloaded": false,
+        "samples": 71
+      }
+    },
+    {
+      "id": "testgen-unit-function-01",
+      "firstToolCallMs": 1196,
+      "codecParseFailures": 0,
+      "turns": [
+        {
+          "turnMs": 1112,
+          "firstChunkMs": 284
+        },
+        {
+          "turnMs": 407,
+          "firstChunkMs": 176
+        },
+        {
+          "turnMs": 807,
+          "firstChunkMs": 207
+        },
+        {
+          "turnMs": 7626,
+          "firstChunkMs": 206
+        },
+        {
+          "turnMs": 1247,
+          "firstChunkMs": 255
+        },
+        {
+          "turnMs": 1213,
+          "firstChunkMs": 206
+        },
+        {
+          "turnMs": 1275,
+          "firstChunkMs": 255
+        },
+        {
+          "turnMs": 843,
+          "firstChunkMs": 209
+        },
+        {
+          "turnMs": 3419,
+          "firstChunkMs": 219
+        },
+        {
+          "turnMs": 2527,
+          "firstChunkMs": 217
+        },
+        {
+          "turnMs": 6173,
+          "firstChunkMs": 200
+        },
+        {
+          "turnMs": 3445,
+          "firstChunkMs": 199
+        },
+        {
+          "turnMs": 937,
+          "firstChunkMs": 229
+        },
+        {
+          "turnMs": 1964,
+          "firstChunkMs": 211
+        },
+        {
+          "turnMs": 1998,
+          "firstChunkMs": 218
+        }
+      ],
+      "passed": true,
+      "failures": [],
+      "taskMs": 37812,
+      "memory": {
+        "status": "measured",
+        "peakResidentBytes": 14355844299,
+        "peakVramBytes": 14355844299,
+        "peakRamBytes": 0,
+        "offloaded": false,
+        "samples": 38
+      }
+    }
+  ]
+}

@@ -5,7 +5,7 @@ import {
   describeSandbox,
   sandboxRequiresEnhancedConfirmation,
 } from "../../../modules/coding/sandbox/spawnSandboxed.js";
-import type { ToolCall } from "../../../src/tools/types.js";
+import type { ToolCall } from "../../../modules/coding/tools/types.js";
 
 function makeCall(command: string): ToolCall {
   return { tool: "run_terminal", id: "c1", parameters: { command } };

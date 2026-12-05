@@ -141,6 +141,30 @@ describe("OllamaClient against a mocked Ollama server", () => {
       expect(chunks[1]?.done).toBe(true);
     });
 
+    // v2.17.0 T138: the extension's settings hold the catalog id; Ollama only serves the runtime tag.
+    it("sends a catalog id to Ollama as the runtime tag it folds to", async () => {
+      let sentModel = "";
+      server.use(
+        http.post(CHAT_URL, async ({ request }) => {
+          sentModel = ((await request.json()) as { model: string }).model;
+          if (sentModel !== "gemma4:12b") {
+            return HttpResponse.json({ error: `model '${sentModel}' not found` }, { status: 404, statusText: "Not Found" });
+          }
+          return new HttpResponse(
+            JSON.stringify({ model: sentModel, message: { role: "assistant", content: "4" }, done: true, done_reason: "stop" }) + "\n",
+            { status: 200, headers: { "Content-Type": "application/x-ndjson" } },
+          );
+        }),
+      );
+      const client = createOllamaClient();
+      const chunks = [];
+      for await (const chunk of client.streamChat({ model: "gemma-4-12b-it-gguf", messages: [{ role: "user", content: "2+2" }], stream: true })) {
+        chunks.push(chunk);
+      }
+      expect(sentModel).toBe("gemma4:12b");
+      expect(chunks[0]?.message.content).toBe("4");
+    });
+
     it("throws OllamaError with 404 when the model is not found", async () => {
       server.use(
         http.post(CHAT_URL, () =>

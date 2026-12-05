@@ -1,0 +1,35 @@
+Workspace
+desk-agent
+Chat
+Memory
+Activity
+Saturday, November 28, 2026
+6:25 p.m.
+(31 tokens)
+
+Use list_directory on the project root, then use read_file on package.json, then tell me the package name in one sentence.
+
+6:25 p.m. (00:00:02)
+(60 tokens)
+Error
+
+Context window is full: estimated input 3162, reply reserve 1024, framing reserve 200, window 4096. Reduce optional context or select a supported larger window or model and retry; mandatory policy, history and tool contracts were retained.
+
++
+Estimated request: 3,362 input + 1,024 reply, window 4,096 tokens (active)
+Context
+107%
+Estimated: System policy 140; Selected skill 0; Memory 0; History 0; Tool schemas 2,736; Task and turns 286; Reply reserve 1,024; Framing 200
+Model
+Gemma 4 12B
++ Get more models...
+▾
+Window
+Auto (4,096)
+4,096 tokens
+8,192 tokens
+16,384 tokens
+32,768 tokens
+▾
+New session
+Cancel

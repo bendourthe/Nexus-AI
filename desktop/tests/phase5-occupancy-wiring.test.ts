@@ -17,7 +17,9 @@ describe("Phase 5 App occupancy wiring", () => {
   });
 
   it("passes the resolved diffusion tier to both Studio pages", () => {
-    expect(APP_SOURCE.split("diffusionTier={classifyDiffusionTier(hostVramGB ?? 0)}")).toHaveLength(3);
+    // v2.17.0 T069 (DF-231): the tier resolves through the saved override.
+    expect(APP_SOURCE).toContain("const diffusionTier = useDiffusionTier(hostVramGB");
+    expect(APP_SOURCE.split("diffusionTier={diffusionTier}")).toHaveLength(3);
   });
 
   it("shares remembered switch pairs for this App session only", () => {

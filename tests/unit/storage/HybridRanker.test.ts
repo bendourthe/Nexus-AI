@@ -4,8 +4,8 @@ import {
   computeRecencyScore,
   type VectorCandidate,
   type LexicalCandidate,
-} from "../../../src/storage/HybridRanker.js";
-import type { MemoryEntry } from "../../../src/storage/MemoryShared.types.js";
+} from "../../../modules/coding/storage/HybridRanker.js";
+import type { MemoryEntry } from "../../../modules/coding/storage/MemoryShared.types.js";
 
 function entry(id: string, accessedAt = 0): MemoryEntry {
   return {

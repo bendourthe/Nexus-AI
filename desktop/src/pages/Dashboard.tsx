@@ -17,15 +17,16 @@ import type { TelemetryStream } from "../components/LocalModelStatus.types";
 import { readProfileSync } from "../lib/profile";
 import { ipc } from "../lib/ipc";
 import type { SyncChatExplorerClient } from "../modules/chat/chatExplorerClient";
-import type { MemorySearchAdapter } from "../components/TopBar";
+import type { ChatSearchSource, MemorySearchAdapter } from "../components/TopBar";
+import { memorySearch } from "../lib/memorySearch";
 import type { AskInboxClient } from "./inbox/askInboxTypes";
-import { useAskInboxPendingCount } from "./inbox/useAskInboxPendingCount";
+import { useAskInboxStatus } from "./inbox/useAskInboxPendingCount";
 
 interface DashboardProps {
   telemetryStream: TelemetryStream | null;
   recentProjects?: ReadonlyArray<{ name: string; model: string; updated: string }>;
   /** Phase 4.5: search backends. Tests can inject mocks. */
-  chatClient?: SyncChatExplorerClient;
+  chatClient?: SyncChatExplorerClient | ChatSearchSource;
   memoryAdapter?: MemorySearchAdapter;
   /** v1.18.0 Phase 4 -- parked-approval count for the chrome bell. */
   askInboxClient?: AskInboxClient;
@@ -40,13 +41,14 @@ export function Dashboard({
   telemetryStream,
   recentProjects = FALLBACK_PROJECTS,
   chatClient,
-  memoryAdapter,
+  memoryAdapter = memorySearch,
   askInboxClient,
 }: DashboardProps): JSX.Element {
   const navigate = useNavigate();
   const profile = useMemo(() => readProfileSync(), []);
   const [pingResult, setPingResult] = useState<string | null>(null);
-  const pendingCount = useAskInboxPendingCount(askInboxClient);
+  const inbox = useAskInboxStatus(askInboxClient);
+  const pendingCount = inbox.count;
 
   useEffect(() => {
     setPingResult(null);
@@ -108,13 +110,20 @@ export function Dashboard({
           <TopBar
             chatClient={chatClient}
             memoryAdapter={memoryAdapter}
-            onChatClick={() => navigate("/chatbot")}
+            // v2.17.0 T060: open the exact continuation the hit belongs to.
+            onChatClick={(hit) => navigate("/chatbot", { state: { openChatId: hit.id } })}
             onFolderClick={() => navigate("/chatbot")}
-            onMemoryClick={() => navigate("/chatbot")}
             extraButtons={
               <button
                 type="button"
-                aria-label="Ask inbox"
+                aria-label={
+                  inbox.unavailable
+                    ? "Ask inbox (unavailable)"
+                    : pendingCount > 0
+                      ? `Ask inbox, ${pendingCount} pending`
+                      : "Ask inbox"
+                }
+                title={inbox.unavailable ? "The Ask inbox could not be read." : undefined}
                 data-testid="dashboard-bell"
                 onClick={() => navigate("/inbox")}
                 style={{
@@ -125,26 +134,29 @@ export function Dashboard({
                 }}
               >
                 <Bell size={18} aria-hidden />
-                <span
-                  aria-hidden
-                  data-testid="dashboard-bell-badge"
-                  data-pending-count={pendingCount}
-                  style={{
-                    position: "absolute",
-                    top: 0,
-                    right: 0,
-                    minWidth: pendingCount > 0 ? 14 : 8,
-                    height: pendingCount > 0 ? 14 : 8,
-                    borderRadius: 8,
-                    backgroundColor: "var(--status-err)",
-                    fontSize: 9,
-                    lineHeight: "14px",
-                    textAlign: "center",
-                    color: "var(--fg-0)",
-                  }}
-                >
-                  {pendingCount > 0 ? pendingCount : null}
-                </span>
+                {/* v2.17.0 T059: the badge exists only while asks are pending. */}
+                {pendingCount > 0 ? (
+                  <span
+                    aria-hidden
+                    data-testid="dashboard-bell-badge"
+                    data-pending-count={pendingCount}
+                    style={{
+                      position: "absolute",
+                      top: 0,
+                      right: 0,
+                      minWidth: 14,
+                      height: 14,
+                      borderRadius: 8,
+                      backgroundColor: "var(--status-err)",
+                      fontSize: 9,
+                      lineHeight: "14px",
+                      textAlign: "center",
+                      color: "var(--fg-0)",
+                    }}
+                  >
+                    {pendingCount}
+                  </span>
+                ) : null}
               </button>
             }
             onSettingsClick={() => navigate("/settings")}

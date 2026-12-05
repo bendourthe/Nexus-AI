@@ -1,0 +1,84 @@
+{
+  "schema": "nexus-smoke-result/v1",
+  "profile": "t113-desktop",
+  "success": true,
+  "steps_done": [
+    "desktop",
+    "runtime"
+  ],
+  "steps_failed": [],
+  "skipped_steps": [],
+  "failed_models": [],
+  "step_failures": [],
+  "install_path": "C:\\Program Files\\NexusAI",
+  "components": [
+    "desktop"
+  ],
+  "logs": [
+    {
+      "level": "info",
+      "message": "--- Installing Nexus Desktop ---"
+    },
+    {
+      "level": "info",
+      "message": "Verifying the embedded Nexus desktop 2.16.2 bundle..."
+    },
+    {
+      "level": "success",
+      "message": "Embedded bundle verified."
+    },
+    {
+      "level": "info",
+      "message": "Installing Nexus desktop silently (NSIS, overwrites a previous copy)..."
+    },
+    {
+      "level": "info",
+      "message": "Desktop binary: C:\\Users\\WDAGUtilityAccount\\AppData\\Local\\Nexus AI Studio\\nexus-shell.exe"
+    },
+    {
+      "level": "info",
+      "message": "Desktop payload identity written to C:\\Users\\WDAGUtilityAccount\\.nexus\\desktop-payload.json"
+    },
+    {
+      "level": "success",
+      "message": "Nexus desktop installed."
+    },
+    {
+      "level": "info",
+      "message": "--- Wiring Desktop Runtime ---"
+    },
+    {
+      "level": "info",
+      "message": "Downloading Node 22.11.0 (win-x64)..."
+    },
+    {
+      "level": "success",
+      "message": "Node 22.11.0 provisioned at C:\\Users\\WDAGUtilityAccount\\AppData\\Local\\Nexus\\runtime\\node\\node.exe"
+    },
+    {
+      "level": "success",
+      "message": "ffmpeg + ffprobe installed at C:\\Users\\WDAGUtilityAccount\\AppData\\Local\\Nexus\\runtime\\ffmpeg"
+    },
+    {
+      "level": "info",
+      "message": "Diffusion runtime sources installed at C:\\Users\\WDAGUtilityAccount\\AppData\\Local\\Nexus\\runtimes\\runtimes"
+    },
+    {
+      "level": "success",
+      "message": "Runtime contract written to C:\\Users\\WDAGUtilityAccount\\.nexus\\runtime.json"
+    },
+    {
+      "level": "success",
+      "message": "Selection snapshot written to C:\\Users\\WDAGUtilityAccount\\.nexus\\selected-models.json"
+    },
+    {
+      "level": "info",
+      "message": "Running the Nexus desktop first-run health check..."
+    },
+    {
+      "level": "success",
+      "message": "Desktop health check passed: sidecar ok, 39 catalog model(s), hub catalog absent."
+    }
+  ],
+  "model": ""
+}

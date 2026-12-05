@@ -21,13 +21,21 @@ describe("splat packaging parity", () => {
     expect(ids).not.toContain("qwen3.8-flash-next");
     expect(JSON.stringify(catalog)).not.toContain("Qwen3.8-Flash-Next");
     expect(JSON.stringify(catalog)).not.toContain("unsloth/Qwen3.8-Flash-Next-GGUF");
-    const row = catalog.models.find((model) => model.id === "triposplat");
+    const row = catalog.models.find((model) => model.id === "triposplat") as
+      | { tags?: string[]; license?: string; weights?: { files?: { path: string; sha256: string }[] } }
+      | undefined;
     expect(row?.tags ?? []).not.toContain("recommended");
     expect(row?.license).toBe("MIT");
-    expect(row?.weights).toBeUndefined();
+    // v2.17.0 T074: every file the official pipeline reads is pinned, none is a placeholder.
+    expect(row?.weights?.files).toHaveLength(5);
+    for (const file of row?.weights?.files ?? []) {
+      expect(file.sha256).toMatch(/^[a-f0-9]{64}$/);
+      expect(file.sha256).not.toBe("0".repeat(64));
+    }
     expect(recommended).not.toContain("triposplat");
     expect(adapter).not.toMatch(/https?:\/\//);
-    expect(adapter).toContain("shell: false");
+    // The media runtime runs the model; the adapter starts no process of its own.
+    expect(adapter).not.toContain("child_process");
     expect(adapter).not.toContain("Unsloth Desktop");
   });
 });

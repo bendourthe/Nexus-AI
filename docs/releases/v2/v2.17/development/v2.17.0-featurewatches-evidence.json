@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-27T02:50:00+00:00",
+  "task": "T102",
+  "requirements": ["DF-1", "DF-5", "DF-9", "DF-11", "DF-15", "DF-16", "DF-30", "DF-31", "DF-32", "DF-37", "DF-127", "QG-6"],
+  "supportTier": "future",
+  "record": "docs/releases/v2/v2.17/development/v2.17.0-conditional-register.json",
+  "roles": {
+    "implementation": {
+      "state": "dispositions-recorded",
+      "change": "None to product code. Owner decisions recorded for DF-30 (keep name), QG-6 (documented advisory no-op) and DF-37 (no demand, hold). The two product questions answered earlier in v2.17 (chat search, uncensored-model policy) were not asked again."
+    },
+    "qualification": {
+      "state": "triggers-checked",
+      "observed": [
+        "DF-11: one loopback listener in the sidecar; ACP tests 21 of 21 pass.",
+        "DF-1: Tailwind v4 compiles in desktop since T017; no motion-utility consumer exists.",
+        "DF-31: Ollama 0.32.15 reports the audio capability for the installed gemma4:e2b; the 2026-11-27 live probe transcribed a synthesized WAV exactly (control without audio answered NO AUDIO). Trigger met; nothing built; owner decision owed.",
+        "DF-127: 16 GB host; V-1 latency miss from T092 recorded."
+      ],
+      "ownerDecision": "2026-11-27 DF-31: trigger recorded as met; an audio-input proposal is carried to the next plan; nothing built in v2.17."
+    }
+  }
+}

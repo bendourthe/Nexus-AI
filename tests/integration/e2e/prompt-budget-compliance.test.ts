@@ -8,7 +8,7 @@
 
 import { describe, it, expect } from "vitest";
 import { PromptBuilder } from "../../../modules/coding/chat/PromptBuilder.js";
-import { TOOL_CATALOG } from "../../../src/tools/ToolCatalog.js";
+import { TOOL_CATALOG } from "../../../modules/coding/tools/ToolCatalog.js";
 import type { PromptContext } from "../../../modules/coding/chat/PromptBuilder.types.js";
 
 function baseContext(overrides?: Partial<PromptContext>): PromptContext {
@@ -80,6 +80,6 @@ describe("e2e: prompt budget compliance", () => {
       }),
     );
     // Base section must always be included.
-    expect(prompt).toContain("Gemma Code");
+    expect(prompt).toContain("You are Nexus");
   });
 });

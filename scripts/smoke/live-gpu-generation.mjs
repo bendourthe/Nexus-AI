@@ -16,14 +16,15 @@
  */
 
 import { spawn } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
 import process from "node:process";
 
 const GATE = process.env.NEXUS_LIVE_GPU === "1";
 const IMAGE_MODEL = process.env.NEXUS_SMOKE_IMAGE_MODEL ?? "sana-1.6b-2k";
-const VIDEO_MODEL = process.env.NEXUS_SMOKE_VIDEO_MODEL ?? "ltx-video";
+// v2.17.0 T114: an admitted, installable default (ltx-video is not in the catalog).
+const VIDEO_MODEL = process.env.NEXUS_SMOKE_VIDEO_MODEL ?? "wan2.1-t2v-1.3b";
 const TIMEOUT_MS = Number(process.env.NEXUS_SMOKE_TIMEOUT_MS ?? 600_000);
 
 function skip(reason) {
@@ -103,14 +104,19 @@ async function drainUntilTerminal(jobId, label) {
   const started = Date.now();
   for (;;) {
     if (Date.now() - started > TIMEOUT_MS) throw new Error(`${label}: timed out`);
-    const drained = await rpc("diffusion.drainEvents", { jobId });
+    // v2.17.0 T114: the drain moved to diffusion.job.drainEvents (T076).
+    const drained = await rpc("diffusion.job.drainEvents", { jobId });
     for (const event of drained?.events ?? []) {
       if (event.kind === "error") throw new Error(`${label}: ${event.message ?? "failed"}`);
+      if (event.kind === "cancelled") throw new Error(`${label}: cancelled`);
       if (event.kind === "complete" || event.kind === "result") return event;
     }
-    if (drained?.done) return null;
     await new Promise((r) => setTimeout(r, 1000));
   }
+}
+
+function nonEmptyFile(target) {
+  return typeof target === "string" && existsSync(target) && statSync(target).size > 0;
 }
 
 const failures = [];
@@ -127,26 +133,34 @@ try {
     height: 512,
     steps: 8,
     cfgScale: 4.5,
+    sampler: "flow-dpm-solver",
     seed: 7,
   });
   const imageResult = await drainUntilTerminal(image.jobId, "image");
+  // v2.17.0 T114: the header promised non-empty output; check the bytes.
+  const pngBytes = typeof imageResult?.png === "string" ? Buffer.from(imageResult.png, "base64").length : 0;
   if (!imageResult) failures.push("image render produced no terminal event");
-  else process.stdout.write("image render: OK\n");
+  else if (pngBytes === 0 && !nonEmptyFile(imageResult.outputPath)) failures.push("image render completed without image bytes");
+  else process.stdout.write(`image render: OK (${pngBytes} PNG bytes)\n`);
 
   process.stdout.write(`rendering one short clip with ${VIDEO_MODEL}...\n`);
+  // The strict video schema takes the offered sizes, a duration and a frame rate.
   const video = await rpc("diffusion.video.text2video", {
     modelId: VIDEO_MODEL,
     prompt: "waves rolling onto a beach",
-    width: 512,
-    height: 320,
-    numFrames: 25,
+    width: 854,
+    height: 480,
+    durationSeconds: 1,
+    fps: 16,
     steps: 8,
-    cfgScale: 3.5,
+    cfgScale: 5,
+    sampler: "flow-dpm-solver",
     seed: 7,
   });
   const videoResult = await drainUntilTerminal(video.jobId, "video");
   if (!videoResult) failures.push("video render produced no terminal event");
-  else process.stdout.write("video render: OK\n");
+  else if (!nonEmptyFile(videoResult.outputPath)) failures.push(`video render left no file at ${videoResult.outputPath}`);
+  else process.stdout.write(`video render: OK (${statSync(videoResult.outputPath).size} bytes at ${videoResult.outputPath})\n`);
 } catch (err) {
   failures.push(err instanceof Error ? err.message : String(err));
 } finally {

@@ -54,6 +54,7 @@ from PyQt5.QtWidgets import (
 )
 
 from nexus_installer import registry_paths
+from nexus_installer.catalog_facts import agentic_pill_value, model_task_tabs
 from nexus_installer.catalog_invariants import REQUIRED_EMBEDDER_ID
 from nexus_installer.catalog_tab_sort import (
     canonical_display_order,
@@ -417,8 +418,9 @@ def derive_fact_pills(
         pills.append(f"Company: {publisher}")
     if origin:
         pills.append(f"Country: {origin}")
-    if task in ("chat", "agentic") or type_ in ("llm", "chat", "agentic"):
-        pills.append(f"Agentic: {'Yes' if agentic else 'No'}")
+    agentic_value = agentic_pill_value(task=task, type_=type_, agentic=agentic)
+    if agentic_value is not None:
+        pills.append(f"Agentic: {'Yes' if agentic_value else 'No'}")
     context_pill = format_context_window_pill(context_tokens)
     if context_pill:
         pills.append(context_pill)
@@ -469,6 +471,8 @@ def load_catalog_models(catalog_path: Path) -> list[CatalogModel]:
         return []
     models: list[CatalogModel] = []
     for entry in data.get("models", []):
+        if "agentic" in entry and not isinstance(entry["agentic"], bool):
+            raise ValueError("Invalid Agentic flag; repair the model catalog.")
         raw_task = str(entry.get("task") or "")
         tab = TASK_TO_TAB.get(raw_task)
         if tab is None:
@@ -519,7 +523,7 @@ def load_catalog_models(catalog_path: Path) -> list[CatalogModel]:
                 why_recommended=str(entry.get("whyRecommended") or ""),
                 differentiators=str(entry.get("differentiators") or ""),
                 origin=str(entry.get("origin") or ""),
-                agentic=bool(entry.get("agentic")),
+                agentic=entry.get("agentic") is True,
                 guardrails=str(entry.get("guardrails") or ""),
                 family=str(entry.get("family") or ""),
                 quant=quant,
@@ -1247,7 +1251,11 @@ class TypedCatalogPage(QWidget):
         # Ids not in the catalog are kept: the model router sends unknown
         # ids to `ollama pull` verbatim (the --model override contract).
         seeded = list(state.selected_model_ids)
-        if seeded:
+        if state.skip_models:
+            self._selection.selected = set()
+            self._user_touched = True
+            self._skipped_categories.update(key for key, _, _ in TYPE_TABS)
+        elif seeded:
             self._selection.selected = set(seeded)
             self._user_touched = True
         else:
@@ -1428,11 +1436,12 @@ class TypedCatalogPage(QWidget):
         (the Gemma 4 family, which carry the ``agentic`` flag but render under
         Chat as their primary tab). Every other tab is an exact type match.
         """
-        if section_key == "agentic":
-            return [
-                m for m in self._catalog.values() if m.type == "agentic" or m.agentic
-            ]
-        return [m for m in self._catalog.values() if m.type == section_key]
+        return [
+            m
+            for m in self._catalog.values()
+            if section_key
+            in model_task_tabs({"type": m.type, "task": m.task, "agentic": m.agentic})
+        ]
 
     def _sorted_section_models(
         self,
@@ -1676,6 +1685,7 @@ class TypedCatalogPage(QWidget):
         # (config write, review fallback).
         ordered = self._ordered_selection()
         self._state.selected_model_ids = ordered
+        self._state.skip_models = not ordered
         chat_picks = [
             mid
             for mid in ordered

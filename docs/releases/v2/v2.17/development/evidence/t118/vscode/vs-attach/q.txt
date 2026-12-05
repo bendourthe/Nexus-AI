@@ -1,0 +1,1 @@
+Two things are attached: an image and a file. In one sentence each, describe the colors and shape in the image, and name the function the file exports. Do not use any tools.

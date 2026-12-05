@@ -11,7 +11,7 @@ import { randomUUID } from "node:crypto";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
-import { MemoryStore } from "../../../src/storage/MemoryStore.js";
+import { MemoryStore } from "../../../modules/coding/storage/MemoryStore.js";
 
 function tempDbPath(): string {
   return path.join(

@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-06T14:52:12.829Z",
+  "task": "T032",
+  "requirements": [
+    "NI-12"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "Retain in-test generated v1.0 schema fixture and add additive schema v3/v4 controls, persistent audit preservation, borrowed-owner and full constructor rollback controls. Refuse unsupported future memory versions."
+    },
+    "qualification": {
+      "state": "local-boundaries-observed",
+      "owner": "T032",
+      "scope": "Generated real SQLite databases, canonical constructor and compiled fresh-process snapshot/rollback proof. No production user database or installed-artifact migration claimed."
+    },
+    "originalAcceptance": {
+      "state": "OPEN",
+      "assignments": [
+        {
+          "address": "NI-12#predicate-1",
+          "implementationOwner": "T032",
+          "qualificationOwner": "T032",
+          "finalByteOwner": null,
+          "state": "OPEN"
+        },
+        {
+          "address": "NI-12#predicate-2",
+          "implementationOwner": "T032",
+          "qualificationOwner": "T032",
+          "finalByteOwner": null,
+          "state": "OPEN"
+        }
+      ]
+    }
+  },
+  "implementationLocationDisposition": {
+    "authority": "Existing approved full-run T032 action in the immutable task contract; no new waiver or unilateral original-obligation closure.",
+    "taskContractSha256": "f7f54624593f89d59247da3229d384c62874ae4ba99fc32ad41a41b3f3b641bc",
+    "disposition": "Keep the in-test generator. New additive v3/v4 controls reuse the same one schema declaration; there is no duplicated or shared multi-consumer seeder that needs a separate fixture module. No checked-in binary database or extra schema framework.",
+    "originalObligation": "NI-12 original body and both predicates remain OPEN; this construction evidence does not replace the accepted-owner proof required for closure."
+  },
+  "source": {
+    "head": "0ae0908d880bb4ae44ada2abb08fedd37cc97059",
+    "uncommittedSource": true,
+    "files": [
+      {
+        "path": "tests/unit/storage/MemoryStore.provenance.test.ts",
+        "sha256": "8a0bb9b770638cf7cfc32ab0f1317d3a4079e08f23eb38c0b8b45154f715ed43"
+      },
+      {
+        "path": "tests/unit/storage/MemoryStore.migration.test.ts",
+        "sha256": "48985f518c3d9726a28fd0b1813b52334b32f83886c5705988529b4dc5336549"
+      },
+      {
+        "path": "src/storage/MemoryStore.ts",
+        "sha256": "35a0f6aa5ffb5251c6fb060d6ba1a231a38ed53dc145c89dd64633e72d2a4e41"
+      },
+      {
+        "path": "src/storage/MemoryScopeState.ts",
+        "sha256": "d22da7aa6be44a7cb42989e17c0d9b988bf47a321e7442c2777e3840fbba0b56"
+      },
+      {
+        "path": "src/storage/MemoryAuditStore.ts",
+        "sha256": "16d56ccbc1e825f75e6d2ba24cba68a2446db1fb4427de09851351e2a61e9f40"
+      },
+      {
+        "path": "src/storage/MemoryMaintenanceStore.ts",
+        "sha256": "8cc9a9755b3b48fd6254d650aa6c1129a78f4832451f8d54e9feabca98a4ca88"
+      },
+      {
+        "path": "core/storage/preMigrationSnapshot.ts",
+        "sha256": "b71df477c4dde323e5bc7d8a6362e7d23b3806576bd5d5b7500e1748db02b7f4"
+      }
+    ],
+    "observedArtifacts": [
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/migrationfixtures-native-probe.cjs",
+        "sha256": "28f7f8c888059b0651e699f0f7912753d46d37207ac6d94aabb1f47deeaebfb3"
+      }
+    ]
+  },
+  "implementation": {
+    "atomicity": "Snapshot runs before any schema changes on a path-owned database. One outer immediate transaction covers table creation, existing versioned migration, FTS/index initialization, scope/audit owner and maintenance owner. Nested transactions preserve the existing connection owner. Constructor failure rolls back all these schema/data/version changes and closes only an owned handle.",
+    "version": "A user_version greater than the supported current version 5 is refused before current-schema initialization; existing data is preserved.",
+    "coverage": "Generated old schema versions 1/2/3/4, NULL backfill, existing provenance/scope, idempotence/restart, append-only existing audit identity, actual unsupported audit initialization and borrowed-handle failure. The source snapshots are read as SQLite files and retain old version and rows.",
+    "constructionDebt": "Reuse existing generator, migration transaction and snapshot helper; no binary fixture or additional migration owner."
+  },
+  "verification": {
+    "focused": {
+      "passed": 66,
+      "failed": 0,
+      "skipped": 0,
+      "receipt": {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/migrationfixtures-root-final.json",
+        "sha256": "ef4e7cbb08ad42f2b43894ad7f0dce9f623a07b7729b753763ecdf0ed12ba4a6"
+      }
+    },
+    "actual": {
+      "receipt": {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/migrationfixtures-native-actual-receipt.json",
+        "sha256": "917e36d1cd71b5fb8c23dedba06b406f48181f1262af9a2e52391478aff74464"
+      },
+      "proof": {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/migrationfixtures-native-actual/proof.json",
+        "sha256": "0938d9cc9472ad081224d6f2729dd1230821f1f7ebd6eb13f9c4c910ab515c8a"
+      },
+      "runtime": "Node v24.13.0 with actual native SQLite",
+      "upgrades": 3,
+      "rollback": 1
+    },
+    "regressionReceipt": {
+      "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/migrationfixtures-red.json",
+      "sha256": "12b70342c27ba9e3d35602e002d7a4a8438b11379f16cba9261007a004343f20"
+    },
+    "checks": [
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/migrationfixtures-types-final.json",
+        "sha256": "6150bf949a9258e55d544d39a4a60bcb973d649748a478036d36b275f45520b0"
+      },
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/migrationfixtures-lint-final.json",
+        "sha256": "c9024cb84b4be58439c2222442297331250eaa98575918d8a5630431ac40f1b7"
+      }
+    ],
+    "lint": "Zero errors; unchanged pre-existing MemoryStore line 75 return-type warning remains."
+  },
+  "limits": [
+    "Generated fixtures and the compiled private probe establish only their stated migration boundaries. Installed artifact migration qualification is not claimed.",
+    "Full release remains in progress; no push, remote CI or release performed."
+  ]
+}

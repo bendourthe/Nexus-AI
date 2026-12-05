@@ -1,7 +1,7 @@
-import type { DynamicToolMetadata, ToolMetadata } from "../../../src/tools/ToolCatalog.js";
+import type { DynamicToolMetadata, ToolMetadata } from "../tools/ToolCatalog.js";
 import type { SubAgentType } from "../agents/types.js";
-import type { WorkingMemory } from "../../../src/storage/WorkingMemory.js";
-import type { UnifiedMemoryRetriever } from "../../../src/storage/UnifiedMemoryRetriever.js";
+import type { WorkingMemory } from "../storage/WorkingMemory.js";
+import type { UnifiedMemoryRetriever } from "../storage/UnifiedMemoryRetriever.js";
 
 export type PromptStyle = "concise" | "detailed" | "beginner";
 

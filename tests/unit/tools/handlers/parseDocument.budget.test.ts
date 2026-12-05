@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { ParseDocumentTool, type DocumentParser } from "../../../../src/tools/handlers/parseDocument.js";
+import { ParseDocumentTool, type DocumentParser } from "../../../../modules/coding/tools/handlers/parseDocument.js";
 import { createHeadlessTools } from "../../../../modules/coding/runtime/headlessTools.js";
 import { DEFAULT_CONTEXT_TOKENS } from "../../../../modules/coding/documents/DocumentOutlineTools.js";
 import { budgetChars, PARSE_DOCUMENT_CONTEXT_SHARE, RESERVE_TOKENS } from "../../../../modules/coding/runtime/outputBudget.js";
@@ -76,6 +76,8 @@ describe("parse_document budget parity across channels", () => {
       parseDocumentEnabled: true,
       documentParser: parser,
       documentContextTokens: () => WINDOW,
+      // parse_document is CONFIRM tier; the extension twin runs without its gate here too.
+      guards: { confirm: async () => true },
     }).find((t) => t.name === "parse_document");
     const sidecar = await headless?.execute({ path: "scan.pdf" }, { workdir, workspaceRoots: [workdir], usedTokens: used });
     expect(sidecar?.output).toBe(extension.output);

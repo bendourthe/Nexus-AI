@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-05T19:56:21.332Z",
+  "task": "T020",
+  "requirements": [
+    "DF-54",
+    "DF-64",
+    "DF-71",
+    "DF-112",
+    "NI-8"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "Prerequisite typed native dialog port, request ownership and no-write native path normalization only."
+    },
+    "qualification": {
+      "owner": "T020",
+      "state": "port-controls-observed",
+      "scope": "29 typed/default-unavailable/workspace controls and 30 native Rust tests, including actual filesystem positive and refusal controls. No OS chooser journey or live shell IPC pass."
+    },
+    "originalAcceptance": {
+      "state": "OPEN",
+      "scope": "Shared IDs confer no full-consumer acceptance. Transfer/restore and video/frame behavior remain with their actual implementation and qualification owners.",
+      "owners": [
+        {
+          "requirementId": "DF-54",
+          "implementationOwners": [
+            "T086"
+          ],
+          "qualificationOwners": [
+            "T109"
+          ],
+          "finalByteOwners": [
+            "T131"
+          ],
+          "state": "OPEN"
+        },
+        {
+          "requirementId": "DF-64",
+          "implementationOwners": [
+            "T086"
+          ],
+          "qualificationOwners": [
+            "T109"
+          ],
+          "finalByteOwners": [
+            "T131"
+          ],
+          "state": "OPEN"
+        },
+        {
+          "requirementId": "DF-71",
+          "implementationOwners": [
+            "T086"
+          ],
+          "qualificationOwners": [
+            "T109"
+          ],
+          "finalByteOwners": [
+            "T131"
+          ],
+          "state": "OPEN"
+        },
+        {
+          "requirementId": "DF-112",
+          "implementationOwners": [
+            "T086"
+          ],
+          "qualificationOwners": [
+            "T109"
+          ],
+          "finalByteOwners": [
+            "T131"
+          ],
+          "state": "OPEN"
+        },
+        {
+          "requirementId": "NI-8",
+          "implementationOwners": [
+            "T077"
+          ],
+          "qualificationOwners": [
+            "T114"
+          ],
+          "finalByteOwners": [
+            "T131"
+          ],
+          "state": "OPEN"
+        }
+      ]
+    }
+  },
+  "source": {
+    "branch": "codex/v217-local-agent-completion",
+    "baseHead": "0ae0908d880bb4ae44ada2abb08fedd37cc97059",
+    "files": {
+      "desktop/src/lib/nativeDialogs.ts": "6a0e46a539476f5dd2386dbd34a06667dcd504e8de51be5b2246e9005247de15",
+      "desktop/src-tauri/src/dialog_paths.rs": "2d70c9d9df87aba15db3ba51460c4fdf274f9cb561aaee5b8f869e8e30bdf58a",
+      "desktop/src-tauri/src/lib.rs": "4ac7c965f6065e40faf83d288046382342ab0366cefc5a889171a13cbb715b46",
+      "desktop/tests/nativeDialogs.test.ts": "0a2338a8dbed4b56a96b214d1ea00b18dd4710b020390b7448c13ee4902978ed",
+      "docs/reference/native-dialogs.md": "8db4cab2294f16eb1a575c662ed41733f4a39705f5e999817da494ea1f02042d",
+      "desktop/src/lib/workspacePicker.ts": "af1a43af099b294060d9e2f80ce68ac708051fb95d2641df999f5b27f6d0ac8a",
+      "desktop/src/modules/coding/WorkspaceSelector.tsx": "ef957bc9412969e366c49696c46317252c310cb4b3819c9ee476cd37bb8802ca",
+      "desktop/src-tauri/capabilities/default.json": "29552454da94e1729c1eadfa5977f187e302bf3dac330e99b42b2ca936e6f54f",
+      "desktop/src-tauri/Cargo.toml": "054ce545b858daf00c523c82de1da4df21fc07f6737a4845cf3a168a093c8012",
+      "desktop/src-tauri/Cargo.lock": "a20fe39ab7afce5b839ee313405741cc5ecc4437f59c27693de7a8ba3506d27b",
+      "desktop/package.json": "55baa80417945453777fa543482d913ee83c2af031b890b6989b29dcfe13ce40"
+    },
+    "executable": {
+      "path": "desktop/src-tauri/target/release/nexus-shell.exe",
+      "sha256": "595918872d6d5fc43fcfbcf7b3d4788542109bf068fde1331895397631eb6ab6"
+    },
+    "currentVersions": {
+      "desktop": "1.5.0",
+      "tauri": "2.16.1"
+    },
+    "taskContractSha256": "f7f54624593f89d59247da3229d384c62874ae4ba99fc32ad41a41b3f3b641bc"
+  },
+  "placement": "The existing Tauri window host owns native dialogs. Its plugin and main-window Open/Save grants already exist; the new frontend port reuses them, and Rust registers a read-only path normalizer. No false Node-sidecar OS-dialog stub or extra filesystem write grant was added.",
+  "foundationControls": [
+    {
+      "address": "T020#port-control-1",
+      "taskId": "T020",
+      "criterion": "Typed native open/save/folder capability",
+      "scope": "Prerequisite port control only",
+      "constructionState": "observed local contract controls",
+      "qualificationLimit": "Typed backend/ownership controls and actual native filesystem function execution; installed OS dialog interaction remains OPEN."
+    },
+    {
+      "address": "T020#port-control-2",
+      "taskId": "T020",
+      "criterion": "Cancel/invalid owned target no mutation",
+      "scope": "Prerequisite port control only",
+      "constructionState": "observed local contract controls",
+      "qualificationLimit": "Typed backend/ownership controls and actual native filesystem function execution; installed OS dialog interaction remains OPEN."
+    },
+    {
+      "address": "T020#port-control-3",
+      "taskId": "T020",
+      "criterion": "Stale-result rejection without claiming exports/frame transfer",
+      "scope": "Prerequisite port control only",
+      "constructionState": "observed local contract controls",
+      "qualificationLimit": "Typed backend/ownership controls and actual native filesystem function execution; installed OS dialog interaction remains OPEN."
+    }
+  ],
+  "implementation": [
+    "Strict capabilities for workspace, data import, data export and video export. Discriminated selected/cancelled/superseded/unavailable/refused results carry request identity; selections have frozen path lists.",
+    "Queued dialogs are serialized; newer same-capability requests retire pending chooser and normalizer results. Queued cancellation performs no backend action. Cancel and backend errors return no unchecked paths.",
+    "Suggested names cannot contain paths or controls; unsupported capabilities, extra fields, malformed selections, traversal and non-native URLs are refused.",
+    "Actual installed dialog API handles Open/Save, with scoped Open access requested. Workspace normalization reuses the existing directory command. Open/Save normalization accepts one absolute path, checks actual filesystem kind/existence, refuses traversal and file-stream/link/folder save targets, and never writes output bytes.",
+    "A selection is not a write authorization. Later transfer/video consumers must check current source and destination ownership; full restore, exact video copy and frame handoff are not implemented or accepted by this prerequisite."
+  ],
+  "verification": {
+    "typedControls": {
+      "passed": 29,
+      "failed": 0,
+      "reportSha256": "940067f12ef96d6cafd9eb955fc263fdb2eeffe3ee6bd57ee48eaabe2430a41f",
+      "source": "desktop/tests/nativeDialogs.test.ts plus existing workspace picker/selector tests",
+      "defaultUnavailable": "Actual installed JS backend invoked outside Tauri returns actionable unavailable; selected/cancel/stale chooser outcomes use explicit controlled backends and do not claim OS observations."
+    },
+    "nativeRust": {
+      "passed": 30,
+      "failed": 0,
+      "logSha256": "83e7b90ace78abd5f5973c20f073f0315a2cf9548e66df8065e08fb89bebeb0d",
+      "actualFilesystem": "Fresh private files/directories; real native normalizer accepts open/save, retains input bytes, creates no output and refuses malformed/missing/traversal/directory targets."
+    },
+    "builds": {
+      "desktopTypes": "tsc --noEmit: exit 0",
+      "targetedEslint": "nativeDialogs.ts and nativeDialogs.test.ts: exit 0",
+      "nativeShell": "tauri build --no-bundle -- --offline: exit 0",
+      "whitespace": "git diff --check: exit 0"
+    },
+    "shellIpcAttempt": {
+      "state": "not-observed",
+      "attempts": 2,
+      "expectedBoundary": "Actual private release-mode shell WebView to native command",
+      "failure": "No usable WebView debug endpoint was observed within either 60-second attempt. No native IPC or OS dialog pass is inferred from sidecar startup or model-list requests.",
+      "diagnostic": {
+        "observedAt": "2026-11-05T19:51:32.839Z",
+        "home": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-dialog-ipc-XQLIlH",
+        "pid": 40732,
+        "port": 59936,
+        "lastDebugError": "TypeError: fetch failed",
+        "lastDebugTargets": null,
+        "stderr": "",
+        "stdout": "",
+        "modelRequests": [
+          {
+            "method": "GET",
+            "url": "/api/tags"
+          },
+          {
+            "method": "GET",
+            "url": "/api/tags"
+          },
+          {
+            "method": "GET",
+            "url": "/api/tags"
+          }
+        ]
+      },
+      "diagnosticSha256": "c29a80dad12b383cdbbf753b534c595118eca8c0cb5108ddaafa9c6ac1d3d836",
+      "processCleanup": "Owned candidate tree stopped after each attempt; later private-profile process query returned no matching processes."
+    },
+    "computerUse": {
+      "state": "unavailable",
+      "observedError": "Computer Use native pipe is unavailable: failed to connect native pipe: The system cannot find the file specified. (os error 2)",
+      "manualHelperSpawn": false
+    }
+  },
+  "limits": [
+    "Windows/macOS/Linux native chooser select/cancel/reopen and feature UI integration remain OPEN with T109/T114; final-byte qualification remains T131.",
+    "The unsuccessful shell probes are retained as unsuccessful, not replaced by fixture, source-string or unrelated health acceptance.",
+    "No paid inference/services, new model admissions/defaults, global hooks/settings/keys, remote CI or signed-approval edits. The only model endpoint used by the private diagnostic returned 503; observed requests were GET /api/tags. Private runtime port 11567 was not used.",
+    "Existing application versions are retained for local source construction; no final v2.17 artifact or publication is claimed.",
+    "docs/DEVLOG.md remains untouched and unaccepted."
+  ]
+}

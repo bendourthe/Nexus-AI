@@ -30,12 +30,19 @@ describe("TuningProvisioner", () => {
       host: { osFamily: "windows", gpuVendor: "nvidia", vramGB: 16 },
       runner: (argv) => {
         seen.push([...argv]);
+        if (argv[1] === "venv") {
+          const directory = path.join(root, "venv", process.platform === "win32" ? "Scripts" : "bin");
+          mkdirSync(directory, { recursive: true });
+          writeFileSync(path.join(directory, process.platform === "win32" ? "python.exe" : "python"), "");
+        }
         return { returncode: 0, stdout: "ok", stderr: "" };
       },
     });
     const state = await p.provision();
     expect(state.status).toBe("ready");
     expect(seen.some((argv) => argv.join(" ").includes("unsloth==2026.8.18"))).toBe(true);
+    expect(seen.some((argv) => argv.includes("--torch-backend=auto") && argv.includes("--reinstall-package"))).toBe(true);
+    expect(seen.some((argv) => argv.includes("-c") && argv.join(" ").includes("torch.cuda.synchronize()"))).toBe(true);
     expect(seen.every((argv) => !argv.join(" ").toLowerCase().includes("[studio]"))).toBe(true);
   });
 
@@ -99,6 +106,9 @@ describe("TuningProvisioner", () => {
 
   it("uses nexusHome when root is omitted", async () => {
     const home = mkdtempSync(path.join(os.tmpdir(), "nexus-home-"));
+    const directory = path.join(home, ".nexus", "tuning", "venv", process.platform === "win32" ? "Scripts" : "bin");
+    mkdirSync(directory, { recursive: true });
+    writeFileSync(path.join(directory, process.platform === "win32" ? "python.exe" : "python"), "");
     const p = new TuningProvisioner({
       host: { osFamily: "linux", gpuVendor: "nvidia", vramGB: 24 },
       homeDirFn: () => home,
@@ -106,5 +116,14 @@ describe("TuningProvisioner", () => {
     });
     const state = await p.provision();
     expect(state.status).toBe("ready");
+  });
+  it("never reports ready when installed packages cannot access the GPU", async () => {
+    const root = mkdtempSync(path.join(os.tmpdir(), "nexus-prov-cpu-"));
+    const directory = path.join(root, "venv", process.platform === "win32" ? "Scripts" : "bin");
+    mkdirSync(directory, { recursive: true });
+    writeFileSync(path.join(directory, process.platform === "win32" ? "python.exe" : "python"), "");
+    const p = new TuningProvisioner({ root, host: { osFamily: "windows", gpuVendor: "nvidia", vramGB: 16 }, runner: (argv) => argv.includes("-c") ? { returncode: 1, stdout: "", stderr: "training-accelerator-unavailable" } : { returncode: 0, stdout: "", stderr: "" } });
+    expect(await p.provision()).toEqual({ status: "failed", error: "Training runtime cannot access the GPU. Re-provision from Settings." });
+    expect(p.state().status).toBe("failed");
   });
 });

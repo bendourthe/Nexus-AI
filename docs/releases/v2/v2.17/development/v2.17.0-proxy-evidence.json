@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-13T03:48:21.667940Z",
+  "task": "T066",
+  "requirements": [
+    "DF-162",
+    "DF-199",
+    "DF-224",
+    "DF-225",
+    "DF-227"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "The extension's proxy branch has a real client: an allowlisted editor bridge on the sidecar's existing loopback control surface (same bearer token), six commands plus workspace ingest forwarded, and live Chat, Memory and Traces panels on the desktop engine."
+    },
+    "qualification": {
+      "state": "installed-vsix-both-paths-observed",
+      "owner": "T066",
+      "laterQualificationOwners": [
+        "T067",
+        "T124",
+        "T131"
+      ]
+    },
+    "originalAcceptance": {
+      "state": "OPEN",
+      "note": "Panel parity with the in-process panels (plan mode, auto mode, slash autocomplete, MCP, memory Forget UI) is not reached; proxy is opt-in (nexus.coding.desktopProxy, default off) until it is. Making it the default is an open owner decision."
+    }
+  },
+  "before": [
+    "nothing served the pipe the extension probes, so proxy mode could never connect",
+    "proxy installed NoopIpcClient; the six commands only said to open the desktop app; the three views were static placeholder HTML",
+    "in proxy mode nexus.memory.ingestWorkspaceCode was not registered at all (command not found)"
+  ],
+  "design": {
+    "transport": "desktop/sidecar/src/controlSurface/editorRoutes.ts: GET /nexus/editor/hello and POST /nexus/editor/call on the existing loopback listener, behind the existing nexus.serving.token check (no second server, no new credential, as controlSurface/contract.ts requires); calls run through the sidecar's own dispatch with the caller's abort signal; streamed frames are returned with the result",
+    "allowlist": "ping, gpu.sample, models.list, coding.session.list/start/sendMessage/cancel/resume/approvals/approve, coding.memory.snapshot, coding.memory.forget.prepare/decide, coding.trace.subscribe, memory.code.ingest; every other method is refused (403)",
+    "credentials": "the extension reads the sidecar's own token: NEXUS_SERVING_TOKEN, else ~/.nexus/settings.sqlite opened read-only, else the legacy settings.json; never logged; loopback hosts only",
+    "activation": "discovery order: the existing pipe probe, then the control surface only when nexus.coding.desktopProxy is on; activate() now returns { mode, probedPath }",
+    "fallback": "an unreachable desktop app falls back to the in-editor engine at activation; a call made after the app stops says it is not reachable and how to switch to the in-editor engine",
+    "default": "OFF: turning it on by default would move every user with the desktop app running onto panels that are not yet at parity"
+  },
+  "verification": {
+    "bridgeCrossProcess": {
+      "discovery": {
+        "found": true,
+        "reason": "Nexus desktop sidecar (pid 5328) is serving the editor bridge.",
+        "pid": 5328,
+        "sidecarPid": 5328,
+        "methods": 14
+      },
+      "ping": {
+        "ok": true,
+        "pid": 5328,
+        "version": "1.0.0-alpha.0",
+        "platform": "win32"
+      },
+      "sessionsBefore": 0,
+      "forbidden": "Method not available to the editor: settings.set",
+      "wrongToken": "the local token was rejected",
+      "afterClose": "The Nexus desktop connection is closed.",
+      "afterSidecarStops": "nothing is listening at http://127.0.0.1:11500"
+    },
+    "installedVsixProxy": {
+      "sidecarPid": 14936,
+      "exit": 0,
+      "lines": [
+        "[vsix-runtime] PASS nexus-coding.nexus-coding@2.16.1 on VS Code 1.134.0 / Electron 42.8.1 / ABI 146.",
+        "[vsix-runtime] MODE proxy via http://127.0.0.1:11500"
+      ],
+      "sidecarStillUp": true
+    },
+    "installedVsixStandalone": [
+      "[vsix-runtime] PASS nexus-coding.nexus-coding@2.16.1 on VS Code 1.134.0 / Electron 42.8.1 / ABI 146.",
+      "[vsix-runtime] VSIX SHA-256 fb931e1decf85c6364c2f44326a5c2e7f9b4a13e263eda3f77ef4b23cd9ed79b.",
+      "[vsix-runtime] MODE extension-only via \\\\.\\pipe\\nexus.bdour.sock",
+      "[vsix-runtime] IDENTITY {\"id\":\"nexus-coding.nexus-coding\",\"main\":\"./out/src/extension.js\",\"contributedCommands\":[\"nexus.coding.ping\",\"nexus.coding.newChat\",\"nexus.coding.focusSidebar\",\"nexus.memory.ingestWorkspaceCode\",\"nexus.coding.openSession\",\"nexus.coding.detectGpu\",\"nexus.coding.hooks.editPlanModeHook\",\"nexus.coding.selectModel\"],\"legacyForwarded\":[\"gemma-code.ping\",\"gemma-code.newChat\",\"gemma-code.focusSidebar\",\"gemma-code.openSession\",\"gemma-code.detectGpu\",\"gemma-code.hooks.editPlanModeHook\",\"workbench.view.extension.gemma-code-sidebar\",\"gemma-code.chatView.focus\",\"gemma-code.memoryPanel.focus\",\"gemma-code.traceDashboard.focus\"],\"legacyViewCommandsExecuted\":[\"workbench.view.extension.gemma-code-sidebar\",\"gemma-code.chatView.focus\",\"gemma-code.memoryPanel.focus\",\"gemma-code.traceDashboard.focus\"]}"
+    ],
+    "unit": "tests/unit/desktop/controlSurfaceClient.test.ts 5 of 5; tests/unit/activation and tests/unit/desktop 69 of 69",
+    "harnessSha256": {
+      "t066_bridge.mjs": "909ff83807e82db1028ff01c2be3de2d941bcc266783e31684a5dc34b674bf65",
+      "t066_vsix_proxy.mjs": "738ab75ac1439f006532fae8ce813ad64d945baf2a30eba0e5f7aae23f92d50c"
+    }
+  },
+  "notProvenHere": [
+    "a proxied Chat turn and Memory/Traces panels clicked in the installed editor (the run proves activation, registration and a ping through the bridge)",
+    "disconnect and reconnect while the editor stays open (calls report the app unreachable; there is no automatic reconnect)",
+    "the pipe transport the original discovery probes (still not served; recorded, not built)"
+  ],
+  "source": {
+    "baseHead": "e38dadecd35e452eebecbd2c1f68171115fb5771",
+    "files": {
+      "desktop/sidecar/src/controlSurface/editorRoutes.ts": "642c718dc3d300728f40f2376af36d5c2130288b797c3aa9330cd56483bf47e1",
+      "desktop/sidecar/src/main.ts": "95ad39f000d86ebadf73dde4784500a0140e6dd9ddd4e04b2de7ba43d263b7fe",
+      "src/desktop/controlSurfaceClient.ts": "92ac99cf009894489bbad33a15307d712b453e7177d9e98fd0e5d9873633f7cf",
+      "src/extension.ts": "96c3c6e1ca51a15c5743cfb72972b2fe7977e8d5a030f100f59fd1ae65e05bb0",
+      "src/activation/proxy.ts": "15dcf6410cf569a4e1e75e64056a47a0b0e577b141e6f4060f688e135575c1ab",
+      "src/activation/proxyPanels.ts": "1156bd6e489a0de0474fe5e5b622d2460e527e51ff2acbaadadab678e1fa5bf6",
+      "modules/coding/config/settings.ts": "00677b2634b2e31905edb073163df06bc6720cbc493c1ba79be878159bb67f3d",
+      "package.json": "b406818e3541e6c9b41595713388ed36a7d6ae91ac60495b825871c3536bb7da",
+      "scripts/verify-vsix-runtime.mjs": "1733d08bbadab8ef7d3fb49fa4a2a301b3ae91dd00727873260a1bb069c97699",
+      "tests/e2e/vsix-runtime/suite.cjs": "6f4af14fbe3a98a9185305bab228964a4278211d4cea36bd9e31d0c85865b70f"
+    }
+  }
+}

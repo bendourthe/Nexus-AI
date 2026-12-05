@@ -39,8 +39,34 @@ function getMatcher(glob: string): Minimatch {
   return m;
 }
 
+/**
+ * Canonical spelling of the file a path opens, so the guard judges the file
+ * rather than the spelling (v2.17.0 T127, adversarial D1: `./.env` and
+ * `sub/../.env` read .env unguarded). Collapses empty and `.` segments and
+ * `..` segments lexically; on Windows also drops the trailing dots and spaces
+ * and the `:stream` suffix that the file system ignores when opening a name.
+ */
 function normalize(p: string): string {
-  return p.replace(/\\/g, "/");
+  const slashed = p.replace(/\\/g, "/");
+  const rooted = slashed.startsWith("/");
+  const segments: string[] = [];
+  for (const raw of slashed.split("/")) {
+    const segment = process.platform === "win32" ? windowsSegment(raw, segments.length === 0) : raw;
+    if (segment === "" || segment === ".") continue;
+    if (segment === ".." && segments.length > 0 && segments[segments.length - 1] !== "..") {
+      segments.pop();
+      continue;
+    }
+    segments.push(segment);
+  }
+  return (rooted ? "/" : "") + segments.join("/");
+}
+
+function windowsSegment(segment: string, first: boolean): string {
+  if (first && /^[A-Za-z]:$/.test(segment)) return segment;
+  const streamAt = segment.indexOf(":");
+  const name = streamAt >= 0 ? segment.slice(0, streamAt) : segment;
+  return name === "." || name === ".." ? name : name.replace(/[. ]+$/, "");
 }
 
 /**
@@ -52,9 +78,12 @@ export function matchesSecretPath(
   extraPatterns: readonly string[] = [],
 ): boolean {
   const normalized = normalize(relativePath);
+  // Legacy storage keeps the canonical secret protections during upgrades.
+  const storageAlias = normalized.replace(new RegExp("(^|/)\\.gemma-code(?=/)", process.platform === "win32" ? "gi" : "g"), "$1.nexus");
   const patterns = [...SECRET_PATH_PATTERNS, ...extraPatterns];
   for (const pattern of patterns) {
-    if (getMatcher(pattern).match(normalized)) return true;
+    const matcher = getMatcher(pattern);
+    if (matcher.match(normalized) || matcher.match(storageAlias)) return true;
   }
   return false;
 }

@@ -2,7 +2,7 @@
  * v1.0.0 Phase 2.2 -- One-shot storage migration from `~/.gemma-code/` ->
  * `~/.nexus/`.
  *
- * Run once at app launch. Idempotent under every branch:
+ * Explicit compatibility API, not wired into current application startup. Idempotent under every branch:
  *  - `~/.nexus/` already exists -> no-op, returns `"already-migrated"`.
  *  - Neither directory exists -> create empty `~/.nexus/`, return
  *    `"fresh-install"`.
@@ -12,10 +12,7 @@
  *    `~/.gemma-code/` -> `~/.nexus/`; on Windows leave the legacy directory
  *    in place with a `MOVED-TO-NEXUS.txt` README. Returns `"migrated"`.
  *
- * The migration is intentionally synchronous (small directory, runs once)
- * so the desktop shell startup hook does not have to await a promise chain.
- *
- * Removed in v1.1.0.
+ * Retained deliberately for explicit legacy-upgrade tooling and compatibility tests; the installer has a separate Python implementation. Removal requires a supported-upgrade policy proving that no supported legacy state still needs import. This filesystem import is unrelated to SQLite schema migration.
  */
 
 import * as fs from "node:fs";
@@ -90,13 +87,12 @@ export function runStorageMigration(deps: MigrationDeps = {}): MigrationResult {
   fsApi.writeFileSync(
     path.join(newRoot, MARKER_FILE),
     [
-      "This directory was migrated from ~/.gemma-code/ by Nexus v1.0.0.",
+      "This directory was migrated from ~/.gemma-code/ by the Nexus storage compatibility helper.",
       `Migrated at: ${new Date().toISOString()}`,
       `Files copied: ${filesCopied}`,
       "",
-      "The legacy directory is preserved alongside this one for one cycle.",
-      "It will stop being read in v1.1.0. Delete it after verifying Nexus",
-      "works correctly with your data.",
+      "On Windows the legacy directory remains alongside this one for compatibility.",
+      "Keep legacy data until its contents and any external readers have been verified.",
       "",
     ].join("\n"),
     "utf8",
@@ -133,7 +129,7 @@ export function runStorageMigration(deps: MigrationDeps = {}): MigrationResult {
         path.join(oldRoot, LEGACY_README),
         [
           "Nexus has moved its data root to ~/.nexus/.",
-          "This folder is preserved for backwards compatibility and will stop being read in v1.1.0.",
+          "This folder is retained for compatibility. Compare its contents with ~/.nexus/ before changing either directory.",
           `Migrated at: ${new Date().toISOString()}`,
           "",
         ].join("\n"),

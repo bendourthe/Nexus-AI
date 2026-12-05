@@ -92,7 +92,7 @@ class TestFfmpegProvisioner:
         assert p.install(log) is False
         assert any("ffmpeg payload missing" in m for m, _ in msgs)
 
-    def test_copies_binaries(
+    def test_refuses_unverified_binaries(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         payload = tmp_path / "payload"
@@ -114,10 +114,11 @@ class TestFfmpegProvisioner:
         )
         msgs, log = _log()
         p = FfmpegProvisioner(payload)
-        assert p.install(log) is True
-        assert (target / ffmpeg).exists()
-        assert (target / ffprobe).exists()
-        assert p.verify(log) is True
+        assert p.install(log) is False
+        assert not (target / ffmpeg).exists()
+        assert not (target / ffprobe).exists()
+        assert p.verify(log) is False
+        assert any("media-tools.json" in message for message, _ in msgs)
 
 
 class TestCudaLinuxProvisioner:

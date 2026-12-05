@@ -1,6 +1,6 @@
 import Database from "better-sqlite3";
 import { randomUUID } from "crypto";
-import { secureDbPermissions } from "../../../src/storage/dbPermissions.js";
+import { secureDbPermissions } from "../storage/dbPermissions.js";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -537,6 +537,16 @@ export class TraceStore {
       spanCount: countRow.count,
       spans: spanRows.map((s) => this._rowToSpan(s)),
     };
+  }
+
+  /** Bounded session-specific projection for the desktop activity reader. */
+  listRecentSpans(sessionId: string | null, limit = 200): Span[] {
+    if (!Number.isInteger(limit) || limit < 1 || limit > 200) throw new Error("Invalid trace limit");
+    this.flush();
+    const rows = this._db.prepare(
+      "SELECT s.* FROM spans s JOIN traces t ON t.trace_id = s.trace_id WHERE t.session_id IS ? ORDER BY s.start_time DESC, s.rowid DESC LIMIT ?",
+    ).all(sessionId, limit) as SpanRow[];
+    return rows.map(row => this._rowToSpan(row));
   }
 
   listTraces(limit = 50, offset = 0): Trace[] {

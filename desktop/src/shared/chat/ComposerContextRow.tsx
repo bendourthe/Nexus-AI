@@ -5,7 +5,7 @@
 
 import type { ReactNode } from "react";
 import type { SessionContextUsage } from "../../../../core/chat/sessionContextUsage";
-import { ContextUsageBar } from "./ContextUsageBar";
+import { ContextUsageBar, type ContextBreakdownLine } from "./ContextUsageBar";
 
 export interface ComposerContextRowProps {
   readonly usage: SessionContextUsage;
@@ -25,6 +25,8 @@ export interface ComposerContextRowProps {
   readonly children: ReactNode;
   /** Context breakdown and compact control. Hidden by the child when there is no pressure. */
   readonly pressure?: ReactNode;
+  /** v2.17.0 T063: what fills the request, for the meter's tooltip. */
+  readonly breakdown?: readonly ContextBreakdownLine[];
 }
 
 export function ComposerContextRow({
@@ -34,6 +36,7 @@ export function ComposerContextRow({
   quickControls,
   children,
   pressure,
+  breakdown,
 }: ComposerContextRowProps): JSX.Element {
   const showBar = usage.percent !== null && usage.denominatorKind !== "none";
   return (
@@ -56,7 +59,7 @@ export function ComposerContextRow({
         }}
       >
         {pressure}
-        {showBar ? <ContextUsageBar usage={usage} /> : null}
+        {showBar ? <ContextUsageBar usage={usage} {...(breakdown ? { breakdown } : {})} /> : null}
         {/*
           Bounded picker: ~25-30% of the row when the Context bar is present,
           with a min width that still fits long catalog display names such as

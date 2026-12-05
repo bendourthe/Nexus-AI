@@ -153,6 +153,28 @@ describe("applyRuntimeConfigEnv", () => {
     expect(env.NEXUS_DIFFUSION_CWD).toBeUndefined();
   });
 
+  // v2.17.0 T092 (WN-10): the pinned CPU environment of a host with no GPU target.
+  it("hands a ready CPU environment to both media and voice", () => {
+    const env: NodeJS.ProcessEnv = {};
+    applyRuntimeConfigEnv(env, {
+      schemaVersion: 2,
+      diffusionPython: "C:/Users/u/AppData/Local/Nexus/python/venv/Scripts/python.exe",
+      diffusionCwd: "C:/Program Files/NexusAI/runtimes-src",
+      diffusion: {
+        status: "ready",
+        backend: "cpu",
+        cuda_available: false,
+        mps_available: false,
+        smoke_at: "2026-11-26T00:00:00Z",
+        manifest_fingerprint: "cpu-lock",
+      },
+    });
+    expect(env.NEXUS_DIFFUSION_NOT_READY).toBeUndefined();
+    expect(env.NEXUS_DIFFUSION_PYTHON).toBe("C:/Users/u/AppData/Local/Nexus/python/venv/Scripts/python.exe");
+    expect(env.NEXUS_AUDIO_PYTHON).toBe("C:/Users/u/AppData/Local/Nexus/python/venv/Scripts/python.exe");
+    expect(env.NEXUS_AUDIO_CWD).toBe("C:/Program Files/NexusAI/runtimes-src");
+  });
+
   it("never overrides an explicit audio interpreter", () => {
     const env: NodeJS.ProcessEnv = { NEXUS_AUDIO_PYTHON: "explicit" };
     applyRuntimeConfigEnv(env, { diffusionPython: "/venv/bin/python" });

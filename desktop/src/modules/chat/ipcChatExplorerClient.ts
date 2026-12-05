@@ -18,6 +18,8 @@
  */
 
 import { ipcCall } from "../../lib/ipc";
+import type { AppendMessageInput, DurableTranscript, TranscriptMutationResult } from "../../../../modules/chat/storage/ChatExplorerStore.types";
+import type { TranscriptOwner } from "../../../../core/chat/transcript";
 import type {
   AsyncChatExplorerClient,
 } from "./chatExplorerClient";
@@ -52,6 +54,8 @@ export interface IpcChatExplorerClient {
   search?(query: string, limit?: number): Promise<readonly ChatExplorerSearchHit[]>;
   appendMessage(input: {
     chatId: string;
+    id?: string;
+    expectedOwner?: TranscriptOwner;
     role: "user" | "assistant";
     content: string;
     attachments?: readonly string[];
@@ -62,9 +66,17 @@ export interface IpcChatExplorerClient {
     tokensEstimated?: boolean;
     requestUsage?: ChatMessageRecord["requestUsage"];
     messageUsage?: ChatMessageRecord["messageUsage"];
+    turnState?: ChatMessageRecord["turnState"];
   }): Promise<ChatMessageRecord>;
+  readTranscript?(chatId: string): Promise<DurableTranscript>;
+  replaceTranscript?(owner: TranscriptOwner, messages: readonly AppendMessageInput[]): Promise<TranscriptMutationResult>;
+  undoTranscript?(owner: TranscriptOwner, snapshotId: string): Promise<TranscriptMutationResult>;
   listMessages(chatId: string, limit?: number): Promise<readonly ChatMessageRecord[]>;
-  generateTitle(chatId: string, firstMessage: string): Promise<{ title: string; source: string }>;
+  generateTitle(
+    chatId: string,
+    firstMessage: string,
+    modelId?: string,
+  ): Promise<{ title: string; source: string }>;
 }
 
 async function call<T>(method: string, params: Record<string, unknown> = {}): Promise<T> {
@@ -78,7 +90,10 @@ function isSearchHit(value: unknown): value is ChatExplorerSearchHit {
   if (typeof value !== "object" || value === null) return false;
   const v = value as Record<string, unknown>;
   return (
-    (v.kind === "folder" || v.kind === "chat") &&
+    (v.kind === "folder" ||
+      v.kind === "chat" ||
+      // v2.17.0 T060: a transcript hit names its message.
+      (v.kind === "message" && typeof v.messageId === "string")) &&
     typeof v.id === "string" &&
     typeof v.name === "string" &&
     (v.parentId === null || typeof v.parentId === "string")
@@ -132,9 +147,17 @@ export function createIpcChatExplorerClient(): IpcChatExplorerClient {
       });
       return hits.filter(isSearchHit);
     },
+    readTranscript: chatId => call<DurableTranscript>("chat.transcript.read", { chatId }),
+    replaceTranscript: (owner, messages) => call<TranscriptMutationResult>("chat.transcript.replace", { owner, messages }),
+    undoTranscript: (owner, snapshotId) => call<TranscriptMutationResult>("chat.transcript.undo", { owner, snapshotId }),
     appendMessage: (input) =>
       call<ChatMessageRecord>("chat.explorer.appendMessage", {
         chatId: input.chatId,
+        // v2.17.0 T112 (DF-299): the message id, transcript owner and turn state
+        // must reach the store. Without the id the user row got a random id and
+        // the sidecar rejected every Chat turn as "not the current durable turn".
+        ...(input.id ? { id: input.id } : {}),
+        ...(input.expectedOwner ? { expectedOwner: input.expectedOwner } : {}),
         role: input.role,
         content: input.content,
         ...(input.attachments && input.attachments.length > 0
@@ -147,6 +170,7 @@ export function createIpcChatExplorerClient(): IpcChatExplorerClient {
         ...(input.tokensEstimated ? { tokensEstimated: true } : {}),
         ...(input.requestUsage ? { requestUsage: input.requestUsage } : {}),
         ...(input.messageUsage ? { messageUsage: input.messageUsage } : {}),
+        ...(input.turnState ? { turnState: input.turnState } : {}),
       }),
     async listMessages(chatId, limit) {
       const { messages } = await call<{ messages: ChatMessageRecord[] }>(
@@ -155,8 +179,12 @@ export function createIpcChatExplorerClient(): IpcChatExplorerClient {
       );
       return messages;
     },
-    generateTitle: (chatId, firstMessage) =>
-      call<{ title: string; source: string }>("chat.generateTitle", { chatId, firstMessage }),
+    generateTitle: (chatId, firstMessage, modelId) =>
+      call<{ title: string; source: string }>("chat.generateTitle", {
+        chatId,
+        firstMessage,
+        ...(modelId ? { modelId } : {}),
+      }),
   };
 }
 
@@ -291,8 +319,12 @@ export function createExplorerAdapter(ipc: IpcChatExplorerClient): ExplorerAdapt
     // Kept on the adapter so Phase 4 (transcript persistence) can reach them
     // without another cast; nothing in Phase 1 calls them yet.
     appendMessage: (input) => ipc.appendMessage(input),
+    ...(ipc.readTranscript ? { readTranscript: (chatId: string) => ipc.readTranscript!(chatId) } : {}),
+    ...(ipc.replaceTranscript ? { replaceTranscript: async (owner: TranscriptOwner, messages: readonly AppendMessageInput[]) => invalidate(await ipc.replaceTranscript!(owner, messages)) } : {}),
+    ...(ipc.undoTranscript ? { undoTranscript: async (owner: TranscriptOwner, snapshotId: string) => invalidate(await ipc.undoTranscript!(owner, snapshotId)) } : {}),
     listMessages: (chatId, limit) => ipc.listMessages(chatId, limit),
-    generateTitle: (chatId, firstMessage) => ipc.generateTitle(chatId, firstMessage),
+    generateTitle: (chatId, firstMessage, modelId) =>
+      ipc.generateTitle(chatId, firstMessage, modelId),
   };
 }
 

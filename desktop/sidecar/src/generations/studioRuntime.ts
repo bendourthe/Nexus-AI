@@ -17,6 +17,7 @@ import {
   type TelemetryBus,
 } from "../../../../core/telemetry/TelemetryBus.js";
 import type { DiffusionEvent } from "../diffusion/runtimeClient.js";
+import { MediaJobEventLog } from "../diffusion/jobEventLog.js";
 
 export interface StudioRuntime {
   readonly database: GenerationDatabase;
@@ -24,6 +25,8 @@ export interface StudioRuntime {
   readonly queue: GenerationQueue;
   readonly scheduler: GpuScheduler;
   readonly completions: Map<string, DiffusionEvent[]>;
+  /** v2.17.0 T076: the ordered per-job event log every reader shares. */
+  readonly events: MediaJobEventLog;
   readonly activeHandles: Map<string, JobHandle>;
   readonly pump: {
     active: Promise<void> | null;
@@ -36,6 +39,8 @@ export function createStudioRuntime(
   opts: {
     readonly dbPath?: string;
     readonly vramGB?: number;
+    /** v2.17.0 T043: live VRAM ceiling (the GPU's measured capacity); wins over `vramGB`. */
+    readonly vramProvider?: () => number;
     readonly telemetry?: TelemetryBus;
   } = {},
 ): StudioRuntime {
@@ -48,9 +53,10 @@ export function createStudioRuntime(
     queue: new GenerationQueue({ database }),
     scheduler: new GpuScheduler({
       telemetry: bus,
-      vramProvider: () => opts.vramGB ?? 24,
+      vramProvider: opts.vramProvider ?? (() => opts.vramGB ?? 24),
     }),
     completions: new Map(),
+    events: new MediaJobEventLog(),
     activeHandles: new Map(),
     pump: { active: null, requested: false, closing: false },
   };

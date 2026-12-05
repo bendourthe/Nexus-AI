@@ -48,7 +48,8 @@ describe("DF-13: first message names the chat", () => {
   );
 
   it("calls generateTitle from the send path", () => {
-    expect(source).toContain(".generateTitle(chat.id, prompt)");
+    // v2.17.0 T057: the call also names the chat's model.
+    expect(source).toMatch(/\.generateTitle\(\s*chat\.id,\s*prompt,\s*foldModelId\(/);
   });
 
   it("only fires on the first message of a still-default chat", () => {

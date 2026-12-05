@@ -11,22 +11,23 @@ import { describe, expect, it } from "vitest";
 import {
   MISSING_RESTYLE_SOURCE_TEXT,
   RESTYLE_IMG2IMG_STRENGTH,
+  STYLE_IMG2IMG_STRENGTH,
   planRestyleRequest,
 } from "../src/modules/image/followUpSource";
-import { parseReplaceIntent, restylePromptFor } from "../../core/image/replaceIntent";
+import { nextImageDescription } from "../../core/image/replaceIntent";
 
-const PROMPT = restylePromptFor(parseReplaceIntent("Make the puppy black.")!);
+// v2.17.0 DF-317: the prompt describes the recolored picture.
+const PROMPT = nextImageDescription("A fluffy tan puppy on a rug", "Make the puppy black.");
 const SOURCE = "data:image/png;base64,iVBORw0KGgo=";
 
 describe("planRestyleRequest", () => {
-  it("always resolves to img2img carrying the identity prompt and the source", () => {
+  it("always resolves to img2img carrying the described picture and the source", () => {
     const plan = planRestyleRequest({ restylePrompt: PROMPT, sourceImage: SOURCE });
     expect(plan).not.toBeNull();
     expect(plan!.mode).toBe("img2img");
     expect(plan!.sourceImage).toBe(SOURCE);
-    // The identity prompt, not the user's original "a puppy" prompt.
-    expect(plan!.prompt).toBe(PROMPT);
-    expect(plan!.prompt).toMatch(/Keep the same composition/);
+    // The same subject in the new color, not the user's original "a puppy" prompt.
+    expect(plan!.prompt).toBe("A fluffy black puppy on a rug");
   });
 
   it("applies a denoise strong enough to actually change the fur", () => {
@@ -35,6 +36,15 @@ describe("planRestyleRequest", () => {
     // 0.7 shipped in v2.4.3 and still returned a picture that read identical.
     expect(RESTYLE_IMG2IMG_STRENGTH).toBeGreaterThan(0.7);
     expect(RESTYLE_IMG2IMG_STRENGTH).toBeLessThan(1);
+  });
+
+  it("uses the style strength for a style change (DF-317)", () => {
+    const plan = planRestyleRequest({
+      restylePrompt: "A watercolor painting of a fluffy puppy",
+      sourceImage: SOURCE,
+      strength: STYLE_IMG2IMG_STRENGTH,
+    });
+    expect(plan!.strength).toBe(0.7);
   });
 
   it("fails closed instead of falling back to a fresh generation", () => {

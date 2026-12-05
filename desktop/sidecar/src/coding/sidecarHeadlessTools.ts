@@ -7,28 +7,21 @@
  * is off (flag wins over presence).
  */
 
-import { existsSync, readFileSync } from "node:fs";
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 
 import { createHeadlessOcrParser } from "../../../../core/documents/headlessOcrParser.js";
 import {
   PARSE_DOCUMENT_SETTING_KEY,
   isParseDocumentEnabled,
 } from "../../../../core/documents/parseDocumentEnabled.js";
-import { nexusHome } from "../../../../core/storage/paths.js";
-import {
-  evaluateDeny,
-  parsePermissionsDeny,
-} from "../../../../core/storage/PermissionsDeny.js";
+import { settingsRuntime } from "../runtime/settingsRuntime.js";
 import type { HeadlessConfirmFn } from "../../../../modules/coding/runtime/headlessGuards.js";
 import {
   createHeadlessTools,
   type HeadlessDocumentParser,
   type HeadlessExec,
   type HeadlessTool,
-  type HeadlessToolResult,
 } from "../../../../modules/coding/runtime/headlessTools.js";
+import { InboundClassifier } from "../../../../modules/coding/security/InboundClassifier.js";
 import { getSharedOcrRuntime } from "../ocr/sharedRuntime.js";
 
 const sidecarDocumentMemory: string[] = [];
@@ -43,15 +36,16 @@ export function clearSidecarDocumentMemory(): void {
 
 export interface SidecarHeadlessToolsOptions {
   readonly confirm?: HeadlessConfirmFn;
+  readonly signal?: AbortSignal;
   /**
    * Explicit flag. When omitted, env `NEXUS_PARSE_DOCUMENT` then
-   * `~/.nexus/settings.json` are consulted; default false.
+   * `~/.nexus/settings.sqlite` is consulted; default false.
    */
   readonly parseDocumentEnabled?: boolean;
   /** Injected parser (tests). Production builds one from the shared OCR bundle. */
   readonly documentParser?: HeadlessDocumentParser;
   readonly env?: NodeJS.ProcessEnv;
-  /** Injected settings boolean (tests). Skips the settings.json read. */
+  /** Injected settings boolean (tests). Skips the persistent settings read. */
   readonly settingsValue?: boolean;
   readonly exec?: HeadlessExec;
   readonly byteCap?: number;
@@ -67,15 +61,13 @@ export interface SidecarHeadlessToolsOptions {
 }
 
 function readBooleanSettingFromDisk(key: string): boolean | undefined {
-  // Vitest must not pick up a developer `~/.nexus/settings.json` opt-in.
+  // Vitest must not pick up a developer's persistent settings opt-in.
   if (process.env.VITEST === "true") return undefined;
-  const filePath = join(nexusHome(), "settings.json");
-  if (!existsSync(filePath)) return undefined;
   try {
-    const data = JSON.parse(readFileSync(filePath, "utf8")) as Record<string, unknown>;
-    const value = data[key];
+    const value = settingsRuntime().port.get(key);
     return typeof value === "boolean" ? value : undefined;
-  } catch {
+  } catch (error) {
+    console.error("[Settings] Could not read the committed setting:", error instanceof Error ? error.message : "settings storage unavailable");
     return undefined;
   }
 }
@@ -102,78 +94,6 @@ function resolveParser(
   return createHeadlessOcrParser(getSharedOcrRuntime().parser);
 }
 
-function malformedDenyLine(content: string): number | null {
-  const lines = content.split(/\r?\n/);
-  for (let index = 0; index < lines.length; index += 1) {
-    const line = (lines[index] ?? "").trim();
-    if (!line || line.startsWith("#")) continue;
-    const colon = line.indexOf(":");
-    if (colon <= 0 || !line.slice(colon + 1).trim()) return index + 1;
-  }
-  return null;
-}
-
-function denySubjects(args: Readonly<Record<string, unknown>>): readonly string[] {
-  const preferred = ["command", "path", "sourcePath", "destinationPath", "url"];
-  const subjects: string[] = [];
-  for (const key of preferred) {
-    const value = args[key];
-    if (typeof value === "string") subjects.push(value);
-  }
-  for (const value of Object.values(args)) {
-    if ((typeof value === "string" || typeof value === "number") && !subjects.includes(String(value))) {
-      subjects.push(String(value));
-    }
-  }
-  subjects.push(JSON.stringify(args));
-  return subjects;
-}
-
-function permissionsDenied(message: string): HeadlessToolResult {
-  return { success: false, output: message, error: message };
-}
-
-function withWorkspacePermissionsDeny(tools: readonly HeadlessTool[]): HeadlessTool[] {
-  return tools.map((tool) => ({
-    ...tool,
-    async execute(args, ctx) {
-      const roots = ctx.workspaceRoots?.length ? ctx.workspaceRoots : [ctx.workdir];
-      for (const root of roots) {
-        const denyPath = join(root, ".nexus", "permissions.deny");
-        let content: string;
-        try {
-          content = await readFile(denyPath, "utf8");
-        } catch (error) {
-          if ((error as NodeJS.ErrnoException).code === "ENOENT") {
-            continue;
-          }
-          return permissionsDenied(
-            `Tool ${tool.name} denied: could not read .nexus/permissions.deny in root "${root}".`,
-          );
-        }
-
-        const malformedLine = malformedDenyLine(content);
-        if (malformedLine !== null) {
-          return permissionsDenied(
-            `Tool ${tool.name} denied: malformed .nexus/permissions.deny line ${malformedLine} in root "${root}".`,
-          );
-        }
-
-        const denyList = parsePermissionsDeny(content);
-        for (const subject of denySubjects(args)) {
-          const evaluation = evaluateDeny(tool.name, subject, denyList);
-          if (evaluation.denied) {
-            return permissionsDenied(
-              `Tool ${tool.name} denied by .nexus/permissions.deny line ${evaluation.rule?.line ?? "unknown"} in root "${root}".`,
-            );
-          }
-        }
-      }
-      return tool.execute(args, ctx);
-    },
-  }));
-}
-
 /**
  * Build the sidecar's headless tool list. Flag off => `parse_document` absent
  * even if a parser object exists.
@@ -192,7 +112,7 @@ export function createSidecarHeadlessTools(
       return { stored: true };
     });
   const tools = createHeadlessTools({
-    ...(options.confirm ? { guards: { confirm: options.confirm } } : {}),
+    guards: { confirm: options.confirm, signal: options.signal },
     ...(options.exec ? { exec: options.exec } : {}),
     ...(options.byteCap !== undefined ? { byteCap: options.byteCap } : {}),
     ...(options.execSandbox !== undefined ? { execSandbox: options.execSandbox } : {}),
@@ -202,5 +122,44 @@ export function createSidecarHeadlessTools(
     browserEnabled: true,
     ingestToMemory,
   });
-  return withWorkspacePermissionsDeny(tools);
+  // v2.17.0 T006: the operator deny file is enforced inside createHeadlessTools,
+  // before the approval prompt, so every headless channel shares one gate.
+  return tools;
+}
+
+/** The setting both channels read; VS Code declares it in package.json (default true). */
+export const INBOUND_CLASSIFIER_SETTING_KEY = "nexus.coding.inboundClassifier.enabled";
+
+export interface SidecarInboundScreening {
+  /** The classifier to hand the session; absent when the operator disabled it. */
+  readonly classifier?: InboundClassifier;
+  /** The setting that disabled screening, for the session's status report. */
+  readonly disabledBy?: string;
+}
+
+/**
+ * v2.17.0 T008 -- the desktop channel's default inbound screening. Matches the
+ * VS Code default: the deterministic heuristic classifier is on, with no
+ * local-model second opinion (no per-call model request). The existing
+ * `nexus.coding.inboundClassifier.enabled` setting turns it off; an explicit
+ * `enabled` wins over the settings file. A disabled classifier is reported as
+ * disabled, never as screening.
+ */
+export function createSidecarInboundScreening(
+  opts: {
+    readonly enabled?: boolean;
+    readonly settingsValue?: boolean;
+    readonly log?: (message: string) => void;
+  } = {},
+): SidecarInboundScreening {
+  const enabled =
+    typeof opts.enabled === "boolean"
+      ? opts.enabled
+      : (typeof opts.settingsValue === "boolean"
+          ? opts.settingsValue
+          : readBooleanSettingFromDisk(INBOUND_CLASSIFIER_SETTING_KEY)) ?? true;
+  if (!enabled) return { disabledBy: `${INBOUND_CLASSIFIER_SETTING_KEY}=false` };
+  return {
+    classifier: new InboundClassifier({ ...(opts.log ? { logger: opts.log } : {}) }),
+  };
 }

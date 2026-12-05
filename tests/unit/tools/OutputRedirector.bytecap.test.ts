@@ -7,7 +7,7 @@ import {
   TRUNCATION_MARKER,
   resetTruncationStats,
   getTruncationStats,
-} from "../../../src/tools/OutputRedirector.js";
+} from "../../../modules/coding/tools/OutputRedirector.js";
 
 describe("applyByteCap", () => {
   beforeEach(() => {

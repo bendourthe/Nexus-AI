@@ -14,22 +14,22 @@ describe("renderThoughtMetaRow", () => {
     expect(row.querySelector(".thought-meta-label")?.textContent).toBe("Thinking...");
   });
 
-  it("flips to Thought for Ns when the phase completes", () => {
+  it("flips to Worked for Ns (the turn time; the model thinking has its own row) when the phase completes", () => {
     const row = renderThoughtMetaRow("complete", 4_300);
     expect(row.classList.contains("thought-meta-complete")).toBe(true);
-    expect(row.querySelector(".thought-meta-label")?.textContent).toBe("Thought for 4.3s");
+    expect(row.querySelector(".thought-meta-label")?.textContent).toBe("Worked for 4.3s");
   });
 
   it("treats null/negative duration as zero", () => {
     const a = renderThoughtMetaRow("complete", null);
-    expect(a.querySelector(".thought-meta-label")?.textContent).toBe("Thought for 0s");
+    expect(a.querySelector(".thought-meta-label")?.textContent).toBe("Worked for 0s");
     const b = renderThoughtMetaRow("complete", -42);
-    expect(b.querySelector(".thought-meta-label")?.textContent).toBe("Thought for 0s");
+    expect(b.querySelector(".thought-meta-label")?.textContent).toBe("Worked for 0s");
   });
 
   it("rounds to a single decimal of seconds", () => {
     const row = renderThoughtMetaRow("complete", 1234);
-    expect(row.querySelector(".thought-meta-label")?.textContent).toBe("Thought for 1.2s");
+    expect(row.querySelector(".thought-meta-label")?.textContent).toBe("Worked for 1.2s");
   });
 
   it("never assigns user-supplied text to innerHTML", () => {

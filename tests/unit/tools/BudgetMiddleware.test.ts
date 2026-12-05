@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { BudgetMiddleware, createSessionBudget } from "../../../src/tools/BudgetMiddleware.js";
-import type { SessionBudget } from "../../../src/tools/BudgetMiddleware.types.js";
+import { BudgetMiddleware, createSessionBudget } from "../../../modules/coding/tools/BudgetMiddleware.js";
+import type { SessionBudget } from "../../../modules/coding/tools/BudgetMiddleware.types.js";
 
 function makeBudget(overrides?: Partial<SessionBudget>): SessionBudget {
   return {

@@ -3,10 +3,10 @@
  *
  * Installer-parity catalog: Chat / Agentic / Image / Video / Audio / Document
  * tabs, compact rows (name, requirements, capabilities, one description),
- * Download vs a highlighted Downloaded state, hardware gating, and one
- * Favorite star per tab. Search stays as a secondary filter. Unknown tasks
- * land in Other so a row is never dropped. v2.4.6 Phase 6 drops the Details
- * accordion: star, downloaded, and delete sit on one centered row. The
+ * Download vs a highlighted Downloaded state, and hardware gating. Search
+ * stays as a secondary filter. Unknown tasks land in Other so a row is never
+ * dropped. v2.4.6 Phase 6 drops the Details accordion: downloaded and delete
+ * sit on one centered row (favorites were removed in v2.17.0, DF-120). The
  * installer Qt wizard is not iframed. v2.4.2 Phase 5 drops the catalog
  * fingerprint from the header and tightens page and card spacing so more
  * rows fit.
@@ -55,6 +55,8 @@ import type {
 export type InstallHandle = { cancel(): void };
 
 export interface ModelsClient {
+  catalogStatus?: string | null;
+  hostRamGB?: number | null;
   catalogHash?: string | null;
   list(): Promise<readonly ListedModelDto[]>;
   install(
@@ -75,6 +77,7 @@ export interface ModelsSettingsProps {
    * Omit or pass null when telemetry has not reported a total yet.
    */
   hostVramGB?: number | null;
+  hostRamGB?: number | null;
   gpuVendor?: string | null;
 }
 
@@ -82,8 +85,10 @@ export interface ModelsSettingsProps {
 export function ModelsSettings({
   client,
   hostVramGB = null,
+  hostRamGB: overrideHostRamGB,
   gpuVendor = null,
 }: ModelsSettingsProps): JSX.Element {
+  const hostRamGB = overrideHostRamGB === undefined ? client.hostRamGB ?? null : overrideHostRamGB;
   const [items, setItems] = useState<readonly ListedModelDto[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -96,6 +101,7 @@ export function ModelsSettings({
   const [active, setActive] = useState<Record<string, InstallHandle>>({});
   const [disk, setDisk] = useState<DiskUsageDto | null>(null);
   const diskRequest = useRef(0);
+  const modelRequest = useRef(0);
   // v2.4.8 Phase 7 (T034): each availability group (Downloaded, Compatible,
   // Incompatible) collapses independently per tab.
   const [collapsedGroups, setCollapsedGroups] = useState<
@@ -103,6 +109,7 @@ export function ModelsSettings({
   >({});
   const sidecar = useSidecarStatus();
   const backendDown = sidecar.isDown || reportsBackendDown(error, sidecar.status);
+  const catalogError = client.catalogStatus && client.catalogStatus !== "ok" ? `Model catalog unavailable: ${client.catalogStatus}. Repair the catalog before retrying.` : null;
 
   const refreshDisk = useCallback(async (): Promise<void> => {
     const request = ++diskRequest.current;
@@ -116,24 +123,26 @@ export function ModelsSettings({
 
   useEffect(() => {
     let cancelled = false;
+    const request = ++modelRequest.current;
     setLoading(true);
     client
       .list()
       .then((list) => {
-        if (!cancelled) {
+        if (!cancelled && request === modelRequest.current) {
           setItems(list);
           setError(null);
         }
       })
       .catch((e: unknown) => {
-        if (!cancelled) setError(messageFor(e));
+        if (!cancelled && request === modelRequest.current) setError(messageFor(e));
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!cancelled && request === modelRequest.current) setLoading(false);
       });
     void refreshDisk();
     return () => {
       cancelled = true;
+      modelRequest.current++;
     };
   }, [client, refreshDisk]);
 
@@ -177,10 +186,12 @@ export function ModelsSettings({
       ? external
       : visibleModelsOnTab(searched, tab, {
           hostVramGB,
+          hostRamGB,
           gpuVendor: gpuVendor ?? catalogSortGpuVendor(hostVramGB),
         });
   const availabilityOptions = {
     hostVramGB,
+    hostRamGB,
     gpuVendor: gpuVendor ?? catalogSortGpuVendor(hostVramGB),
   };
   // v2.4.8 Phase 7 (T034): every tab groups its rows as Downloaded, then
@@ -205,9 +216,15 @@ export function ModelsSettings({
     }));
 
   async function refresh(): Promise<void> {
-    const list = await client.list();
-    setItems(list);
-    await refreshDisk();
+    const request = ++modelRequest.current;
+    try {
+      const list = await client.list();
+      if (request !== modelRequest.current) return;
+      setItems(list);
+      await refreshDisk();
+    } catch (error) {
+      if (request === modelRequest.current) throw error;
+    }
   }
 
   function startInstall(id: string): void {
@@ -232,7 +249,7 @@ export function ModelsSettings({
           delete next[id];
           return next;
         });
-        void refresh();
+        return refresh();
       })
       .catch((e: unknown) => {
         setRowErrors((prev) => ({ ...prev, [id]: messageFor(e) }));
@@ -281,13 +298,13 @@ export function ModelsSettings({
             context="Installed models cannot be listed."
             testId="models-sidecar-down"
           />
-        ) : error ? (
+        ) : error || catalogError ? (
           <div
             role="alert"
             aria-live="polite"
             style={{ color: "var(--accent-warning, #d97706)" }}
           >
-            {error}
+            {error ?? catalogError}
           </div>
         ) : (
           <div
@@ -382,6 +399,7 @@ export function ModelsSettings({
                               item={m}
                               components={componentsFor(m, items)}
                               hostVramGB={hostVramGB}
+                              hostRamGB={hostRamGB}
                               gpuVendor={gpuVendor}
                               progress={progress[m.id]}
                               installing={Boolean(active[m.id])}
@@ -415,6 +433,7 @@ interface ModelCardProps {
   item: ListedModelDto;
   components: readonly ListedModelDto[];
   hostVramGB?: number | null;
+  hostRamGB?: number | null;
   gpuVendor?: string | null;
   progress?: InstallProgressDto;
   installing?: boolean;
@@ -471,6 +490,7 @@ function ModelCard({
   item,
   components,
   hostVramGB,
+  hostRamGB,
   gpuVendor,
   progress,
   installing,
@@ -485,6 +505,7 @@ function ModelCard({
     item,
     hostVramGB,
     gpuVendor ?? catalogSortGpuVendor(hostVramGB),
+    hostRamGB,
   );
   const fits = !overBudget;
   const accent = providerColor(item.family);
@@ -494,7 +515,11 @@ function ModelCard({
     item.description?.trim() ||
     "Catalog metadata is unavailable for this installed model.";
   // Installer `compatibility_badge` wording; the text lives on the tooltip.
-  const compatibility =
+  const ramLimited = typeof item.requiredRamGB === "number" && typeof hostRamGB === "number" && item.requiredRamGB > hostRamGB;
+  const vramLimited = isCatalogOverBudget(item, hostVramGB, gpuVendor ?? catalogSortGpuVendor(hostVramGB));
+  const compatibility = ramLimited && !vramLimited
+    ? `Incompatible - needs ${item.requiredRamGB} GB RAM`
+    :
     typeof item.vramGB === "number" && item.vramGB > 0
       ? overBudget
         ? `Incompatible - needs ${item.vramGB} GB VRAM`
@@ -511,7 +536,7 @@ function ModelCard({
       ? `1px solid ${providerTint(accent, 0.3)}`
       : `1px dashed ${mutedBorder}`,
     ...(overBudget
-      ? { color: "var(--fg-muted)", opacity: 0.45, pointerEvents: "none" as const }
+      ? { color: "var(--fg-muted)", opacity: 0.45, ...(downloaded ? {} : { pointerEvents: "none" as const }) }
       : null),
   };
   return (
@@ -522,7 +547,7 @@ function ModelCard({
       data-downloaded={downloaded ? "true" : "false"}
       data-over-budget={overBudget ? "true" : "false"}
       data-provider-color={accent}
-      aria-disabled={overBudget ? true : undefined}
+      aria-disabled={overBudget && !downloaded ? true : undefined}
       style={card}
     >
       {/* --- Title row: name + fact pills (flow) | size, compatibility, downloaded --- */}

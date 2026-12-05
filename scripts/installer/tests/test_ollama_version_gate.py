@@ -89,7 +89,9 @@ class TestEnsureOllamaSupports:
 
     def test_new_enough_ollama_passes_without_upgrading(self, log: MagicMock) -> None:
         with (
-            patch.object(oi.OllamaInstaller, "_ollama_version", return_value="0.32.20"),
+            patch.object(
+                oi.OllamaInstaller, "installed_version", return_value="0.32.20"
+            ),
             patch.object(oi.OllamaInstaller, "install") as install,
         ):
             gate = oi.ensure_ollama_supports(
@@ -103,7 +105,7 @@ class TestEnsureOllamaSupports:
         with (
             patch.object(
                 oi.OllamaInstaller,
-                "_ollama_version",
+                "installed_version",
                 side_effect=lambda _state: next(versions),
             ),
             patch.object(oi.OllamaInstaller, "install", return_value=True) as install,
@@ -118,7 +120,9 @@ class TestEnsureOllamaSupports:
 
     def test_failed_upgrade_reports_actionable_reason(self, log: MagicMock) -> None:
         with (
-            patch.object(oi.OllamaInstaller, "_ollama_version", return_value="0.32.9"),
+            patch.object(
+                oi.OllamaInstaller, "installed_version", return_value="0.32.9"
+            ),
             patch.object(oi.OllamaInstaller, "install", return_value=False),
         ):
             gate = oi.ensure_ollama_supports(
@@ -134,7 +138,9 @@ class TestEnsureOllamaSupports:
         self, log: MagicMock
     ) -> None:
         with (
-            patch.object(oi.OllamaInstaller, "_ollama_version", return_value="0.32.9"),
+            patch.object(
+                oi.OllamaInstaller, "installed_version", return_value="0.32.9"
+            ),
             patch.object(oi.OllamaInstaller, "install", return_value=True),
         ):
             gate = oi.ensure_ollama_supports(
@@ -147,7 +153,7 @@ class TestEnsureOllamaSupports:
         # Best-effort: an unknowable version must not stop a working install.
         # The pull's own 412 classification remains the backstop.
         with (
-            patch.object(oi.OllamaInstaller, "_ollama_version", return_value=None),
+            patch.object(oi.OllamaInstaller, "installed_version", return_value=None),
             patch.object(oi.OllamaInstaller, "install") as install,
         ):
             gate = oi.ensure_ollama_supports(

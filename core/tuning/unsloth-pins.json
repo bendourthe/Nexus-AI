@@ -20,6 +20,13 @@
       "license": "LGPL-3.0-or-later",
       "pypi": "https://pypi.org/project/unsloth-zoo/2026.8.13/",
       "note": "Required runtime import of unsloth>=2026.8.12. LGPL, not AGPL. Dynamic-link / Python import only."
+    },
+    {
+      "name": "gguf",
+      "version": "0.19.0",
+      "license": "MIT",
+      "pypi": "https://pypi.org/project/gguf/0.19.0/",
+      "note": "Reads the admitted GGUF for training-weight preparation and validates the export. Same version the pinned llama.cpp converter bundles. Install with no extras."
     }
   ],
   "excluded": [

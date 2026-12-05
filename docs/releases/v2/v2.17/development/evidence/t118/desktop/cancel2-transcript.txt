@@ -1,0 +1,35 @@
+Workspace
+desk-agent
+Chat
+Memory
+Activity
+Friday, November 27, 2026
+7:34 p.m.
+
+Create two new files, one tool call each and nothing else: first create notes/a.txt containing exactly alpha, then create notes/b.txt containing exactly beta.
+
+7:34 p.m.
+create_file
+{"content":"alpha","path":"notes/a.txt"}
+created notes/a.txt
+
+create_file
+{"content":"beta","path":"notes/b.txt"}
++
+Estimated request: 3,898 input + 1,024 reply, window 8,192 tokens (active)
+Context
+60%
+Estimated: System policy 140; Selected skill 0; Memory 0; History 0; Tool schemas 2,736; Task and turns 806; Reply reserve 1,024; Framing 216
+Model
+Gemma 4 12B
++ Get more models...
+▾
+Window
+Auto (8,192)
+4,096 tokens
+8,192 tokens
+16,384 tokens
+32,768 tokens
+▾
+New session
+Cancel

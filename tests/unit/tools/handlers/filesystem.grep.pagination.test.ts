@@ -16,7 +16,7 @@ vi.mock("child_process", () => ({
   }),
 }));
 
-import { GrepCodebaseTool } from "../../../../src/tools/handlers/filesystem.js";
+import { GrepCodebaseTool } from "../../../../modules/coding/tools/handlers/filesystem.js";
 import { mockFs, MOCK_WORKSPACE_ROOT } from "../../../setup.js";
 import { mockOf } from "../../../helpers/factories.js";
 

@@ -1,5 +1,5 @@
-import type { ToolMetadata } from "../../../src/tools/ToolCatalog.js";
-import type { ToolRegistry } from "../../../src/tools/ToolRegistry.js";
+import type { ToolMetadata } from "../tools/ToolCatalog.js";
+import type { ToolRegistry } from "../tools/ToolRegistry.js";
 
 /**
  * Default subset of tools exposed to external MCP clients. Read-only by

@@ -5,7 +5,7 @@
  * replaces. The compat shim in `SettingsCompat.ts` consults this map so a
  * user with only legacy keys in their `settings.json` continues to get the
  * documented behaviour, with a one-line deprecation warning per key per
- * session. Removed in v1.1.0.
+ * session. These aliases are deliberately retained; no removal release is currently declared.
  *
  * Grouping rules:
  *  - Coding-engine specific keys move under `nexus.coding.*`.

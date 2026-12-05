@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   beginTurn,
+  bindTranscriptOwner,
   cancelTurn,
   completeTurn,
   inFlightTurn,
@@ -10,6 +11,7 @@ import {
   subscribeCompletedTurns,
 } from "../src/modules/chat/chatTurns";
 import type { ChatMessage } from "../src/shared/chat/types";
+import { TranscriptOwnerSchema } from "../../core/chat/transcript";
 
 // v2.4.8 follow-up (2026-09-07): one global cancellation counter meant a send
 // in chat B discarded chat A's reply; re-opening a chat lost its pending
@@ -25,6 +27,22 @@ const pending = (id: string): ChatMessage => ({
 afterEach(() => resetChatTurns());
 
 describe("chatTurns", () => {
+  it("retains an immutable owner with the current turn and refuses stale or foreign bindings", () => {
+    const owner = TranscriptOwnerSchema.parse({ rootChatId: "A", chatId: "A", parentChatId: null, parentMessageId: null, continuationId: "continuation", activeLeafChatId: "A", familyRevision: 0, revision: 1 });
+    const first = beginTurn("A", pending("a1"));
+    bindTranscriptOwner("A", first, owner);
+    patchInFlight("A", { content: "Partial reply" });
+    expect(inFlightTurn("A")?.transcriptOwner).toEqual(owner);
+    expect(inFlightTurn("A")?.transcriptOwner).not.toBe(owner);
+    expect(Object.isFrozen(inFlightTurn("A")?.transcriptOwner)).toBe(true);
+    cancelTurn("A");
+    const second = beginTurn("A", pending("a2"));
+    bindTranscriptOwner("A", first, owner);
+    bindTranscriptOwner("A", second, { ...owner, chatId: "B" });
+    expect(inFlightTurn("A")?.transcriptOwner).toBeUndefined();
+    bindTranscriptOwner("A", second, { ...owner, revision: 2 });
+    expect(inFlightTurn("A")?.transcriptOwner?.revision).toBe(2);
+  });
   it("keeps turns independent per chat", () => {
     const a = beginTurn("A", pending("a1"));
     const b = beginTurn("B", pending("b1"));

@@ -109,7 +109,9 @@ function familyFormats(family: string): {
   if (key.startsWith("deepseek")) {
     return { family: "deepseek", promptFormat: "deepseek", toolFormat: "deepseek-json" };
   }
-  return { family: "llama", promptFormat: "llama3", toolFormat: "llama3-json" };
+  // An unknown family has no qualified text-tool grammar. Keep the existing
+  // chat projection, but do not invent a coding binding from that fallback.
+  return { family: "llama", promptFormat: "llama3", toolFormat: "none" };
 }
 
 export function buildAliasTable(

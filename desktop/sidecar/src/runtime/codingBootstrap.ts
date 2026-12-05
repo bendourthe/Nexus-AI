@@ -5,7 +5,7 @@
  * formalises the bootstrap as a single factory that returns the wired
  * components needed by the streaming pipeline + Settings UI:
  *
- *   - SettingsStore (JSON-file backed at `<.nexus>/settings.json`)
+ *   - SettingsStore (SQLite-backed at `<.nexus>/settings.sqlite`)
  *   - ModelPinRegistry (hydrated from `nexus.llm.modelPins`)
  *   - KeepAliveResolver (the bridge into `src/chat/StreamingPipeline.ts`'s
  *     existing optional callback)
@@ -28,9 +28,9 @@ import * as path from "node:path";
 import { ModelPinRegistry } from "../../../../core/registry/ModelPinRegistry.js";
 import { catalogRoot } from "../../../../core/storage/paths.js";
 import {
-  JsonFileSettingsStore,
   type SettingsStore,
 } from "../../../../core/storage/SettingsStore.js";
+import { createSettingsRuntime } from "./settingsRuntime.js";
 import {
   SkillsReloader,
   type ReloadableCatalog,
@@ -47,7 +47,7 @@ import type { IdleScheduler } from "./idleScheduler.js";
 export interface CodingBootstrapOptions {
   /** Absolute path to the Nexus home directory (`~/.nexus`). */
   readonly nexusHome: string;
-  /** Override the settings file path (defaults to `<nexusHome>/settings.json`). */
+  /** Override the read-only legacy migration source (defaults to `<nexusHome>/settings.json`). */
   readonly settingsPath?: string;
   /** Pre-built settings store (tests). */
   readonly settings?: SettingsStore;
@@ -101,9 +101,7 @@ const LEGACY_AUTO_SYNC_SETTING_KEY = "nexus.skills.autoSync.devai-hub";
 export async function bootstrapCoding(opts: CodingBootstrapOptions): Promise<CodingBootstrap> {
   const settings =
     opts.settings ??
-    new JsonFileSettingsStore({
-      filePath: opts.settingsPath ?? path.join(opts.nexusHome, "settings.json"),
-    });
+    createSettingsRuntime({ home: opts.nexusHome, legacyJsonPath: opts.settingsPath ?? path.join(opts.nexusHome, "settings.json") }).store;
   const modelPins = new ModelPinRegistry({ settings });
   await modelPins.hydrate();
 
@@ -127,32 +125,11 @@ export async function bootstrapCoding(opts: CodingBootstrapOptions): Promise<Cod
 
   let autoSyncRegistered = false;
   if (opts.idleScheduler) {
-    // Read the new key; one-shot migrate the legacy key's value forward so an
-    // existing opt-in survives the `devai-hub` -> `nexus-hub` setting rename.
-    let enabled = await settings.get<boolean>(AUTO_SYNC_SETTING_KEY);
-    if (enabled === undefined) {
-      const legacy = await settings.get<boolean>(LEGACY_AUTO_SYNC_SETTING_KEY);
-      if (legacy !== undefined) {
-        await settings.set(AUTO_SYNC_SETTING_KEY, legacy);
-        enabled = legacy;
-      } else {
-        // v2.2.4 Phase 6: unset means ON. Explicit false still skips.
-        enabled = true;
-      }
-    }
-    if (enabled === true) {
-      opts.idleScheduler.register(
-        createNexusHubSyncTask({
-          runner: opts.syncRunner,
-          cadenceMs: opts.autoSyncCadenceMs,
-          idleThresholdMs: opts.autoSyncIdleMs,
-        }),
-      );
-      autoSyncRegistered = true;
-    } else {
-      // Make sure a stale registration is cleared when the setting flips off.
-      opts.idleScheduler.unregister(NEXUS_HUB_SYNC_TASK_ID);
-    }
+    autoSyncRegistered = await applyHubAutoSync(settings, opts.idleScheduler, {
+      runner: opts.syncRunner,
+      cadenceMs: opts.autoSyncCadenceMs,
+      idleThresholdMs: opts.autoSyncIdleMs,
+    });
   }
 
   return {
@@ -163,6 +140,40 @@ export async function bootstrapCoding(opts: CodingBootstrapOptions): Promise<Cod
     autoSyncRegistered,
     legacyCatalogMigrated,
   };
+}
+
+/**
+ * v2.17.0 T040: register or clear the weekly Nexus-Hub auto-sync worker from
+ * the persisted setting. Shared by `bootstrapCoding`, the production sidecar
+ * startup (`main.ts`) and the `skills.autoSync.set` handler, so a toggle takes
+ * effect without a restart. The declared default is the one the settings UI
+ * shows: unset means ON (v2.2.4 Phase 6); an explicit `false` turns it off.
+ * The legacy `devai-hub` key is migrated forward once.
+ */
+export async function applyHubAutoSync(
+  settings: Pick<SettingsStore, "get" | "set">,
+  scheduler: Pick<IdleScheduler, "register" | "unregister">,
+  task: { runner?: CodingBootstrapOptions["syncRunner"]; cadenceMs?: number; idleThresholdMs?: number } = {},
+): Promise<boolean> {
+  let enabled = await settings.get(AUTO_SYNC_SETTING_KEY);
+  if (enabled === undefined) {
+    const legacy = await settings.get(LEGACY_AUTO_SYNC_SETTING_KEY);
+    if (legacy !== undefined) {
+      await settings.set(AUTO_SYNC_SETTING_KEY, legacy);
+      enabled = legacy;
+    } else {
+      enabled = true;
+    }
+  }
+  if (enabled === true) {
+    scheduler.register(
+      createNexusHubSyncTask({ runner: task.runner, cadenceMs: task.cadenceMs, idleThresholdMs: task.idleThresholdMs }),
+    );
+    return true;
+  }
+  // Clear a stale registration when the setting flips off.
+  scheduler.unregister(NEXUS_HUB_SYNC_TASK_ID);
+  return false;
 }
 
 export { AUTO_SYNC_SETTING_KEY };

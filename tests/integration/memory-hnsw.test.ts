@@ -2,8 +2,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
-import { MemoryStore } from "../../src/storage/MemoryStore.js";
-import type { EmbeddingClient } from "../../src/storage/EmbeddingClient.js";
+import { MemoryStore } from "../../modules/coding/storage/MemoryStore.js";
+import type { EmbeddingClient } from "../../modules/coding/storage/EmbeddingClient.js";
 import { mockOf } from "../helpers/factories.js";
 
 /**

@@ -19,6 +19,10 @@ import * as path from "path";
 import * as vscode from "vscode";
 import { formatForUser } from "../../modules/coding/utils/errors.js";
 import { NexusCodingPanel } from "../panels/NexusCodingPanel.js";
+import { CHAT_TAB_VIEW_TYPE, ChatTabManager, chatTabIconPath, type ChatTabState } from "../panels/ChatTabManager.js";
+import { ModelPinRegistry } from "../../core/registry/ModelPinRegistry.js";
+import { mementoSettingsStore } from "./mementoSettingsStore.js";
+import { getLogger } from "../../modules/coding/utils/logger.js";
 import {
   SessionListPanel,
   SESSION_VIEW_ID,
@@ -36,6 +40,10 @@ import {
   TRACE_DASHBOARD_VIEW_ID,
 } from "../panels/TraceDashboardPanel.js";
 import { MemoryPanel, MEMORY_PANEL_VIEW_ID } from "../panels/MemoryPanel.js";
+import { LocalEmbedder } from "../../core/memory/LocalEmbedder.js";
+import { WorkspaceCodeIngest, codeIngestIndexDir } from "../../core/memory/WorkspaceCodeIngest.js";
+import { resolveMemoryStorageTier } from "../../core/config/MemoryStorageTier.js";
+import { getSettings } from "../../modules/coding/config/settings.js";
 import {
   OtlpExporter,
   parseOtlpHeaders,
@@ -51,8 +59,15 @@ const OLLAMA_POLL_SLOW_MS = 30_000;
 
 let ollamaPoller: NodeJS.Timeout | undefined;
 
+/** v2.17.0 T133: every open chat tab hears runtime reachability changes. */
+interface ReachabilityTarget {
+  setOllamaReachable(reachable: boolean): void | Promise<void>;
+  postStatus(state: "idle" | "streaming" | "thinking"): void;
+  postError(message: string): void;
+}
+
 function startOllamaPoller(
-  panel: NexusCodingPanel,
+  panel: ReachabilityTarget,
   channel: vscode.OutputChannel,
   runtime: NexusCodingRuntime,
 ): void {
@@ -177,11 +192,37 @@ export function activateExtensionOnly(
   context.subscriptions.push(pingCommand);
 
   // ── Chat panel (used by both sidebar fallback and editor panel) ──────────
+  // v2.17.0 T051 (DF-174): one pin registry per user (globalState
+  // `nexus.llm.modelPins`). Coding inferences send its keep-alive (-1 keeps a
+  // pinned model resident); the Memory panel's Models tab pins and unloads.
+  const modelPins = new ModelPinRegistry({ settings: mementoSettingsStore(context.globalState) });
+  void modelPins.hydrate().catch((err: unknown) => {
+    getLogger().warn("[ModelPins] Could not load pinned models; none are pinned this session:", err);
+  });
   const chatPanel = new NexusCodingPanel(
     context.extensionUri,
     runtime,
     context.globalStorageUri,
     context.workspaceState,
+    modelPins,
+  );
+  // v2.17.0 T133 (OWNER-EXT-1): one editor tab per chat session, each with its
+  // own session engine on the base panel's shared services.
+  const chatTabs = new ChatTabManager({
+    extensionUri: context.extensionUri,
+    base: chatPanel,
+    createEngine: () => new NexusCodingPanel(
+      context.extensionUri, runtime, context.globalStorageUri, context.workspaceState, modelPins, chatPanel.getShared(),
+    ),
+    iconPath: chatTabIconPath(context.extensionUri),
+  });
+  context.subscriptions.push(
+    chatTabs,
+    vscode.window.registerWebviewPanelSerializer(CHAT_TAB_VIEW_TYPE, {
+      async deserializeWebviewPanel(panel: vscode.WebviewPanel, state: unknown) {
+        chatTabs.restore(panel, (state ?? undefined) as ChatTabState | undefined);
+      },
+    }),
   );
 
   // ── GPU detection and tier classification ──────────────────────────────
@@ -213,7 +254,7 @@ export function activateExtensionOnly(
             `VRAM: ${vramMb} MB, Tier: ${tierId} (${tierConfig.name})`,
         );
 
-        chatPanel.updateTierConfig(tierConfig);
+        chatTabs.updateTierConfig(tierConfig);
         statusBarItem.text = `$(circuit-board) Tier ${tierId} (${tierConfig.name})`;
         statusBarItem.tooltip = `GPU: ${result.primaryGpu?.name ?? "none"} | VRAM: ${vramMb} MB`;
       } catch (err) {
@@ -224,7 +265,7 @@ export function activateExtensionOnly(
     })();
   } else if (settings.gpuTierOverride != null) {
     const tierConfig = getTierConfig(settings.gpuTierOverride);
-    chatPanel.updateTierConfig(tierConfig);
+    chatTabs.updateTierConfig(tierConfig);
     statusBarItem.text = `$(circuit-board) Tier ${settings.gpuTierOverride} (${tierConfig.name})`;
   } else {
     statusBarItem.text = "$(circuit-board) Tier 2 (default)";
@@ -241,7 +282,7 @@ export function activateExtensionOnly(
       const tierId = classifyTier(vramMb);
       const tierConfig = getTierConfig(tierId);
 
-      chatPanel.updateTierConfig(tierConfig);
+      chatTabs.updateTierConfig(tierConfig);
       statusBarItem.text = `$(circuit-board) Tier ${tierId} (${tierConfig.name})`;
       statusBarItem.tooltip = `GPU: ${result.primaryGpu?.name ?? "none"} | VRAM: ${vramMb} MB`;
 
@@ -252,51 +293,16 @@ export function activateExtensionOnly(
   );
   context.subscriptions.push(detectGpuCommand);
 
-  // Helper to open a new chat editor panel.
-  // First panel opens beside the editor; subsequent panels open as tabs in the same column.
-  let chatColumn: vscode.ViewColumn | undefined;
-
-  function openChatEditorPanel(): void {
-    const targetColumn = chatColumn ?? vscode.ViewColumn.Beside;
-
-    const panel = vscode.window.createWebviewPanel(
-      "nexus.coding.chatEditor",
-      "Nexus Code",
-      targetColumn,
-      {
-        enableScripts: true,
-        retainContextWhenHidden: false,
-        localResourceRoots: [context.extensionUri],
-      },
-    );
-
-    chatColumn = panel.viewColumn;
-    panel.onDidChangeViewState(() => {
-      if (panel.viewColumn) chatColumn = panel.viewColumn;
-    });
-    panel.onDidDispose(() => {
-      // Don't clear chatColumn -- next panel should reuse the same column.
-    });
-
-    panel.iconPath = vscode.Uri.joinPath(
-      context.extensionUri,
-      "assets",
-      "icon.png",
-    );
-    chatPanel.attachToWebviewPanel(panel);
-  }
-
   // ── Session list sidebar ────────────────────────────────────────────────
+  // v2.17.0 T133: New Session opens a tab; a listed session focuses its tab or opens one.
   const sessionListPanel = new SessionListPanel(
     context.extensionUri,
     chatPanel.getStore(),
     () => {
-      chatPanel.clearChat();
-      openChatEditorPanel();
+      chatTabs.openNew();
     },
     (sessionId: string) => {
-      chatPanel.loadSession(sessionId);
-      openChatEditorPanel();
+      chatTabs.openSession(sessionId);
     },
   );
   context.subscriptions.push(
@@ -360,6 +366,8 @@ export function activateExtensionOnly(
   const memoryPanel = new MemoryPanel(context.extensionUri, {
     getMemoryFiles: () => chatPanel.getMemoryFiles(),
     getMemoryStore: () => chatPanel.getMemoryStore(),
+    getModelPins: () => modelPins,
+    getOllamaUrl: () => getSettings().ollamaUrl,
   });
   context.subscriptions.push(
     vscode.window.registerWebviewViewProvider(
@@ -373,8 +381,34 @@ export function activateExtensionOnly(
   // ── New Chat command (editor title bar icon) ─────────────────────────────
   context.subscriptions.push(
     vscode.commands.registerCommand("nexus.coding.newChat", () => {
-      chatPanel.clearChat();
-      openChatEditorPanel();
+      chatTabs.openNew();
+    }),
+  );
+
+  // v2.17.0 T048 (DF-245): explicit workspace code ingest through
+  // HybridRetriever.ingestFile, sharing the sidecar's index folder layout.
+  context.subscriptions.push(
+    vscode.commands.registerCommand("nexus.memory.ingestWorkspaceCode", async () => {
+      const root = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
+      if (!root) {
+        void vscode.window.showWarningMessage("Open a folder to index its code.");
+        return;
+      }
+      const tier = resolveMemoryStorageTier(getSettings().memoryStorageTier);
+      try {
+        const report = await vscode.window.withProgress(
+          { location: vscode.ProgressLocation.Notification, title: "Indexing workspace code into memory" },
+          async () => {
+            const ingest = await WorkspaceCodeIngest.open({ root, indexDir: codeIngestIndexDir(root, tier), tier, embedder: new LocalEmbedder() });
+            return ingest.ingestWorkspace();
+          },
+        );
+        void vscode.window.showInformationMessage(
+          `Indexed ${report.indexedFiles} files (${report.indexedChunks} chunks, ${report.astChunks} new AST chunks) in the ${tier} tier.`,
+        );
+      } catch (err) {
+        void vscode.window.showErrorMessage(`Code indexing failed: ${err instanceof Error ? err.message : String(err)}`);
+      }
     }),
   );
 
@@ -390,10 +424,8 @@ export function activateExtensionOnly(
     vscode.commands.registerCommand(
       "nexus.coding.openSession",
       (sessionId?: string) => {
-        if (sessionId) {
-          chatPanel.loadSession(sessionId);
-        }
-        openChatEditorPanel();
+        if (sessionId) chatTabs.openSession(sessionId);
+        else chatTabs.openNew();
       },
     ),
   );
@@ -436,7 +468,7 @@ export function activateExtensionOnly(
   );
 
   // ── Ollama availability poller ────────────────────────────────────────────
-  startOllamaPoller(chatPanel, channel, runtime);
+  startOllamaPoller(chatTabs, channel, runtime);
 
   context.subscriptions.push({
     dispose: () => {
@@ -449,12 +481,12 @@ export function activateExtensionOnly(
     .getOllamaClient()
     .checkHealth()
     .then((healthy) => {
-      void chatPanel.setOllamaReachable(healthy);
+      chatTabs.setOllamaReachable(healthy);
       if (!healthy) {
         channel.appendLine(
           "[Nexus Code] Ollama is not reachable at startup. Polling for availability...",
         );
-        chatPanel.postError(
+        chatTabs.postError(
           "Ollama is not reachable. Start it with `ollama serve`. Nexus Code will reconnect automatically.",
         );
       } else {

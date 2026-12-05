@@ -148,6 +148,16 @@ export interface ManifestVerification {
 
 export interface SyncResult {
   readonly tag: string;
+  /**
+   * v2.17.0 T040: how the catalog was fetched -- `git` (pinned sparse clone),
+   * `tarball` (offline-capable release archive when git is absent) or
+   * `installed` (already up to date, nothing fetched).
+   */
+  readonly source?: "git" | "tarball" | "installed";
+  /** Wall-clock milliseconds for the whole sync. */
+  readonly elapsedMs?: number;
+  /** Version recorded before this sync, or null when no catalog was installed. */
+  readonly previousVersion?: string | null;
   readonly tmpDir: string;
   readonly manifest: NexusHubManifest;
   /** Diff against the previously-installed catalog (`null`-safe when fresh). */
@@ -545,7 +555,17 @@ export function verifyReleaseManifest(bundleDir: string): ManifestVerification {
 // Production dependency helpers
 // ---------------------------------------------------------------------------
 
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
+
+/**
+ * v2.17.0 T040: time bounds for the production fetch paths. A clone, sparse
+ * checkout, archive download or extraction that exceeds them fails, the
+ * staging folder is removed, and the installed catalog is left as it was.
+ */
+export const HUB_GIT_TIMEOUT_MS = 5 * 60_000;
+export const HUB_HTTP_TIMEOUT_MS = 60_000;
+const HUB_HTTP_MAX_REDIRECTS = 5;
+const HUB_HTTP_ALLOWED_HOSTS = new Set(["api.github.com", "github.com", "codeload.github.com"]);
 
 async function defaultHasGit(): Promise<boolean> {
   const probe = spawnSync(process.platform === "win32" ? "where" : "which", ["git"], {
@@ -554,94 +574,152 @@ async function defaultHasGit(): Promise<boolean> {
   return probe.status === 0;
 }
 
-async function defaultResolveLatestTag(upstream: string): Promise<string> {
-  // Lightweight fetch via Node's built-in https. Tests inject a fake.
-  const { request } = await import("node:https");
+/** End a process and everything it started (Windows needs taskkill /T). */
+function killTree(pid: number | undefined): void {
+  if (pid === undefined) return;
+  if (process.platform === "win32") {
+    spawnSync("taskkill", ["/PID", String(pid), "/T", "/F"], { windowsHide: true, stdio: "ignore", timeout: 10_000 });
+  } else {
+    try {
+      process.kill(pid, "SIGKILL");
+    } catch {
+      // already gone
+    }
+  }
+}
+
+/**
+ * Run a command without blocking the event loop, with a hard time bound. On
+ * timeout the whole process tree is ended and the promise rejects.
+ */
+export function runBounded(
+  command: string,
+  args: readonly string[],
+  timeoutMs: number,
+  label: string,
+): Promise<void> {
   return new Promise((resolve, reject) => {
-    const req = request(
-      {
-        host: "api.github.com",
-        path: `/repos/${upstream}/releases/latest`,
-        method: "GET",
-        headers: { "User-Agent": "nexus-skills-sync", Accept: "application/vnd.github+json" },
-      },
-      (res) => {
-        let body = "";
-        res.on("data", (chunk: Buffer) => (body += chunk.toString("utf-8")));
-        res.on("end", () => {
-          try {
-            const obj = JSON.parse(body) as { tag_name?: string };
-            if (!obj.tag_name) reject(new Error("upstream did not return tag_name"));
-            else resolve(obj.tag_name);
-          } catch (e) {
-            reject(e instanceof Error ? e : new Error(String(e)));
-          }
-        });
-      },
-    );
-    req.on("error", reject);
-    req.end();
+    // Never let a background sync open a credential prompt or wait on a TTY.
+    const env = { ...process.env, GIT_TERMINAL_PROMPT: "0", GCM_INTERACTIVE: "never", GIT_ASKPASS: "", SSH_ASKPASS: "" };
+    const child = spawn(command, [...args], { windowsHide: true, stdio: ["ignore", "ignore", "pipe"], env });
+    let stderr = "";
+    let settled = false;
+    child.stderr?.on("data", (d: Buffer) => {
+      stderr = (stderr + d.toString("utf-8")).slice(-2_000);
+    });
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      killTree(child.pid);
+      reject(new Error(`${label} timed out after ${timeoutMs} ms`));
+    }, timeoutMs);
+    child.once("error", (err) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      reject(new Error(`${label} could not start: ${err.message}`));
+    });
+    child.once("close", (code) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (code === 0) resolve();
+      else reject(new Error(`${label} failed (exit ${code ?? "?"}): ${stderr.trim().split(/\r?\n/).pop() ?? ""}`));
+    });
   });
+}
+
+/**
+ * GET over HTTPS with a time bound, following redirects only to the GitHub
+ * hosts the syncer is allowed to reach. Resolves the final response.
+ */
+async function httpsGet(url: string, headers: Record<string, string>, timeoutMs: number): Promise<import("node:http").IncomingMessage> {
+  const { request } = await import("node:https");
+  let current = new URL(url);
+  for (let hop = 0; hop <= HUB_HTTP_MAX_REDIRECTS; hop += 1) {
+    if (current.protocol !== "https:" || !HUB_HTTP_ALLOWED_HOSTS.has(current.hostname)) {
+      throw new Error(`refused Hub download from ${current.protocol}//${current.hostname}`);
+    }
+    const res = await new Promise<import("node:http").IncomingMessage>((resolve, reject) => {
+      const req = request(current, { method: "GET", headers: { "User-Agent": "nexus-skills-sync", ...headers } }, resolve);
+      req.setTimeout(timeoutMs, () => req.destroy(new Error(`request to ${current.hostname} timed out after ${timeoutMs} ms`)));
+      req.on("error", reject);
+      req.end();
+    });
+    const status = res.statusCode ?? 0;
+    if (status >= 300 && status < 400 && res.headers.location) {
+      res.resume();
+      current = new URL(res.headers.location, current);
+      continue;
+    }
+    if (status !== 200) {
+      res.resume();
+      throw new Error(`Hub download from ${current.hostname} failed with HTTP ${status}`);
+    }
+    return res;
+  }
+  throw new Error(`too many redirects fetching ${url}`);
+}
+
+async function defaultResolveLatestTag(upstream: string): Promise<string> {
+  const res = await httpsGet(
+    `https://api.github.com/repos/${upstream}/releases/latest`,
+    { Accept: "application/vnd.github+json" },
+    HUB_HTTP_TIMEOUT_MS,
+  );
+  let body = "";
+  for await (const chunk of res) body += (chunk as Buffer).toString("utf-8");
+  const obj = JSON.parse(body) as { tag_name?: string };
+  if (!obj.tag_name) throw new Error("upstream did not return tag_name");
+  return obj.tag_name;
 }
 
 async function defaultSparseClone(upstream: string, tag: string, destDir: string): Promise<void> {
   fs.mkdirSync(path.dirname(destDir), { recursive: true });
-  const repoUrl = `https://github.com/${upstream}.git`;
-  const cloneArgs = [
-    "clone",
-    "--depth=1",
-    `--branch=${tag}`,
-    "--filter=blob:none",
-    "--sparse",
-    repoUrl,
-    destDir,
-  ];
-  const clone = spawnSync("git", cloneArgs, { stdio: "ignore" });
-  if (clone.status !== 0) throw new Error(`git clone failed (exit ${clone.status ?? "?"})`);
+  const repoUrl = /^(https?:|file:)/.test(upstream) || path.isAbsolute(upstream) ? upstream : `https://github.com/${upstream}.git`;
+  await runBounded(
+    "git",
+    ["clone", "--depth=1", `--branch=${tag}`, "--filter=blob:none", "--sparse", repoUrl, destDir],
+    HUB_GIT_TIMEOUT_MS,
+    "git clone",
+  );
   // Check out canonical LF content so a Windows CRLF smudge does not corrupt
   // byte-faithfulness versus the release tarball + MANIFEST.sha256. Best-effort.
   spawnSync("git", ["-C", destDir, "config", "core.autocrlf", "false"], { stdio: "ignore" });
   spawnSync("git", ["-C", destDir, "config", "core.eol", "lf"], { stdio: "ignore" });
-  const sparse = spawnSync(
+  await runBounded(
     "git",
     ["-C", destDir, "sparse-checkout", "set", ...HUB_SPARSE_CHECKOUT_PATHS],
-    { stdio: "ignore" },
+    HUB_GIT_TIMEOUT_MS,
+    "git sparse-checkout",
   );
-  if (sparse.status !== 0) throw new Error(`git sparse-checkout failed (exit ${sparse.status ?? "?"})`);
+}
+
+/**
+ * v2.17.0 T040: on Windows, use the bsdtar that ships in System32. When Git's
+ * GNU tar comes first on PATH it reads "C:\..." as a remote host:path and the
+ * extraction fails; bsdtar handles drive-letter paths.
+ */
+export function tarCommand(platform: NodeJS.Platform = process.platform, env: NodeJS.ProcessEnv = process.env): string {
+  if (platform !== "win32") return "tar";
+  const systemTar = path.join(env["SystemRoot"] ?? "C:\\Windows", "System32", "tar.exe");
+  return fs.existsSync(systemTar) ? systemTar : "tar";
 }
 
 async function defaultTarballFetch(upstream: string, tag: string, destDir: string): Promise<void> {
-  // Use spawn to call `tar` after fetching the archive with curl. We don't
-  // include this path in unit tests; integration covers it with a fixture.
-  const { request } = await import("node:https");
   fs.mkdirSync(destDir, { recursive: true });
   const tmpFile = path.join(destDir, "archive.tar.gz");
+  // GitHub always answers the archive URL with a redirect to codeload; the
+  // previous implementation refused every redirect, so this path never worked.
+  const res = await httpsGet(`https://github.com/${upstream}/archive/refs/tags/${tag}.tar.gz`, {}, HUB_HTTP_TIMEOUT_MS);
   await new Promise<void>((resolve, reject) => {
-    const req = request(
-      {
-        host: "github.com",
-        path: `/${upstream}/archive/refs/tags/${tag}.tar.gz`,
-        method: "GET",
-        headers: { "User-Agent": "nexus-skills-sync" },
-      },
-      (res) => {
-        if (res.statusCode === 302 || res.statusCode === 301) {
-          reject(new Error("tarball fetch redirect not handled in default impl; pass a custom deps.tarballFetch"));
-          return;
-        }
-        const stream = fs.createWriteStream(tmpFile);
-        res.pipe(stream);
-        stream.on("finish", () => stream.close(() => resolve()));
-        stream.on("error", reject);
-      },
-    );
-    req.on("error", reject);
-    req.end();
+    const stream = fs.createWriteStream(tmpFile);
+    res.pipe(stream);
+    stream.on("finish", () => stream.close(() => resolve()));
+    stream.on("error", reject);
+    res.on("error", reject);
   });
-  const tar = spawnSync("tar", ["-xzf", tmpFile, "-C", destDir, "--strip-components=1"], {
-    stdio: "ignore",
-  });
-  if (tar.status !== 0) throw new Error("tar extraction failed");
+  await runBounded(tarCommand(), ["-xzf", tmpFile, "-C", destDir, "--strip-components=1"], HUB_GIT_TIMEOUT_MS, "tar extraction");
   fs.unlinkSync(tmpFile);
 }
 
@@ -702,6 +780,7 @@ export class NexusHubSyncer {
   private async _syncUnsynchronized(
     options: { tag?: string; apply?: boolean } = {},
   ): Promise<SyncResult> {
+    const startedAt = Date.now();
     const tag = options.tag ?? (await this._deps.resolveLatestTag());
     if (!tag || !/^[A-Za-z0-9._\-+]+$/.test(tag)) {
       throw new Error(`invalid tag: ${tag}`);
@@ -720,9 +799,16 @@ export class NexusHubSyncer {
       : null;
 
     // Short-circuit: the recorded version already matches the requested tag.
-    if (installedMeta?.version === tag && prevManifest) {
+    // v2.17.0 T040: the manifest records the plugin version ("4.14.8") while
+    // the request names the tag ("v4.14.8"); compare without the "v" so a
+    // re-sync of the installed release does not download it again.
+    const bare = (v: string): string => v.replace(/^v/i, "");
+    if (installedMeta?.version && bare(installedMeta.version) === bare(tag) && prevManifest) {
       return {
         tag,
+        source: "installed",
+        elapsedMs: Date.now() - startedAt,
+        previousVersion: installedMeta.version,
         tmpDir: catalogRootDir,
         manifest: prevManifest,
         diff: { added: [], modified: [], removed: [] },
@@ -742,16 +828,42 @@ export class NexusHubSyncer {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
 
-    if (await this._deps.hasGit()) {
-      await this._deps.sparseClone(tag, tmpDir);
-    } else {
-      await this._deps.tarballFetch(tag, tmpDir);
+    const source: "git" | "tarball" = (await this._deps.hasGit()) ? "git" : "tarball";
+    try {
+      if (source === "git") await this._deps.sparseClone(tag, tmpDir);
+      else await this._deps.tarballFetch(tag, tmpDir);
+    } catch (err) {
+      // A failed, offline or timed-out fetch leaves no staging behind and
+      // never touches the installed catalog.
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+      const detail = err instanceof Error ? err.message : String(err);
+      throw new Error(`Hub ${source} fetch of ${tag} failed; the installed catalog is unchanged: ${detail}`);
     }
 
     // The Hub repo stores everything under `catalog/`; that directory becomes the
     // local catalog root verbatim (repo `catalog/skills` -> `<catalogRoot>/skills`).
     const stagedCatalogDir = path.join(tmpDir, "catalog");
     const stagedSkillsDir = path.join(stagedCatalogDir, "skills");
+
+    // Supply-chain gate against the repo-root MANIFEST.sha256. v2.17.0 T040:
+    // fail closed. It was advisory only while the published manifest mixed
+    // CRLF and LF hashes (HUB310.4.2.ADV); the Hub manifest is now
+    // line-ending deterministic (v4.14.8: 1570 files, 0 mismatches), so a
+    // differing file, or a manifest with no usable entry, is refused before
+    // the scan, quarantine or swap touch anything. A release without a
+    // manifest is still accepted (`present: false`).
+    const manifestVerification = verifyReleaseManifest(tmpDir);
+    if (
+      manifestVerification.present &&
+      (manifestVerification.mismatched.length > 0 || manifestVerification.checked === 0)
+    ) {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+      const why =
+        manifestVerification.mismatched.length > 0
+          ? `${manifestVerification.mismatched.length} file(s) differ from MANIFEST.sha256 (first: ${manifestVerification.mismatched[0]})`
+          : "MANIFEST.sha256 has no entry that matches a fetched file";
+      throw new Error(`Hub ${source} release ${tag} failed verification: ${why}; the installed catalog is unchanged`);
+    }
 
     const { manifest, indexConsistency } = buildManifestWithIndex(
       stagedCatalogDir,
@@ -780,9 +892,6 @@ export class NexusHubSyncer {
       throw new Error(`injection scanner failed closed: quarantine move: ${detail}`);
     }
     const diff = diffManifests(prevManifest, manifest);
-    // Supply-chain evidence against the repo-root MANIFEST.sha256. ADVISORY: it
-    // never blocks `--apply` (a scanner *crash* is the fail-closed gate).
-    const manifestVerification = verifyReleaseManifest(tmpDir);
     // Record the catalog's declared version (plugin.json) when present, else the tag.
     const version = readPluginVersion(tmpDir) ?? tag;
 
@@ -794,20 +903,38 @@ export class NexusHubSyncer {
       // Destructive swap, scoped to the catalog subtree ONLY (never app data).
       // High-severity skills already live under catalog/quarantine/.
       assertScopedCatalogRoot(catalogRootDir);
-      if (fs.existsSync(catalogRootDir)) {
-        fs.rmSync(catalogRootDir, { recursive: true, force: true });
+      if (!fs.existsSync(stagedCatalogDir)) {
+        fs.rmSync(tmpDir, { recursive: true, force: true });
+        throw new Error(`Hub ${source} fetch of ${tag} has no catalog/ directory; the installed catalog is unchanged`);
       }
+      // v2.17.0 T040: move the old catalog aside instead of deleting it first,
+      // so a failed rename (a Windows file lock, for example) restores it.
+      const backupDir = `${catalogRootDir}.previous-${process.pid}-${Date.now()}`;
+      const hadCatalog = fs.existsSync(catalogRootDir);
       fs.mkdirSync(path.dirname(catalogRootDir), { recursive: true });
-      fs.renameSync(stagedCatalogDir, catalogRootDir);
+      if (hadCatalog) fs.renameSync(catalogRootDir, backupDir);
+      try {
+        fs.renameSync(stagedCatalogDir, catalogRootDir);
+        writeHubVersionManifest(catalogRootDir, { version, sourceRepo: this._upstream });
+      } catch (err) {
+        if (fs.existsSync(catalogRootDir)) fs.rmSync(catalogRootDir, { recursive: true, force: true });
+        if (hadCatalog) fs.renameSync(backupDir, catalogRootDir);
+        fs.rmSync(tmpDir, { recursive: true, force: true });
+        const detail = err instanceof Error ? err.message : String(err);
+        throw new Error(`Hub catalog swap to ${tag} failed; the previous catalog was restored: ${detail}`);
+      }
+      if (hadCatalog) fs.rmSync(backupDir, { recursive: true, force: true });
       // Drop the rest of the clone (repo-root files, .git, .claude-plugin).
       fs.rmSync(tmpDir, { recursive: true, force: true });
-      writeHubVersionManifest(catalogRootDir, { version, sourceRepo: this._upstream });
       applied = true;
       appliedActiveDir = catalogRootDir;
     }
 
     return {
       tag,
+      source,
+      elapsedMs: Date.now() - startedAt,
+      previousVersion: installedMeta?.version ?? null,
       tmpDir: applied ? catalogRootDir : tmpDir,
       manifest,
       diff,

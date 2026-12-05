@@ -7,7 +7,7 @@ import {
   LFUEvictor,
   LRUEvictor,
   WTinyLFUEvictor,
-} from "../../../../src/storage/eviction/index.js";
+} from "../../../../modules/coding/storage/eviction/index.js";
 
 describe("eviction factory", () => {
   it("returns the requested strategy", () => {

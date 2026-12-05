@@ -17,7 +17,7 @@ import {
   resolveInsideWorkspace,
   resolveInsideWorkspaceRoots,
   resolveWorkspacePathPair,
-} from "../../../../src/tools/handlers/pathGuard.js";
+} from "../../../../modules/coding/tools/handlers/pathGuard.js";
 
 const realFolders = vscode.workspace.workspaceFolders;
 

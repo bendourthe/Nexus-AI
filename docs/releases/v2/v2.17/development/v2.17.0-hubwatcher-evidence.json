@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-12T18:26:13.947266Z",
+  "task": "T045",
+  "requirements": [
+    "DF-195",
+    "DF-218",
+    "DF-249"
+  ],
+  "supportTier": "internal-compatible",
+  "localConstruction": "PASS for the scoped production contract: one core path-scoped skill catalog over isolated Hub, user and bundled roots is wired into the desktop sidecar entry point and the VS Code extension, reloaded by the ACTIVE-pointer watcher (which now survives the sync-apply folder swap), and re-selected before every inference in both channels.",
+  "source": {
+    "branch": "codex/v217-local-agent-completion",
+    "baseHead": "bb6b660bf71cf04d8eacf33b506d9a5d5c9ce18f",
+    "uncommitted": true,
+    "files": {
+      "core/skills/ScopedSkillCatalog.ts": "95553bebff42d5a8b45d67580b2c9122da4ef50623cdd7e5233ead6217065b0b",
+      "core/skills/SkillsReloader.ts": "8c917c7300873743d18b8fafd13e6a119d9e5bed12555c9074ce5c855129d220",
+      "modules/coding/runtime/HeadlessAgentSession.ts": "fac512e4e9cf89355aad840466304850e1df4626003b6d5b1d1b301fa64e0f42",
+      "desktop/sidecar/src/coding/headlessRunEnrichment.ts": "84d4198d2c5ff652d18d61b5624766b172abea357e2f4d0a281446e44e2d2094",
+      "desktop/sidecar/src/coding/headlessAgentRunner.ts": "ffd660740f788a8da9461d9b0f1ae35428275591d08fe1f6bc0d0dd1735f155c",
+      "desktop/sidecar/src/coding/scheduledHeadlessRunner.ts": "ce2555b4a1cd99632e37914ea5bfd9656a9e4c6ecb07f99e9ac4788c6bf080ec",
+      "desktop/sidecar/src/main.ts": "84e6316cc18bbc894570b25c25c424ab34a5e43e80df3679d7576864b96d9436",
+      "src/tools/AgentLoop.ts": "a6c247c81ce53621d2ee0fa42b0dc9d5a0213fcda975bd13a099203d08e327b2",
+      "src/panels/ChatPanelBootstrap.ts": "69adef4b891e4502b08da45424ccf25b68c17ec4909f4f85d17dc20082238e1c",
+      "src/panels/NexusCodingPanel.ts": "82187412793962e9018e024eff87f2c1b6e30c92f08bc19d3616b6067b0aeee0",
+      "tests/unit/core/skills/ScopedSkillCatalog.test.ts": "6ee8e9978bd5b6c3fc52cd2048086006ce0a87b80d281816f951a56a6b778be5",
+      "tests/integration/skills/active-pointer-reload.test.ts": "3cb21c68f7c454ce8cef5af2f1ed5c9637fd20b158794715925c84123f3a765a",
+      "tests/unit/tools/AgentLoop.hookBus.test.ts": "66de131e225b34c61c35e7f03b8a9dfb3f27ad902cd3bd0d17e23d040f69cf69"
+    }
+  },
+  "qualification": {
+    "DF-195": [
+      "1 sentinel triggers real catalog reload: a real NexusHubSyncer apply (folder swap) made the real SkillsReloader reload the real ScopedSkillCatalog",
+      "2 changed body: the next selection carried BODY VERSION TWO, then VERSION THREE after a second sync (pointer watch re-armed); installed-app proof is part of the final phase gate",
+      "3 root/version: Hub, user and bundled roots stay in separate namespaces; the reloader reports the installed Hub version",
+      "4 debounce/error/restart fallback: 200 ms debounce; a missing catalog falls back to the parent watch and picks up the first sync; a watcher error closes that watcher instead of crashing the process",
+      "5 default watcher injection: desktop/sidecar/src/main.ts constructs and starts the reloader by default and stops it at shutdown; the extension does the same per panel"
+    ],
+    "DF-218": [
+      "Wired at the sidecar entry point directly: bootstrapCoding() has no production caller, so the catalog and reloader are created in main.ts and passed to both headless runners",
+      "sync-apply to reload latency: 234 ms (requirement: within 500 ms)"
+    ],
+    "DF-249": [
+      "1 focus A/B re-evaluated before inference: real HeadlessAgentSession turns after read_file A then B carried the A skill, then the B skill",
+      "2 body activate/deactivate: the frontend body left the request when the focus moved to docs, in both the sidecar session and the extension AgentLoop",
+      "3 CWD initial matching: the first inference uses the workspace root (null focus)",
+      "4 child/concurrent isolation: two concurrent sessions with different focus each saw only their own skill; selection is per call and the catalog swaps its snapshot atomically",
+      "5 desktop + VSIX: sidecar via HeadlessAgentSession.scopedSkills; extension via PathScopedSkillSource.scopedText in AgentLoop._streamOneTurn (request only, not history)"
+    ]
+  },
+  "inspectionFindings": [
+    "Defect: the reloader built by bootstrapCoding() never ran, because nothing in production calls bootstrapCoding().",
+    "Defect: the sidecar had no path-scoped skills at all.",
+    "Defect: the extension tracked active path-scoped skill ids and emitted skill.entry, but the bodies never reached the prompt.",
+    "Defect: the reloader watched the pointer file only; T040's folder swap retires that file, so later syncs would never reach a running app.",
+    "Defect: fs.watch error events had no listener; deleting the retired catalog raised EPERM on Windows, which would be an unhandled error in the sidecar."
+  ],
+  "tests": {
+    "unit": "tests/unit/core/skills/ScopedSkillCatalog.test.ts 7 passed",
+    "reload": "tests/integration/skills/active-pointer-reload.test.ts 2 passed, repeated 3 times with no unhandled errors",
+    "extension": "tests/unit/tools/AgentLoop.hookBus.test.ts 8 passed",
+    "regressionRoot": "48 files, 505 passed, 2 skipped",
+    "regressionDesktop": "11 files, 175 passed",
+    "typecheck": "root tsc -b and desktop typecheck clean"
+  },
+  "open": [
+    "Installed-app proof (a running packaged app lists and runs a changed body after a real Hub sync) is part of the final phase gate.",
+    "No current Nexus-Hub skill declares a pathScope; the behavior is proven with real skill files in temporary roots."
+  ]
+}

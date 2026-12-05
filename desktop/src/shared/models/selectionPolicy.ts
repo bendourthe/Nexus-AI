@@ -27,10 +27,29 @@ export interface SelectionSnapshot {
   downloadedSinceInstall: readonly string[];
 }
 
-export const FAVORITE_STORAGE_PREFIX = "nexus.ui.favoriteModel.";
+/**
+ * v2.17.0 T085 (DF-120): favorites were removed by the owner. Older builds
+ * saved one per task under this prefix; `clearLegacyFavorites` deletes them
+ * so no stored favorite can influence selection again.
+ */
+const LEGACY_FAVORITE_PREFIX = "nexus.ui.favoriteModel.";
 
-export function favoriteStorageKey(task: TaskKey): string {
-  return `${FAVORITE_STORAGE_PREFIX}${task}`;
+/** Remove every stored legacy favorite; returns the keys removed. */
+export function clearLegacyFavorites(
+  storage: Pick<Storage, "length" | "key" | "removeItem"> | null = defaultStorage(),
+): string[] {
+  if (!storage) return [];
+  try {
+    const keys: string[] = [];
+    for (let index = 0; index < storage.length; index += 1) {
+      const key = storage.key(index);
+      if (key?.startsWith(LEGACY_FAVORITE_PREFIX)) keys.push(key);
+    }
+    for (const key of keys) storage.removeItem(key);
+    return keys;
+  } catch {
+    return [];
+  }
 }
 
 export function modelTypeForTask(task: TaskKey): ModelType {
@@ -99,19 +118,10 @@ export function installedForTask(
 export function resolveDefaultId(
   ready: readonly ListedModelDto[],
   opts: {
-    favorite?: string | null;
     recommended?: string | null;
-    applyFavorite?: boolean;
   } = {},
 ): string {
   if (ready.length === 0) return "";
-  if (
-    opts.applyFavorite === true &&
-    opts.favorite &&
-    ready.some((m) => m.id === opts.favorite)
-  ) {
-    return opts.favorite;
-  }
   const pick = opts.recommended
     ? ready.find((m) => m.id === opts.recommended)
     : undefined;
@@ -140,40 +150,7 @@ export function recommendOrderForTask(
   return ids;
 }
 
-export function readFavorite(
-  task: TaskKey,
-  storage: Pick<Storage, "getItem"> | null = defaultStorage(),
-): string | null {
-  if (!storage) return null;
-  try {
-    return storage.getItem(favoriteStorageKey(task));
-  } catch {
-    return null;
-  }
-}
-
-export function writeFavorite(
-  task: TaskKey,
-  id: string | null,
-  storage: Pick<
-    Storage,
-    "getItem" | "setItem" | "removeItem"
-  > | null = defaultStorage(),
-): void {
-  if (!storage) return;
-  try {
-    const key = favoriteStorageKey(task);
-    if (!id) storage.removeItem(key);
-    else storage.setItem(key, id);
-  } catch {
-    // Preference is optional; a blocked store must not break pickers.
-  }
-}
-
-function defaultStorage(): Pick<
-  Storage,
-  "getItem" | "setItem" | "removeItem"
-> | null {
+function defaultStorage(): Storage | null {
   try {
     if (typeof window === "undefined") return null;
     return window.localStorage;

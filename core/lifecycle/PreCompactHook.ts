@@ -56,6 +56,12 @@ export interface PreCompactHookOptions {
   readonly homeDir?: string;
   /** Working directory used for the default git-status probe. Default cwd. */
   readonly cwd?: string;
+  /**
+   * v2.17.0 T044: per-session working directory (the desktop sidecar serves
+   * many workspaces from one process). Takes precedence over `cwd` when it
+   * returns a value for the event's session.
+   */
+  readonly cwdForSession?: (sessionId: string) => string | undefined;
   /** Injected git-status probe; returns `git status --porcelain` text. */
   readonly gitStatus?: (cwd: string) => string;
   /** Injected provider of in-flight task descriptions. Default: none. */
@@ -228,7 +234,8 @@ export function attachPreCompactWipHook(
 
   return bus.on("lifecycle.context.preCompact", (event) => {
     try {
-      const wip = detectWip(opts);
+      const sessionCwd = opts.cwdForSession?.(event.sessionId);
+      const wip = detectWip(sessionCwd ? { ...opts, cwd: sessionCwd } : opts);
       const checkpoint = buildCheckpoint(event, wip, now().toISOString());
 
       // Persist the checkpoint regardless of WIP so the post-compaction path

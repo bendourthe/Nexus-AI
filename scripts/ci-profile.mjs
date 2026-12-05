@@ -22,6 +22,7 @@ const FAST = [
   ["node", ["scripts/check-command-parity.mjs"]],
   ["node", ["scripts/check-release-assets.mjs"]],
   ["node", ["scripts/check-docs-layout.mjs"]],
+  ["node", ["scripts/generate-handbooks.mjs", "--check"]],
 ];
 
 const FULL_AFTER_FAST = [

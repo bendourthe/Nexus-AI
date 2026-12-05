@@ -3,8 +3,8 @@ import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 import * as vscode from "vscode";
-import { ReadFileTool } from "../../../../src/tools/handlers/filesystem.js";
-import { ToolOutputCache } from "../../../../src/storage/ToolOutputCache.js";
+import { ReadFileTool } from "../../../../modules/coding/tools/handlers/filesystem.js";
+import { ToolOutputCache } from "../../../../modules/coding/storage/ToolOutputCache.js";
 import { mockFs } from "../../../setup.js";
 
 /**

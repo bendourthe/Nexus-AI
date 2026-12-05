@@ -20,13 +20,13 @@ function Swatch({ name }: { name: string }): JSX.Element {
   return (
     <div
       data-testid={`swatch-${name}`}
+      className="text-fg-muted"
       style={{
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
         gap: "var(--space-1)",
         fontSize: "var(--text-xs)",
-        color: "var(--fg-muted)",
       }}
     >
       <span

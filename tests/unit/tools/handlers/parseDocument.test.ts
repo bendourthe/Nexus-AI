@@ -14,8 +14,8 @@ import {
   PARSE_DOCUMENT_MAX_PAGES,
   type DocumentParser,
   type ParsedDocumentResult,
-} from "../../../../src/tools/handlers/parseDocument.js";
-import { ConfirmationGate } from "../../../../src/tools/ConfirmationGate.js";
+} from "../../../../modules/coding/tools/handlers/parseDocument.js";
+import { ConfirmationGate } from "../../../../modules/coding/tools/ConfirmationGate.js";
 import { mockFs } from "../../../setup.js";
 
 function params(overrides: Record<string, unknown> = {}): Record<string, unknown> {
@@ -142,6 +142,14 @@ describe("parse_document results", () => {
     expect(result.success).toBe(true);
     expect(result.output).toContain("INVOICE 12345");
     expect(result.output).toContain("rapidocr");
+  });
+
+  // v2.17.0 T093 (DF-147): a capped parse states what it left out.
+  it("states the true total when the page cap stopped the parse", async () => {
+    const parser = fakeParser({ pageCount: 50, pagesParsed: 50, totalPages: 230, partial: true });
+    const tool = new ParseDocumentTool({ resolveParser: () => parser }, makeGate());
+    const result = await tool.execute(params());
+    expect(result.output).toContain("(50 of 230 page(s); truncated at the page cap)");
   });
 
   it("prefers layout-preserving markdown when present", async () => {

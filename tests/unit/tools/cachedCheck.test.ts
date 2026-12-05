@@ -5,7 +5,7 @@ import {
   invalidateCheck,
   _checkCacheSizeForTests,
   DEFAULT_CHECK_TTL_MS,
-} from "../../../src/tools/ToolActivationRules.js";
+} from "../../../modules/coding/tools/ToolActivationRules.js";
 
 describe("cachedCheck", () => {
   beforeEach(() => {

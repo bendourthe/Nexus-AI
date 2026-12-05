@@ -1,0 +1,15 @@
+{
+  "created_at": "2026-12-01T03:57:12.320439+00:00",
+  "scope": "v2.17.0 Phase 10 T127 dialog captures on installed candidate p10a (binary, kept outside git)",
+  "store": "Nexus-AI-retained-evidence/v2.17/t127/",
+  "retained": {
+    "folder-memory-open.png": {
+      "sha256": "989e6bbb0a165cc00a777f03977e92548f776c957da16abb4bb536e7711933c4",
+      "bytes": 212925
+    },
+    "search-open.png": {
+      "sha256": "b2dad70b272051f56f8579b03212584a3a75b8f391dec2641078d2a438644e88",
+      "bytes": 187248
+    }
+  }
+}

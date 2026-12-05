@@ -33,7 +33,6 @@ export function ModuleCard({
       style={{
         backgroundColor: "var(--bg-1)",
         border: `1px solid var(--border-subtle)`,
-        borderLeft: `3px solid ${accent}`,
         borderRadius: "var(--radius-lg)",
         padding: "var(--space-5)",
         display: "grid",

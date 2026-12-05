@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { LoopDetector } from "../../../modules/coding/guardrails/LoopDetector.js";
-import type { ToolCall } from "../../../src/tools/types.js";
+import type { ToolCall } from "../../../modules/coding/tools/types.js";
 
 function makeCall(tool: string, params: Record<string, unknown> = {}): ToolCall {
   return { tool: tool as ToolCall["tool"], id: `call_${Math.random()}`, parameters: params };

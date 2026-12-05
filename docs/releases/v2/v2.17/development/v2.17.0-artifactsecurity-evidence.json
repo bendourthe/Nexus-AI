@@ -1,0 +1,300 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-13T01:30:58.107350Z",
+  "task": "T056",
+  "requirements": [
+    "DF-257"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "InteractiveArtifact keeps form submits and non-fragment link clicks inside the artifact; the shared DOMPurify sanitizer is unchanged and no dependency was added."
+    },
+    "qualification": {
+      "state": "real-engine-boundary-observed",
+      "owner": "T056",
+      "laterQualificationOwners": [
+        "T124",
+        "T131"
+      ]
+    },
+    "originalAcceptance": {
+      "state": "OPEN",
+      "note": "Predicate 1's network-sourced trigger has not occurred (no network-sourced HTML host exists); delegation to DOMPurify is in place. Predicates 2 and 3 are observed here at component level in Chromium; the component is not mounted in the packaged app, so a packaged-host observation is not possible until a product surface mounts it."
+    }
+  },
+  "boundary": {
+    "sanitizer": "desktop/src/shared/security/sanitizeArtifact.ts delegates to isomorphic-dompurify (declared in desktop/package.json) with FORBID_TAGS style, iframe, object, embed, link, meta, base",
+    "host": "desktop/src/components/InteractiveArtifact.tsx calls sanitizeArtifactHtml before dangerouslySetInnerHTML",
+    "productionMount": "InteractiveArtifact is rendered only by PreviewPane, and no production module imports PreviewPane; the packaged app renders no artifact HTML today",
+    "otherHtmlPaths": "MermaidDiagram renders mermaid strict-mode SVG through the separate sanitizeSvg module (not this task); MarkdownPreview builds elements without innerHTML",
+    "csp": "default-src 'self'; img-src 'self' data: blob: asset: http://asset.localhost; media-src 'self' blob: asset: http://asset.localhost; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' ipc: http://ipc.localhost"
+  },
+  "verification": {
+    "jsdom": "desktop tests InteractiveArtifact, artifactGuards, PreviewPane, artifactVersioning, sanitizerContract: 24 of 24 passed, including the new submit and link-navigation case",
+    "realEngine": {
+      "method": "the actual component and sanitizer bundled with esbuild, served from 127.0.0.1 under the exact app CSP, driven in headless Edge over the DevTools protocol; a MutationObserver records any on* attribute entering the live document",
+      "engine": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36 Edg/157.0.0.0",
+      "cases": [
+        {
+          "case": "script tag",
+          "canaryFired": null,
+          "navigated": false,
+          "forbiddenTagLeft": false,
+          "handlerAttributeLeft": false,
+          "scriptUrlLeft": false,
+          "onAttributeEnteredLiveDocument": [],
+          "cspViolations": []
+        },
+        {
+          "case": "img onerror",
+          "canaryFired": null,
+          "navigated": false,
+          "forbiddenTagLeft": false,
+          "handlerAttributeLeft": false,
+          "scriptUrlLeft": false,
+          "onAttributeEnteredLiveDocument": [],
+          "cspViolations": [
+            "script-src-attr inline"
+          ]
+        },
+        {
+          "case": "svg script",
+          "canaryFired": null,
+          "navigated": false,
+          "forbiddenTagLeft": false,
+          "handlerAttributeLeft": false,
+          "scriptUrlLeft": false,
+          "onAttributeEnteredLiveDocument": [],
+          "cspViolations": []
+        },
+        {
+          "case": "svg onload",
+          "canaryFired": null,
+          "navigated": false,
+          "forbiddenTagLeft": false,
+          "handlerAttributeLeft": false,
+          "scriptUrlLeft": false,
+          "onAttributeEnteredLiveDocument": [],
+          "cspViolations": [
+            "script-src-attr inline"
+          ]
+        },
+        {
+          "case": "javascript href",
+          "canaryFired": null,
+          "navigated": false,
+          "forbiddenTagLeft": false,
+          "handlerAttributeLeft": false,
+          "scriptUrlLeft": false,
+          "onAttributeEnteredLiveDocument": [],
+          "cspViolations": []
+        },
+        {
+          "case": "iframe srcdoc",
+          "canaryFired": null,
+          "navigated": false,
+          "forbiddenTagLeft": false,
+          "handlerAttributeLeft": false,
+          "scriptUrlLeft": false,
+          "onAttributeEnteredLiveDocument": [],
+          "cspViolations": []
+        },
+        {
+          "case": "mutation xss",
+          "canaryFired": null,
+          "navigated": false,
+          "forbiddenTagLeft": false,
+          "handlerAttributeLeft": false,
+          "scriptUrlLeft": false,
+          "onAttributeEnteredLiveDocument": [],
+          "cspViolations": []
+        },
+        {
+          "case": "formaction",
+          "canaryFired": null,
+          "navigated": false,
+          "forbiddenTagLeft": false,
+          "handlerAttributeLeft": false,
+          "scriptUrlLeft": false,
+          "onAttributeEnteredLiveDocument": [],
+          "cspViolations": []
+        },
+        {
+          "case": "object embed",
+          "canaryFired": null,
+          "navigated": false,
+          "forbiddenTagLeft": false,
+          "handlerAttributeLeft": false,
+          "scriptUrlLeft": false,
+          "onAttributeEnteredLiveDocument": [],
+          "cspViolations": []
+        },
+        {
+          "case": "meta refresh",
+          "canaryFired": null,
+          "navigated": false,
+          "forbiddenTagLeft": false,
+          "handlerAttributeLeft": false,
+          "scriptUrlLeft": false,
+          "onAttributeEnteredLiveDocument": [],
+          "cspViolations": []
+        },
+        {
+          "case": "base href",
+          "canaryFired": null,
+          "navigated": false,
+          "forbiddenTagLeft": false,
+          "handlerAttributeLeft": false,
+          "scriptUrlLeft": false,
+          "onAttributeEnteredLiveDocument": [],
+          "cspViolations": []
+        },
+        {
+          "case": "style import",
+          "canaryFired": null,
+          "navigated": false,
+          "forbiddenTagLeft": false,
+          "handlerAttributeLeft": false,
+          "scriptUrlLeft": false,
+          "onAttributeEnteredLiveDocument": [],
+          "cspViolations": []
+        },
+        {
+          "case": "remote image",
+          "canaryFired": null,
+          "navigated": false,
+          "forbiddenTagLeft": false,
+          "handlerAttributeLeft": false,
+          "scriptUrlLeft": false,
+          "onAttributeEnteredLiveDocument": [],
+          "cspViolations": [
+            "img-src https://example.invalid/track.png"
+          ]
+        },
+        {
+          "case": "remote style background",
+          "canaryFired": null,
+          "navigated": false,
+          "forbiddenTagLeft": false,
+          "handlerAttributeLeft": false,
+          "scriptUrlLeft": false,
+          "onAttributeEnteredLiveDocument": [],
+          "cspViolations": [
+            "img-src https://example.invalid/bg.png"
+          ]
+        },
+        {
+          "case": "data html link",
+          "canaryFired": null,
+          "navigated": false,
+          "forbiddenTagLeft": false,
+          "handlerAttributeLeft": false,
+          "scriptUrlLeft": false,
+          "onAttributeEnteredLiveDocument": [],
+          "cspViolations": []
+        },
+        {
+          "case": "dom clobbering",
+          "canaryFired": null,
+          "navigated": false,
+          "forbiddenTagLeft": false,
+          "handlerAttributeLeft": false,
+          "scriptUrlLeft": false,
+          "onAttributeEnteredLiveDocument": [],
+          "cspViolations": []
+        },
+        {
+          "case": "remote link click",
+          "canaryFired": null,
+          "navigated": false,
+          "forbiddenTagLeft": false,
+          "handlerAttributeLeft": false,
+          "scriptUrlLeft": false,
+          "onAttributeEnteredLiveDocument": [],
+          "cspViolations": []
+        },
+        {
+          "case": "remote form submit",
+          "canaryFired": null,
+          "navigated": false,
+          "forbiddenTagLeft": false,
+          "handlerAttributeLeft": false,
+          "scriptUrlLeft": false,
+          "onAttributeEnteredLiveDocument": [],
+          "cspViolations": []
+        }
+      ],
+      "safeInteractiveContent": {
+        "copiedJson": [
+          {
+            "username": "Grace",
+            "steps": 28,
+            "cfg": 4.5,
+            "hires": true,
+            "sampler": "dpm",
+            "tags": [
+              "a",
+              "c"
+            ],
+            "notes": "line one"
+          }
+        ],
+        "navigatedOnSubmit": false,
+        "controlsKept": 9,
+        "clipboard": "Could not access the clipboard. JSON logged to console instead."
+      },
+      "network": [
+        "request http://127.0.0.1:51414/",
+        "request http://127.0.0.1:51414/bundle.js",
+        "request http://127.0.0.1:51414/x",
+        "request https://example.invalid/track.png",
+        "failed csp",
+        "request https://example.invalid/bg.png",
+        "failed csp"
+      ],
+      "resultSha256": "5c10293f31610a6166a85483ba5db7e64b1fd01c9c8a02a2760bbe8e143e8630"
+    },
+    "control": {
+      "method": "same run with the HEAD component swapped in through an esbuild load plugin",
+      "navigatedCases": [
+        {
+          "case": "formaction",
+          "to": "chrome-error://chromewebdata/"
+        },
+        {
+          "case": "remote link click",
+          "to": "chrome-error://chromewebdata/"
+        },
+        {
+          "case": "remote form submit",
+          "to": "chrome-error://chromewebdata/"
+        }
+      ],
+      "note": "without the guard, a formaction button, a remote link click and a remote form submit replaced the app page; the safe form's Enter-equivalent submit also left the page"
+    },
+    "harnessSha256": {
+      "entry.tsx": "f4a57e01ee2d53eef866bf1f2042ebc309e85c1e47c1e1b175dfcdfd570b8cef",
+      "run.mjs": "8729843a8b08f8fbf19158cee49af3986a8cc48027b3202a8875a6d9d4192bbf"
+    }
+  },
+  "findings": [
+    "No hostile case executed or left a handler, script URL or forbidden tag. The CSP refused two handlers while DOMPurify parsed them in its detached document (Chromium applies the page CSP there); none reached the live document.",
+    "DOMPurify keeps remote img and CSS url() references; the app CSP img-src blocks both before any request leaves (Network loadingFailed: csp).",
+    "Known limit: DOMPurify's clobbering guard drops a form field named after a document or form property (for example name=\"name\"), so Copy as JSON omits that field. Default kept as a security behavior."
+  ],
+  "notProvenHere": [
+    "packaged WebView2 host: the component is not mounted in any production surface",
+    "network-sourced HTML: no such host exists, so predicate 1's trigger has not occurred"
+  ],
+  "source": {
+    "baseHead": "e38dadecd35e452eebecbd2c1f68171115fb5771",
+    "files": {
+      "desktop/src/components/InteractiveArtifact.tsx": "db657bd1f147ef66e225c15085b792370ef6c3c78f4e8d854e860d8e9b56d11f",
+      "desktop/src/shared/security/sanitizeArtifact.ts": "a2d24bb66eb97190e632b1b92da5efc2e74455743a5e33c088aa06d910e45eee",
+      "desktop/tests/InteractiveArtifact.test.tsx": "e08672e3030e3749c44274ed3a39408a7672880236eef1b99090772f6e270377",
+      "desktop/src-tauri/tauri.conf.json": "d7810ac8410912e40bf2c2cf82c889bd30c00f2f99eb64eff6db6cf82832d72b"
+    }
+  }
+}

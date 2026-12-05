@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "task": "T103",
+  "ranAt": "2026-11-27T06:44:30.808Z",
+  "host": {
+    "os": "Windows_NT 10.0.26300",
+    "cpu": "12th Gen Intel(R) Core(TM) i9-12900H",
+    "cores": 20,
+    "totalMemBytes": 34014523392,
+    "node": "v24.13.0"
+  },
+  "embedder": {
+    "class": "LocalEmbedder",
+    "localOnly": true,
+    "backend": "transformers",
+    "model": "Xenova/all-MiniLM-L6-v2",
+    "dtype": "q8",
+    "dim": 384,
+    "weights": {
+      "revision": "751bff37182d3f1213fa05d7196b954e230abad9",
+      "config.json": "7135149f7cffa1a573466c6e4d8423ed73b62fd2332c575bf738a0d033f70df7",
+      "tokenizer.json": "da0e79933b9ed51798a3ae27893d3c5fa4a201126cef75586296df9b4d2c62a0",
+      "tokenizer_config.json": "9261e7d79b44c8195c1cada2b453e55b00aeb81e907a6664974b4d7776172ab3",
+      "special_tokens_map.json": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3",
+      "onnx/model_quantized.onnx": "afdb6f1a0e45b715d0bb9b11772f032c399babd23bfc31fed1c170afc848bdb1"
+    },
+    "runtime": "@huggingface/transformers 4.3.1"
+  },
+  "nativeHnsw": "hnswlib-node 3.0.0",
+  "corpus": {
+    "package": "typescript@5.9.3",
+    "resolved": "https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz",
+    "integrity": "sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==",
+    "files": 111,
+    "chunks": 100000,
+    "sha256": "c323dd7c71bebe129d1683797d7d528376ac8887cabd4f22dad3ad5ab504e411",
+    "rule": "4 non-blank lines per chunk, >= 20 chars, <= 512 chars, sorted paths"
+  },
+  "queries": {
+    "count": 100,
+    "sha256": "f01ed29c1d31d7f993a142f1030d98e8d847eb2740bcf2e3d6b0e735d7ea48a0",
+    "sample": [
+      "edges.push(edge);",
+      "The_current_file_is_a_CommonJS_module_and_cannot_use_await_at_the_top_level: diag(1309, 1 /* Error */, \"The_current_file_is_a_CommonJS_module_and_cannot_use_await_at_the_top_level_1309\", \"The current file is a CommonJS module and cannot use 'await' at the top level.\"),",
+      "return;"
+    ]
+  },
+  "standard": {
+    "buildMs": 519142,
+    "storedBytes": 154688902
+  },
+  "pruned": {
+    "compactMs": 743871,
+    "buildMethod": "hnsw",
+    "storedBytes": 38658787,
+    "queryMs": 665932,
+    "meanQueryMs": 6659,
+    "meanReloadedQueryMs": 5457,
+    "warmCache": {
+      "hits": 182,
+      "misses": 127818,
+      "size": 512,
+      "capacity": 512
+    }
+  },
+  "storageRatio": 0.2499,
+  "recallAt10": 0.986,
+  "recallMinPerQuery": 0.5,
+  "roundTrip": {
+    "prunedSameTop10": "100/100",
+    "coldCacheAfterLoad": {
+      "hits": 0,
+      "misses": 0,
+      "size": 0,
+      "capacity": 512
+    },
+    "cacheAfterLoadQueries": {
+      "hits": 182,
+      "misses": 127818,
+      "size": 512,
+      "capacity": 512
+    },
+    "embedsAfterLoad": 127818,
+    "denseSameTop10": "100/100"
+  },
+  "guard": {
+    "refused": true,
+    "ms": 4,
+    "embedCallsDuringRefusal": 0,
+    "lastBuildMethod": "none",
+    "allPairsLimit": 10000,
+    "error": "PrunedDenseIndex.compact: 100000 nodes exceed the 10000-node all-pairs limit and the native hnswlib-node module is unavailable. Reinstall dependencies so hnswlib-node builds, or keep the Standard memory tier."
+  },
+  "peakRssBytes": 1198813184,
+  "tempOutput": "os.tmpdir()/nexus-t103-* removed after the run",
+  "gates": {
+    "storageRatioMax": 0.2,
+    "recallMin": 0.8,
+    "buildMethod": "hnsw"
+  },
+  "verdict": "FAIL"
+}

@@ -31,7 +31,7 @@ For each file in `gh pr view <PR> --json files`: read in full (hunks are insuffi
 1. **Correctness** -- logic, off-by-one, edge cases, unhandled rejections, broken types.
 2. **Standards** (cite [AGENTS.md](../../../../AGENTS.md)): strict TS no `any`; no `console.*` in `src/`; Zod at boundaries; files < 500 lines; ADR refs in `docs/adr/`; ASCII-only.
 3. **Testing** -- vitest covers new behaviour; AAA; no sleeps; coverage holds (lines >= 80, branches >= 75).
-4. **Security** -- path traversal -> [pathGuard.ts](../../../../src/tools/handlers/pathGuard.ts); secrets -> [secretPaths.ts](../../../../src/utils/secretPaths.ts); command injection on new spawn/exec; no new outbound calls in production paths.
+4. **Security** -- path traversal -> [pathGuard.ts](../../../../modules/coding/tools/handlers/pathGuard.ts); secrets -> [secretPaths.ts](../../../../src/utils/secretPaths.ts); command injection on new spawn/exec; no new outbound calls in production paths.
 5. **Design** -- no dead code, no commented-out blocks, no premature abstraction.
 6. **Docs** -- README / ARCHITECTURE / `docs/v<version>/` / DEVLOG updated when behaviour or boundaries change.
 

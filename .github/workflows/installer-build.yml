@@ -30,6 +30,9 @@ concurrency:
   group: installer-build-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   build-windows-installer:
     name: Build NexusSetup.exe
@@ -84,6 +87,9 @@ jobs:
           if ($matches.Count -ne 1) {
             throw "Expected exactly one Windows desktop bundle for version $version; found $($matches.Count)"
           }
+
+      - name: Stage pinned Windows FFmpeg payload
+        run: python -B scripts/installer/build/stage-media-tools.py --pinned-windows --dest scripts/installer/build/media-tools/ffmpeg-windows
 
       - name: Build NexusSetup.exe (PyInstaller onefile)
         shell: pwsh

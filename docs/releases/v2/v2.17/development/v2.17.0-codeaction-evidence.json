@@ -1,0 +1,255 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-05T04:39:08.007Z",
+  "task": "T010",
+  "originalTaskId": "T017",
+  "requirements": [
+    "DF-35"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "owner": "T010",
+      "state": "construction-complete",
+      "summary": "Executable opt-in QuickJS worker kernel, scoped Query DSL, explicit code-run CLI and a guarded revision-aware file-action adapter."
+    },
+    "qualification": {
+      "owners": [
+        "T010"
+      ],
+      "state": "local-controls-observed",
+      "finalByteOwners": [
+        null
+      ],
+      "globalClosureState": "OPEN",
+      "note": "The annex assigns these five qualifications to T010 itself. Real local engine/CLI/file boundaries were exercised. No installed desktop/VSIX or cross-platform pass is claimed, and original requirement/predicate states remain OPEN for final-byte reconciliation."
+    }
+  },
+  "source": {
+    "branch": "codex/v217-local-agent-completion",
+    "baseHead": "a3c45025af113602835bb8e33a53645617f9d5e3",
+    "files": {
+      "core/project/codeAsAction.ts": "2081f9e1c6bf2a7bd7b6beb84a75a80edab02c7d3464a5bec94c6ab4e6bf2cf9",
+      "core/project/codeActionWorker.ts": "34e509feb63ec019c8adc154efeee24f6238e957f26ac19ecddccc7de534a272",
+      "modules/coding/runtime/codeAsAction.ts": "5c4960be246e1a0ed768565c9a9d9a59a36d213ee112804b571e321c5f4f34ec",
+      "bin/nexus.mjs": "a53eda09aeafc559ab6e1350ba4ef841489b5a39137906d29b9015e3e8fb8521",
+      "package.json": "df5a3ecff2471eed00e320698b488d9c63e0034d9dd2658b30e4fd9223cf8fc8",
+      "package-lock.json": "6ce5660fc9de26aaeab4f54e5e723a33172c79cabdea97502c044969ddd75348"
+    }
+  },
+  "isolationSelection": {
+    "unmetPrerequisiteReported": "The existing kernel denied every enabled request; there was no installed isolated JavaScript engine. A bounded guest interpreter without filesystem/network host capabilities was needed before executable support could be claimed.",
+    "decision": "QuickJS WebAssembly in a fresh disposable Node worker; no guest host functions or module loader. A temporary-directory experiment exercised arithmetic, host/constructor access refusal, CPU interruption and VM out-of-memory before project dependency selection.",
+    "packages": {
+      "quickjs-emscripten-core": {
+        "version": "0.32.0",
+        "integrity": "sha512-QFnPfjFey8EqknSrSxe1hZrf1/8z7/6s1QzGOmKo6++02r7QRRX7ZoyNaZh7JuVjWsVW87KnQrbZqnHkOAzUyg==",
+        "license": "MIT"
+      },
+      "@jitl/quickjs-wasmfile-release-sync": {
+        "version": "0.32.0",
+        "integrity": "sha512-BKNDI/TPBfGlLNGYpLrhcDGXmIk4xHm4MRAisOBnOzpXVn9HZWsfmMAc9WMBrAHjvvds6HOikKeaOBKdPdpVrg==",
+        "license": "MIT"
+      },
+      "@jitl/quickjs-ffi-types": {
+        "version": "0.32.0",
+        "integrity": "sha512-v9T+GQpmk43VDJ7d72sf0Nexhk+ArvtUihW27dy7lqAl0zBObFKtSBBIm5RBjwIhE8VwsPPm9PNuvPvNqLWUEg==",
+        "license": "MIT"
+      }
+    },
+    "install": "Pinned core and release-only WASM 0.32.0; three MIT packages added to the lockfile, with install scripts disabled. No unrelated dependency changed, and no npm ci, model, Python runtime, user setting, global hook or key was added.",
+    "primarySource": "https://github.com/justjake/quickjs-emscripten",
+    "auditStatus": "The package documents that it has not been independently audited; local controls are not represented as a universal security proof."
+  },
+  "implementation": [
+    "runCodeAsAction is asynchronous. Disabled requests and requests for direct filesystem/network capability are refused before worker creation. The validated source snapshot is retained across asynchronous revision reads.",
+    "Source is limited to 64 KiB, supplied JSON data to 256 KiB, guest output to 64 KiB, QuickJS allocation to 8 MiB and its stack to 256 KiB. Worker heap limits are 32 MiB old generation and 8 MiB young generation. The default deadline remains 5 seconds, with an absolute 10-second maximum.",
+    "At most two code runs are admitted per process, including pending file actions and approvals. Excess runs are refused without a queue. Cancellation terminates the worker before its slot is released; recovery controls prove later runs can execute.",
+    "Query DSL accepts only from, literal equality where, named-field select and bounded limit. Its input is the supplied copied snapshot, and its output is a JSON array. It cannot read project files or invoke a host interpreter.",
+    "A JavaScript result may declare at most 16 read_file/write_file/edit_file/create_file requests. With no guarded host/revision, effects are refused. The adapter uses the actual headless permission and confirmation guards and rechecks revision after approval. One project-owned adapter serializes competing batches.",
+    "Cancellation during approval returns before a stalled host decision resolves; a late approval cannot revive the operation. Partial batches report acknowledged completions. A completed write with an unavailable resulting revision stops further actions and requests inspection before retrying.",
+    "nexus code run exposes explicit local computation without a mutation dispatcher. It requires --enabled, preserves JSON tool calls as the agent default, supports --json success output, and follows the existing stdout/stderr and 0/1/2 exit-code contract."
+  ],
+  "observedPredicates": [
+    {
+      "address": "DF-35#predicate-1",
+      "qualificationOwner": "T010",
+      "originalState": "OPEN",
+      "localEvidence": "Actual QuickJS/worker controls, compiled CLI child processes and compiled guarded file operations, as scoped below.",
+      "finalByteOwner": null
+    },
+    {
+      "address": "DF-35#predicate-2",
+      "qualificationOwner": "T010",
+      "originalState": "OPEN",
+      "localEvidence": "Actual QuickJS/worker controls, compiled CLI child processes and compiled guarded file operations, as scoped below.",
+      "finalByteOwner": null
+    },
+    {
+      "address": "DF-35#predicate-3",
+      "qualificationOwner": "T010",
+      "originalState": "OPEN",
+      "localEvidence": "Actual QuickJS/worker controls, compiled CLI child processes and compiled guarded file operations, as scoped below.",
+      "finalByteOwner": null
+    },
+    {
+      "address": "DF-35#predicate-4",
+      "qualificationOwner": "T010",
+      "originalState": "OPEN",
+      "localEvidence": "Actual QuickJS/worker controls, compiled CLI child processes and compiled guarded file operations, as scoped below.",
+      "finalByteOwner": null
+    },
+    {
+      "address": "DF-35#predicate-5",
+      "qualificationOwner": "T010",
+      "originalState": "OPEN",
+      "localEvidence": "Actual QuickJS/worker controls, compiled CLI child processes and compiled guarded file operations, as scoped below.",
+      "finalByteOwner": null
+    }
+  ],
+  "tests": {
+    "finalFocused": {
+      "files": 4,
+      "passed": 79,
+      "failed": 0,
+      "skipped": 0,
+      "reportSha256": "c20304be04fcb8e2ff2fd421cd2021f4f9d223777c7687835431094cf56870dc"
+    },
+    "relatedGuards": {
+      "files": 4,
+      "passed": 62,
+      "failed": 0,
+      "note": "Earlier focused boundary checkpoint, before the additional concurrency/partial-action controls. Not represented as the final-source full suite."
+    },
+    "files": {
+      "tests/integration/security/code-as-action.test.ts": "e1d06df9b3e7d7b27eac1fbe2797fc6466cc63f83107c7f697266a7cd32ee06c",
+      "tests/integration/security/code-action-cli.test.ts": "17b9e1dfca7567019c24d5fd332e7623c1dbd33744d4c8defdc12d2b1960a960",
+      "tests/unit/coding/commandRouter.test.ts": "b2eea661be720b64ea16b8493517c0bb4de7fd0c31d2ebcef29cb18ec375dea5",
+      "tests/unit/cli/contract.test.ts": "bbe3df6fc6a37283a56da93827c7f88727ab569bca882a0a1d889bc470546672"
+    },
+    "negativeControls": [
+      "host process/require/fetch/WebAssembly/constructor/import access",
+      "malformed programs and unsupported promises",
+      "malformed/prototype-related/out-of-range queries",
+      "CPU and memory/output exhaustion",
+      "worker cancellation and capacity recovery",
+      "pending approval capacity and cancellation before a late approval",
+      "missing/rejected confirmations",
+      "user edits during compute and approval",
+      "competing batches",
+      "forbidden terminal/out-of-root actions",
+      "partial batches and missing resulting revision"
+    ]
+  },
+  "functionalControl": {
+    "recordedAt": "2026-11-05T04:24:58.283Z",
+    "node": "v24.13.0",
+    "boundary": "Actual CLI child processes, compiled QuickJS workers and compiled guarded file adapter in disposable projects; no model inference or test mocks",
+    "source": {
+      "core/project/codeAsAction.ts": "2081f9e1c6bf2a7bd7b6beb84a75a80edab02c7d3464a5bec94c6ab4e6bf2cf9",
+      "core/project/codeActionWorker.ts": "34e509feb63ec019c8adc154efeee24f6238e957f26ac19ecddccc7de534a272",
+      "modules/coding/runtime/codeAsAction.ts": "5c4960be246e1a0ed768565c9a9d9a59a36d213ee112804b571e321c5f4f34ec",
+      "bin/nexus.mjs": "a53eda09aeafc559ab6e1350ba4ef841489b5a39137906d29b9015e3e8fb8521",
+      "package.json": "df5a3ecff2471eed00e320698b488d9c63e0034d9dd2658b30e4fd9223cf8fc8",
+      "package-lock.json": "6ce5660fc9de26aaeab4f54e5e723a33172c79cabdea97502c044969ddd75348"
+    },
+    "cli": [
+      {
+        "name": "disabled",
+        "exitCode": 2,
+        "stdout": "",
+        "stderr": "nexus code run: explicit --enabled opt-in is required.\n"
+      },
+      {
+        "name": "arithmetic-json",
+        "exitCode": 0,
+        "stdout": "{\"ok\":true,\"output\":\"42\"}\n",
+        "stderr": ""
+      },
+      {
+        "name": "arithmetic-default",
+        "exitCode": 0,
+        "stdout": "42\n",
+        "stderr": ""
+      },
+      {
+        "name": "query",
+        "exitCode": 0,
+        "stdout": "{\"ok\":true,\"output\":\"[{\\\"path\\\":\\\"a.ts\\\"}]\"}\n",
+        "stderr": ""
+      },
+      {
+        "name": "host-escape",
+        "exitCode": 1,
+        "stdout": "",
+        "stderr": "nexus code run: 'process' is not defined\n"
+      },
+      {
+        "name": "no-cli-mutations",
+        "exitCode": 1,
+        "stdout": "",
+        "stderr": "nexus code run: File actions require the host's guarded tool dispatcher and an input revision.\n"
+      },
+      {
+        "name": "malformed-query",
+        "exitCode": 1,
+        "stdout": "",
+        "stderr": "nexus code run: Expected property name or '}' in JSON at position 1 (line 1 column 2)\n"
+      },
+      {
+        "name": "invalid-data",
+        "exitCode": 2,
+        "stdout": "",
+        "stderr": "nexus code run: --data must contain a JSON object.\n"
+      }
+    ],
+    "host": [
+      {
+        "name": "guarded-file-write",
+        "completedActions": 1,
+        "approvals": 1,
+        "content": "approved"
+      },
+      {
+        "name": "approval-time-conflict",
+        "accepted": false,
+        "content": "user edit"
+      },
+      {
+        "name": "missing-resulting-revision",
+        "completedActions": 1,
+        "result": {
+          "ok": false,
+          "deny": "conflict",
+          "completedActions": 1,
+          "output": "The file action completed, but the host could not confirm its resulting revision. Inspect the project before retrying; remaining actions were not executed."
+        }
+      },
+      {
+        "name": "worker-cancellation",
+        "deny": "cancelled"
+      }
+    ]
+  },
+  "checks": {
+    "rootBuildExit": 0,
+    "desktopTypecheckExit": 0,
+    "runtimeAdapterEslintExit": 0,
+    "architectureExit": 0,
+    "architectureErrors": 0,
+    "architectureWarnings": 17,
+    "productionAuditExit": 0,
+    "productionAuditBlocking": 0,
+    "productionAuditAllowlisted": 0,
+    "cliReferenceDriftFindings": 0,
+    "gitDiffCheckExit": 0
+  },
+  "limits": [
+    "The compiled controls ran on this Windows host with the Node version in the protocol receipt. Installed desktop/VSIX and other OS/Node hosts were not exercised.",
+    "This constructs the explicit CLI and runtime API. It does not register automatic model code execution or add a persistent runtime setting. The CLI supplies no file dispatcher.",
+    "Hosts must provide an authoritative revision function covering relevant files and reuse one guarded port per project. The adapter is not a filesystem transaction or an OS kernel confinement claim. Earlier successful actions are not rolled back when later work fails.",
+    "Disposable-project confirmation callbacks are controls of the real gate branches, not genuine application approvals or native authorization receipts. This evidence grants no future action or publication authority.",
+    "Full root/desktop phase validation remains T013 work. The T009 full sweeps are historical checkpoints and are not reused as final-source T010 proof.",
+    "DF-35 and its five canonical predicates remain OPEN. The receipt records the local observations; T131 still owns final-byte reconciliation. No release or global completion is claimed."
+  ]
+}

@@ -98,6 +98,62 @@ class TestProbeUrl:
         assert url is not None and "/resolve/main/" in url
 
 
+class TestSiblingRepoFiles:
+    """v2.17 -- a component that only exists in a sibling repo pins that repo."""
+
+    SIBLING = {"path": "vae/model.safetensors", "sha256": "a" * 64}
+
+    def _with(self, **file_over: object) -> dict[str, object]:
+        files = [
+            {"path": "model.safetensors", "sha256": "0" * 64},
+            {**self.SIBLING, **file_over},
+        ]
+        return _entry(weights={"layoutVersion": 1, "files": files})
+
+    def test_reads_a_pinned_sibling_file(self):
+        manifest = load_weights_manifest(self._with(repo="org/base", revision=PINNED))
+        own, sibling = manifest.files
+        assert (own.repo, own.revision) == (None, None)
+        assert (sibling.repo, sibling.revision) == ("org/base", PINNED)
+
+    @pytest.mark.parametrize(
+        "over",
+        [
+            {"repo": "org/base"},
+            {"revision": PINNED},
+            {"repo": "org/base", "revision": "main"},
+            {"repo": "https://evil/x", "revision": PINNED},
+        ],
+    )
+    def test_rejects_a_half_or_malformed_sibling_pin(self, over):
+        with pytest.raises(ManifestError):
+            load_weights_manifest(self._with(**over))
+
+    def test_download_targets_the_sibling_repo_at_its_commit(self, tmp_path):
+        from nexus_installer.engine import hf_weights_puller as puller
+
+        manifest = load_weights_manifest(
+            self._with(repo="org/base", revision=PINNED, sha256="b" * 64)
+        )
+        seen: list[str] = []
+
+        class _Capture(puller.HFWeightsPuller):
+            def _download_with_resume(self, url, dest, log, progress, token):
+                seen.append(url)
+                return puller._DownloadOutcome.PERMANENT
+
+        _Capture(sleep=lambda _s: None)._install_file(
+            manifest,
+            manifest.files[1],
+            tmp_path / "vae.bin",
+            lambda *_a: None,
+            lambda _f: None,
+        )
+        assert seen == [
+            f"https://huggingface.co/org/base/resolve/{PINNED}/vae/model.safetensors"
+        ]
+
+
 class TestCatalogEntriesArePinned:
     """The two v1.16.0 document models must ship pinned."""
 
@@ -118,6 +174,20 @@ class TestCatalogEntriesArePinned:
     def test_document_models_pin_a_commit(self, model_id):
         manifest = load_weights_manifest(self._catalog_entry(model_id))
         assert manifest.is_pinned, f"{model_id} must pin source.revision"
+
+    def test_the_longcat_avatar_manifest_pins_both_repos(self):
+        manifest = load_weights_manifest(
+            self._catalog_entry("longcat-video-avatar-1.5"), vram_gb=24
+        )
+        assert manifest.is_pinned and manifest.variant_id == "int8"
+        sibling = [f for f in manifest.files if f.repo]
+        assert {f.path.split("/")[0] for f in sibling} == {
+            "tokenizer",
+            "text_encoder",
+            "vae",
+        }
+        assert all(f.revision and len(f.revision) == 40 for f in sibling)
+        assert not any(f.is_placeholder for f in manifest.files)
 
     def test_the_trust_remote_code_model_is_declared_and_pinned(self):
         entry = self._catalog_entry("unlimited-ocr-3b")

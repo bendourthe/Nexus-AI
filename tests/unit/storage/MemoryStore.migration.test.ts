@@ -3,7 +3,7 @@ import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 import Database from "better-sqlite3";
-import { MemoryStore } from "../../../src/storage/MemoryStore.js";
+import { MemoryStore } from "../../../modules/coding/storage/MemoryStore.js";
 
 /**
  * Build a temp DB with the v0.4.0 schema (no `corroboration_count` column)

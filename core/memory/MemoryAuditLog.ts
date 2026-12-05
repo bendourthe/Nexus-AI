@@ -20,21 +20,24 @@
  *   toolName      populated for lifecycle.tool.* ops (or null)
  *   textPreview   first ~120 chars of the row text (or empty for delete)
  *
- * The default `InMemoryAuditLog` keeps rows in a ring buffer so unbounded
- * sessions do not balloon memory. A SQLite-backed implementation can be
- * dropped in by satisfying the same interface (the Phase 4 schema migration
- * already reserves the `memory_audit_log` table name for it).
+ * `InMemoryAuditLog` is the bounded replay/injection implementation. Live
+ * storage uses src/storage/MemoryAuditStore on the canonical owner's SQLite
+ * connection, with a versioned migration and transactional operation records.
  *
  * Adopts agentmemory A11 (see comparison-agentmemory.md Section 11.2 P1).
  */
 
 import type { LifecycleProvenance } from "./types.js";
+import { z } from "zod";
+import { redactSecrets } from "../observability/redactSecrets.js";
+import { normalizeMemoryScopeId } from "./scope.js";
 
 export type MemoryAuditOp = "write" | "read" | "delete";
 
 export type MemoryTier = "working" | "episodic" | "semantic" | "graph";
 
 export interface MemoryAuditRow {
+  readonly scopeId?: string | null;
   readonly timestamp: number;
   readonly op: MemoryAuditOp;
   readonly tier: MemoryTier;
@@ -46,6 +49,7 @@ export interface MemoryAuditRow {
 }
 
 export interface MemoryAuditFilter {
+  readonly scopeId?: string | null;
   /** Inclusive lower bound (unix ms). */
   readonly sinceMs?: number;
   /** Inclusive upper bound (unix ms). */
@@ -64,9 +68,38 @@ export interface MemoryAuditLog {
   clear(): void;
 }
 
+const AuditScope = z.string().nullable().refine(value => {
+  try { normalizeMemoryScopeId(value); return true; } catch { return false; }
+}, "Invalid audit scope");
+export const MemoryAuditRowSchema = z.object({
+  timestamp: z.number().int().min(0).max(8_640_000_000_000_000),
+  op: z.enum(["write", "read", "delete"]),
+  tier: z.enum(["working", "episodic", "semantic", "graph"]),
+  entryId: z.string().min(1).max(4096),
+  sessionId: z.string().nullable(),
+  hookKind: z.string().nullable(),
+  toolName: z.string().nullable(),
+  textPreview: z.string(),
+  scopeId: AuditScope.optional(),
+}).strict();
+export const MemoryAuditFilterSchema = z.object({
+  sinceMs: z.number().int().safe().optional(),
+  untilMs: z.number().int().safe().optional(),
+  tier: z.enum(["working", "episodic", "semantic", "graph"]).optional(),
+  op: z.enum(["write", "read", "delete"]).optional(),
+  sessionId: z.string().optional(),
+  scopeId: AuditScope.optional(),
+  limit: z.number().int().positive().safe().optional(),
+}).strict().refine(filter => filter.sinceMs === undefined || filter.untilMs === undefined || filter.sinceMs <= filter.untilMs, "Audit time range is invalid");
+
+export function normalizeMemoryAuditRow(value: unknown): MemoryAuditRow {
+  const row = MemoryAuditRowSchema.parse(value);
+  return { ...row, scopeId: normalizeMemoryScopeId(row.scopeId), textPreview: previewText(row.textPreview) };
+}
+
 /** Truncate `text` to `n` chars, replacing newlines and trimming whitespace. */
 export function previewText(text: string, n = 120): string {
-  const normalized = text.replace(/\s+/g, " ").trim();
+  const normalized = redactSecrets(text).replace(/\s+/g, " ").trim();
   if (normalized.length <= n) return normalized;
   return normalized.slice(0, n - 1) + "…";
 }
@@ -83,6 +116,8 @@ export function rowFromProvenance(args: {
   readonly text: string;
   readonly provenance?: LifecycleProvenance | null;
   readonly timestamp?: number;
+  readonly scopeId?: string | null;
+  readonly sessionId?: string | null;
 }): MemoryAuditRow {
   const provenance = args.provenance ?? null;
   return {
@@ -90,10 +125,11 @@ export function rowFromProvenance(args: {
     op: args.op,
     tier: args.tier,
     entryId: args.entryId,
-    sessionId: provenance?.sessionId ?? null,
+    sessionId: args.sessionId ?? provenance?.sessionId ?? null,
     hookKind: provenance?.hookKind ?? null,
     toolName: provenance?.toolName ?? null,
     textPreview: previewText(args.text),
+    ...(args.scopeId !== undefined ? { scopeId: normalizeMemoryScopeId(args.scopeId) } : {}),
   };
 }
 
@@ -127,6 +163,7 @@ export class InMemoryAuditLog implements MemoryAuditLog {
       if (filter.tier !== undefined && row.tier !== filter.tier) continue;
       if (filter.sessionId !== undefined && row.sessionId !== filter.sessionId) continue;
       if (filter.op !== undefined && row.op !== filter.op) continue;
+      if (filter.scopeId !== undefined && normalizeMemoryScopeId(row.scopeId) !== normalizeMemoryScopeId(filter.scopeId)) continue;
       out.push(row);
       if (filter.limit !== undefined && out.length >= filter.limit) break;
     }

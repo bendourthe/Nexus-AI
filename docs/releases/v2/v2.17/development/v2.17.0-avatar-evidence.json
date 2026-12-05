@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-21T06:33:35.320199+00:00",
+  "task": "T073",
+  "requirements": [
+    "DF-33"
+  ],
+  "supportTier": "candidate",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "audio2video on a CUDA host dispatches to the official LongCat INT8 loader: reviewed upstream avatar modules vendored at a pinned commit, every component weight pinned by sha256 at a pinned commit (sibling-repo files through per-file repo and revision), and typed refusals for an unconfirmed or unofficial request, a host below 20 GB of measured VRAM, missing or incomplete weights, a clip longer than one segment, undecodable photo or audio bytes and a missing dependency, all before any model loads. Cancel checks sit between load, sampling and finalization; the MP4 is written to a temporary file, checked as an MP4 container and moved into place."
+    },
+    "qualification": {
+      "state": "OPEN",
+      "owner": "T110",
+      "reason": "This host measures 16 GB of VRAM, below the 20 GB diffusion-pro gate; the installed media runtime also lacks the avatar dependencies. No talking-head bytes were produced, and loader fixtures do not prove live media."
+    },
+    "originalAcceptance": {
+      "state": "OPEN",
+      "predicates": {
+        "Byte-level scan/policy record": "MET: 106 findings adjudicated, see verification.scanAdjudication",
+        "Official pinned INT8 loader executes": "CONTROL-ONLY: production dispatch reaches the loader and refuses typed on this ineligible host; execution on an eligible host is T110",
+        "Real decodable MP4 from confirmed local photo/audio": "OPEN under T110",
+        "No stub-as-live claim": "MET: a real host never reaches the stub (pytest only), and every refusal returns ok=false with no output file"
+      }
+    }
+  },
+  "design": {
+    "upstream": {
+      "repo": "https://github.com/meituan-longcat/LongCat-Video",
+      "revision": "58eb336edc5c8c63389838727e40b8c18434e54e",
+      "license": "MIT (Copyright (c) 2025 Meituan); modules/autoencoder_kl_wan.py and modules/scheduling_flow_match_euler_discrete.py keep their Apache-2.0 headers"
+    },
+    "vendoredFiles": 25,
+    "patchedFiles": {
+      "longcat_video/audio_process/__init__.py": [
+        "Whisper loads local safetensors only, never a download or a pickle .bin",
+        "feature extractor loads local files only"
+      ],
+      "longcat_video/audio_process/torch_utils.py": [
+        "no subprocess use in the vendored tree",
+        "ffprobe/ffmpeg subprocess helpers removed; the runtime muxes audio through imageio-ffmpeg"
+      ],
+      "longcat_video/audio_process/wav2vec2.py": [
+        "pickle checkpoint loads tensors only (weights_only=True)"
+      ]
+    },
+    "excludedFiles": {
+      "longcat_video/utils/prompt_enhancer.py": "remote prompt service client (openai import, api_key); not reachable from the avatar path",
+      "longcat_video/pipeline_longcat_video.py": "non-avatar text/image-to-video pipeline; not reachable from the avatar path",
+      "longcat_video/modules/longcat_video_dit.py": "non-avatar DiT; not reachable from the avatar path",
+      "run_demo_avatar_single_audio_to_video.py": "multi-GPU torchrun demo (NCCL, ffmpeg subprocess); replaced by runtimes/diffusion/pipelines/longcat_avatar.py",
+      "requirements_avatar.txt": "dependency list; provisioning is deferred to the eligible-host qualification task"
+    },
+    "weights": {
+      "avatarRepo": "meituan-longcat/LongCat-Video-Avatar-1.5@92016c71d5d318d0f5d84e4db30015a571484ab6",
+      "baseRepo": "meituan-longcat/LongCat-Video@03b55529b1d1d4045f5fbe14d65c8c6e8116b278 (tokenizer, text_encoder, vae)",
+      "files": 28,
+      "bytes": 42287253729,
+      "existingInt8PinsReverified": 7,
+      "whisper": "safetensors only; flax and pickle .bin copies are not pinned"
+    },
+    "dependencyDecision": "user decision 2026-11-21: new Python packages are not added to the installed runtime; the loader refuses avatar-dependency-missing until T110 provisions them on an eligible host",
+    "manifestDecision": "user decision 2026-11-21: optional per-file repo + 40-hex revision in weight files, honored by catalog.ts, NexusModelRegistry, the Python installer and check-hf-catalog.py",
+    "encoder": "imageio-ffmpeg write_frames with audio_path (hidden-window launch), same encoder dependency the runtime already ships"
+  },
+  "verification": {
+    "scanAdjudication": {
+      "scan": "t073-static-scan-20261119.json (REVIEW_REQUIRED, 106 findings, upstream 58eb336e)",
+      "verdicts": {
+        "comment-reference-url": 21,
+        "dict-or-environment-read": 17,
+        "excluded-file": 16,
+        "local-config-json": 2,
+        "local-files-only": 4,
+        "patched-weights-only": 1,
+        "removed-by-patch": 4,
+        "torch-module-eval-mode": 2,
+        "triton-kernel-memory-load": 39
+      },
+      "residualScanOfVendoredTree": "no subprocess, openai, network call or unguarded torch.load; every from_pretrained is local-files-only"
+    },
+    "tests": {
+      "python": "tests/python/diffusion: 286 passed (20 new loader controls)",
+      "installer": "scripts/installer: 1593 tests, 0 failures, 3 skipped",
+      "typescript": "tests/unit/core/registry: 504 passed; root and desktop tsc clean",
+      "featureDrift": "29 inventory entries agree with README"
+    },
+    "liveRefusal": {
+      "runtime": "installed media venv C:/Users/bdour/AppData/Local/Nexus/python/venv with worktree runtimes on PYTHONPATH",
+      "request": "real audio2video handler call, confirmed, diffusion-pro tier, request claiming 24 GB",
+      "canRunReal": true,
+      "device": {
+        "name": "NVIDIA GeForce RTX 3080 Ti Laptop GPU",
+        "vramTotalGB": 16.0,
+        "torch": "2.5.1+cu121",
+        "cuda": "12.1"
+      },
+      "requestClaimedVramGB": 24,
+      "result": {
+        "ok": false,
+        "error": "runtime-not-ready",
+        "message": "avatar runtime is not ready: avatar-host-ineligible: measured 16 GB, needs at least 20 GB of VRAM"
+      },
+      "elapsedMs": 7090.9,
+      "outputFiles": []
+    },
+    "installedDependencyProbe": {
+      "importVendored": "avatar-dependency-missing: audio_separator",
+      "absent": [
+        "audio_separator",
+        "librosa",
+        "pyloudnorm",
+        "scipy",
+        "einops",
+        "triton"
+      ],
+      "present": [
+        "torch",
+        "diffusers",
+        "transformers",
+        "ftfy",
+        "regex",
+        "loguru",
+        "onnxruntime",
+        "imageio_ffmpeg"
+      ]
+    }
+  },
+  "blockers": [
+    "T110: an eligible host with at least 20 GB of VRAM, the 42.3 GB pinned weights and the avatar dependencies must produce a decodable talking-head MP4; until then DF-33's real-output predicate stays OPEN",
+    "T110 provisioning must show audio-separator stays zero-outbound with its pinned model-data files present, and must resolve triton on Windows (block-sparse attention imports it) or qualify on a Linux host",
+    "One 93-frame segment (3.72 s at 25 fps) per job; longer clips are refused typed, multi-segment continuation is not implemented",
+    "The cancel checkpoints between load, sampling and finalization and the audio-muxed MP4 write run only after every refusal passes, so they are not exercised on this host; T110 must observe a GPU cancel and a decodable MP4 with audio"
+  ],
+  "source": {
+    "baseHead": "29f2c4af96b65905b1437d86c6150bafb892d93a",
+    "files": {
+      "runtimes/diffusion/pipelines/longcat_avatar.py": "f6cb3c5e4a5ec28933b4a25463d72ddfd8099780895241caa8e143481c4b68f5",
+      "runtimes/diffusion/pipelines/video_audio2video.py": "a5a27c6c77cab6ce5c3c879f0670658bb2809173f2906a7f498d8f2bea27f70e",
+      "runtimes/diffusion/vendor/longcat/NOTICE.md": "d95f8e5fbeb2ce9652cece567dbb49b055d9c4fe0466a7de13febfdda2e35d19",
+      "runtimes/diffusion/vendor/longcat/vendor-manifest.json": "ea6e7d49b0fabbfd9bda5acf2449a887fef076e318a66e2ffff297994e3de2f6",
+      "core/registry/catalog.json": "59e81c47943ea3c0397d0ec89d55f87ae64c13a41c32807f0bb6c0c7b2babd5b",
+      "core/registry/catalog.ts": "2dd0e05beff5d7ad29e3629a0464445c8532bdf80ecf51cd580556beec15194c",
+      "core/registry/NexusModelRegistry.ts": "a1738c6a43e4e561572ec6946dd37540d4b43045b03cfb3e49b0c29b916d1ad7",
+      "scripts/installer/src/nexus_installer/engine/hf_weights_puller.py": "f52e24436a405b1e1c07068b36c2626fb1d363f7b26e90eb524d8a4a5e86d328",
+      "scripts/installer/build/check-hf-catalog.py": "490d6ba18d13e1a90ec08477c6987d84ea59e4662c20e1ea5e6935b92a6f932f",
+      "tests/python/diffusion/test_longcat_avatar_loader.py": "ff96256290cd2b86d18dbf6fdd1099fb0e2ce2a904ad07b7af9085771ae10354",
+      "tests/unit/core/registry/catalog.test.ts": "e49a99a9ed3dba10e15c8252bb3e55baf6ad9a8fee48b5f51ef78d039284c4d2",
+      "scripts/installer/tests/test_hf_revision_pinning.py": "2513feb15528b02600d1e4ee0f6d1ec0e19b2e1309b7df5f8e844f68d30f76b3",
+      "scripts/installer/tests/test_check_hf_catalog.py": "77d8d73bd07e91d6fff4798226a7cfaf50fbb0123164327f4a38b7b619295d63",
+      "README.md": "80bb7f9d983bd66556e2516b53fcd0c7403c55fe8279c621a17894687b82fb34"
+    }
+  }
+}

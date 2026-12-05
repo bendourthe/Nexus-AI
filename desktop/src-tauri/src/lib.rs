@@ -9,6 +9,7 @@
 
 pub mod sidecar;
 mod export;
+mod dialog_paths;
 mod window_capture;
 
 use serde_json::{json, Value};
@@ -33,6 +34,25 @@ async fn ipc_call(
     method: String,
     params: Value,
 ) -> Result<Value, String> {
+    ipc_request(&state, method, params, None).await
+}
+
+#[tauri::command]
+async fn ipc_stream(
+    state: tauri::State<'_, AppState>,
+    method: String,
+    params: Value,
+    on_event: tauri::ipc::Channel<Value>,
+) -> Result<Value, String> {
+    ipc_request(&state, method, params, Some(on_event)).await
+}
+
+async fn ipc_request(
+    state: &AppState,
+    method: String,
+    params: Value,
+    on_event: Option<tauri::ipc::Channel<Value>>,
+) -> Result<Value, String> {
     let handle = {
         let guard = state.sidecar.lock().map_err(|e| e.to_string())?;
         guard.clone()
@@ -40,7 +60,9 @@ async fn ipc_call(
     let Some(handle) = handle else {
         return Err("sidecar-not-running".to_string());
     };
-    Sidecar::request(&handle, &method, params)
+    Sidecar::request_stream(&handle, &method, params, on_event.map(|channel| {
+        std::sync::Arc::new(move |value| channel.send(value).map_err(|e| e.to_string())) as sidecar::EventSink
+    }))
         .await
         .map_err(|e| e.to_string())
 }
@@ -344,18 +366,30 @@ pub fn run_healthcheck(budget_secs: u64) -> i32 {
     code
 }
 
-/// Browser arguments for a smoke launch. Wry replaces its defaults when
-/// `additional_browser_args` is set, so an empty variable leaves the binary
-/// on those defaults. A non-empty variable keeps the defaults and appends
-/// the caller's flags.
-fn smoke_browser_args(extra: &str) -> Option<String> {
+/// WebView2 arguments for every launch: wry's own defaults plus two switches
+/// that keep the runtime from reaching the network on its own.
+///
+/// v2.17.0 T120 (DF-324): with nothing else running, the app's WebView2
+/// browser process requested https://edge.microsoft.com/componentupdater/
+/// api/v1/update and looked up `wpad` for proxy auto-discovery (WebView2
+/// NetLog), and held HTTPS connections to a Microsoft address. With those two
+/// off it still fetched https://config.edge.skype.com/config/v1/Edge/<version>
+/// (experimentation config); `--disable-background-networking` left no
+/// external host in a 150 s idle NetLog. The page only loads the app itself
+/// (its CSP allows nothing else), so none of this is needed. The runtime
+/// itself is still updated by Windows / Edge Update, outside the app.
+const WEBVIEW_BASE_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --disable-component-update --no-proxy-server --disable-background-networking";
+
+/// Browser arguments for a launch. Wry replaces its defaults when
+/// `additional_browser_args` is set, so the base always carries them; a smoke
+/// launch's WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS flags are appended.
+fn webview_browser_args(extra: &str) -> String {
     let extra = extra.trim();
     if extra.is_empty() {
-        return None;
+        WEBVIEW_BASE_ARGS.to_string()
+    } else {
+        format!("{WEBVIEW_BASE_ARGS} {extra}")
     }
-    Some(format!(
-        "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection {extra}"
-    ))
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -376,9 +410,11 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             ipc_call,
+            ipc_stream,
             sidecar_status,
             sidecar_restart,
             canonicalize_workspace_roots,
+            dialog_paths::canonicalize_dialog_selection,
             default_workspace_root,
             export::export_diagram
         ])
@@ -401,11 +437,9 @@ pub fn run() {
                     window = window.data_directory(path);
                 }
             }
-            if let Some(args) = smoke_browser_args(
+            window = window.additional_browser_args(&webview_browser_args(
                 &std::env::var("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS").unwrap_or_default(),
-            ) {
-                window = window.additional_browser_args(&args);
-            }
+            ));
             window.build()?;
             if let Ok(capture) = window_capture::start(app.handle().clone()) {
                 std::env::set_var("NEXUS_WINDOW_CAPTURE_URL", &capture.url);
@@ -475,23 +509,27 @@ pub fn run() {
 
 #[cfg(test)]
 mod workspace_tests {
-    use super::{default_workspace_root, smoke_browser_args};
+    use super::{default_workspace_root, webview_browser_args, WEBVIEW_BASE_ARGS};
 
     #[test]
-    fn smoke_browser_args_leave_the_shipping_binary_on_wry_defaults() {
-        assert_eq!(smoke_browser_args(""), None);
-        assert_eq!(smoke_browser_args("   "), None);
+    fn webview_browser_args_keep_wry_defaults_and_block_runtime_egress() {
+        // DF-324: every launch, not only a smoke launch, carries the base.
+        for extra in ["", "   "] {
+            let args = webview_browser_args(extra);
+            assert_eq!(args, WEBVIEW_BASE_ARGS);
+            assert!(args.starts_with("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection "));
+            assert!(args.contains("--disable-component-update"));
+            assert!(args.contains("--no-proxy-server"));
+            assert!(args.contains("--disable-background-networking"));
+        }
     }
 
     #[test]
-    fn smoke_browser_args_keep_wry_defaults_and_append_the_debug_port() {
-        let args = smoke_browser_args(
+    fn webview_browser_args_append_the_debug_port_after_the_base() {
+        let args = webview_browser_args(
             "--remote-debugging-port=9333 --remote-allow-origins=* --disable-gpu",
-        )
-        .expect("debug flags");
-        assert!(args.starts_with(
-            "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection "
-        ));
+        );
+        assert!(args.starts_with(WEBVIEW_BASE_ARGS));
         assert!(args.contains("--remote-debugging-port=9333"));
     }
 

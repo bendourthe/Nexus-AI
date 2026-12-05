@@ -7,9 +7,9 @@
  * are pure `(rawOutput, command) => string` functions selected per command
  * by `CommandStrategyRegistry`; unknown commands pass through unchanged.
  *
- * Companion to the v0.8.0 `src/tools/handlers/preToolHook.ts` compressor,
- * which retains the older test-summary / git-diff / install-summary
- * heuristics. The new module supersedes the legacy hook as the primary
+ * Successor to the v0.8.0 `src/tools/handlers/preToolHook.ts` compressor,
+ * which has since been deleted (v2.17.0 T053 confirmed no remaining imports,
+ * helpers or tests). The new module superseded the legacy hook as the primary
  * compression layer in `src/tools/handlers/terminal.ts`; the legacy module
  * stays addressable for external callers but no longer gates the terminal
  * tool's stdout path.
@@ -348,6 +348,44 @@ export interface CommandCompressorOptions {
   readonly successTeeLineDelta?: number;
   /** Retention horizon (days) for tee files. */
   readonly teeRetentionDays?: number;
+}
+
+/**
+ * v2.17.0 T053 (DF-246): the safe, reachable raw-output path. A compressed
+ * terminal result names its tee file; `read_file` accepts exactly such a path
+ * -- a regular `.log` file directly inside `<nexus-home>/logs/commands`,
+ * resolved without links -- even though it is outside the workspace. Returns
+ * the resolved path, or null for anything else.
+ */
+export function resolveCommandTeePath(candidate: string, homeFn: () => string = () => nexusHome(() => os.homedir())): string | null {
+  if (!candidate || !path.isAbsolute(candidate) || path.extname(candidate) !== ".log") return null;
+  const dir = path.join(homeFn(), "logs", "commands");
+  try {
+    const st = fs.lstatSync(candidate);
+    if (st.isSymbolicLink() || !st.isFile()) return null;
+    const real = fs.realpathSync(candidate);
+    return path.dirname(real) === fs.realpathSync(dir) ? real : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Lines returned per page when reading a tee file. */
+export const TEE_PAGE_LINES = 400;
+
+/**
+ * Read one page of a tee file (already secret-redacted when written), so the
+ * model can recover the detail it needs without the whole output re-entering
+ * the context. `startLine` is 1-based.
+ */
+export function readCommandTeePage(teePath: string, startLine = 1, maxLines = TEE_PAGE_LINES): string {
+  const lines = fs.readFileSync(teePath, "utf8").split(/\r?\n/);
+  const from = Math.max(1, Math.floor(startLine));
+  const count = Math.max(1, Math.min(TEE_PAGE_LINES, Math.floor(maxLines)));
+  const page = lines.slice(from - 1, from - 1 + count);
+  const last = from - 1 + page.length;
+  const more = last < lines.length ? `\n[lines ${from}-${last} of ${lines.length}; read_file(path, start_line=${last + 1}) for more]` : `\n[lines ${from}-${last} of ${lines.length}; end of output]`;
+  return page.join("\n") + more;
 }
 
 export class CommandCompressor {

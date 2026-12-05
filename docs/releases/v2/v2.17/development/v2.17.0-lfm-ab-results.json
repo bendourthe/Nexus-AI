@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "preregistration": "docs/releases/v2/v2.17/development/evidence/lfm-ab/preregistration.md",
+  "gate": "non-inferiority: candidate mean completion >= holder mean - 2, with >= 5 complete runs per arm, budget intact and digests matching",
+  "frozen": "8bec953f99b117d0c54abf2bab310c5b8f2b3810fb412c57c4b76522295c6227 *docs/releases/v2/v2.17/development/evidence/lfm-ab/preregistration.md 85669ea3d873af6010b4424f3b30282a721917a17308580f9bf04c9fdb96fdc5 *docs/releases/v2/v2.17/development/evidence/lfm-ab/run-ab.sh 31bddbbc58ee4b46a1fa39e62fd726969a4f86043f225662687e089fed3c23a3 *docs/releases/v2/v2.17/development/evidence/lfm-ab/judge-ab.mjs f241b625890cb49292393fe7d6f5526530353cea9cc368638fb0765ca581ff35 *docs/releases/v2/v2.17/development/evidence/lfm-ab/sampler-lfm.json e52ac4d7fe67f9f8783753f58cfb2c9944fc85a8450bd6f4187e7c08e5311e3a *docs/releases/v2/v2.17/development/evidence/lfm-ab/sampler-nemotron.json",
+  "models": "hf.co/LiquidAI/LFM2.5-24B-A2B-GGUF:QAD-Q4_0=a805c1dd225b nemotron-3.5-lightning:30b=e7a64ff15fb1",
+  "elapsedSeconds": 11554,
+  "budgetExhausted": false,
+  "arms": {
+    "candidate": {
+      "runs": [
+        {
+          "run": 1,
+          "model": "hf.co/LiquidAI/LFM2.5-24B-A2B-GGUF:QAD-Q4_0",
+          "toolFormat": "lfm-pythonic",
+          "total": 28,
+          "completed": 10,
+          "complete": true,
+          "codecParseFailures": 0,
+          "offloaded": false,
+          "peakVramBytes": 14355844299
+        },
+        {
+          "run": 2,
+          "model": "hf.co/LiquidAI/LFM2.5-24B-A2B-GGUF:QAD-Q4_0",
+          "toolFormat": "lfm-pythonic",
+          "total": 28,
+          "completed": 11,
+          "complete": true,
+          "codecParseFailures": 0,
+          "offloaded": false,
+          "peakVramBytes": 14355844299
+        },
+        {
+          "run": 3,
+          "model": "hf.co/LiquidAI/LFM2.5-24B-A2B-GGUF:QAD-Q4_0",
+          "toolFormat": "lfm-pythonic",
+          "total": 28,
+          "completed": 10,
+          "complete": true,
+          "codecParseFailures": 0,
+          "offloaded": false,
+          "peakVramBytes": 14355844299
+        },
+        {
+          "run": 4,
+          "model": "hf.co/LiquidAI/LFM2.5-24B-A2B-GGUF:QAD-Q4_0",
+          "toolFormat": "lfm-pythonic",
+          "total": 28,
+          "completed": 13,
+          "complete": true,
+          "codecParseFailures": 0,
+          "offloaded": false,
+          "peakVramBytes": 14355844299
+        },
+        {
+          "run": 5,
+          "model": "hf.co/LiquidAI/LFM2.5-24B-A2B-GGUF:QAD-Q4_0",
+          "toolFormat": "lfm-pythonic",
+          "total": 28,
+          "completed": 11,
+          "complete": true,
+          "codecParseFailures": 0,
+          "offloaded": false,
+          "peakVramBytes": 14355844299
+        }
+      ],
+      "completeRuns": 5,
+      "completedPerRun": [
+        10,
+        11,
+        10,
+        13,
+        11
+      ],
+      "meanCompleted": 11,
+      "spread": [
+        10,
+        13
+      ],
+      "turnMsP50": 1228,
+      "turnMsP95": 8564,
+      "firstToolCallMsP50": 1087,
+      "codecParseFailures": 0,
+      "offloaded": false
+    },
+    "holder": {
+      "runs": [
+        {
+          "run": 1,
+          "model": "nemotron-3.5-lightning:30b",
+          "toolFormat": "qwen-json",
+          "total": 28,
+          "completed": 19,
+          "complete": true,
+          "codecParseFailures": 0,
+          "offloaded": true,
+          "peakVramBytes": 13433097419
+        },
+        {
+          "run": 2,
+          "model": "nemotron-3.5-lightning:30b",
+          "toolFormat": "qwen-json",
+          "total": 28,
+          "completed": 16,
+          "complete": true,
+          "codecParseFailures": 0,
+          "offloaded": true,
+          "peakVramBytes": 13433097419
+        },
+        {
+          "run": 3,
+          "model": "nemotron-3.5-lightning:30b",
+          "toolFormat": "qwen-json",
+          "total": 28,
+          "completed": 17,
+          "complete": true,
+          "codecParseFailures": 0,
+          "offloaded": true,
+          "peakVramBytes": 13433097419
+        },
+        {
+          "run": 4,
+          "model": "nemotron-3.5-lightning:30b",
+          "toolFormat": "qwen-json",
+          "total": 28,
+          "completed": 18,
+          "complete": true,
+          "codecParseFailures": 0,
+          "offloaded": true,
+          "peakVramBytes": 13433097419
+        },
+        {
+          "run": 5,
+          "model": "nemotron-3.5-lightning:30b",
+          "toolFormat": "qwen-json",
+          "total": 28,
+          "completed": 19,
+          "complete": true,
+          "codecParseFailures": 0,
+          "offloaded": true,
+          "peakVramBytes": 13433097419
+        }
+      ],
+      "completeRuns": 5,
+      "completedPerRun": [
+        19,
+        16,
+        17,
+        18,
+        19
+      ],
+      "meanCompleted": 17.8,
+      "spread": [
+        16,
+        19
+      ],
+      "turnMsP50": 3274,
+      "turnMsP95": 18705,
+      "firstToolCallMsP50": 2722,
+      "codecParseFailures": 0,
+      "offloaded": true
+    }
+  },
+  "difference": -6.800000000000001,
+  "verdict": "FAIL",
+  "holdReasons": []
+}

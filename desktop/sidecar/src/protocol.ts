@@ -9,6 +9,25 @@
 
 import { z } from "zod";
 import { MODEL_FAMILIES } from "../../../core/registry/ModelCatalog.js";
+import { CodingToolHistorySchema } from "../../../core/chat/codingToolHistory.js";
+import { TranscriptOwnerSchema, TranscriptNativeHistorySchema } from "../../../core/chat/transcript.js";
+import { MemoryRecordRef, MemoryRecordsSnapshot } from "../../../core/memory/records.js";
+import { MemoryMaintenanceSnapshot } from "../../../core/memory/maintenance.js";
+import { assertPublicSettingsKey, isSettingsValue, type SettingsValue } from "../../../core/storage/SettingsValue.js";
+
+const SettingsKeySchema = z.string().refine(key => {
+  try { assertPublicSettingsKey(key); return true; } catch { return false; }
+}, "Use a supported nexus.* settings key; secrets use their dedicated controls.");
+const SettingsValueSchema = z.custom<SettingsValue>(isSettingsValue, "A finite JSON value is required.");
+const SettingsRevisionSchema = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+const SettingsReadShape = { key: SettingsKeySchema, exists: z.boolean(), value: SettingsValueSchema, revision: SettingsRevisionSchema };
+export const SettingsGetRequest = z.object({ key: SettingsKeySchema }).strict();
+export const SettingsGetResponse = z.object(SettingsReadShape).strict();
+export const SettingsSetRequest = z.object({ key: SettingsKeySchema, value: SettingsValueSchema, expectedRevision: SettingsRevisionSchema }).strict();
+export const SettingsSetResponse = z.discriminatedUnion("state", [
+  z.object({ ...SettingsReadShape, state: z.enum(["saved", "unchanged"]) }).strict(),
+  z.object({ state: z.literal("conflict"), current: SettingsGetResponse, message: z.string() }).strict(),
+]);
 
 const TokenUsageProvenanceSchema = z.object({
   accuracy: z.enum(["exact", "estimated", "legacy"]),
@@ -38,6 +57,9 @@ export const IPC_METHODS = [
   // v1.15.0 Phase 4 (Issue 3) -- Settings > Models registry management.
   "models.remove",
   "models.diskUsage",
+  // v2.17.0 T051 (DF-174): keep a model resident (keep_alive -1) for coding runs.
+  "models.pin",
+  "models.pins",
   // v2.4.8 follow-up: what Ollama holds on the GPU, and load a model now.
   "models.resident",
   "models.warm",
@@ -67,22 +89,34 @@ export const IPC_METHODS = [
   "coding.session.start",
   "coding.session.sendMessage",
   "coding.session.cancel",
+  "coding.session.approvals",
+  "coding.session.approve",
   "coding.session.list",
   "coding.session.resume",
   "coding.session.rename",
   "coding.session.delete",
+  "coding.folders.read",
+  "coding.folders.write",
   "sessions.archive",
   "sessions.listArchived",
   "sessions.restore",
   "coding.memory.snapshot",
+  "coding.memory.forget.prepare",
+  "coding.memory.forget.decide",
+  "memory.maintenance.activity",
+  "memory.maintenance.status",
+  // v2.17.0 T048 (DF-245): explicit workspace code ingest through HybridRetriever.ingestFile.
+  "memory.code.ingest",
   "coding.trace.subscribe",
   "coding.sessions.list",
   // v1.7.0 -- Local Chatbot Explorer (non-agentic chat pillar).
   "chat.session.start",
   "chat.session.sendMessage",
+  "chat.session.cancel",
   // v2.2.3 Phase 4 -- durable episodic memory for Local Chat.
   "memory.episodic.record",
   "memory.episodic.search",
+  "memory.retrieve",
   // v1.1.0 Phase 11 -- nexus VS Code extension surface.
   "coding.chat.autocomplete",
   "mcp.list",
@@ -104,6 +138,8 @@ export const IPC_METHODS = [
   "credentials.set",
   "credentials.delete",
   "image.generate",
+  // v2.17.0 T075 (NI-6): the LoRAs actually installed under <modelsRoot>/loras.
+  "image.loras",
   "video.generate",
   "skills.sync",
   "skills.status",
@@ -128,6 +164,10 @@ export const IPC_METHODS = [
   "chat.explorer.setPersona",
   "chat.explorer.appendMessage",
   "chat.explorer.listMessages",
+  "chat.transcript.read",
+  "chat.transcript.append",
+  "chat.transcript.replace",
+  "chat.transcript.undo",
   "chat.explorer.search",
   "chat.explorer.forkChat",
   "chat.explorer.setActiveLeaf",
@@ -160,6 +200,7 @@ export const IPC_METHODS = [
   "data.categories",
   "data.export",
   "data.import",
+  "data.restoreStatus",
   "skills.optimize.preview",
   "skills.optimize.apply",
   "telemetry.subscribe",
@@ -178,11 +219,20 @@ export const IPC_METHODS = [
   "diffusion.outpaint",
   "diffusion.segment",
   "diffusion.job.drainEvents",
+  // v2.17.0 T076: media job events over the native channel.
+  "diffusion.job.stream",
+  "diffusion.job.unsubscribe",
   "diffusion.workflow.extract",
   "diffusion.video.text2video",
   "diffusion.video.image2video",
   "diffusion.video.audio2video",
   "diffusion.video.workflow.extract",
+  // v2.17.0 T077: Video Lab output actions over the private video tree.
+  "video.asset.inspect",
+  "video.asset.saveAs",
+  "video.asset.lastFrame",
+  // v2.17.0 T079: identity of a restored clip from the canonical generation store.
+  "video.output.resolve",
   "generation.queue.list",
   "generation.queue.enqueue",
   "generation.queue.cancel",
@@ -291,6 +341,8 @@ export const CodingSessionSendMessageRequest = z
   .object({
     sessionId: z.string().min(1),
     message: z.string().min(1),
+    contextWindowTokens: z.number().int().positive().optional(),
+    replyTokenLimit: z.number().int().positive().optional(),
   })
   .strict();
 export type CodingSessionSendMessageRequestT = z.infer<
@@ -301,13 +353,46 @@ export type CodingSessionSendMessageRequestT = z.infer<
 // from `src/panels/webview/render/protocol.ts` so the desktop frontend can
 // reuse the same tool-call card render code. Phase 3 ships the four event
 // shapes; later phases will widen them as new agent surfaces are added.
+
+const RequestInputHash = z.string().regex(/^[a-f0-9]{64}$/);
+export const CodingRequestBudget = z.object({
+  version: z.literal(1),
+  contextWindowTokens: z.number().int().positive(),
+  contextSource: z.enum(["configured", "loaded", "model-configured", "cold-request"]),
+  estimatedInputTokens: z.number().int().nonnegative(),
+  reservedOutputTokens: z.number().int().positive(),
+  framingReserveTokens: z.number().int().nonnegative(),
+  totalReservedTokens: z.number().int().nonnegative(),
+  serializedRequestBytes: z.number().int().nonnegative(),
+  serializedMessagesBytes: z.number().int().nonnegative(),
+  serializedNativeToolsBytes: z.number().int().nonnegative(),
+  requestSha256: RequestInputHash,
+  inputIdentities: z.object({ policySha256: RequestInputHash, skillSha256: RequestInputHash, memorySha256: RequestInputHash, historySha256: RequestInputHash, toolContractsSha256: RequestInputHash }).strict(),
+  accuracy: z.literal("estimated"),
+  fits: z.boolean(),
+  /** v2.17.0 T063: estimated tokens per input category; task is the rest of the input. */
+  categoryTokens: z.object({
+    policy: z.number().int().nonnegative(),
+    skill: z.number().int().nonnegative(),
+    memory: z.number().int().nonnegative(),
+    history: z.number().int().nonnegative(),
+    tools: z.number().int().nonnegative(),
+    task: z.number().int().nonnegative(),
+  }).strict().optional(),
+}).strict().refine((budget) => budget.totalReservedTokens === budget.estimatedInputTokens + budget.reservedOutputTokens + budget.framingReserveTokens &&
+  budget.fits === (budget.totalReservedTokens <= budget.contextWindowTokens), "Inconsistent request allocation report");
+export type CodingRequestBudgetT = z.infer<typeof CodingRequestBudget>;
+
 export const CodingSessionEvent = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("requestBudget"), budget: CodingRequestBudget }),
   z.object({ kind: z.literal("token"), text: z.string() }),
   z.object({ kind: z.literal("reasoning_delta"), text: z.string().min(1).max(16_384) }),
   z.object({
     kind: z.literal("toolCallHeader"),
     callId: z.string(),
     name: z.string(),
+    // v2.17.0 T049 (DF-198): the skill this run selected, when any.
+    skill: z.object({ id: z.string(), namespace: z.enum(["builtin", "user", "nexus-hub"]) }).optional(),
   }),
   z.object({
     kind: z.literal("toolCallArgDelta"),
@@ -318,6 +403,14 @@ export const CodingSessionEvent = z.discriminatedUnion("kind", [
     kind: z.literal("toolCallComplete"),
     callId: z.string(),
     result: z.string(),
+    success: z.boolean().optional(),
+  }),
+  // v2.17.0 T051 (DF-84): a progress line from a running tool call (for
+  // example a cross-model image job), shown on that call's card.
+  z.object({
+    kind: z.literal("toolCallProgress"),
+    callId: z.string(),
+    text: z.string().max(2_000),
   }),
   z.object({
     kind: z.literal("done"),
@@ -328,6 +421,23 @@ export const CodingSessionEvent = z.discriminatedUnion("kind", [
   }),
 ]);
 export type CodingSessionEventT = z.infer<typeof CodingSessionEvent>;
+
+/** Per-request channel frames. Sequence starts at zero; ownership never changes. */
+const SessionEnvelopeOwnership = {
+  version: z.literal(1),
+  sessionId: z.string().min(1),
+  turnId: z.string().min(1),
+  runId: z.string().min(1),
+  sequence: z.number().int().nonnegative(),
+};
+const TurnStreamState = z.object({ ...SessionEnvelopeOwnership,
+  status: z.enum(["running", "complete", "interrupted", "error"]), finishReason: z.string().optional(),
+}).strict();
+export const CodingSessionEnvelope = z.object({
+  ...SessionEnvelopeOwnership,
+  event: CodingSessionEvent,
+}).strict();
+export type CodingSessionEnvelopeT = z.infer<typeof CodingSessionEnvelope>;
 
 export const CodingSessionSendMessageResponse = z
   .object({
@@ -348,6 +458,7 @@ export type CodingSessionSendMessageResponseT = z.infer<
 export const ChatSessionStartRequest = z
   .object({
     modelId: z.string().min(1),
+    chatId: z.string().min(1).optional(),
     title: z.string().max(200).optional(),
     // Replayed explorer rows rebuild model context after a renderer remount or
     // sidecar restart. Images are deliberately omitted: explorer persistence
@@ -381,6 +492,7 @@ export type ChatSessionStartResponseT = z.infer<
 export const ChatSessionSendMessageRequest = z
   .object({
     sessionId: z.string().min(1),
+    userMessageId: z.string().min(1).optional(),
     message: z.string(),
     /** v2.0.0 Phase 1 -- raw base64 images for a vision-capable local model. */
     images: z.array(z.string().min(1)).max(16).optional(),
@@ -403,6 +515,7 @@ export type ChatSessionSendMessageRequestT = z.infer<
 >;
 
 export const ChatSessionEvent = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("started") }),
   z.object({ kind: z.literal("token"), text: z.string() }),
   z.object({ kind: z.literal("reasoning_delta"), text: z.string().min(1).max(16_384) }),
   z.object({
@@ -411,14 +524,22 @@ export const ChatSessionEvent = z.discriminatedUnion("kind", [
     inputTokens: z.number().int().nonnegative().nullable().optional(),
     reasoningTokens: z.number().int().nonnegative().nullable().optional(),
     outputTokens: z.number().int().nonnegative().nullable().optional(),
+    /** v2.17.0 T062: "inferred" when the reasoning / output split is a text proportion of the provider total. */
+    reasoningSplit: z.enum(["provider", "inferred"]).optional(),
   }),
 ]);
 export type ChatSessionEventT = z.infer<typeof ChatSessionEvent>;
+
+export const ChatSessionEnvelope = z.object({ ...SessionEnvelopeOwnership, event: ChatSessionEvent, transcriptOwner: TranscriptOwnerSchema.optional() }).strict();
+export type ChatSessionEnvelopeT = z.infer<typeof ChatSessionEnvelope>;
+export const ChatSessionCancelRequest = z.object({ sessionId: z.string().min(1), runId: z.string().min(1).optional() }).strict();
+export const ChatSessionCancelResponse = z.object({ sessionId: z.string().min(1), cancelled: z.boolean() }).strict();
 
 export const ChatSessionSendMessageResponse = z
   .object({
     sessionId: z.string().min(1),
     events: z.array(ChatSessionEvent),
+    transcriptOwner: TranscriptOwnerSchema.optional(),
   })
   .strict();
 export type ChatSessionSendMessageResponseT = z.infer<
@@ -430,6 +551,7 @@ export const EpisodicMemoryRecordRequest = z
     id: z.string().min(1),
     content: z.string().min(1),
     source: z.string().min(1).optional(),
+    sourceSessionId: z.string().min(1).optional(),
     scopeId: z.string().nullable().optional(),
   })
   .strict();
@@ -456,6 +578,34 @@ export const EpisodicMemoryHit = z
 export const EpisodicMemorySearchResponse = z
   .object({ hits: z.array(EpisodicMemoryHit) })
   .strict();
+
+import { MemoryRetrieveRequest, MemoryRetrieveResponse } from "../../../core/memory/search.js";
+export { MemoryRetrieveRequest, MemoryRetrieveResponse };
+
+
+export const CodingApprovalRequest = z.object({
+  requestId: z.string().uuid(),
+  sessionId: z.string().min(1),
+  runId: z.string().uuid(),
+  toolName: z.string().min(1).max(256),
+  summary: z.string().max(4096),
+  detail: z.string().max(4096),
+  argumentsJson: z.string().max(65_536),
+  argumentHash: z.string().regex(/^[a-f0-9]{64}$/),
+  expiresAt: z.number().int().positive(),
+}).strict();
+export type CodingApprovalRequestT = z.infer<typeof CodingApprovalRequest>;
+export const CodingApprovalListRequest = z.object({ sessionId: z.string().min(1) }).strict();
+export const CodingApprovalListResponse = z.object({ requests: z.array(CodingApprovalRequest) }).strict();
+export const CodingApprovalDecisionRequest = z.object({
+  sessionId: z.string().min(1),
+  requestId: z.string().uuid(),
+  runId: z.string().uuid(),
+  argumentHash: z.string().regex(/^[a-f0-9]{64}$/),
+  approved: z.boolean(),
+}).strict();
+export type CodingApprovalDecisionRequestT = z.infer<typeof CodingApprovalDecisionRequest>;
+export const CodingApprovalDecisionResponse = z.object({ accepted: z.boolean() }).strict();
 
 export const CodingSessionCancelRequest = z
   .object({ sessionId: z.string().min(1) })
@@ -497,8 +647,13 @@ export const CodingSessionResumeRequest = z
   .strict();
 export const CodingSessionTurn = z
   .object({
+    toolHistory: CodingToolHistorySchema.optional(),
     prompt: z.string(),
     assistantText: z.string(),
+    turnId: z.string().optional(),
+    runId: z.string().optional(),
+    status: z.enum(["running", "complete", "interrupted", "error"]).optional(),
+    finishReason: z.string().optional(),
     inputTokens: z.number().int().nonnegative().nullable().optional(),
     reasoningTokens: z.number().int().nonnegative().nullable().optional(),
     reasoningText: z.string().max(65_536).nullable().optional(),
@@ -541,6 +696,37 @@ export const CodingSessionRenameResponse = z
 export type CodingSessionRenameResponseT = z.infer<
   typeof CodingSessionRenameResponse
 >;
+
+// v2.17.0 T061 (DF-94): durable Agents folders, stored beside sessions.json.
+export const CodingFolderSchema = z
+  .object({
+    id: z.string().min(1),
+    parentId: z.string().min(1).nullable(),
+    name: z.string().min(1),
+    color: z.string().nullable(),
+    icon: z.string().nullable(),
+    createdAt: z.number().int().nonnegative(),
+    updatedAt: z.number().int().nonnegative(),
+  })
+  .strict();
+export const CodingFolderOverlaySchema = z
+  .object({
+    folders: z.array(CodingFolderSchema),
+    sessionFolders: z.record(z.string(), z.string().nullable()),
+    userRenamed: z.record(z.string(), z.boolean()),
+  })
+  .strict();
+export type CodingFolderOverlayT = z.infer<typeof CodingFolderOverlaySchema>;
+export const CodingFoldersReadRequest = z.object({}).strict();
+export const CodingFoldersReadResponse = z
+  .object({ overlay: CodingFolderOverlaySchema.nullable(), revision: z.number().int().nonnegative() })
+  .strict();
+export const CodingFoldersWriteRequest = z
+  .object({ overlay: CodingFolderOverlaySchema, expectedRevision: z.number().int().nonnegative() })
+  .strict();
+export const CodingFoldersWriteResponse = z
+  .object({ revision: z.number().int().positive() })
+  .strict();
 
 export const CodingSessionDeleteRequest = z
   .object({ sessionId: z.string().min(1) })
@@ -628,6 +814,8 @@ export const MemorySnapshot = z
      * keep legacy clients working unchanged.
      */
     provenance: LayerProvenanceMap.optional(),
+    recordSnapshot: MemoryRecordsSnapshot.optional(),
+    maintenance: MemoryMaintenanceSnapshot.optional(),
   })
   .strict();
 export type MemorySnapshotT = z.infer<typeof MemorySnapshot>;
@@ -641,6 +829,28 @@ export const CodingMemorySnapshotResponse = z
 export type CodingMemorySnapshotResponseT = z.infer<
   typeof CodingMemorySnapshotResponse
 >;
+
+export const CodingMemoryForgetApproval = z.object({
+  requestId: z.string().uuid(), sessionId: z.string().min(1), ref: MemoryRecordRef,
+  argumentHash: z.string().regex(/^[a-f0-9]{64}$/), expiresAt: z.number().int().positive(),
+  description: z.string(), detail: z.string(), affectedRecords: z.number().int().positive(),
+}).strict();
+export type CodingMemoryForgetApprovalT = z.infer<typeof CodingMemoryForgetApproval>;
+export const CodingMemoryForgetPrepareRequest = z.object({ sessionId: z.string().min(1), ref: MemoryRecordRef }).strict();
+export const CodingMemoryForgetPrepareResponse = z.discriminatedUnion("state", [
+  z.object({ state: z.literal("absent"), existed: z.literal(false) }).strict(),
+  z.object({ state: z.literal("pending"), approval: CodingMemoryForgetApproval }).strict(),
+]);
+export type CodingMemoryForgetPrepareResponseT = z.infer<typeof CodingMemoryForgetPrepareResponse>;
+export const CodingMemoryForgetDecisionRequest = z.object({
+  sessionId: z.string().min(1), requestId: z.string().uuid(), argumentHash: z.string().regex(/^[a-f0-9]{64}$/),
+  decision: z.enum(["approve", "reject", "cancel"]),
+}).strict();
+export type CodingMemoryForgetDecisionRequestT = z.infer<typeof CodingMemoryForgetDecisionRequest>;
+export const CodingMemoryForgetDecisionResponse = z.object({
+  accepted: z.boolean(), state: z.enum(["deleted", "absent", "rejected", "cancelled", "expired", "unavailable"]), existed: z.boolean().nullable(),
+}).strict();
+export type CodingMemoryForgetDecisionResponseT = z.infer<typeof CodingMemoryForgetDecisionResponse>;
 
 export const TraceEvent = z
   .object({
@@ -843,7 +1053,8 @@ export type DiffusionVersionResponseT = z.infer<
 
 export const DiffusionEventEnvelope = z
   .object({
-    kind: z.enum(["progress", "complete", "error"]),
+    // v2.17.0 T076: `cancelled` is the terminal frame of a cancelled job.
+    kind: z.enum(["progress", "complete", "error", "cancelled"]),
     jobId: z.string().min(1),
     stage: z.string().optional(),
     step: z.number().int().optional(),
@@ -859,9 +1070,45 @@ export const DiffusionEventEnvelope = z
       .optional(),
     png: z.string().optional(),
     message: z.string().optional(),
+    // v2.17.0 T076 (DF-92): typed refusal reason beside the readable message.
+    errorKind: z.string().regex(/^[a-z][a-z0-9-]{0,63}$/).optional(),
   })
   .strict();
 export type DiffusionEventEnvelopeT = z.infer<typeof DiffusionEventEnvelope>;
+
+// v2.17.0 T076 (DF-168 / DF-180 / DF-185): native-channel media job stream.
+export const DiffusionJobStreamRequest = z
+  .object({
+    jobId: z.string().min(1),
+    /** Deliver frames with a sequence number above this one. */
+    afterSeq: z.number().int().nonnegative().default(0),
+    /** Renderer-chosen id, so `diffusion.job.unsubscribe` can end this stream. */
+    subscriptionId: z.string().min(1).max(128),
+  })
+  .strict();
+export const MediaJobEventFrame = z
+  .object({
+    jobId: z.string().min(1),
+    seq: z.number().int().positive(),
+    event: z.unknown(),
+  })
+  .strict();
+export type MediaJobEventFrameT = z.infer<typeof MediaJobEventFrame>;
+export const DiffusionJobStreamResponse = z
+  .object({
+    jobId: z.string().min(1),
+    lastSeq: z.number().int().nonnegative(),
+    terminal: z.boolean(),
+    reason: z.enum(["terminal", "unsubscribed", "window"]),
+  })
+  .strict();
+export type DiffusionJobStreamResponseT = z.infer<typeof DiffusionJobStreamResponse>;
+export const DiffusionJobUnsubscribeRequest = z
+  .object({ subscriptionId: z.string().min(1).max(128) })
+  .strict();
+export const DiffusionJobUnsubscribeResponse = z
+  .object({ ok: z.literal(true), active: z.boolean() })
+  .strict();
 
 export const DiffusionDrainEventsRequest = z
   .object({ jobId: z.string().min(1) })
@@ -931,6 +1178,8 @@ const ChatMessageDto = z.object({
   tokensEstimated: z.boolean().optional(),
   requestUsage: RequestTokenUsageSchema.optional(),
   messageUsage: MessageTokenUsageSchema.optional(),
+  turnState: TurnStreamState.optional(),
+  nativeHistory: TranscriptNativeHistorySchema.optional(),
 });
 // The tree is recursive; validate the leaf shapes and pass the nesting
 // through rather than fighting zod's recursive typing for an internal DTO.
@@ -1005,6 +1254,9 @@ export const ChatExplorerSetPersonaRequest = z
 export const ChatExplorerAppendMessageRequest = z
   .object({
     chatId: z.string(),
+    expectedOwner: TranscriptOwnerSchema.optional(),
+    id: z.string().min(1).optional(),
+    createdAt: z.number().int().nonnegative().optional(),
     role: z.enum(["user", "assistant"]),
     content: z.string(),
     attachments: z.array(z.string()).optional(),
@@ -1015,8 +1267,18 @@ export const ChatExplorerAppendMessageRequest = z
     tokensEstimated: z.boolean().optional(),
     requestUsage: RequestTokenUsageSchema.optional(),
     messageUsage: MessageTokenUsageSchema.optional(),
+    turnState: TurnStreamState.optional(),
+    nativeHistory: TranscriptNativeHistorySchema.optional(),
   })
   .strict();
+export const TranscriptReadRequest = z.object({ chatId: z.string().min(1) }).strict();
+export const TranscriptWriteRequest = z.object({ owner: TranscriptOwnerSchema, messages: z.array(ChatExplorerAppendMessageRequest).max(100_000) }).strict();
+export const TranscriptUndoRequest = z.object({ owner: TranscriptOwnerSchema, snapshotId: z.string().min(1) }).strict();
+export const DurableTranscriptResponse = z.object({ owner: TranscriptOwnerSchema, messages: z.array(ChatMessageDto), undoSnapshotId: z.string().min(1).optional() }).strict();
+export const TranscriptMutationResponse = z.discriminatedUnion("state", [
+  z.object({ state: z.literal("committed"), transcript: DurableTranscriptResponse, snapshotId: z.string().optional() }).strict(),
+  z.object({ state: z.literal("conflict"), transcript: DurableTranscriptResponse }).strict(),
+]);
 export const ChatExplorerListMessagesRequest = z
   .object({ chatId: z.string(), limit: z.number().int().positive().optional() })
   .strict();
@@ -1024,7 +1286,12 @@ export const ChatExplorerListMessagesResponse = z.object({
   messages: z.array(ChatMessageDto),
 });
 export const ChatExplorerSearchRequest = z
-  .object({ query: z.string(), limit: z.number().int().positive().optional() })
+  .object({
+    query: z.string(),
+    limit: z.number().int().positive().optional(),
+    /** v2.17.0 T060: only this folder and its subfolders. */
+    folderId: z.string().min(1).optional(),
+  })
   .strict();
 export const ChatExplorerSearchResponse = z.object({
   hits: z.array(z.unknown()),
@@ -1178,6 +1445,10 @@ export const StudioImageRenderClaimResponse = z
     request: z
       .object({
         requestId: z.string().uuid(),
+        // v2.17.0 T078: the claimant's one-time token and the request binding; the answer echoes both.
+        claimToken: z.string().uuid(),
+        binding: z.string().regex(/^[a-f0-9]{64}$/),
+        purpose: z.enum(["preview", "export"]),
         revision: z.number().int().nonnegative(),
         sourceSha256: z.string().regex(/^[a-f0-9]{64}$/),
         width: z.number().int().positive(),
@@ -1193,6 +1464,8 @@ export const StudioImageRenderClaimResponse = z
 export const StudioImageRenderCompleteRequest = z
   .object({
     requestId: z.string().uuid(),
+    claimToken: z.string().uuid(),
+    binding: z.string().regex(/^[a-f0-9]{64}$/),
     ok: z.boolean(),
     png: z.string().max(48 * 1024 * 1024).optional(),
     message: z.string().max(2000).optional(),
@@ -1256,6 +1529,8 @@ export const DataImportRequest = z
     archivePath: z.string().min(1),
     dryRun: z.boolean().optional(),
     categories: z.array(TransferCategoryId).optional(),
+    // v2.17.0 T090: archived credentials are restored only on this explicit opt-in.
+    includeCredentials: z.boolean().optional(),
   })
   .strict();
 export const DataImportResponse = z.object({
@@ -1263,6 +1538,25 @@ export const DataImportResponse = z.object({
   skipped: z.array(TransferCategoryId),
   dryRun: z.boolean(),
   backupPath: z.string().nullable(),
+  // v2.17.0 T090: true when verified store files are staged for the next start.
+  restartRequired: z.boolean(),
+  attemptId: z.string().nullable(),
+});
+
+// v2.17.0 T090: whether a restore waits for a restart, and how the last one ended.
+export const DataRestoreStatusRequest = z.object({}).strict();
+export const DataRestoreStatusResponse = z.object({
+  pending: z.boolean(),
+  last: z
+    .object({
+      status: z.enum(["restored", "rolled-back", "refused"]),
+      attemptId: z.string().nullable(),
+      categories: z.array(z.string()),
+      backupPath: z.string().nullable(),
+      finishedAt: z.string(),
+      error: z.string().optional(),
+    })
+    .nullable(),
 });
 
 export const SkillsListRequest = z.object({}).strict();
@@ -1315,10 +1609,13 @@ export const CommandsListResponse = z.object({
     z.object({
       name: z.string(),
       description: z.string(),
-      source: z.enum(["builtin", "nexus-hub"]),
+      // v2.17.0 T049: installed user skills are listed too (`/user/<name>`).
+      source: z.enum(["builtin", "nexus-hub", "user"]),
     }),
   ),
   catalogPresent: z.boolean(),
+  /** v2.17.0 T049: current `nexus.skills.preferUpstream`, read on every call. */
+  preferUpstream: z.boolean().optional(),
 });
 
 export const GpuSampleRequest = z.object({}).strict();
@@ -1493,6 +1790,68 @@ export const DiffusionVideoWorkflowExtractResponse = z
 export type DiffusionVideoWorkflowExtractResponseT = z.infer<
   typeof DiffusionVideoWorkflowExtractResponse
 >;
+
+// v2.17.0 T077 (DF-184, NI-8, MT-24): clip inspection, Save As and last frame.
+// Refusals are thrown as `<code>: <message>` (see video/videoAssets.ts).
+export const VideoAssetInspectRequest = z
+  .object({ mp4Path: z.string().min(1).max(4096) })
+  .strict();
+export const VideoAssetInspectResponse = z
+  .object({
+    state: z.enum([
+      "ok",
+      "video-asset-missing",
+      "video-asset-outside-scope",
+      "video-asset-empty",
+      "video-asset-invalid",
+    ]),
+    message: z.string(),
+    bytes: z.number().int().nonnegative().optional(),
+  })
+  .strict();
+export const VideoAssetSaveAsRequest = z
+  .object({
+    mp4Path: z.string().min(1).max(4096),
+    destinationPath: z.string().min(1).max(4096),
+  })
+  .strict();
+export const VideoAssetSaveAsResponse = z
+  .object({
+    path: z.string(),
+    bytes: z.number().int().positive(),
+    sha256: z.string().regex(/^[a-f0-9]{64}$/),
+  })
+  .strict();
+export const VideoAssetLastFrameRequest = z
+  .object({ mp4Path: z.string().min(1).max(4096) })
+  .strict();
+export const VideoAssetLastFrameResponse = z
+  .object({
+    png: z.string().min(1),
+    width: z.number().int().positive(),
+    height: z.number().int().positive(),
+    bytes: z.number().int().positive(),
+  })
+  .strict();
+
+// v2.17.0 T079 (DF-46, DF-103): a restored clip's verified store identity.
+export const VideoOutputResolveRequest = z
+  .object({ mp4Path: z.string().min(1).max(4096) })
+  .strict();
+export const VideoOutputResolveResponse = z.discriminatedUnion("state", [
+  z
+    .object({
+      state: z.literal("ok"),
+      jobId: z.string().min(1),
+      outputId: z.string().min(1),
+      outputHash: z.string().regex(/^[a-f0-9]{64}$/),
+      width: z.number().nullable(),
+      height: z.number().nullable(),
+      fps: z.number().nullable(),
+    })
+    .strict(),
+  z.object({ state: z.enum(["missing", "unknown", "mismatch"]), message: z.string() }).strict(),
+]);
 
 // ---- v2.1.0 Phase 3 -- generation queue ------------------------------------
 
@@ -2277,6 +2636,7 @@ export const ModelListedEntry = z
     source: z.enum(["registry", "catalog-only", "external"]),
     sizeBytes: z.number().optional(),
     vramGB: z.number().optional(),
+    requiredRamGB: z.number().finite().nonnegative().optional(),
     license: z.string().optional(),
     task: z.string().optional(),
     licenseUrl: z.string().optional(),
@@ -2325,6 +2685,7 @@ export const ModelsRegistryListResponse = z
     models: z.array(ModelListedEntry),
     catalogStatus: z.string().optional(),
     catalogHash: z.string().regex(/^[a-f0-9]{64}$/).optional(),
+    hostRamGB: z.number().finite().positive().nullable().optional(),
     selection: SelectionSnapshotSchema.nullable().optional(),
   })
   .strict();
@@ -2337,6 +2698,29 @@ export type ModelsRemoveRequestT = z.infer<typeof ModelsRemoveRequest>;
 
 export const ModelsOkResponse = z.object({ ok: z.literal(true) }).strict();
 export type ModelsOkResponseT = z.infer<typeof ModelsOkResponse>;
+
+// v2.17.0 T051 (DF-174): pin state, persisted as `nexus.llm.modelPins`.
+export const ModelsPinRequest = z.object({ id: z.string().min(1).max(256), pinned: z.boolean() }).strict();
+export type ModelsPinRequestT = z.infer<typeof ModelsPinRequest>;
+export const ModelsPinsResponse = z.object({ pinned: z.array(z.string()) }).strict();
+export type ModelsPinsResponseT = z.infer<typeof ModelsPinsResponse>;
+
+// v2.17.0 T075 (NI-6): installed LoRA files for the Image Studio picker.
+export const ImageLorasResponse = z
+  .object({
+    root: z.string(),
+    loras: z.array(
+      z
+        .object({
+          id: z.string().regex(/^lora:.+/),
+          displayName: z.string().min(1),
+          sizeBytes: z.number().int().nonnegative(),
+        })
+        .strict(),
+    ),
+  })
+  .strict();
+export type ImageLorasResponseT = z.infer<typeof ImageLorasResponse>;
 
 // v2.4.8 follow-up: Ollama residency (`/api/ps`) and a warm-up load.
 export const ModelsResidentResponse = z.object({
@@ -2664,6 +3048,13 @@ export const OcrParseResult = z
     markdown: z.string().nullable(),
     pageCount: z.number().int().nonnegative(),
     pages: z.array(OcrParsedPage),
+    /**
+     * v2.17.0 T093 (DF-147): the document's own page total before the cap;
+     * null when its format has no page boundaries.
+     */
+    totalPages: z.number().int().nonnegative().nullable().optional(),
+    /** True when fewer pages were parsed than `totalPages`. */
+    truncated: z.boolean().optional(),
   })
   .strict();
 export type OcrParseResultT = z.infer<typeof OcrParseResult>;
@@ -2914,22 +3305,12 @@ export const AskSchedulerSetEnabledResponse = z
   })
   .strict();
 
-export const SettingsGetRequest = z.object({ key: z.string().min(1) }).strict();
 export type SettingsGetRequestT = z.infer<typeof SettingsGetRequest>;
 
-export const SettingsGetResponse = z
-  .object({ key: z.string().min(1), value: z.unknown().optional() })
-  .strict();
 export type SettingsGetResponseT = z.infer<typeof SettingsGetResponse>;
 
-export const SettingsSetRequest = z
-  .object({ key: z.string().min(1), value: z.unknown().optional() })
-  .strict();
 export type SettingsSetRequestT = z.infer<typeof SettingsSetRequest>;
 
-export const SettingsSetResponse = z
-  .object({ key: z.string().min(1), value: z.unknown().optional() })
-  .strict();
 export type SettingsSetResponseT = z.infer<typeof SettingsSetResponse>;
 
 // ---- Credential vault (Phase 5, item 25) ------------------------------------
@@ -3088,6 +3469,16 @@ export const METHOD_SCHEMAS: Record<Method, MethodSchema> = {
     response: ModelsDiskUsageResponse,
     implemented: true,
   },
+  "models.pin": {
+    request: ModelsPinRequest,
+    response: ModelsOkResponse,
+    implemented: true,
+  },
+  "models.pins": {
+    request: ModelsEmptyRequest,
+    response: ModelsPinsResponse,
+    implemented: true,
+  },
   "models.resident": {
     request: ModelsEmptyRequest,
     response: ModelsResidentResponse,
@@ -3193,6 +3584,16 @@ export const METHOD_SCHEMAS: Record<Method, MethodSchema> = {
     response: CodingSessionSendMessageResponse,
     implemented: true,
   },
+  "coding.session.approvals": {
+    request: CodingApprovalListRequest,
+    response: CodingApprovalListResponse,
+    implemented: true,
+  },
+  "coding.session.approve": {
+    request: CodingApprovalDecisionRequest,
+    response: CodingApprovalDecisionResponse,
+    implemented: true,
+  },
   "coding.session.cancel": {
     request: CodingSessionCancelRequest,
     response: CodingSessionCancelResponse,
@@ -3211,6 +3612,16 @@ export const METHOD_SCHEMAS: Record<Method, MethodSchema> = {
   "coding.session.rename": {
     request: CodingSessionRenameRequest,
     response: CodingSessionRenameResponse,
+    implemented: true,
+  },
+  "coding.folders.read": {
+    request: CodingFoldersReadRequest,
+    response: CodingFoldersReadResponse,
+    implemented: true,
+  },
+  "coding.folders.write": {
+    request: CodingFoldersWriteRequest,
+    response: CodingFoldersWriteResponse,
     implemented: true,
   },
   "coding.session.delete": {
@@ -3236,6 +3647,47 @@ export const METHOD_SCHEMAS: Record<Method, MethodSchema> = {
   "coding.memory.snapshot": {
     request: CodingMemorySnapshotRequest,
     response: CodingMemorySnapshotResponse,
+    implemented: true,
+  },
+  "coding.memory.forget.prepare": {
+    request: CodingMemoryForgetPrepareRequest,
+    response: CodingMemoryForgetPrepareResponse,
+    implemented: true,
+  },
+  "coding.memory.forget.decide": {
+    request: CodingMemoryForgetDecisionRequest,
+    response: CodingMemoryForgetDecisionResponse,
+    implemented: true,
+  },
+  "memory.maintenance.activity": {
+    request: z.object({}).strict(),
+    response: z.object({ notified: z.boolean() }).strict(),
+    implemented: true,
+  },
+  "memory.maintenance.status": {
+    request: z.object({}).strict(),
+    response: z.object({ status: MemoryMaintenanceSnapshot.nullable() }).strict(),
+    implemented: true,
+  },
+  "memory.code.ingest": {
+    request: z.object({
+      workspacePath: z.string().min(1).optional(),
+      tier: z.enum(["standard", "pruned"]).optional(),
+    }).strict(),
+    response: z.object({
+      indexDir: z.string(),
+      report: z.object({
+        tier: z.enum(["standard", "pruned"]),
+        filesIngested: z.number(),
+        filesUnchanged: z.number(),
+        filesRemoved: z.number(),
+        chunksAdded: z.number(),
+        astChunks: z.number(),
+        sizeChunks: z.number(),
+        indexedFiles: z.number(),
+        indexedChunks: z.number(),
+      }).strict(),
+    }).strict(),
     implemented: true,
   },
   "coding.trace.subscribe": {
@@ -3264,6 +3716,11 @@ export const METHOD_SCHEMAS: Record<Method, MethodSchema> = {
     response: ChatSessionSendMessageResponse,
     implemented: true,
   },
+  "chat.session.cancel": {
+    request: ChatSessionCancelRequest,
+    response: ChatSessionCancelResponse,
+    implemented: true,
+  },
   "memory.episodic.record": {
     request: EpisodicMemoryRecordRequest,
     response: EpisodicMemoryRecordResponse,
@@ -3272,6 +3729,11 @@ export const METHOD_SCHEMAS: Record<Method, MethodSchema> = {
   "memory.episodic.search": {
     request: EpisodicMemorySearchRequest,
     response: EpisodicMemorySearchResponse,
+    implemented: true,
+  },
+  "memory.retrieve": {
+    request: MemoryRetrieveRequest,
+    response: MemoryRetrieveResponse,
     implemented: true,
   },
   "coding.chat.autocomplete": {
@@ -3330,14 +3792,14 @@ export const METHOD_SCHEMAS: Record<Method, MethodSchema> = {
     implemented: true,
   },
   "settings.get": {
-    request: NotImplementedAny,
-    response: NotImplementedAny,
-    implemented: false,
+    request: SettingsGetRequest,
+    response: SettingsGetResponse,
+    implemented: true,
   },
   "settings.set": {
-    request: NotImplementedAny,
-    response: NotImplementedAny,
-    implemented: false,
+    request: SettingsSetRequest,
+    response: SettingsSetResponse,
+    implemented: true,
   },
   "credentials.status": {
     request: CredentialsStatusRequest,
@@ -3363,6 +3825,11 @@ export const METHOD_SCHEMAS: Record<Method, MethodSchema> = {
     request: NotImplementedAny,
     response: NotImplementedAny,
     implemented: false,
+  },
+  "image.loras": {
+    request: ModelsEmptyRequest,
+    response: ImageLorasResponse,
+    implemented: true,
   },
   "video.generate": {
     request: NotImplementedAny,
@@ -3484,6 +3951,10 @@ export const METHOD_SCHEMAS: Record<Method, MethodSchema> = {
     response: ChatMessageDto,
     implemented: true,
   },
+  "chat.transcript.read": { request: TranscriptReadRequest, response: DurableTranscriptResponse, implemented: true },
+  "chat.transcript.append": { request: TranscriptWriteRequest, response: TranscriptMutationResponse, implemented: true },
+  "chat.transcript.replace": { request: TranscriptWriteRequest, response: TranscriptMutationResponse, implemented: true },
+  "chat.transcript.undo": { request: TranscriptUndoRequest, response: TranscriptMutationResponse, implemented: true },
   "chat.explorer.listMessages": {
     request: ChatExplorerListMessagesRequest,
     response: ChatExplorerListMessagesResponse,
@@ -3634,6 +4105,11 @@ export const METHOD_SCHEMAS: Record<Method, MethodSchema> = {
     response: DataImportResponse,
     implemented: true,
   },
+  "data.restoreStatus": {
+    request: DataRestoreStatusRequest,
+    response: DataRestoreStatusResponse,
+    implemented: true,
+  },
   "diffusion.health": {
     request: DiffusionEmptyRequest,
     response: DiffusionHealthResponse,
@@ -3694,6 +4170,16 @@ export const METHOD_SCHEMAS: Record<Method, MethodSchema> = {
     response: DiffusionDrainEventsResponse,
     implemented: true,
   },
+  "diffusion.job.stream": {
+    request: DiffusionJobStreamRequest,
+    response: DiffusionJobStreamResponse,
+    implemented: true,
+  },
+  "diffusion.job.unsubscribe": {
+    request: DiffusionJobUnsubscribeRequest,
+    response: DiffusionJobUnsubscribeResponse,
+    implemented: true,
+  },
   "diffusion.workflow.extract": {
     request: DiffusionWorkflowExtractRequest,
     response: DiffusionWorkflowExtractResponse,
@@ -3717,6 +4203,26 @@ export const METHOD_SCHEMAS: Record<Method, MethodSchema> = {
   "diffusion.video.workflow.extract": {
     request: DiffusionVideoWorkflowExtractRequest,
     response: DiffusionVideoWorkflowExtractResponse,
+    implemented: true,
+  },
+  "video.asset.inspect": {
+    request: VideoAssetInspectRequest,
+    response: VideoAssetInspectResponse,
+    implemented: true,
+  },
+  "video.asset.saveAs": {
+    request: VideoAssetSaveAsRequest,
+    response: VideoAssetSaveAsResponse,
+    implemented: true,
+  },
+  "video.asset.lastFrame": {
+    request: VideoAssetLastFrameRequest,
+    response: VideoAssetLastFrameResponse,
+    implemented: true,
+  },
+  "video.output.resolve": {
+    request: VideoOutputResolveRequest,
+    response: VideoOutputResolveResponse,
     implemented: true,
   },
   "generation.queue.list": {

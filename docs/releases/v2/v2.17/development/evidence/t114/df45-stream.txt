@@ -1,0 +1,2 @@
+﻿{"streaming":"on","jobId":"job-mx2q97l5-1","kind":"complete","ms":24186,"bytes":1268371} peakVramMiB=11442
+{"streaming":"off","jobId":"job-mx2q9qe7-2","kind":"error","ms":3020,"message":"max_cache_vram_gb 3.0 minus reserve 1.0 is below the model minimum 6.9 GB.","bytes":0}

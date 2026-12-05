@@ -1,0 +1,106 @@
+﻿{
+ "label": "after-fact",
+ "takenAt": "2026-11-29T01:40:43+00:00",
+ "root": "C:\\NexusT9\\home\\.nexus",
+ "stores": {
+  "memory.db": {
+   "exists": true,
+   "bytes": 4096,
+   "sha256": "da63a52bdf62b3fc863995d79f497584be3ba97c1de4c55d1d301afbafab6cfc",
+   "wal": {
+    "bytes": 354352,
+    "sha256": "4c505570d82c313333d16311db6195076022dedff5ae3bf51aeeec8435ce742c"
+   },
+   "rows": {
+    "memories": 0,
+    "memory_scope_state": 1,
+    "memory_audit_schema": 1,
+    "memory_audit_log": 1,
+    "memory_tombstones": 0,
+    "memory_maintenance_schema": 1,
+    "memory_compression_schema": 1,
+    "memory_compressions": 0,
+    "memory_compress_shards": 0,
+    "working_memory": 0,
+    "episodic_events": 1,
+    "graph_entities": 0,
+    "graph_relations": 0,
+    "memory_migrations": 1
+   },
+   "rowsByScope": {
+    "memories": {},
+    "memory_audit_log": {
+     "a18fbf78-b8ca-4e77-b887-3d84257f76d5": 1
+    },
+    "memory_tombstones": {},
+    "working_memory": {},
+    "episodic_events": {
+     "a18fbf78-b8ca-4e77-b887-3d84257f76d5": 1
+    },
+    "graph_entities": {},
+    "graph_relations": {}
+   }
+  },
+  "chat/explorer.db": {
+   "exists": true,
+   "bytes": 4096,
+   "sha256": "da63a52bdf62b3fc863995d79f497584be3ba97c1de4c55d1d301afbafab6cfc",
+   "wal": {
+    "bytes": 1017672,
+    "sha256": "0773958a327a47fa42ac90575e22a3651dd3656a1cafb26b65f844b17e088788"
+   },
+   "rows": {
+    "chat_folders": 2,
+    "chat_chats": 2,
+    "chat_chat_messages": 8,
+    "chat_transcript_snapshots": 0
+   }
+  },
+  "settings.sqlite": {
+   "exists": true,
+   "bytes": 24576,
+   "sha256": "903020856fb861a4f0c18425ef2e1fbeb689fa536146369a4a89bea5fa5d350c",
+   "rows": {
+    "app_settings": 2,
+    "app_settings_state": 1,
+    "app_settings_migrations": 1
+   },
+   "settingsRevision": 2,
+   "settingsKeys": [
+    "nexus.llm.modelName",
+    "nexus.serving.token"
+   ]
+  },
+  "sessions.json": {
+   "exists": true,
+   "bytes": 135101,
+   "sha256": "7feab802cc1443d68adfef3a7f3b63e98b83fc598ae69f01c4fc4f2eb19d718f"
+  },
+  "coding-traces.sqlite": {
+   "exists": true,
+   "bytes": 360448,
+   "sha256": "3b4fe7d2513caec592f8e6122732fec9a154742304b78b1ee7b89e225fdf5ee3",
+   "wal": {
+    "bytes": 144232,
+    "sha256": "1e5d2b1025d9ae167453acdbb1f0b3b41dd3e45e275bb16281e98a2593d3c9dd"
+   },
+   "rows": {
+    "traces": 311,
+    "spans": 622
+   }
+  },
+  "audit/audit.db": {
+   "exists": true,
+   "bytes": 17100800,
+   "sha256": "1744207d71262ad783e9b45b99b25869751e5093de833afb43f804db5c216ceb",
+   "wal": {
+    "bytes": 4132392,
+    "sha256": "eaad4c0a8988533556391d807ea053157de4d3cad4362be753f991b0f2255d9f"
+   },
+   "rows": {
+    "meta": 1,
+    "events": 33514
+   }
+  }
+ }
+}

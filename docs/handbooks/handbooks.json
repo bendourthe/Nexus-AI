@@ -116,7 +116,7 @@
           "package-lock.json"
         ]
       },
-      "evidence": "docs/releases/v2/v2.16/development/v2.16.2-handbooks-20261110/atlas.json",
+      "evidence": "docs/archives/v2/v2.16/development/v2.16.2-handbooks-20261110/atlas.json",
       "presentation": true
     },
     {
@@ -180,7 +180,7 @@
           "package-lock.json"
         ]
       },
-      "evidence": "docs/releases/v2/v2.16/development/v2.16.1-handbooks-20261102/generation-recovery.json",
+      "evidence": "docs/archives/v2/v2.16/development/v2.16.1-handbooks-20261102/generation-recovery.json",
       "presentation": true
     },
     {
@@ -230,7 +230,7 @@
           "package-lock.json"
         ]
       },
-      "evidence": "docs/releases/v2/v2.16/development/v2.16.1-handbooks-20261102/installer-runtime.json",
+      "evidence": "docs/archives/v2/v2.16/development/v2.16.1-handbooks-20261102/installer-runtime.json",
       "presentation": true
     },
     {
@@ -288,7 +288,7 @@
           "package-lock.json"
         ]
       },
-      "evidence": "docs/releases/v2/v2.16/development/v2.16.1-handbooks-20261102/media-runtime.json",
+      "evidence": "docs/archives/v2/v2.16/development/v2.16.1-handbooks-20261102/media-runtime.json",
       "presentation": true
     },
     {
@@ -350,7 +350,7 @@
           "package-lock.json"
         ]
       },
-      "evidence": "docs/releases/v2/v2.16/development/v2.16.1-handbooks-20261102/transcript-and-workspaces.json",
+      "evidence": "docs/archives/v2/v2.16/development/v2.16.1-handbooks-20261102/transcript-and-workspaces.json",
       "presentation": true
     },
     {
@@ -371,13 +371,13 @@
         "modules/coding/runtime/outputBudget.ts",
         "modules/coding/runtime/HeadlessAgentSession.ts",
         "modules/coding/llm/toolHistory.ts",
-        "src/tools/AgentLoop.ts",
+        "modules/coding/tools/AgentLoop.ts",
         "modules/coding/guardrails/permissionTierMap.ts",
         "modules/coding/chat/ConversationManager.ts",
         "modules/coding/chat/CompactionStrategy.ts",
         "desktop/src/pages/settings/SecuritySettings.tsx",
         "modules/coding/runtime/headlessTools.ts",
-        "src/tools/handlers/parseDocument.ts",
+        "modules/coding/tools/handlers/parseDocument.ts",
         "docs/archives/v2/v2.12/development/outline-eval.md",
         "docs/archive/v2/v2.11/development/outline-feasibility.md",
         "modules/coding/llm/OllamaClient.ts",
@@ -389,21 +389,21 @@
         "desktop/sidecar/src/handlers.ts",
         "desktop/sidecar/src/coding/scheduledHeadlessRunner.ts",
         "desktop/sidecar/src/coding/sidecarHeadlessTools.ts",
-        "src/tools/ToolRegistryBuilder.ts",
-        "src/tools/ToolCatalog.ts",
+        "modules/coding/tools/ToolRegistryBuilder.ts",
+        "modules/coding/tools/ToolCatalog.ts",
         "modules/coding/config/settings.ts"
       ],
       "code_inputs": [
         "modules/coding/runtime/outputBudget.ts",
         "modules/coding/runtime/HeadlessAgentSession.ts",
         "modules/coding/llm/toolHistory.ts",
-        "src/tools/AgentLoop.ts",
+        "modules/coding/tools/AgentLoop.ts",
         "modules/coding/guardrails/permissionTierMap.ts",
         "modules/coding/chat/ConversationManager.ts",
         "modules/coding/chat/CompactionStrategy.ts",
         "desktop/src/pages/settings/SecuritySettings.tsx",
         "modules/coding/runtime/headlessTools.ts",
-        "src/tools/handlers/parseDocument.ts",
+        "modules/coding/tools/handlers/parseDocument.ts",
         "modules/coding/llm/OllamaClient.ts",
         "modules/coding/llm/LmStudioClient.ts",
         "modules/coding/llm/headlessOllamaClient.ts",
@@ -413,8 +413,8 @@
         "desktop/sidecar/src/handlers.ts",
         "desktop/sidecar/src/coding/scheduledHeadlessRunner.ts",
         "desktop/sidecar/src/coding/sidecarHeadlessTools.ts",
-        "src/tools/ToolRegistryBuilder.ts",
-        "src/tools/ToolCatalog.ts",
+        "modules/coding/tools/ToolRegistryBuilder.ts",
+        "modules/coding/tools/ToolCatalog.ts",
         "modules/coding/config/settings.ts"
       ],
       "builder": {
@@ -432,7 +432,7 @@
           "package-lock.json"
         ]
       },
-      "evidence": "docs/releases/v2/v2.16/development/v2.16.1-handbooks-20261102/document-outline.json",
+      "evidence": "docs/archives/v2/v2.16/development/v2.16.1-handbooks-20261102/document-outline.json",
       "presentation": true
     }
   ],

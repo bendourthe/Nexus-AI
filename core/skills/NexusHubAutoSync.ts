@@ -39,7 +39,20 @@ export interface SyncTaskOptions {
   cadenceMs?: number;
   /** Override the idle threshold (tests). Defaults to `NEXUS_HUB_SYNC_IDLE_MS`. */
   idleThresholdMs?: number;
+  /** Wait after a failed sync before trying again. Defaults to `NEXUS_HUB_SYNC_FAILURE_BACKOFF_MS`. */
+  failureBackoffMs?: number;
+  /** Clock (tests). */
+  now?: () => number;
 }
+
+/**
+ * v2.17.0 T040: the IdleScheduler does not advance a task's cadence after a
+ * failure, so it would call a failing sync again on every idle tick (once a
+ * second in the sidecar) -- a git clone per second while offline. After a
+ * failure the task now fails fast, without touching the network, until this
+ * backoff has passed; the weekly cadence still starts only after a success.
+ */
+export const NEXUS_HUB_SYNC_FAILURE_BACKOFF_MS = 60 * 60_000;
 
 export interface NexusHubSyncTask {
   readonly id: string;
@@ -68,10 +81,24 @@ export function defaultSyncRunner(): SyncWorkerRunner {
  */
 export function createNexusHubSyncTask(opts: SyncTaskOptions = {}): NexusHubSyncTask {
   const runner = opts.runner ?? defaultSyncRunner();
+  const backoffMs = opts.failureBackoffMs ?? NEXUS_HUB_SYNC_FAILURE_BACKOFF_MS;
+  const now = opts.now ?? Date.now;
+  let lastFailureAt: number | null = null;
   return {
     id: NEXUS_HUB_SYNC_TASK_ID,
     idleThresholdMs: opts.idleThresholdMs ?? NEXUS_HUB_SYNC_IDLE_MS,
     cadenceMs: opts.cadenceMs ?? NEXUS_HUB_SYNC_CADENCE_MS,
-    run: runner,
+    run: async () => {
+      if (lastFailureAt !== null && now() - lastFailureAt < backoffMs) {
+        throw new Error("Nexus-Hub sync is backing off after a failed attempt");
+      }
+      try {
+        await runner();
+        lastFailureAt = null;
+      } catch (err) {
+        lastFailureAt = now();
+        throw err;
+      }
+    },
   };
 }

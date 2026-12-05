@@ -23,7 +23,11 @@ function scriptedChild(onRequest: (req: Req, send: (msg: unknown) => void, child
   child.stdout = new PassThrough();
   child.stderr = new PassThrough();
   child.requests = [];
-  child.kill = () => true;
+  child.kills = 0;
+  child.kill = () => {
+    child.kills += 1;
+    return true;
+  };
   const send = (msg: unknown) => child.stdout.write(`${JSON.stringify(msg)}\n`);
   let buffered = "";
   child.stdin.on("data", (buf: Buffer) => {
@@ -46,8 +50,27 @@ type FakeChild = EventEmitter & {
   stdout: PassThrough;
   stderr: PassThrough;
   kill: () => boolean;
+  kills: number;
   requests: Req[];
 };
+
+/** A runtime that spawns the next child of `children` each time it starts one. */
+function runtimeOver(
+  children: FakeChild[],
+  streamIdleTimeoutMs = 2000,
+  requestTimeoutMs = 2000,
+  streamLoadTimeoutMs = streamIdleTimeoutMs,
+) {
+  let next = 0;
+  return new ChildProcessAudioRuntime({
+    spawnFn: (() => children[next++]) as unknown as typeof import("node:child_process").spawn,
+    requestTimeoutMs,
+    streamIdleTimeoutMs,
+    streamLoadTimeoutMs,
+  });
+}
+
+const started = (jobId: string) => ({ jsonrpc: "2.0", method: "speak.started", params: { jobId } });
 
 const segment = (jobId: string, seq: number, audio = "UklGRg==") => ({
   jsonrpc: "2.0",
@@ -68,6 +91,29 @@ afterEach(() => {
 });
 
 describe("ChildProcessAudioRuntime.speakStream", () => {
+  it.each(["rejected", "unacknowledged"] as const)("reports a %s cancellation while the runtime is still alive", async (failure) => {
+    const child = scriptedChild((req, send) => {
+      if (req.method === "speak.cancel") send(failure === "rejected"
+        ? { jsonrpc: "2.0", id: req.id, error: { code: -32000, message: "cancel refused" } }
+        : { jsonrpc: "2.0", id: req.id, result: { ok: false } });
+    });
+    const runtime = runtimeWith(child);
+    const open = runtime.speakStream({ jobId: "owned", text: "hello" }, () => {}).catch(() => undefined);
+    try {
+      await expect(runtime.cancelSpeak("owned")).rejects.toThrow(failure === "rejected" ? /cancel refused/ : /not acknowledged/);
+    } finally { await runtime.shutdown(); await open; }
+  });
+
+  it("an observed runtime exit settles cancellation without claiming an RPC acknowledgment", async () => {
+    const child = scriptedChild((req, _send, runtimeChild) => {
+      if (req.method === "speak.cancel") runtimeChild.emit("exit", 1);
+    });
+    const runtime = runtimeWith(child);
+    const open = runtime.speakStream({ jobId: "owned", text: "hello" }, () => {}).catch(() => undefined);
+    await expect(runtime.cancelSpeak("owned")).resolves.toBeUndefined();
+    await open; await runtime.shutdown();
+  });
+
   it("delivers segments in order, then resolves once with the terminal state", async () => {
     const child = scriptedChild((req, send) => {
       if (req.method !== "speak.stream") return;
@@ -102,14 +148,13 @@ describe("ChildProcessAudioRuntime.speakStream", () => {
     await runtime.shutdown();
   });
 
-  it("ends an idle stream with a typed timeout reset by each segment, and cancels it", async () => {
+  it("ends an idle stream with a typed timeout reset by each segment, and retires the hung child", async () => {
     const child = scriptedChild((req, send) => {
       if (req.method === "speak.stream") {
         setTimeout(() => send(segment(req.params.jobId!, 0)), 30);
         setTimeout(() => send(segment(req.params.jobId!, 1)), 60);
         // ...then silence: no further segment and no terminal message.
       }
-      if (req.method === "speak.cancel") send({ jsonrpc: "2.0", id: req.id, result: { ok: true } });
     });
     const runtime = runtimeWith(child, 50);
     const seen: number[] = [];
@@ -118,7 +163,108 @@ describe("ChildProcessAudioRuntime.speakStream", () => {
     expect((err as AudioStreamError).code).toBe("idle-timeout");
     // Both segments arrived within 50 ms of the previous one, so the timer was reset.
     expect(seen).toEqual([0, 1]);
-    await vi.waitFor(() => expect(child.requests.some((r) => r.method === "speak.cancel")).toBe(true));
+    // Cancelling cannot free a lane blocked inside synthesis: the child is ended instead.
+    expect(child.kills).toBe(1);
+    expect(runtime.runtimeRestarts).toBe(1);
+    expect(child.requests.some((r) => r.method === "speak.cancel")).toBe(false);
+    await runtime.shutdown();
+  });
+
+  // v2.17.0 T092 (WN-13): bounded, reclaimed, and the next synthesis succeeds.
+  it("settles every job of a hung child once, ignores its late output and serves the next stream from a fresh child", async () => {
+    const hung = scriptedChild(() => undefined); // never sends a segment or a terminal message
+    const fresh = scriptedChild((req, send) => {
+      if (req.method !== "speak.stream") return;
+      send(segment(req.params.jobId!, 0));
+      send({ jsonrpc: "2.0", id: req.id, result: { status: "completed", segments: 1 } });
+    });
+    const runtime = runtimeOver([hung, fresh], 50);
+    const outcomes: string[] = [];
+    const seen: string[] = [];
+    const settle = (jobId: string) =>
+      runtime.speakStream({ jobId, text: `${jobId}.` }, (s) => seen.push(`${jobId}:${s.seq}`)).then(
+        (r) => outcomes.push(`${jobId}:${r.status}`),
+        (e: AudioStreamError) => outcomes.push(`${jobId}:${e.code}`),
+      );
+    const a = settle("a");
+    const b = settle("b"); // queued behind "a" in the same hung lane
+    const transcription = runtime.transcribe({ audioBase64: "AAAA" }).then(
+      () => outcomes.push("t:resolved"),
+      (e: Error) => outcomes.push(`t:${e.message.split(":")[0]}`),
+    );
+    await Promise.all([a, b, transcription]);
+    // "a" timed out; "b" and the transcription were retired with its child.
+    expect(outcomes.sort()).toEqual(["a:idle-timeout", "b:runtime-exited", "t:audio-runtime-restarted"]);
+    expect(hung.kills).toBe(1);
+
+    // Whatever the retired child prints now must reach no job.
+    const streamReq = hung.requests.find((r) => r.params.jobId === "a")!;
+    hung.stdout.write(`${JSON.stringify(segment("c", 0))}\n`);
+    hung.stdout.write(`${JSON.stringify({ jsonrpc: "2.0", id: streamReq.id, result: { status: "completed" } })}\n`);
+    hung.emit("exit", 1);
+
+    const result = await runtime.speakStream({ jobId: "c", text: "Next reply." }, (s) => seen.push(`c:${s.seq}`));
+    expect(result).toEqual({ status: "completed", segments: 1 });
+    expect(seen).toEqual(["c:0"]);
+    expect(fresh.requests.map((r) => r.method)).toEqual(["speak.stream"]);
+    expect(runtime.runtimeRestarts).toBe(1);
+    await runtime.shutdown();
+  });
+
+  it("does not count a slow engine load against the per-segment bound", async () => {
+    const child = scriptedChild((req, send) => {
+      if (req.method !== "speak.stream") return;
+      const jobId = req.params.jobId!;
+      // Loading takes 120 ms, well past the 50 ms per-segment bound.
+      setTimeout(() => send(started(jobId)), 120);
+      setTimeout(() => send(segment(jobId, 0)), 140);
+      setTimeout(() => send({ jsonrpc: "2.0", id: req.id, result: { status: "completed", segments: 1 } }), 150);
+    });
+    const runtime = runtimeOver([child], 50, 2000, 1000);
+    expect(await runtime.speakStream({ jobId: "cold", text: "Hi." }, () => undefined)).toEqual({
+      status: "completed",
+      segments: 1,
+    });
+    expect(child.kills).toBe(0);
+    await runtime.shutdown();
+  });
+
+  it("bounds the per-segment wait from the started notice, and the load itself", async () => {
+    const silentAfterStart = scriptedChild((req, send) => {
+      if (req.method === "speak.stream") send(started(req.params.jobId!));
+    });
+    const neverLoads = scriptedChild(() => undefined);
+    const runtime = runtimeOver([silentAfterStart, neverLoads], 50, 2000, 300);
+    const t0 = Date.now();
+    const idle = await runtime.speakStream({ jobId: "a", text: "Hi." }, () => undefined).catch((e) => e);
+    expect((idle as AudioStreamError).code).toBe("idle-timeout");
+    expect((idle as Error).message).toMatch(/no segment for 50ms/);
+    expect(Date.now() - t0).toBeLessThan(250);
+    const load = await runtime.speakStream({ jobId: "b", text: "Hi." }, () => undefined).catch((e) => e);
+    expect((load as Error).message).toMatch(/engine not ready after 300ms/);
+    expect([silentAfterStart.kills, neverLoads.kills]).toEqual([1, 1]);
+    expect(runtime.runtimeRestarts).toBe(2);
+    await runtime.shutdown();
+  });
+
+  it("retires the child when a one-shot speak never returns, then speaks again", async () => {
+    const hung = scriptedChild(() => undefined);
+    const fresh = scriptedChild((req, send) => {
+      if (req.method === "speak") send({ jsonrpc: "2.0", id: req.id, result: { audioBase64: "UklGRg==", mimeType: "audio/wav" } });
+    });
+    const runtime = runtimeOver([hung, fresh], 2000, 50);
+    await expect(runtime.speak({ text: "Hi." })).rejects.toThrow(/timeout after 50ms/);
+    expect(hung.kills).toBe(1);
+    expect(await runtime.speak({ text: "Again." })).toEqual({ audioBase64: "UklGRg==", mimeType: "audio/wav" });
+    await runtime.shutdown();
+  });
+
+  it("keeps the child when a transcription request times out (its lane is separate)", async () => {
+    const child = scriptedChild(() => undefined);
+    const runtime = runtimeOver([child], 2000, 50);
+    await expect(runtime.transcribe({ audioBase64: "AAAA" })).rejects.toThrow(/timeout after 50ms/);
+    expect(child.kills).toBe(0);
+    expect(runtime.runtimeRestarts).toBe(0);
     await runtime.shutdown();
   });
 

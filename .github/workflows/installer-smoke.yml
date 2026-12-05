@@ -42,6 +42,9 @@ concurrency:
   group: installer-smoke-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   smoke-windows:
     name: Windows smoke test

@@ -42,7 +42,7 @@ bin/nexus-check.mjs          deterministic-checks CLI (renamed from gemma-check)
 Later cycles added two sidecar-adjacent surfaces that the v1.0.0 layout above does not name:
 
 - `desktop/sidecar/src/serving/` -- opt-in loopback OpenAI/Anthropic HTTP gateway in front of the model registry (`nexus.serving.enabled`, default off). Loopback bind only, bearer-token auth, inference routes only. As of v1.18.0 Phase 5 the listener is [`LoopbackHttpServer`](desktop/sidecar/src/controlSurface/loopbackServer.ts), shared with ACP.
-- `core/documents/` -- parse manager used by Chat attachments. Catalog entries: RapidOCR PP-OCRv4 (CPU) and Unlimited-OCR 3B (NVIDIA) for PDF/image. Native DOCX/PPTX/XLSX engines (`python-docx` / `python-pptx` / `openpyxl`) do not need those models and are not Docling. The governed `parse_document` agent tool lives at `src/tools/handlers/parseDocument.ts` and is registered at sidecar and VS Code composition roots when `nexus.coding.parseDocument.enabled` is on (v1.20.0).
+- `core/documents/` -- parse manager used by Chat attachments. Catalog entries: RapidOCR PP-OCRv4 (CPU) and Unlimited-OCR 3B (NVIDIA) for PDF/image. Native DOCX/PPTX/XLSX engines (`python-docx` / `python-pptx` / `openpyxl`) do not need those models and are not Docling. The governed `parse_document` agent tool lives at `modules/coding/tools/handlers/parseDocument.ts` and is registered at sidecar and VS Code composition roots when `nexus.coding.parseDocument.enabled` is on (v1.20.0).
 - `core/audio/` -- local STT/TTS client used by Chat (v2.0.0 Phase 1). Sidecar methods `audio.health` / `audio.transcribe` / `audio.speak` spawn `runtimes/audio` lazily. Weights are catalog ids `faster-whisper-large-v3` and `kokoro-82m`. Transcripts are labelled `stt_transcript` and run through `redactSecrets` before they return to Chat. Native audio-token reasoning is not wired. v2.14.0: the runtime keeps one Kokoro pipeline and one Whisper model warm and serves synthesis and transcription on separate lanes; `audio.speakStream` / `audio.speakCancel` synthesize a reply sentence by sentence while the model is still writing. The sidecar's voice-job registry (`desktop/sidecar/src/chat/voiceJobs.ts`, drained by `audio.speakDrain`) feeds [`core/chat/speakable.ts`](core/chat/speakable.ts), which strips reasoning and holds back a trailing fragment so a split secret is never spoken. Voice turns send `think: false`.
 
 ### Multimodal Chat (v2.0.0 Phase 1)
@@ -51,7 +51,7 @@ Chat image attach is enabled only when `modelAcceptsVision` is true (catalog `vi
 
 ### Coding browser tools and Video Lab (v2.0.0 Phases 2-3)
 
-Five `browser_*` tools live in [`modules/coding/browser/`](modules/coding/browser/) (vscode-free). They use an isolated Playwright profile under `~/.nexus/browser-profiles/`, never the user's default Chrome. Every call is DANGEROUS. CI uses `InMemoryBrowser`; live Chromium is optional (`NEXUS_BROWSER_PLAYWRIGHT=1`). Security design: [browser-surface-security.md](docs/archive/v2/v2.0/browser-surface-security.md). Video Lab continuation is [`core/video/continuation.ts`](core/video/continuation.ts) (cap 120 s). Talking-head is catalog `longcat-video-avatar-1.5` on `diffusion-pro` only, with `confirmLocalAvatar` and IPC `diffusion.video.audio2video`. Optional local enhancement is a post-generation child job that can call a user-installed Video2X 6.4.0 executable via `NEXUS_VIDEO2X_PATH` or Settings > Video (`video.video2xPath`); Nexus does not download or bundle Video2X, and real GPU plus packaged detection remain candidate ([baseline](docs/archive/v2/v2.3/benchmarks/video-enhancement-baseline.md)).
+Five `browser_*` tools live in [`modules/coding/browser/`](modules/coding/browser/) (vscode-free). They use an isolated Playwright profile under `~/.nexus/browser-profiles/`, never the user's default Chrome. Every call is DANGEROUS. CI uses `InMemoryBrowser`; live Chromium is optional (`NEXUS_BROWSER_PLAYWRIGHT=1`). Security design: [browser-surface-security.md](docs/archive/v2/v2.0/browser-surface-security.md). Video Lab continuation is [`core/video/continuation.ts`](core/video/continuation.ts) (cap 120 s). Talking-head is catalog `longcat-video-avatar-1.5` on `diffusion-pro` only, with `confirmLocalAvatar` and IPC `diffusion.video.audio2video`. Optional local enhancement is a post-generation child job that can call a user-installed Video2X 6.4.0 executable via `NEXUS_VIDEO2X_PATH` or Settings > Video (`nexus.video.video2xPath`); Nexus does not download or bundle Video2X, and real GPU plus packaged detection remain candidate ([baseline](docs/archive/v2/v2.3/benchmarks/video-enhancement-baseline.md)).
 
 ### ProjectScope and advisory memory (v2.0.0 Phase 4)
 
@@ -107,7 +107,7 @@ The v2.2.3 occupancy gate is submit-time only. App polls `generation.scheduler.s
 
 Catalog `vision` plus per-model `visualTokenBudget` gate chat attachments. [`core/chat/vision.ts`](core/chat/vision.ts) defaults `vision` on LLMs that list `image` in modalities; Muse Glimmer is explicitly `vision: false` until the hf.co GGUF is proven to ship mmproj. Gemma 4 12B ships `vision: true` with a 1-image / 1 MP / 8-frame budget. Malformed bytes are rejected at [`validateImageBytes`](core/chat/attachments.ts). Non-text turns can be indexed via [`multimodalSurrogate`](core/memory/multimodalSurrogate.ts) (redacted caption text only). [`sam2:hiera-tiny`](core/registry/catalog.json) is an Apache-2.0 utility (hidden from the Image Studio generator picker). `diffusion.segment` runs through GpuScheduler when studio runtime exists. Image Studio parses replace/remove/recolor phrases, obtains a mask, and routes to the existing inpaint pipeline. Missing weights degrade to the painted-mask prompt. Ambiguous phrases return multiple candidates and ask the user to paint a mask or rephrase. Chat samples video frames through sidecar `media.sampleVideoFrames` ([`sampleVideoFramesFromDataUrl`](core/chat/sampleVideoFrames.ts)) when ffmpeg is available.
 
-The v2.2.3 Local Chatbot persistence contract has two distinct durable stores. The explorer message store is the source of truth for visible transcripts: [`ChatPage`](desktop/src/modules/chat/ChatPage.tsx) hydrates the opened chat and appends completed turns through the async explorer client. Cross-chat episodic recall goes through sidecar `memory.episodic.record|search` IPC backed by the existing SQLite [`EpisodicMemory`](src/storage/EpisodicMemory.ts) at `~/.nexus/memory.db`; content is redacted before write and filtered to the active scope on retrieval. [`ChatSessionManager`](desktop/sidecar/src/chat/sessionManager.ts) accepts bounded replay history when a renderer remount or sidecar restart creates a session, then adds retrieved references as an ephemeral system message for the current generation only. Chat transport remains batched request/response, so the captioned Composing orb stays visible until the terminal reply.
+The v2.2.3 Local Chatbot persistence contract has two distinct durable stores. The explorer message store is the source of truth for visible transcripts: [`ChatPage`](desktop/src/modules/chat/ChatPage.tsx) hydrates the opened chat and appends completed turns through the async explorer client. Cross-chat episodic recall goes through sidecar `memory.episodic.record|search` IPC backed by the existing SQLite [`EpisodicMemory`](modules/coding/storage/EpisodicMemory.ts) at `~/.nexus/memory.db`; content is redacted before write and filtered to the active scope on retrieval. [`ChatSessionManager`](desktop/sidecar/src/chat/sessionManager.ts) accepts bounded replay history when a renderer remount or sidecar restart creates a session, then adds retrieved references as an ephemeral system message for the current generation only. Chat transport remains batched request/response, so the captioned Composing orb stays visible until the terminal reply.
 
 ### Local fine-tuning (v2.1.0 Phase 5)
 
@@ -131,7 +131,7 @@ The v1.16 serving gateway no longer owns a private `node:http` listener. [`Loopb
 
 ### Desktop multi-root agentic workspace and Hub enrichment (v2.4.1)
 
-[`WorkspaceScope`](core/project/WorkspaceScope.ts) is the canonical immutable `{roots, primaryRoot, workspaceId}` contract. The Coding header persists it under `nexus.coding.workspaceScope`, migrates the former `nexus.coding.workspacePath`, and defaults a first launch to the native OS home directory. Each session snapshots its roots; changing the current selector cannot expand an existing session. [`headlessAgentRunner.ts`](desktop/sidecar/src/coding/headlessAgentRunner.ts) rejects missing, relative, parent-traversing, duplicate, or outside-root paths rather than using the sidecar cwd. Compatibility `workspacePath` remains for one migration cycle. [`headlessRunEnrichment.ts`](desktop/sidecar/src/coding/headlessRunEnrichment.ts) is the shared interactive and scheduled prompt boundary: it loads `AGENTS.md` and `.nexus/rules` from selected roots, resolves and prompt-injection scans only the invoked non-built-in Hub command, passes that body as `skillBody`, and emits lifecycle events through the sidecar HookBus. [`sidecarHeadlessTools.ts`](desktop/sidecar/src/coding/sidecarHeadlessTools.ts), MCP lookup, and [`pathGuard.ts`](src/tools/handlers/pathGuard.ts) evaluate all canonical roots and fail closed outside them. History groups sessions by durable workspace identity; unscoped legacy sessions remain visible under `Legacy workspace / Unsorted`. Windows OS sandbox enforcement remains partial, so canonical path guards are the supported boundary there.
+[`WorkspaceScope`](core/project/WorkspaceScope.ts) is the canonical immutable `{roots, primaryRoot, workspaceId}` contract. The Coding header persists it under `nexus.coding.workspaceScope`, migrates the former `nexus.coding.workspacePath`, and defaults a first launch to the native OS home directory. Each session snapshots its roots; changing the current selector cannot expand an existing session. [`headlessAgentRunner.ts`](desktop/sidecar/src/coding/headlessAgentRunner.ts) rejects missing, relative, parent-traversing, duplicate, or outside-root paths rather than using the sidecar cwd. Compatibility `workspacePath` remains for one migration cycle. [`headlessRunEnrichment.ts`](desktop/sidecar/src/coding/headlessRunEnrichment.ts) is the shared interactive and scheduled prompt boundary: it loads `AGENTS.md` and `.nexus/rules` from selected roots, resolves and prompt-injection scans only the invoked non-built-in Hub command, passes that body as `skillBody`, and emits lifecycle events through the sidecar HookBus. [`sidecarHeadlessTools.ts`](desktop/sidecar/src/coding/sidecarHeadlessTools.ts), MCP lookup, and [`pathGuard.ts`](modules/coding/tools/handlers/pathGuard.ts) evaluate all canonical roots and fail closed outside them. History groups sessions by durable workspace identity; unscoped legacy sessions remain visible under `Legacy workspace / Unsorted`. Windows OS sandbox enforcement remains partial, so canonical path guards are the supported boundary there.
 
 ### Transcript, archives, model display, and diffusion readiness (v2.4.1)
 
@@ -215,7 +215,7 @@ Three bounded-scope additions from the 2026-05 ecosystem-adoption plan:
 
 1. **File-watcher abstraction at [core/storage/FileWatcher.ts](core/storage/FileWatcher.ts)** wraps Node's built-in `fs.watch` with a 2-second debounce, dedup-by-path (delete-supersedes-modify), and `.nexusignore` / `.gitignore` honoring via the Phase 5.3 shared parser. Patterns refresh before every debounce fire so a mid-session ignore-file edit takes effect without restarting the watcher. The underlying `subscribe` impl is dependency-injected so tests script native events without touching the filesystem. The companion [core/codegraph/scanner/WatchedRepoScanner.ts](core/codegraph/scanner/WatchedRepoScanner.ts) consumes the watcher and re-extracts symbols for the changed delta only, reusing `extractSymbols()` from `RepoScanner.ts`. Full-scan startup remains in `RepoScanner.scan()`; the watcher only handles the delta after that.
 
-2. **LSP client at [core/coding/lsp/LspClient.ts](core/coding/lsp/LspClient.ts)** speaks JSON-RPC over stdio to one of `typescript-language-server`, `pylsp`, or `rust-analyzer`. The minimum LSP subset (initialize -> initialized notification -> didOpen -> definition / references -> shutdown / exit) is intentional -- broader LSP coverage is deferred until a downstream feature needs it (known-gaps `6.2.P3.Y`). Per-language child processes launch lazily on first request and are cached for the session. Missing-binary detection surfaces a structured `ok: false, error: "LSP server for <lang> is not installed ..."` result plus a one-shot `onServerMissing` callback the installer-smoke logs consume. Two MCP tools, `lsp_definition` and `lsp_references`, are wired into the Coding-pillar tool registry via [src/tools/handlers/lsp.ts](src/tools/handlers/lsp.ts) at tier `AUTO_APPROVE` (read-only, never network beyond the localhost stdio channel).
+2. **LSP client at [core/coding/lsp/LspClient.ts](core/coding/lsp/LspClient.ts)** speaks JSON-RPC over stdio to one of `typescript-language-server`, `pylsp`, or `rust-analyzer`. The minimum LSP subset (initialize -> initialized notification -> didOpen -> definition / references -> shutdown / exit) is intentional -- broader LSP coverage is deferred until a downstream feature needs it (known-gaps `6.2.P3.Y`). Per-language child processes launch lazily on first request and are cached for the session. Missing-binary detection surfaces a structured `ok: false, error: "LSP server for <lang> is not installed ..."` result plus a one-shot `onServerMissing` callback the installer-smoke logs consume. Two MCP tools, `lsp_definition` and `lsp_references`, are wired into the Coding-pillar tool registry via [modules/coding/tools/handlers/lsp.ts](modules/coding/tools/handlers/lsp.ts) at tier `AUTO_APPROVE` (read-only, never network beyond the localhost stdio channel).
 
 3. **Interactive HTML artifact at [desktop/src/components/InteractiveArtifact.tsx](desktop/src/components/InteractiveArtifact.tsx)** renders any HTML payload containing a `<form data-nexus-artifact="true">`, automatically attaches a "Copy as JSON" button, collects form-state on click (numbers via `valueAsNumber`, checkboxes via `checked`, etc.), serialises to JSON, and copies to the clipboard. Sanitisation is inline (a minimal DOMParser walker that strips `<script>` / `<iframe>` / `<object>` / `<embed>` / `<link>` / `<meta>` / `<base>` tags wholesale, every `on*` attribute, and `javascript:` URLs from `href` / `src` / `action`) rather than importing DOMPurify into the desktop workspace (known-gaps `6.3.P2.Z`). The component is scope-bound to "copy as JSON" round-trips -- no arbitrary in-app HTML editing, no script execution beyond the wrapper's click handler.
 
@@ -323,22 +323,22 @@ All inference runs locally. No data leaves the developer's machine.
 | OllamaClient | `modules/coding/llm/OllamaClient.ts` | HTTP client for Ollama REST API (implements `LLMClient`) |
 | ConversationManager | `modules/coding/chat/ConversationManager.ts` | Message history and system prompt management |
 | StreamingPipeline | `modules/coding/chat/StreamingPipeline.ts` | Streaming token relay to webview |
-| AgentLoop | `src/tools/AgentLoop.ts` | Multi-turn tool execution loop |
-| ToolRegistry | `src/tools/ToolRegistry.ts` | Tool name-to-handler dispatch |
+| AgentLoop | `modules/coding/tools/AgentLoop.ts` | Multi-turn tool execution loop |
+| ToolRegistry | `modules/coding/tools/ToolRegistry.ts` | Tool name-to-handler dispatch |
 | GemmaCodePanel | `src/panels/GemmaCodePanel.ts` | Webview chat UI provider and orchestrator |
-| ChatHistoryStore | `src/storage/ChatHistoryStore.ts` | SQLite session persistence with FTS5 search |
+| ChatHistoryStore | `modules/coding/storage/ChatHistoryStore.ts` | SQLite session persistence with FTS5 search |
 
 ### v0.2.0 Additions
 
 | Component | File | Purpose |
 |-----------|------|---------|
-| Gemma4ToolFormat | `src/tools/Gemma4ToolFormat.ts` | Native `<\|tool_call>` / `<\|tool_result>` protocol |
+| Gemma4ToolFormat | `modules/coding/tools/Gemma4ToolFormat.ts` | Native `<\|tool_call>` / `<\|tool_result>` protocol |
 | PromptBuilder | `modules/coding/chat/PromptBuilder.ts` | Dynamic system prompt assembly with token budgeting |
 | PromptBudget | `modules/coding/config/PromptBudget.ts` | Token budget allocation calculator |
 | CompactionPipeline | `modules/coding/chat/CompactionStrategy.ts` | 5-strategy context compaction (cheapest first) |
-| MemoryStore | `src/storage/MemoryStore.ts` | Persistent cross-session memory (SQLite FTS5 + embeddings) |
-| EmbeddingClient | `src/storage/EmbeddingClient.ts` | Ollama embedding interface for semantic search |
-| ToolActivationRules | `src/tools/ToolActivationRules.ts` | Context-dependent tool enable/disable with 15-tool cap |
+| MemoryStore | `modules/coding/storage/MemoryStore.ts` | Persistent cross-session memory (SQLite FTS5 + embeddings) |
+| EmbeddingClient | `modules/coding/storage/EmbeddingClient.ts` | Ollama embedding interface for semantic search |
+| ToolActivationRules | `modules/coding/tools/ToolActivationRules.ts` | Context-dependent tool enable/disable with 15-tool cap |
 | McpManager | `modules/coding/mcp/McpManager.ts` | MCP client/server lifecycle and configuration |
 | SubAgentManager | `modules/coding/agents/SubAgentManager.ts` | Verification, research, and planning sub-agents |
 
@@ -368,19 +368,19 @@ This replaces the v0.1.0 custom XML protocol. See [docs/archive/versions/v0/v0.1
 |-----------|------|---------|
 | GpuDetector | `modules/coding/config/GpuDetector.ts` | Multi-platform GPU/VRAM auto-detection |
 | HardwareTier | `modules/coding/config/HardwareTier.ts` | 3-tier classification (constrained/balanced/full) |
-| BudgetMiddleware | `src/tools/BudgetMiddleware.ts` | Token/iteration budget enforcement per tier |
-| LazyToolLoader | `src/tools/LazyToolLoader.ts` | On-demand tool schema loading (40%+ token savings) |
-| OutputRedirector | `src/tools/OutputRedirector.ts` | Large tool result redirection to temp files |
+| BudgetMiddleware | `modules/coding/tools/BudgetMiddleware.ts` | Token/iteration budget enforcement per tier |
+| LazyToolLoader | `modules/coding/tools/LazyToolLoader.ts` | On-demand tool schema loading (40%+ token savings) |
+| OutputRedirector | `modules/coding/tools/OutputRedirector.ts` | Large tool result redirection to temp files |
 | RegenerateFromSource | `modules/coding/chat/RegenerateFromSource.ts` | Compaction via source file re-reading |
 | RelevanceScorer | `modules/coding/chat/RelevanceScorer.ts` | Multi-signal prompt section ranking |
-| ConversationSync | `src/storage/ConversationSync.ts` | JSONL session sync for grep-based self-search |
-| WorkingMemory | `src/storage/WorkingMemory.ts` | Layer 1: ephemeral in-context task state |
-| EpisodicMemory | `src/storage/EpisodicMemory.ts` | Layer 2: structured session event logs with provenance |
-| GraphMemory | `src/storage/GraphMemory.ts` | Layer 4: entity-relationship triples in SQLite |
-| EntityExtractor | `src/storage/EntityExtractor.ts` | Regex-based entity/relation extraction from text |
-| GraphQueryEngine | `src/storage/GraphQueryEngine.ts` | Multi-hop graph traversal and context formatting |
-| MemoryConsolidator | `src/storage/MemoryConsolidator.ts` | Pattern detection and write-gated promotion |
-| UnifiedMemoryRetriever | `src/storage/UnifiedMemoryRetriever.ts` | Cross-layer query merging with budget distribution |
+| ConversationSync | `modules/coding/storage/ConversationSync.ts` | JSONL session sync for grep-based self-search |
+| WorkingMemory | `modules/coding/storage/WorkingMemory.ts` | Layer 1: ephemeral in-context task state |
+| EpisodicMemory | `modules/coding/storage/EpisodicMemory.ts` | Layer 2: structured session event logs with provenance |
+| GraphMemory | `modules/coding/storage/GraphMemory.ts` | Layer 4: entity-relationship triples in SQLite |
+| EntityExtractor | `modules/coding/storage/EntityExtractor.ts` | Regex-based entity/relation extraction from text |
+| GraphQueryEngine | `modules/coding/storage/GraphQueryEngine.ts` | Multi-hop graph traversal and context formatting |
+| MemoryConsolidator | `modules/coding/storage/MemoryConsolidator.ts` | Pattern detection and write-gated promotion |
+| UnifiedMemoryRetriever | `modules/coding/storage/UnifiedMemoryRetriever.ts` | Cross-layer query merging with budget distribution |
 
 ### v0.3.0 Additions (Phases 7-8)
 
@@ -398,15 +398,15 @@ This replaces the v0.1.0 custom XML protocol. See [docs/archive/versions/v0/v0.1
 
 ## Tool Catalogue and Help Discovery
 
-Gemma 4 discovers the available tools through the static tool catalogue in [src/tools/ToolCatalog.ts](src/tools/ToolCatalog.ts). Each entry declares the tool's `name` (the exact string the agent emits inside `<|tool_call>`), a one-line `description` with a usage example for non-obvious calls, and a `parameters` map of `{ type, description, required }` per parameter that maps directly onto the JSON Schema the Ollama tool API expects.
+Gemma 4 discovers the available tools through the static tool catalogue in [modules/coding/tools/ToolCatalog.ts](modules/coding/tools/ToolCatalog.ts). Each entry declares the tool's `name` (the exact string the agent emits inside `<|tool_call>`), a one-line `description` with a usage example for non-obvious calls, and a `parameters` map of `{ type, description, required }` per parameter that maps directly onto the JSON Schema the Ollama tool API expects.
 
-[modules/coding/chat/PromptBuilder.ts](modules/coding/chat/PromptBuilder.ts) projects the catalogue (filtered through [src/tools/ToolActivationRules.ts](src/tools/ToolActivationRules.ts) for the current session context) into the system prompt on every turn. The agent therefore sees an up-to-date schema without having to ask. When a model picks a name not in the catalogue, [src/tools/ToolRegistry.ts](src/tools/ToolRegistry.ts) returns a structured error pointing the agent at `get_tool_schema` — the in-extension equivalent of `--help`. The discovery surface is the catalogue metadata itself; `get_tool_schema` is the named recovery handle for the model when it has drifted off the registered names.
+[modules/coding/chat/PromptBuilder.ts](modules/coding/chat/PromptBuilder.ts) projects the catalogue (filtered through [modules/coding/tools/ToolActivationRules.ts](modules/coding/tools/ToolActivationRules.ts) for the current session context) into the system prompt on every turn. The agent therefore sees an up-to-date schema without having to ask. When a model picks a name not in the catalogue, [modules/coding/tools/ToolRegistry.ts](modules/coding/tools/ToolRegistry.ts) returns a structured error pointing the agent at `get_tool_schema` — the in-extension equivalent of `--help`. The discovery surface is the catalogue metadata itself; `get_tool_schema` is the named recovery handle for the model when it has drifted off the registered names.
 
-When you add a new tool, update [src/tools/ToolCatalog.ts](src/tools/ToolCatalog.ts), document it in [docs/archive/versions/v0/v0.5.0/tool-audit.md](docs/archive/v0/v0.5/tool-audit.md), and ensure every error path in the handler carries the parameter name and a `Usage:` hint per the actionability convention from v0.5.0 Phase 2.
+When you add a new tool, update [modules/coding/tools/ToolCatalog.ts](modules/coding/tools/ToolCatalog.ts), document it in [docs/archive/versions/v0/v0.5.0/tool-audit.md](docs/archive/v0/v0.5/tool-audit.md), and ensure every error path in the handler carries the parameter name and a `Usage:` hint per the actionability convention from v0.5.0 Phase 2.
 
 ## Module Dependency Graph
 
-The graph below visualizes the top-level module relationships and the **forbidden** edges enforced by [configs/dependency-cruiser.cjs](configs/dependency-cruiser.cjs). Solid arrows are allowed flows; dashed red arrows are rules that fail CI on violation. Module groupings (Storage, Tools, Guardrails, etc.) match the directory layout under `src/`. Keep this diagram and `configs/dependency-cruiser.cjs` in sync — the dependency-cruiser config is authoritative when they disagree.
+The graph below visualizes the top-level module relationships and the **forbidden** edges enforced by [configs/dependency-cruiser.cjs](configs/dependency-cruiser.cjs). Solid arrows are allowed flows; dashed red arrows are rules that fail CI on violation. Module groupings (Storage, Tools, Guardrails, etc.) match the directory layout under `modules/coding/`; only the VS Code host adapters (`extension.ts` and the webview panels) remain under `src/` since the v2.17.0 relocation, and the SQLite helpers shared with the Chat pillar live in `core/storage/`. Keep this diagram and `configs/dependency-cruiser.cjs` in sync — the dependency-cruiser config is authoritative when they disagree.
 
 ```mermaid
 flowchart TD
@@ -444,7 +444,7 @@ flowchart TD
     refl[ReflexionEngine]
   end
 
-  subgraph Tools["Tools"]
+  subgraph Tools["Tools (modules/coding/tools)"]
     al[AgentLoop]
     tr[ToolRegistry]
     tc[ToolCatalog]
@@ -453,7 +453,7 @@ flowchart TD
     handlers[handlers/*]
   end
 
-  subgraph Storage["Storage"]
+  subgraph Storage["Storage (modules/coding/storage)"]
     ms[MemoryStore]
     umr[UnifiedMemoryRetriever]
     toc[ToolOutputCache]

@@ -4,6 +4,7 @@ Index of the agent-facing command pages. Shared stdout, stderr, and exit-code ru
 
 | Page | Group |
 |---|---|
+| [code.md](code.md) | `nexus code` |
 | [skills.md](skills.md) | `nexus skills` |
 | [memory.md](memory.md) | `nexus memory` |
 | [doctor.md](doctor.md) | `nexus doctor` |
@@ -21,4 +22,4 @@ Index of the agent-facing command pages. Shared stdout, stderr, and exit-code ru
 | [screenshot.md](screenshot.md) | `nexus screenshot` |
 | [capture.md](capture.md) | `nexus capture` |
 
-Loopback commands (`session`, `models`, `generate`, `context`, `logs`, `media`, `screenshot`, `capture`) need the desktop sidecar and a bearer token. `screenshot` and `capture` return a PNG of the Nexus window only. Every other group runs in the `nexus` process.
+Loopback commands (`session`, `models`, `generate`, `context`, `logs`, `media`, `screenshot`, `capture`) need the desktop sidecar and a bearer token. `screenshot` and `capture` return a PNG of the Nexus window only, and only with a capture grant a person approved in the Nexus Ask inbox (`nexus capture access`). Every other group runs in the `nexus` process.

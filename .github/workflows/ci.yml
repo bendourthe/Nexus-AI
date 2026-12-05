@@ -80,6 +80,8 @@ jobs:
       # v2.0.0 Phase 2: browser_* tests use InMemoryBrowser HTML fixtures.
       # CI does not install Playwright or download Chromium. Live Chromium is
       # opt-in locally via NEXUS_BROWSER_PLAYWRIGHT=1.
+      - name: Build CLI artifacts for live integration tests
+        run: npm run build
       - run: npm run test -- --reporter=verbose --coverage
         env:
           CI: "true"
@@ -205,6 +207,9 @@ jobs:
           fi
       - name: Safety-surface SSOT drift gate (perm tiers + egress denylist + secret paths)
         run: npm run security:check
+      # v2.17.0 T126 (QG-16): generated handbook HTML must match its Markdown and inputs.
+      - name: Handbook drift gate
+        run: npm run docs:handbooks:check
 
   # ── Coverage gate ──────────────────────────────────────────────────────────
 
@@ -708,6 +713,16 @@ jobs:
           path: audit-*.json
           retention-days: 30
 
+  check-attribution:
+    name: Sole-contributor attribution check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          fetch-depth: 0
+      - name: Verify commit and tag attribution
+        run: python3 scripts/check_commit_attribution.py --head --check-tags
+
   # One always-resolving aggregate. Branch protection should require this
   # context rather than a per-job or per-matrix-leg name. Skipped is allowed
   # because a job-level condition reports success-by-skip; every other result
@@ -728,6 +743,7 @@ jobs:
       - check-command-parity
       - check-release-assets
       - check-architecture
+      - check-attribution
       - init-check-posix
       - init-check-windows
       - test-python-runtimes
@@ -755,6 +771,7 @@ jobs:
           R_check_command_parity: ${{ needs.check-command-parity.result }}
           R_check_release_assets: ${{ needs.check-release-assets.result }}
           R_check_architecture: ${{ needs.check-architecture.result }}
+          R_check_attribution: ${{ needs.check-attribution.result }}
           R_init_check_posix: ${{ needs.init-check-posix.result }}
           R_init_check_windows: ${{ needs.init-check-windows.result }}
           R_test_python_runtimes: ${{ needs.test-python-runtimes.result }}

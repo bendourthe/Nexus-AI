@@ -1,0 +1,6 @@
+/* Keep existing resets and host themes. Do not import Preflight or a second palette. */
+@reference "./tokens.css";
+@import "tailwindcss/utilities.css" source(none);
+@source "../";
+@source "../../../src/panels/webview";
+@source not "../../../src/panels/webview/sharedUtilities.generated.ts";

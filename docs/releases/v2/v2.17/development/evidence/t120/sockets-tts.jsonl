@@ -1,0 +1,8 @@
+﻿{"at":"2026-11-29T20:11:25.6997168-08:00","proto":"tcp","pid":49872,"process":"msedgewebview2.exe","local":"0.0.0.0:53404","remote":"0.0.0.0:0","state":"Bound","external":false}
+{"at":"2026-11-29T20:11:25.7514945-08:00","proto":"tcp","pid":55340,"process":"nexus-shell.exe","local":"127.0.0.1:62303","remote":"0.0.0.0:0","state":"Listen","external":false}
+{"at":"2026-11-29T20:11:25.7674937-08:00","proto":"tcp","pid":49872,"process":"msedgewebview2.exe","local":"10.5.0.2:53404","remote":"52.96.42.82:443","state":"Established","external":true}
+{"at":"2026-11-29T20:11:25.7860590-08:00","proto":"tcp","pid":49876,"process":"node.exe","local":"127.0.0.1:11500","remote":"0.0.0.0:0","state":"Listen","external":false}
+{"at":"2026-11-29T20:11:25.8028829-08:00","proto":"tcp","pid":3476,"process":"ollama.exe","local":"127.0.0.1:11434","remote":"0.0.0.0:0","state":"Listen","external":false}
+{"at":"2026-11-29T20:11:25.8218899-08:00","proto":"tcp","pid":49872,"process":"msedgewebview2.exe","local":"127.0.0.1:9334","remote":"0.0.0.0:0","state":"Listen","external":false}
+{"at":"2026-11-29T20:11:28.6777341-08:00","proto":"tcp","pid":49872,"process":"msedgewebview2.exe","local":"127.0.0.1:9334","remote":"127.0.0.1:53405","state":"Established","external":false}
+{"at":"2026-11-29T20:11:28.6855753-08:00","proto":"tcp","pid":49872,"process":"msedgewebview2.exe","local":"127.0.0.1:9334","remote":"127.0.0.1:53406","state":"Established","external":false}

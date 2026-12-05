@@ -17,7 +17,16 @@ function renderThoughtMetaRow(status, durationMs) {
   var bullet = document.createElement('span');
   bullet.className = 'thought-meta-bullet';
   bullet.setAttribute('aria-hidden', 'true');
-  bullet.textContent = status === 'thinking' ? '...' : '•';
+  if (status === 'thinking') {
+    // v2.17.0 T138: three drawn dots centred on the label (text periods sat on the baseline).
+    for (var d = 0; d < 3; d += 1) {
+      var dot = document.createElement('span');
+      dot.className = 'thought-meta-dot';
+      bullet.appendChild(dot);
+    }
+  } else {
+    bullet.textContent = '•';
+  }
   row.appendChild(bullet);
 
   var label = document.createElement('span');
@@ -27,7 +36,9 @@ function renderThoughtMetaRow(status, durationMs) {
   } else {
     var ms = (typeof durationMs === 'number' && durationMs >= 0) ? durationMs : 0;
     var seconds = Math.round(ms / 100) / 10;
-    label.textContent = 'Thought for ' + seconds + 's';
+    // v2.17.0 T138: the whole turn's time. The model's thinking has its own
+    // collapsed "Thought for Ns" block, so this row must not use the same words.
+    label.textContent = 'Worked for ' + seconds + 's';
   }
   row.appendChild(label);
 

@@ -1,0 +1,554 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-21T05:37:17.351967+00:00",
+  "task": "T072",
+  "requirements": [
+    "DF-44"
+  ],
+  "state": "construction-complete",
+  "supportTier": "candidate",
+  "implemented": [
+    "Production stub training refuses; bounded offline QLoRA worker hashes changed adapter parameters, saves tensor-only optimizer checkpoints and validates GGUF export",
+    "GoldenTaskRunner live base-versus-adapter gate is mandatory; diagnostic loss cannot promote a candidate; runtime failures refuse",
+    "Shared GPU scheduling retains ownership through child exit; queued cancellation, same-job resume and scoped import rollback",
+    "Unique imported model registration through existing manifest owner, with parent/dataset/job/evaluation provenance",
+    "Training UI polls job state and exposes cancellation and same-input checkpoint resume",
+    "Settings and installer use uv automatic Torch backend selection with targeted reinstall and require pinned-package/GPU-kernel/Unsloth smoke before ready",
+    "Training weights are prepared from the catalog-pinned admitted GGUF only: digest verified, config from GGUF metadata, tokenizer rebuilt from GGUF tokens/merges with a pinned lfm2 pre-tokenizer, chat template from GGUF; a vocab-only export must reproduce the parent tokenizer metadata exactly before dequantization; atomic folder with provenance receipt; foreign folders refuse",
+    "gguf==0.19.0 (MIT) pinned with the Unsloth pins; llama.cpp converter provisioned per file against a committed sha256 manifest (commit 9a080f44, MIT), atomic, reused when present",
+    "Golden gate: one resident evaluate --serve worker per model (model loaded once), measured prompt/reply counters passed to the agent loop, window sized from the model (max_position_embeddings capped at 32768), workspace-only file approvals for the throwaway task folder (terminal/network/DANGEROUS refused), timeouts and reply-limit overruns score as failed tasks while runtime failures stop the gate, worker released after each model",
+    "Windows process-tree kill (taskkill /T) for training, preparation, provisioning and evaluation workers; a cancelled evaluation worker is replaced for the next task",
+    "Merge intermediate removed after validated export; disk-space preflight and ENOSPC map to training-disk-space-insufficient; import timeout scales with export size",
+    "Headless delete_file dry_run parity with the VS Code handler (preview size + SHA-256, no unlink); any value other than explicit false previews",
+    "Gate approval is scoped per task run: a timed-out task whose agent ends late clears only its own registration, so the next task's in-folder file edits stay approved"
+  ],
+  "verification": {
+    "bootstrap": "scripts/init.ps1 exit 0: npm ci, lint, build, harness and specialist checks",
+    "coreControls": "58 passed in 13 files after provisioner regression control",
+    "desktopControls": "24 passed in 4 files including runtime-failure refusal; desktop tsc and scoped ESLint passed",
+    "pythonControls": "19 passed across installer provisioner and tuning workers; scoped Ruff passed",
+    "optimizerRecovery": "CPU AdamW safetensors round trip produced a bit-identical next update; not model qualification",
+    "processBoundary": {
+      "boundary": "Current evaluation client supervises actual Python processes",
+      "controlsOnly": true,
+      "trainedWeightQualification": "OPEN",
+      "actualWorkerMissingWeights": "refused; process exit observed",
+      "controlCancellation": {
+        "pid": 10064,
+        "processExited": true,
+        "elapsedMs": 332
+      }
+    },
+    "browserBoundary": {
+      "boundary": "Current Chromium Training UI -> IPC host adapter -> current-source isolated sidecar -> owned job store",
+      "limits": [
+        "Browser adapter has no native Tauri window/event operations",
+        "Control dataset only; no trained-byte, real golden-model or installed-product claim"
+      ],
+      "failedAfterSeconds": 0.13999999999941792,
+      "job": {
+        "id": "tune-06d14aae-24a6-4603-86b9-c05209346a7f",
+        "baseModelId": "lfm2.5:2.6b",
+        "datasetId": "ds-2026-11-19T16-08-59-885Z",
+        "datasetPath": "C:\\Users\\bdour\\AppData\\Local\\Temp\\claude\\981517b6c57541ea\\ca66d0b8-7a46-41f1-ae97-219b55728f84\\scratchpad\\t072\\browser-home-t072-final\\.nexus\\tuning\\datasets\\ds-2026-11-19T16-08-59-885Z\\train.jsonl",
+        "state": "failed",
+        "error": "tuning-python-missing",
+        "checkpointPath": null,
+        "exportPath": null,
+        "evalDelta": null,
+        "createdAt": "2026-11-19T16:09:00.007Z",
+        "updatedAt": "2026-11-19T16:09:00.028Z"
+      },
+      "restart": {
+        "oldPid": 29480,
+        "newPid": 26804
+      },
+      "restoredJobs": [
+        {
+          "id": "tune-06d14aae-24a6-4603-86b9-c05209346a7f",
+          "baseModelId": "lfm2.5:2.6b",
+          "datasetId": "ds-2026-11-19T16-08-59-885Z",
+          "datasetPath": "C:\\Users\\bdour\\AppData\\Local\\Temp\\claude\\981517b6c57541ea\\ca66d0b8-7a46-41f1-ae97-219b55728f84\\scratchpad\\t072\\browser-home-t072-final\\.nexus\\tuning\\datasets\\ds-2026-11-19T16-08-59-885Z\\train.jsonl",
+          "state": "failed",
+          "error": "tuning-python-missing",
+          "checkpointPath": null,
+          "exportPath": null,
+          "evalDelta": null,
+          "createdAt": "2026-11-19T16:09:00.007Z",
+          "updatedAt": "2026-11-19T16:09:00.028Z"
+        }
+      ],
+      "pageErrors": [],
+      "cleanup": {
+        "stopped": true
+      }
+    },
+    "visualBoundary": {
+      "componentOnly": true,
+      "viewports": [
+        420,
+        900,
+        1440
+      ],
+      "findings": 0,
+      "nativeTauri": "OPEN"
+    },
+    "installedRuntime": {
+      "unslothPins": "match",
+      "torch": "2.11.0+cpu",
+      "compiledCuda": null,
+      "cudaAvailable": false,
+      "gpu": "RTX 3080 Ti Laptop 16384 MiB, driver 610.60",
+      "observedFailure": "Unsloth cannot find any torch accelerator? You need a GPU."
+    },
+    "admittedLocalGguf": {
+      "id": "lfm2.5:2.6b",
+      "ollamaManifestModelDigest": "02a8b7e17487d326e46d68ce0ba24211e1b80a14c4cd0597fa73c1cd697f52ed",
+      "matchesCatalogDigest": true,
+      "blobExists": true,
+      "actualBlobHashAndConversion": "OPEN"
+    },
+    "actualProductionPreflight": {
+      "boundary": "Current production command runner -> actual Python preflight, installed environment unchanged",
+      "ownedChild": {
+        "returncode": 0,
+        "stdout": "owned-child-ok",
+        "stderr": ""
+      },
+      "preflight": {
+        "ok": false,
+        "message": "Training runtime cannot access the GPU. Re-provision from Settings."
+      },
+      "trainedWeightQualification": "OPEN"
+    },
+    "isolatedCuda": {
+      "torch": "2.11.0+cu130",
+      "kernel": "passed",
+      "pinnedUnslothImport": "passed",
+      "installedEnvironmentChanged": false
+    },
+    "ggufConversion": {
+      "sourceDigest": "02a8b7e17487d326e46d68ce0ba24211e1b80a14c4cd0597fa73c1cd697f52ed",
+      "elapsedSeconds": 503.9530000000086,
+      "architecture": "Lfm2ForCausalLM",
+      "parameters": 2697198592,
+      "chatTemplateFromGguf": true,
+      "output": "C:\\Users\\bdour\\AppData\\Local\\Temp\\claude\\981517b6c57541ea\\ca66d0b8-7a46-41f1-ae97-219b55728f84\\scratchpad\\t072\\dequantized-base-20261119",
+      "trainedWeightQualification": "OPEN"
+    },
+    "ggufTokenizer": {
+      "assignedTokenIdMismatches": 0,
+      "mergeRulesEqual": true,
+      "extraGgufRows": "padding",
+      "chatTemplateSource": "admitted GGUF",
+      "automaticProductionPreparation": "not implemented"
+    },
+    "realTrainingProbe": {
+      "workerPid": 35368,
+      "exitCode": 2,
+      "elapsedSeconds": 27262.54699999999,
+      "externallyTimedOut": false,
+      "datasetKind": "synthetic four-record local control, real weight updates requested",
+      "baseOrigin": "dequantized admitted lfm2.5:2.6b GGUF",
+      "installedRuntimeChanged": false,
+      "promotedOrImported": false,
+      "workerError": "training-timeout",
+      "resultReceiptPresent": false,
+      "exportPresent": false,
+      "deadlineQualification": "FAILED: observed elapsed exceeds intended external deadline; no successful training or bounded wall-clock claim"
+    },
+    "realTrainingProbeDiagnosis": {
+      "cause": "host entered Modern Standby 2026-11-19 13:41:59 local and exited 21:14:36; worker was paused while all clocks kept counting, so its first post-wake step check raised training-timeout",
+      "evidence": "System log Kernel-Power 506/507 events; QueryUnbiasedInterruptTime, GetTickCount64, time.monotonic and time.perf_counter all equal wall time since boot on this host",
+      "externalWaitNotFiring": "inferred, not observed: supervisor most likely resumed after the worker had exited",
+      "fix": "worker holds ES_CONTINUOUS|ES_SYSTEM_REQUIRED for the job and releases it in finally; deadline also checked after base score",
+      "limit": "keep-awake does not prevent user-initiated standby such as lid close; such a job fails typed and resumes from its last checkpoint"
+    },
+    "realTrainingProbe2": {
+      "workerPid": 39152,
+      "exitCode": 2,
+      "elapsedSeconds": 117.57799999997951,
+      "startedUnix": 1795153445.0042415,
+      "endedUnix": 1795153562.5882132,
+      "externallyTimedOut": false,
+      "gpuMemoryUsedAfterExit": "209 MiB",
+      "datasetKind": "synthetic four-record local control, real weight updates requested",
+      "baseOrigin": "dequantized admitted lfm2.5:2.6b GGUF",
+      "workerChange": "keep-awake ES_SYSTEM_REQUIRED during job; deadline also checked after base score",
+      "installedRuntimeChanged": false,
+      "promotedOrImported": false,
+      "workerError": "training-dependency-missing (ModuleNotFoundError: conversion)",
+      "trainingCompleted": true,
+      "checkpointPresent": true,
+      "mergedPresent": true,
+      "exportPresent": false,
+      "cause": "runpy.run_path does not add the converter folder to sys.path; the converter imports its sibling conversion package",
+      "standaloneConversionOfSameMergeBytes": 5403157856
+    },
+    "realTrainingProbe3": {
+      "workerPid": 31424,
+      "exitCode": 0,
+      "elapsedSeconds": 73.26500000001397,
+      "startedUnix": 1795153716.4997883,
+      "endedUnix": 1795153789.7665467,
+      "externallyTimedOut": false,
+      "gpuMemoryUsedAfterExit": "209 MiB",
+      "datasetKind": "synthetic four-record local control, real weight updates requested",
+      "baseOrigin": "dequantized admitted lfm2.5:2.6b GGUF",
+      "workerChange": "keep-awake ES_SYSTEM_REQUIRED during job; deadline also checked after base score; converter folder on sys.path during in-process export",
+      "installedRuntimeChanged": false,
+      "promotedOrImported": false,
+      "result": {
+        "ok": true,
+        "checkpointPath": "C:\\Users\\bdour\\AppData\\Local\\Temp\\claude\\981517b6c57541ea\\ca66d0b8-7a46-41f1-ae97-219b55728f84\\scratchpad\\t072\\gpu-probe3-output\\adapter",
+        "exportPath": "C:\\Users\\bdour\\AppData\\Local\\Temp\\claude\\981517b6c57541ea\\ca66d0b8-7a46-41f1-ae97-219b55728f84\\scratchpad\\t072\\gpu-probe3-output\\model.gguf",
+        "evalScores": {
+          "base": 0.0004544502550975608,
+          "adapter": 0.001016887432469695
+        },
+        "provenance": {
+          "jobId": "t072-gpu-probe3",
+          "baseModel": "C:\\Users\\bdour\\AppData\\Local\\Temp\\claude\\981517b6c57541ea\\ca66d0b8-7a46-41f1-ae97-219b55728f84\\scratchpad\\t072\\dequantized-base-20261119",
+          "datasetSha256": "4b1028df79ca792fe380ab4138300bb4735622d41bc700073fb9c07f68c0dd7f",
+          "adapterBeforeSha256": "62343de288fd52cb8d944c7e606d3c84c6d9afa4ec05bf70f522845ceb766446",
+          "adapterAfterSha256": "c313eb81c29f72e8eab49a6dd80ce926b7a8291c0ec49f7d57843db102834610",
+          "steps": 4,
+          "elapsedSeconds": 48.562000000005355,
+          "peakVramBytes": 1881527296,
+          "eval": "held-out chat-template token likelihood, same records before/after training",
+          "heldOutRecords": 1
+        }
+      },
+      "exportBytes": 5403157856,
+      "exportStructurallyValidated": true,
+      "heldOutScoreIsDiagnosticOnly": true,
+      "liveGoldenEvaluation": "not run",
+      "ollamaImport": "not run",
+      "serving": "not run",
+      "cudaSource": "disposable overlay; installed tuning environment still CPU-only"
+    },
+    "productionPreparation": {
+      "receipt": {
+        "sourceSha256": "02a8b7e17487d326e46d68ce0ba24211e1b80a14c4cd0597fa73c1cd697f52ed",
+        "architecture": "lfm2",
+        "parameters": 2697198592,
+        "dtype": "float16",
+        "tokenizerSource": "admitted GGUF",
+        "tokenizerExportMatchesParent": true,
+        "chatTemplateSha256": "ea663864491de7ade391839479860ca95541f892f72665c73251fbd4643b1bef",
+        "transformers": "5.5.0",
+        "gguf": "0.19.0"
+      },
+      "elapsedSeconds": 158.6,
+      "firstAttempt": "refused typed gguf-conversion-failed after digest check, left no target or partial folder; cause: GGUF-derived config lacked architectures, fixed from transformers MODEL_FOR_CAUSAL_LM_MAPPING_NAMES",
+      "reusedByLiveRuns": true
+    },
+    "tokenizerMapping": {
+      "finding": "all 125017 real token ids of the official tokenizer equal the admitted GGUF; the 2983 differences are [PADnnnnn] UNUSED (type 5) placeholders the converter adds to fill vocab_size 128000; the earlier metadata probe equality check was too strict",
+      "probe3ExportTokenizerEqualsParent": true,
+      "productionGate": "vocab-only export of the rebuilt tokenizer must equal the parent tokenizer fields exactly"
+    },
+    "converterProvisioning": {
+      "commit": "9a080f44b503c64f66c84a6274b9d9ee5d5b09d5",
+      "filesVerified": 131,
+      "source": "real GitHub archive, per-file sha256 against committed manifest",
+      "elapsedSeconds": 6.3,
+      "secondCallReused": true
+    },
+    "liveEndToEnd": {
+      "path": "runTuningJob + createLiveTrainer + createOllamaCreatePort + trainedModelRegistrar (scratch home); provisioner preflight bypassed because the installed venv is CPU-only, CUDA from disposable overlay on PYTHONPATH",
+      "dataset": "synthetic four-record control; held-out and golden deltas are not quality claims",
+      "job": {
+        "id": "t072-e2e-12",
+        "baseModelId": "lfm2.5:2.6b",
+        "datasetId": "t072-control",
+        "datasetPath": "C:\\Users\\bdour\\AppData\\Local\\Temp\\claude\\981517b6c57541ea\\ca66d0b8-7a46-41f1-ae97-219b55728f84\\scratchpad\\t072\\gpu-probe-dataset.jsonl",
+        "state": "done",
+        "error": null,
+        "checkpointPath": "C:\\Users\\bdour\\.nexus\\tuning\\runs\\bd7f1def-8890-42d7-aed7-1fd4a003ff55\\adapter",
+        "exportPath": "C:\\Users\\bdour\\.nexus\\tuning\\runs\\bd7f1def-8890-42d7-aed7-1fd4a003ff55\\model.gguf",
+        "evalDelta": 0.3333333333333333,
+        "createdAt": "2026-11-21T03:00:09.471Z",
+        "updatedAt": "2026-11-21T03:12:52.555Z"
+      },
+      "elapsedMs": 763082,
+      "checkpointsRecorded": [
+        "C:\\Users\\bdour\\.nexus\\tuning\\runs\\bd7f1def-8890-42d7-aed7-1fd4a003ff55\\checkpoint-4",
+        "C:\\Users\\bdour\\.nexus\\tuning\\runs\\bd7f1def-8890-42d7-aed7-1fd4a003ff55\\checkpoint-8",
+        "C:\\Users\\bdour\\.nexus\\tuning\\runs\\bd7f1def-8890-42d7-aed7-1fd4a003ff55\\checkpoint-12",
+        "C:\\Users\\bdour\\.nexus\\tuning\\runs\\bd7f1def-8890-42d7-aed7-1fd4a003ff55\\checkpoint-16"
+      ],
+      "golden": [
+        {
+          "model": "lfm2.5:2.6b",
+          "task": "agent-friendly-dry-run-then-execute-03",
+          "passed": true,
+          "failure": null
+        },
+        {
+          "model": "lfm2.5:2.6b",
+          "task": "agent-friendly-truncation-recovery-grep-02",
+          "passed": false,
+          "failure": "agent: The model reached the reply limit of 2048 tokens before finishing, so this incomplete reply and any tool calls in it were not accepted. Raise the reply-token limit (reasoning models spend part of it thinking) or use a shorter task, then retry."
+        },
+        {
+          "model": "lfm2.5:2.6b",
+          "task": "bugfix-async-await-03",
+          "passed": false,
+          "failure": "agent: task timed out after 120000ms"
+        },
+        {
+          "model": "lfm2.5:2.6b#adapter",
+          "task": "agent-friendly-dry-run-then-execute-03",
+          "passed": true,
+          "failure": null
+        },
+        {
+          "model": "lfm2.5:2.6b#adapter",
+          "task": "agent-friendly-truncation-recovery-grep-02",
+          "passed": false,
+          "failure": "agent: The model reached the reply limit of 2048 tokens before finishing, so this incomplete reply and any tool calls in it were not accepted. Raise the reply-token limit (reasoning models spend part of it thinking) or use a shorter task, then retry."
+        },
+        {
+          "model": "lfm2.5:2.6b#adapter",
+          "task": "bugfix-async-await-03",
+          "passed": true,
+          "failure": null
+        }
+      ],
+      "trainerProvenance": {
+        "jobId": "t072-e2e-12",
+        "baseModel": "C:\\Users\\bdour\\AppData\\Local\\Temp\\claude\\981517b6c57541ea\\ca66d0b8-7a46-41f1-ae97-219b55728f84\\scratchpad\\t072\\models\\weights\\lfm2.5-2.6b",
+        "datasetSha256": "4b1028df79ca792fe380ab4138300bb4735622d41bc700073fb9c07f68c0dd7f",
+        "adapterBeforeSha256": "62343de288fd52cb8d944c7e606d3c84c6d9afa4ec05bf70f522845ceb766446",
+        "adapterAfterSha256": "1bf6598ae8d8ed2eacc9d0e7d36e02761688b9114a2474187ddc84c73d07cc4f",
+        "steps": 16,
+        "elapsedSeconds": 58.875,
+        "peakVramBytes": 1884881920,
+        "eval": "held-out chat-template token likelihood, same records before/after training",
+        "heldOutRecords": 1
+      },
+      "import": {
+        "jobId": "t072-e2e-12",
+        "modelId": "nexus-ft-17e733fe-7a07-4c63-8de9-1b6de5a9b2d4",
+        "exportPath": "C:\\Users\\bdour\\.nexus\\tuning\\runs\\bd7f1def-8890-42d7-aed7-1fd4a003ff55\\model.gguf"
+      },
+      "registeredManifest": "local-trained/nexus-ft-17e733fe-7a07-4c63-8de9-1b6de5a9b2d4/latest.json (scratch home)",
+      "serve": {
+        "api": "/api/chat",
+        "reply": "2 + 3 equals 5.",
+        "seconds": 7.3,
+        "promptTokens": 24,
+        "evalTokens": 61,
+        "processor": "100% GPU"
+      },
+      "pythonProcessesAfter": 0,
+      "mergedIntermediateRemoved": true
+    },
+    "endToEndIterations": [
+      "1-2: golden refused every turn: worker eval client dropped prompt/reply counters -> pass prompt_eval_count/eval_count",
+      "2-3: every turn reloaded the model (36-52 s) -> resident evaluate --serve worker (11-25 s per turn)",
+      "3-4: CONFIRM tools refused without an approval host -> workspace-only file approvals (user decision)",
+      "4-5: headless delete_file ignored dry_run and really deleted -> dry_run parity (user decision); timeouts score as failed tasks (user decision)",
+      "5-6: 8192 window too small -> model-sized window capped at 32768",
+      "6-7: fixed 120 s per-request cap cut a 180 s task -> task limit is the bound, 15 min hang backstop",
+      "7: import timed out at 60 s for 5.4 GB -> size-scaled import limit",
+      "8-9: evaluation worker crashed loading weights (0xc0000005 in torch_cpu.dll) while an unrelated diffusion runtime held 18.5 GB; restart race and launcher-only kill fixed",
+      "10: export failed on a full disk from earlier runs -> merged intermediate removed, disk preflight, typed ENOSPC",
+      "11: reply-limit overrun stopped the gate -> scored as a failed task, consistent with the timeout decision"
+    ],
+    "liveCancelResume": {
+      "path": "runTuningJob + createLiveTrainer with the runtime.ts cancelJob/startJob sequence (abort + store.cancel at the first recorded checkpoint, then re-queue the failed job that has a checkpoint); provisioner preflight bypassed, CUDA from the disposable overlay; resumed run skips Ollama import (proven in liveEndToEnd)",
+      "runs": [
+        {
+          "job": "t072-resume-1",
+          "checkpointsRecorded": [
+            "C:\\Users\\bdour\\.nexus\\tuning\\runs\\cb9adfe9-df90-4d3c-8b17-b198f9f4f77a\\checkpoint-4",
+            "C:\\Users\\bdour\\.nexus\\tuning\\runs\\454728b7-af00-41fb-a2bb-7f4585188d6e\\checkpoint-8",
+            "C:\\Users\\bdour\\.nexus\\tuning\\runs\\454728b7-af00-41fb-a2bb-7f4585188d6e\\checkpoint-12",
+            "C:\\Users\\bdour\\.nexus\\tuning\\runs\\454728b7-af00-41fb-a2bb-7f4585188d6e\\checkpoint-16"
+          ],
+          "afterCancel": {
+            "state": "failed",
+            "error": "cancelled",
+            "checkpointPath": "C:\\Users\\bdour\\.nexus\\tuning\\runs\\cb9adfe9-df90-4d3c-8b17-b198f9f4f77a\\checkpoint-4",
+            "runContents": [
+              "checkpoint-4",
+              "failure.json"
+            ],
+            "elapsedMs": 73573
+          },
+          "final": {
+            "state": "failed",
+            "error": "tuning-golden-runtime-failed",
+            "evalDelta": null,
+            "runContents": [
+              "adapter",
+              "checkpoint-12",
+              "checkpoint-16",
+              "checkpoint-8",
+              "golden-results.jsonl",
+              "model.gguf",
+              "result.json"
+            ],
+            "elapsedMs": 556565
+          },
+          "golden": [
+            {
+              "model": "lfm2.5:2.6b",
+              "task": "agent-friendly-dry-run-then-execute-03",
+              "passed": true,
+              "failure": null
+            },
+            {
+              "model": "lfm2.5:2.6b",
+              "task": "agent-friendly-truncation-recovery-grep-02",
+              "passed": false,
+              "failure": "agent: task timed out after 180000ms"
+            },
+            {
+              "model": "lfm2.5:2.6b",
+              "task": "bugfix-async-await-03",
+              "passed": false,
+              "failure": "agent: Error-burst guard: 4 consecutive tool errors. Terminating this turn. The session is still open."
+            }
+          ]
+        },
+        {
+          "job": "t072-resume-2",
+          "checkpointsRecorded": [
+            "C:\\Users\\bdour\\.nexus\\tuning\\runs\\73c7ab1e-eacd-403d-926b-de8ff84cea61\\checkpoint-4",
+            "C:\\Users\\bdour\\.nexus\\tuning\\runs\\f9285398-959d-4048-963a-4ea9ba4a6923\\checkpoint-8",
+            "C:\\Users\\bdour\\.nexus\\tuning\\runs\\f9285398-959d-4048-963a-4ea9ba4a6923\\checkpoint-12",
+            "C:\\Users\\bdour\\.nexus\\tuning\\runs\\f9285398-959d-4048-963a-4ea9ba4a6923\\checkpoint-16"
+          ],
+          "afterCancel": {
+            "state": "failed",
+            "error": "cancelled",
+            "checkpointPath": "C:\\Users\\bdour\\.nexus\\tuning\\runs\\73c7ab1e-eacd-403d-926b-de8ff84cea61\\checkpoint-4",
+            "runContents": [
+              "checkpoint-4",
+              "failure.json"
+            ],
+            "elapsedMs": 34772
+          },
+          "final": {
+            "state": "done",
+            "error": null,
+            "evalDelta": 0,
+            "runContents": [
+              "adapter",
+              "checkpoint-12",
+              "checkpoint-16",
+              "checkpoint-8",
+              "golden-results.jsonl",
+              "model.gguf",
+              "result.json"
+            ],
+            "elapsedMs": 815763
+          },
+          "golden": [
+            {
+              "model": "lfm2.5:2.6b",
+              "task": "agent-friendly-dry-run-then-execute-03",
+              "passed": true,
+              "failure": null
+            },
+            {
+              "model": "lfm2.5:2.6b",
+              "task": "agent-friendly-truncation-recovery-grep-02",
+              "passed": false,
+              "failure": "agent: The model reached the reply limit of 2048 tokens before finishing, so this incomplete reply and any tool calls in it were not accepted. Raise the reply-token limit (reasoning models spend part of it thinking) or use a shorter task, then retry."
+            },
+            {
+              "model": "lfm2.5:2.6b",
+              "task": "bugfix-async-await-03",
+              "passed": false,
+              "failure": "agent: task timed out after 120000ms"
+            },
+            {
+              "model": "lfm2.5:2.6b#adapter",
+              "task": "agent-friendly-dry-run-then-execute-03",
+              "passed": true,
+              "failure": null
+            },
+            {
+              "model": "lfm2.5:2.6b#adapter",
+              "task": "agent-friendly-truncation-recovery-grep-02",
+              "passed": false,
+              "failure": "agent: task timed out after 180000ms"
+            },
+            {
+              "model": "lfm2.5:2.6b#adapter",
+              "task": "bugfix-async-await-03",
+              "passed": false,
+              "failure": "agent: task timed out after 120000ms"
+            }
+          ]
+        }
+      ],
+      "resumeProof": "after cancel at checkpoint-4 the resumed run's first checkpoint is checkpoint-8 in a new run folder with no checkpoint-4 (train.py starts from the recorded step)",
+      "processesAfterCancel": "resume-1: one exiting python.exe listed 0.25 s after cancel, gone on re-check; resume-2: none",
+      "processesAfterFinal": "resume-1: 11 short-lived python.exe (about 15 MB) listed at final, gone on re-check, command lines not captured; resume-2: none",
+      "defectFound": "resume-1 gate stopped with tuning-golden-runtime-failed: the base bugfix task's edit_file/write_file inside its own folder were rejected because the timed-out previous task's approval scope ended late and cleared the shared workdir; fixed in gateApproval.ts with a regression test, resume-2 reached done with no rejected tools",
+      "dataset": "synthetic four-record control; golden scores are not quality claims"
+    }
+  },
+  "open": [
+    "Construction checkbox remains unchecked; no original requirement or qualification waived",
+    "Installed tuning environment is still CPU-only; the live chain used a disposable CUDA overlay and bypassed the provisioner preflight. Installed CUDA provisioning remains OPEN under T113",
+    "Golden gate scores come from three tasks and a four-record synthetic dataset; no quality improvement is claimed",
+    "The 8-9 crash under memory contention shows the tuning gate does not check host RAM before loading; no admission or scheduler change made",
+    "Imported nexus-ft-17e733fe-7a07-4c63-8de9-1b6de5a9b2d4 remains in the local Ollama store pending a keep/remove decision"
+  ],
+  "source": {
+    "baseHead": "29f2c4af96b65905b1437d86c6150bafb892d93a",
+    "files": {
+      "runtimes/tuning/train.py": "f074bd4708ceac283c6ba1f1fa3ed8a93c8bdf7d671ebfbf25e44429906cc3c3",
+      "runtimes/tuning/evaluate.py": "7a9f472de45051cce0b77929dbf753399ad7d048f7f51ef95862783dde73eab7",
+      "core/tuning/orchestrator.ts": "e4e0d084d822b0402f73bccff642ad06c4c4286440091c317965895e298e3676",
+      "core/tuning/provisioner.ts": "972314864fec8fdfe1a3dd03e899ad0e2bccafda0858fe29bd9325bfa72d7a86",
+      "core/tuning/gguf.ts": "80e9f1bf0ae3bfa6626267236c21cd6b652a773360c9237793f14fb6a12a9f67",
+      "desktop/sidecar/src/tuning/runtime.ts": "8f76ea5e1cb7347fc250520ed0627ca8e02ed88f556f5c9d4ebe603fa8610144",
+      "desktop/sidecar/src/tuning/liveTrainer.ts": "c17aef4bc02079acc886b6ae1a77050baf68efcce87a0be9c3952e8552ec0658",
+      "desktop/sidecar/src/tuning/goldenEvalPort.ts": "433fdedad6b4a67431a2cc4caf6c3bf9c0528827f916d9a6ff560de940ad01af",
+      "desktop/sidecar/src/tuning/workerEvalClient.ts": "732ffb63220fa94ca49ef6e7de3bc32a6e2747598d8cb67b06aedf9781d0a1d5",
+      "desktop/sidecar/src/tuning/ollamaImport.ts": "567f2bb44f03bd59c897a874f02d6296ad8d773e8469b0344a6fdfc03e61bc33",
+      "desktop/sidecar/src/tuning/registerTrainedModel.ts": "ce58ff8079059ceb2785b30f865b920e00556c943e7a9155a41ad6a262a96f81",
+      "desktop/sidecar/src/tuning/commandRunner.ts": "b045066f4b6643b4314f30686c4b0329ae53d1dfb1479b0ba08854683159f5e7",
+      "desktop/src/pages/settings/FineTuningSettings.tsx": "3a2f9bc408bdd5fdd60637ce3f804bccae34fa3ece4aab382945b77c0a9a21a7",
+      "desktop/src/pages/settings/fineTuningTypes.ts": "8e8a08780fda870d23fcbc85f10a8e2b4bd5761551712f940490cba61e84374c",
+      "tests/python/tuning/test_train.py": "e78ba844c637f9e65112be4b90f1c8785d706a6336a0e42ddcbdd636111cb760",
+      "tests/python/tuning/test_evaluate.py": "e870cbdbedec33777ca8ad651ce91804d285335f8d1db07a5ee40bf0cc93b624",
+      "tests/fixtures/tuningTrainer.ts": "7f523128ab0720b2cda94ebf0920f349f16587bd6b1ea89eeff7eb3629b6aecb",
+      "tests/unit/core/tuning/gguf.test.ts": "bf027d872a15ebfcd255a1a4b3b71c6b2b8adb95626f91b06823e13f05da4304",
+      "tests/unit/core/tuning/orchestrator.test.ts": "02bab45a3c27ec4fc67b723925f1317773678a58d439c0eb257d2abc06a92898",
+      "desktop/tests/tuning-worker.test.ts": "c581cbd61fde9c76ad04a91f38095800ea331a226408b5265c575b1753ca808e",
+      "desktop/tests/tuning-handlers.test.ts": "73471a64912889cb0713573e06f8fb55cc3b08309aadc38cf61acfccce5a4bb8",
+      "desktop/tests/FineTuningSettings.test.tsx": "a1d63fa1145b16d231d1a5c74e513a84e443f9d751a5bb62530bc0abdb863c3a",
+      "desktop/sidecar/src/tuningPorts.coverage.test.ts": "1137d6e2bf3676d80bd441ac13b7fcd5aa7de3d9bee771748f2fd7ff7f8bf311",
+      "tests/unit/core/tuning/provisioner.test.ts": "7b7e1521f3605b1bc9a06b90be46317c9fe064ee1d91e9ea7d8948cbff2b6c7a",
+      "scripts/installer/src/nexus_installer/engine/unsloth_venv_provisioner.py": "6fc5c556620262b4820c73af48b46ddd4bf1af6f0544ac380af4a97df83929b9",
+      "scripts/installer/tests/test_unsloth_venv_provisioner.py": "43f3c09c8ad2cc01073ebbd71b4440faa18ece219333f1007ee5644315e66f98",
+      "runtimes/tuning/prepare.py": "247bba24493ee74b0e085fadea484876b4bb2821afa620616fce34fb35bb9693",
+      "runtimes/tuning/provision_converter.py": "0ad965501fff94bf3a47d144165533f5f26f417718580ee5f872597486a11d20",
+      "runtimes/tuning/gguf-converter-manifest.json": "d80341262ebf0e5c5c728e1adaee81aea2956c3f1059ee185aac4aa78878a1e9",
+      "core/tuning/unsloth-pins.json": "4c1cb6678d4810925f330172aa85b42fd7121f36b5c107286db9261687558b74",
+      "core/tuning/baseModels.ts": "04fed4f6c41ebc2056cd44f191c46ffcf6c4c583d1b95b0e1b7fc4c60bc7c915",
+      "desktop/sidecar/src/tuning/gateApproval.ts": "f5f8ac2ff992855bebbf24fd3511ea4da1c5169381a7ce9cf18757a81cbed2e4",
+      "desktop/sidecar/src/tuning/killTree.ts": "4f61d7b70dc9fc9208d02c109f0a49b2faf99a40dd25a945dd74057d9eac9328",
+      "modules/coding/runtime/headlessTools.ts": "e60567b6e2685553cffeed33f3a16c13d4339c94f61be178670bfcb753cfa9e0",
+      "tests/python/tuning/test_prepare.py": "f4116f3c76a19c0f8cfca8aeedfc726dee99ffad7acdde6b075c21c88d9830b8",
+      "tests/python/tuning/test_provision_converter.py": "78081ad36b728aa1ba0441a8fdd1dc2087b9c8d5fe0cd13074bc32c8f4923af7",
+      "tests/python/tuning/test_evaluate_serve.py": "92019ea8a55c4e09548698df6ebc7db37b2e5181e41f56d2c2e49e7090d547ed",
+      "tests/python/tuning/test_train_disk.py": "d272fc065cc04e7fe0b58a5606eeb334cc1da2e28dfba5109050ae4ef73f730b",
+      "tests/unit/core/tuning/licensePins.test.ts": "2d0c21f2b64260efe8ac64d3209a93ca830a1c42501de033f3665ec28bc55d3b",
+      "tests/unit/core/tuning/baseModels.test.ts": "0041f6156d3773df2c029f98b678876d7e45f1c430239d09010cd560c6fa8ee8",
+      "tests/unit/sidecar/goldenEvalPort.test.ts": "0401f14fee486f3b1995001f3e1a99c8a431c626b77a499e2276b5a09803e8df",
+      "tests/unit/runtime/headlessTools.test.ts": "b74aeaa0627943596610ce824d04bb5c79ad8bf30943caf6562d28f7e50f88d8",
+      "desktop/tests/tuning-worker-eval-client.test.ts": "e164721a2b74c86a9ef4e04b0ccb5fcf28ef486b05f64d6c82f5de0c26549034",
+      "desktop/tests/tuning-gate-approval.test.ts": "e3932e7aa355ddebe094953d0f32ce150525d94102f9ff694555d786217b0f1c",
+      "desktop/tests/tuning-kill-tree.test.ts": "1505f3a96432a0e0b27a40c3c55110f70fc0ea0c13c67fac72efb1b0b630d72e"
+    }
+  }
+}

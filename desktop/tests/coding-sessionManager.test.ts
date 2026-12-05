@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import type { AgentRunner } from "../sidecar/src/coding/headlessAgentRunner";
 import { CodingSessionManager } from "../sidecar/src/coding/sessionManager";
 
 function makeMgr(): CodingSessionManager {
@@ -181,6 +182,10 @@ describe("CodingSessionManager", () => {
     expect(mgr.resume(sessionId).turns[0]).toEqual({
       prompt: "hi",
       assistantText: "ok",
+      turnId: expect.any(String),
+      runId: expect.any(String),
+      status: "complete",
+      finishReason: "stop",
       inputTokens: 40,
       reasoningTokens: 2,
       outputTokens: 10,
@@ -247,4 +252,105 @@ describe("CodingSessionManager", () => {
     expect(mgr.list().sessions).toEqual([]);
     expect(() => mgr.resume(sessionId)).toThrow(/unknown sessionId/);
   });
+});
+
+
+describe("CodingSessionManager bound tool approvals", () => {
+  async function pendingRun() {
+    let effects = 0;
+    const manager = new CodingSessionManager({
+      approvalTimeoutMs: 60_000,
+      agentRunner: async (input) => {
+        const approved = await input.confirm?.("write_file", "Write approved.txt?", "One fixture write.", { path: "approved.txt", content: "fixture" });
+        if (approved) effects += 1;
+        return [{ kind: "done", finishReason: input.signal?.aborted ? "aborted" : "done" }];
+      },
+    });
+    const { sessionId } = manager.start({ modelId: "gemma4:e4b" });
+    const run = manager.sendMessage(sessionId, "write fixture");
+    let requests: Awaited<ReturnType<typeof manager.pendingApprovals>> = [];
+    await vi.waitFor(async () => {
+      requests = await manager.pendingApprovals(sessionId);
+      expect(requests.length).toBe(1);
+    });
+    return { manager, sessionId, run, request: requests[0]!, effects: () => effects };
+  }
+
+  it("requires the exact session, run, request and argument binding and consumes approval once", async () => {
+    const active = await pendingRun();
+    const decision = { sessionId: active.sessionId, requestId: active.request.requestId, runId: active.request.runId, argumentHash: active.request.argumentHash, approved: true };
+    expect(active.effects()).toBe(0);
+    expect(active.manager.resolveApproval({ ...decision, argumentHash: "0".repeat(64) }).accepted).toBe(false);
+    expect(active.manager.resolveApproval({ ...decision, sessionId: "other-session" }).accepted).toBe(false);
+    expect(active.manager.resolveApproval({ ...decision, runId: "other-run" }).accepted).toBe(false);
+    expect(active.effects()).toBe(0);
+    expect(active.manager.resolveApproval(decision).accepted).toBe(true);
+    expect(active.manager.resolveApproval(decision).accepted).toBe(false);
+    await active.run;
+    expect(active.effects()).toBe(1);
+    expect(await active.manager.pendingApprovals(active.sessionId)).toEqual([]);
+  });
+
+  it("rejects without effects and cannot replay the rejected request", async () => {
+    const active = await pendingRun();
+    const decision = { sessionId: active.sessionId, requestId: active.request.requestId, runId: active.request.runId, argumentHash: active.request.argumentHash, approved: false };
+    expect(active.manager.resolveApproval(decision).accepted).toBe(true);
+    await active.run;
+    expect(active.effects()).toBe(0);
+    expect(active.manager.resolveApproval({ ...decision, approved: true }).accepted).toBe(false);
+  });
+
+  it("cancels a pending approval and invalidates a later approve", async () => {
+    const active = await pendingRun();
+    active.manager.cancel(active.sessionId);
+    expect(active.manager.resolveApproval({ sessionId: active.sessionId, requestId: active.request.requestId, runId: active.request.runId, argumentHash: active.request.argumentHash, approved: true }).accepted).toBe(false);
+    const events = await active.run;
+    expect(active.effects()).toBe(0);
+    expect(events.at(-1)).toMatchObject({ kind: "done", finishReason: "aborted" });
+  });
+
+  it("rejects outstanding requests on host disconnect", async () => {
+    const active = await pendingRun();
+    active.manager.disconnectApprovals();
+    await active.run;
+    expect(active.effects()).toBe(0);
+    expect(await active.manager.pendingApprovals(active.sessionId)).toEqual([]);
+  });
+
+  it("expires approvals without granting access when no host responds", async () => {
+    vi.useFakeTimers();
+    try {
+      let approved = false;
+      const manager = new CodingSessionManager({ approvalTimeoutMs: 500, agentRunner: async (input) => {
+        approved = await input.confirm!("write_file", "Write fixture?", "", { path: "fixture" });
+        return [{ kind: "done", finishReason: "done" }];
+      } });
+      const { sessionId } = manager.start({ modelId: "gemma4:e4b" });
+      const run = manager.sendMessage(sessionId, "fixture");
+      await vi.advanceTimersByTimeAsync(0);
+      expect((await manager.pendingApprovals(sessionId)).length).toBe(1);
+      await vi.advanceTimersByTimeAsync(501);
+      await run;
+      expect(approved).toBe(false);
+      expect(await manager.pendingApprovals(sessionId)).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+
+it("forwards durable prior turns and per-request context/reply limits to the actual runner port", async () => {
+  const seen: Parameters<AgentRunner>[0][] = [];
+  const manager = new CodingSessionManager({ agentRunner: async (input) => {
+    seen.push(input);
+    return [{ kind: "token", text: "Prior assistant canary" }, { kind: "done", finishReason: "done" }];
+  } });
+  const { sessionId } = manager.start({ modelId: "gemma4:e4b" });
+  await manager.sendMessage(sessionId, "Prior user canary");
+  await manager.sendMessage(sessionId, "Current user canary", { contextWindowTokens: 8_192, replyTokenLimit: 128 });
+  expect(seen[1]?.priorMessages).toEqual([
+    { role: "user", content: "Prior user canary" }, { role: "assistant", content: "Prior assistant canary" },
+  ]);
+  expect(seen[1]?.llmOptions).toMatchObject({ num_ctx: 8_192, num_predict: 128 });
 });

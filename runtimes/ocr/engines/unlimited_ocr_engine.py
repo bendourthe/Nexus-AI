@@ -25,7 +25,11 @@ pathological document cannot drive an unbounded decode.
 
 from __future__ import annotations
 
+import contextlib
 import os
+import re
+import sys
+import tempfile
 from pathlib import Path
 from typing import Optional
 
@@ -37,10 +41,24 @@ MODEL_DIR_NAME = "unlimited-ocr-3b"
 #: The publisher's documented decode ceiling for the 32K-context model.
 DEFAULT_MAX_LENGTH = 32768
 
-#: The publisher's two documented inference presets. `gundam` crops a page into
-#: tiles (better on dense text), `base` reads the page whole.
-INFER_CONFIGS = ("gundam", "base")
-DEFAULT_INFER_CONFIG = "gundam"
+#: v2.17.0 T093: the publisher's documented multi-page call (model card at the
+#: pinned revision): one `<image>` token, the `base` preset at 1024 px (crop
+#: presets are single-image only), and its repetition guards.
+MULTI_PAGE_PROMPT = "<image>Multi page parsing."
+MULTI_PAGE_IMAGE_SIZE = 1024
+NO_REPEAT_NGRAM_SIZE = 35
+NGRAM_WINDOW = 1024
+#: `infer_multi` joins pages as "<PAGE>\n" + "\n<PAGE>\n".join(pages).
+PAGE_MARKER = "<PAGE>"
+
+#: Grounding tags the model emits around each block. The publisher strips them
+#: only when it saves results (`re_match` in modeling_unlimitedocr.py); without
+#: that, "<|det|>title [x, y, x, y]<|/det|>" lands in the reader's text.
+_REF_TAG = re.compile(r"<\|ref\|>(.*?)<\|/ref\|><\|det\|>.*?<\|/det\|>", re.DOTALL)
+_DET_TAG = re.compile(r"<\|det\|>\s*([A-Za-z_][\w-]*)\s*\[[^\]]+\]\s*<\|/det\|>", re.DOTALL)
+#: Image regions become a placeholder: the publisher links a saved crop, and
+#: this runtime saves none.
+IMAGE_PLACEHOLDER = "[image]"
 
 
 def default_models_root() -> Path:
@@ -66,13 +84,9 @@ class UnlimitedOcrEngine:
         model_dir: Path,
         *,
         max_length: int = DEFAULT_MAX_LENGTH,
-        infer_config: str = DEFAULT_INFER_CONFIG,
     ) -> None:
         self._model_dir = model_dir
         self._max_length = max_length
-        self._infer_config = (
-            infer_config if infer_config in INFER_CONFIGS else DEFAULT_INFER_CONFIG
-        )
         self._model = None
         self._tokenizer = None
 
@@ -116,12 +130,18 @@ class UnlimitedOcrEngine:
             self._tokenizer = AutoTokenizer.from_pretrained(
                 str(self._model_dir), trust_remote_code=True, local_files_only=True
             )
-            self._model = AutoModel.from_pretrained(
-                str(self._model_dir),
-                trust_remote_code=True,
-                local_files_only=True,
-                torch_dtype=torch.bfloat16,
-            ).eval()
+            # The model's own inference code moves its inputs to CUDA.
+            self._model = (
+                AutoModel.from_pretrained(
+                    str(self._model_dir),
+                    trust_remote_code=True,
+                    local_files_only=True,
+                    use_safetensors=True,
+                    torch_dtype=torch.bfloat16,
+                )
+                .eval()
+                .cuda()
+            )
         except Exception as exc:
             raise DocumentError(
                 "execution-failed", f"could not load Unlimited-OCR: {exc}"
@@ -145,42 +165,72 @@ class UnlimitedOcrEngine:
             progress(0, total)
 
         try:  # pragma: no cover - requires real weights + CUDA
-            images = [page.png for page in pages]
-            raw = self._model.infer_multi(  # type: ignore[union-attr]
-                self._tokenizer,
-                images,
-                config=self._infer_config,
-                max_length=self._max_length,
-            )
+            with tempfile.TemporaryDirectory(prefix="nexus-ocr-") as work:
+                paths = []
+                for page in pages:
+                    target = Path(work) / f"page_{page.index + 1:04d}.png"
+                    target.write_bytes(page.png)
+                    paths.append(str(target))
+                # The model streams its text to stdout, which carries this
+                # runtime's JSON-RPC replies; route that chatter to stderr.
+                with contextlib.redirect_stdout(sys.stderr):
+                    raw = self._model.infer_multi(  # type: ignore[union-attr]
+                        self._tokenizer,
+                        prompt=MULTI_PAGE_PROMPT,
+                        image_files=paths,
+                        output_path=str(Path(work) / "out"),
+                        image_size=MULTI_PAGE_IMAGE_SIZE,
+                        max_length=self._max_length,
+                        no_repeat_ngram_size=NO_REPEAT_NGRAM_SIZE,
+                        ngram_window=NGRAM_WINDOW,
+                        save_results=False,
+                    )
         except Exception as exc:
             raise DocumentError(
                 "execution-failed", f"Unlimited-OCR inference failed: {exc}"
             ) from exc
 
-        parsed = _split_pages(raw, total)
+        text = _output_text(raw)
+        parsed = _split_pages(text, total)
         if progress is not None:
             progress(total, total)
-        markdown = raw if isinstance(raw, str) else None
+        markdown = "\n\n".join(page.text for page in parsed) or None
         return ParsedDocument(
             pages=tuple(parsed), engine=self.name, markdown=markdown
         )
 
 
-def _split_pages(raw: object, total: int) -> list[ParsedPage]:
-    """Normalize `infer_multi` output into per-page records.
+def _output_text(raw: object) -> str:
+    """`infer_multi` returns (text, output_tokens); older code returned text."""
+    if isinstance(raw, tuple) and raw and isinstance(raw[0], str):
+        return raw[0]
+    return str(raw) if raw is not None else ""
 
-    The model may return one markdown blob for the whole document or a per-page
-    list. A single blob is attributed to page 0 rather than being split on a
-    guessed delimiter -- inventing page boundaries would be worse than admitting
-    we only have document-level output.
+
+def _clean_page(text: str) -> str:
+    """Remove grounding tags, keeping a placeholder where an image was."""
+
+    def replace(match: re.Match[str]) -> str:
+        return IMAGE_PLACEHOLDER if match.group(1).strip() == "image" else ""
+
+    cleaned = _DET_TAG.sub(replace, _REF_TAG.sub(replace, text))
+    return cleaned.replace("\\coloneqq", ":=").replace("\\eqqcolon", "=:").strip()
+
+
+def _split_pages(text: str, total: int) -> list[ParsedPage]:
+    """Split the model's `<PAGE>`-joined output into per-page records.
+
+    The pages are trusted only when the marker yields exactly one part per
+    input page; otherwise the whole output is attributed to page 0, because
+    inventing page boundaries would be worse than admitting the output is
+    document-level.
     """
-    if isinstance(raw, (list, tuple)):
-        return [
-            ParsedPage(index=i, text=str(item).strip())
-            for i, item in enumerate(raw[:total])
-        ]
-    text = str(raw).strip() if raw is not None else ""
-    return [ParsedPage(index=0, text=text)]
+    parts = text.split(PAGE_MARKER)
+    if parts and not parts[0].strip():
+        parts = parts[1:]
+    if len(parts) == total and total > 0:
+        return [ParsedPage(index=i, text=_clean_page(part)) for i, part in enumerate(parts)]
+    return [ParsedPage(index=0, text=_clean_page(text.replace(PAGE_MARKER, "")))]
 
 
 def build_unlimited_ocr_engine(model_dir: Optional[str] = None) -> UnlimitedOcrEngine:

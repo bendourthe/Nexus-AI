@@ -36,7 +36,9 @@ describe("installAllowlist", () => {
   it("rejects unparseable URLs", () => {
     const r = checkInstallUrl("not-a-url");
     expect(r.ok).toBe(false);
-    expect(r.reason).toMatch(/invalid URL/);
+    expect(r.reason).toMatch(/invalid install URL/);
+    // The refusal never echoes the raw input, which may carry credentials.
+    expect(r.reason).not.toContain("not-a-url");
   });
 
   it("rejects unsupported schemes", () => {

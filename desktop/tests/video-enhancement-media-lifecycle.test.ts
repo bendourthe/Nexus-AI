@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
@@ -264,6 +265,65 @@ describe("VideoEnhancementMediaLifecycle", () => {
       code: "source_changed",
       stage: "validate",
     });
+  });
+
+  // v2.17.0 T081 (BG-1): intake resolves OS path aliases of a regular file to
+  // its realpath. The fixture directory is already canonical, so these cases
+  // hand intake a genuinely aliased path; ffprobe only recognizes the source
+  // at its canonical path, so an unresolved alias fails validation.
+  it.runIf(process.platform === "win32")(
+    "accepts a source reached through a directory junction and returns its realpath",
+    async () => {
+      const testFixture = await fixture("alias-junction");
+      const junction = `${testFixture.directory}-junction`;
+      await fs.symlink(testFixture.directory, junction, "junction");
+      temporaryDirectories.push(junction);
+      const tools = fakeTools(testFixture);
+      const lifecycle = new VideoEnhancementMediaLifecycle(tools.ffprobe, tools.ffmpeg);
+      const aliased = { ...testFixture.staged.source, path: path.join(junction, "source.mp4") };
+      await expect(lifecycle.verifySource(aliased)).resolves.toEqual(testFixture.staged.source);
+      expect(tools.probeArgs.at(-1)?.at(-1)).toBe(testFixture.sourcePath);
+    },
+  );
+
+  it.runIf(process.platform === "win32")(
+    "accepts a source reached through its 8.3 short path and returns its realpath",
+    async (context) => {
+      const testFixture = await fixture("alias-short-name");
+      // Verbatim: Node would otherwise escape the quotes and cmd would echo a
+      // malformed path instead of the short name.
+      const shortPath = spawnSync(
+        "cmd.exe",
+        ["/d", "/s", "/c", `for %I in ("${testFixture.sourcePath}") do @echo %~sI`],
+        { encoding: "utf8", windowsHide: true, windowsVerbatimArguments: true },
+      ).stdout.trim();
+      if (shortPath.toLowerCase() === testFixture.sourcePath.toLowerCase()) {
+        context.skip("8.3 short names are disabled on this volume");
+      }
+      const tools = fakeTools(testFixture);
+      const lifecycle = new VideoEnhancementMediaLifecycle(tools.ffprobe, tools.ffmpeg);
+      const aliased = { ...testFixture.staged.source, path: shortPath };
+      await expect(lifecycle.verifySource(aliased)).resolves.toEqual(testFixture.staged.source);
+    },
+  );
+
+  it("refuses a source whose leaf is a symbolic link", async (context) => {
+    const testFixture = await fixture("alias-leaf-link");
+    const link = path.join(testFixture.directory, "linked-source.mp4");
+    try {
+      await fs.symlink(testFixture.sourcePath, link, "file");
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "EPERM") {
+        context.skip("this account cannot create symbolic links");
+      }
+      throw error;
+    }
+    const tools = fakeTools(testFixture);
+    const lifecycle = new VideoEnhancementMediaLifecycle(tools.ffprobe, tools.ffmpeg);
+    await expect(
+      lifecycle.verifySource({ ...testFixture.staged.source, path: link }),
+    ).rejects.toMatchObject({ code: "source_invalid", stage: "validate" });
+    expect(tools.probeArgs).toHaveLength(0);
   });
 
   it("validates, embeds strict provenance, preserves inputs, and atomically promotes", async () => {

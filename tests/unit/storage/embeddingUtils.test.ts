@@ -5,8 +5,9 @@ import {
   deserializeEmbedding,
   deserializeEmbeddingF32,
   sanitizeFtsQuery,
+  recallFtsQuery,
   serializeEmbedding,
-} from "../../../src/storage/embeddingUtils.js";
+} from "../../../core/storage/embeddingUtils.js";
 
 describe("embeddingUtils", () => {
   describe("cosineSimilarity", () => {
@@ -76,6 +77,20 @@ describe("embeddingUtils", () => {
       expect(f32).toBeInstanceOf(Float32Array);
       expect(f32.length).toBe(3);
       expect(f32[0]).toBeCloseTo(0.1, 5);
+    });
+  });
+
+  describe("recallFtsQuery (v2.17.0 DF-301)", () => {
+    it("ORs the meaningful words of a natural question and drops stopwords", () => {
+      expect(recallFtsQuery('What is the deploy target for this project? Answer in one short sentence, and say "not known" if you do not know.'))
+        .toBe('"deploy" OR "target" OR "project" OR "known"');
+    });
+
+    it("keeps plain words when every word is a stopword, and strips FTS syntax", () => {
+      expect(recallFtsQuery("what is this")).toBe('"what" OR "is" OR "this"');
+      expect(recallFtsQuery('foo* "bar" (baz) NEAR qux')).toBe('"foo" OR "bar" OR "baz" OR "qux"');
+      expect(recallFtsQuery("")).toBe("");
+      expect(recallFtsQuery('"*"')).toBe("");
     });
   });
 

@@ -41,7 +41,8 @@ INTERNAL_ERROR = -32603
 #: return in microseconds, and the caller uses them to ask whether the runtime
 #: is alive -- which is exactly the question that must stay answerable while a
 #: job is running (v2.4.4 Phase 5.1).
-CONTROL_METHODS = frozenset({"health", "version"})
+#: v2.17.0 T069: `job.cancel` is one too -- it must reach a running job.
+CONTROL_METHODS = frozenset({"health", "version", "job.cancel"})
 
 #: Cadence for the progress notifications emitted while a job runs. Diffusers
 #: gives no step callback on every pipeline here, so this is a liveness signal
@@ -89,6 +90,14 @@ def _handle_version(_params: JsonRpcParams) -> JsonRpcResult:
     }
 
 
+def _handle_cancel(params: JsonRpcParams) -> JsonRpcResult:
+    job_id = (params or {}).get("jobId")
+    if not isinstance(job_id, str) or not job_id:
+        return {"ok": False, "error": "invalid-job-id"}
+    _pipelines_base.request_cancel(job_id)
+    return {"ok": True, "jobId": job_id}
+
+
 def build_handlers() -> dict[str, HandlerFn]:
     """Compose the handler table.
 
@@ -100,6 +109,7 @@ def build_handlers() -> dict[str, HandlerFn]:
     handlers: dict[str, HandlerFn] = {
         "health": _handle_health,
         "version": _handle_version,
+        "job.cancel": _handle_cancel,
     }
     registry.register_pipeline_handlers(handlers)
     return handlers

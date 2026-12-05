@@ -1,0 +1,396 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-05T05:27:45.956Z",
+  "task": "T011",
+  "originalTaskId": "T013",
+  "requirements": [
+    "DF-161"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "owner": "T011",
+      "state": "construction-complete",
+      "summary": "Owned incremental Coding events, per-request sidecar/Tauri channels, durable interrupted-turn metadata, source UI cancellation and terminal descendant shutdown."
+    },
+    "qualification": {
+      "owners": [
+        "T118"
+      ],
+      "state": "OPEN",
+      "finalByteOwners": [
+        "T131"
+      ],
+      "note": "Local construction/control proof only. No installed build or live-model/native-screen qualification is claimed. Canonical DF-161 requirement and predicate states remain OPEN."
+    }
+  },
+  "source": {
+    "branch": "codex/v217-local-agent-completion",
+    "baseHead": "a3c45025af113602835bb8e33a53645617f9d5e3",
+    "files": {
+      "modules/coding/runtime/HeadlessAgentSession.ts": "a07f52e544ea2b5ca264b72d45f664bbc8e7adf48f758224cdba88c35feba104",
+      "modules/coding/runtime/headlessTools.ts": "a3ef8541d0bf03312f875e69fa4f54e419873bcbef1ab2d108388d08bc102a6c",
+      "modules/coding/sandbox/spawnSandboxed.ts": "71a3db17f0165661e90d6fcbd98a99f82c047b5f2b7eb7e47e5efd0b7c74a734",
+      "modules/coding/sandbox/types.ts": "3b48b45fc9d24540f76a0d839ae73060ea7376ebfe8581935700daa5034ba04b",
+      "modules/coding/sandbox/index.ts": "9af0cde53aefab4a319f6b73997b13c185e7d61d6b90b6cc711a71f524627577",
+      "modules/coding/sandbox/backends/unconfined.ts": "e4e87771baeb443872a9e272890cdc2eeb2582045fa0c8074284e8defe3b8e08",
+      "modules/coding/sandbox/backends/windowsJob.ts": "7e0727b63ae2ba1595913adc6ed2ab82c29df6118c4beb1838f9b25da774a90d",
+      "modules/coding/sandbox/backends/linuxLandlock.ts": "016287eb22b536941f91135a34d74ad9202be7b625bff9208143fdaa64ae7eaa",
+      "modules/coding/sandbox/backends/macosSeatbelt.ts": "d6ca070ba2e5f54df6eae1d35d7b31ddfe2131ea61c27c2be6e194b2ed8c9971",
+      "desktop/sidecar/src/coding/headlessAgentRunner.ts": "31d5be131f7f7ec48976668a9bb5ef31d39a066958de3cc02a9674fec137e293",
+      "desktop/sidecar/src/coding/sessionManager.ts": "7924e53e6c679478965e0ec82069cba8c1f3657357a273883fc94d53d5680995",
+      "desktop/sidecar/src/coding/sessionStore.ts": "b5460cff9a6c918b564d97f21fc778ee069ea15a3cd53121557072961d38f36a",
+      "desktop/sidecar/src/protocol.ts": "3b5f4d57981fc76f7cc3213617c0e57e4ea6cf93152ad75149a5bfbb72aac2a4",
+      "desktop/sidecar/src/handlers.ts": "d477fe619d5437b6d259dc2b3c097b16e8ee9ac27be5d9fe737cdb40113776df",
+      "desktop/sidecar/src/main.ts": "c4de9c7f3a6c6c93cb2255be3cb9777b700a51424eecab1091f7ae577b5e2ed1",
+      "desktop/src/lib/ipc.ts": "5a4011cfbd53733a76c5ddb25dfe3fc1fab6cd0ec9b21b45c9d9f6e803c20311",
+      "desktop/src/modules/coding/CodingPage.tsx": "fc54f7442112216c38d8b1ac9f946409e6f6d894fe0780e3db4569057836858e",
+      "desktop/src-tauri/src/lib.rs": "0767a5e526aa7b2fbc0d8091ce065ce8b640f8757eb3fd2702ce3acd5715cabe",
+      "desktop/src-tauri/src/sidecar.rs": "3f43ba1a39df838db4e38fcf5df72725f76e945a08a8a8bb9f880e6e3843eacc",
+      "tests/integration/security/coding-terminal-cancel.test.ts": "9de57f6ef5da063d37d36292e6534672e5aab4bd717dbe17a68c46863a94e5a3",
+      "desktop/tests/coding-stream-ownership.test.ts": "75a4f095bf5dbde558b44c32c0aa1a008f72004cc852a7e7d7173a69481c6062",
+      "desktop/tests/CodingPage.test.tsx": "a985afc57af16ba412d161ce20c379db5cbac3719ac05786dc440a324eeb1cd8",
+      "desktop/tests/coding-sessionManager.test.ts": "8d31e8fc12fe93cda7f51ce035b99f0f69027baa34cf2b688fbe05fceea2b65a",
+      "docs/reference/coding-session-streams.md": "ec39f70fbe67cf46d0d6dc9747ebde33219fdb85b3758c9010aa8c829024d3ab"
+    },
+    "compiledSidecar": {
+      "file": "desktop/sidecar/dist/main.js",
+      "sha256": "edf5db0ca8ddac759661b8713d2bc258f018f5701eb32a31976101521297f7c5"
+    }
+  },
+  "implementation": [
+    "AgentRunner emits mapped events immediately through an optional sink and keeps its final array for existing callers. Tool call IDs include the manager run ID.",
+    "The manager owns stable run/turn IDs, consecutive version-1 envelopes, tool header/argument/result order and one terminal state. Invalid, repeated, orphan or oversized events terminate the run. Limits are 10,000 events, 256 KiB per serialized event and 4 MiB aggregate.",
+    "Cancellation finalizes and saves captured text even if a provider does not finish. Late callbacks and duplicate final arrays cannot append a second turn. Delete/archive cancel before disposition; restore refuses active runs; disconnect also invalidates queued turns.",
+    "Persisted optional fields are turnId, runId, status and finishReason. Cancel and iteration-limit exits are interrupted; unfinished running markers hydrate as disconnected interruptions. This is not a claim of per-delta crash durability.",
+    "Per-request coding.session.event notifications cross stdout before the final response. Rust routes only to outstanding request channels, drops late notifications, drains calls on EOF and requests scoped cancellation when a channel disconnects, a call is abandoned or an RPC times out.",
+    "The page creates a pending turn before inference, validates ownership/sequence, applies deltas and tool cards incrementally and stops pending/beam on terminal delivery before final RPC completion. Stop, new-session selection and unmount retire callbacks; final responses reconcile the streamed prefix without replaying it.",
+    "The signal reaches the real Ollama HTTP adapter, approvals, file guards and terminal launcher. The headless loop rechecks cancellation after the tool-header callback. The shared launcher terminates the owned Windows process tree or POSIX process group without changing sandbox enablement/defaults."
+  ],
+  "predicateControls": [
+    {
+      "address": "DF-161#predicate-1",
+      "implementationOwner": "T011",
+      "qualificationOwner": "T118",
+      "finalByteOwner": "T131",
+      "state": "local-controls-observed; qualification OPEN"
+    },
+    {
+      "address": "DF-161#predicate-2",
+      "implementationOwner": "T011",
+      "qualificationOwner": "T118",
+      "finalByteOwner": "T131",
+      "state": "local-controls-observed; qualification OPEN"
+    },
+    {
+      "address": "DF-161#predicate-3",
+      "implementationOwner": "T011",
+      "qualificationOwner": "T118",
+      "finalByteOwner": "T131",
+      "state": "local-controls-observed; qualification OPEN"
+    },
+    {
+      "address": "DF-161#predicate-4",
+      "implementationOwner": "T011",
+      "qualificationOwner": "T118",
+      "finalByteOwner": "T131",
+      "state": "local-controls-observed; qualification OPEN"
+    }
+  ],
+  "tests": {
+    "rootFocused": {
+      "report": "C:/Users/bdour/AppData/Local/Temp/v217-t011-root-focused.json",
+      "sha256": "1994707d4b7ae8920b1038403906f43e9edbc898c36595f3470aebe6423fb9cc",
+      "files": 14,
+      "passed": 111,
+      "failed": 0,
+      "skipped": 0
+    },
+    "desktopFocused": {
+      "report": "C:/Users/bdour/AppData/Local/Temp/v217-t011-desktop-exit.json",
+      "sha256": "7493d84a0ed948ca7f6bffa4615fd4d51c1c5eae684d29870bc190b5db2e012e",
+      "files": 11,
+      "passed": 183,
+      "failed": 0,
+      "skipped": 0
+    },
+    "rust": {
+      "command": "cargo test --lib --quiet",
+      "log": "C:/Users/bdour/AppData/Local/Temp/v217-t011-rust-final.log",
+      "sha256": "79df7e292dd1ca3d8d4b966442c12cc11c3b76d9870e00df1daa5c743abd5bd4",
+      "passed": 27,
+      "failed": 0
+    },
+    "rootTypecheck": {
+      "command": "npx tsc -b",
+      "exit": 0,
+      "log": "C:/Users/bdour/AppData/Local/Temp/v217-t011-root-types-current.log"
+    },
+    "desktopTypecheck": {
+      "command": "npx tsc --noEmit",
+      "exit": 0,
+      "log": "C:/Users/bdour/AppData/Local/Temp/v217-t011-desktop-types-exit.log"
+    },
+    "sourceLint": {
+      "rootExit": 0,
+      "desktopExit": 0,
+      "rootLog": "C:/Users/bdour/AppData/Local/Temp/v217-t011-root-lint.log",
+      "desktopLog": "C:/Users/bdour/AppData/Local/Temp/v217-t011-desktop-lint-exit.log"
+    },
+    "builds": {
+      "sidecarExit": 0,
+      "webExit": 0
+    },
+    "diffCheckExit": 0,
+    "fullSweeps": "Not rerun for T011. The T009 whole-root and desktop receipts remain historical; T013 owns the next phase sweep."
+  },
+  "boundaries": {
+    "compiledRpc": {
+      "recordedAt": "2026-11-05T05:25:58.294Z",
+      "boundary": "Compiled production sidecar stdin/stdout RPC, Ollama HTTP adapter, guarded writes and disk session store against a controlled loopback provider; no model inference or installed-build claim",
+      "profile": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-coding-rpc-FRQhJA",
+      "childPid": 29744,
+      "sourceHashes": {
+        "desktop/sidecar/src/main.ts": "c4de9c7f3a6c6c93cb2255be3cb9777b700a51424eecab1091f7ae577b5e2ed1",
+        "desktop/sidecar/src/handlers.ts": "d477fe619d5437b6d259dc2b3c097b16e8ee9ac27be5d9fe737cdb40113776df",
+        "desktop/sidecar/src/protocol.ts": "3b5f4d57981fc76f7cc3213617c0e57e4ea6cf93152ad75149a5bfbb72aac2a4",
+        "desktop/sidecar/src/coding/sessionManager.ts": "7924e53e6c679478965e0ec82069cba8c1f3657357a273883fc94d53d5680995",
+        "desktop/sidecar/src/coding/headlessAgentRunner.ts": "31d5be131f7f7ec48976668a9bb5ef31d39a066958de3cc02a9674fec137e293",
+        "modules/coding/runtime/HeadlessAgentSession.ts": "a07f52e544ea2b5ca264b72d45f664bbc8e7adf48f758224cdba88c35feba104"
+      },
+      "observations": {
+        "deltasBeforeFinalResponse": true,
+        "frameCount": 10,
+        "orderedSequence": true,
+        "terminalCount": 1,
+        "firstWriteApprovedAndObserved": true,
+        "secondWritePrevented": true,
+        "lateApprovalRejected": true,
+        "persistedTurns": 1,
+        "persistedStatus": "interrupted",
+        "providerCalls": 2
+      },
+      "frames": [
+        {
+          "version": 1,
+          "sessionId": "38921e52-c84e-4cb4-9e00-08227fdb22c4",
+          "turnId": "e8a8da5d-40ac-4710-aa06-b31d6a62cf68",
+          "runId": "512f051f-32ec-48d2-aa01-700606fcdfa3",
+          "sequence": 0,
+          "event": {
+            "kind": "requestBudget",
+            "budget": {
+              "version": 1,
+              "contextWindowTokens": 8192,
+              "contextSource": "configured",
+              "estimatedInputTokens": 2919,
+              "reservedOutputTokens": 1024,
+              "framingReserveTokens": 200,
+              "totalReservedTokens": 4143,
+              "serializedRequestBytes": 11676,
+              "serializedMessagesBytes": 7149,
+              "serializedNativeToolsBytes": 4424,
+              "requestSha256": "f374708df858a565d58ead80f2acdc1907f3533362bb654638305d8aba38afdc",
+              "inputIdentities": {
+                "policySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "skillSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "memorySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "historySha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "toolContractsSha256": "0db167780aa7fc4c0999d7568c66ebf31c01e9242427430489eccca31c365f21"
+              },
+              "accuracy": "estimated",
+              "fits": true
+            }
+          }
+        },
+        {
+          "version": 1,
+          "sessionId": "38921e52-c84e-4cb4-9e00-08227fdb22c4",
+          "turnId": "e8a8da5d-40ac-4710-aa06-b31d6a62cf68",
+          "runId": "512f051f-32ec-48d2-aa01-700606fcdfa3",
+          "sequence": 1,
+          "event": {
+            "kind": "token",
+            "text": "RPC delta 1. "
+          }
+        },
+        {
+          "version": 1,
+          "sessionId": "38921e52-c84e-4cb4-9e00-08227fdb22c4",
+          "turnId": "e8a8da5d-40ac-4710-aa06-b31d6a62cf68",
+          "runId": "512f051f-32ec-48d2-aa01-700606fcdfa3",
+          "sequence": 2,
+          "event": {
+            "kind": "toolCallHeader",
+            "callId": "512f051f-32ec-48d2-aa01-700606fcdfa3:tc-1",
+            "name": "write_file"
+          }
+        },
+        {
+          "version": 1,
+          "sessionId": "38921e52-c84e-4cb4-9e00-08227fdb22c4",
+          "turnId": "e8a8da5d-40ac-4710-aa06-b31d6a62cf68",
+          "runId": "512f051f-32ec-48d2-aa01-700606fcdfa3",
+          "sequence": 3,
+          "event": {
+            "kind": "toolCallArgDelta",
+            "callId": "512f051f-32ec-48d2-aa01-700606fcdfa3:tc-1",
+            "delta": "{\"path\":\"first.txt\",\"content\":\"approved first write\"}"
+          }
+        },
+        {
+          "version": 1,
+          "sessionId": "38921e52-c84e-4cb4-9e00-08227fdb22c4",
+          "turnId": "e8a8da5d-40ac-4710-aa06-b31d6a62cf68",
+          "runId": "512f051f-32ec-48d2-aa01-700606fcdfa3",
+          "sequence": 4,
+          "event": {
+            "kind": "toolCallComplete",
+            "callId": "512f051f-32ec-48d2-aa01-700606fcdfa3:tc-1",
+            "result": "wrote first.txt"
+          }
+        },
+        {
+          "version": 1,
+          "sessionId": "38921e52-c84e-4cb4-9e00-08227fdb22c4",
+          "turnId": "e8a8da5d-40ac-4710-aa06-b31d6a62cf68",
+          "runId": "512f051f-32ec-48d2-aa01-700606fcdfa3",
+          "sequence": 5,
+          "event": {
+            "kind": "requestBudget",
+            "budget": {
+              "version": 1,
+              "contextWindowTokens": 8192,
+              "contextSource": "configured",
+              "estimatedInputTokens": 3044,
+              "reservedOutputTokens": 1024,
+              "framingReserveTokens": 216,
+              "totalReservedTokens": 4284,
+              "serializedRequestBytes": 12176,
+              "serializedMessagesBytes": 7649,
+              "serializedNativeToolsBytes": 4424,
+              "requestSha256": "9f66e7a791da8607f73b15674478165ad80ba4b64070f0dc785f2dafc91054c3",
+              "inputIdentities": {
+                "policySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "skillSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "memorySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "historySha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "toolContractsSha256": "0db167780aa7fc4c0999d7568c66ebf31c01e9242427430489eccca31c365f21"
+              },
+              "accuracy": "estimated",
+              "fits": true
+            }
+          }
+        },
+        {
+          "version": 1,
+          "sessionId": "38921e52-c84e-4cb4-9e00-08227fdb22c4",
+          "turnId": "e8a8da5d-40ac-4710-aa06-b31d6a62cf68",
+          "runId": "512f051f-32ec-48d2-aa01-700606fcdfa3",
+          "sequence": 6,
+          "event": {
+            "kind": "token",
+            "text": "RPC delta 2. "
+          }
+        },
+        {
+          "version": 1,
+          "sessionId": "38921e52-c84e-4cb4-9e00-08227fdb22c4",
+          "turnId": "e8a8da5d-40ac-4710-aa06-b31d6a62cf68",
+          "runId": "512f051f-32ec-48d2-aa01-700606fcdfa3",
+          "sequence": 7,
+          "event": {
+            "kind": "toolCallHeader",
+            "callId": "512f051f-32ec-48d2-aa01-700606fcdfa3:tc-2",
+            "name": "write_file"
+          }
+        },
+        {
+          "version": 1,
+          "sessionId": "38921e52-c84e-4cb4-9e00-08227fdb22c4",
+          "turnId": "e8a8da5d-40ac-4710-aa06-b31d6a62cf68",
+          "runId": "512f051f-32ec-48d2-aa01-700606fcdfa3",
+          "sequence": 8,
+          "event": {
+            "kind": "toolCallArgDelta",
+            "callId": "512f051f-32ec-48d2-aa01-700606fcdfa3:tc-2",
+            "delta": "{\"path\":\"second.txt\",\"content\":\"approved first write\"}"
+          }
+        },
+        {
+          "version": 1,
+          "sessionId": "38921e52-c84e-4cb4-9e00-08227fdb22c4",
+          "turnId": "e8a8da5d-40ac-4710-aa06-b31d6a62cf68",
+          "runId": "512f051f-32ec-48d2-aa01-700606fcdfa3",
+          "sequence": 9,
+          "event": {
+            "kind": "done",
+            "finishReason": "aborted"
+          }
+        }
+      ]
+    },
+    "compiledTerminal": {
+      "recordedAt": "2026-11-05T05:19:55.585Z",
+      "boundary": "Compiled default guarded terminal executor and shared sandbox launcher; actual shell and Node child on Windows; no model inference",
+      "platform": "win32",
+      "node": "v24.13.0",
+      "workdir": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-terminal-proof-wHc53Y",
+      "owned": {
+        "pid": 33108,
+        "parent": 41320
+      },
+      "approvals": 1,
+      "observations": {
+        "delayedWritePrevented": true,
+        "childExited": true,
+        "sandboxEnabledByProbe": false
+      },
+      "sourceHashes": {
+        "modules/coding/sandbox/spawnSandboxed.ts": "71a3db17f0165661e90d6fcbd98a99f82c047b5f2b7eb7e47e5efd0b7c74a734",
+        "modules/coding/sandbox/types.ts": "3b48b45fc9d24540f76a0d839ae73060ea7376ebfe8581935700daa5034ba04b",
+        "modules/coding/sandbox/index.ts": "9af0cde53aefab4a319f6b73997b13c185e7d61d6b90b6cc711a71f524627577",
+        "modules/coding/sandbox/backends/unconfined.ts": "e4e87771baeb443872a9e272890cdc2eeb2582045fa0c8074284e8defe3b8e08",
+        "modules/coding/sandbox/backends/windowsJob.ts": "7e0727b63ae2ba1595913adc6ed2ab82c29df6118c4beb1838f9b25da774a90d",
+        "modules/coding/sandbox/backends/linuxLandlock.ts": "016287eb22b536941f91135a34d74ad9202be7b625bff9208143fdaa64ae7eaa",
+        "modules/coding/sandbox/backends/macosSeatbelt.ts": "d6ca070ba2e5f54df6eae1d35d7b31ddfe2131ea61c27c2be6e194b2ed8c9971",
+        "modules/coding/runtime/headlessTools.ts": "a3ef8541d0bf03312f875e69fa4f54e419873bcbef1ab2d108388d08bc102a6c"
+      }
+    },
+    "sourceUi": {
+      "report": "C:/Users/bdour/AppData/Local/Temp/v217-t011-desktop-exit.json",
+      "observed": "Rendered the actual CodingPage connected through its invoke seam to CodingSessionManager, production HeadlessAgentRunner and default guarded file tools, with a scripted provider and disposable file store. Approved first.txt through the dialog; stopped at second.txt; observed first file, absence of second file, two provider calls, stopped beam and one persisted interrupted turn after store reload.",
+      "limit": "This is a runnable source UI integration in jsdom, not an installed/native screen or live-model result."
+    }
+  },
+  "negativeControl": {
+    "report": "C:/Users/bdour/AppData/Local/Temp/v217-t011-terminal-red.json",
+    "sha256": "a734ac59a6edae2b8ae60040608e8ade1b2c021c9f6512f59dac0b68d1e61fdf",
+    "observed": "Before the launcher fix the real terminal child created late.txt after abort. The same regression test and the standalone compiled probe now observe no late write and an exited child."
+  },
+  "retainedFailures": [
+    "An early UI control found that the new pending row defaulted to chat-streaming; the row now explicitly uses coding-tool-use.",
+    "Tauri rejected Option<Channel<Value>> as a command argument. The dedicated ipc_stream command uses a required channel; ipc_call remains compatible.",
+    "An initial sidecar process selected Node 24 and failed with NODE_MODULE_VERSION 127 versus 137. The packaged sidecar binding targets the existing provisioned Node 22.11.0, which the successful compiled RPC probe explicitly used.",
+    "The initial restore control assumed an active session was restorable. The archived-only store contract is preserved, and active-run restore now refuses explicitly."
+  ],
+  "open": [
+    "T118 owns installed/native UI and live local-model qualification. Windows computer-use initialization returned: Computer Use native pipe is unavailable: failed to connect native pipe: The system cannot find the file specified. (os error 2). No native screenshot or screen action is claimed.",
+    "POSIX process-group cancellation is implemented but was not executed on this Windows host. No cross-platform qualification is claimed.",
+    "T012 separately owns the non-agentic Chat runner, session, page and voice lifecycle. Coding evidence does not close Chat predicates.",
+    "Broader durable transcript and abrupt-crash reconciliation remain with their designated later tasks. T131 owns final-byte reconciliation."
+  ],
+  "scope": {
+    "paidInferenceOrServices": 0,
+    "modelAdmissions": 0,
+    "userRuntimeSettingsChanged": false,
+    "globalHooksChanged": false,
+    "productionCredentialsChanged": false,
+    "installedBuildExercised": false,
+    "remotePublication": false,
+    "immutableApprovalsEdited": false,
+    "originalV216NoReleaseDispositionPreserved": true,
+    "devlogTouched": false,
+    "disposableData": "Probes use an owned temporary profile/workspace and the existing provisioned Node runtime; normal sidecar startup may create local app data only inside that profile."
+  }
+}

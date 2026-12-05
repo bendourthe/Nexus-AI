@@ -1,13 +1,13 @@
 import { describe, it, expect } from "vitest";
-import { classifyEditApply, noopEditMessage } from "../../../src/tools/handlers/editNoop.js";
-import { nearMissToken, takeNearMisses, escapeRegexLiteral } from "../../../src/tools/handlers/nearMiss.js";
+import { classifyEditApply, noopEditMessage } from "../../../modules/coding/tools/handlers/editNoop.js";
+import { nearMissToken, takeNearMisses, escapeRegexLiteral } from "../../../modules/coding/tools/handlers/nearMiss.js";
 import { originForTool, TOOL_RESULT_ORIGINS } from "../../../modules/coding/guardrails/toolResultOrigin.js";
-import { formatToolResult } from "../../../src/tools/Gemma4ToolFormat.js";
+import { formatToolResult } from "../../../modules/coding/tools/Gemma4ToolFormat.js";
 import {
   assembleToolPromptDocs,
   TOOL_PROMPT_TOKEN_BUDGET,
 } from "../../../modules/coding/chat/ToolPromptAssembler.js";
-import { TOOL_CATALOG } from "../../../src/tools/ToolCatalog.js";
+import { TOOL_CATALOG } from "../../../modules/coding/tools/ToolCatalog.js";
 import { PromptBuilder } from "../../../modules/coding/chat/PromptBuilder.js";
 import type { PromptContext } from "../../../modules/coding/chat/PromptBuilder.types.js";
 

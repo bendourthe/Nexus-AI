@@ -4,15 +4,17 @@ import type { PromptContext } from "../../modules/coding/chat/PromptBuilder.type
 import type { GemmaCodeSettings } from "../../modules/coding/config/settings.js";
 import type { HardwareTierConfig } from "../../modules/coding/config/HardwareTier.types.js";
 import type { OllamaToolDefinition } from "../../modules/coding/llm/types.js";
-import type { WorkingMemory } from "../storage/WorkingMemory.js";
-import type { UnifiedMemoryRetriever } from "../storage/UnifiedMemoryRetriever.js";
+import type { WorkingMemory } from "../../modules/coding/storage/WorkingMemory.js";
+import type { UnifiedMemoryRetriever } from "../../modules/coding/storage/UnifiedMemoryRetriever.js";
 import {
   TOOL_CATALOG,
   toDynamicMetadata,
   type DynamicToolMetadata,
-} from "../tools/ToolCatalog.js";
-import { computeToolActivation } from "../tools/ToolActivationRules.js";
-import type { ToolRegistry } from "../tools/ToolRegistry.js";
+} from "../../modules/coding/tools/ToolCatalog.js";
+import { computeToolActivation, formatToolCapNotice } from "../../modules/coding/tools/ToolActivationRules.js";
+import type { ToolName } from "../../modules/coding/tools/types.js";
+import { getLogger } from "../../modules/coding/utils/logger.js";
+import type { ToolRegistry } from "../../modules/coding/tools/ToolRegistry.js";
 import {
   applyHarnessOverlay,
   defaultHarnessSelector,
@@ -57,6 +59,15 @@ export interface ToolActivationContextDeps {
 export class ToolActivationContext {
   constructor(private readonly _deps: ToolActivationContextDeps) {}
 
+  /** v2.17.0 T051 (DF-241): per-tool reasons from the latest activation pass. */
+  private _reasons: ReadonlyMap<ToolName, string> = new Map();
+  private _lastTrimKey = "";
+
+  /** Why each currently disabled tool is off (cap trims, network, read-only...). */
+  getActivationReasons(): ReadonlyMap<ToolName, string> {
+    return this._reasons;
+  }
+
   buildPromptContext(memoryContext?: string): PromptContext {
     const deps = this._deps;
     const settings = deps.getSettings();
@@ -77,11 +88,9 @@ export class ToolActivationContext {
       tierName: tier?.name,
       tierVramMb: tier?.vramRange.max,
       tierModelName: tier?.recommendedModels[0]?.modelName,
-      // v1.4.0 Phase 8 (gap 3.5.P3.I): tell the agent when codegraph navigation
-      // was trimmed by the tool-count cap so it falls back to grep.
-      toolCapNotice: activation.trimmedCodegraph
-        ? "The `codegraph_*` navigation tools were trimmed this turn to stay within the tool-count budget. Use `grep_codebase` / `read_file` for symbol lookup and navigation until they return next turn."
-        : undefined,
+      // v2.17.0 T051 (DF-241): one line naming every tool the cap trimmed,
+      // with the grep fallback when codegraph navigation is among them.
+      toolCapNotice: activation.toolCapNotice,
       // v1.5.0 Phase 7 (HUB.P3.RULES): inject the workspace's Hub language rules
       // when the host wired a resolver (opt-in; undefined -> no section).
       languageRules: deps.getLanguageRules?.(),
@@ -107,28 +116,42 @@ export class ToolActivationContext {
   private _computeActivation(): {
     enabledMeta: DynamicToolMetadata[];
     trimmedCodegraph: boolean;
+    toolCapNotice: string | undefined;
   } {
     const deps = this._deps;
     const builtinTools = TOOL_CATALOG.map(toDynamicMetadata);
     const allTools = [...builtinTools, ...deps.getMcpTools()];
 
     const registry = deps.getRegistry();
-    if (!registry) return { enabledMeta: builtinTools, trimmedCodegraph: false };
+    if (!registry) return { enabledMeta: builtinTools, trimmedCodegraph: false, toolCapNotice: undefined };
 
-    const { disabledTools, trimmedCodegraph } = computeToolActivation(allTools, {
+    const activation = computeToolActivation(allTools, {
       ollamaReachable: deps.getOllamaReachable(),
       networkAvailable: true,
       readOnlySession: false,
       totalToolCount: allTools.length,
     });
 
+    const { disabledTools, trimmedCodegraph } = activation;
     for (const tool of allTools) {
       registry.setEnabled(tool.name, !disabledTools.has(tool.name));
+    }
+    this._reasons = activation.reasons;
+    const trimKey = activation.trimmedTools.join(",");
+    if (trimKey !== this._lastTrimKey) {
+      this._lastTrimKey = trimKey;
+      if (trimKey) {
+        getLogger().info(
+          `[ToolActivation] tool cap trimmed ${activation.trimmedTools.length} tool(s): ` +
+            activation.trimmedTools.map((name) => `${name} (${activation.reasons.get(name) ?? "cap"})`).join(", "),
+        );
+      }
     }
 
     return {
       enabledMeta: registry.getEnabledToolMetadata(allTools),
       trimmedCodegraph,
+      toolCapNotice: formatToolCapNotice(activation),
     };
   }
 

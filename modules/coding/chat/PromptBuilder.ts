@@ -1,12 +1,12 @@
 import type { PromptContext, PromptSection } from "./PromptBuilder.types.js";
 import type { SubAgentConfig } from "../agents/types.js";
-import type { DynamicToolMetadata, ToolMetadata } from "../../../src/tools/ToolCatalog.js";
+import type { DynamicToolMetadata, ToolMetadata } from "../tools/ToolCatalog.js";
 import { getSubAgentInstructions } from "../agents/SubAgentPrompts.js";
-import { serializeToolDefinitions } from "../../../src/tools/Gemma4ToolFormat.js";
+import { serializeToolDefinitions } from "../tools/Gemma4ToolFormat.js";
 import { calculateBudget, countTokens } from "../config/PromptBudget.js";
-import type { MemoryFiles, MemoryFilesContents } from "../../../src/storage/MemoryFiles.js";
-import { readGemmaContextFiles } from "../../../src/storage/MemoryFiles.js";
-import { readWithSnapshot, type MemorySnapshot } from "../../../src/storage/MemorySnapshot.js";
+import type { MemoryFiles, MemoryFilesContents } from "../storage/MemoryFiles.js";
+import { readGemmaContextFiles } from "../storage/MemoryFiles.js";
+import { readWithSnapshot, type MemorySnapshot } from "../storage/MemorySnapshot.js";
 import { getLogger } from "../utils/logger.js";
 import { PLAN_MODE_SYSTEM_ADDENDUM, PLAN_MODE_CAPABILITIES_REMINDER } from "./PlanMode.js";
 import { assembleToolPromptDocs } from "./ToolPromptAssembler.js";
@@ -28,21 +28,30 @@ function estimateTokens(text: string): number {
  * prompt styles. Hand-tuned for byte-identical output vs. the pre-refactor
  * implementation; do not edit casually -- snapshot tests assert the wording.
  */
+/**
+ * v2.17.0 T138 (DF-291): the agent is always "Nexus", whichever local model
+ * runs it. It introduced itself as "Gemma Code" (the pre-v1.0 product name).
+ */
+export const NEXUS_IDENTITY =
+  "You are Nexus, a local agentic coding assistant running entirely offline on this machine. " +
+  "Your name is always Nexus, whichever model powers you: never call yourself Gemma Code, " +
+  "Nexus Code, or by the model's name. ";
+
 const IDENTITY_LINE_BY_STYLE: Record<"beginner" | "detailed" | "concise", string> = {
   beginner:
-    "You are Gemma Code, a local agentic coding assistant running entirely offline via Ollama. " +
+    NEXUS_IDENTITY +
     "You help developers understand, write, edit, and debug code across multiple files. " +
     "Explain your reasoning in detail, define technical terms when first used, and walk through " +
     "solutions step-by-step. Prefer clear, correct solutions over clever ones. " +
     "Never fabricate file contents or API responses -- always acknowledge uncertainty.",
   detailed:
-    "You are Gemma Code, a local agentic coding assistant running entirely offline via Ollama. " +
+    NEXUS_IDENTITY +
     "You help developers understand, write, edit, and debug code across multiple files. " +
     "Reason step-by-step, explain your thinking thoroughly, and prefer clear, correct solutions over clever ones. " +
     "When making changes, explain the rationale and any trade-offs considered. " +
     "Never fabricate file contents or API responses -- always acknowledge uncertainty.",
   concise:
-    "You are Gemma Code, a local agentic coding assistant running entirely offline via Ollama. " +
+    NEXUS_IDENTITY +
     "You help developers understand, write, edit, and debug code across multiple files. " +
     "Reason step-by-step, explain your thinking, and prefer clear, correct solutions over clever ones. " +
     "Never fabricate file contents or API responses -- always acknowledge uncertainty.",

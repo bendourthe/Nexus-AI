@@ -1,0 +1,294 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-03T02:26:26.250Z",
+  "task": "T004",
+  "supportTier": "internal-compatible",
+  "localConstruction": "PASS for the actual default desktop approval composition, strict IPC bindings and exercised local failure/race controls.",
+  "source": {
+    "branch": "codex/v217-local-agent-completion",
+    "baseHead": "a3c45025af113602835bb8e33a53645617f9d5e3",
+    "files": {
+      "modules/coding/runtime/headlessGuards.ts": "c203dd3db31a86d8ff5fb84c5e3cd5e1be1c160453e61e0be379d2136534a042",
+      "modules/coding/runtime/HeadlessAgentSession.ts": "b839aa22d81e00dd97c295ca84a1811c75288e0b5a4fd1bf31c26a2a9deee303",
+      "desktop/sidecar/src/coding/headlessAgentRunner.ts": "c5e2c1dc5ebb802347eedd07b63c5dfc66b0d52100f2d08895a9844efc98929f",
+      "desktop/sidecar/src/coding/sidecarHeadlessTools.ts": "107e61dd0f9c9880170863ef0871447ecdefaf12efdb5938e3fd30ee1e0f1cfa",
+      "desktop/sidecar/src/coding/sessionManager.ts": "551b32146d3c5c9a76e4c35d694095ae7265817a50052fe1e715465a873696dd",
+      "desktop/sidecar/src/handlers.ts": "6f022b81a61226ce848659eb1c1e11c560a77f57ace47950c844391ee6aa6f17",
+      "desktop/sidecar/src/main.ts": "d45c8d20c64e7a7266da4a73024daa2b990138b5017b31627ac2d30d3d52c5b3",
+      "desktop/sidecar/src/protocol.ts": "8225b8803cc279bc5eee290dbca7dc361b037acbaaaed6d308d618500aec55bb",
+      "desktop/src/modules/coding/CodingPage.tsx": "aceca63ace61a16813481cd89ddf77ca843417a6e2f6fec9e33ffc16fe6f0e95"
+    }
+  },
+  "implementation": [
+    "Missing approval capability refuses CONFIRM/DANGEROUS actions; safe declared reads remain usable and the existing explicit unattended exception is preserved.",
+    "Shared classification and argument/policy bindings are checked again after strict boolean host approval. Secret-path opt-in still needs explicit approval.",
+    "Each manager run has a unique identity, cancellation signal and separate approval callback; default tools/session are constructed per run.",
+    "Approval requests bind session, run, unique request ID and SHA-256 of exact serialized arguments; consumed requests cannot replay.",
+    "Strict IPC list/decision schemas and actual dispatcher methods expose the capability to the default Coding page.",
+    "The actual page shows arguments as text, Approve once, Reject and Stop run. Missing/invalid approval transport stops rather than granting access.",
+    "Cancel, deletion/archive, run completion and sidecar shutdown invalidate pending grants; unanswered requests expire within 60 seconds.",
+    "Refused tool results expose their reason and recovery on the existing event surface."
+  ],
+  "tests": {
+    "passed": 203,
+    "failed": 0,
+    "files": 10,
+    "desktop": {
+      "passed": 138,
+      "files": 6,
+      "receipt": "approval-desktop-final-5.json"
+    },
+    "runtime": {
+      "passed": 65,
+      "files": 4,
+      "receipt": "approval-runtime-consumers-green-6.json"
+    },
+    "redControls": [
+      "approval-guard-red.json",
+      "approval-session-red.json",
+      "approval-ui-red.json",
+      "approval-ui-stop-red.json"
+    ],
+    "legacyCorrection": "Existing behavior tests now explicitly approve their own disposable parser/write/terminal actions. Missing-host refusal remains separately exercised; no gate was relaxed to keep fixtures passing.",
+    "actualDispatch": "Malformed IDs, non-boolean decisions and extra arguments reject; mismatched hashes do not grant; exact decisions consume once and replay rejects.",
+    "races": "Pending cancellation, cancellation immediately after approval resolution, disconnect, host callback failure, argument mutation and timeout have refusal controls."
+  },
+  "processSmoke": {
+    "freshFinalBuild": true,
+    "bundleSha256": "18bd3945cc38fa1b9eea901f296be5b18a65170d11e3f81c3310a0ba9172304f",
+    "nodeVersions": [
+      "22.11.0",
+      "24.13.0"
+    ],
+    "receipts": [
+      "approval-final-process-node22.json",
+      "approval-final-process-node24.json"
+    ],
+    "observed": "Both real processes use the actual manager/default runner/default file tool. Approved writes occur once; reject/cancel/disconnect leave files absent; replay refuses.",
+    "inference": "Scripted vendor-neutral fixture port only; no real model or quality claim."
+  },
+  "browser": {
+    "receipt": "approval-browser-final-proof.json",
+    "observed": "Actual React Coding page to actual manager/default guarded file tool over a disposable local HTTP transport: approve produced browser-action-1.txt, reject left action2 absent, Stop run left action3 absent. Only the single approved file exists.",
+    "nativeTransport": "NOT PROVEN here: fixture transport and null native-health development seam are explicit; installed Tauri/VSIX acceptance stays T118.",
+    "harnessCorrections": "Private top-level await, Vite alias/middleware, health shape and ownership-snapshot issues were corrected without product workaround or model/default changes. Prior fixture versions retained.",
+    "residual": "Raw tool-call codec text is still visible in the transcript. Keep this observed presentation issue for T011 streaming/rendering; no whole Coding pillar completion is claimed.",
+    "temporaryServers": "Two failed exact owned server process trees were verified before stopping. Final fixture accepted its own shutdown endpoint after the browser tab closed; final process absence is checked separately."
+  },
+  "checks": {
+    "sourceLint": 0,
+    "desktopLint": 0,
+    "desktopTypecheck": 0,
+    "gitDiffCheck": 0,
+    "receipts": [
+      "approval-root-lint-final-5.json",
+      "approval-desktop-lint-green-6.json",
+      "approval-types-green-6.json"
+    ],
+    "rootUnitTestLint": "Root linter ignores unit-test paths by declared configuration; production source lint passes. Tests execute under Vitest. No ignore/warning policy was changed.",
+    "coverage": "No comprehensive collection in this non-final phase; unchanged thresholds remain for final T130."
+  },
+  "qualification": {
+    "requirement": "BG-11",
+    "state": "OPEN",
+    "implementationOwner": "T004",
+    "qualificationOwner": "T118",
+    "finalByteOwner": "T131",
+    "installedV217Observed": false
+  },
+  "authority": {
+    "origin": "approved-plan",
+    "classes": [
+      "ci-security-change",
+      "ask-first:permissions"
+    ],
+    "receipts": [
+      "approval-ci-security-change-authority.txt",
+      "approval-ask-first-permissions-authority.txt",
+      "approval-result-event-ci-security-change-authority.txt",
+      "approval-result-event-ask-first-permissions-authority.txt"
+    ],
+    "countersConsumed": false
+  },
+  "limits": [
+    "No full suite, full-codebase review, GPU inference, installed v217 acceptance, release or remote CI is claimed.",
+    "The golden driver default also now refuses unapproved mutations. Its existing explicit tools injection is used by disposable test fixtures; later evaluation composition must supply approved tools rather than restore implicit grants.",
+    "Task construction remains uncommitted until phase2 T013 stabilization. Native task credit requires that phase commit.",
+    "All workspaces and user Devlog edits remain preserved; no baseline accept or global configuration change."
+  ],
+  "rawReceiptRoot": ".nexus-hub/work/v216-release-source/v217-phase2/",
+  "rawEvidence": {
+    "approval-ask-first-permissions-authority.txt": {
+      "sha256": "573e63763f9cdbdd1651d303e42b5d4713659044426ebf652a755b1c9c481bc8",
+      "bytes": 967
+    },
+    "approval-browser-approved-rejected.json": {
+      "sha256": "559e7f15a6a3b1a91bb183535d7aabddcd1f2b2d1154691b9ed4eb18409aca48",
+      "bytes": 887
+    },
+    "approval-browser-approved.json": {
+      "sha256": "a9e2e4a5ad1f88b7e99598edd9b8d0eeb4b96043a688296be19b96ad03a8b39b",
+      "bytes": 250
+    },
+    "approval-browser-before-decision.json": {
+      "sha256": "23c812d9de4f75ebc996d3dcf9b503bd5dcfc28bcbcd792ffc93b17ade99db7b",
+      "bytes": 33
+    },
+    "approval-browser-final-proof.json": {
+      "sha256": "5449614001f6eca6b76baa5e5c668ad74faa0ad6f1ef1df3181cf73160955a8a",
+      "bytes": 916
+    },
+    "approval-browser-initial-failure.json": {
+      "sha256": "c5dd4c9ea62e47cdf2755e5efbc4dc9925ee07d4506498ea1df5c45b0b98c486",
+      "bytes": 196
+    },
+    "approval-browser-middleware-correction.json": {
+      "sha256": "ef17d550b7b5b5f9c21b4b5cda6daa4ec6730c99732df7bd717639fb35ff94cf",
+      "bytes": 276
+    },
+    "approval-browser-parent.json": {
+      "sha256": "947c8f48bbe5ffde416921430cb0fb1db56cb0b264bc21a917089960e9c070a7",
+      "bytes": 160
+    },
+    "approval-browser-server-info.json": {
+      "sha256": "9c28eb4c71a300b413305b062c4f36f9ee6630df11a209927702facb0516e777",
+      "bytes": 395
+    },
+    "approval-browser-server-v2-info.json": {
+      "sha256": "c8168c8545e1df0497583970777e2fcb154a5ddb3fc6be83ca0d0df1f396733d",
+      "bytes": 395
+    },
+    "approval-browser-server-v3-info.json": {
+      "sha256": "56f2a9783c7e4bc3480d53b6db1246b2bcca75d0486e73c6227dda0851ed90a5",
+      "bytes": 395
+    },
+    "approval-ci-security-change-authority.txt": {
+      "sha256": "b04385134dfef13c0602ef748686b223b0419b55aa4fa2e3638dfd61f2098d57",
+      "bytes": 964
+    },
+    "approval-desktop-final-5.json": {
+      "sha256": "710750d36633ad1a607393311613ba27656d3dbd97cffd9a202388f7d28efa16",
+      "bytes": 49852
+    },
+    "approval-desktop-focused-3.json": {
+      "sha256": "bb772d4cf5fbd7d936b020c6a103046c8fd67abcff0443c18ef96a99d204b1ee",
+      "bytes": 34361
+    },
+    "approval-desktop-focused-4.json": {
+      "sha256": "6da5b9851a8f8ff6ccb0062918f69d0a0364858ce7b8c3294e406bb307006f27",
+      "bytes": 33918
+    },
+    "approval-desktop-lint-4.json": {
+      "sha256": "9618e1346feb97e7c392778adc35964784e45f9665ec3ef47307a0cce311cd76",
+      "bytes": 73
+    },
+    "approval-desktop-lint-green-6.json": {
+      "sha256": "7e96564ee4380713ae9cf151386852e32ac512694c010686b6c5293c22834e5e",
+      "bytes": 79
+    },
+    "approval-final-process-node22.json": {
+      "sha256": "b5ed55ba7a2597359d01e8d99c32b2c2ee6284788bd11768f3838dfbe3e28fb8",
+      "bytes": 890
+    },
+    "approval-final-process-node24.json": {
+      "sha256": "acd733c0ea9682fae80fa96a44d57ad14dd917e24ed37f61ec28d0d0e15cddbc",
+      "bytes": 890
+    },
+    "approval-guard-green.json": {
+      "sha256": "0695b7f18159dc9a63087cb7f965ee4e22b642f2b629f4e23760c67001e19040",
+      "bytes": 9033
+    },
+    "approval-guard-red.json": {
+      "sha256": "1082780adbbd2250f5b55cf199b3c3b5fb49bd1b53e808bb87ae0f7220f341a5",
+      "bytes": 13038
+    },
+    "approval-lint-1.json": {
+      "sha256": "e1f8e973253499af7a280de5206c38249acecea79fd1676e2583adf5d270ed31",
+      "bytes": 65
+    },
+    "approval-process-node22.json": {
+      "sha256": "b5ed55ba7a2597359d01e8d99c32b2c2ee6284788bd11768f3838dfbe3e28fb8",
+      "bytes": 890
+    },
+    "approval-process-node24.json": {
+      "sha256": "acd733c0ea9682fae80fa96a44d57ad14dd917e24ed37f61ec28d0d0e15cddbc",
+      "bytes": 890
+    },
+    "approval-result-event-ask-first-permissions-authority.txt": {
+      "sha256": "8e4d7ae02e7b6f3b27c9ff52130705a1516eb92c5fe98b89e57b423366073e3a",
+      "bytes": 672
+    },
+    "approval-result-event-ci-security-change-authority.txt": {
+      "sha256": "9d58949a9a717da4adbcfcfce13cf98a6b2d940d9dc0ac0ea4dc0008440938da",
+      "bytes": 669
+    },
+    "approval-root-focused-3.json": {
+      "sha256": "2d7c675c9ef418066739cf2059003678b103ec4f7a2565169729440dbaae20c8",
+      "bytes": 20465
+    },
+    "approval-root-focused-4.json": {
+      "sha256": "6e5fd7879688b032804919f58121ebe107ef8dbf0744a1853fcf0bbca30c012d",
+      "bytes": 16514
+    },
+    "approval-root-lint-4.json": {
+      "sha256": "7c9daade9ab5859c082ccb0d5f1dfe08e8b5186b422c1258dc9a3739a2652d1f",
+      "bytes": 955
+    },
+    "approval-root-lint-final-5.json": {
+      "sha256": "2d7cbf83db1d01831894401ec4785a826c5e94422129bede7b77b2408d4e0600",
+      "bytes": 76
+    },
+    "approval-runtime-consumers-5.json": {
+      "sha256": "89a9ec4df8542eb0a49c47bf31af296ff150a3c46ed7b61cea4a1afda7c9c495",
+      "bytes": 24675
+    },
+    "approval-runtime-consumers-green-6.json": {
+      "sha256": "f5533002e32bce6d699989898c10023b82600d5b17e7019b43332b2cbd6f93d0",
+      "bytes": 23146
+    },
+    "approval-session-red.json": {
+      "sha256": "9233dcc0e36be9f33afcbc67d3a2e9f40f14d1218bc36126e0ac74f03ca73789",
+      "bytes": 10539
+    },
+    "approval-session-tests-1.json": {
+      "sha256": "a8e0162cb34c85f1477dce37af6ceef52aa0e39eb8b2e89afc4ed36b2cdf8c24",
+      "bytes": 8437
+    },
+    "approval-smoke-build-initial.json": {
+      "sha256": "86bcb1ed3625f8c2b0d4c2390c55153eca4a2e69c8ef9133321fc1cc7c643c2b",
+      "bytes": 155
+    },
+    "approval-typecheck-1.json": {
+      "sha256": "e6ae8fd35d3d20f4841377f306077ccd217e44822321b6cd5de8675e0c37adb3",
+      "bytes": 848
+    },
+    "approval-typecheck-2-2.json": {
+      "sha256": "b3dc0be2781076c7f1033275fafae65fe69c53bef1e2805363cff08391b5b3f1",
+      "bytes": 72
+    },
+    "approval-typecheck-3.json": {
+      "sha256": "d7c581a945a9bb80f73cbbc007a96e1eedccc1cae68fdb34153d12b34db72815",
+      "bytes": 70
+    },
+    "approval-types-final-5.json": {
+      "sha256": "f190e2b6a9319fcc3646fcb883bdc97f7452bcfeae3d2b2a490d82b2f9bc779b",
+      "bytes": 620
+    },
+    "approval-types-green-6.json": {
+      "sha256": "8912e0495f7f297aaec62371093956d1653a05201d315fe9dbfdfa560b4e88a1",
+      "bytes": 72
+    },
+    "approval-ui-red.json": {
+      "sha256": "eddf2bedf62fe6c24664a9717e2d870305f892333eba13ce673f1d2decb9c826",
+      "bytes": 34535
+    },
+    "approval-ui-stop-red.json": {
+      "sha256": "b7930d4c57ac157ab49e2298f68428ab8db5882774c7d03717ab60bfb1cef679",
+      "bytes": 51766
+    },
+    "approval-ui-tests-2.json": {
+      "sha256": "6c842ee6d5033722c3a9197c7bae73c8be38f7bde893212425b7e32067342603",
+      "bytes": 12230
+    }
+  }
+}

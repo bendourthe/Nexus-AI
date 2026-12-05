@@ -47,6 +47,11 @@ export interface SplatGenerateRunResult {
   readonly workflow: Record<string, unknown>;
 }
 
+/** Raw bytes (the stub writer) or bytes with the backend that produced them. */
+export type SplatBackendOutput =
+  | Uint8Array
+  | { readonly bytes: Uint8Array; readonly backend: string; readonly backendVersion: string };
+
 export interface SplatGenerateRunFailure {
   readonly ok: false;
   readonly code: SplatGenerateFailureCode;
@@ -91,7 +96,7 @@ export async function runSplatGenerate(input: {
   readonly signal?: AbortSignal;
   readonly timeoutMs?: number;
   readonly now?: () => number;
-  readonly backend?: (signal: AbortSignal) => Promise<Uint8Array>;
+  readonly backend?: (signal: AbortSignal) => Promise<SplatBackendOutput>;
   readonly jobId?: string;
 }): Promise<SplatGenerateRunResult | SplatGenerateRunFailure> {
   const prepared = prepareSplatGenerate(input.parameters, input.probe);
@@ -162,7 +167,7 @@ export async function promotePreparedSplat(input: {
   readonly signal: AbortSignal;
   readonly timeoutMs: number;
   readonly now: () => number;
-  readonly backend: (signal: AbortSignal) => Promise<Uint8Array>;
+  readonly backend: (signal: AbortSignal) => Promise<SplatBackendOutput>;
   readonly stages: SplatGenerateStage[];
 }): Promise<SplatGenerateRunResult | SplatGenerateRunFailure> {
   const started = input.now();
@@ -171,8 +176,15 @@ export async function promotePreparedSplat(input: {
   }
   input.stages.push("writing");
   let bytes: Uint8Array;
+  let origin = { backend: "stub", backendVersion: "phase-4" };
   try {
-    bytes = await input.backend(input.signal);
+    const produced = await input.backend(input.signal);
+    if (produced instanceof Uint8Array) {
+      bytes = produced;
+    } else {
+      bytes = produced.bytes;
+      origin = { backend: produced.backend, backendVersion: produced.backendVersion };
+    }
   } catch (error) {
     quarantine(input.jobDir, input.outputPath, input.sourcePath);
     if (input.signal.aborted) return failure("cancelled", "Splat generate was cancelled.", input.stages);
@@ -214,8 +226,8 @@ export async function promotePreparedSplat(input: {
     sourceImageHash: hashBytes(input.sourceBefore),
     format: "splat",
     gaussianCount: decodeSplatBytes(new Uint8Array(fs.readFileSync(input.outputPath))).count,
-    backend: "stub",
-    backendVersion: "phase-4",
+    backend: origin.backend,
+    backendVersion: origin.backendVersion,
     createdAt: new Date(0).toISOString(),
     sourcePngName: path.basename(input.sourcePath),
     requestId: input.sourceMessageId,

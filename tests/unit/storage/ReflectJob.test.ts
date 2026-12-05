@@ -8,8 +8,8 @@ import {
   type EpisodicReader,
   type HardwareTier,
   type ReflectManifest,
-} from "../../../src/storage/ReflectJob.js";
-import type { EpisodicEntry } from "../../../src/storage/MemoryLayers.types.js";
+} from "../../../modules/coding/storage/ReflectJob.js";
+import type { EpisodicEntry } from "../../../modules/coding/storage/MemoryLayers.types.js";
 
 function makeEvent(overrides: Partial<EpisodicEntry>): EpisodicEntry {
   return {

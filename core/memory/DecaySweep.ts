@@ -63,6 +63,7 @@ export interface DecayProvider {
 }
 
 export interface DecaySweepOptions {
+  readonly signal?: AbortSignal;
   readonly halfLives?: Partial<DecayHalfLives>;
   readonly retentionFloor?: number;
   readonly minAccessCount?: number;
@@ -89,6 +90,7 @@ export class DecaySweep {
   private readonly _retentionFloor: number;
   private readonly _minAccessCount: number;
   private readonly _now: () => number;
+  private readonly _signal: AbortSignal | undefined;
 
   constructor(provider: DecayProvider, opts: DecaySweepOptions = {}) {
     this._provider = provider;
@@ -101,6 +103,7 @@ export class DecaySweep {
     this._retentionFloor = opts.retentionFloor ?? 0.05;
     this._minAccessCount = opts.minAccessCount ?? 3;
     this._now = opts.now ?? Date.now;
+    this._signal = opts.signal;
   }
 
   /** The half-lives applied by this sweep instance (test surface). */
@@ -126,11 +129,13 @@ export class DecaySweep {
    * single eviction failure cannot wedge the whole pass.
    */
   sweep(): DecaySweepResult {
+    this._signal?.throwIfAborted();
     const start = this._now();
     const evicted: Array<{ id: string; tier: MemoryTier; retention: number }> = [];
     let scanned = 0;
     let kept = 0;
     for (const entry of this._provider.list()) {
+      this._signal?.throwIfAborted();
       scanned += 1;
       const decision = this.shouldEvict(entry, start);
       if (!decision.evict) {
@@ -141,6 +146,7 @@ export class DecaySweep {
       try {
         ok = this._provider.evict(entry.id);
       } catch {
+        this._signal?.throwIfAborted();
         ok = false;
       }
       if (ok) {
@@ -149,6 +155,7 @@ export class DecaySweep {
         kept += 1;
       }
     }
+    this._signal?.throwIfAborted();
     return {
       scanned,
       evicted,

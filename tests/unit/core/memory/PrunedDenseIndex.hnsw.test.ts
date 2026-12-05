@@ -14,6 +14,7 @@ import * as path from "node:path";
 import {
   PrunedDenseIndex,
   HNSW_MIN_NODES,
+  ALLPAIRS_MAX_NODES,
 } from "../../../../core/memory/PrunedDenseIndex.js";
 import { LocalEmbedder, hashEmbed } from "../../../../core/memory/LocalEmbedder.js";
 
@@ -93,5 +94,39 @@ describe("PrunedDenseIndex HNSW build (gap 4.2.P3.K)", () => {
     } finally {
       await fs.rm(tmpDir, { recursive: true, force: true });
     }
+  });
+});
+
+describe("PrunedDenseIndex absent native HNSW guard (DF-243)", () => {
+  it("refuses an all-pairs build above the limit before embedding or changing state", async () => {
+    const base = embedder();
+    let embedCalls = 0;
+    const counting = Object.assign(Object.create(base) as LocalEmbedder, {
+      embedBatch: async (texts: readonly string[]) => {
+        embedCalls += 1;
+        return base.embedBatch(texts);
+      },
+    });
+    const idx = new PrunedDenseIndex(counting, { loadHnsw: () => null });
+    // One node is tombstoned below, so the live count is the limit plus one.
+    const n = ALLPAIRS_MAX_NODES + 2;
+    idx.addChunks(Array.from({ length: n }, (_, i) => ({ entryId: `g${i}`, text: `guard doc ${i}` })));
+    idx.delete("g0");
+
+    await expect(idx.compact()).rejects.toThrow(/exceed the 10000-node all-pairs limit and the native hnswlib-node module is unavailable/);
+    expect(embedCalls).toBe(0);
+    expect(idx.isCompact).toBe(false);
+    expect(idx.lastBuildMethod).toBe("none");
+    expect(idx.allEntryIds()).toHaveLength(n);
+  });
+
+  it("still builds with all-pairs when the module is absent and the graph is within the limit", async () => {
+    const idx = new PrunedDenseIndex(embedder(), { loadHnsw: () => null });
+    idx.addChunks(buildDocs());
+    await idx.compact();
+    expect(idx.lastBuildMethod).toBe("allpairs");
+    const doc = buildDocs().find((d) => d.entryId === "d123")!;
+    const hits = await idx.search(hashEmbed(doc.text), 8);
+    expect(hits.map((h) => h.entryId)).toContain("d123");
   });
 });

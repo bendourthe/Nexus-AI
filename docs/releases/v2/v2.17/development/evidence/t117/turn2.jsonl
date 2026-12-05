@@ -1,0 +1,2 @@
+{"at":"2026-11-29T05:08:47.869Z","event":"send","prompt":"Reply with exactly one word: OK2.","bubblesBefore":2}
+{"at":"2026-11-29T05:09:02.346Z","event":"end","ms":14453,"stopped":false,"visibleDeltaLengths":[55],"final":[{"id":"message-bubble-dfa4584c-8c32-4aef-b270-4c4e6ba6a26e-1795928927904-user","role":"user","text":"9:08 p.m.\n(9 tokens)\n\nReply with exactly one word: OK2."},{"id":"message-bubble-dfa4584c-8c32-4aef-b270-4c4e6ba6a26e-1795928927904-assistant","role":"assistant","text":"9:08 p.m. (00:00:12)\n(219 tokens)\n\nOK2"}]}

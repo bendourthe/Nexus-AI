@@ -53,23 +53,23 @@ class TestDetectVsCodeCli:
         assert result.path == "/usr/bin/code"
         assert result.version == SUPPORTED_VSCODE_VERSION
 
-    def test_accepts_1_135_same_electron_abi(self) -> None:
+    def test_accepts_1_145_same_electron_abi(self) -> None:
         result = detect_vscode_cli(
             which_fn=lambda name: "/usr/bin/code" if name == "code" else None,
-            run_fn=lambda cmd, timeout: (0, "1.135.0\ncommit\nx64\n", ""),
+            run_fn=lambda cmd, timeout: (0, "1.145.0\ncommit\nx64\n", ""),
         )
         assert result.supported is True
-        assert result.version == "1.135.0"
+        assert result.version == "1.145.0"
 
-    def test_accepts_1_136_same_electron_abi(self) -> None:
+    def test_accepts_1_148_same_electron_abi(self) -> None:
         result = detect_vscode_cli(
             which_fn=lambda name: "/usr/bin/code" if name == "code" else None,
-            run_fn=lambda cmd, timeout: (0, "1.136.0\ncommit\nx64\n", ""),
+            run_fn=lambda cmd, timeout: (0, "1.148.0\ncommit\nx64\n", ""),
         )
         assert result.supported is True
-        assert result.version == "1.136.0"
+        assert result.version == "1.148.0"
 
-    @pytest.mark.parametrize("version", ["1.133.9", "1.138.0"])
+    @pytest.mark.parametrize("version", ["1.138.0", "1.149.0"])
     def test_rejects_earlier_and_later_stable_versions(self, version: str) -> None:
         result = detect_vscode_cli(
             which_fn=lambda name: "/usr/bin/code" if name == "code" else None,
@@ -225,25 +225,39 @@ class TestVsCodeExtensionPage:
         assert page._checkbox.isEnabled() is False
         assert page._checkbox.isHidden() is False
         assert "1.138.0" in page._detection_label.text()
-        assert "1.134 through 1.137" in page._detection_label.text()
+        assert "1.139 through 1.148" in page._detection_label.text()
         assert "exactly" not in page._detection_label.text()
 
-    def test_1_136_host_is_enabled_and_ticked(self, qt_app) -> None:
+    def test_supported_cli_path_wraps_at_separators(self, qt_app) -> None:
+        # v2.17.0 T107: the default per-user install path has no spaces to wrap
+        # at and set the Welcome page's minimum width past its viewport.
+        cli = r"C:\Users\someone\AppData\Local\Programs\Microsoft VS Code\bin\code.CMD"
+        page = VsCodeExtensionPage(
+            InstallerState(),
+            detect_fn=lambda: _status(version="1.148.0", path=cli),
+        )
+        shown = page._detection_label.text()
+        zwsp = chr(0x200B)
+        assert shown.count("\\" + zwsp) == cli.count("\\")
+        assert shown.replace(zwsp, "") == page._detection_label.toolTip()
+        assert cli in page._detection_label.toolTip()
+
+    def test_1_148_host_is_enabled_and_ticked(self, qt_app) -> None:
         state = InstallerState(components_to_install=["ollama"])
         page = VsCodeExtensionPage(
             state,
-            detect_fn=lambda: _status(version="1.136.0"),
+            detect_fn=lambda: _status(version="1.148.0"),
         )
         assert page._checkbox.isEnabled() is True
         assert page._checkbox.isChecked() is True
         assert page._checkbox.isHidden() is False
         assert "extension" in state.components_to_install
 
-    def test_1_135_host_is_enabled_and_ticked(self, qt_app) -> None:
+    def test_1_145_host_is_enabled_and_ticked(self, qt_app) -> None:
         state = InstallerState(components_to_install=["ollama"])
         page = VsCodeExtensionPage(
             state,
-            detect_fn=lambda: _status(version="1.135.0"),
+            detect_fn=lambda: _status(version="1.145.0"),
         )
         assert page._checkbox.isEnabled() is True
         assert page._checkbox.isChecked() is True

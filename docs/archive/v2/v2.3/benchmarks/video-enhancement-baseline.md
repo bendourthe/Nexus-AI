@@ -11,7 +11,7 @@ This report records the v2.3.0 enhancement envelope. Observed rows come from the
 
 ## Setup
 
-Video enhancement is optional. Install Video2X 6.4.0 yourself, then set `NEXUS_VIDEO2X_PATH` or the typed setting `video.video2xPath` (Settings > Video > Video2X executable) to the absolute executable path. Nexus does not download, bundle, or search PATH for Video2X. FFmpeg remains the media probe and mux dependency.
+Video enhancement is optional. Install Video2X 6.4.0 yourself, then set `NEXUS_VIDEO2X_PATH` or the typed setting `nexus.video.video2xPath` (Settings > Video > Video2X executable; named `video.video2xPath` before v2.17.0, which the settings store rejected, DF-322) to the absolute executable path. Nexus does not download, bundle, or search PATH for Video2X. FFmpeg remains the media probe and mux dependency.
 
 Reproduce the CI contract:
 

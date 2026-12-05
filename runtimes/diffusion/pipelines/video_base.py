@@ -135,6 +135,7 @@ class VideoPipelineRunner:
             offload_strategy=decision.strategy,
             output_path=output_path,
         )
+        failure = None
         try:
             with vram_lifecycle.vram_scope(
                 model_id=parsed.model_id,
@@ -142,17 +143,25 @@ class VideoPipelineRunner:
             ):
                 output = self.execute(ctx)
         except RuntimeNotReady as exc:
-            return {
+            # v2.17.0 T076 (DF-92): the typed reason travels beside the
+            # readable message instead of only inside it.
+            failure = {
                 "ok": False,
                 "error": getattr(exc, "error", "runtime-not-ready"),
+                "kind": getattr(exc, "kind", "runtime-not-ready"),
                 "message": str(exc),
             }
         except Exception as exc:  # noqa: BLE001 - surface as JSON-RPC error
-            return {
+            failure = {
                 "ok": False,
                 "error": "execution-failed",
                 "message": f"{type(exc).__name__}: {exc}",
             }
+        if failure is not None:
+            # Failed sampling retains the pipeline through its traceback until
+            # the exception handler exits. Release its VRAM after that exit.
+            vram_lifecycle.release_vram()
+            return failure
         workflow = video_workflow_metadata.build_workflow(parsed, _iso_timestamp())
         return {
             "ok": True,

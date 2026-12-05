@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-26T23:40:00+00:00",
+  "task": "T096",
+  "requirements": ["NI-2", "DF-118", "DF-117", "WN-19", "DF-204", "MT-6"],
+  "supportTier": "internal-compatible",
+  "record": "docs/releases/v2/v2.17/development/v2.17.0-data-decisions.md",
+  "ownerDecisions": {
+    "recordedAt": "2026-11-26",
+    "channel": "implementation-session question, one choice per item from written options with stated effects",
+    "MT-6": "Accept the unrecoverable v2.2.9 per-phase coverage omission; require coverage receipts at future phase boundaries.",
+    "DF-117": "Add the README '### CLI tools (already shipped)' section to the feature-drift contract with per-command inventory entries and tests; Roadmap and Quick Start stay out.",
+    "DF-118": "The crash-class report stays operator-run by design; no CI job or token.",
+    "WN-19": "Close: archived release text is never rewritten.",
+    "DF-204": "Close: the verified v0.9.0 ledger flip is accepted."
+  },
+  "items": {
+    "MT-6": {
+      "role": "implementation-contract",
+      "state": "decided",
+      "observed": "No per-phase coverage was recorded for v2.2.9 Phases 1-6. Aggregate release-preparation coverage is final-state only and is not reported as per-phase. Historical reproduction was offered and declined.",
+      "change": "AGENTS.md Critical Rules now require, at every phase boundary, a coverage receipt per changed suite: exact command, commit and line and branch percentages. It binds the remaining v2.17 phase boundaries from T107; Phases 1-7 closed before the decision and carry none.",
+      "historicalNumbersClaimed": false
+    },
+    "DF-117": {
+      "role": "implementation-contract",
+      "state": "decided-and-implemented",
+      "change": "scripts/check-feature-drift.mjs adds region readme:cli-tools ('### CLI tools (already shipped)'), checked in both directions against configs/cli-inventory.json; each entry's dispatch literal must appear in bin/nexus.mjs. Level-three regions end at the next ## or ### heading and ignore '# ' comments inside code blocks. The inventory sits in configs/ because the frozen task contract does not claim the root feature_list.json.",
+      "sources": {
+        "scripts/check-feature-drift.mjs": "ba437fde38eaeb984db47e2c35556931638ce7faa0714f17d5ed552ea851a355",
+        "configs/cli-inventory.json": "1234a078648585bd29da2fc5ea8383ad4f18326dcb5d6322457c4965e3ff8fb8",
+        "README.md": "52ba5f455a8b1ef92087b860d5bc546aa423236ce2a3b4095d99644c2cda5010",
+        "bin/nexus.mjs": "bffb6231e3ee3a2e57f85f7ca79a6c4f7576742bf13ed83f7ea4c35dd38de9d9",
+        "feature_list.json": "a4417a63ef9f1dc5288df408e33f4e98a6c18817e7c11e21b23817b4e3e8d884"
+      },
+      "realRun": "node scripts/check-feature-drift.mjs: OK -- 43 inventory entries agree with README (readme:four-pillars=10, readme:featured-capabilities=19, readme:cli-tools=14)",
+      "controls": [
+        {
+          "mutation": "README.md: 'nexus doctor [--migration-report] [--json]' renamed to 'nexus-gone ...'",
+          "exit": 1,
+          "reported": "configs/cli-inventory.json entry 13 (cli014) \"nexus doctor\": not stated in README region readme:cli-tools."
+        },
+        {
+          "mutation": "bin/nexus.mjs line 2031: 'return runDoctor(args.flags);' replaced by 'return 0;'",
+          "exit": 1,
+          "reported": "configs/cli-inventory.json entry 13 (cli014) \"nexus doctor\": bin/nexus.mjs no longer contains its dispatch `return runDoctor(`."
+        }
+      ],
+      "restored": "README.md and bin/nexus.mjs equal HEAD after both controls (git status clean for both); checker OK again.",
+      "tests": "tests/unit/scripts/check-feature-drift.test.ts: 26 passed, including both-direction drift, prose and Roadmap exclusion, removed dispatch, missing evidence, duplicate id and command, missing field, and fail-closed heading, empty block, dispatcher and JSON cases, plus the repository's own CLI region."
+    },
+    "NI-2": {
+      "role": "conditional-disposition",
+      "state": "hold",
+      "observedAt": "2026-11-26T23:34:19Z",
+      "repository": "bendourthe/Nexus-AI (public, issues enabled, .github/ISSUE_TEMPLATE/bug_report.yml present, created 2026-04-05)",
+      "observations": {
+        "ghIssueListStateAllLimit500": 0,
+        "searchApiIssues": 0,
+        "searchApiPullRequests": 170,
+        "crashClassReport": "node scripts/crash-class-report.mjs --since 2026-04-01T00:00:00Z --limit 1000 --json: total 0, classified 0, every class count 0"
+      },
+      "threshold": 20,
+      "disposition": "Below threshold: the five recorded classes are retained unchanged, no sample is manufactured, and the item stays open on its original exit condition."
+    },
+    "DF-118": {
+      "role": "implementation-contract",
+      "state": "decided",
+      "observed": "The operator-run report executes against the live repository and returns an honest empty result (see NI-2).",
+      "disposition": "Operator-run by owner decision; no CI job or issue-read token added. Reconsider together with NI-2 once a trend exists."
+    },
+    "WN-19": {
+      "role": "implementation-contract",
+      "state": "closed-by-owner",
+      "observed": "docs/archive/v2/v2.6/known-gaps.md keeps its Qwen3.8 records (sha256 9bd9b6637e9f76b2bda315076b5a6b30580ac3f745a88d82072634aef3142fde); 54 archived files under docs/archive and docs/archives mention Qwen3.8 and are unchanged.",
+      "disposition": "Closed; archives are history, living admission records hold current policy. Accepts the closure proposed at v2.15.0 triage."
+    },
+    "DF-204": {
+      "role": "implementation-contract",
+      "state": "closed-by-owner",
+      "observed": "docs/archive/v0/v0.9/known-gaps.md (sha256 9aa9c34fc23883ba690260f60af4831fb267d22b76a62c4b6bdafe8e11b7f23b) reads 'finalized at v1.0.0 release (Phase 11.8, 2026-05-18)'. Commit 3af4fde9 (2026-05-18) changed the status line in docs/v0.9.0/known-gaps.md from in-progress to finalized. Later moves b00ac132 and 620d7098 rewrote 57 link-path lines; the status is unchanged.",
+      "disposition": "Closed; historical evidence not rewritten."
+    }
+  }
+}

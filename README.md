@@ -18,13 +18,13 @@ Every clip in this README is a screen recording of the real desktop app running 
 
 > Nexus AI was called **Gemma Code** from v0.1.0 to v0.22.x, when it was a single-purpose coding extension for VS Code. At v1.0.0 that engine became the Agentic AI Coding pillar of the desktop app. The extension is still available as an optional surface.
 
-## What's New in v2.16.2
+## What's New in v2.17.0
 
-- **Creative briefs:** type `/creative-brief` in the desktop agent or the VS Code extension to keep the facts of a repeated image job in a local Markdown brief and reuse them in every later request. See the [creative briefs guide](docs/guides/creative-briefs.md).
-- **Starts on a fresh PC:** the Windows app no longer needs the Visual C++ Redistributable to start. Since v2.12.0 it failed to open on a PC without it.
-- **Proved on a clean machine:** the Windows installer was tested in a disposable Windows Sandbox, where an image edit survived an app restart with the expected pixels.
+- **Workspace memory:** index selected code for local retrieval and use the memory audit, export, and import tools to manage project-scoped data.
+- **Local document parsing:** review text extracted from PDFs, images, and Office documents before it reaches a model.
+- **Generation and recovery:** reopen prior image and video work, reuse generated media, and see which runtime component to repair when a job cannot start.
 
-[Release details](CHANGELOG.md#2162-2026-11-21) | [Earlier releases](docs/reference/release-history.md)
+[Release details](CHANGELOG.md#2170-2026-12-04) | [Earlier releases](docs/reference/release-history.md)
 
 ## Installation
 
@@ -48,7 +48,7 @@ Plan for 5 to 60 GB of downloads, depending on the models you select. No adminis
 
 **VS Code extension (any platform)**
 
-The extension requires Microsoft stable VS Code 1.134 through 1.137. Insiders, Cursor, and Windsurf are not supported. In VS Code, run **Extensions: Install from VSIX...** and select the file for your platform.
+The extension requires Microsoft stable VS Code 1.139 through 1.148 (Electron 43). Insiders, Cursor, and Windsurf are not supported. In VS Code, run **Extensions: Install from VSIX...** and select the file for your platform.
 
 **Verify a download (Windows PowerShell)**
 
@@ -94,7 +94,7 @@ Text-to-image, image-to-image, inpainting, and outpainting on local diffusion pi
 RealVisXL V5 renders a 1024 x 1024 image in about 20 seconds; generation is sped up 8x. [Static preview](assets/readme/nexus-ai-image.png)
 
 - SANA-1.6B is the default 1024 px model (about 2x faster than SDXL Turbo, Apache-2.0 weights), with Sana-Sprint as the "Fast Preview" tier.
-- SANA 2K and 4K sit behind a `DiffusionTier` policy, alongside SANA-ControlNet and the Flow-DPM-Solver sampler.
+- SANA 2K and 4K sit behind a `DiffusionTier` policy, alongside the Flow-DPM-Solver sampler. ControlNet conditioning uses the SDXL canny ControlNet (`sdxl-controlnet-canny`) with an OpenCV edge preprocessor; v2.17.0 dropped the SANA-ControlNet entries because their repositories do not exist.
 - Edits are saved as a versioned recipe with undo and redo; the original image bytes never change.
 
 ### 4. Video Lab

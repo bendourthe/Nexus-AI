@@ -3,12 +3,11 @@
  * Bytes stay on this host; the caller receives JPEG data URLs.
  */
 
-import { spawn } from "node:child_process";
 import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import * as os from "node:os";
 import * as path from "node:path";
 
-import type { FfmpegContext } from "../video/WorkflowMetadata.js";
+import { executeMediaCommand, type FfmpegContext } from "../video/WorkflowMetadata.js";
 
 export interface SampledVideoFrames {
   readonly frames: string[];
@@ -38,24 +37,6 @@ function decodeDataUrl(dataUrl: string): { bytes: Buffer; ext: string } | null {
   }
 }
 
-async function runFfmpeg(
-  ctx: FfmpegContext,
-  args: readonly string[],
-): Promise<{ code: number; stderr: string }> {
-  const spawnFn = ctx.spawnFn ?? spawn;
-  return new Promise((resolve, reject) => {
-    const child = spawnFn(ctx.ffmpegPath, [...args], { windowsHide: true });
-    let stderr = "";
-    child.stderr?.on("data", (chunk: Buffer | string) => {
-      stderr += String(chunk);
-    });
-    child.on("error", reject);
-    child.on("close", (code) => {
-      resolve({ code: code ?? 1, stderr });
-    });
-  });
-}
-
 /**
  * Decode a `data:` video URL, sample up to `maxFrames` JPEGs, return data URLs.
  * Missing ffmpeg or a failed spawn returns an empty list plus a notice.
@@ -76,7 +57,7 @@ export async function sampleVideoFramesFromDataUrl(
   const pattern = path.join(root, "frame_%03d.jpg");
   try {
     await writeFile(inputPath, decoded.bytes);
-    const result = await runFfmpeg(ctx, [
+    const result = await executeMediaCommand(ctx, "ffmpeg", [
       "-y",
       "-i",
       inputPath,

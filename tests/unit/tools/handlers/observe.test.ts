@@ -4,7 +4,7 @@ import * as os from "os";
 import * as path from "path";
 import * as vscode from "vscode";
 import { createHash } from "crypto";
-import { WatchPathTool, HashFileTool } from "../../../../src/tools/handlers/observe.js";
+import { WatchPathTool, HashFileTool } from "../../../../modules/coding/tools/handlers/observe.js";
 
 function params(overrides: Record<string, unknown> = {}): Record<string, unknown> {
   return { _callId: "call_001", ...overrides };

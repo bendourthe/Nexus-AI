@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-27T01:00:00+00:00",
+  "task": "T099",
+  "requirements": ["DF-142", "DF-149", "DF-150", "DF-10", "DF-17", "DF-18", "DF-23", "DF-128"],
+  "supportTier": "supported",
+  "ownerDecisions": {
+    "recordedAt": "2026-11-27",
+    "channel": "implementation-session question with written options and effects",
+    "DF-17, DF-18, DF-23": "Close all three as standing policy, keeping their invariant tests; add the missing origin test.",
+    "DF-128": "Run a new preregistered non-inferiority A/B (margin 2 tasks, 5 runs per arm) instead of relying on the v2.14 post-result reading.",
+    "DF-149": "Adopt tier-fit and field-consistency checks with named exceptions; no catalog value changes.",
+    "DF-142": "Confirmed earlier (v2.17.0-product-decisions.md): models marketed as uncensored face the same admission bar. Not asked again."
+  },
+  "items": {
+    "DF-142": {
+      "state": "policy-recorded",
+      "change": "docs/reference/model-acceptance.md gains '### Models marketed as uncensored' under The bar. Admits no model."
+    },
+    "DF-17": {
+      "state": "closed-by-owner",
+      "observed": "Both LFM2.5 entries ship protocol ollama with hf.co sources (lfm2.5:2.6b -> hf.co/LiquidAI/LFM2.5-2.6B-GGUF:Q4_K_M; lfm2.5:24b-a2b -> hf.co/LiquidAI/LFM2.5-24B-A2B-GGUF:QAD-Q4_0); both are installed and served by the local Ollama.",
+      "change": "The sourcing rule is a bullet under 'What both routes require' in model-acceptance.md."
+    },
+    "DF-18": {
+      "state": "closed-by-owner",
+      "observed": "Catalog origin values are China, Community and USA only; FAMILY_TO_PUBLISHER maps lfm2.5 to Liquid AI.",
+      "change": "scripts/installer/tests/test_catalog_invariants.py::test_origin_is_a_country_and_publisher_comes_from_family (with an in-memory control that a vendor name in origin is rejected). The existing TS test only proved origin is present."
+    },
+    "DF-23": {
+      "state": "closed-by-owner",
+      "observed": "test_vendor_benchmark_in_copy_is_flagged, test_muse_vendor_score_in_copy_is_flagged, test_minicpm5_vendor_benchmark_copy_fails and the catalog.test.ts copy assertion reject vendor benchmark tokens; the card-copy rule is in model-acceptance.md."
+    },
+    "DF-149": {
+      "state": "adopted",
+      "remeasured": "39 entries: tier-default check flags 1 (cpu/agentic qwen3.5:4b); v2.14 field check flags 8 (six hideBelowVramGB below need, two embedding vramGB above requiredVramGB 0); triposplat sizeGB now present.",
+      "change": "tests/unit/core/registry/catalog.test.ts 'catalog tier-fit invariants': both checks over raw JSON, exact-set comparison so new flags and stale exceptions both fail. Exceptions: qwen3.5:4b (CPU last-resort fallback runs from RAM) and the two embedding models.",
+      "deviation": "The six hideBelowVramGB cases are not listed as exceptions. core/registry/catalogVisibility.ts and catalog.ts define hideBelowVramGB as a hide floor below the gray-out threshold, so a floor under the need is the design. The adopted rule rejects the real inconsistency, a floor above the need (0 today).",
+      "controls": "Adding gpt-oss:20b to the cpu agentic defaults in recommended.json fails the tier test; renaming one listed exception fails the field test. Both files restored; 57 of 57 catalog tests pass."
+    },
+    "DF-150": {
+      "state": "trigger-moved",
+      "change": "model-acceptance.md OQ-7 now owns the trigger: a second model whose card claims context beyond its trained length reaches review. No schema field added. The entry may close against OQ-7."
+    },
+    "DF-10": {
+      "state": "hold-narrowed",
+      "observed": "Google's Gemma 4 model card (https://ai.google.dev/gemma/docs/core/model_card_4) and google/gemma-4-26B-A4B on Hugging Face give 3.8B active of 25.2B total. The publisher-figure trigger is met.",
+      "notChanged": "activeParams/totalParams not added to gemma4:26b. modules/coding/orchestration/HarnessSelector.ts reads activeParams first; 3.8 <= WEAK_ACTIVE_PARAMS (4) would move the entry from mid (vramGB 18) to the constrained weak scaffold, an unqualified capability change. moeFootprint.ts would also start estimating residency from totalParams.",
+      "next": "Add both fields together with a golden comparison of the current mid and the resulting weak scaffold on gemma4:26b."
+    },
+    "DF-128": {
+      "state": "closed-by-owner: FAIL recorded, entry kept",
+      "ownerDecision": "2026-11-27: keep lfm2.5:24b-a2b in the catalog unchanged, record the FAIL, no promotion to any coding default; DF-128 closes on this evidence.",
+      "verdict": "FAIL: candidate mean 11.0 of 28 (runs 10, 11, 10, 13, 11) versus holder mean 17.8 (runs 19, 16, 17, 18, 19); difference -6.8 against the -2.0 margin. Valid run: 5 complete runs per arm, budget intact (11554 s), frozen digests matched, 0 codec parse failures, no CPU offload (candidate peak VRAM 14.36 GB). Results: docs/releases/v2/v2.17/development/v2.17.0-lfm-ab-results.json.",
+      "observedNotGated": "The candidate ran about 2.6 times faster per run (mean 644 s versus 1666 s). Speed is not part of the frozen gate and does not change the verdict.",
+      "notChanged": "lfm2.5:24b-a2b keeps its catalog entry, tier placement and defaults; no admission, demotion or default change follows from this run without an owner decision.",
+      "attempt1": "VOID (evidence/lfm-ab/attempt-1-void/VOID.md): the live golden harness refused every editing tool, so both arms scored near zero; no number is used.",
+      "preregistration": "docs/releases/v2/v2.17/development/evidence/lfm-ab/preregistration.md, re-frozen for attempt 2 (sha256 8bec953f99b117d0c54abf2bab310c5b8f2b3810fb412c57c4b76522295c6227, logged before run 1); gate, arms, samplers, runs and budget unchanged",
+      "started": "2026-11-27T02:21:35Z",
+      "ended": "2026-11-27T05:34:09Z",
+      "result": "judge-ab.mjs wrote v2.17.0-lfm-ab-results.json: FAIL"
+    }
+  },
+  "harnessRegression": {
+    "found": "2026-11-27 by the DF-128 A/B: since commit 0ae0908d (v2.17.0 Phase 1, 2026-11-05) headless hosts without an approval callback refuse CONFIRM-tier tools. `nexus golden run --mode live` and HeadlessOptimizerRollout (nexus skills optimize and the candidate frontier) build HeadlessAgentDriver with default tools and no callback, so their agents could read but never edit. The fine-tuning gate was unaffected (it already had a file-only approver). The integration tests injected confirm: async () => true and the optimizer test asserted the refusal, so nothing failed.",
+    "ownerDecision": "2026-11-27: scoped approver (file tools inside the per-task copy; run_terminal only with that copy or a folder inside it as working directory; every other tool refused; secret-path and blocked-action screening unchanged).",
+    "change": "modules/coding/runtime/workspaceApproval.ts (shared insideWorkdir and createWorkspaceApproval); HeadlessAgentDriver option workspaceApproval builds one approver, tool set and session per run; bin/nexus.mjs golden live and HeadlessOptimizerRollout (default tools only) opt in with terminal true; desktop tuning gateApproval.ts delegates to the shared module with terminal false (behavior unchanged).",
+    "tests": "tests/integration/runtime/workspace-approval.test.ts (6 tests through runGoldenTask with default tools: inside edit passes, fail-closed default without approval, absolute and relative escapes refused, terminal inside approved and outside refused, custom-tools combination rejected, approver unit cases); optimizer-rollout test updated to the new contract (inside write passes, outside write refused). 67 tests across driver, metrics, optimizer and approval pass; desktop tuning-gate-approval 4 pass; root tsc -b and desktop tsc pass.",
+    "liveCheck": "Rebuilt out/ (tsc -b); refactor-class-to-module-02 and agent-friendly-dry-run-then-execute-03, both failing before, passed live on nemotron-3.5-lightning:30b through the CLI.",
+    "staleBuildNote": "The live CLI loads compiled out/; before the rebuild out/modules dated 2026-11-25 while out/core was newer. Not the cause, but the A/B runner now logs hashes of the CLI and compiled agent files."
+  }
+}

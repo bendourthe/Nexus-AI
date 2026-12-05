@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import * as os from "os";
 import * as path from "path";
 import * as fs from "fs";
-import { MemoryHnswIndex } from "../../../src/storage/MemoryHnswIndex.js";
+import { MemoryHnswIndex } from "../../../modules/coding/storage/MemoryHnswIndex.js";
 
 /**
  * v0.7.0 Phase 7 -- MemoryHnswIndex tests.

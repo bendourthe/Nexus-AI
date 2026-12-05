@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
@@ -7,7 +7,7 @@ import { dispatch, createHandlerContext } from "../sidecar/src/handlers";
 import { CodingSessionManager } from "../sidecar/src/coding/sessionManager";
 import { createTuningRuntime } from "../sidecar/src/tuning/runtime";
 import { IPC_METHODS, METHOD_SCHEMAS } from "../sidecar/src/protocol";
-import { stubTrainer } from "../../core/tuning/orchestrator.js";
+import { controlTrainer as stubTrainer } from "../../tests/fixtures/tuningTrainer.js";
 import type { ModelSpec } from "../../core/registry/catalog.js";
 
 const TINY: ModelSpec = {
@@ -104,7 +104,7 @@ describe("tuning IPC", () => {
       ctx,
     )) as { job: { state: string; id: string } };
     expect(started.job.id).toBe("job-1");
-    expect(["done", "quarantined", "export-failed"]).toContain(started.job.state);
+    await vi.waitFor(() => expect(["done", "quarantined", "export-failed"]).toContain(ctx.tuning?.listJobs()[0]?.state));
 
     const listed = (await dispatch("tuning.job.list", {}, ctx)) as { jobs: { id: string }[] };
     expect(listed.jobs.map((j) => j.id)).toEqual(["job-1"]);
@@ -133,7 +133,8 @@ describe("tuning IPC", () => {
       },
       ctx,
     )) as { job: { state: string; exportPath: string | null } };
-    expect(started.job.state).toBe("quarantined");
-    expect(started.job.exportPath).toBeTruthy();
+    expect(["queued", "running", "quarantined"]).toContain(started.job.state);
+    await vi.waitFor(() => expect(ctx.tuning?.listJobs()[0]?.state).toBe("quarantined"));
+    expect(ctx.tuning.listJobs()[0]?.exportPath).toBeTruthy();
   });
 });

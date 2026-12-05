@@ -25,6 +25,8 @@ from nexus_installer.engine.desktop_provisioner import DesktopProvisioner
 from nexus_installer.installer_state import InstallerState
 from nexus_installer.main import present_installer_window
 
+from .payload_stamp_fixtures import source_tree, staged_fixture, stamp_bundle
+
 _MOD = "nexus_installer.engine.desktop_provisioner"
 
 
@@ -55,8 +57,10 @@ class TestOriginalNameVersion:
 class TestStageDesktopPayload:
     def test_stages_manifest_with_hash(self, tmp_path: Path) -> None:
         source = _touch_bundle(tmp_path / "nsis" / _nsis_name())
+        repo = source_tree(tmp_path / "source")
+        stamp_bundle(repo, source)
         dest = tmp_path / "desktop-payload"
-        manifest = stage_desktop_payload(source, dest, "2.4.1")
+        manifest = stage_desktop_payload(source, dest, "2.4.1", repo_root=repo)
         staged = dest / "Nexus-Desktop-Setup.exe"
         assert staged.is_file()
         assert manifest["version"] == "2.4.1"
@@ -74,37 +78,31 @@ class TestStageDesktopPayload:
         with pytest.raises(StageError, match="does not encode product version"):
             stage_desktop_payload(source, tmp_path / "out", "2.4.1")
 
-    def test_stale_bundle_older_than_source_fails(self, tmp_path: Path) -> None:
-        src_root = tmp_path / "desktop" / "src"
-        src_root.mkdir(parents=True)
-        newer = src_root / "App.tsx"
-        newer.write_text("export {}", encoding="utf-8")
+    def test_freshly_copied_stale_bundle_fails(self, tmp_path: Path) -> None:
+        repo = source_tree(tmp_path / "source")
         source = _touch_bundle(tmp_path / _nsis_name())
-        old = time.time() - 3600
-        os.utime(source, (old, old))
-        os.utime(newer, (old + 10, old + 10))
+        stamp_bundle(repo, source)
+        (repo / "core" / "engine.ts").write_text("changed", encoding="utf-8")
+        os.utime(source, None)
         with pytest.raises(StageError, match="stale"):
             stage_desktop_payload(
                 source,
                 tmp_path / "out",
                 "2.4.1",
-                source_roots=[src_root],
+                repo_root=repo,
             )
 
-    def test_fresh_bundle_newer_than_source_passes(self, tmp_path: Path) -> None:
-        src_root = tmp_path / "desktop" / "src"
-        src_root.mkdir(parents=True)
-        older = src_root / "App.tsx"
-        older.write_text("export {}", encoding="utf-8")
+    def test_matching_bundle_passes_despite_old_timestamp(self, tmp_path: Path) -> None:
+        repo = source_tree(tmp_path / "source")
         old = time.time() - 3600
-        os.utime(older, (old, old))
         source = _touch_bundle(tmp_path / _nsis_name())
-        os.utime(source, (old + 10, old + 10))
+        stamp_bundle(repo, source)
+        os.utime(source, (old, old))
         manifest = stage_desktop_payload(
             source,
             tmp_path / "out",
             "2.4.1",
-            source_roots=[src_root],
+            repo_root=repo,
         )
         assert manifest["version"] == "2.4.1"
 
@@ -153,21 +151,8 @@ class TestPayloadIdentity:
         assert format_payload_label("", "") == "Desktop payload unknown"
 
     def test_install_records_identity(self, tmp_path: Path) -> None:
-        payload = tmp_path / "payload"
-        payload.mkdir()
         content = b"bundle-bytes"
-        (payload / "Nexus-Desktop-Setup.exe").write_bytes(content)
-        (payload / "manifest.json").write_text(
-            json.dumps(
-                {
-                    "filename": "Nexus-Desktop-Setup.exe",
-                    "version": "2.4.1",
-                    "sha256": hashlib.sha256(content).hexdigest(),
-                    "original_name": _nsis_name(),
-                }
-            ),
-            encoding="utf-8",
-        )
+        payload = staged_fixture(tmp_path, content, "2.4.1")
         state = InstallerState()
         provisioner = DesktopProvisioner()
         provisioner.identity_home = tmp_path

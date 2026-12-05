@@ -56,10 +56,28 @@ class OllamaLinuxProvisioner:
     def tarball(self) -> Path:
         return self._tarball
 
+    @property
+    def binary(self) -> Path:
+        """v2.17.0 T047: pinned v0.3.6 ships a bare binary, not a tarball."""
+        return self._tarball.with_suffix("")
+
     def offline_payload_exists(self) -> bool:
-        return self._tarball.exists() and self._tarball.is_file()
+        return (self._tarball.exists() and self._tarball.is_file()) or (
+            self.binary.exists() and self.binary.is_file()
+        )
 
     def _install_offline(self, log: LogFn) -> bool:
+        if not self._tarball.is_file() and self.binary.is_file():
+            bin_dst = self._install_root / "bin" / "ollama"
+            try:
+                bin_dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(self.binary, bin_dst)
+                bin_dst.chmod(0o755)
+            except OSError as exc:
+                log(f"Ollama binary install failed: {exc}", "error")
+                return False
+            log("Ollama installed from bundled binary", "success")
+            return True
         target = self._install_root / "lib" / "ollama"
         try:
             target.mkdir(parents=True, exist_ok=True)

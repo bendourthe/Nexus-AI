@@ -95,6 +95,9 @@ describe("Settings > Data", () => {
     };
     render(<DataSettings client={client} />);
     await user.click(screen.getByTestId("data-category-credentials"));
+    // v2.17.0 T086: a bare file name now opens Save As; give a full destination.
+    await user.clear(screen.getByTestId("data-export-path"));
+    await user.type(screen.getByTestId("data-export-path"), "/tmp/x.tar.gz");
     await user.click(screen.getByTestId("data-export"));
     expect(client.export).toHaveBeenCalledWith(
       expect.objectContaining({ includeCredentials: true }),
@@ -114,6 +117,8 @@ describe("Settings > Data", () => {
       importApply: vi.fn(),
     };
     render(<DataSettings client={client} />);
+    await user.clear(screen.getByTestId("data-export-path"));
+    await user.type(screen.getByTestId("data-export-path"), "/tmp/x.tar.gz");
     await user.click(screen.getByTestId("data-export"));
     expect((await screen.findByTestId("data-status")).textContent).toContain("generations");
   });

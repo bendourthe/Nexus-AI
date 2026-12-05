@@ -9,11 +9,25 @@
  * an export file gets emailed, synced, and forgotten.
  */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Button, SearchInput, Switch } from "../../components/ui";
+import { nativeDialogs } from "../../lib/nativeDialogs";
 import { createDataTransferClient, defaultExportPath } from "./dataTransferClient";
 import { ArchivedChatsSettings, type ArchivedChatsClient } from "./ArchivedChatsSettings";
+
+/** v2.17.0 T086: the native Save As / Open port (test seam). */
+export type DataDialogPort = Pick<typeof nativeDialogs, "select">;
+
+const ARCHIVE_EXTENSIONS = ["gz"];
+
+function isFullPath(value: string): boolean {
+  return /^(?:[A-Za-z]:[\\/]|\/|\\\\)/.test(value);
+}
+
+function leafName(value: string): string {
+  return value.split(/[\\/]/).pop()?.trim() ?? "";
+}
 
 export interface TransferCategoryDto {
   id: string;
@@ -30,7 +44,23 @@ export interface DataSettingsClient {
     outPath?: string;
   }): Promise<{ path: string; bytes: number; empty: readonly string[] }>;
   importDryRun(path: string): Promise<{ applied: readonly string[]; skipped: readonly string[] }>;
-  importApply(path: string): Promise<{ applied: readonly string[]; backupPath: string | null }>;
+  importApply(path: string): Promise<{ applied: readonly string[]; backupPath: string | null; restartRequired?: boolean }>;
+  /** v2.17.0 T090: how the last restore ended, and whether one waits for a restart. */
+  restoreStatus?(): Promise<RestoreStatusDto>;
+}
+
+export interface RestoreStatusDto {
+  pending: boolean;
+  last: { status: "restored" | "rolled-back" | "refused"; categories: readonly string[]; finishedAt: string; error?: string } | null;
+}
+
+function restoreStatusLine(status: RestoreStatusDto): string | null {
+  if (status.pending) return "A restore is waiting: restart Nexus to finish it.";
+  const last = status.last;
+  if (!last) return null;
+  const what = last.categories.join(", ") || "data";
+  if (last.status === "restored") return `Last restore finished: ${what}.`;
+  return `Last restore was not applied (${what}); your data was left as it was. ${last.error ?? ""}`.trim();
 }
 
 export interface DataSettingsProps {
@@ -38,6 +68,7 @@ export interface DataSettingsProps {
   /** Test seam / fallback list when the sidecar cannot be reached. */
   categories?: readonly TransferCategoryDto[];
   archivedChatsClient?: ArchivedChatsClient;
+  dialogs?: DataDialogPort;
 }
 
 const DEFAULT_CATEGORIES: readonly TransferCategoryDto[] = [
@@ -54,7 +85,12 @@ const DEFAULT_CATEGORIES: readonly TransferCategoryDto[] = [
   },
 ];
 
-export function DataSettings({ client, categories, archivedChatsClient }: DataSettingsProps): JSX.Element {
+export function DataSettings({
+  client,
+  categories,
+  archivedChatsClient,
+  dialogs = nativeDialogs,
+}: DataSettingsProps): JSX.Element {
   const list = categories ?? DEFAULT_CATEGORIES;
   // v2.2.0 Phase 8 (DF-16): self-wire to the sidecar when one is present.
   // Tests and the browser dev server pass (or get) null and see the honest
@@ -71,6 +107,16 @@ export function DataSettings({ client, categories, archivedChatsClient }: DataSe
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [restoreLine, setRestoreLine] = useState<string | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    void resolvedClient?.restoreStatus?.().then(
+      (value) => { if (live) setRestoreLine(restoreStatusLine(value)); },
+      () => undefined,
+    );
+    return () => { live = false; };
+  }, [resolvedClient]);
 
   const includeCredentials = selected.has("credentials");
 
@@ -83,10 +129,49 @@ export function DataSettings({ client, categories, archivedChatsClient }: DataSe
     });
   };
 
+  /**
+   * v2.17.0 T086 (DF-54): ask the OS for a file. A cancelled or superseded
+   * dialog changes nothing; a refused or unavailable one is reported and also
+   * changes nothing. Only a validated, canonical selection is returned.
+   */
+  const choosePath = async (capability: "data-export" | "data-import", current: string): Promise<string | null> => {
+    setError(null);
+    setStatus(null);
+    const suggested = leafName(current) || defaultExportPath();
+    const result = await dialogs.select({
+      capability,
+      title: capability === "data-export" ? "Save Nexus export" : "Open Nexus export",
+      extensions: ARCHIVE_EXTENSIONS,
+      ...(capability === "data-export" ? { suggestedName: suggested } : {}),
+    });
+    if (result.state === "selected") return result.paths[0] ?? null;
+    if (result.state === "refused" || result.state === "unavailable") setError(result.message);
+    return null;
+  };
+
+  const chooseExport = async (): Promise<void> => {
+    const chosen = await choosePath("data-export", outPath);
+    if (chosen !== null) setOutPath(chosen);
+  };
+
+  const chooseImport = async (): Promise<void> => {
+    const chosen = await choosePath("data-import", importPath);
+    if (chosen !== null) setImportPath(chosen);
+  };
+
   const runExport = async (): Promise<void> => {
     if (!resolvedClient) {
       setError("Data transfer needs the Nexus backend, which is not reachable.");
       return;
+    }
+    let destination = outPath.trim();
+    if (!isFullPath(destination)) {
+      // A bare name is only a suggestion: ask where it goes rather than let the
+      // backend resolve it against a folder the user never chose.
+      const chosen = await choosePath("data-export", destination);
+      if (chosen === null) return;
+      setOutPath(chosen);
+      destination = chosen;
     }
     setBusy(true);
     setError(null);
@@ -95,7 +180,7 @@ export function DataSettings({ client, categories, archivedChatsClient }: DataSe
       const result = await resolvedClient.export({
         categories: [...selected],
         includeCredentials,
-        outPath,
+        outPath: destination,
       });
       const mb = (result.bytes / 1024 / 1024).toFixed(1);
       const emptyNote =
@@ -117,6 +202,10 @@ export function DataSettings({ client, categories, archivedChatsClient }: DataSe
       setError("Enter the path of the archive to import.");
       return;
     }
+    if (!isFullPath(importPath.trim())) {
+      setError("Enter the full path of the archive, or use Browse to choose it.");
+      return;
+    }
     setBusy(true);
     setError(null);
     setStatus(null);
@@ -127,7 +216,11 @@ export function DataSettings({ client, categories, archivedChatsClient }: DataSe
           result.backupPath === null
             ? ""
             : ` A backup of what was replaced is at ${result.backupPath}.`;
-        setStatus(`Imported: ${result.applied.join(", ") || "nothing"}.${backup}`);
+        const restart = result.restartRequired
+          ? " Restart Nexus to finish restoring: open stores are replaced at the next start."
+          : "";
+        setStatus(`Imported: ${result.applied.join(", ") || "nothing"}.${restart}${backup}`);
+        if (result.restartRequired) setRestoreLine("A restore is waiting: restart Nexus to finish it.");
       } else {
         // Always offer the preview first. An import replaces local data, and
         // the user should see what an archive claims to hold before it does.
@@ -213,6 +306,9 @@ export function DataSettings({ client, categories, archivedChatsClient }: DataSe
       </label>
 
       <div style={{ display: "flex", gap: "var(--space-2)" }}>
+        <Button type="button" testId="data-export-choose" disabled={busy} onClick={() => void chooseExport()}>
+          Save as...
+        </Button>
         <Button
           type="button"
           testId="data-export"
@@ -240,6 +336,9 @@ export function DataSettings({ client, categories, archivedChatsClient }: DataSe
           placeholder="Path to a nexus-export archive"
         />
         <div style={{ display: "flex", gap: "var(--space-2)" }}>
+          <Button type="button" testId="data-import-choose" disabled={busy} onClick={() => void chooseImport()}>
+            Browse...
+          </Button>
           <Button
             type="button"
             testId="data-import-preview"
@@ -259,6 +358,11 @@ export function DataSettings({ client, categories, archivedChatsClient }: DataSe
         </div>
       </div>
 
+      {restoreLine ? (
+        <span data-testid="data-restore-status" role="status" style={{ color: "var(--fg-muted)", fontSize: "var(--text-sm)" }}>
+          {restoreLine}
+        </span>
+      ) : null}
       {status ? (
         <span data-testid="data-status" style={{ color: "var(--status-ok)" }}>
           {status}

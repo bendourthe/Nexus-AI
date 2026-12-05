@@ -5,7 +5,18 @@
  */
 import * as vscode from "vscode";
 import { randomUUID } from "node:crypto";
-import type { ChatHistoryStore } from "../storage/ChatHistoryStore.js";
+/**
+ * v2.17.0 T137: what the list reads; the in-process ChatHistoryStore and the
+ * desktop-session adapter in proxy mode both provide it.
+ */
+export interface SessionListSource {
+  listSessions(limit?: number): readonly {
+    readonly id: string;
+    readonly title: string;
+    readonly updatedAt: number | string;
+    readonly messages: { readonly length: number };
+  }[];
+}
 import { getWebviewHelpersScript } from "./webview/util.js";
 
 export const SESSION_VIEW_ID = "nexus.coding.chatView";
@@ -20,7 +31,7 @@ export class SessionListPanel implements vscode.WebviewViewProvider {
 
   constructor(
     private readonly _extensionUri: vscode.Uri,
-    private readonly _store: ChatHistoryStore | null,
+    private readonly _store: SessionListSource | null,
     private readonly _onNewChat: () => void,
     private readonly _onOpenSession: (sessionId: string) => void,
   ) {}
@@ -79,7 +90,7 @@ export class SessionListPanel implements vscode.WebviewViewProvider {
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy"
     content="default-src 'none'; style-src ${cspSource} 'nonce-${nonce}'; script-src 'nonce-${nonce}';" />
-  <title>Nexus Code Sessions</title>
+  <title>Nexus AI Studio Sessions</title>
   <style nonce="${nonce}">
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {

@@ -4,7 +4,7 @@ import { execFileSync } from "child_process";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
-import { ReadFileTool, ListDirectoryTool } from "../../../src/tools/handlers/filesystem.js";
+import { ReadFileTool, ListDirectoryTool } from "../../../modules/coding/tools/handlers/filesystem.js";
 import { WorktreeManager } from "../../../modules/coding/agents/WorktreeManager.js";
 import { SubAgentManager } from "../../../modules/coding/agents/SubAgentManager.js";
 import { PromptBuilder } from "../../../modules/coding/chat/PromptBuilder.js";

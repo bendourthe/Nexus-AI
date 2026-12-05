@@ -28,15 +28,29 @@ export interface MemorySearchHit {
   id: string;
   content: string;
   chatId?: string;
+  source?: string;
+  layer?: "semantic" | "episodic";
+  origin?: { source: string; confidence: number | null };
 }
 
 export interface MemorySearchAdapter {
   search(query: string, limit?: number): Promise<readonly MemorySearchHit[]>;
 }
 
+/**
+ * v2.17.0 T060: any chat search, local or over IPC. The app's explorer
+ * adapter answers asynchronously; the in-memory client answers at once.
+ */
+export interface ChatSearchSource {
+  search(
+    query: string,
+    limit?: number,
+  ): readonly ChatExplorerSearchHit[] | Promise<readonly ChatExplorerSearchHit[]>;
+}
+
 export interface TopBarProps {
   /** Optional chat explorer; falls back to an empty result list. */
-  chatClient?: SyncChatExplorerClient;
+  chatClient?: SyncChatExplorerClient | ChatSearchSource;
   /** Optional memory adapter; when absent the Memories group is hidden. */
   memoryAdapter?: MemorySearchAdapter;
   /** Debounce in milliseconds before invoking search. Default 200. */
@@ -53,15 +67,27 @@ export interface TopBarProps {
   extraButtons?: ReactNode;
   /** Override the gear's test id (default `top-bar-gear`). */
   settingsTestId?: string;
+  /** v2.17.0 T117 (DF-306): search only, without the bell and gear (Chat search panel). */
+  hideActions?: boolean;
+  /** Focus the input once on mount (from an effect, not the autoFocus attribute). */
+  focusOnMount?: boolean;
 }
 
 interface SearchResults {
   folders: readonly ChatExplorerSearchHit[];
   chats: readonly ChatExplorerSearchHit[];
+  /** v2.17.0 T060: hits inside chat transcripts. */
+  messages: readonly ChatExplorerSearchHit[];
   memories: readonly MemorySearchHit[];
 }
 
-const EMPTY_RESULTS: SearchResults = { folders: [], chats: [], memories: [] };
+const EMPTY_RESULTS: SearchResults = { folders: [], chats: [], messages: [], memories: [] };
+
+/** "(branch of X)" when a hit belongs to a branch continuation. */
+function branchLabel(hit: ChatExplorerSearchHit): string {
+  if (!hit.forkedFromChatId) return "";
+  return ` (branch of ${hit.parentTitle ?? "a removed chat"})`;
+}
 
 export function TopBar({
   chatClient,
@@ -73,11 +99,22 @@ export function TopBar({
   onSettingsClick,
   extraButtons,
   settingsTestId = "top-bar-gear",
+  hideActions = false,
+  focusOnMount = false,
 }: TopBarProps): JSX.Element {
   const inputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (focusOnMount) inputRef.current?.focus();
+  }, [focusOnMount]);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResults>(EMPTY_RESULTS);
   const [open, setOpen] = useState(false);
+  const [memoryError, setMemoryError] = useState<string | null>(null);
+  const [memoryLoading, setMemoryLoading] = useState(false);
+  const [chatLoading, setChatLoading] = useState(false);
+  const [chatError, setChatError] = useState<string | null>(null);
+  const [resolvedQuery, setResolvedQuery] = useState("");
+  const [selectedMemory, setSelectedMemory] = useState<MemorySearchHit | null>(null);
 
   useEffect(() => {
     const handler = (e: KeyboardEvent): void => {
@@ -88,6 +125,7 @@ export function TopBar({
       }
       if (e.key === "Escape") {
         setOpen(false);
+        setSelectedMemory(null);
       }
     };
     window.addEventListener("keydown", handler);
@@ -96,37 +134,61 @@ export function TopBar({
 
   useEffect(() => {
     const trimmed = query.trim();
-    if (!trimmed) {
+    setSelectedMemory(null);
+    setMemoryError(null);
+    setResolvedQuery("");
+    setMemoryLoading(Boolean(trimmed && open && memoryAdapter));
+    setChatLoading(Boolean(trimmed && open && chatClient));
+    setChatError(null);
+    setResults(EMPTY_RESULTS);
+    if (!trimmed || !open) {
       setResults(EMPTY_RESULTS);
       return;
     }
     let cancelled = false;
     const timer = setTimeout(() => {
-      const explorerHits = chatClient?.search(trimmed) ?? [];
-      const folders = explorerHits.filter((h) => h.kind === "folder");
-      const chats = explorerHits.filter((h) => h.kind === "chat");
-      if (!cancelled) {
-        setResults((prev) => ({ folders, chats, memories: prev.memories }));
-      }
-      if (memoryAdapter) {
-        void memoryAdapter.search(trimmed, 10).then((memories) => {
+      if (!cancelled) setResolvedQuery(trimmed);
+      // v2.17.0 T060: the explorer may answer over IPC; a later query's
+      // results never land on an earlier one (cancelled on change).
+      void Promise.resolve()
+        .then(() => chatClient?.search(trimmed) ?? [])
+        .then((explorerHits) => {
+          if (cancelled) return;
+          setResults((prev) => ({
+            ...prev,
+            folders: explorerHits.filter((h) => h.kind === "folder"),
+            chats: explorerHits.filter((h) => h.kind === "chat"),
+            messages: explorerHits.filter((h) => h.kind === "message"),
+          }));
+        })
+        .catch((error: unknown) => {
           if (!cancelled) {
-            setResults((prev) => ({
-              folders: prev.folders,
-              chats: prev.chats,
-              memories,
-            }));
+            setChatError(error instanceof Error ? error.message : "Chat search is unavailable. Retry.");
           }
+        })
+        .finally(() => {
+          if (!cancelled) setChatLoading(false);
         });
+      if (memoryAdapter) {
+        void Promise.resolve().then(() => memoryAdapter.search(trimmed, 10)).then((memories) => {
+          if (!cancelled) {
+            setResults((prev) => ({ ...prev, memories }));
+          }
+        }).catch((error: unknown) => {
+          if (!cancelled) {
+            setMemoryError(error instanceof Error ? error.message : "Memory search is unavailable. Retry.");
+            setResults(prev => ({ ...prev, memories: [] }));
+          }
+        }).finally(() => { if (!cancelled) setMemoryLoading(false); });
       } else if (!cancelled) {
-        setResults((prev) => ({ folders: prev.folders, chats: prev.chats, memories: [] }));
+        setResults((prev) => ({ ...prev, memories: [] }));
       }
     }, debounceMs);
     return () => {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [chatClient, debounceMs, memoryAdapter, query]);
+  }, [chatClient, debounceMs, memoryAdapter, query, open]);
 
   const handleFolder = useCallback(
     (hit: ChatExplorerSearchHit) => {
@@ -146,13 +208,20 @@ export function TopBar({
 
   const handleMemory = useCallback(
     (hit: MemorySearchHit) => {
+      setSelectedMemory(hit);
       onMemoryClick?.(hit);
-      setOpen(false);
+      if (onMemoryClick) setOpen(false);
     },
     [onMemoryClick],
   );
 
-  const totalHits = results.folders.length + results.chats.length + results.memories.length;
+  const visibleResults = resolvedQuery === query.trim() ? results : EMPTY_RESULTS;
+  const selectedSource = selectedMemory?.origin?.source === "llm_extracted" ? "Model extraction" : selectedMemory?.origin?.source.replaceAll("_", " ");
+  const totalHits =
+    visibleResults.folders.length +
+    visibleResults.chats.length +
+    visibleResults.messages.length +
+    visibleResults.memories.length;
 
   return (
     <div data-testid="top-bar" style={containerStyle}>
@@ -172,29 +241,40 @@ export function TopBar({
           style={inputStyle}
         />
       </label>
-      {extraButtons ?? (
-        <button
-          type="button"
-          aria-label="Notifications"
-          data-testid="top-bar-bell"
-          style={iconButtonStyle}
-        >
-          <Bell size={18} aria-hidden />
-        </button>
+      {hideActions ? null : (
+        <>
+          {extraButtons ?? (
+            <button
+              type="button"
+              aria-label="Notifications"
+              data-testid="top-bar-bell"
+              style={iconButtonStyle}
+            >
+              <Bell size={18} aria-hidden />
+            </button>
+          )}
+          <button
+            type="button"
+            aria-label="Settings"
+            data-testid={settingsTestId}
+            onClick={onSettingsClick}
+            style={iconButtonStyle}
+          >
+            <SettingsIcon size={18} aria-hidden />
+          </button>
+        </>
       )}
-      <button
-        type="button"
-        aria-label="Settings"
-        data-testid={settingsTestId}
-        onClick={onSettingsClick}
-        style={iconButtonStyle}
-      >
-        <SettingsIcon size={18} aria-hidden />
-      </button>
 
       {open && query.trim().length > 0 && (
         <div data-testid="top-bar-dropdown" style={dropdownStyle}>
-          {totalHits === 0 ? (
+          {memoryError && <p role="alert" data-testid="top-bar-memory-error">Memory search unavailable: {memoryError}</p>}
+          {memoryLoading && <p role="status">Searching memories...</p>}
+          {selectedMemory && <section aria-label="Selected memory" data-testid="top-bar-selected-memory" style={{ padding: "var(--space-3)", overflowWrap: "anywhere" }}>
+            <p style={{ whiteSpace: "pre-wrap" }}>{selectedMemory.content}</p>
+            {selectedMemory.origin && <p>Source: {selectedSource}; confidence: {selectedMemory.origin.confidence ?? "unknown"}</p>}
+          </section>}
+          {chatError && <p role="alert" data-testid="top-bar-chat-error">Chat search unavailable: {chatError}</p>}
+          {totalHits === 0 && !memoryLoading && !memoryError && !chatLoading && !chatError ? (
             <p
               data-testid="top-bar-empty"
               style={{ padding: "var(--space-3)", color: "var(--fg-muted)", margin: 0 }}
@@ -206,7 +286,7 @@ export function TopBar({
               <ResultGroup
                 label="Folders"
                 testId="top-bar-group-folders"
-                items={results.folders.map((hit) => ({
+                items={visibleResults.folders.map((hit) => ({
                   key: hit.id,
                   label: hit.name,
                   testId: `top-bar-folder-${hit.id}`,
@@ -216,10 +296,20 @@ export function TopBar({
               <ResultGroup
                 label="Chats"
                 testId="top-bar-group-chats"
-                items={results.chats.map((hit) => ({
+                items={visibleResults.chats.map((hit) => ({
                   key: hit.id,
-                  label: hit.name,
+                  label: `${hit.name}${branchLabel(hit)}`,
                   testId: `top-bar-chat-${hit.id}`,
+                  onClick: () => handleChat(hit),
+                }))}
+              />
+              <ResultGroup
+                label="Messages"
+                testId="top-bar-group-messages"
+                items={visibleResults.messages.map((hit) => ({
+                  key: `${hit.id}:${hit.messageId ?? ""}`,
+                  label: `${hit.snippet ?? ""} - in ${hit.name}${branchLabel(hit)}`,
+                  testId: `top-bar-message-${hit.messageId ?? hit.id}`,
                   onClick: () => handleChat(hit),
                 }))}
               />
@@ -227,8 +317,8 @@ export function TopBar({
                 <ResultGroup
                   label="Memories"
                   testId="top-bar-group-memories"
-                  items={results.memories.map((hit) => ({
-                    key: hit.id,
+                  items={visibleResults.memories.map((hit) => ({
+                    key: `${hit.layer ?? "memory"}:${hit.id}`,
                     label: hit.content,
                     testId: `top-bar-memory-${hit.id}`,
                     onClick: () => handleMemory(hit),

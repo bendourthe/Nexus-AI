@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-26T19:00:00+00:00",
+  "task": "T093",
+  "requirements": ["DF-29", "DF-147", "WN-11", "WN-20"],
+  "supportTier": "internal-compatible",
+  "host": "Windows 11, NVIDIA GeForce RTX 3080 Ti Laptop GPU 16 GB, Python 3.12.3",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "changes": {
+        "WN-11 pins": "The managed media environment now installs a pinned OCR set: rapidocr-onnxruntime 1.4.4, opencv-python 4.11.0.86 (same build as the locked headless package), onnxruntime 1.22.1, pypdfium2 4.30.1, python-docx 1.2.0, python-pptx 1.0.2, openpyxl 3.1.5, plus matplotlib 3.10.3, einops 0.8.1 and easydict 1.13 that the Unlimited-OCR model code imports. pip dry-run resolution with the full media lock and torch 2.5.1 kept numpy 1.26.4 on win_amd64 cp311/cp312, manylinux_2_28 cp311/cp312 and macOS 14 arm64 cp311/cp312 (unpinned, rapidocr pulled opencv-python 5 and numpy 2). torch stays out of runtimes/ocr/requirements.txt.",
+        "WN-11 interpreter": "core/documents/ocrRuntimeFactory.ts: without NEXUS_OCR_PYTHON, both parse_document hosts (sidecar and VS Code extension) launch the interpreter and runtimes root recorded in ~/.nexus/runtime.json; a bare python is the last resort. The OCR child is now spawned window-hidden.",
+        "stderr drain": "core/documents/OcrRuntimeClient.ts and core/audio/AudioRuntimeClient.ts always drain the child's stderr (OCR keeps an 8 KB tail). An unread pipe filled and blocked the OCR child mid-parse; proven with a real Python child writing 2 MB to stderr (the audio request timed out at 20 s with the drain removed).",
+        "DF-147": "runtimes/ocr returns totalPages (the PDF page, slide or sheet count before any cap; null for DOCX), parsedPages and truncated beside pageCount. OcrParseManager, the bytes parser, both parse_document tools (describeParsedPages: '50 of 230 page(s); truncated at the page cap') and the desktop Chat and Coding headers ('Parsed 200 of 230 pages ... (stopped at the page cap)') carry it; the sidecar protocol accepts it. The retired document_outline command was not restored or benchmarked.",
+        "DF-29 Unlimited-OCR": "The catalog entry lacked tokenizer.json, special_tokens_map.json, processor_config.json and the configuration_deepseek_v2.py, deepencoder.py and conversation.py modules its code imports, so no catalog install could load ('not a string'). They are added with SHA-256 computed from the files at the pinned revision 07dea832. The engine now calls infer_multi as the model card documents (prompt '<image>Multi page parsing.', image files, base preset 1024 px, repetition guards), moves the model to CUDA, routes the model's stdout streaming to stderr so it cannot corrupt JSON-RPC, splits the '<PAGE>'-joined output, and strips the grounding tags the publisher removes only on its save path.",
+        "WN-20 harness": "A qualification harness spawns the real runtimes.ocr.main child and, every 20 ms, snapshots its process tree (Toolhelp32) and every TCP and UDP endpoint those processes own (GetExtendedTcpTable / GetExtendedUdpTable). A positive control child that binds a UDP socket on 127.0.0.1 is detected in every run (59 to 64 observations)."
+      },
+      "tests": "tests/python/ocr (91, incl. test_page_totals.py and test_unlimited_output.py; the default-engine test is now independent of the host's installed models), scripts/installer/tests/test_ocr_runtime_pins.py, tests/unit/core/documents (incl. ocrRuntimeFactory.test.ts and page totals in headlessOcrParser.test.ts), parse_document truncation in both tool test files, tests/integration/documents/runtime-stderr-drain.test.ts, desktop/tests/document-header.test.ts."
+    },
+    "qualification": {
+      "state": "observed-at-boundary",
+      "cleanInstall": "The real installer provisioner rebuilt an isolated CPU environment (CUDA hidden) from the new lock in 508.1 s: ready, torch 2.5.1+cpu, rapidocr 1.4.4, opencv 4.11.0.86, onnxruntime 1.22.1, numpy 1.26.4. An isolated CUDA environment built the same way in 554.9 s: ready, torch 2.5.1+cu121, cuda_available true on the RTX 3080 Ti, so the media smoke still passes with the OCR set.",
+      "managedInterpreter": "The built sidecar, started with the clean install's home and no OCR environment knob, launched <isolated>/lad/Nexus/python/venv/Scripts/python.exe -m runtimes.ocr.main and parsed the real table PDF through ocr.parseDocument: rapidocr, 4 of 9 pages, totalPages 9, truncated true, 34.2 s.",
+      "missingEngine": "On an interpreter with no OCR packages the real handler returns engine-unavailable for every case: pypdfium2 missing for PDFs, rapidocr_onnxruntime missing for an image, PyTorch missing for Unlimited-OCR.",
+      "corpus": "Real documents only: table.pdf is docs/reference/model-acceptance.md (53 table rows) printed by headless Edge (9 pages with a text layer); scan.pdf rasterizes table.pdf plus the six v2.15 handbook print PDFs at 200 DPI into an image-only PDF (18 pages, no text layer); each page's original text is the ground truth. long.pdf repeats the scan pages to 230 image-only pages.",
+      "DF-29": {
+        "rapidocrCpu": {"table": {"charSimilarityMean": 0.9012, "min": 0.8259, "seconds": 77.6}, "scan": {"charSimilarityMean": 0.7949, "min": 0.4306, "seconds": 125.6}},
+        "unlimitedOcrGpu": {"table": {"charSimilarityMean": 0.947, "min": 0.7931, "seconds": 419.0}, "scan": {"charSimilarityMean": 0.965, "min": 0.7931, "seconds": 557.6}},
+        "layout": "Neither engine emitted Markdown pipe-table rows for the 53-row tables (RapidOCR returns plain lines; Unlimited-OCR returns tagged blocks, now cleaned). HTML table output was not counted over the full text.",
+        "docling": "Not adopted in v2.17; recorded in v2.17.0-product-decisions.md (Docling)."
+      },
+      "DF-147": {
+        "trueTotal": "long.pdf (230 pages) at the default cap: totalPages 230, parsedPages 200, truncated true (RapidOCR, 550 s, measured while another provisioning ran).",
+        "cpuBaseline": "RapidOCR on CPU, 100 pages of long.pdf: 267.3 s cold, 265.4 s warm in the same process (about 2.65 s per page); keeping the engine loaded saves almost nothing, so no cache benefit is claimed.",
+        "gpu": "Unlimited-OCR on the GPU: 18 pages in 557.6 s (about 31 s per page). 100 pages in one pass failed with CUDA out of memory (tried to allocate 13.89 GiB on the 16 GB card), returned as a typed execution-failed result: DF-273.",
+        "historicalOutline": "Earlier document_outline timings stay as provenance; the retired command was not restored or timed."
+      },
+      "WN-20": "Every OCR run (RapidOCR CPU and Unlimited-OCR GPU: scan, table, 230-page cap, 100-page throughput) recorded zero TCP or UDP endpoints owned by the OCR child or any descendant (the venv launcher stub and its Python), while the positive control was caught each time. This is construction evidence on a reference host; the installed-product run remains with T120.",
+      "notProvenHere": [
+        "Installed-product OCR, media regression and offline runs: WN-11 predicate 1 and WN-20 qualification are owned by T120.",
+        "The reference host's own Unlimited-OCR install still lacks the six files: DF-272 (no repair action yet).",
+        "100-page Unlimited-OCR timing: one pass does not fit 16 GB (DF-273).",
+        "macOS and Linux OCR parses: the pins resolve there, but no parse ran on those hosts."
+      ],
+      "retainedEvidence": "Nexus-AI-retained-evidence/v2.17/T093: resolution reports, provisioning results and logs, cpu-accuracy.json, gpu-runs*.json, sidecar-ocr.json, missing-engine.json, control.json, repair-install.json, corpus/ (table.pdf, scan.pdf, truth.json), scripts/, model-root/ (hard links plus the six repaired files)"
+    }
+  },
+  "originalAcceptance": {
+    "DF-29": "Predicates 1, 3, 4 MET; predicate 2 MET with real PDF and scan accuracy and timings (layout: no table structure from either engine)",
+    "DF-147": "Predicates 1, 2, 4 MET; predicate 3 recorded as a measured failure on this tier (DF-273)",
+    "WN-11": "Predicates 2, 3, 4 MET at the boundary; predicate 1 implementation MET, installed qualification T120",
+    "WN-20": "Implementation contract MET (OS-level child and descendant socket evidence, no first-run download observed); installed qualification T120"
+  },
+  "knownGaps": ["DF-272", "DF-273"]
+}

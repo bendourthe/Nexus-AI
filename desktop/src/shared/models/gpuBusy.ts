@@ -10,6 +10,7 @@
  * and named the way the rest of the app names models, not by its raw tag.
  */
 
+import { foldModelId } from "../../../../core/registry/modelAliases";
 import { formatDuration } from "../chat/generationProgress";
 import { ipcCall } from "../../lib/ipc";
 import type { SchedulerActiveJob } from "./schedulerResidency";
@@ -55,8 +56,13 @@ export type GpuSwitchPrompt = { readonly holder: GpuHolder } & (
   | { readonly kind: "queued"; readonly jobId: string; readonly messageId: string }
 );
 
-/** Ollama tags carry a `:tag`; compare on the bare name so `gemma4:12b` matches. */
-function sameModel(a: string, b: string): boolean {
+/**
+ * Ollama tags carry a `:tag`; compare on the bare name so `gemma4:12b` matches.
+ * v2.17.0 T118: a catalog id and the runtime tag it folds to (`gemma-4-12b-it-gguf`
+ * and `gemma4:12b`) are the same loaded model, never a switch.
+ */
+export function sameModel(a: string, b: string): boolean {
+  if (foldModelId(a).toLowerCase() === foldModelId(b).toLowerCase()) return true;
   const bare = (id: string): string => id.toLowerCase().split(":")[0] ?? id.toLowerCase();
   return bare(a) === bare(b);
 }
@@ -80,7 +86,13 @@ export async function resolveGpuHolder(input: {
   readonly targetModelId: string;
   readonly nameFor: (modelId: string) => string;
 }): Promise<GpuHolder | null> {
-  const { active, targetModelId, nameFor } = input;
+  const { targetModelId, nameFor } = input;
+  // v2.17.0 T114 (DF-314): a job already running the requested model is not a
+  // switch; the new job waits behind it with nothing to stop or reload.
+  const active =
+    input.active?.modelId && sameModel(input.active.modelId, targetModelId)
+      ? null
+      : input.active;
   if (active) {
     return {
       label: active.modelId

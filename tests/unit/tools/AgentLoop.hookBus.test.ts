@@ -1,11 +1,11 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { AgentLoop, type PathScopedSkillSource } from "../../../src/tools/AgentLoop.js";
+import { AgentLoop, type PathScopedSkillSource } from "../../../modules/coding/tools/AgentLoop.js";
 import {
   InProcessHookBus,
   type LifecycleEvent,
 } from "../../../core/lifecycle/HookBus.js";
 import type { ConversationManager } from "../../../modules/coding/chat/ConversationManager.js";
-import type { ToolRegistry } from "../../../src/tools/ToolRegistry.js";
+import type { ToolRegistry } from "../../../modules/coding/tools/ToolRegistry.js";
 import {
   collectMessages,
   makeConversationManager as makeManager,
@@ -238,6 +238,97 @@ describe("AgentLoop -- session.reflection + path-scoped skills (Phase 8)", () =>
       (e) => e.kind === "lifecycle.skill.entry" && e.skillId === "focus-skill",
     );
     expect(entry).toBeDefined();
+  });
+
+  // v2.17.0 T045 (DF-249): the active skills' bodies reach every request for
+  // the focus at that moment, and leave it when the focus moves away.
+  it("places path-scoped skill bodies in each request for the current focus", async () => {
+    const client = makeMultiClient([toolCallText, "answer"]);
+    let focus = "src/ui/a.tsx";
+    const catalog: PathScopedSkillSource = {
+      reevaluatePathScope: (p) => (p?.startsWith("src/ui/") ? [{ id: "nexus-hub/frontend", provenance: { source: "nexus-hub" } }] : []),
+      scopedText: (p) => (p?.startsWith("src/ui/") ? "# Path-scoped skills\nFRONTEND BODY" : ""),
+    };
+    const loop = new AgentLoop(
+      client, manager, registry, "gemma3:27b",
+      undefined, undefined, undefined, undefined,
+      { sessionId: "sess-body", skillCatalog: catalog, activeEditPathProvider: () => focus },
+    );
+    const calls = (client.streamChat as unknown as { mock: { calls: unknown[][] } }).mock.calls;
+    const { postMessage } = collectMessages();
+    // Move the focus away after the first request is sent.
+    const original = client.streamChat;
+    let n = 0;
+    (client as { streamChat: unknown }).streamChat = (...args: unknown[]) => {
+      n += 1;
+      if (n === 1) focus = "docs/readme.md";
+      return (original as (...a: unknown[]) => unknown)(...args);
+    };
+    await loop.run(postMessage);
+    const systemOf = (i: number): string => {
+      const req = calls[i]?.[0] as { messages: { role: string; content: string }[] };
+      return req.messages.filter((m) => m.role === "system").map((m) => m.content).join("\n");
+    };
+    expect(calls.length).toBeGreaterThanOrEqual(2);
+    expect(systemOf(0)).toContain("FRONTEND BODY");
+    expect(systemOf(1)).not.toContain("FRONTEND BODY");
+    // Nothing was written into the stored conversation.
+    expect(manager.getHistory().some((m) => m.content.includes("FRONTEND BODY"))).toBe(false);
+  });
+
+  // v2.17.0 T044 (DF-210): the full per-run sequence with the live session id.
+  it("emits start, user.prompt, end, stop and reflection with the current conversation id", async () => {
+    const hookBus = new InProcessHookBus();
+    const events: LifecycleEvent[] = [];
+    hookBus.onAny((ev) => events.push(ev));
+    let sid = "sess-one";
+    const loop = new AgentLoop(
+      makeClient("answer"), manager, registry, "gemma3:27b",
+      undefined, undefined, undefined, undefined,
+      { sessionId: "stale", sessionIdProvider: () => sid, hookBus },
+    );
+    manager.addUserMessage("please fix the bug");
+    const { postMessage } = collectMessages();
+    await loop.run(postMessage);
+    expect(events.map((e) => e.kind)).toEqual([
+      "lifecycle.session.start",
+      "lifecycle.user.prompt",
+      "lifecycle.session.end",
+      "lifecycle.session.stop",
+      "lifecycle.session.reflection",
+    ]);
+    expect(events.every((e) => "sessionId" in e && e.sessionId === "sess-one")).toBe(true);
+    const prompt = events.find((e) => e.kind === "lifecycle.user.prompt");
+    expect(prompt && "message" in prompt ? prompt.message : "").toBe("please fix the bug");
+
+    // After the conversation changes (cleared / loaded), events carry the new id.
+    sid = "sess-two";
+    events.length = 0;
+    manager.addUserMessage("next");
+    await loop.run(postMessage);
+    expect(new Set(events.map((e) => ("sessionId" in e ? e.sessionId : "")))).toEqual(new Set(["sess-two"]));
+  });
+
+  it("brackets a sub-agent dispatch even when it throws", async () => {
+    const hookBus = new InProcessHookBus();
+    const events: LifecycleEvent[] = [];
+    hookBus.onAny((ev) => events.push(ev));
+    const loop = new AgentLoop(
+      makeClient("answer"), manager, registry, "gemma3:27b",
+      undefined, undefined, undefined, undefined,
+      {
+        sessionId: "sess-sub",
+        hookBus,
+        subAgentManager: { run: async () => { throw new Error("worker crashed"); } } as never,
+      },
+    );
+    const { postMessage } = collectMessages();
+    await expect(
+      loop.spawnSubAgent({ type: "verification", maxIterations: 1, userRequest: "x", modifiedFiles: [], recentToolResults: [] }, postMessage),
+    ).rejects.toThrow("worker crashed");
+    const sub = events.filter((e) => e.kind.startsWith("lifecycle.subagent"));
+    expect(sub.map((e) => e.kind)).toEqual(["lifecycle.subagent.start", "lifecycle.subagent.stop"]);
+    expect(sub[1] && "ok" in sub[1] ? sub[1].ok : true).toBe(false);
   });
 
   it("reevaluateSkillsForPath is a no-op without a wired catalog", () => {

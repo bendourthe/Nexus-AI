@@ -9,6 +9,7 @@
 
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { clearInvokeOverride, setInvokeOverride } from "../src/lib/ipc";
 import userEvent from "@testing-library/user-event";
 import { ChatPage, CHATS_PANE_STORAGE_KEY } from "../src/modules/chat/ChatPage";
 import { InMemoryChatExplorerClient } from "../src/modules/chat/chatExplorerClient";
@@ -16,6 +17,30 @@ import type { ChatSessionClient } from "../src/modules/chat/chatIpcClient";
 import { INSTALLED_CHAT_MODELS } from "./installedChatModels";
 
 describe("<ChatPage>", () => {
+  // v2.17.0 T060: a search hit opens exactly the continuation it names.
+  it("opens the chat named by openChatId with its transcript", async () => {
+    const client = new InMemoryChatExplorerClient();
+    client.createChat({ folderId: null, title: "Other chat", modelId: "gemma4:e4b" });
+    const target = client.createChat({ folderId: null, title: "Pterosaurs (branch)", modelId: "gemma4:e4b" });
+    // The stored transcript the page hydrates when it opens the chat.
+    Object.assign(client, {
+      listMessages: (chatId: string) =>
+        chatId === target.id
+          ? [{ id: "m-7", chatId, role: "user", content: "the quetzalcoatlus wingspan", attachments: [], createdAt: 1, inputTokens: null, reasoningTokens: null, reasoningText: null, outputTokens: null }]
+          : [],
+    });
+    render(<ChatPage client={client} modelsClient={INSTALLED_CHAT_MODELS} openChatId={target.id} />);
+    await waitFor(() =>
+      expect(screen.getByTestId(`tree-row-chat-${target.id}`)).toHaveAttribute("aria-selected", "true"),
+    );
+    expect(await screen.findByText("the quetzalcoatlus wingspan")).toBeInTheDocument();
+  });
+
+  it("says so when openChatId names a chat that no longer exists", async () => {
+    render(<ChatPage client={new InMemoryChatExplorerClient()} modelsClient={INSTALLED_CHAT_MODELS} openChatId="gone" />);
+    expect(await screen.findByText(/That chat no longer exists/)).toBeInTheDocument();
+  });
+
   afterEach(() => {
     window.localStorage.removeItem(CHATS_PANE_STORAGE_KEY);
   });
@@ -25,6 +50,12 @@ describe("<ChatPage>", () => {
     expect(screen.getByTestId("chat-page-empty")).toBeInTheDocument();
     expect(screen.getByTestId("folder-tree-empty")).toBeInTheDocument();
     expect(screen.getByTestId("media-composer")).toBeInTheDocument();
+    // v2.17.0 T058: exactly one composer on the page.
+    expect(
+      document.querySelectorAll(
+        '[data-testid="media-composer-textarea"], [data-testid="coding-input-textarea"], [data-testid="chat-input-textarea"]',
+      ),
+    ).toHaveLength(1);
     // v2.2.9 Phase 1.1 (T001): the idle composer shows no leftover chrome.
     expect(screen.queryByText("Mic closed")).toBeNull();
     expect(screen.queryByTestId("chat-voice-capture-indicator")).toBeNull();
@@ -695,6 +726,15 @@ describe("<ChatPage>", () => {
         ];
       },
     };
+    // v2.17.0 T063 (DF-98): browsing or cancelling never loads weights; only
+    // a confirmed switch warms the model.
+    const ipcMethods: string[] = [];
+    setInvokeOverride(async (_cmd, args) => {
+      const method = (args as { method?: string } | undefined)?.method ?? "";
+      ipcMethods.push(method);
+      if (method === "models.warm") return { ok: true, status: 200 };
+      throw new Error("not available in this test");
+    });
     const user = userEvent.setup();
     render(<ChatPage client={client} modelsClient={twoModels} />);
     expect(
@@ -717,10 +757,13 @@ describe("<ChatPage>", () => {
     await user.click(screen.getByTestId("chat-model-switch-confirm-cancel"));
     expect(screen.queryByTestId("chat-model-switch-confirm")).toBeNull();
     expect(select.value).toBe("gemma4:e4b");
+    expect(ipcMethods).not.toContain("models.warm");
     fireEvent.change(select, { target: { value: "lfm2.5:1.2b" } });
     await user.click(screen.getByTestId("chat-model-switch-confirm-confirm"));
     await waitFor(() => expect(select.value).toBe("lfm2.5:1.2b"));
     expect(screen.queryByTestId("chat-model-switch-confirm")).toBeNull();
+    await waitFor(() => expect(ipcMethods.filter((m) => m === "models.warm")).toHaveLength(1));
+    clearInvokeOverride();
   });
 
   // v2.4.8 follow-up (2026-09-07): operator switched sessions while a reply

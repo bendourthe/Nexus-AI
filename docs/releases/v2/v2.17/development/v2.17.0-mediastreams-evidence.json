@@ -1,0 +1,159 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-21T21:33:10.014322+00:00",
+  "task": "T076",
+  "requirements": [
+    "DF-168",
+    "DF-180",
+    "DF-185",
+    "DF-92",
+    "WN-22"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "Python runners put the typed RuntimeNotReady kind beside the message; the sidecar keeps it (MediaRuntimeError, pump errorKind) and the renderer branches on it for runtime repair. One ordered, numbered event log per media job is the single reader of runtime notifications and studio completions; diffusion.job.stream sends media.job.event frames after a sequence, ends on a terminal frame, on unsubscribe or cancelRequest, or after a 4-minute window; the Tauri shell routes media.job.event to the owning request's Channel; both studios follow jobs over that channel and resume from the last applied sequence. Every cancel path records a terminal cancelled frame and later runtime output is dropped. GpuScheduler publishes job.cancelled as its own TelemetryBus kind."
+    },
+    "qualification": {
+      "state": "live-gpu-observed",
+      "owner": "T076",
+      "host": "Windows 11, NVIDIA GeForce RTX 3080 Ti Laptop GPU 16 GB, rebuilt sidecar bundle on the shipped Node 22.11.0, worktree diffusion runtime in the installed media venv (torch 2.5.1+cu121)",
+      "laterQualificationOwners": [
+        "T111",
+        "T124",
+        "T131"
+      ],
+      "notQualifiedHere": "The Tauri Channel hop inside the packaged app: the Rust routing is proven by a unit test over the same deliver_line function and the renderer by tests over the injected invoke seam, not by the installed WebView2 build."
+    },
+    "originalAcceptance": {
+      "state": "MET-ON-THIS-HOST",
+      "predicates": {
+        "DF-92 Python->Node->UI kind survives for branching consumers": "MET: live refusal arrived as errorKind 'controlnet-missing' on the media.job.event frame; the Python JSON-RPC wire test and the sidecar tests carry it, and needsMediaRuntimeRepair branches on it",
+        "DF-92 Readable legacy prose": "MET: message text is unchanged (live frame message starts 'image runtime is not ready: controlnet-missing:')",
+        "DF-92 Unknown kind safe": "MET: a kind that is not a lowercase slug is dropped at the sidecar and the core pump; an unknown slug never opens runtime repair; an absent kind falls back to the legacy prose check",
+        "DF-168/180/185 Ordered native progress/complete/error": "MET: live job A delivered 32 frames numbered 1..32 ending in complete; job C delivered its error frame; the shared stream serves image and video jobs",
+        "DF-168/180/185 No renderer polling where channel required": "MET: the IPC image and video clients expose streamEvents and useJobDrain follows the channel without a timer when it exists (renderer test asserts the drain is never called); polling remains only for clients without a channel",
+        "DF-168/180/185 Cancel/unmount/restart unsubscribes": "MET: live job A unsubscribed after 2 frames (reason 'unsubscribed') and resumed from seq 2; live job B ended with a cancelled frame 3 ms after the cancel; the hook unsubscribes on unmount",
+        "DF-168/180/185 No drops/duplicates across all relevant streams": "MET: job A sequence continuous=True, duplicates=0; the legacy drain still returned all 32 events; after the cancel a re-subscribe from seq 12 delivered 0 frames",
+        "WN-22 job.cancelled kind, publisher and kind-filtered subscribers": "MET: TelemetryEventKind includes job.cancelled; GpuScheduler._publish no longer maps it to job.failed; tests cover active and queued cancellation with a job.cancelled subscriber and a job.failed subscriber that receives nothing; payload.schedulerEvent is kept"
+      }
+    }
+  },
+  "verification": {
+    "live": {
+      "jobA_unsubscribeResume": {
+        "jobId": "job-mwqx9k8s-1",
+        "firstStream": {
+          "jobId": "job-mwqx9k8s-1",
+          "lastSeq": 2,
+          "terminal": false,
+          "reason": "unsubscribed"
+        },
+        "resumeFrom": 2,
+        "secondStream": {
+          "jobId": "job-mwqx9k8s-1",
+          "lastSeq": 32,
+          "terminal": true,
+          "reason": "terminal"
+        },
+        "frames": 32,
+        "continuous": true,
+        "duplicates": 0,
+        "terminal": {
+          "sub": "A2",
+          "seq": 32,
+          "kind": "complete",
+          "pngBytes": 528086
+        },
+        "legacyDrainEventCount": 32
+      },
+      "jobB_cancel": {
+        "jobId": "job-mwqxatbg-2",
+        "cancelSentAtMs": 65434,
+        "terminalFrame": {
+          "at": 65437,
+          "seq": 12,
+          "kind": "cancelled"
+        },
+        "lastProgressBeforeCancel": {
+          "at": 65434,
+          "seq": 11,
+          "kind": "progress",
+          "stage": "generating",
+          "step": 3,
+          "totalSteps": 30
+        },
+        "framesAfterCancel": [],
+        "legacyDrainLastKind": "cancelled"
+      },
+      "jobC_typedError": [
+        {
+          "seq": 1,
+          "kind": "error",
+          "errorKind": "controlnet-missing",
+          "message": "image runtime is not ready: controlnet-missing: ControlNet sdxl-controlnet-absent is not installed at C:\\Users\\bdour\\.nexus\\models\\weights\\sdxl-controlnet-absent"
+        }
+      ],
+      "processesAfterRun": "no diffusion Python or sidecar Node left; GPU memory 0 MiB",
+      "firstAttemptFindings": [
+        "System Node 24 cannot load the sidecar bundle's better-sqlite3 (ABI 127); the shipped Node 22 is the runtime, as in the product",
+        "Without a runtime.json the sidecar refuses with runtime-unavailable (CONTRACT_MISSING) before Python; that frame carried no errorKind and the renderer keeps the prose fallback for it"
+      ]
+    },
+    "tests": {
+      "rustSidecarModule": "23 passed (media_job_frames_reach_only_their_request_in_order added)",
+      "diffusionPython": "309 passed",
+      "coreSchedulerTelemetryGenerations": "438 passed",
+      "desktopStudioSidecarSet": "75 files, 711 passed, 1 skipped",
+      "newSidecarStream": "11 passed",
+      "newRendererStream": "8 passed",
+      "typecheck": "desktop tsc and root tsc -b clean"
+    }
+  },
+  "retainedArtifacts": {
+    "root": "Nexus-AI-retained-evidence/v2.17/t076-mediastreams",
+    "files": {
+      "live-stream.cjs": "29d6aa0cbdaef7a811428f5733e4d51a578392867a651e211f1c39d0954566a5",
+      "live-stream.json": "1be59e952e587fe1d3be191723855ad4c8de3015d87dc70b3f5b25ab7abde95d",
+      "sidecar-exit.txt": "0c7f03d5e0731fcd2668302594f2a8955d7dcc37fd2a25cb2eaab53d7adc8591"
+    }
+  },
+  "blockers": [
+    "Installed-product qualification of the channel path in the packaged app remains with the later qualification owners",
+    "Sidecar-side refusals (runtime-unavailable contract checks) still carry no typed kind; the renderer uses the prose fallback for them"
+  ],
+  "source": {
+    "baseHead": "29f2c4af96b65905b1437d86c6150bafb892d93a",
+    "files": {
+      "core/telemetry/TelemetryBus.ts": "9f11b800fa388621b2e8d1722c58dcbf9ee59351c5892f91313a12cd92eae86a",
+      "core/scheduler/GpuScheduler.ts": "9f3d68c47dec891cd1d98668ff8b8aaf5664214aa8fd6fe063801dc163e40557",
+      "core/generations/queuePump.ts": "25eb4a118e7c37062831c1115be4815724a79198ba141ba056e4f7046ef5dd14",
+      "runtimes/diffusion/pipelines/base.py": "5910aaf73cf8b4d15ec407b7814037993406472b1b685a58fdd0f4e8824b629e",
+      "runtimes/diffusion/pipelines/video_base.py": "509e60dd799f6eb725547c872d2013eb43f74e6c98f49f37eb4b69f3fc3cdb04",
+      "desktop/sidecar/src/diffusion/jobEventLog.ts": "a6e6836de0cb023441cedf64a4f89dab24241cb71c140c7d166b44ab94f4dd61",
+      "desktop/sidecar/src/diffusion/runtimeClient.ts": "8b76efae5d861fdf87f6d408d3036780d7c7a11c898aeac57a18ef9d83aaf022",
+      "desktop/sidecar/src/diffusion/resultGuard.ts": "9bfd3c43f869c6291922027f0a5fa101cae3e3920c1fc733508032034f41325f",
+      "desktop/sidecar/src/generations/studioRuntime.ts": "14765b1317fc3a7d209b8a03ab6d939eddc7e8340c1e2668348aa72614a8623c",
+      "desktop/sidecar/src/handlers.ts": "5c0ba8e232fd8e13c260fd7ac02711a496cef540a8dfbb486afa74e2c2f89a21",
+      "desktop/sidecar/src/protocol.ts": "c40db04892efc75bab1b7094c4ced3dab559c01e7ac046b350faf8962e3147c4",
+      "desktop/src-tauri/src/sidecar.rs": "15c456574d912c05dc1415639a6a56282d1eb444362f4ac428b06ea50b7f2abe",
+      "desktop/src/shared/studio/mediaJobStream.ts": "4346289cbef4be6a9ed7e94d59538186efd7c90b899c6478ebd2428ade074bc7",
+      "desktop/src/shared/studio/useJobDrain.ts": "d35c22e83ed17e44fd4eb959e18205c5c6350b8ee53a3a2ff3b7b5b66f9a0831",
+      "desktop/src/shared/studio/mediaRuntimeClient.ts": "8ff5c0e390e6eb5081d24f65cdcf2fb87789bca2473d55f122ee25f0f372dfc9",
+      "desktop/src/modules/image/diffusionClient.ts": "4a148aebae3d1d3825d61639fe89c62214032da6e7cc386c66e295a61b8cf6e6",
+      "desktop/src/modules/image/ImageStudioPage.tsx": "6502cc781f9a2eb365650f36566607b3bb98d1a26411dc7108e2cad1809de469",
+      "desktop/src/modules/video/videoClient.ts": "975fc9f5959795e39b50311fe319b2aba100b081dcde6169e965bb8c241aee5f",
+      "desktop/src/modules/video/VideoLabPage.tsx": "3f2e757c34c37ec76113608bbbd7b8fe27f6e2c3903d0acdf89747fb93562691"
+    },
+    "tests": {
+      "tests/unit/core/scheduler/GpuScheduler.test.ts": "5d94b73282c6f0da609a668d8f4dc5429f19442b46668bc6dacd620e19e9e5b2",
+      "tests/unit/core/generations/queuePumpErrorKind.test.ts": "51650a97e048e94db282c0292bbb19315a9fad5839a0cf44ec7b132345ac189a",
+      "tests/python/diffusion/test_real_execute.py": "7a13c782045ded4b51d28b205c99d718d8a0a42a92cdaa0eed3272d812cd81e8",
+      "tests/python/diffusion/test_real_execute_modes.py": "18b142ac9bfb96a0522506c3f6530e3de10ae246c9ada4fe58183f5897be29d2",
+      "desktop/tests/media-job-stream.test.ts": "53a1482647f81c472882c35eb6992261054e05674ce64d9908840e9db1bccbca",
+      "desktop/tests/media-job-stream-renderer.test.tsx": "b345ea4465d9f3a7943e051c69cc9415d261f4ac1ecb623258843c1d124d95c0",
+      "desktop/tests/sidecar-handlers.test.ts": "e472545420022c24818ca89bfa50383269a5c34e111d5fd40e2c1f6cd1fd468b"
+    }
+  }
+}

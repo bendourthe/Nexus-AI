@@ -49,6 +49,13 @@ export interface AudioSpeakStreamResult {
 
 /** Frozen bounds (docs/archives/v2/v2.14/development/gates.md). */
 export const SPEAK_STREAM_IDLE_TIMEOUT_MS = 30_000;
+/**
+ * v2.17.0 T092: bound on loading the speech engine before a stream's first
+ * segment. A cold Kokoro load took 22 s on the 16 GB reference host with the
+ * GPU otherwise idle, so it is not timed against the 30 s per-segment bound;
+ * the runtime's `speak.started` notice ends the load.
+ */
+export const SPEAK_STREAM_LOAD_TIMEOUT_MS = 120_000;
 export const SPEAK_STREAM_MAX_SEGMENTS = 200;
 export const SPEAK_STREAM_MAX_BYTES = 64 * 1024 * 1024;
 
@@ -168,6 +175,8 @@ interface OpenStream {
   timer: ReturnType<typeof setTimeout>;
   segments: number;
   bytes: number;
+  /** The engine is loaded (notice or first segment): the idle bound applies. */
+  started: boolean;
 }
 
 interface PendingRequest {
@@ -184,6 +193,8 @@ export interface AudioChildProcessOptions {
   readonly requestTimeoutMs?: number;
   /** v2.14.0: idle timeout for a stream, reset by every segment. */
   readonly streamIdleTimeoutMs?: number;
+  /** v2.17.0 T092: bound on the engine load before the idle timeout applies. */
+  readonly streamLoadTimeoutMs?: number;
 }
 
 export class ChildProcessAudioRuntime implements AudioRuntimeClient {
@@ -193,13 +204,17 @@ export class ChildProcessAudioRuntime implements AudioRuntimeClient {
   private nextId = 1;
   private readonly requestTimeoutMs: number;
   private readonly streamIdleTimeoutMs: number;
+  private readonly streamLoadTimeoutMs: number;
   private readonly streams = new Map<string, OpenStream>();
   /** Segment notifications for no open stream (late, foreign or malformed). */
   droppedNotifications = 0;
+  /** v2.17.0 T092: children retired because their synthesis lane hung. */
+  runtimeRestarts = 0;
 
   constructor(private readonly options: AudioChildProcessOptions = {}) {
     this.requestTimeoutMs = options.requestTimeoutMs ?? 120_000;
     this.streamIdleTimeoutMs = options.streamIdleTimeoutMs ?? SPEAK_STREAM_IDLE_TIMEOUT_MS;
+    this.streamLoadTimeoutMs = options.streamLoadTimeoutMs ?? SPEAK_STREAM_LOAD_TIMEOUT_MS;
   }
 
   private ensureSpawned(): ChildProcessWithoutNullStreams {
@@ -208,28 +223,62 @@ export class ChildProcessAudioRuntime implements AudioRuntimeClient {
     const command = this.options.command ?? "python";
     const args = [...(this.options.args ?? ["-m", "runtimes.audio.main"])];
     const spawnOpts: SpawnOptions = {
+      windowsHide: true,
       cwd: this.options.cwd,
       env: this.options.env ?? process.env,
       stdio: ["pipe", "pipe", "pipe"],
     };
     const child = spawnFn(command, args, spawnOpts) as ChildProcessWithoutNullStreams;
     this.child = child;
+    // v2.17.0 T093: always drain stderr; an unread pipe fills and blocks the
+    // child (model and library warnings are written there).
+    child.stderr.resume();
     const rl = createInterface({ input: child.stdout, crlfDelay: Infinity });
     this.rl = rl;
-    rl.on("line", (line: string) => this.handleLine(line));
+    // A retired child (see retireChild) is ignored: its jobs are already
+    // settled, and nothing it still prints may reach a newer job.
+    rl.on("line", (line: string) => {
+      if (this.child === child) this.handleLine(line);
+    });
     // Streams first: their terminal requests are also in `pending`, and
     // failing them there would report a generic error instead of the cause.
     child.on("exit", () => {
+      if (this.child !== child) return;
       this.failStreams(new AudioStreamError("runtime-exited", "audio-runtime-exited"));
       this.failPending(new Error("audio-runtime-exited"));
       this.child = null;
       this.rl = null;
     });
     child.on("error", (err: Error) => {
+      if (this.child !== child) return;
       this.failStreams(new AudioStreamError("runtime-error", err.message));
       this.failPending(err);
     });
     return child;
+  }
+
+  /**
+   * v2.17.0 T092 (WN-13): a synthesis call that never returns cannot be
+   * interrupted inside the runtime, so cancelling it leaves the synthesis lane
+   * busy and every later reply queues behind it. Retire the owned child
+   * instead: settle each affected job once, ignore anything it still sends,
+   * end the process, and let the next request start a fresh one.
+   */
+  private retireChild(reason: string): void {
+    const child = this.child;
+    if (!child) return;
+    this.child = null;
+    this.rl?.close();
+    this.rl = null;
+    this.runtimeRestarts += 1;
+    this.failStreams(new AudioStreamError("runtime-exited", reason));
+    this.failPending(new Error(reason));
+    try {
+      child.stdin.end();
+    } catch {
+      // already closed
+    }
+    child.kill();
   }
 
   private failPending(err: Error): void {
@@ -261,11 +310,12 @@ export class ChildProcessAudioRuntime implements AudioRuntimeClient {
       this.droppedNotifications += 1;
       return;
     }
+    stream.started = true;
     stream.segments += 1;
     stream.bytes += p.audioBase64.length;
     if (stream.segments > SPEAK_STREAM_MAX_SEGMENTS || stream.bytes > SPEAK_STREAM_MAX_BYTES) {
       this.endStream(jobId, new AudioStreamError("overflow", "audio stream exceeded its bounds"));
-      void this.cancelSpeak(jobId);
+      void this.cancelSpeak(jobId).catch(() => undefined); // The stream failure is already reported above.
       return;
     }
     this.armIdle(jobId, stream);
@@ -276,6 +326,27 @@ export class ChildProcessAudioRuntime implements AudioRuntimeClient {
     });
   }
 
+  /** The runtime loaded the engine for a stream: start its per-segment bound. */
+  private handleStarted(params: unknown): void {
+    const jobId = (params as { jobId?: unknown } | null)?.jobId;
+    const stream = typeof jobId === "string" ? this.streams.get(jobId) : undefined;
+    if (!stream || stream.started) return;
+    stream.started = true;
+    this.armIdle(jobId as string, stream);
+  }
+
+  /** Bound the engine load; a load that never ends is a hung lane too. */
+  private armLoad(jobId: string, stream: OpenStream): void {
+    clearTimeout(stream.timer);
+    stream.timer = setTimeout(() => {
+      this.endStream(
+        jobId,
+        new AudioStreamError("idle-timeout", `audio.speak.stream: engine not ready after ${this.streamLoadTimeoutMs}ms`),
+      );
+      this.retireChild(`audio-runtime-restarted: speech engine did not load in ${this.streamLoadTimeoutMs}ms`);
+    }, this.streamLoadTimeoutMs);
+  }
+
   private armIdle(jobId: string, stream: OpenStream): void {
     clearTimeout(stream.timer);
     stream.timer = setTimeout(() => {
@@ -283,7 +354,7 @@ export class ChildProcessAudioRuntime implements AudioRuntimeClient {
         jobId,
         new AudioStreamError("idle-timeout", `audio.speak.stream: no segment for ${this.streamIdleTimeoutMs}ms`),
       );
-      void this.cancelSpeak(jobId);
+      this.retireChild(`audio-runtime-restarted: speak.stream produced no segment for ${this.streamIdleTimeoutMs}ms`);
     }, this.streamIdleTimeoutMs);
   }
 
@@ -309,6 +380,10 @@ export class ChildProcessAudioRuntime implements AudioRuntimeClient {
       this.handleSegment(parsed.params);
       return;
     }
+    if (parsed.method === "speak.started" && parsed.id === undefined) {
+      this.handleStarted(parsed.params);
+      return;
+    }
     if (typeof parsed.id !== "number") return;
     const entry = this.pending.get(parsed.id);
     if (!entry) return;
@@ -329,6 +404,10 @@ export class ChildProcessAudioRuntime implements AudioRuntimeClient {
       const timer = setTimeout(() => {
         if (this.pending.delete(id)) {
           reject(new Error(`audio.${method}: timeout after ${this.requestTimeoutMs}ms`));
+          // `speak` shares the synthesis lane with `speak.stream`.
+          if (method === "speak") {
+            this.retireChild(`audio-runtime-restarted: speak did not finish in ${this.requestTimeoutMs}ms`);
+          }
         }
       }, this.requestTimeoutMs);
       this.pending.set(id, {
@@ -380,9 +459,10 @@ export class ChildProcessAudioRuntime implements AudioRuntimeClient {
         timer: setTimeout(() => undefined, 0),
         segments: 0,
         bytes: 0,
+        started: false,
       };
       this.streams.set(jobId, stream);
-      this.armIdle(jobId, stream);
+      this.armLoad(jobId, stream);
       // The terminal message is the JSON-RPC response to this request.
       this.pending.set(rpcId, {
         resolve: (value) => {
@@ -402,11 +482,14 @@ export class ChildProcessAudioRuntime implements AudioRuntimeClient {
   }
 
   async cancelSpeak(jobId: string): Promise<void> {
-    if (!this.child) return;
+    const child = this.child;
+    if (!child) return;
     try {
-      await this.call<{ ok: boolean }>("speak.cancel", { jobId });
-    } catch {
-      // A runtime that is gone has nothing left to cancel.
+      const result = await this.call<{ ok: boolean }>("speak.cancel", { jobId });
+      if (result?.ok !== true) throw new Error("Speech cancellation was not acknowledged");
+    } catch (error) {
+      // Only an exited/replaced child confirms that no work remains there.
+      if (this.child === child && (child.exitCode ?? null) === null && (child.signalCode ?? null) === null) throw error;
     }
   }
 

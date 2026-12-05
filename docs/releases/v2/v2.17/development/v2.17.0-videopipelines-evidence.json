@@ -1,0 +1,224 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-13T06:21:30.658775+00:00",
+  "task": "T070",
+  "requirements": [
+    "DF-181",
+    "DF-183",
+    "DF-232",
+    "NI-7",
+    "BG-5"
+  ],
+  "state": "construction-complete",
+  "supportTier": "candidate",
+  "source": {
+    "baseHead": "29f2c4af96b65905b1437d86c6150bafb892d93a",
+    "files": {
+      "runtimes/diffusion/pipelines/real_execute.py": "0b07a40fc171af3927bc18d8503750cd63ba2e694d05b80f7cbdfe84b7e4a1ca",
+      "runtimes/diffusion/pipelines/video_base.py": "56e49c5b51c9d73c14dfbce0e6a2c4e85977bc3c707c0e589679a3e98f8c6003",
+      "runtimes/diffusion/runtime-lock.json": "c2bb77d9d222406e84767c29e928b2a9a9d83193ed475c264e33559a73a5a349",
+      "scripts/installer/build/versions.lock.json": "8787911bb61dc92d81579b303c0732d22fc72ecc3a07f15c2f5989c97a6203ae",
+      "desktop/src/shared/studio/modelCapabilities.ts": "934f93c74751820263bbdc868cab30123f1db7866c0fb0c102bbfd2619bea767",
+      "desktop/tests/modelCapabilities.test.ts": "f91d6d8d1c345878b739d1e3ff8ef9f2dd697aec2a12459d1d90b1a285927270",
+      "desktop/tests/video-registry-feed.test.tsx": "54aef16be6e43a9cf6382ac7cf28a0734c721e5a0bc50775f835bd1b8bea5910",
+      "tests/python/diffusion/test_real_video_modes.py": "6968f14dadbaa5f43395e176089e4715c2f14ff86b09b51b5a79135891a639f7"
+    },
+    "closureFiles": {
+      "runtimes/diffusion/pipelines/real_execute.py": "8779bc5d9288a3d0ecbe5ab270123f57a3beb1c6f841876b39d054c5a947e6be",
+      "core/registry/catalog.json": "58875aaa038c9470511258494ba953f1f91df662c5b45afb0541e45c7feb0162",
+      "tests/python/diffusion/test_sdxl_explicit_pipelines.py": "feb99d84fed614181bc8561379eb03f51f2201d39c5c56e9bd34599b4b1a74b7",
+      "scripts/installer/tests/test_media_runtime_contract.py": "2483a64c158889108d3e087dbe7a056ac529594ae47ee7b821cef01dd2af4c8a"
+    }
+  },
+  "implemented": [
+    "Explicit Wan TI2V image-input loader and source-image payload; unsupported model/mode combinations refuse instead of silently loading Wan.",
+    "Separate LTX/SVD/CogVideoX loader routes without adding catalog admissions or defaults. Historical qualification is unresolved.",
+    "SANA pinned API uses frames and a string negative prompt. Job cancellation is checked after loading, sampling and encoding; failed runner releases traceback-held VRAM.",
+    "Generation frame/seconds limits are independent of Chat visualTokenBudget input sampling. Removed the false incoherence allowlist; no visual input budget was inflated.",
+    "Both project runtime locks select diffusers 0.38.0 because the catalog-pinned SANA VAE requires AutoencoderKLLTX2Video. Installed runtime was not modified."
+  ],
+  "checks": {
+    "pythonDiffusion": {
+      "passed": 266,
+      "command": "python -m pytest tests/python/diffusion -q"
+    },
+    "desktopVideo": {
+      "passed": 59,
+      "files": [
+        "tests/VideoLabPage.test.tsx",
+        "tests/video-registry-feed.test.tsx",
+        "tests/modelCapabilities.test.ts"
+      ]
+    },
+    "installerRuntimeContract": {
+      "passed": 9,
+      "sourcePath": "scripts/installer/src",
+      "file": "scripts/installer/tests/test_media_runtime_contract.py"
+    },
+    "desktopTypecheck": "passed: tsc --noEmit -p desktop/tsconfig.json",
+    "focusedRuff": "passed",
+    "focusedEslint": "passed",
+    "whitespace": "git diff --check passed for touched tracked paths",
+    "warnings": "Existing Vite deprecations, React act warnings and canvas unavailable warnings remain visible; no suppression added."
+  },
+  "observed": {
+    "entryPoint": "Built desktop sidecar JSON-RPC diffusion.video.text2video -> managed Python runtime -> current source executor",
+    "isolation": "Disposable home with read-only existing model weights, HF_HUB_OFFLINE and TRANSFORMERS_OFFLINE; diffusers 0.38.0 loaded from disposable PYTHONPATH overlay only.",
+    "runtimeOriginalFailure": "Installed diffusers 0.36.0 cannot load catalog-pinned AutoencoderKLLTX2Video. All ten checked SANA metadata JSON hashes match catalog.",
+    "secondFailure": "0.38.0 loaded the decoder but old negative_prompt=None failed before sampling. Corrected to empty string for SANA.",
+    "live": {
+      "startedAt": "2026-11-13T06:12:43.706Z",
+      "jobs": [
+        {
+          "jobId": "video-mwekyayp-1",
+          "maxStep": 14,
+          "terminal": {
+            "kind": "complete",
+            "jobId": "video-mwekyayp-1",
+            "outputPath": "C:\\Users\\bdour\\AppData\\Local\\Temp\\claude\\981517b6c57541ea\\ca66d0b8-7a46-41f1-ae97-219b55728f84\\scratchpad\\t070\\overlay-run-2\\home\\.nexus\\outputs\\videos\\video-mwekyayp-1.mp4",
+            "outputId": "video-mwekyayp-1",
+            "outputHash": "0ad3ddffcf1ab3bd8b0d0497f6f5f3be4a90acd03ad35725d697998152766f6d"
+          },
+          "elapsedMs": 95686
+        }
+      ],
+      "finishedAt": "2026-11-13T06:14:21.005Z"
+    },
+    "decodedMP4": {
+      "frames": 97,
+      "fps": 24,
+      "width": 1280,
+      "height": 720,
+      "bytes": 430306,
+      "firstFrameDecoded": true
+    },
+    "timing": "95686 ms includes loading, 14 steps and encode. Does not meet historical SANA <=60 s timing bar.",
+    "afterStopGpuMemoryMiB": 0
+  },
+  "open": [
+    "Installed-product UI/playback, cross-platform and release acceptance remain with the designated qualification tasks",
+    "LoRA loading under diffusers 0.38 not observed (no LoRA installed)"
+  ],
+  "references": [
+    "https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B-Diffusers/blob/main/README.md",
+    "https://huggingface.co/docs/diffusers/en/api/pipelines/sana_video",
+    "https://pypi.org/project/diffusers/0.38.0/"
+  ],
+  "closure": {
+    "recordedAt": "2026-11-25T05:12:30.728184+00:00",
+    "wan22Qualification": {
+      "ownerDecision": "2026-11-22: download and qualify the admitted wan2.2-ti2v-5b; 2026-11-25: repoint its catalog entry to the diffusers release and delete the unusable original-layout install",
+      "catalogDefect": "The admitted entry pointed at Wan-AI/Wan2.2-TI2V-5B (original release: transformer shards plus .pth text encoder and VAE, layout 1). The diffusers runtime refused that 31.8 GB install as model-layout-invalid (missing model_index.json). Removed through models.remove.",
+      "repoint": {
+        "repo": "Wan-AI/Wan2.2-TI2V-5B-Diffusers",
+        "revision": "b8fff7315c768468a5333511427288870b2e9635",
+        "layoutVersion": 2,
+        "files": 20,
+        "bytes": 34201418400,
+        "sizeGBUnchanged": 34.2,
+        "checks": "check-hf-catalog.py release preflight passed; 505 registry tests; 1,593 installer tests; new installer contract test pins the complete diffusers layout"
+      },
+      "install": "Nexus installer HFWeightsPuller (the product path for layout-2 media models; in-app Settings install deliberately refuses layout 2): 20 files downloaded and each verified against its catalog pin; runtime layout check accepts the folder",
+      "live": {
+        "boundary": "Rebuilt sidecar studio queue diffusion.video.image2video -> managed media venv Python with the diffusers 0.38.0 overlay matching the project pin -> RTX 3080 Ti Laptop 16 GB",
+        "job": {
+          "jobId": "video-mwvnv3t2-1",
+          "terminal": "complete",
+          "errorKind": null,
+          "message": null,
+          "outputPath": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-t070-wan22-HaqW56\\.nexus\\outputs\\videos\\video-mwvnv3t2-1.mp4",
+          "outputHash": "cf9161b2e430b4a18c603d1d0f8ba503a21044dab24721c26f5aede421e63927",
+          "seconds": 290,
+          "stages": [
+            "loading",
+            "generating"
+          ],
+          "lastStep": {
+            "kind": "progress",
+            "jobId": "video-mwvnv3t2-1",
+            "stage": "generating",
+            "step": 30,
+            "totalSteps": 30
+          }
+        },
+        "probe": {
+          "width": 832,
+          "height": 480,
+          "avg_frame_rate": "24/1",
+          "nb_read_frames": "49"
+        },
+        "ssim": {
+          "firstFrameVsSource": 0.924513,
+          "lastFrameVsSource": 0.507127,
+          "firstVsLast": 0.518224
+        },
+        "workflow": {
+          "mode": "image2video",
+          "modelId": "wan2.2-ti2v-5b",
+          "width": 854,
+          "height": 480,
+          "sourceImageHash": "0c5a05dfdb6e246f"
+        },
+        "storeHashMatches": true,
+        "reading": "The first frame reproduces the conditioning image (SSIM 0.92) and the clip then moves (last frame 0.51), so the output is conditioned on the source image, not a fresh text-to-video clip. Runs on a 16 GB card despite the catalog's 24 GB requirement."
+      }
+    },
+    "diffusers038Regression": {
+      "finding": "With the project pin diffusers 0.38.0 and transformers 4.53.2, importing the AutoPipeline helpers fails (a Qwen3-VL pipeline needs a newer transformers), so every SDXL generation failed before loading -- baseline and ControlNet alike (generate-before-fix.json).",
+      "fix": "real_execute loads SDXL through its explicit classes, chosen from the weights' model_index.json class name (StableDiffusionXLPipeline / Img2Img / Inpaint); any other class is a typed model-layout-invalid refusal. transformers pin unchanged.",
+      "liveAfterFix": {
+        "baseline": {
+          "ok": true,
+          "seconds": 24.668
+        },
+        "controlNetCanny": {
+          "ok": true,
+          "seconds": 49.455,
+          "reservedAfterBytes": 20971520
+        },
+        "edgeAgreement": {
+          "controlled": 0.8995,
+          "baseline": 0.441,
+          "metric": "share of conditioning Canny edge pixels with an output Canny edge within 2 px"
+        },
+        "networkAttempts": [],
+        "matchesDiffusers036Receipt": "edge agreement 0.8995 vs 0.441 and output sizes identical to the T075 receipt"
+      },
+      "tests": "test_sdxl_explicit_pipelines.py (fake diffusers whose AutoPipeline attributes raise); 316 diffusion tests",
+      "loraNotProven": "No LoRA file is installed on this host, so LoRA loading under 0.38 is not observed here"
+    },
+    "ownerDecision": {
+      "decidedAt": "2026-11-22",
+      "decision": "Historical LTX-Video, SVD and CogVideoX scope/timing obligations are owner-declined for v2.17: those families are not admitted and the run forbids new admissions. Closed as not applicable to the admitted catalog, with no substitution; their loader routes stay as typed paths."
+    },
+    "findings": [
+      "In-app model downloads fail with a bare 'terminated' when the host sleeps mid-transfer; resume works on retry but nothing retries automatically or explains the failure",
+      "sana.img2img cannot work under diffusers 0.36 or 0.38: AutoPipelineForImage2Image has no SANA mapping (pre-existing, not caused by the pin)"
+    ]
+  },
+  "predicates": {
+    "DF-181 Historical scope resolved": "MET by owner decision (declined, not admitted)",
+    "DF-181 Wan2.2 TI2V image input on correct real class": "MET live: WanImageToVideoPipeline, conditioned clip retained",
+    "DF-181 SANA/Wan T2V valid MP4": "MET live earlier (SANA, T079 segments)",
+    "DF-181 Admitted modes real, provenance and timing": "MET for the admitted video models observed here",
+    "BG-5 Frame/seconds limits coherent": "MET (implementation and tests recorded earlier)"
+  },
+  "retainedArtifacts": {
+    "root": "Nexus-AI-retained-evidence/v2.17/t070-videopipelines",
+    "files": {
+      "first-frame.png": "93237cbe2c2f36f49f6800d40375f2b197d1fb347a14b24dd21e7bef02cc2796",
+      "last-frame.png": "502e6300b95e6bdd7a571eaa0cf84dc5ebc9770d98b7e1b84281d15acae0c964",
+      "regress-diffusers-0.38/baseline.png": "ca3640243b1ee937dfca0058f1fc7300cbd3315a625f1c35531718798a598c54",
+      "regress-diffusers-0.38/canny-preview.png": "641e583dc9e35c88fdef7362edbcee35c8b90d72bfd4924120f7d6a41310754d",
+      "regress-diffusers-0.38/controlled.png": "5fdb13df17cf3a4941fe32c5eb6844c601ae0966fc7f317ce4a3a7a449116313",
+      "regress-diffusers-0.38/generate-before-fix.json": "13e65a3cf754389e9944e95352e4810f029f28e4d1eb8b8c946af504ee093a92",
+      "regress-diffusers-0.38/generate.json": "38dcac70a12cb347c5b06d8e331e35c63712f19eac87281a377bef532dc23d8c",
+      "regress-diffusers-0.38/refusals.json": "c19c9433a785759148dcc81e936bfe3b14419c3f70d083d431fdeaf941785eab",
+      "sidecar-stderr.log": "db81bd5245d92dd070fc596c4db069d6a47776ef63152e847259118e998cfd45",
+      "source.png": "f7de78d2858a0610ad42d436262c79e04af00bc3c02e867037d2b60d94c0a1f5",
+      "wan22-diffusers-manifest.json": "cf85c5900acd40e39c2744de958290b15b9e9e3e9ceffc19bcfe6f5eb6b06ca0",
+      "wan22-i2v.mp4": "cf9161b2e430b4a18c603d1d0f8ba503a21044dab24721c26f5aede421e63927",
+      "wan22-live.json": "944e2ee69e6156ea565b6da546cc7c6ec326aa7c697282aa6a05a40293a0a068"
+    }
+  }
+}

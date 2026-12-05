@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { CompressRangeTool, CompressMessageTool } from "../../../../src/tools/handlers/compress.js";
+import { CompressRangeTool, CompressMessageTool } from "../../../../modules/coding/tools/handlers/compress.js";
 import { CompressionState } from "../../../../modules/coding/chat/state/CompressionState.js";
 import type { Message } from "../../../../modules/coding/chat/types.js";
 

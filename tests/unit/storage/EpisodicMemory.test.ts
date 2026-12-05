@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { EpisodicMemory, recordToolEvent, recordDecisionEvent } from "../../../src/storage/EpisodicMemory.js";
-import type { EmbeddingClient } from "../../../src/storage/EmbeddingClient.js";
-import type { MemoryProvenance } from "../../../src/storage/MemoryLayers.types.js";
+import { EpisodicMemory, recordToolEvent, recordDecisionEvent } from "../../../modules/coding/storage/EpisodicMemory.js";
+import type { EmbeddingClient } from "../../../modules/coding/storage/EmbeddingClient.js";
+import type { MemoryProvenance } from "../../../modules/coding/storage/MemoryLayers.types.js";
 import { mockOf } from "../../helpers/factories.js";
 
 function makeProvenance(overrides?: Partial<MemoryProvenance>): MemoryProvenance {
@@ -29,6 +29,28 @@ function makeMockEmbedder(embeddings?: number[][]): EmbeddingClient {
     isAvailable: vi.fn(async () => !!embeddings),
   });
 }
+
+describe("EpisodicMemory recall with a natural question (v2.17.0 DF-301)", () => {
+  it("finds a stored chat turn in its scope from a question that shares only some words, and not from a sibling scope", async () => {
+    const em = new EpisodicMemory(":memory:");
+    await em.record({
+      sessionId: "chat-1",
+      action: "chat-turn",
+      context: "User: Please remember this project fact: the deploy target for this project is staging-blue-7.\nAssistant: I have noted that the deploy target for this project is staging-blue-7.",
+      outcome: null,
+      timestamp: Date.now(),
+      tags: [],
+      scopeId: "folder-alpha",
+      provenance: makeProvenance(),
+    });
+    const question = 'What is the deploy target for this project? Answer in one short sentence, and say "not known" if you do not know.';
+    const inAlpha = em.searchKeyword(question, 3, { scopeId: "folder-alpha" });
+    expect(inAlpha).toHaveLength(1);
+    expect(inAlpha[0]?.context).toContain("staging-blue-7");
+    expect(em.searchKeyword(question, 3, { scopeId: "folder-beta" })).toHaveLength(0);
+    em.close();
+  });
+});
 
 describe("EpisodicMemory", () => {
   let em: EpisodicMemory;

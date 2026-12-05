@@ -90,9 +90,12 @@ class TestStubEngine:
 
 
 class TestEngineSelection:
-    def test_defaults_to_the_portable_engine(self):
+    def test_defaults_to_the_portable_engine(self, monkeypatch, tmp_path):
         # No engine given -> rapidocr, which works on every host. Without the
         # model installed it reports that specifically, proving the default.
+        # v2.17.0 T093 (WN-11): an empty models root keeps this true on a host
+        # where RapidOCR and its weights are installed.
+        monkeypatch.setenv("NEXUS_MODELS_ROOT", str(tmp_path))
         result, _events = call({"documentBase64": PNG_B64})
         assert result["ok"] is False
         assert result["error"] in {"model-not-installed", "engine-unavailable"}

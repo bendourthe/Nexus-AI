@@ -212,6 +212,47 @@ export class InboundClassifier {
   }
 }
 
+/**
+ * v2.17.0 T008 -- what inbound screening a session actually runs, stated
+ * plainly so a missing or disabled classifier is never reported as screening.
+ * `undefined`: no classifier was wired; `disabled`: an operator setting turned
+ * it off; `active`: the heuristic runs, with or without the model opinion.
+ */
+export type InboundScreeningStatus =
+  | { readonly state: "active"; readonly mode: "heuristic" | "heuristic+model"; readonly summary: string }
+  | { readonly state: "disabled"; readonly summary: string }
+  | { readonly state: "undefined"; readonly summary: string };
+
+const UNSCREENED_EFFECT =
+  "parse_document output reaches the model unscreened; browser snapshots keep only their own heuristic label";
+
+export function describeInboundScreening(
+  classifier: InboundClassifier | undefined,
+  opts: { readonly disabledBy?: string } = {},
+): InboundScreeningStatus {
+  if (opts.disabledBy) {
+    return {
+      state: "disabled",
+      summary: `Inbound screening: disabled by ${opts.disabledBy}; ${UNSCREENED_EFFECT}.`,
+    };
+  }
+  if (!classifier) {
+    return {
+      state: "undefined",
+      summary: `Inbound screening: no classifier is wired for this session; ${UNSCREENED_EFFECT}.`,
+    };
+  }
+  const mode = classifier.hasModelScreener() ? "heuristic+model" : "heuristic";
+  return {
+    state: "active",
+    mode,
+    summary:
+      mode === "heuristic"
+        ? "Inbound screening: heuristic classifier active (no local-model second opinion)."
+        : "Inbound screening: heuristic classifier plus local-model second opinion active.",
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Annotation
 // ---------------------------------------------------------------------------

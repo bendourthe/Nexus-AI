@@ -71,6 +71,24 @@ export function createHeadlessOpenAiClient(
     }
   }
 
+  const serializeRequest = (request: LLMChatRequest): Readonly<Record<string, unknown>> => {
+  const body: Record<string, unknown> = {
+    model: request.model,
+    messages: toRequestMessages(request.messages, "legacy"),
+    stream: true,
+  };
+  if (request.options) {
+    const { temperature, top_p, top_k, num_predict } = request.options;
+    if (temperature !== undefined) body.temperature = temperature;
+    if (top_p !== undefined) body.top_p = top_p;
+    if (top_k !== undefined) body.top_k = top_k;
+    if (num_predict !== undefined) body.max_tokens = num_predict;
+  }
+  if (request.tools) body.tools = request.tools;
+
+    return body;
+  };
+
   /**
    * The uninstrumented SSE stream. A `usage` block, when the runtime sends one,
    * arrives on a late frame (often after `finish_reason`, sometimes alongside
@@ -82,20 +100,7 @@ export function createHeadlessOpenAiClient(
     request: LLMChatRequest,
     signal?: AbortSignal,
   ): AsyncGenerator<LLMStreamChunk> {
-    const body: Record<string, unknown> = {
-      model: request.model,
-      messages: toRequestMessages(request.messages, "legacy"),
-      stream: true,
-    };
-    if (request.options) {
-      const { temperature, top_p, top_k, num_ctx } = request.options;
-      if (temperature !== undefined) body.temperature = temperature;
-      if (top_p !== undefined) body.top_p = top_p;
-      if (top_k !== undefined) body.top_k = top_k;
-      if (num_ctx !== undefined) body.max_tokens = num_ctx;
-    }
-    if (request.tools) body.tools = request.tools;
-
+    const body = serializeRequest(request);
     const response = await fetch(`${baseUrl}/v1/chat/completions`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -114,6 +119,7 @@ export function createHeadlessOpenAiClient(
     let buffer = "";
     let pendingUsage: OpenAiStreamChunk["usage"];
     let pendingFinalMessage: LLMStreamChunk["message"] | undefined;
+    let pendingFinishReason: string | undefined;
     let finishDeadline: Promise<ReadableStreamReadResult<Uint8Array>> | undefined;
     let finishTimer: ReturnType<typeof setTimeout> | undefined;
     let finishWaitExpired = false;
@@ -125,6 +131,7 @@ export function createHeadlessOpenAiClient(
     const terminalChunk = (): LLMStreamChunk => ({
       message: withCalls(pendingFinalMessage ?? { role: "assistant", content: "" }),
       done: true,
+      ...(pendingFinishReason ? { done_reason: pendingFinishReason } : {}),
       ...(pendingUsage ? { usage: pendingUsage } : {}),
       ...(pendingUsage?.prompt_tokens === undefined ? {} : { prompt_eval_count: pendingUsage.prompt_tokens }),
       ...(pendingUsage?.completion_tokens === undefined ? {} : { eval_count: pendingUsage.completion_tokens }),
@@ -168,6 +175,7 @@ export function createHeadlessOpenAiClient(
             const isDone = choice?.finish_reason !== null && choice?.finish_reason !== undefined;
             if (isDone) {
               pendingFinalMessage = { role, content };
+              if (typeof choice?.finish_reason === "string") pendingFinishReason = choice.finish_reason;
               finishDeadline = new Promise((resolve) => {
                 finishTimer = setTimeout(() => {
                   finishWaitExpired = true;
@@ -193,6 +201,7 @@ export function createHeadlessOpenAiClient(
   }
 
   return {
+    serializeRequest,
     async checkHealth(): Promise<boolean> {
       try {
         const res = await withTimeout((signal) => fetch(`${baseUrl}/v1/models`, { signal }));

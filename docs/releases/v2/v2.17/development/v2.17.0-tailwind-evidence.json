@@ -1,0 +1,765 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-05T17:00:18.295Z",
+  "task": "T017",
+  "originalTaskId": "T004",
+  "requirements": [
+    "DF-152",
+    "DF-208"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "Pinned Tailwind v4/PostCSS desktop and nonce-embedded extension build using one canonical variable source, real consumers, explicit scans and deterministic generated output."
+    },
+    "qualification": {
+      "owner": "T017",
+      "state": "observed",
+      "scope": "Six assigned build/token/source-identity predicates; actual Vite and extension builds, compiler failure/freshness controls and six-width component/scaffold browser comparisons. No whole-UI pass claimed."
+    },
+    "globalAcceptance": {
+      "state": "OPEN",
+      "scope": "Native original dispositions retained for final reconciliation; installed desktop/VSIX and whole-product acceptance are not claimed here."
+    }
+  },
+  "source": {
+    "branch": "codex/v217-local-agent-completion",
+    "baseHead": "0ae0908d880bb4ae44ada2abb08fedd37cc97059",
+    "files": {
+      "package.json": "ee258b2038505971ddc8fb10d3f6581c1c8ed2879146af725db4c6aaf177e045",
+      "package-lock.json": "6d66f03a2734a216a7629d695c976bcb2f0f1bc9917e26d2f0162db8fccfc7d9",
+      "desktop/package.json": "55baa80417945453777fa543482d913ee83c2af031b890b6989b29dcfe13ce40",
+      "desktop/vite.config.ts": "0f50394aee7ebf1649f6ef155d27e7dc2fad3d2ae05347c1e1cd9cc49b018708",
+      "desktop/src/styles/tokens.css": "cdaf8e02817b5a8d2fc82cd48b3848228350b9bf15b08075e5fe61567cb932d3",
+      "desktop/src/styles/globals.css": "8a301e96e73c3ab820eae50dffbf8b6fb262ba768c3e39ad3cfb1d63b56e3717",
+      "desktop/src/styles/tailwind.css": "cfc6c90af19ac42528596a150321e6f7528e53da71d1b4eaa0ac922652f69002",
+      "desktop/src/pages/Styleguide.tsx": "c71723527fbf0b9bfd3e4ed22462eaa24dff30b3f6ebdc0a22593c23888cfa4f",
+      "src/panels/webview/scaffold.ts": "e31c022be1dcd617ec198a1826d61405bd5424b495238618bdc67514a2c94ffb",
+      "src/panels/webview/bodyMarkup.ts": "3aa67b87544e751e3fa0d33c7e66b553a54e8d417206401102dd69d13893dd79",
+      "src/panels/webview/styles.ts": "8d3ba886dfb6558b53f82b68fe2f83125020ed79f9299bce90ccc74ce5e4f41c",
+      "src/panels/webview/sharedUtilities.generated.ts": "593b26f978d9ba31711aaf98ab7813d26ae43fe3f9717cdd3b84a05d90ad4e9c",
+      "scripts/build-shared-styles.mjs": "f893c50ca9d8d2becb746b1ac7e16a7a1551535afd57ef54d9f475ff66c1ed14",
+      "tests/integration/shared-style-build.test.ts": "e0cfde331cbe0755631cda155393fa2a845debb25b125774472d3f6aa4a73762",
+      "desktop/tests/tailwindBuild.test.ts": "71201dc34f78df8fd8b0558d65c09615cac83476e335580847a69d7accca651f",
+      "docs/reference/shared-styles.md": "03ca9f9c78d4200751f4b8f7091342331a3e1bfb77361f9aee7bb00a806aba5a"
+    },
+    "compiledCss": {
+      "desktop/dist/assets/index-DCWJD6uw.css": "027ffb6f7e4ab71015ddaac305634decc0cadc1c7d4fec14e81227408757ae55"
+    },
+    "compiledScaffold": {
+      "path": "out/src/panels/webview/scaffold.js",
+      "sha256": "858417720b1521b125daedd5ef19e7a84d945674618e7b96830f20c523217346"
+    }
+  },
+  "implementation": {
+    "dependencies": {
+      "tailwindcss": "4.3.4",
+      "@tailwindcss/postcss": "4.3.4",
+      "@tailwindcss/vite": "4.3.4",
+      "postcss": "8.5.29"
+    },
+    "consumers": [
+      "Styleguide Swatch text-fg-muted -> color:var(--fg-muted)",
+      "Extension session-title min-w-[0px] -> min-width:0"
+    ],
+    "canonicalVariableCount": 80,
+    "canonicalValuesUnchangedFromBase": true,
+    "resetsAndHostThemePreserved": true,
+    "preflightOrSecondPaletteAdded": false,
+    "generatedOutputExcludedFromScan": true,
+    "cssInputLineEndingsNormalized": true,
+    "runtimeCompilerOrExternalAssetsRequired": false,
+    "conditionalDF1": "Separate conditional proposal remains unchanged; no new motion behavior or motion utility consumer admitted by this task."
+  },
+  "predicateObservations": [
+    {
+      "address": "DF-152#predicate-1",
+      "requirementId": "DF-152",
+      "rawPredicateRef": "frozen-map#/requirements/248/acceptanceAssignments/0/predicate",
+      "rawPredicateSha256": "0aa348fb9b66bd221eee843d5f326353d39628b3bed4cc9cb7dfcf8263b09913",
+      "implementationOwner": "T017",
+      "implementationRole": "implementation-contract",
+      "qualificationOwner": "T017",
+      "finalByteOwner": null,
+      "interpretationRef": null,
+      "localImplementationExit": "Contract/control proof only; does not satisfy an assigned later installed/hardware predicate.",
+      "globalClosureRule": "Required acceptance remains unresolved until the designated qualification succeeds; original opt-in/retirement conditions govern interpretation.",
+      "state": "observed-at-scoped-build-and-render-boundary",
+      "evidence": [
+        "Current source hashes",
+        "72 focused passing controls",
+        "Both production build outputs",
+        "Real Chromium six-width component/scaffold comparisons"
+      ],
+      "nativeState": "OPEN pending final reconciliation"
+    },
+    {
+      "address": "DF-152#predicate-2",
+      "requirementId": "DF-152",
+      "rawPredicateRef": "frozen-map#/requirements/248/acceptanceAssignments/1/predicate",
+      "rawPredicateSha256": "7e75716e1917a22c9c18bc7c7b869f25716ab5e6d81c93ec743fe14f431af0f6",
+      "implementationOwner": "T017",
+      "implementationRole": "implementation-contract",
+      "qualificationOwner": "T017",
+      "finalByteOwner": null,
+      "interpretationRef": null,
+      "localImplementationExit": "Contract/control proof only; does not satisfy an assigned later installed/hardware predicate.",
+      "globalClosureRule": "Required acceptance remains unresolved until the designated qualification succeeds; original opt-in/retirement conditions govern interpretation.",
+      "state": "observed-at-scoped-build-and-render-boundary",
+      "evidence": [
+        "Current source hashes",
+        "72 focused passing controls",
+        "Both production build outputs",
+        "Real Chromium six-width component/scaffold comparisons"
+      ],
+      "nativeState": "OPEN pending final reconciliation"
+    },
+    {
+      "address": "DF-152#predicate-3",
+      "requirementId": "DF-152",
+      "rawPredicateRef": "frozen-map#/requirements/248/acceptanceAssignments/2/predicate",
+      "rawPredicateSha256": "be33701637819446991ea5ff8d55aa617328355f99cee84652ce493d9b5b3211",
+      "implementationOwner": "T017",
+      "implementationRole": "implementation-contract",
+      "qualificationOwner": "T017",
+      "finalByteOwner": null,
+      "interpretationRef": null,
+      "localImplementationExit": "Contract/control proof only; does not satisfy an assigned later installed/hardware predicate.",
+      "globalClosureRule": "Required acceptance remains unresolved until the designated qualification succeeds; original opt-in/retirement conditions govern interpretation.",
+      "state": "observed-at-scoped-build-and-render-boundary",
+      "evidence": [
+        "Current source hashes",
+        "72 focused passing controls",
+        "Both production build outputs",
+        "Real Chromium six-width component/scaffold comparisons"
+      ],
+      "nativeState": "OPEN pending final reconciliation"
+    },
+    {
+      "address": "DF-208#predicate-1",
+      "requirementId": "DF-208",
+      "rawPredicateRef": "frozen-map#/requirements/316/acceptanceAssignments/0/predicate",
+      "rawPredicateSha256": "46c5d3d5f26f325bd174611082ecc9b35d28dfe0e7221ccc189c0f79f3e00caa",
+      "implementationOwner": "T017",
+      "implementationRole": "implementation-contract",
+      "qualificationOwner": "T017",
+      "finalByteOwner": null,
+      "interpretationRef": null,
+      "localImplementationExit": "Contract/control proof only; does not satisfy an assigned later installed/hardware predicate.",
+      "globalClosureRule": "Required acceptance remains unresolved until the designated qualification succeeds; original opt-in/retirement conditions govern interpretation.",
+      "state": "observed-at-scoped-build-and-render-boundary",
+      "evidence": [
+        "Current source hashes",
+        "72 focused passing controls",
+        "Both production build outputs",
+        "Real Chromium six-width component/scaffold comparisons"
+      ],
+      "nativeState": "OPEN pending final reconciliation"
+    },
+    {
+      "address": "DF-208#predicate-2",
+      "requirementId": "DF-208",
+      "rawPredicateRef": "frozen-map#/requirements/316/acceptanceAssignments/1/predicate",
+      "rawPredicateSha256": "9a863f4fb1c778751c7564cdf436b9c89037caafd24153377374aad9de17d344",
+      "implementationOwner": "T017",
+      "implementationRole": "implementation-contract",
+      "qualificationOwner": "T017",
+      "finalByteOwner": null,
+      "interpretationRef": null,
+      "localImplementationExit": "Contract/control proof only; does not satisfy an assigned later installed/hardware predicate.",
+      "globalClosureRule": "Required acceptance remains unresolved until the designated qualification succeeds; original opt-in/retirement conditions govern interpretation.",
+      "state": "observed-at-scoped-build-and-render-boundary",
+      "evidence": [
+        "Current source hashes",
+        "72 focused passing controls",
+        "Both production build outputs",
+        "Real Chromium six-width component/scaffold comparisons"
+      ],
+      "nativeState": "OPEN pending final reconciliation"
+    },
+    {
+      "address": "DF-208#predicate-3",
+      "requirementId": "DF-208",
+      "rawPredicateRef": "frozen-map#/requirements/316/acceptanceAssignments/2/predicate",
+      "rawPredicateSha256": "be33701637819446991ea5ff8d55aa617328355f99cee84652ce493d9b5b3211",
+      "implementationOwner": "T017",
+      "implementationRole": "implementation-contract",
+      "qualificationOwner": "T017",
+      "finalByteOwner": null,
+      "interpretationRef": null,
+      "localImplementationExit": "Contract/control proof only; does not satisfy an assigned later installed/hardware predicate.",
+      "globalClosureRule": "Required acceptance remains unresolved until the designated qualification succeeds; original opt-in/retirement conditions govern interpretation.",
+      "state": "observed-at-scoped-build-and-render-boundary",
+      "evidence": [
+        "Current source hashes",
+        "72 focused passing controls",
+        "Both production build outputs",
+        "Real Chromium six-width component/scaffold comparisons"
+      ],
+      "nativeState": "OPEN pending final reconciliation"
+    }
+  ],
+  "checks": {
+    "tests": [
+      {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t017-qualification-root-tests.json",
+        "sha256": "23cb6236b0d74539373a5ae509915782846036baebcbc790dc58f7c9439c87a3",
+        "passed": 29,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t017-production-desktop-green.json",
+        "sha256": "bfac37f0cb5ce644eb081efdb0752b442bb6497ea1055b514bb08f0c97693679",
+        "passed": 43,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      }
+    ],
+    "passed": 72,
+    "rootTypeBuildExit": 0,
+    "desktopTypeExit": 0,
+    "desktopViteBuildExit": 0,
+    "npmPrebuildAndBuildExit": 0,
+    "sourceEslintExit": 0,
+    "productionAudit": {
+      "exit": 0,
+      "blocking": 0,
+      "allowlisted": 0,
+      "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t017-final-prod-audit.log",
+      "sha256": "0dc873c5b4df4833c108d7de763b46ac5e8fd4626e4e3d8c17031ab408009009"
+    },
+    "sharedStylesFreshnessExit": 0,
+    "diffCheckExit": 0,
+    "note": "Full root/desktop sweeps remain phase stabilization duties; no current whole-tree coverage claim."
+  },
+  "functional": {
+    "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t017-production-semantic-render-receipt.json",
+    "sha256": "e1e03f671d84174e7e180b43432b753e98c79bc6839334af4520dd069e044720",
+    "browser": "153.0.8010.12",
+    "baseline": "0ae0908d880bb4ae44ada2abb08fedd37cc97059 original Styleguide/CSS/scaffold/body/styles",
+    "boundaries": [
+      "Actual StyleguidePage bundled with real React and the final emitted Vite stylesheet; computed motion values normalize equivalent CSS time/easing/opacity syntax",
+      "Actual compiled extension scaffold with nonce CSP and explicit editor messaging/theme adapter"
+    ],
+    "comparisons": [
+      {
+        "surface": "styleguide",
+        "width": 320,
+        "identicalGeometryAndColorsAndCanonicalMotion": true,
+        "noPageErrors": true,
+        "measuredNodes": 37,
+        "interactions": "passed"
+      },
+      {
+        "surface": "styleguide",
+        "width": 420,
+        "identicalGeometryAndColorsAndCanonicalMotion": true,
+        "noPageErrors": true,
+        "measuredNodes": 37,
+        "interactions": "passed"
+      },
+      {
+        "surface": "styleguide",
+        "width": 768,
+        "identicalGeometryAndColorsAndCanonicalMotion": true,
+        "noPageErrors": true,
+        "measuredNodes": 37,
+        "interactions": "passed"
+      },
+      {
+        "surface": "styleguide",
+        "width": 900,
+        "identicalGeometryAndColorsAndCanonicalMotion": true,
+        "noPageErrors": true,
+        "measuredNodes": 37,
+        "interactions": "passed"
+      },
+      {
+        "surface": "styleguide",
+        "width": 1200,
+        "identicalGeometryAndColorsAndCanonicalMotion": true,
+        "noPageErrors": true,
+        "measuredNodes": 37,
+        "interactions": "passed"
+      },
+      {
+        "surface": "styleguide",
+        "width": 1440,
+        "identicalGeometryAndColorsAndCanonicalMotion": true,
+        "noPageErrors": true,
+        "measuredNodes": 37,
+        "interactions": "passed"
+      },
+      {
+        "surface": "webview",
+        "width": 320,
+        "identicalGeometryAndColorsAndCanonicalMotion": true,
+        "noPageErrors": true,
+        "measuredNodes": 6,
+        "interactions": "passed"
+      },
+      {
+        "surface": "webview",
+        "width": 420,
+        "identicalGeometryAndColorsAndCanonicalMotion": true,
+        "noPageErrors": true,
+        "measuredNodes": 6,
+        "interactions": "passed"
+      },
+      {
+        "surface": "webview",
+        "width": 768,
+        "identicalGeometryAndColorsAndCanonicalMotion": true,
+        "noPageErrors": true,
+        "measuredNodes": 6,
+        "interactions": "passed"
+      },
+      {
+        "surface": "webview",
+        "width": 900,
+        "identicalGeometryAndColorsAndCanonicalMotion": true,
+        "noPageErrors": true,
+        "measuredNodes": 6,
+        "interactions": "passed"
+      },
+      {
+        "surface": "webview",
+        "width": 1200,
+        "identicalGeometryAndColorsAndCanonicalMotion": true,
+        "noPageErrors": true,
+        "measuredNodes": 6,
+        "interactions": "passed"
+      },
+      {
+        "surface": "webview",
+        "width": 1440,
+        "identicalGeometryAndColorsAndCanonicalMotion": true,
+        "noPageErrors": true,
+        "measuredNodes": 6,
+        "interactions": "passed"
+      }
+    ],
+    "interactionContract": "Styleguide active-effect button toggles on/off; extension New session and Session history send actual runtime messages through the explicit host adapter.",
+    "limitation": "The host adapter represents VS Code messaging and theme variables only; it is not an installed editor or Tauri session."
+  },
+  "geometry": {
+    "styleguide": {
+      "exit": 0,
+      "status": "pass",
+      "findings": 0,
+      "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t017-production-styleguide-geometry.json",
+      "sha256": "0cfa6d23424373c8db6b6abef2075686f526d45ae6af760a6a2d575f27fb4200"
+    },
+    "webview": {
+      "exit": 1,
+      "status": "fail",
+      "findings": [
+        {
+          "measurements": {
+            "computed_font_size_px": 10,
+            "floor_px": 12,
+            "tolerance_px": 1
+          },
+          "message": "Computed font-size is below the legibility floor",
+          "rule": "font-size-floor",
+          "selector": "body > footer > div:nth-of-type(3) > div > button:nth-of-type(1)",
+          "severity": "high",
+          "viewport": {
+            "height": 900,
+            "width": 320
+          }
+        },
+        {
+          "measurements": {
+            "computed_font_size_px": 10,
+            "floor_px": 12,
+            "tolerance_px": 1
+          },
+          "message": "Computed font-size is below the legibility floor",
+          "rule": "font-size-floor",
+          "selector": "body > footer > div:nth-of-type(3) > div > button:nth-of-type(2)",
+          "severity": "high",
+          "viewport": {
+            "height": 900,
+            "width": 320
+          }
+        },
+        {
+          "measurements": {
+            "computed_font_size_px": 10,
+            "floor_px": 12,
+            "tolerance_px": 1
+          },
+          "message": "Computed font-size is below the legibility floor",
+          "rule": "font-size-floor",
+          "selector": "body > footer > div:nth-of-type(3) > div > button:nth-of-type(3)",
+          "severity": "high",
+          "viewport": {
+            "height": 900,
+            "width": 320
+          }
+        },
+        {
+          "measurements": {
+            "computed_font_size_px": 10,
+            "floor_px": 12,
+            "tolerance_px": 1
+          },
+          "message": "Computed font-size is below the legibility floor",
+          "rule": "font-size-floor",
+          "selector": "#model-label",
+          "severity": "high",
+          "viewport": {
+            "height": 900,
+            "width": 320
+          }
+        },
+        {
+          "measurements": {
+            "computed_font_size_px": 10,
+            "floor_px": 12,
+            "tolerance_px": 1
+          },
+          "message": "Computed font-size is below the legibility floor",
+          "rule": "font-size-floor",
+          "selector": "body > footer > div:nth-of-type(3) > div > button:nth-of-type(1)",
+          "severity": "high",
+          "viewport": {
+            "height": 900,
+            "width": 420
+          }
+        },
+        {
+          "measurements": {
+            "computed_font_size_px": 10,
+            "floor_px": 12,
+            "tolerance_px": 1
+          },
+          "message": "Computed font-size is below the legibility floor",
+          "rule": "font-size-floor",
+          "selector": "body > footer > div:nth-of-type(3) > div > button:nth-of-type(2)",
+          "severity": "high",
+          "viewport": {
+            "height": 900,
+            "width": 420
+          }
+        },
+        {
+          "measurements": {
+            "computed_font_size_px": 10,
+            "floor_px": 12,
+            "tolerance_px": 1
+          },
+          "message": "Computed font-size is below the legibility floor",
+          "rule": "font-size-floor",
+          "selector": "body > footer > div:nth-of-type(3) > div > button:nth-of-type(3)",
+          "severity": "high",
+          "viewport": {
+            "height": 900,
+            "width": 420
+          }
+        },
+        {
+          "measurements": {
+            "computed_font_size_px": 10,
+            "floor_px": 12,
+            "tolerance_px": 1
+          },
+          "message": "Computed font-size is below the legibility floor",
+          "rule": "font-size-floor",
+          "selector": "#model-label",
+          "severity": "high",
+          "viewport": {
+            "height": 900,
+            "width": 420
+          }
+        },
+        {
+          "measurements": {
+            "computed_font_size_px": 10,
+            "floor_px": 12,
+            "tolerance_px": 1
+          },
+          "message": "Computed font-size is below the legibility floor",
+          "rule": "font-size-floor",
+          "selector": "body > footer > div:nth-of-type(3) > div > button:nth-of-type(1)",
+          "severity": "high",
+          "viewport": {
+            "height": 900,
+            "width": 768
+          }
+        },
+        {
+          "measurements": {
+            "computed_font_size_px": 10,
+            "floor_px": 12,
+            "tolerance_px": 1
+          },
+          "message": "Computed font-size is below the legibility floor",
+          "rule": "font-size-floor",
+          "selector": "body > footer > div:nth-of-type(3) > div > button:nth-of-type(2)",
+          "severity": "high",
+          "viewport": {
+            "height": 900,
+            "width": 768
+          }
+        },
+        {
+          "measurements": {
+            "computed_font_size_px": 10,
+            "floor_px": 12,
+            "tolerance_px": 1
+          },
+          "message": "Computed font-size is below the legibility floor",
+          "rule": "font-size-floor",
+          "selector": "body > footer > div:nth-of-type(3) > div > button:nth-of-type(3)",
+          "severity": "high",
+          "viewport": {
+            "height": 900,
+            "width": 768
+          }
+        },
+        {
+          "measurements": {
+            "computed_font_size_px": 10,
+            "floor_px": 12,
+            "tolerance_px": 1
+          },
+          "message": "Computed font-size is below the legibility floor",
+          "rule": "font-size-floor",
+          "selector": "#model-label",
+          "severity": "high",
+          "viewport": {
+            "height": 900,
+            "width": 768
+          }
+        },
+        {
+          "measurements": {
+            "computed_font_size_px": 10,
+            "floor_px": 12,
+            "tolerance_px": 1
+          },
+          "message": "Computed font-size is below the legibility floor",
+          "rule": "font-size-floor",
+          "selector": "body > footer > div:nth-of-type(3) > div > button:nth-of-type(1)",
+          "severity": "high",
+          "viewport": {
+            "height": 900,
+            "width": 900
+          }
+        },
+        {
+          "measurements": {
+            "computed_font_size_px": 10,
+            "floor_px": 12,
+            "tolerance_px": 1
+          },
+          "message": "Computed font-size is below the legibility floor",
+          "rule": "font-size-floor",
+          "selector": "body > footer > div:nth-of-type(3) > div > button:nth-of-type(2)",
+          "severity": "high",
+          "viewport": {
+            "height": 900,
+            "width": 900
+          }
+        },
+        {
+          "measurements": {
+            "computed_font_size_px": 10,
+            "floor_px": 12,
+            "tolerance_px": 1
+          },
+          "message": "Computed font-size is below the legibility floor",
+          "rule": "font-size-floor",
+          "selector": "body > footer > div:nth-of-type(3) > div > button:nth-of-type(3)",
+          "severity": "high",
+          "viewport": {
+            "height": 900,
+            "width": 900
+          }
+        },
+        {
+          "measurements": {
+            "computed_font_size_px": 10,
+            "floor_px": 12,
+            "tolerance_px": 1
+          },
+          "message": "Computed font-size is below the legibility floor",
+          "rule": "font-size-floor",
+          "selector": "#model-label",
+          "severity": "high",
+          "viewport": {
+            "height": 900,
+            "width": 900
+          }
+        },
+        {
+          "measurements": {
+            "computed_font_size_px": 10,
+            "floor_px": 12,
+            "tolerance_px": 1
+          },
+          "message": "Computed font-size is below the legibility floor",
+          "rule": "font-size-floor",
+          "selector": "body > footer > div:nth-of-type(3) > div > button:nth-of-type(1)",
+          "severity": "high",
+          "viewport": {
+            "height": 900,
+            "width": 1200
+          }
+        },
+        {
+          "measurements": {
+            "computed_font_size_px": 10,
+            "floor_px": 12,
+            "tolerance_px": 1
+          },
+          "message": "Computed font-size is below the legibility floor",
+          "rule": "font-size-floor",
+          "selector": "body > footer > div:nth-of-type(3) > div > button:nth-of-type(2)",
+          "severity": "high",
+          "viewport": {
+            "height": 900,
+            "width": 1200
+          }
+        },
+        {
+          "measurements": {
+            "computed_font_size_px": 10,
+            "floor_px": 12,
+            "tolerance_px": 1
+          },
+          "message": "Computed font-size is below the legibility floor",
+          "rule": "font-size-floor",
+          "selector": "body > footer > div:nth-of-type(3) > div > button:nth-of-type(3)",
+          "severity": "high",
+          "viewport": {
+            "height": 900,
+            "width": 1200
+          }
+        },
+        {
+          "measurements": {
+            "computed_font_size_px": 10,
+            "floor_px": 12,
+            "tolerance_px": 1
+          },
+          "message": "Computed font-size is below the legibility floor",
+          "rule": "font-size-floor",
+          "selector": "#model-label",
+          "severity": "high",
+          "viewport": {
+            "height": 900,
+            "width": 1200
+          }
+        },
+        {
+          "measurements": {
+            "computed_font_size_px": 10,
+            "floor_px": 12,
+            "tolerance_px": 1
+          },
+          "message": "Computed font-size is below the legibility floor",
+          "rule": "font-size-floor",
+          "selector": "body > footer > div:nth-of-type(3) > div > button:nth-of-type(1)",
+          "severity": "high",
+          "viewport": {
+            "height": 900,
+            "width": 1440
+          }
+        },
+        {
+          "measurements": {
+            "computed_font_size_px": 10,
+            "floor_px": 12,
+            "tolerance_px": 1
+          },
+          "message": "Computed font-size is below the legibility floor",
+          "rule": "font-size-floor",
+          "selector": "body > footer > div:nth-of-type(3) > div > button:nth-of-type(2)",
+          "severity": "high",
+          "viewport": {
+            "height": 900,
+            "width": 1440
+          }
+        },
+        {
+          "measurements": {
+            "computed_font_size_px": 10,
+            "floor_px": 12,
+            "tolerance_px": 1
+          },
+          "message": "Computed font-size is below the legibility floor",
+          "rule": "font-size-floor",
+          "selector": "body > footer > div:nth-of-type(3) > div > button:nth-of-type(3)",
+          "severity": "high",
+          "viewport": {
+            "height": 900,
+            "width": 1440
+          }
+        },
+        {
+          "measurements": {
+            "computed_font_size_px": 10,
+            "floor_px": 12,
+            "tolerance_px": 1
+          },
+          "message": "Computed font-size is below the legibility floor",
+          "rule": "font-size-floor",
+          "selector": "#model-label",
+          "severity": "high",
+          "viewport": {
+            "height": 900,
+            "width": 1440
+          }
+        }
+      ],
+      "baselineFindingsIdentical": true,
+      "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t017-production-webview-geometry.json",
+      "sha256": "01fe53a7b20bde7d01a2e2a95e6508aecd9c10bc7c4f1befb61abf11c2850976",
+      "baseline": {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t017-production-webview-baseline-geometry.json",
+        "sha256": "31b0e3033681df7e49dd13632edd4ef0e26d1b9445fdd799c3703125793aac53"
+      },
+      "disposition": "OPEN existing UI finding: three footer buttons and model-label use 10px at six widths. No suppression or font changes; retain for whole-UI qualification and final requested review."
+    }
+  },
+  "negativeControls": [
+    "Missing compiler dependency exits nonzero with named package and creates no output",
+    "Missing canonical input exits 1 with its path and creates no output",
+    "Malformed canonical CSS exits 1 and creates no output",
+    "Stale --check exits 1 and preserves stale bytes",
+    "Unknown argument exits 1 and preserves production output"
+  ],
+  "retainedExecutionFindings": [
+    "PostCSS-only desktop integration built successfully without emitting the consumer utility; the actual-output assertion caught it. Official Vite integration now emits it, covered by the real Vite configuration regression test.",
+    "Initial width utility lacked a spacing definition; replaced with explicit zero-width utility and verified compiled result.",
+    "Initial variable comparison detected trailing whitespace and Git/Windows line endings; normalized only CSS input line endings and independently compared all 80 canonical values.",
+    "Temporary render harness initially resolved an exports-only package by directory; corrected with Node createRequire. Initial browser comparison treated newly exposed webview motion variables as a regression; measured geometry/colors were identical and final motion values were compared against the unchanged desktop source.",
+    "First audit invocation used a nonexistent helper; actual declared check-prod-audit.mjs passed with zero blocking findings. Existing Vite chunk-size and Zod annotation warnings remain visible."
+  ],
+  "editPreservation": {
+    "accepted": [
+      {
+        "path": "tests/integration/shared-style-build.test.ts",
+        "authority": "Existing whole-plan authorization; official diff verified only this session's normalization and stale-output test additions; no user edits observed or overwritten."
+      }
+    ],
+    "devlogTouched": false
+  },
+  "scope": {
+    "paidCalls": 0,
+    "modelAdmissionsOrDefaultsChanged": 0,
+    "runtimeSettingsAdded": 0,
+    "globalHooksOrKeysChanged": 0,
+    "signedApprovalEdits": 0,
+    "remoteCIOrPublication": 0,
+    "userDataChanged": 0
+  },
+  "constructionDebt": "Existing resets, consumers and nonce scaffold retained; one shared CSS entry and one small deterministic stdlib/PostCSS build script. No new styling framework wrappers or runtime CSS loader."
+}

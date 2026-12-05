@@ -849,7 +849,8 @@ export async function resolveVideo2xExecutable(options: {
   if (!candidate) {
     let setting: string | undefined;
     try {
-      setting = await options.settings.get<string>(VIDEO2X_SETTING_KEY);
+      const stored = await options.settings.get(VIDEO2X_SETTING_KEY);
+      setting = typeof stored === "string" ? stored : undefined;
     } catch {
       return {
         ok: false,

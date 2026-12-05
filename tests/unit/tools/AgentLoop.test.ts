@@ -1,18 +1,18 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { AgentLoop } from "../../../src/tools/AgentLoop.js";
-import { formatToolResult } from "../../../src/tools/ToolCallParser.js";
+import { AgentLoop } from "../../../modules/coding/tools/AgentLoop.js";
+import { formatToolResult } from "../../../modules/coding/tools/ToolCallParser.js";
 import type { InboundClassifier } from "../../../modules/coding/security/InboundClassifier.js";
 import type { LLMChatRequest } from "../../../modules/coding/llm/types.js";
-import { BudgetMiddleware } from "../../../src/tools/BudgetMiddleware.js";
+import { BudgetMiddleware } from "../../../modules/coding/tools/BudgetMiddleware.js";
 import { LoopGuards } from "../../../modules/coding/guardrails/LoopGuards.js";
 import { toRequestMessages } from "../../../modules/coding/llm/toolHistory.js";
 import { toLlmMessages } from "../../../modules/coding/chat/llmMessages.js";
-import { ParseDocumentTool } from "../../../src/tools/handlers/parseDocument.js";
+import { ParseDocumentTool } from "../../../modules/coding/tools/handlers/parseDocument.js";
 import { mockFs } from "../../setup.js";
 import { ConversationManager } from "../../../modules/coding/chat/ConversationManager.js";
-import type { ToolRegistry } from "../../../src/tools/ToolRegistry.js";
+import type { ToolRegistry } from "../../../modules/coding/tools/ToolRegistry.js";
 import type { OllamaClient } from "../../../modules/coding/llm/types.js";
-import type { ToolCall, ToolResult } from "../../../src/tools/types.js";
+import type { ToolCall, ToolResult } from "../../../modules/coding/tools/types.js";
 import {
   collectMessages,
   makeConversationManager as makeManager,
@@ -36,6 +36,37 @@ describe("AgentLoop", () => {
   beforeEach(() => {
     manager = makeManager();
     registry = makeRegistry();
+  });
+
+  it.each([false, true])("rejects a near-capacity first response before completion or tools (native=%s)", async (native) => {
+    const conversation = new ConversationManager("Mandatory policy.");
+    conversation.addUserMessage("Read safe.txt");
+    const client = mockOf<OllamaClient>({ streamChat: vi.fn(async function* () {
+      yield { message: { role: "assistant", content: native ? "" : "Unverified final answer", ...(native ? { tool_calls: [{ function: { name: "read_file", arguments: { path: "safe.txt" } } }] } : {}) }, done: true, prompt_eval_count: 8_128 };
+    }) });
+    const { posted, postMessage } = collectMessages();
+    await new AgentLoop(client, conversation, registry, "gemma4:e4b", undefined, undefined, { num_ctx: 8_192 }, undefined, { passStateGating: false }).run(postMessage);
+    expect(registry.execute).not.toHaveBeenCalled();
+    expect(posted.some((message) => message.type === "messageComplete")).toBe(false);
+    expect(posted).toContainEqual(expect.objectContaining({ type: "error", text: expect.stringContaining("Prompt integrity") }));
+    expect(conversation.getHistory().some((message) => message.role === "assistant")).toBe(false);
+    conversation.dispose();
+  });
+
+  it.each(["length", "unfinished", "replaced"])("rejects a %s response before accepting its native call", async (boundary) => {
+    const conversation = new ConversationManager("Mandatory policy.");
+    conversation.addUserMessage("Read safe.txt");
+    const client = mockOf<OllamaClient>({ streamChat: vi.fn(async function* () {
+      if (boundary === "replaced") conversation.replaceMessages([makeMessage("replacement", "system", "New session policy.")]);
+      yield { message: { role: "assistant", content: "partial", tool_calls: [{ function: { name: "read_file", arguments: { path: "safe.txt" } } }] }, done: boundary !== "unfinished", ...(boundary === "length" ? { done_reason: "length" } : {}), prompt_eval_count: 800 };
+    }) });
+    const { posted, postMessage } = collectMessages();
+    await new AgentLoop(client, conversation, registry, "gemma4:e4b", undefined, undefined, { num_ctx: 8_192 }, undefined, { passStateGating: false }).run(postMessage);
+    expect(registry.execute).not.toHaveBeenCalled();
+    expect(posted.some((message) => message.type === "messageComplete")).toBe(false);
+    expect(posted.some((message) => message.type === "error")).toBe(true);
+    expect(conversation.getHistory().some((message) => message.role === "assistant")).toBe(false);
+    conversation.dispose();
   });
 
   it("sends exact screened native results and budgets argument bytes without completion counts", async () => {
@@ -834,9 +865,27 @@ describe("AgentLoop", () => {
       expect(userCalls.some((c) => c.includes("Task cannot complete without verification"))).toBe(false);
     });
 
+    const editCallText =
+      '<|tool_call>call:write_file{path:<|"|>src/x.ts<|"|>,content:<|"|>x<|"|>}<tool_call|>';
+
+    it("a reply with no file change (a greeting) finishes without the nudge (v2.17.0 DF-290)", async () => {
+      const client = makeMultiClient(["Hello! I'm Nexus. What are you working on?", "unused"]);
+      const loop = new AgentLoop(client, manager, registry, "gemma3:27b");
+      const { posted, postMessage } = collectMessages();
+
+      await loop.run(postMessage);
+
+      const userCalls = (manager.addUserMessage as ReturnType<typeof vi.fn>).mock.calls.map(
+        (c: unknown[]) => c[0] as string,
+      );
+      expect(userCalls.some((c) => c.includes("Task cannot complete without verification"))).toBe(false);
+      expect(client.streamChat).toHaveBeenCalledTimes(1);
+      expect(posted.some((m) => m.type === "messageComplete")).toBe(true);
+    });
+
     it("unverified task: emits nudge once and gives the agent another iteration", async () => {
-      // No tool call on either turn -> first 'Done.' triggers nudge, second terminates.
-      const client = makeMultiClient(["Done.", "Done."]);
+      // An edit, then no tool call on either turn -> first 'Done.' triggers nudge, second terminates.
+      const client = makeMultiClient([editCallText, "Done.", "Done."]);
       const loop = new AgentLoop(client, manager, registry, "gemma3:27b");
       const { posted, postMessage } = collectMessages();
 
@@ -972,7 +1021,7 @@ describe("AgentLoop", () => {
     it("reflect-worker sub-agent return does NOT credit the gate", async () => {
       // Direct invocation against creditSubAgentVerification: reflect-worker
       // is excluded from SUB_AGENT_VERIFICATION_TYPES even when it succeeds.
-      const client = makeMultiClient(["Done.", "Done."]);
+      const client = makeMultiClient([editCallText, "Done.", "Done."]);
       const loop = new AgentLoop(client, manager, registry, "gemma3:27b");
       // creditSubAgentVerification has no public peek; the assertion below
       // confirms the credit was NOT recorded by observing that the gate
@@ -996,18 +1045,18 @@ describe("AgentLoop", () => {
 
     it("failed run_terminal does NOT credit the gate", async () => {
       const failingRegistry = mockOf<ToolRegistry>({
+        // The edit succeeds; the verification command fails.
         execute: vi
           .fn<[ToolCall], Promise<ToolResult>>()
-          .mockResolvedValue({
-            id: "call_001",
-            success: false,
-            output: "",
-            error: "exit 1",
-          }),
+          .mockImplementation(async (call) =>
+            call.tool === "write_file"
+              ? { id: call.id, success: true, output: "Wrote src/x.ts" }
+              : { id: call.id, success: false, output: "", error: "exit 1" },
+          ),
         register: vi.fn(),
         has: vi.fn(() => true),
       });
-      const client = makeMultiClient([runTerminalCallText, "Done anyway.", "Done anyway."]);
+      const client = makeMultiClient([editCallText, runTerminalCallText, "Done anyway.", "Done anyway."]);
       const loop = new AgentLoop(client, manager, failingRegistry, "gemma3:27b");
       const { postMessage } = collectMessages();
 

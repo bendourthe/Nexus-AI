@@ -41,6 +41,10 @@ class ParsedDocument:
     #: caller falls back to the concatenated plain text.
     markdown: Optional[str] = None
     warnings: tuple[str, ...] = field(default_factory=tuple)
+    #: v2.17.0 T093 (DF-147): the document's own page, slide or sheet count
+    #: when the engine knows it, before any cap. None: parse.py derives it from
+    #: the input, or it stays unknown (DOCX has no page boundaries).
+    total_pages: Optional[int] = None
 
     @property
     def text(self) -> str:

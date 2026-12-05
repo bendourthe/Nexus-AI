@@ -23,6 +23,36 @@ const mockOutputChannel = {
 
 const mockDisposable = { dispose: vi.fn() };
 
+/** v2.17.0 T133: a minimal editor-tab webview panel whose dispose fires its listeners. */
+function createMockWebviewPanel() {
+  const disposeListeners: (() => void)[] = [];
+  const panel = {
+    title: "",
+    iconPath: undefined as unknown,
+    viewColumn: 2,
+    visible: true,
+    active: true,
+    webview: {
+      html: "",
+      options: {},
+      cspSource: "vscode-resource:",
+      postMessage: vi.fn(async () => true),
+      onDidReceiveMessage: vi.fn(() => mockDisposable),
+      asWebviewUri: vi.fn((uri: unknown) => uri),
+    },
+    reveal: vi.fn(),
+    onDidChangeViewState: vi.fn(() => mockDisposable),
+    onDidDispose: vi.fn((listener: () => void) => {
+      disposeListeners.push(listener);
+      return mockDisposable;
+    }),
+    dispose: vi.fn(() => {
+      for (const listener of disposeListeners.splice(0)) listener();
+    }),
+  };
+  return panel;
+}
+
 const mockConfigurationChangeEvent = {
   affectsConfiguration: vi.fn(() => false),
 };
@@ -119,6 +149,7 @@ export const mockFindTextInFiles = vi.fn<
 
 vi.mock("vscode", () => ({
   StatusBarAlignment: { Left: 1, Right: 2 },
+  ViewColumn: { Active: -1, Beside: -2, One: 1, Two: 2, Three: 3 },
   window: {
     createOutputChannel: vi.fn(() => mockOutputChannel),
     createStatusBarItem: vi.fn(() => ({
@@ -130,10 +161,15 @@ vi.mock("vscode", () => ({
       dispose: vi.fn(),
     })),
     registerWebviewViewProvider: vi.fn(() => mockDisposable),
+    // v2.17.0 T133: chat sessions open as editor tabs and restore through a serializer.
+    registerWebviewPanelSerializer: vi.fn(() => mockDisposable),
+    createWebviewPanel: vi.fn(() => createMockWebviewPanel()),
     showInformationMessage: vi.fn(),
     showErrorMessage: vi.fn(),
     showSaveDialog: vi.fn(),
     showQuickPick: vi.fn(),
+    // v2.17.0 T044: the curator idle scheduler subscribes to editor activity.
+    onDidChangeActiveTextEditor: vi.fn(() => mockDisposable),
   },
   commands: {
     registerCommand: vi.fn(
@@ -146,6 +182,7 @@ vi.mock("vscode", () => ({
   workspace: {
     getConfiguration: mockGetConfiguration,
     onDidChangeConfiguration: mockOnDidChangeConfiguration,
+    onDidChangeTextDocument: vi.fn(() => mockDisposable),
     fs: mockFs,
     findTextInFiles: mockFindTextInFiles,
     findFiles: vi.fn().mockResolvedValue([]),

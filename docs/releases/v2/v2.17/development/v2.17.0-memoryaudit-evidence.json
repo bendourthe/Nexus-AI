@@ -1,0 +1,460 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-06T01:01:43.791Z",
+  "task": "T025",
+  "requirements": [
+    "DF-214"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "Versioned SQLite audit migration, atomic four-layer write/delete and retrieval records, live CLI filters/formats and explicit replay through existing memory ownership."
+    },
+    "qualification": {
+      "state": "local-boundaries-observed",
+      "owner": "T112",
+      "finalByteOwner": "T131",
+      "scope": "Actual SQLite transactions/restarts, compiled CLI in separate Node processes, and rebuilt private Node 22 sidecars. Installed application and final-artifact qualification remain OPEN."
+    },
+    "originalAcceptance": {
+      "state": "OPEN",
+      "assignments": [
+        {
+          "address": "DF-214#predicate-1",
+          "implementationOwner": "T025",
+          "qualificationOwner": "T112",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-214#predicate-2",
+          "implementationOwner": "T025",
+          "qualificationOwner": "T112",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-214#predicate-3",
+          "implementationOwner": "T025",
+          "qualificationOwner": "T112",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-214#predicate-4",
+          "implementationOwner": "T025",
+          "qualificationOwner": "T112",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-214#predicate-5",
+          "implementationOwner": "T025",
+          "qualificationOwner": "T112",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        }
+      ]
+    }
+  },
+  "source": {
+    "head": "0ae0908d880bb4ae44ada2abb08fedd37cc97059",
+    "uncommittedSource": true,
+    "files": [
+      {
+        "path": "bin/nexus.mjs",
+        "sha256": "3c227f47d1d4e5df19ac804d35dd3af0756f7c77244677e90856e39f85b6df5c"
+      },
+      {
+        "path": "core/memory/MemoryAuditLog.ts",
+        "sha256": "5eb011e599825153cf842e172c8313cfea22367e029220d2502be59acb380b58"
+      },
+      {
+        "path": "modules/coding/utils/logger.ts",
+        "sha256": "5666529c5261ca50f980e113fcd0a3f63e742a58c68d2dce4fe71bf99545dc6c"
+      },
+      {
+        "path": "src/storage/MemoryAuditStore.ts",
+        "sha256": "16d56ccbc1e825f75e6d2ba24cba68a2446db1fb4427de09851351e2a61e9f40"
+      },
+      {
+        "path": "src/storage/MemoryScopeState.ts",
+        "sha256": "d22da7aa6be44a7cb42989e17c0d9b988bf47a321e7442c2777e3840fbba0b56"
+      },
+      {
+        "path": "src/storage/MemoryStore.ts",
+        "sha256": "f82eaf4bc66a9fc0f5ab274a22ee891c8a9684c239d9a802bdd3b8f47a90f7e7"
+      },
+      {
+        "path": "src/storage/EpisodicMemory.ts",
+        "sha256": "8b8c888b67e083ef7315082c4a0a19649d60f9408bc8b5b508a0b32847daf2eb"
+      },
+      {
+        "path": "src/storage/GraphMemory.ts",
+        "sha256": "2c1616005b88aa26ce40d42aade7212b5a7ae965c2f18ff50ca1163bcb54de31"
+      },
+      {
+        "path": "src/storage/WorkingMemoryStore.ts",
+        "sha256": "d6ad06e8d76ed91bd15d11ff3e008a7725c5cc2f958e8f12634335678e856265"
+      },
+      {
+        "path": "tests/integration/memory/durable-memory-audit.test.ts",
+        "sha256": "eaac832845d9535c54b0ee38939bebcea165123f5c7b61a231b0e20aabbb9e0e"
+      },
+      {
+        "path": "docs/reference/cli/memory.md",
+        "sha256": "1e11a8779bc7dee40263e6c06276a9f1bd2efab72467cd34f6d1bdc0bb9b9603"
+      }
+    ],
+    "sidecar": {
+      "path": "C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\desktop\\sidecar\\dist\\main.js",
+      "sha256": "a601a3d43397dcc85349f41eef813660c6f27b8bc9178b779f620c4211e082f6"
+    }
+  },
+  "implementation": {
+    "owner": "MemoryAuditStore takes the canonical owner connection and never opens a second database. MemoryScopeState constructs it for existing layer owners; MemorySubsystem boot therefore uses the persistent audit port without a separate audit store.",
+    "migration": "One atomic immediate migration creates memory_audit_schema version 1 and an append-only operation table in the existing database. A sequence identity preserves distinct same-time operations. Unsupported/incomplete versions and unversioned pre-existing data are refused without deleting their rows.",
+    "transactions": "MemoryScopeState writes audit intents inside the mutation/revision transaction. Actual SQLite trigger failures roll back working, episodic, graph and semantic changes. Retrieval audit failures propagate. Metadata/count/index-hydration reads and audit-log queries are not reported as user memory reads.",
+    "metadata": "Records include timestamp, operation, tier, durable memory identity, exact row scope, available session/hook/tool provenance and a preview redacted before truncation. Missing historical hook/tool fields remain null. Invalid working-state JSON is rejected before successful-read auditing.",
+    "cli": "Default nexus memory audit reads NEXUS_HOME/memory.db (or ~/.nexus/memory.db) through existing MemoryStore. Exact scope/time/tier/session/op/positive-limit filters and table/JSONL formats are validated. Explicit --source retains captured JSONL replay. Missing live databases, disabled native addons and invalid filters return errors without replay fallback or empty-profile creation.",
+    "host": "The existing logger fallback could not run outside VS Code because of a static editor import. Its optional host now resolves through Node createRequire with checked runtime/channel boundaries and stderr fallback; the same compiled memory owner works in standalone CLI and sidecar contexts.",
+    "performance": "Audit inserts reuse one prepared statement and redact previews once. The unchanged 10K consolidation gate passes in isolation after the optimization. Loaded failures are retained below."
+  },
+  "verification": {
+    "focusedStorage": {
+      "passed": 892,
+      "failed": 0,
+      "skipped": 2,
+      "report": {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t025-storage-final-v2.json",
+        "sha256": "b5ce63bb9b8d262b9e144040ef1c8d8ed0466df53c5b74551d2acdd98aefffa8"
+      }
+    },
+    "desktopAffectedAndReruns": {
+      "passed": 131,
+      "failed": 0,
+      "skipped": 1,
+      "report": {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t025-desktop-reruns.json",
+        "sha256": "228fa1cd13c7f12ffa1eb1238973963ec0b57bd1ab46121adbde2ffba2a9042e"
+      }
+    },
+    "toolHistoryIsolated": {
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0,
+      "report": {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t025-toolhistory-isolated.json",
+        "sha256": "d6798882a5a8ee220b3bae2d5e44f88ba7c7895d9d12e7e5b9012a7b37c960cf"
+      }
+    },
+    "consolidationIsolated": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "report": {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t025-consolidation-isolated.json",
+        "sha256": "bcd00e98789a6c17cb1a79b8f743172527a1d80b10ba5ade52e5ab3d2e13dfd1"
+      }
+    },
+    "fullRootAttempt": {
+      "passed": 6923,
+      "failed": 8,
+      "skipped": 12,
+      "report": {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t025-full-root.json",
+        "sha256": "54c1e1330603dbb17992b169ab1b30d3b82353ed8f2b6989eb64ad8bcff052b7"
+      },
+      "failedTestsResolvedByLaterRuns": [
+        {
+          "test": "MemoryConsolidator large-session stress consolidates 10K episodic events in under 15 seconds",
+          "state": "passed-in-later-focused-or-isolated-run"
+        },
+        {
+          "test": "actual release workflow Git guards rejects an otherwise matching annotated release outside reviewed main history",
+          "state": "passed-in-later-focused-or-isolated-run"
+        },
+        {
+          "test": "integration: swarm orchestration dispatches write-capable nodes in worktrees (T010) removes the isolation worktree when the dispatched node leaves it unchanged",
+          "state": "passed-in-later-focused-or-isolated-run"
+        },
+        {
+          "test": "integration: worktree-isolated parallel sub-agent execution (A10) retains a worktree the sub-agent modified",
+          "state": "passed-in-later-focused-or-isolated-run"
+        },
+        {
+          "test": "integration: worktree-isolated parallel sub-agent execution (A10) two parallel write-capable run_terminal executions in separate worktrees do not collide",
+          "state": "passed-in-later-focused-or-isolated-run"
+        },
+        {
+          "test": "integration: worktree-isolated parallel sub-agent execution (A10) SubAgentManager.run with isolate routes the sub-agent's run_terminal into a worktree",
+          "state": "passed-in-later-focused-or-isolated-run"
+        },
+        {
+          "test": "native tool history never splits a native batch during regenerate",
+          "state": "passed-in-later-focused-or-isolated-run"
+        },
+        {
+          "test": "local embedding evaluation evidence boundary reconstructs frozen source content from Git after later product work changes the checkout",
+          "state": "passed-in-later-focused-or-isolated-run"
+        }
+      ],
+      "finalCleanFullRunClaimed": false
+    },
+    "fullDesktopAttempt": {
+      "passed": 2508,
+      "failed": 4,
+      "skipped": 1,
+      "report": {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t025-full-desktop.json",
+        "sha256": "967547e797e88d86a5145b82c3513f94bdc797630a34734cef788fd4a08765e5"
+      },
+      "failedTestsResolvedByLaterRuns": [
+        {
+          "test": "jsx-a11y flat config reports the click-handler fixture, so an unloaded plugin cannot pass",
+          "state": "passed-in-later-focused-or-isolated-run"
+        },
+        {
+          "test": "CodingPage stops the actual guarded runner from the second-write dialog and preserves one partial turn",
+          "state": "passed-in-later-focused-or-isolated-run"
+        },
+        {
+          "test": "Video2X staged execution fails closed for a preset already proven unavailable while other presets remain usable",
+          "state": "passed-in-later-focused-or-isolated-run"
+        },
+        {
+          "test": "approval recovery checkpoints through real owners lists bounded metadata pages without evicting older recovery history",
+          "state": "passed-in-later-focused-or-isolated-run"
+        }
+      ],
+      "finalCleanFullRunClaimed": false
+    },
+    "intermediateConsolidation": {
+      "report": {
+        "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t025-consolidation-final.json",
+        "sha256": "24be2f9e91c654e6060fdce804647b14c39df3f2b6150a77ba5ba69b9ef5d6a4"
+      },
+      "observedElapsedMs": 15249.048999999999,
+      "thresholdMs": 15000,
+      "state": "failed-under-concurrent-load; retained"
+    },
+    "actualPublicSidecarAndCli": {
+      "schemaVersion": 1,
+      "observedAt": "2026-11-06T00:58:37.561Z",
+      "supportTier": "internal-compatible",
+      "home": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-audit-rpc-nCpZhS",
+      "node": "C:\\Users\\bdour\\AppData\\Local\\Nexus\\runtime\\node\\node.exe",
+      "bundle": "C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\desktop\\sidecar\\dist\\main.js",
+      "bundleSha256": "a601a3d43397dcc85349f41eef813660c6f27b8bc9178b779f620c4211e082f6",
+      "cliPath": "bin/nexus.mjs",
+      "cliSha256": "3c227f47d1d4e5df19ac804d35dd3af0756f7c77244677e90856e39f85b6df5c",
+      "controls": [
+        "actual public sidecar record/retrieve writes durable audit with truthful unavailable lifecycle metadata",
+        "live CLI default root and exact foreign scope filters remain isolated",
+        "sidecar process restart preserves audit insertion order and adds current read events",
+        "invalid public scope produces neither memory nor audit row"
+      ],
+      "calls": [
+        {
+          "method": "ping",
+          "params": {},
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "ok": true,
+              "pid": 42336,
+              "version": "1.0.0-alpha.0",
+              "platform": "win32"
+            }
+          }
+        },
+        {
+          "method": "memory.episodic.record",
+          "params": {
+            "id": "audit-root-control",
+            "content": "auditable root durable context"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "ok": true
+            }
+          }
+        },
+        {
+          "method": "memory.episodic.record",
+          "params": {
+            "id": "audit-foreign-control",
+            "content": "auditable foreign durable context",
+            "scopeId": "private-foreign"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "result": {
+              "ok": true
+            }
+          }
+        },
+        {
+          "method": "memory.retrieve",
+          "params": {
+            "query": "auditable",
+            "scopeId": null
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "result": {
+              "hits": [
+                {
+                  "id": "ff552c84-0c0a-4374-9faa-0585ad4a28f8",
+                  "content": "auditable root durable context",
+                  "source": "chat-turn",
+                  "capturedAt": "2026-11-06T00:58:35.031Z",
+                  "scopeId": null,
+                  "layer": "episodic",
+                  "score": 0.01639344262295082,
+                  "origin": {
+                    "source": "llm_extracted",
+                    "confidence": 0.5,
+                    "sourceSessionId": null,
+                    "sourceMessageId": "audit-root-control"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "method": "memory.retrieve",
+          "params": {
+            "query": "auditable"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "hits": [
+                {
+                  "id": "ff552c84-0c0a-4374-9faa-0585ad4a28f8",
+                  "content": "auditable root durable context",
+                  "source": "chat-turn",
+                  "capturedAt": "2026-11-06T00:58:35.031Z",
+                  "scopeId": null,
+                  "layer": "episodic",
+                  "score": 0.01639344262295082,
+                  "origin": {
+                    "source": "llm_extracted",
+                    "confidence": 0.5,
+                    "sourceSessionId": null,
+                    "sourceMessageId": "audit-root-control"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "method": "memory.episodic.record",
+          "params": {
+            "id": "invalid",
+            "content": "rejected",
+            "scopeId": "\u0000"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "error": {
+              "code": -32603,
+              "message": "Memory scope must be null or a nonempty string without null characters."
+            }
+          }
+        }
+      ],
+      "commands": [
+        {
+          "args": [
+            "--json"
+          ],
+          "status": 0,
+          "stdout": "{\"timestamp\":1793926715032,\"op\":\"write\",\"tier\":\"episodic\",\"entryId\":\"ff552c84-0c0a-4374-9faa-0585ad4a28f8\",\"sessionId\":\"chat-global\",\"hookKind\":null,\"toolName\":null,\"textPreview\":\"auditable root durable context\",\"scopeId\":null}\n{\"timestamp\":1793926715065,\"op\":\"read\",\"tier\":\"episodic\",\"entryId\":\"ff552c84-0c0a-4374-9faa-0585ad4a28f8\",\"sessionId\":\"chat-global\",\"hookKind\":null,\"toolName\":null,\"textPreview\":\"auditable root durable context\",\"scopeId\":null}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "--scope",
+            "private-foreign",
+            "--op",
+            "write",
+            "--tier",
+            "episodic",
+            "--json"
+          ],
+          "status": 0,
+          "stdout": "{\"timestamp\":1793926715035,\"op\":\"write\",\"tier\":\"episodic\",\"entryId\":\"b12259ba-9249-4109-b62d-aac9d03977db\",\"sessionId\":\"chat-global\",\"hookKind\":null,\"toolName\":null,\"textPreview\":\"auditable foreign durable context\",\"scopeId\":\"private-foreign\"}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "--json"
+          ],
+          "status": 0,
+          "stdout": "{\"timestamp\":1793926715032,\"op\":\"write\",\"tier\":\"episodic\",\"entryId\":\"ff552c84-0c0a-4374-9faa-0585ad4a28f8\",\"sessionId\":\"chat-global\",\"hookKind\":null,\"toolName\":null,\"textPreview\":\"auditable root durable context\",\"scopeId\":null}\n{\"timestamp\":1793926715065,\"op\":\"read\",\"tier\":\"episodic\",\"entryId\":\"ff552c84-0c0a-4374-9faa-0585ad4a28f8\",\"sessionId\":\"chat-global\",\"hookKind\":null,\"toolName\":null,\"textPreview\":\"auditable root durable context\",\"scopeId\":null}\n{\"timestamp\":1793926716633,\"op\":\"read\",\"tier\":\"episodic\",\"entryId\":\"ff552c84-0c0a-4374-9faa-0585ad4a28f8\",\"sessionId\":\"chat-global\",\"hookKind\":null,\"toolName\":null,\"textPreview\":\"auditable root durable context\",\"scopeId\":null}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "--json"
+          ],
+          "status": 0,
+          "stdout": "{\"timestamp\":1793926715032,\"op\":\"write\",\"tier\":\"episodic\",\"entryId\":\"ff552c84-0c0a-4374-9faa-0585ad4a28f8\",\"sessionId\":\"chat-global\",\"hookKind\":null,\"toolName\":null,\"textPreview\":\"auditable root durable context\",\"scopeId\":null}\n{\"timestamp\":1793926715065,\"op\":\"read\",\"tier\":\"episodic\",\"entryId\":\"ff552c84-0c0a-4374-9faa-0585ad4a28f8\",\"sessionId\":\"chat-global\",\"hookKind\":null,\"toolName\":null,\"textPreview\":\"auditable root durable context\",\"scopeId\":null}\n{\"timestamp\":1793926716633,\"op\":\"read\",\"tier\":\"episodic\",\"entryId\":\"ff552c84-0c0a-4374-9faa-0585ad4a28f8\",\"sessionId\":\"chat-global\",\"hookKind\":null,\"toolName\":null,\"textPreview\":\"auditable root durable context\",\"scopeId\":null}\n",
+          "stderr": ""
+        }
+      ],
+      "processes": [
+        {
+          "pid": 42336,
+          "executable": "C:\\Users\\bdour\\AppData\\Local\\Nexus\\runtime\\node\\node.exe",
+          "privatePort": 54999,
+          "exitCode": 0,
+          "signal": null,
+          "stderr": "[nexus-sidecar] ready\n[nexus-sidecar] local control surface listening on http://127.0.0.1:54999\n[nexus-sidecar] local serving gateway idle on http://127.0.0.1:54999/v1 (token ****lE08)\n[nexus-sidecar] local serving gateway: JSON CLI on listening\n[nexus-sidecar] tree-sitter codegraph scanner: ready\n[nexus-sidecar] local control surface stopped\n[nexus-sidecar] local serving gateway stopped\n"
+        },
+        {
+          "pid": 43692,
+          "executable": "C:\\Users\\bdour\\AppData\\Local\\Nexus\\runtime\\node\\node.exe",
+          "privatePort": 55007,
+          "exitCode": 0,
+          "signal": null,
+          "stderr": "[nexus-sidecar] ready\n[nexus-sidecar] local control surface listening on http://127.0.0.1:55007\n[nexus-sidecar] local serving gateway idle on http://127.0.0.1:55007/v1 (token ****lE08)\n[nexus-sidecar] local serving gateway: JSON CLI on listening\n[nexus-sidecar] tree-sitter codegraph scanner: ready\n[nexus-sidecar] local control surface stopped\n[nexus-sidecar] local serving gateway stopped\n"
+        }
+      ],
+      "paidInferenceCalls": 0,
+      "privateRuntime11567Used": false,
+      "installedApplicationQualification": "OPEN"
+    },
+    "checks": {
+      "rootTypeScriptBuildExit": 0,
+      "desktopTypesExit": 0,
+      "targetedSourceLintExit": 0,
+      "cliSyntaxExit": 0,
+      "sidecarBuildExit": 0,
+      "diffCheckExit": 0
+    },
+    "sidecarBuildLog": {
+      "path": "C:\\Users\\bdour\\AppData\\Local\\Temp\\v217-t025-sidecar-final-build.log",
+      "sha256": "a656a57c5c9ff08e36abbd3617fb189ab9340f0adb75427bb2e0c3768b9d47d2"
+    }
+  },
+  "limits": [
+    "DF-214 remains OPEN for its assigned T112 installed qualification and T131 final bytes; no original requirement or acceptance count changed.",
+    "The full root and desktop sweeps encountered loaded timing failures. Every failed case passed in the recorded later focused or isolated run. No final clean full-suite run is claimed by this task; phase stabilization still owns its aggregate gates.",
+    "The initial private probe used an unknown method name and was corrected to memory.episodic.record. Only the successful final current-bundle probe is qualification evidence.",
+    "The first logger fix exposed the existing no-var-requires lint rule; Node createRequire satisfies it without changing that rule. The standalone multiprocess CLI test has a 30-second harness timeout; the existing consolidation performance limit was never changed.",
+    "No installed Tauri UI, model inference, paid service, private port 11567 runtime or cached Nemotron was used. Audit history is append-only through its API, not a claim of cryptographic tamper resistance."
+  ]
+}

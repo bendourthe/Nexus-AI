@@ -13,7 +13,7 @@ describe("InMemorySettingsStore", () => {
     const s = new InMemorySettingsStore();
     expect(await s.get("k")).toBeUndefined();
     await s.set("k", { a: 1 });
-    expect(await s.get<{ a: number }>("k")).toEqual({ a: 1 });
+    expect(await s.get("k")).toEqual({ a: 1 });
     await s.delete("k");
     expect(await s.get("k")).toBeUndefined();
   });
@@ -51,7 +51,7 @@ describe("JsonFileSettingsStore", () => {
     const a = new JsonFileSettingsStore({ filePath });
     await a.set("nexus.llm.modelPins", ["gemma4:e4b", "qwen2.5-coder:7b"]);
     const b = new JsonFileSettingsStore({ filePath });
-    expect(await b.get<readonly string[]>("nexus.llm.modelPins")).toEqual([
+    expect(await b.get("nexus.llm.modelPins")).toEqual([
       "gemma4:e4b",
       "qwen2.5-coder:7b",
     ]);

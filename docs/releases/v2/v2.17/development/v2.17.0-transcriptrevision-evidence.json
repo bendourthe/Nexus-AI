@@ -1,0 +1,1659 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-05T22:08:35.796Z",
+  "task": "T022",
+  "requirements": [
+    "DF-137",
+    "DF-138",
+    "DF-104",
+    "DF-132",
+    "DF-172"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "Revisioned durable transcript read/append/replace, atomic snapshots, restart/undo and actual Chat-manager ownership only."
+    },
+    "qualification": {
+      "owner": "T022",
+      "state": "port-controls-observed",
+      "scope": "Real SQLite and manager/component boundaries plus rebuilt public sidecar RPC process controls. No installed application or real-model acceptance."
+    },
+    "originalAcceptance": {
+      "state": "OPEN",
+      "owners": [
+        {
+          "requirementId": "DF-137",
+          "implementationOwners": [
+            "T060"
+          ],
+          "qualificationOwners": [
+            "T117"
+          ],
+          "finalByteOwners": [
+            "T131"
+          ],
+          "state": "OPEN"
+        },
+        {
+          "requirementId": "DF-138",
+          "implementationOwners": [
+            "T035"
+          ],
+          "qualificationOwners": [
+            "T117"
+          ],
+          "finalByteOwners": [
+            "T131"
+          ],
+          "state": "OPEN"
+        },
+        {
+          "requirementId": "DF-104",
+          "implementationOwners": [
+            "T033"
+          ],
+          "qualificationOwners": [
+            "T112"
+          ],
+          "finalByteOwners": [
+            "T131"
+          ],
+          "state": "OPEN"
+        },
+        {
+          "requirementId": "DF-132",
+          "implementationOwners": [
+            "T033"
+          ],
+          "qualificationOwners": [
+            "T112"
+          ],
+          "finalByteOwners": [
+            "T131"
+          ],
+          "state": "OPEN"
+        },
+        {
+          "requirementId": "DF-172",
+          "implementationOwners": [
+            "T057"
+          ],
+          "qualificationOwners": [
+            "T112"
+          ],
+          "finalByteOwners": [
+            "T131"
+          ],
+          "state": "OPEN"
+        }
+      ]
+    }
+  },
+  "source": {
+    "branch": "codex/v217-local-agent-completion",
+    "baseHead": "0ae0908d880bb4ae44ada2abb08fedd37cc97059",
+    "files": {
+      "core/chat/nativeToolGroups.ts": "7191c989de72aa9f2ab44f36883f484500d1ecc313e8ce52cc215193c6964401",
+      "core/chat/transcript.ts": "2e9c84c72c1d13fa5ba8e0a6082d8279db1089d64911d98519a1565e16143b73",
+      "modules/coding/llm/toolHistory.ts": "0526206d44f1db52a2f08eafaf4dd9299ef5f0458af0dd3dd38c054ecff7e381",
+      "src/tools/AgentLoop.ts": "5c8b109df150174227611dcf23659024d2cc07a487670c55e020a75a81c49849",
+      "modules/chat/storage/ChatExplorerStore.ts": "42400f26ec533e825574d01534c68a043e600a78529b8ca59568675a00f8e501",
+      "modules/chat/storage/ChatExplorerStore.types.ts": "5a54d27554441d5ad7bff976d86a7a178bbe9522b0e32085170631696b34d46a",
+      "desktop/sidecar/src/protocol.ts": "de7281217f52996780fbadec569dc2a1d2ac895f552eec5cd66f8ba24d0e12d2",
+      "desktop/sidecar/src/handlers.ts": "4b1fcbee8e185d9782cac832daa3078198b299c07669c7640422c2e3dc533331",
+      "desktop/sidecar/src/main.ts": "df3095478e6474120cf23a8257977e6195dd7a210d76316e1444312b393d58ea",
+      "desktop/sidecar/src/chat/explorerRuntime.ts": "7951fdf30f76db4b3b7a853e922ff815d7e12ea9ba36f898d7d62f2eee0f2999",
+      "desktop/sidecar/src/chat/sessionManager.ts": "3ec7f760857883afb794c2dfb7e43fd58e8ec577c29de2048b01e2edef5a98ba",
+      "desktop/src/modules/chat/ChatPage.tsx": "60a075e1fe9394b27ce6af10e1ead4b9fd08664dd1c4fbc9e2e3f9d1a24d3e7d",
+      "desktop/src/modules/chat/chatIpcClient.ts": "5aee7440272f887fc8861e87054cec5e6ff2a52ae473ef850702b908afb678bd",
+      "desktop/src/modules/chat/ipcChatExplorerClient.ts": "776bdce327feebdaf4198602d6b6936bad01e564d71c5f593933691858126818",
+      "tests/unit/chat/transcript.test.ts": "f7b2770c3798e97825de6febbacc242e3cb71833af0a6bcc9f2be042748810b3",
+      "tests/integration/chat/transcript-revisions.test.ts": "dab0b3f32a74d4ef9aff77589c33daf919606205798cd39c45411ca45faf0f19",
+      "tests/integration/chat/turn-stream-persistence.test.ts": "e7536f48bc5afedb77353d834417b0dfb247f2bcc1f86094abd18c8c2b55b647",
+      "desktop/tests/transcript-run-ownership.test.ts": "2b4866f0a6ce160c26a03e645920e49505524d3818ea6370a76bdfbbf3233536",
+      "desktop/tests/chat-transcript-client.test.ts": "89b6d72052f5db2dbb21885b76defa6c3a0de0602e3498a529a30342c4c3b6de",
+      "desktop/tests/sidecar-handlers.test.ts": "21e72b3930056fd13094ba92635027a0ec225ea183b1c40c846e75fcd9b885a0",
+      "docs/reference/transcripts.md": "13f5c05229c2ce13e7c05d9829ac3601a9ca94d4799fb9b7d1e23ca1e5304c3f",
+      "desktop/src/modules/chat/chatTurns.ts": "c374a098947d89af69d3f4cad104f3836bdb45c208458fdde7ef0e9341bdb125",
+      "desktop/tests/chatTurns.test.ts": "e227d4e66e24b436c166e180485b7829b62d7636395232288762f72907124f4f",
+      "desktop/tests/ChatPage.streaming.test.tsx": "0b7ae20a7fdf8fa16c1b252536b706eb66e86ae585a30021a7500e18380ac702"
+    },
+    "taskContractSha256": "f7f54624593f89d59247da3229d384c62874ae4ba99fc32ad41a41b3f3b641bc",
+    "criteriaAnnexSha256": "fe2e78b2fe1270bfb5de592b41f830a69cbff81dd56b56f6fa05977c69ba8898",
+    "bundle": {
+      "path": "C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\desktop\\sidecar\\dist\\main.js",
+      "sha256": "a6ec47434196ae5ea79b87a97572370a4366ef351bb86437db3899adf1fd86ef"
+    },
+    "node": {
+      "path": "C:\\Users\\bdour\\AppData\\Local\\Nexus\\runtime\\node\\node.exe",
+      "sha256": "7447c4ece014aa41fb2ff866c993c708e5a8213a00913cc2ac5049ea3ffc230d"
+    }
+  },
+  "foundationControls": [
+    {
+      "address": "T022#port-control-1",
+      "taskId": "T022",
+      "criterion": "Owned continuation/revision schema",
+      "scope": "Prerequisite port control only",
+      "constructionState": "observed local port controls",
+      "qualificationLimit": "No shared original predicate is closed by this prerequisite."
+    },
+    {
+      "address": "T022#port-control-2",
+      "taskId": "T022",
+      "criterion": "Transactional append/replace/snapshot/undo port",
+      "scope": "Prerequisite port control only",
+      "constructionState": "observed local port controls",
+      "qualificationLimit": "No shared original predicate is closed by this prerequisite."
+    },
+    {
+      "address": "T022#port-control-3",
+      "taskId": "T022",
+      "criterion": "CAS conflict without claiming full search/compaction/replay/Chat",
+      "scope": "Prerequisite port control only",
+      "constructionState": "observed local port controls",
+      "qualificationLimit": "No shared original predicate is closed by this prerequisite."
+    }
+  ],
+  "implementation": [
+    "Reuses ChatExplorerStore, chat_chat_messages and existing migration snapshots. Schema 5 adds stable per-chat continuation identity, transcript/family revisions, optional native history and a typed snapshot table. Backfill only occurs during older-schema migration; a missing current continuation is refused without fabricating a new identity.",
+    "Derives and validates root, parent chat, parent split message, active leaf and continuation identity from actual rows. Creating a branch or switching away and back changes the family epoch. Revisioned append/replace compare the complete owner in an immediate transaction; stale requests return the committed transcript.",
+    "Replacement captures original SQL rows and owner plus replacement rows/count/revision in one transaction. Undo is restart-safe, discoverable through eligible undoSnapshotId, one-use and refused after newer appends or ownership changes. Branch-point rows must be retained unchanged, and branch copies preserve native and message metadata.",
+    "Finite native message schemas and a shared group validator reject missing, duplicate, mismatched, interleaved and orphaned tool groups. Native data is bounded to one MiB, redacted and validated again. Existing legacy text-tool labels without a native call id remain compatible at the provider boundary; no OpenAI native converter was introduced.",
+    "The actual Chat manager captures a durable owner, reloads prior durable history for the submitted user turn, and detects changed ownership before accepting final state. Notices after a user message remain valid; an already answered owned/native turn is refused before provider execution. Stream frames and final batches carry a consistent owner, and client validation rejects owner changes.",
+    "ChatPage serializes pending saves, retains stable message IDs and supplies the captured owner for final or stopped replies. Storage itself rejects single-message native/owned-stream rows without an owner. Stale owned writes report -32032; SQLite failures report -32031 without acknowledging a save.",
+    "Existing VS Code native-batch repair now defers call-limit and repeated-call diagnostics until all native results or refused-call placeholders have been recorded, preserving complete group order on early stop."
+  ],
+  "verification": {
+    "root": {
+      "fullSweep": {
+        "passed": 6889,
+        "failed": 17,
+        "skipped": 12,
+        "reportSha256": "3dca678a6694ffbd28580c77dd66c3be296120796ed1d84e9b2a6422ecd7c7e0"
+      },
+      "allFailedAssertionsRerun": {
+        "passed": 174,
+        "failed": 0,
+        "skipped": 0,
+        "reportSha256": "af2ba89226a2a1983938530aecca34bab6ef15a6c07a52115eb66063eb77b134"
+      },
+      "finalBoundaryControls": {
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0,
+        "reportSha256": "7073e5adb6112b6d18e1e9b4785d5da4a146cdb174690ffe3fdfe8108c7311bc"
+      },
+      "failures": [
+        {
+          "file": "tests/integration/chat/turn-stream-persistence.test.ts",
+          "test": "reopens one interrupted owned reply without duplicating transcript or count",
+          "initialFailure": [
+            "TypeError: Transcript turn ownership is invalid.\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/modules/chat/storage/ChatExplorerStore.ts:876:90\n    at Array.map (<anonymous>)\n    at ChatExplorerStore._entries (C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/modules/chat/storage/ChatExplorerStore.ts:866:28)\n    at sqliteTransaction.<anonymous> (C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/modules/chat/storage/ChatExplorerStore.ts:975:28)\n    at sqliteTransaction (C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\node_modules\\better-sqlite3\\lib\\methods\\transaction.js:65:24)\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/modules/chat/storage/ChatExplorerStore.ts:982:8\n    at ChatExplorerStore._storage (C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/modules/chat/storage/ChatExplorerStore.ts:815:18)\n    at ChatExplorerStore.appendMessage (C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/modules/chat/storage/ChatExplorerStore.ts:973:17)\n    at fixture (C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/chat/turn-stream-persistence.test.ts:19:9)\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/chat/turn-stream-persistence.test.ts:24:35",
+            "Error: EPERM, Permission denied: \\\\?\\C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-chat-stream-store-31K4Zg '\\\\?\\C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-chat-stream-store-31K4Zg'\n    at rmSync (node:fs:1235:18)\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/chat/turn-stream-persistence.test.ts:10:55\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at wrapper (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:750:10)\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:2622:52\n    at run (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1150:20)\n    at limiterFn (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1162:59)"
+          ],
+          "finalRerun": "passed"
+        },
+        {
+          "file": "tests/integration/chat/turn-stream-persistence.test.ts",
+          "test": "migrates a table without turn metadata while preserving its prior transcript",
+          "initialFailure": [
+            "TypeError: Transcript turn ownership is invalid.\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/modules/chat/storage/ChatExplorerStore.ts:876:90\n    at Array.map (<anonymous>)\n    at ChatExplorerStore._entries (C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/modules/chat/storage/ChatExplorerStore.ts:866:28)\n    at sqliteTransaction.<anonymous> (C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/modules/chat/storage/ChatExplorerStore.ts:975:28)\n    at sqliteTransaction (C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\node_modules\\better-sqlite3\\lib\\methods\\transaction.js:65:24)\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/modules/chat/storage/ChatExplorerStore.ts:982:8\n    at ChatExplorerStore._storage (C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/modules/chat/storage/ChatExplorerStore.ts:815:18)\n    at ChatExplorerStore.appendMessage (C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/modules/chat/storage/ChatExplorerStore.ts:973:17)\n    at fixture (C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/chat/turn-stream-persistence.test.ts:19:9)\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/chat/turn-stream-persistence.test.ts:34:35",
+            "Error: EPERM, Permission denied: \\\\?\\C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-chat-stream-store-gmLuqe '\\\\?\\C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-chat-stream-store-gmLuqe'\n    at rmSync (node:fs:1235:18)\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/chat/turn-stream-persistence.test.ts:10:55\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at wrapper (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:750:10)\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:2622:52\n    at run (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1150:20)\n    at limiterFn (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1162:59)"
+          ],
+          "finalRerun": "passed"
+        },
+        {
+          "file": "tests/integration/chat/turn-stream-persistence.test.ts",
+          "test": "keeps text readable when optional owned-turn state is corrupt",
+          "initialFailure": [
+            "TypeError: Transcript turn ownership is invalid.\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/modules/chat/storage/ChatExplorerStore.ts:876:90\n    at Array.map (<anonymous>)\n    at ChatExplorerStore._entries (C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/modules/chat/storage/ChatExplorerStore.ts:866:28)\n    at sqliteTransaction.<anonymous> (C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/modules/chat/storage/ChatExplorerStore.ts:975:28)\n    at sqliteTransaction (C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\node_modules\\better-sqlite3\\lib\\methods\\transaction.js:65:24)\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/modules/chat/storage/ChatExplorerStore.ts:982:8\n    at ChatExplorerStore._storage (C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/modules/chat/storage/ChatExplorerStore.ts:815:18)\n    at ChatExplorerStore.appendMessage (C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/modules/chat/storage/ChatExplorerStore.ts:973:17)\n    at fixture (C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/chat/turn-stream-persistence.test.ts:19:9)\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/chat/turn-stream-persistence.test.ts:43:35",
+            "Error: EPERM, Permission denied: \\\\?\\C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-chat-stream-store-Z19k2z '\\\\?\\C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-chat-stream-store-Z19k2z'\n    at rmSync (node:fs:1235:18)\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/chat/turn-stream-persistence.test.ts:10:55\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at wrapper (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:750:10)\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:2622:52\n    at run (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1150:20)\n    at limiterFn (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1162:59)"
+          ],
+          "finalRerun": "passed"
+        },
+        {
+          "file": "tests/integration/chat/turn-stream-persistence.test.ts",
+          "test": "keeps text readable when optional owned-turn state is corrupt",
+          "initialFailure": [
+            "TypeError: Transcript turn ownership is invalid.\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/modules/chat/storage/ChatExplorerStore.ts:876:90\n    at Array.map (<anonymous>)\n    at ChatExplorerStore._entries (C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/modules/chat/storage/ChatExplorerStore.ts:866:28)\n    at sqliteTransaction.<anonymous> (C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/modules/chat/storage/ChatExplorerStore.ts:975:28)\n    at sqliteTransaction (C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\node_modules\\better-sqlite3\\lib\\methods\\transaction.js:65:24)\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/modules/chat/storage/ChatExplorerStore.ts:982:8\n    at ChatExplorerStore._storage (C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/modules/chat/storage/ChatExplorerStore.ts:815:18)\n    at ChatExplorerStore.appendMessage (C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/modules/chat/storage/ChatExplorerStore.ts:973:17)\n    at fixture (C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/chat/turn-stream-persistence.test.ts:19:9)\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/chat/turn-stream-persistence.test.ts:43:35",
+            "Error: EPERM, Permission denied: \\\\?\\C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-chat-stream-store-HksWyA '\\\\?\\C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-chat-stream-store-HksWyA'\n    at rmSync (node:fs:1235:18)\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/chat/turn-stream-persistence.test.ts:10:55\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at wrapper (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:750:10)\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:2622:52\n    at run (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1150:20)\n    at limiterFn (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1162:59)"
+          ],
+          "finalRerun": "passed"
+        },
+        {
+          "file": "tests/integration/chat/turn-stream-persistence.test.ts",
+          "test": "keeps text readable when optional owned-turn state is corrupt",
+          "initialFailure": [
+            "TypeError: Transcript turn ownership is invalid.\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/modules/chat/storage/ChatExplorerStore.ts:876:90\n    at Array.map (<anonymous>)\n    at ChatExplorerStore._entries (C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/modules/chat/storage/ChatExplorerStore.ts:866:28)\n    at sqliteTransaction.<anonymous> (C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/modules/chat/storage/ChatExplorerStore.ts:975:28)\n    at sqliteTransaction (C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\node_modules\\better-sqlite3\\lib\\methods\\transaction.js:65:24)\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/modules/chat/storage/ChatExplorerStore.ts:982:8\n    at ChatExplorerStore._storage (C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/modules/chat/storage/ChatExplorerStore.ts:815:18)\n    at ChatExplorerStore.appendMessage (C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/modules/chat/storage/ChatExplorerStore.ts:973:17)\n    at fixture (C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/chat/turn-stream-persistence.test.ts:19:9)\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/chat/turn-stream-persistence.test.ts:43:35",
+            "Error: EPERM, Permission denied: \\\\?\\C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-chat-stream-store-h4AJlW '\\\\?\\C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-chat-stream-store-h4AJlW'\n    at rmSync (node:fs:1235:18)\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/chat/turn-stream-persistence.test.ts:10:55\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at wrapper (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:750:10)\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:2622:52\n    at run (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1150:20)\n    at limiterFn (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1162:59)"
+          ],
+          "finalRerun": "passed"
+        },
+        {
+          "file": "tests/integration/runtime/headless-agent-driver.test.ts",
+          "test": "HeadlessAgentDriver end-to-end via runGoldenTask drives a real task to a passing result and maps metrics",
+          "initialFailure": [
+            "AssertionError: expected false to be true // Object.is equality\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/runtime/headless-agent-driver.test.ts:88:27\n    at async file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          ],
+          "finalRerun": "passed"
+        },
+        {
+          "file": "tests/integration/skilloptimizer/optimizer-rollout.test.ts",
+          "test": "HeadlessOptimizerRollout (SO003.P3.B) runs the baseline rollout over a task set and returns scored results",
+          "initialFailure": [
+            "AssertionError: expected false to be true // Object.is equality\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/integration/skilloptimizer/optimizer-rollout.test.ts:103:32\n    at async file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          ],
+          "finalRerun": "passed"
+        },
+        {
+          "file": "tests/unit/runtime/HeadlessAgentSession.test.ts",
+          "test": "HeadlessAgentSession shrinks document output across fuller turns and between two calls in one turn",
+          "initialFailure": [
+            "AssertionError: expected 'error' to be 'done' // Object.is equality\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/unit/runtime/HeadlessAgentSession.test.ts:96:33\n    at async file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          ],
+          "finalRerun": "passed"
+        },
+        {
+          "file": "tests/unit/runtime/HeadlessAgentSession.test.ts",
+          "test": "HeadlessAgentSession executes a write_file tool call then completes",
+          "initialFailure": [
+            "AssertionError: expected 'error' to be 'done' // Object.is equality\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/unit/runtime/HeadlessAgentSession.test.ts:112:33\n    at async file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          ],
+          "finalRerun": "passed"
+        },
+        {
+          "file": "tests/unit/runtime/HeadlessAgentSession.test.ts",
+          "test": "HeadlessAgentSession teaches a qwen-json model the Qwen call syntax and runs the call it makes",
+          "initialFailure": [
+            "AssertionError: expected 'error' to be 'done' // Object.is equality\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/unit/runtime/HeadlessAgentSession.test.ts:134:33\n    at async file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          ],
+          "finalRerun": "passed"
+        },
+        {
+          "file": "tests/unit/runtime/HeadlessAgentSession.test.ts",
+          "test": "HeadlessAgentSession stops at the iteration budget when the model never stops calling tools",
+          "initialFailure": [
+            "AssertionError: expected 'error' to be 'max-iterations' // Object.is equality\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/unit/runtime/HeadlessAgentSession.test.ts:222:33\n    at async file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          ],
+          "finalRerun": "passed"
+        },
+        {
+          "file": "tests/unit/runtime/HeadlessAgentSession.test.ts",
+          "test": "HeadlessAgentSession feeds an error result back for a valid tool name the headless set lacks, then completes",
+          "initialFailure": [
+            "AssertionError: expected 'error' to be 'done' // Object.is equality\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/unit/runtime/HeadlessAgentSession.test.ts:259:33\n    at async file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          ],
+          "finalRerun": "passed"
+        },
+        {
+          "file": "tests/unit/runtime/HeadlessAgentSession.test.ts",
+          "test": "HeadlessAgentSession emits token, toolCall, toolResult, and done events",
+          "initialFailure": [
+            "AssertionError: expected { kind: 'done', finishReason: 'error' } to deeply equal { kind: 'done', finishReason: 'done' }\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/unit/runtime/HeadlessAgentSession.test.ts:299:27\n    at async file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          ],
+          "finalRerun": "passed"
+        },
+        {
+          "file": "tests/unit/runtime/HeadlessAgentSession.test.ts",
+          "test": "headless context metadata dispatch keeps each dispatched request snapshot independent of later history appends",
+          "initialFailure": [
+            "AssertionError: expected 'error' to be 'done' // Object.is equality\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/unit/runtime/HeadlessAgentSession.test.ts:414:33\n    at async file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          ],
+          "finalRerun": "passed"
+        },
+        {
+          "file": "tests/unit/runtime/headlessCompaction.test.ts",
+          "test": "headless result compaction elides oldest owned bodies, keeps task/newest and repeats against real counts (native=false)",
+          "initialFailure": [
+            "AssertionError: expected 'error' to be 'done' // Object.is equality\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/unit/runtime/headlessCompaction.test.ts:90:33\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          ],
+          "finalRerun": "passed"
+        },
+        {
+          "file": "tests/unit/scripts/golden-run-metrics.test.ts",
+          "test": "metrics collector through a scripted live run records each turn, the first tool call, codec parse failures and memory per task",
+          "initialFailure": [
+            "AssertionError: expected [ { turnMs: 20, firstChunkMs: 10 } ] to have a length of 2 but got 1\n    at Proxy.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/chai/index.js:1737:25)\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/unit/scripts/golden-run-metrics.test.ts:138:24\n    at async file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          ],
+          "finalRerun": "passed"
+        },
+        {
+          "file": "tests/unit/tools/AgentLoop.test.ts",
+          "test": "AgentLoop repairs every unexecuted native call after a limit",
+          "initialFailure": [
+            "AssertionError: expected [Function] to not throw an error but 'Error: Incomplete native tool-call gr…' was thrown\n    at Proxy.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/expect/dist/index.js:1552:16)\n    at Proxy.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/chai/index.js:1737:25)\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/tests/unit/tools/AgentLoop.test.ts:132:61\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          ],
+          "finalRerun": "passed"
+        }
+      ],
+      "claim": "Initial full sweep plus all affected-file passing reruns and final boundary controls; not a single all-green full root sweep."
+    },
+    "desktop": {
+      "fullSweep": {
+        "passed": 2498,
+        "failed": 5,
+        "skipped": 1,
+        "reportSha256": "f23f86e730d5dd586fa7c0364c17ef4a5c6bbe5ec7aee4f86b247776038d12af"
+      },
+      "finalAffectedChatControls": {
+        "passed": 138,
+        "failed": 0,
+        "skipped": 0,
+        "reportSha256": "8947e51d6bbb2c0b1bf94fd2094a87443f68c352ebd09f5d79d7b09a7b7d680c"
+      },
+      "failures": [
+        {
+          "file": "desktop/tests/ChatPage.streaming.test.tsx",
+          "test": "ChatPage real stream and transcript boundaries stops the provider, saves one owned partial reply and reopens it from SQLite",
+          "initialFailure": [
+            "AssertionError: expected [] to have a length of 1 but got +0\n\nIgnored nodes: comments, script, style\n\u001b[36m<html>\u001b[39m\n  \u001b[36m<head />\u001b[39m\n  \u001b[36m<body>\u001b[39m\n    \u001b[36m<div>\u001b[39m\n      \u001b[36m<section\u001b[39m\n        \u001b[33mdata-testid\u001b[39m=\u001b[32m\"chat-page\"\u001b[39m\n        \u001b[33mstyle\u001b[39m=\u001b[32m\"flex: 1 1 0%; display: flex; min-height: 0px; color: var(--fg-0);\"\u001b[39m\n      \u001b[36m>\u001b[39m\n        \u001b[36m<div\u001b[39m\n          \u001b[33maria-label\u001b[39m=\u001b[32m\"Sessions\"\u001b[39m\n          \u001b[33mdata-history-collapsed\u001b[39m=\u001b[32m\"false\"\u001b[39m\n          \u001b[33mdata-testid\u001b[39m=\u001b[32m\"chats-pane\"\u001b[39m\n          \u001b[33mstyle\u001b[39m=\u001b[32m\"flex: 1 1 0%; min-height: 0px; display: flex; flex-direction: column;\"\u001b[39m\n        \u001b[36m>\u001b[39m\n          \u001b[36m<div\u001b[39m\n            \u001b[33mdata-collapsed\u001b[39m=\u001b[32m\"false\"\u001b[39m\n            \u001b[33mdata-testid\u001b[39m=\u001b[32m\"folder-tree\"\u001b[39m\n            \u001b[33mstyle\u001b[39m=\u001b[32m\"\"\u001b[39m\n          \u001b[36m>\u001b[39m\n            \u001b[36m<header\u001b[39m\n              \u001b[33mdata-testid\u001b[39m=\u001b[32m\"folder-tree-header\"\u001b[39m\n              \u001b[33mstyle\u001b[39m=\u001b[32m\"display: flex; flex-direction: row; justify-content: space-between; align-items: center; padding-top: 0px; gap: var(--space-1);\"\u001b[39m\n            \u001b[36m>\u001b[39m\n              \u001b[36m<span\u001b[39m\n                \u001b[33mdata-testid\u001b[39m=\u001b[32m\"folder-tree-title\"\u001b[39m\n                \u001b[33mstyle\u001b[39m=\u001b[32m\"color: var(--fg-1); font-size: var(--text-sm);\"\u001b[39m\n              \u001b[36m>\u001b[39m\n                \u001b[0mSessions\u001b[0m\n              \u001b[36m</span>\u001b[39m\n              \u001b[36m<span\u001b[39m\n                \u001b[33mstyle\u001b[39m=\u001b[32m\"display: flex; flex-direction: row; gap: 2px; align-items: center;\"\u001b[39m\n              \u001b[36m>\u001b[39m\n                \u001b[36m<button\u001b[39m\n                  \u001b[33maria-label\u001b[39m=\u001b[32m\"New session\"\u001b[39m\n                  \u001b[33mdata-testid\u001b[39m=\u001b[32m\"folder-tree-new-chat\"\u001b[39m\n                  \u001b[33mstyle\u001b[39m=\u001b[32m\"background: transparent; border: medium; color: var(--fg-muted); cursor: pointer; padding: var(--space-1);\"\u001b[39m\n                  \u001b[33mtitle\u001b[39m=\u001b[32m\"New session\"\u001b[39m\n                  \u001b[33mtype\u001b[39m=\u001b[32m\"button\"\u001b[39m\n                \u001b[36m>\u001b[39m\n                  \u001b[36m<svg\u001b[39m\n                    \u001b[33maria-hidden\u001b[39m=\u001b[32m\"true\"\u001b[39m\n                    \u001b[33mclass\u001b[39m=\u001b[32m\"lucide lucide-message-circle-plus\"\u001b[39m\n                    \u001b[33mfill\u001b[39m=\u001b[32m\"none\"\u001b[39m\n                    \u001b[33mheight\u001b[39m=\u001b[32m\"12\"\u001b[39m\n                    \u001b[33mstroke\u001b[39m=\u001b[32m\"currentColor\"\u001b[39m\n                    \u001b[33mstroke-linecap\u001b[39m=\u001b[32m\"round\"\u001b[39m\n                    \u001b[33mstroke-linejoin\u001b[39m=\u001b[32m\"round\"\u001b[39m\n                    \u001b[33mstroke-width\u001b[39m=\u001b[32m\"2\"\u001b[39m\n                    \u001b[33mviewBox\u001b[39m=\u001b[32m\"0 0 24 24\"\u001b[39m\n                    \u001b[33mwidth\u001b[39m=\u001b[32m\"12\"\u001b[39m\n                    \u001b[33mxmlns\u001b[39m=\u001b[32m\"http://www.w3.org/2000/svg\"\u001b[39m\n                  \u001b[36m>\u001b[39m\n                    \u001b[36m<path\u001b[39m\n                      \u001b[33md\u001b[39m=\u001b[32m\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                    \u001b[36m<path\u001b[39m\n                      \u001b[33md\u001b[39m=\u001b[32m\"M8 12h8\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                    \u001b[36m<path\u001b[39m\n                      \u001b[33md\u001b[39m=\u001b[32m\"M12 8v8\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                  \u001b[36m</svg>\u001b[39m\n                \u001b[36m</button>\u001b[39m\n                \u001b[36m<button\u001b[39m\n                  \u001b[33maria-label\u001b[39m=\u001b[32m\"New folder\"\u001b[39m\n                  \u001b[33mdata-testid\u001b[39m=\u001b[32m\"folder-tree-new-folder\"\u001b[39m\n                  \u001b[33mstyle\u001b[39m=\u001b[32m\"background: transparent; border: medium; color: var(--fg-muted); cursor: pointer; padding: var(--space-1);\"\u001b[39m\n                  \u001b[33mtitle\u001b[39m=\u001b[32m\"New folder\"\u001b[39m\n                  \u001b[33mtype\u001b[39m=\u001b[32m\"button\"\u001b[39m\n                \u001b[36m>\u001b[39m\n                  \u001b[36m<svg\u001b[39m\n                    \u001b[33maria-hidden\u001b[39m=\u001b[32m\"true\"\u001b[39m\n                    \u001b[33mclass\u001b[39m=\u001b[32m\"lucide lucide-folder-plus\"\u001b[39m\n                    \u001b[33mfill\u001b[39m=\u001b[32m\"none\"\u001b[39m\n                    \u001b[33mheight\u001b[39m=\u001b[32m\"12\"\u001b[39m\n                    \u001b[33mstroke\u001b[39m=\u001b[32m\"currentColor\"\u001b[39m\n                    \u001b[33mstroke-linecap\u001b[39m=\u001b[32m\"round\"\u001b[39m\n                    \u001b[33mstroke-linejoin\u001b[39m=\u001b[32m\"round\"\u001b[39m\n                    \u001b[33mstroke-width\u001b[39m=\u001b[32m\"2\"\u001b[39m\n                    \u001b[33mviewBox\u001b[39m=\u001b[32m\"0 0 24 24\"\u001b[39m\n                    \u001b[33mwidth\u001b[39m=\u001b[32m\"12\"\u001b[39m\n                    \u001b[33mxmlns\u001b[39m=\u001b[32m\"http://www.w3.org/2000/svg\"\u001b[39m\n                  \u001b[36m>\u001b[39m\n                    \u001b[36m<path\u001b[39m\n                      \u001b[33md\u001b[39m=\u001b[32m\"M12 10v6\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                    \u001b[36m<path\u001b[39m\n                      \u001b[33md\u001b[39m=\u001b[32m\"M9 13h6\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                    \u001b[36m<path\u001b[39m\n                      \u001b[33md\u001b[39m=\u001b[32m\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                  \u001b[36m</svg>\u001b[39m\n                \u001b[36m</button>\u001b[39m\n                \u001b[36m<button\u001b[39m\n                  \u001b[33maria-label\u001b[39m=\u001b[32m\"Archive all\"\u001b[39m\n                  \u001b[33mdata-testid\u001b[39m=\u001b[32m\"folder-tree-archive-all\"\u001b[39m\n                  \u001b[33mstyle\u001b[39m=\u001b[32m\"background: transparent; border: medium; color: var(--fg-muted); cursor: pointer; padding: var(--space-1);\"\u001b[39m\n                  \u001b[33mtitle\u001b[39m=\u001b[32m\"Archive all\"\u001b[39m\n                  \u001b[33mtype\u001b[39m=\u001b[32m\"button\"\u001b[39m\n                \u001b[36m>\u001b[39m\n                  \u001b[36m<svg\u001b[39m\n                    \u001b[33maria-hidden\u001b[39m=\u001b[32m\"true\"\u001b[39m\n                    \u001b[33mclass\u001b[39m=\u001b[32m\"lucide lucide-archive\"\u001b[39m\n                    \u001b[33mfill\u001b[39m=\u001b[32m\"none\"\u001b[39m\n                    \u001b[33mheight\u001b[39m=\u001b[32m\"12\"\u001b[39m\n                    \u001b[33mstroke\u001b[39m=\u001b[32m\"currentColor\"\u001b[39m\n                    \u001b[33mstroke-linecap\u001b[39m=\u001b[32m\"round\"\u001b[39m\n                    \u001b[33mstroke-linejoin\u001b[39m=\u001b[32m\"round\"\u001b[39m\n                    \u001b[33mstroke-width\u001b[39m=\u001b[32m\"2\"\u001b[39m\n                    \u001b[33mviewBox\u001b[39m=\u001b[32m\"0 0 24 24\"\u001b[39m\n                    \u001b[33mwidth\u001b[39m=\u001b[32m\"12\"\u001b[39m\n                    \u001b[33mxmlns\u001b[39m=\u001b[32m\"http://www.w3.org/2000/svg\"\u001b[39m\n                  \u001b[36m>\u001b[39m\n                    \u001b[36m<rect\u001b[39m\n                      \u001b[33mheight\u001b[39m=\u001b[32m\"5\"\u001b[39m\n                      \u001b[33mrx\u001b[39m=\u001b[32m\"1\"\u001b[39m\n                      \u001b[33mwidth\u001b[39m=\u001b[32m\"20\"\u001b[39m\n                      \u001b[33mx\u001b[39m=\u001b[32m\"2\"\u001b[39m\n                      \u001b[33my\u001b[39m=\u001b[32m\"3\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                    \u001b[36m<path\u001b[39m\n                      \u001b[33md\u001b[39m=\u001b[32m\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                    \u001b[36m<path\u001b[39m\n                      \u001b[33md\u001b[39m=\u001b[32m\"M10 12h4\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                  \u001b[36m</svg>\u001b[39m\n                \u001b[36m</button>\u001b[39m\n                \u001b[36m<button\u001b[39m\n                  \u001b[33maria-label\u001b[39m=\u001b[32m\"Delete all\"\u001b[39m\n                  \u001b[33mdata-testid\u001b[39m=\u001b[32m\"folder-tree-delete-all\"\u001b[39m\n                  \u001b[33mst...\n    at Proxy.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/chai/index.js:1737:25)\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/desktop/tests/ChatPage.streaming.test.tsx:113:105\n    at runWithExpensiveErrorDiagnosticsDisabled (C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\node_modules\\@testing-library\\dom\\dist\\config.js:47:12)\n    at checkCallback (C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\node_modules\\@testing-library\\dom\\dist\\wait-for.js:124:77)\n    at Timeout.checkRealTimersCallback (C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\node_modules\\@testing-library\\dom\\dist\\wait-for.js:118:16)\n    at listOnTimeout (node:internal/timers:605:17)\n    at process.processTimers (node:internal/timers:541:7)"
+          ],
+          "finalRerun": "passed"
+        },
+        {
+          "file": "desktop/tests/ChatPage.streaming.test.tsx",
+          "test": "ChatPage real stream and transcript boundaries clears pending on terminal delivery before the final RPC and persists once",
+          "initialFailure": [
+            "AssertionError: expected [] to have a length of 1 but got +0\n\nIgnored nodes: comments, script, style\n\u001b[36m<html>\u001b[39m\n  \u001b[36m<head />\u001b[39m\n  \u001b[36m<body>\u001b[39m\n    \u001b[36m<div>\u001b[39m\n      \u001b[36m<section\u001b[39m\n        \u001b[33mdata-testid\u001b[39m=\u001b[32m\"chat-page\"\u001b[39m\n        \u001b[33mstyle\u001b[39m=\u001b[32m\"flex: 1 1 0%; display: flex; min-height: 0px; color: var(--fg-0);\"\u001b[39m\n      \u001b[36m>\u001b[39m\n        \u001b[36m<div\u001b[39m\n          \u001b[33maria-label\u001b[39m=\u001b[32m\"Sessions\"\u001b[39m\n          \u001b[33mdata-history-collapsed\u001b[39m=\u001b[32m\"false\"\u001b[39m\n          \u001b[33mdata-testid\u001b[39m=\u001b[32m\"chats-pane\"\u001b[39m\n          \u001b[33mstyle\u001b[39m=\u001b[32m\"flex: 1 1 0%; min-height: 0px; display: flex; flex-direction: column;\"\u001b[39m\n        \u001b[36m>\u001b[39m\n          \u001b[36m<div\u001b[39m\n            \u001b[33mdata-collapsed\u001b[39m=\u001b[32m\"false\"\u001b[39m\n            \u001b[33mdata-testid\u001b[39m=\u001b[32m\"folder-tree\"\u001b[39m\n            \u001b[33mstyle\u001b[39m=\u001b[32m\"\"\u001b[39m\n          \u001b[36m>\u001b[39m\n            \u001b[36m<header\u001b[39m\n              \u001b[33mdata-testid\u001b[39m=\u001b[32m\"folder-tree-header\"\u001b[39m\n              \u001b[33mstyle\u001b[39m=\u001b[32m\"display: flex; flex-direction: row; justify-content: space-between; align-items: center; padding-top: 0px; gap: var(--space-1);\"\u001b[39m\n            \u001b[36m>\u001b[39m\n              \u001b[36m<span\u001b[39m\n                \u001b[33mdata-testid\u001b[39m=\u001b[32m\"folder-tree-title\"\u001b[39m\n                \u001b[33mstyle\u001b[39m=\u001b[32m\"color: var(--fg-1); font-size: var(--text-sm);\"\u001b[39m\n              \u001b[36m>\u001b[39m\n                \u001b[0mSessions\u001b[0m\n              \u001b[36m</span>\u001b[39m\n              \u001b[36m<span\u001b[39m\n                \u001b[33mstyle\u001b[39m=\u001b[32m\"display: flex; flex-direction: row; gap: 2px; align-items: center;\"\u001b[39m\n              \u001b[36m>\u001b[39m\n                \u001b[36m<button\u001b[39m\n                  \u001b[33maria-label\u001b[39m=\u001b[32m\"New session\"\u001b[39m\n                  \u001b[33mdata-testid\u001b[39m=\u001b[32m\"folder-tree-new-chat\"\u001b[39m\n                  \u001b[33mstyle\u001b[39m=\u001b[32m\"background: transparent; border: medium; color: var(--fg-muted); cursor: pointer; padding: var(--space-1);\"\u001b[39m\n                  \u001b[33mtitle\u001b[39m=\u001b[32m\"New session\"\u001b[39m\n                  \u001b[33mtype\u001b[39m=\u001b[32m\"button\"\u001b[39m\n                \u001b[36m>\u001b[39m\n                  \u001b[36m<svg\u001b[39m\n                    \u001b[33maria-hidden\u001b[39m=\u001b[32m\"true\"\u001b[39m\n                    \u001b[33mclass\u001b[39m=\u001b[32m\"lucide lucide-message-circle-plus\"\u001b[39m\n                    \u001b[33mfill\u001b[39m=\u001b[32m\"none\"\u001b[39m\n                    \u001b[33mheight\u001b[39m=\u001b[32m\"12\"\u001b[39m\n                    \u001b[33mstroke\u001b[39m=\u001b[32m\"currentColor\"\u001b[39m\n                    \u001b[33mstroke-linecap\u001b[39m=\u001b[32m\"round\"\u001b[39m\n                    \u001b[33mstroke-linejoin\u001b[39m=\u001b[32m\"round\"\u001b[39m\n                    \u001b[33mstroke-width\u001b[39m=\u001b[32m\"2\"\u001b[39m\n                    \u001b[33mviewBox\u001b[39m=\u001b[32m\"0 0 24 24\"\u001b[39m\n                    \u001b[33mwidth\u001b[39m=\u001b[32m\"12\"\u001b[39m\n                    \u001b[33mxmlns\u001b[39m=\u001b[32m\"http://www.w3.org/2000/svg\"\u001b[39m\n                  \u001b[36m>\u001b[39m\n                    \u001b[36m<path\u001b[39m\n                      \u001b[33md\u001b[39m=\u001b[32m\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                    \u001b[36m<path\u001b[39m\n                      \u001b[33md\u001b[39m=\u001b[32m\"M8 12h8\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                    \u001b[36m<path\u001b[39m\n                      \u001b[33md\u001b[39m=\u001b[32m\"M12 8v8\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                  \u001b[36m</svg>\u001b[39m\n                \u001b[36m</button>\u001b[39m\n                \u001b[36m<button\u001b[39m\n                  \u001b[33maria-label\u001b[39m=\u001b[32m\"New folder\"\u001b[39m\n                  \u001b[33mdata-testid\u001b[39m=\u001b[32m\"folder-tree-new-folder\"\u001b[39m\n                  \u001b[33mstyle\u001b[39m=\u001b[32m\"background: transparent; border: medium; color: var(--fg-muted); cursor: pointer; padding: var(--space-1);\"\u001b[39m\n                  \u001b[33mtitle\u001b[39m=\u001b[32m\"New folder\"\u001b[39m\n                  \u001b[33mtype\u001b[39m=\u001b[32m\"button\"\u001b[39m\n                \u001b[36m>\u001b[39m\n                  \u001b[36m<svg\u001b[39m\n                    \u001b[33maria-hidden\u001b[39m=\u001b[32m\"true\"\u001b[39m\n                    \u001b[33mclass\u001b[39m=\u001b[32m\"lucide lucide-folder-plus\"\u001b[39m\n                    \u001b[33mfill\u001b[39m=\u001b[32m\"none\"\u001b[39m\n                    \u001b[33mheight\u001b[39m=\u001b[32m\"12\"\u001b[39m\n                    \u001b[33mstroke\u001b[39m=\u001b[32m\"currentColor\"\u001b[39m\n                    \u001b[33mstroke-linecap\u001b[39m=\u001b[32m\"round\"\u001b[39m\n                    \u001b[33mstroke-linejoin\u001b[39m=\u001b[32m\"round\"\u001b[39m\n                    \u001b[33mstroke-width\u001b[39m=\u001b[32m\"2\"\u001b[39m\n                    \u001b[33mviewBox\u001b[39m=\u001b[32m\"0 0 24 24\"\u001b[39m\n                    \u001b[33mwidth\u001b[39m=\u001b[32m\"12\"\u001b[39m\n                    \u001b[33mxmlns\u001b[39m=\u001b[32m\"http://www.w3.org/2000/svg\"\u001b[39m\n                  \u001b[36m>\u001b[39m\n                    \u001b[36m<path\u001b[39m\n                      \u001b[33md\u001b[39m=\u001b[32m\"M12 10v6\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                    \u001b[36m<path\u001b[39m\n                      \u001b[33md\u001b[39m=\u001b[32m\"M9 13h6\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                    \u001b[36m<path\u001b[39m\n                      \u001b[33md\u001b[39m=\u001b[32m\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                  \u001b[36m</svg>\u001b[39m\n                \u001b[36m</button>\u001b[39m\n                \u001b[36m<button\u001b[39m\n                  \u001b[33maria-label\u001b[39m=\u001b[32m\"Archive all\"\u001b[39m\n                  \u001b[33mdata-testid\u001b[39m=\u001b[32m\"folder-tree-archive-all\"\u001b[39m\n                  \u001b[33mstyle\u001b[39m=\u001b[32m\"background: transparent; border: medium; color: var(--fg-muted); cursor: pointer; padding: var(--space-1);\"\u001b[39m\n                  \u001b[33mtitle\u001b[39m=\u001b[32m\"Archive all\"\u001b[39m\n                  \u001b[33mtype\u001b[39m=\u001b[32m\"button\"\u001b[39m\n                \u001b[36m>\u001b[39m\n                  \u001b[36m<svg\u001b[39m\n                    \u001b[33maria-hidden\u001b[39m=\u001b[32m\"true\"\u001b[39m\n                    \u001b[33mclass\u001b[39m=\u001b[32m\"lucide lucide-archive\"\u001b[39m\n                    \u001b[33mfill\u001b[39m=\u001b[32m\"none\"\u001b[39m\n                    \u001b[33mheight\u001b[39m=\u001b[32m\"12\"\u001b[39m\n                    \u001b[33mstroke\u001b[39m=\u001b[32m\"currentColor\"\u001b[39m\n                    \u001b[33mstroke-linecap\u001b[39m=\u001b[32m\"round\"\u001b[39m\n                    \u001b[33mstroke-linejoin\u001b[39m=\u001b[32m\"round\"\u001b[39m\n                    \u001b[33mstroke-width\u001b[39m=\u001b[32m\"2\"\u001b[39m\n                    \u001b[33mviewBox\u001b[39m=\u001b[32m\"0 0 24 24\"\u001b[39m\n                    \u001b[33mwidth\u001b[39m=\u001b[32m\"12\"\u001b[39m\n                    \u001b[33mxmlns\u001b[39m=\u001b[32m\"http://www.w3.org/2000/svg\"\u001b[39m\n                  \u001b[36m>\u001b[39m\n                    \u001b[36m<rect\u001b[39m\n                      \u001b[33mheight\u001b[39m=\u001b[32m\"5\"\u001b[39m\n                      \u001b[33mrx\u001b[39m=\u001b[32m\"1\"\u001b[39m\n                      \u001b[33mwidth\u001b[39m=\u001b[32m\"20\"\u001b[39m\n                      \u001b[33mx\u001b[39m=\u001b[32m\"2\"\u001b[39m\n                      \u001b[33my\u001b[39m=\u001b[32m\"3\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                    \u001b[36m<path\u001b[39m\n                      \u001b[33md\u001b[39m=\u001b[32m\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                    \u001b[36m<path\u001b[39m\n                      \u001b[33md\u001b[39m=\u001b[32m\"M10 12h4\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                  \u001b[36m</svg>\u001b[39m\n                \u001b[36m</button>\u001b[39m\n                \u001b[36m<button\u001b[39m\n                  \u001b[33maria-label\u001b[39m=\u001b[32m\"Delete all\"\u001b[39m\n                  \u001b[33mdata-testid\u001b[39m=\u001b[32m\"folder-tree-delete-all\"\u001b[39m\n                  \u001b[33mst...\n    at Proxy.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/chai/index.js:1737:25)\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/desktop/tests/ChatPage.streaming.test.tsx:139:105\n    at runWithExpensiveErrorDiagnosticsDisabled (C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\node_modules\\@testing-library\\dom\\dist\\config.js:47:12)\n    at checkCallback (C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\node_modules\\@testing-library\\dom\\dist\\wait-for.js:124:77)\n    at Timeout.checkRealTimersCallback (C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\node_modules\\@testing-library\\dom\\dist\\wait-for.js:118:16)\n    at listOnTimeout (node:internal/timers:605:17)\n    at process.processTimers (node:internal/timers:541:7)"
+          ],
+          "finalRerun": "passed"
+        },
+        {
+          "file": "desktop/tests/ChatPage.streaming.test.tsx",
+          "test": "ChatPage real stream and transcript boundaries keeps the partial text and reasoning on provider error without follow-up inference",
+          "initialFailure": [
+            "AssertionError: expected [] to have a length of 1 but got +0\n\nIgnored nodes: comments, script, style\n\u001b[36m<html>\u001b[39m\n  \u001b[36m<head />\u001b[39m\n  \u001b[36m<body>\u001b[39m\n    \u001b[36m<div>\u001b[39m\n      \u001b[36m<section\u001b[39m\n        \u001b[33mdata-testid\u001b[39m=\u001b[32m\"chat-page\"\u001b[39m\n        \u001b[33mstyle\u001b[39m=\u001b[32m\"flex: 1 1 0%; display: flex; min-height: 0px; color: var(--fg-0);\"\u001b[39m\n      \u001b[36m>\u001b[39m\n        \u001b[36m<div\u001b[39m\n          \u001b[33maria-label\u001b[39m=\u001b[32m\"Sessions\"\u001b[39m\n          \u001b[33mdata-history-collapsed\u001b[39m=\u001b[32m\"false\"\u001b[39m\n          \u001b[33mdata-testid\u001b[39m=\u001b[32m\"chats-pane\"\u001b[39m\n          \u001b[33mstyle\u001b[39m=\u001b[32m\"flex: 1 1 0%; min-height: 0px; display: flex; flex-direction: column;\"\u001b[39m\n        \u001b[36m>\u001b[39m\n          \u001b[36m<div\u001b[39m\n            \u001b[33mdata-collapsed\u001b[39m=\u001b[32m\"false\"\u001b[39m\n            \u001b[33mdata-testid\u001b[39m=\u001b[32m\"folder-tree\"\u001b[39m\n            \u001b[33mstyle\u001b[39m=\u001b[32m\"\"\u001b[39m\n          \u001b[36m>\u001b[39m\n            \u001b[36m<header\u001b[39m\n              \u001b[33mdata-testid\u001b[39m=\u001b[32m\"folder-tree-header\"\u001b[39m\n              \u001b[33mstyle\u001b[39m=\u001b[32m\"display: flex; flex-direction: row; justify-content: space-between; align-items: center; padding-top: 0px; gap: var(--space-1);\"\u001b[39m\n            \u001b[36m>\u001b[39m\n              \u001b[36m<span\u001b[39m\n                \u001b[33mdata-testid\u001b[39m=\u001b[32m\"folder-tree-title\"\u001b[39m\n                \u001b[33mstyle\u001b[39m=\u001b[32m\"color: var(--fg-1); font-size: var(--text-sm);\"\u001b[39m\n              \u001b[36m>\u001b[39m\n                \u001b[0mSessions\u001b[0m\n              \u001b[36m</span>\u001b[39m\n              \u001b[36m<span\u001b[39m\n                \u001b[33mstyle\u001b[39m=\u001b[32m\"display: flex; flex-direction: row; gap: 2px; align-items: center;\"\u001b[39m\n              \u001b[36m>\u001b[39m\n                \u001b[36m<button\u001b[39m\n                  \u001b[33maria-label\u001b[39m=\u001b[32m\"New session\"\u001b[39m\n                  \u001b[33mdata-testid\u001b[39m=\u001b[32m\"folder-tree-new-chat\"\u001b[39m\n                  \u001b[33mstyle\u001b[39m=\u001b[32m\"background: transparent; border: medium; color: var(--fg-muted); cursor: pointer; padding: var(--space-1);\"\u001b[39m\n                  \u001b[33mtitle\u001b[39m=\u001b[32m\"New session\"\u001b[39m\n                  \u001b[33mtype\u001b[39m=\u001b[32m\"button\"\u001b[39m\n                \u001b[36m>\u001b[39m\n                  \u001b[36m<svg\u001b[39m\n                    \u001b[33maria-hidden\u001b[39m=\u001b[32m\"true\"\u001b[39m\n                    \u001b[33mclass\u001b[39m=\u001b[32m\"lucide lucide-message-circle-plus\"\u001b[39m\n                    \u001b[33mfill\u001b[39m=\u001b[32m\"none\"\u001b[39m\n                    \u001b[33mheight\u001b[39m=\u001b[32m\"12\"\u001b[39m\n                    \u001b[33mstroke\u001b[39m=\u001b[32m\"currentColor\"\u001b[39m\n                    \u001b[33mstroke-linecap\u001b[39m=\u001b[32m\"round\"\u001b[39m\n                    \u001b[33mstroke-linejoin\u001b[39m=\u001b[32m\"round\"\u001b[39m\n                    \u001b[33mstroke-width\u001b[39m=\u001b[32m\"2\"\u001b[39m\n                    \u001b[33mviewBox\u001b[39m=\u001b[32m\"0 0 24 24\"\u001b[39m\n                    \u001b[33mwidth\u001b[39m=\u001b[32m\"12\"\u001b[39m\n                    \u001b[33mxmlns\u001b[39m=\u001b[32m\"http://www.w3.org/2000/svg\"\u001b[39m\n                  \u001b[36m>\u001b[39m\n                    \u001b[36m<path\u001b[39m\n                      \u001b[33md\u001b[39m=\u001b[32m\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                    \u001b[36m<path\u001b[39m\n                      \u001b[33md\u001b[39m=\u001b[32m\"M8 12h8\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                    \u001b[36m<path\u001b[39m\n                      \u001b[33md\u001b[39m=\u001b[32m\"M12 8v8\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                  \u001b[36m</svg>\u001b[39m\n                \u001b[36m</button>\u001b[39m\n                \u001b[36m<button\u001b[39m\n                  \u001b[33maria-label\u001b[39m=\u001b[32m\"New folder\"\u001b[39m\n                  \u001b[33mdata-testid\u001b[39m=\u001b[32m\"folder-tree-new-folder\"\u001b[39m\n                  \u001b[33mstyle\u001b[39m=\u001b[32m\"background: transparent; border: medium; color: var(--fg-muted); cursor: pointer; padding: var(--space-1);\"\u001b[39m\n                  \u001b[33mtitle\u001b[39m=\u001b[32m\"New folder\"\u001b[39m\n                  \u001b[33mtype\u001b[39m=\u001b[32m\"button\"\u001b[39m\n                \u001b[36m>\u001b[39m\n                  \u001b[36m<svg\u001b[39m\n                    \u001b[33maria-hidden\u001b[39m=\u001b[32m\"true\"\u001b[39m\n                    \u001b[33mclass\u001b[39m=\u001b[32m\"lucide lucide-folder-plus\"\u001b[39m\n                    \u001b[33mfill\u001b[39m=\u001b[32m\"none\"\u001b[39m\n                    \u001b[33mheight\u001b[39m=\u001b[32m\"12\"\u001b[39m\n                    \u001b[33mstroke\u001b[39m=\u001b[32m\"currentColor\"\u001b[39m\n                    \u001b[33mstroke-linecap\u001b[39m=\u001b[32m\"round\"\u001b[39m\n                    \u001b[33mstroke-linejoin\u001b[39m=\u001b[32m\"round\"\u001b[39m\n                    \u001b[33mstroke-width\u001b[39m=\u001b[32m\"2\"\u001b[39m\n                    \u001b[33mviewBox\u001b[39m=\u001b[32m\"0 0 24 24\"\u001b[39m\n                    \u001b[33mwidth\u001b[39m=\u001b[32m\"12\"\u001b[39m\n                    \u001b[33mxmlns\u001b[39m=\u001b[32m\"http://www.w3.org/2000/svg\"\u001b[39m\n                  \u001b[36m>\u001b[39m\n                    \u001b[36m<path\u001b[39m\n                      \u001b[33md\u001b[39m=\u001b[32m\"M12 10v6\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                    \u001b[36m<path\u001b[39m\n                      \u001b[33md\u001b[39m=\u001b[32m\"M9 13h6\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                    \u001b[36m<path\u001b[39m\n                      \u001b[33md\u001b[39m=\u001b[32m\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                  \u001b[36m</svg>\u001b[39m\n                \u001b[36m</button>\u001b[39m\n                \u001b[36m<button\u001b[39m\n                  \u001b[33maria-label\u001b[39m=\u001b[32m\"Archive all\"\u001b[39m\n                  \u001b[33mdata-testid\u001b[39m=\u001b[32m\"folder-tree-archive-all\"\u001b[39m\n                  \u001b[33mstyle\u001b[39m=\u001b[32m\"background: transparent; border: medium; color: var(--fg-muted); cursor: pointer; padding: var(--space-1);\"\u001b[39m\n                  \u001b[33mtitle\u001b[39m=\u001b[32m\"Archive all\"\u001b[39m\n                  \u001b[33mtype\u001b[39m=\u001b[32m\"button\"\u001b[39m\n                \u001b[36m>\u001b[39m\n                  \u001b[36m<svg\u001b[39m\n                    \u001b[33maria-hidden\u001b[39m=\u001b[32m\"true\"\u001b[39m\n                    \u001b[33mclass\u001b[39m=\u001b[32m\"lucide lucide-archive\"\u001b[39m\n                    \u001b[33mfill\u001b[39m=\u001b[32m\"none\"\u001b[39m\n                    \u001b[33mheight\u001b[39m=\u001b[32m\"12\"\u001b[39m\n                    \u001b[33mstroke\u001b[39m=\u001b[32m\"currentColor\"\u001b[39m\n                    \u001b[33mstroke-linecap\u001b[39m=\u001b[32m\"round\"\u001b[39m\n                    \u001b[33mstroke-linejoin\u001b[39m=\u001b[32m\"round\"\u001b[39m\n                    \u001b[33mstroke-width\u001b[39m=\u001b[32m\"2\"\u001b[39m\n                    \u001b[33mviewBox\u001b[39m=\u001b[32m\"0 0 24 24\"\u001b[39m\n                    \u001b[33mwidth\u001b[39m=\u001b[32m\"12\"\u001b[39m\n                    \u001b[33mxmlns\u001b[39m=\u001b[32m\"http://www.w3.org/2000/svg\"\u001b[39m\n                  \u001b[36m>\u001b[39m\n                    \u001b[36m<rect\u001b[39m\n                      \u001b[33mheight\u001b[39m=\u001b[32m\"5\"\u001b[39m\n                      \u001b[33mrx\u001b[39m=\u001b[32m\"1\"\u001b[39m\n                      \u001b[33mwidth\u001b[39m=\u001b[32m\"20\"\u001b[39m\n                      \u001b[33mx\u001b[39m=\u001b[32m\"2\"\u001b[39m\n                      \u001b[33my\u001b[39m=\u001b[32m\"3\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                    \u001b[36m<path\u001b[39m\n                      \u001b[33md\u001b[39m=\u001b[32m\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                    \u001b[36m<path\u001b[39m\n                      \u001b[33md\u001b[39m=\u001b[32m\"M10 12h4\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                  \u001b[36m</svg>\u001b[39m\n                \u001b[36m</button>\u001b[39m\n                \u001b[36m<button\u001b[39m\n                  \u001b[33maria-label\u001b[39m=\u001b[32m\"Delete all\"\u001b[39m\n                  \u001b[33mdata-testid\u001b[39m=\u001b[32m\"folder-tree-delete-all\"\u001b[39m\n                  \u001b[33mst...\n    at Proxy.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/chai/index.js:1737:25)\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/desktop/tests/ChatPage.streaming.test.tsx:151:105\n    at runWithExpensiveErrorDiagnosticsDisabled (C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\node_modules\\@testing-library\\dom\\dist\\config.js:47:12)\n    at checkCallback (C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\node_modules\\@testing-library\\dom\\dist\\wait-for.js:124:77)\n    at Timeout.checkRealTimersCallback (C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\node_modules\\@testing-library\\dom\\dist\\wait-for.js:118:16)\n    at listOnTimeout (node:internal/timers:605:17)\n    at process.processTimers (node:internal/timers:541:7)"
+          ],
+          "finalRerun": "passed"
+        },
+        {
+          "file": "desktop/tests/ChatPage.streaming.test.tsx",
+          "test": "ChatPage real stream and transcript boundaries retains owned background deltas through switch and cancels the original run after reopening",
+          "initialFailure": [
+            "AssertionError: expected [] to have a length of 1 but got +0\n\nIgnored nodes: comments, script, style\n\u001b[36m<html>\u001b[39m\n  \u001b[36m<head />\u001b[39m\n  \u001b[36m<body>\u001b[39m\n    \u001b[36m<div>\u001b[39m\n      \u001b[36m<section\u001b[39m\n        \u001b[33mdata-testid\u001b[39m=\u001b[32m\"chat-page\"\u001b[39m\n        \u001b[33mstyle\u001b[39m=\u001b[32m\"flex: 1 1 0%; display: flex; min-height: 0px; color: var(--fg-0);\"\u001b[39m\n      \u001b[36m>\u001b[39m\n        \u001b[36m<div\u001b[39m\n          \u001b[33maria-label\u001b[39m=\u001b[32m\"Sessions\"\u001b[39m\n          \u001b[33mdata-history-collapsed\u001b[39m=\u001b[32m\"false\"\u001b[39m\n          \u001b[33mdata-testid\u001b[39m=\u001b[32m\"chats-pane\"\u001b[39m\n          \u001b[33mstyle\u001b[39m=\u001b[32m\"flex: 1 1 0%; min-height: 0px; display: flex; flex-direction: column;\"\u001b[39m\n        \u001b[36m>\u001b[39m\n          \u001b[36m<div\u001b[39m\n            \u001b[33mdata-collapsed\u001b[39m=\u001b[32m\"false\"\u001b[39m\n            \u001b[33mdata-testid\u001b[39m=\u001b[32m\"folder-tree\"\u001b[39m\n            \u001b[33mstyle\u001b[39m=\u001b[32m\"\"\u001b[39m\n          \u001b[36m>\u001b[39m\n            \u001b[36m<header\u001b[39m\n              \u001b[33mdata-testid\u001b[39m=\u001b[32m\"folder-tree-header\"\u001b[39m\n              \u001b[33mstyle\u001b[39m=\u001b[32m\"display: flex; flex-direction: row; justify-content: space-between; align-items: center; padding-top: 0px; gap: var(--space-1);\"\u001b[39m\n            \u001b[36m>\u001b[39m\n              \u001b[36m<span\u001b[39m\n                \u001b[33mdata-testid\u001b[39m=\u001b[32m\"folder-tree-title\"\u001b[39m\n                \u001b[33mstyle\u001b[39m=\u001b[32m\"color: var(--fg-1); font-size: var(--text-sm);\"\u001b[39m\n              \u001b[36m>\u001b[39m\n                \u001b[0mSessions\u001b[0m\n              \u001b[36m</span>\u001b[39m\n              \u001b[36m<span\u001b[39m\n                \u001b[33mstyle\u001b[39m=\u001b[32m\"display: flex; flex-direction: row; gap: 2px; align-items: center;\"\u001b[39m\n              \u001b[36m>\u001b[39m\n                \u001b[36m<button\u001b[39m\n                  \u001b[33maria-label\u001b[39m=\u001b[32m\"New session\"\u001b[39m\n                  \u001b[33mdata-testid\u001b[39m=\u001b[32m\"folder-tree-new-chat\"\u001b[39m\n                  \u001b[33mstyle\u001b[39m=\u001b[32m\"background: transparent; border: medium; color: var(--fg-muted); cursor: pointer; padding: var(--space-1);\"\u001b[39m\n                  \u001b[33mtitle\u001b[39m=\u001b[32m\"New session\"\u001b[39m\n                  \u001b[33mtype\u001b[39m=\u001b[32m\"button\"\u001b[39m\n                \u001b[36m>\u001b[39m\n                  \u001b[36m<svg\u001b[39m\n                    \u001b[33maria-hidden\u001b[39m=\u001b[32m\"true\"\u001b[39m\n                    \u001b[33mclass\u001b[39m=\u001b[32m\"lucide lucide-message-circle-plus\"\u001b[39m\n                    \u001b[33mfill\u001b[39m=\u001b[32m\"none\"\u001b[39m\n                    \u001b[33mheight\u001b[39m=\u001b[32m\"12\"\u001b[39m\n                    \u001b[33mstroke\u001b[39m=\u001b[32m\"currentColor\"\u001b[39m\n                    \u001b[33mstroke-linecap\u001b[39m=\u001b[32m\"round\"\u001b[39m\n                    \u001b[33mstroke-linejoin\u001b[39m=\u001b[32m\"round\"\u001b[39m\n                    \u001b[33mstroke-width\u001b[39m=\u001b[32m\"2\"\u001b[39m\n                    \u001b[33mviewBox\u001b[39m=\u001b[32m\"0 0 24 24\"\u001b[39m\n                    \u001b[33mwidth\u001b[39m=\u001b[32m\"12\"\u001b[39m\n                    \u001b[33mxmlns\u001b[39m=\u001b[32m\"http://www.w3.org/2000/svg\"\u001b[39m\n                  \u001b[36m>\u001b[39m\n                    \u001b[36m<path\u001b[39m\n                      \u001b[33md\u001b[39m=\u001b[32m\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                    \u001b[36m<path\u001b[39m\n                      \u001b[33md\u001b[39m=\u001b[32m\"M8 12h8\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                    \u001b[36m<path\u001b[39m\n                      \u001b[33md\u001b[39m=\u001b[32m\"M12 8v8\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                  \u001b[36m</svg>\u001b[39m\n                \u001b[36m</button>\u001b[39m\n                \u001b[36m<button\u001b[39m\n                  \u001b[33maria-label\u001b[39m=\u001b[32m\"New folder\"\u001b[39m\n                  \u001b[33mdata-testid\u001b[39m=\u001b[32m\"folder-tree-new-folder\"\u001b[39m\n                  \u001b[33mstyle\u001b[39m=\u001b[32m\"background: transparent; border: medium; color: var(--fg-muted); cursor: pointer; padding: var(--space-1);\"\u001b[39m\n                  \u001b[33mtitle\u001b[39m=\u001b[32m\"New folder\"\u001b[39m\n                  \u001b[33mtype\u001b[39m=\u001b[32m\"button\"\u001b[39m\n                \u001b[36m>\u001b[39m\n                  \u001b[36m<svg\u001b[39m\n                    \u001b[33maria-hidden\u001b[39m=\u001b[32m\"true\"\u001b[39m\n                    \u001b[33mclass\u001b[39m=\u001b[32m\"lucide lucide-folder-plus\"\u001b[39m\n                    \u001b[33mfill\u001b[39m=\u001b[32m\"none\"\u001b[39m\n                    \u001b[33mheight\u001b[39m=\u001b[32m\"12\"\u001b[39m\n                    \u001b[33mstroke\u001b[39m=\u001b[32m\"currentColor\"\u001b[39m\n                    \u001b[33mstroke-linecap\u001b[39m=\u001b[32m\"round\"\u001b[39m\n                    \u001b[33mstroke-linejoin\u001b[39m=\u001b[32m\"round\"\u001b[39m\n                    \u001b[33mstroke-width\u001b[39m=\u001b[32m\"2\"\u001b[39m\n                    \u001b[33mviewBox\u001b[39m=\u001b[32m\"0 0 24 24\"\u001b[39m\n                    \u001b[33mwidth\u001b[39m=\u001b[32m\"12\"\u001b[39m\n                    \u001b[33mxmlns\u001b[39m=\u001b[32m\"http://www.w3.org/2000/svg\"\u001b[39m\n                  \u001b[36m>\u001b[39m\n                    \u001b[36m<path\u001b[39m\n                      \u001b[33md\u001b[39m=\u001b[32m\"M12 10v6\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                    \u001b[36m<path\u001b[39m\n                      \u001b[33md\u001b[39m=\u001b[32m\"M9 13h6\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                    \u001b[36m<path\u001b[39m\n                      \u001b[33md\u001b[39m=\u001b[32m\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                  \u001b[36m</svg>\u001b[39m\n                \u001b[36m</button>\u001b[39m\n                \u001b[36m<button\u001b[39m\n                  \u001b[33maria-label\u001b[39m=\u001b[32m\"Archive all\"\u001b[39m\n                  \u001b[33mdata-testid\u001b[39m=\u001b[32m\"folder-tree-archive-all\"\u001b[39m\n                  \u001b[33mstyle\u001b[39m=\u001b[32m\"background: transparent; border: medium; color: var(--fg-muted); cursor: pointer; padding: var(--space-1);\"\u001b[39m\n                  \u001b[33mtitle\u001b[39m=\u001b[32m\"Archive all\"\u001b[39m\n                  \u001b[33mtype\u001b[39m=\u001b[32m\"button\"\u001b[39m\n                \u001b[36m>\u001b[39m\n                  \u001b[36m<svg\u001b[39m\n                    \u001b[33maria-hidden\u001b[39m=\u001b[32m\"true\"\u001b[39m\n                    \u001b[33mclass\u001b[39m=\u001b[32m\"lucide lucide-archive\"\u001b[39m\n                    \u001b[33mfill\u001b[39m=\u001b[32m\"none\"\u001b[39m\n                    \u001b[33mheight\u001b[39m=\u001b[32m\"12\"\u001b[39m\n                    \u001b[33mstroke\u001b[39m=\u001b[32m\"currentColor\"\u001b[39m\n                    \u001b[33mstroke-linecap\u001b[39m=\u001b[32m\"round\"\u001b[39m\n                    \u001b[33mstroke-linejoin\u001b[39m=\u001b[32m\"round\"\u001b[39m\n                    \u001b[33mstroke-width\u001b[39m=\u001b[32m\"2\"\u001b[39m\n                    \u001b[33mviewBox\u001b[39m=\u001b[32m\"0 0 24 24\"\u001b[39m\n                    \u001b[33mwidth\u001b[39m=\u001b[32m\"12\"\u001b[39m\n                    \u001b[33mxmlns\u001b[39m=\u001b[32m\"http://www.w3.org/2000/svg\"\u001b[39m\n                  \u001b[36m>\u001b[39m\n                    \u001b[36m<rect\u001b[39m\n                      \u001b[33mheight\u001b[39m=\u001b[32m\"5\"\u001b[39m\n                      \u001b[33mrx\u001b[39m=\u001b[32m\"1\"\u001b[39m\n                      \u001b[33mwidth\u001b[39m=\u001b[32m\"20\"\u001b[39m\n                      \u001b[33mx\u001b[39m=\u001b[32m\"2\"\u001b[39m\n                      \u001b[33my\u001b[39m=\u001b[32m\"3\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                    \u001b[36m<path\u001b[39m\n                      \u001b[33md\u001b[39m=\u001b[32m\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                    \u001b[36m<path\u001b[39m\n                      \u001b[33md\u001b[39m=\u001b[32m\"M10 12h4\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                  \u001b[36m</svg>\u001b[39m\n                \u001b[36m</button>\u001b[39m\n                \u001b[36m<button\u001b[39m\n                  \u001b[33maria-label\u001b[39m=\u001b[32m\"Delete all\"\u001b[39m\n                  \u001b[33mdata-testid\u001b[39m=\u001b[32m\"folder-tree-delete-all\"\u001b[39m\n                  \u001b[33mst...\n    at Proxy.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/chai/index.js:1737:25)\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/desktop/tests/ChatPage.streaming.test.tsx:172:109\n    at runWithExpensiveErrorDiagnosticsDisabled (C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\node_modules\\@testing-library\\dom\\dist\\config.js:47:12)\n    at checkCallback (C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\node_modules\\@testing-library\\dom\\dist\\wait-for.js:124:77)\n    at Timeout.checkRealTimersCallback (C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\node_modules\\@testing-library\\dom\\dist\\wait-for.js:118:16)\n    at listOnTimeout (node:internal/timers:605:17)\n    at process.processTimers (node:internal/timers:541:7)"
+          ],
+          "finalRerun": "passed"
+        },
+        {
+          "file": "desktop/tests/ChatPage.streaming.test.tsx",
+          "test": "ChatPage real stream and transcript boundaries retains owned background deltas through remount and cancels the original run after reopening",
+          "initialFailure": [
+            "AssertionError: expected [] to have a length of 1 but got +0\n\nIgnored nodes: comments, script, style\n\u001b[36m<html>\u001b[39m\n  \u001b[36m<head />\u001b[39m\n  \u001b[36m<body>\u001b[39m\n    \u001b[36m<div />\u001b[39m\n    \u001b[36m<div>\u001b[39m\n      \u001b[36m<section\u001b[39m\n        \u001b[33mdata-testid\u001b[39m=\u001b[32m\"chat-page\"\u001b[39m\n        \u001b[33mstyle\u001b[39m=\u001b[32m\"flex: 1 1 0%; display: flex; min-height: 0px; color: var(--fg-0);\"\u001b[39m\n      \u001b[36m>\u001b[39m\n        \u001b[36m<div\u001b[39m\n          \u001b[33maria-label\u001b[39m=\u001b[32m\"Sessions\"\u001b[39m\n          \u001b[33mdata-history-collapsed\u001b[39m=\u001b[32m\"false\"\u001b[39m\n          \u001b[33mdata-testid\u001b[39m=\u001b[32m\"chats-pane\"\u001b[39m\n          \u001b[33mstyle\u001b[39m=\u001b[32m\"flex: 1 1 0%; min-height: 0px; display: flex; flex-direction: column;\"\u001b[39m\n        \u001b[36m>\u001b[39m\n          \u001b[36m<div\u001b[39m\n            \u001b[33mdata-collapsed\u001b[39m=\u001b[32m\"false\"\u001b[39m\n            \u001b[33mdata-testid\u001b[39m=\u001b[32m\"folder-tree\"\u001b[39m\n            \u001b[33mstyle\u001b[39m=\u001b[32m\"\"\u001b[39m\n          \u001b[36m>\u001b[39m\n            \u001b[36m<header\u001b[39m\n              \u001b[33mdata-testid\u001b[39m=\u001b[32m\"folder-tree-header\"\u001b[39m\n              \u001b[33mstyle\u001b[39m=\u001b[32m\"display: flex; flex-direction: row; justify-content: space-between; align-items: center; padding-top: 0px; gap: var(--space-1);\"\u001b[39m\n            \u001b[36m>\u001b[39m\n              \u001b[36m<span\u001b[39m\n                \u001b[33mdata-testid\u001b[39m=\u001b[32m\"folder-tree-title\"\u001b[39m\n                \u001b[33mstyle\u001b[39m=\u001b[32m\"color: var(--fg-1); font-size: var(--text-sm);\"\u001b[39m\n              \u001b[36m>\u001b[39m\n                \u001b[0mSessions\u001b[0m\n              \u001b[36m</span>\u001b[39m\n              \u001b[36m<span\u001b[39m\n                \u001b[33mstyle\u001b[39m=\u001b[32m\"display: flex; flex-direction: row; gap: 2px; align-items: center;\"\u001b[39m\n              \u001b[36m>\u001b[39m\n                \u001b[36m<button\u001b[39m\n                  \u001b[33maria-label\u001b[39m=\u001b[32m\"New session\"\u001b[39m\n                  \u001b[33mdata-testid\u001b[39m=\u001b[32m\"folder-tree-new-chat\"\u001b[39m\n                  \u001b[33mstyle\u001b[39m=\u001b[32m\"background: transparent; border: medium; color: var(--fg-muted); cursor: pointer; padding: var(--space-1);\"\u001b[39m\n                  \u001b[33mtitle\u001b[39m=\u001b[32m\"New session\"\u001b[39m\n                  \u001b[33mtype\u001b[39m=\u001b[32m\"button\"\u001b[39m\n                \u001b[36m>\u001b[39m\n                  \u001b[36m<svg\u001b[39m\n                    \u001b[33maria-hidden\u001b[39m=\u001b[32m\"true\"\u001b[39m\n                    \u001b[33mclass\u001b[39m=\u001b[32m\"lucide lucide-message-circle-plus\"\u001b[39m\n                    \u001b[33mfill\u001b[39m=\u001b[32m\"none\"\u001b[39m\n                    \u001b[33mheight\u001b[39m=\u001b[32m\"12\"\u001b[39m\n                    \u001b[33mstroke\u001b[39m=\u001b[32m\"currentColor\"\u001b[39m\n                    \u001b[33mstroke-linecap\u001b[39m=\u001b[32m\"round\"\u001b[39m\n                    \u001b[33mstroke-linejoin\u001b[39m=\u001b[32m\"round\"\u001b[39m\n                    \u001b[33mstroke-width\u001b[39m=\u001b[32m\"2\"\u001b[39m\n                    \u001b[33mviewBox\u001b[39m=\u001b[32m\"0 0 24 24\"\u001b[39m\n                    \u001b[33mwidth\u001b[39m=\u001b[32m\"12\"\u001b[39m\n                    \u001b[33mxmlns\u001b[39m=\u001b[32m\"http://www.w3.org/2000/svg\"\u001b[39m\n                  \u001b[36m>\u001b[39m\n                    \u001b[36m<path\u001b[39m\n                      \u001b[33md\u001b[39m=\u001b[32m\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                    \u001b[36m<path\u001b[39m\n                      \u001b[33md\u001b[39m=\u001b[32m\"M8 12h8\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                    \u001b[36m<path\u001b[39m\n                      \u001b[33md\u001b[39m=\u001b[32m\"M12 8v8\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                  \u001b[36m</svg>\u001b[39m\n                \u001b[36m</button>\u001b[39m\n                \u001b[36m<button\u001b[39m\n                  \u001b[33maria-label\u001b[39m=\u001b[32m\"New folder\"\u001b[39m\n                  \u001b[33mdata-testid\u001b[39m=\u001b[32m\"folder-tree-new-folder\"\u001b[39m\n                  \u001b[33mstyle\u001b[39m=\u001b[32m\"background: transparent; border: medium; color: var(--fg-muted); cursor: pointer; padding: var(--space-1);\"\u001b[39m\n                  \u001b[33mtitle\u001b[39m=\u001b[32m\"New folder\"\u001b[39m\n                  \u001b[33mtype\u001b[39m=\u001b[32m\"button\"\u001b[39m\n                \u001b[36m>\u001b[39m\n                  \u001b[36m<svg\u001b[39m\n                    \u001b[33maria-hidden\u001b[39m=\u001b[32m\"true\"\u001b[39m\n                    \u001b[33mclass\u001b[39m=\u001b[32m\"lucide lucide-folder-plus\"\u001b[39m\n                    \u001b[33mfill\u001b[39m=\u001b[32m\"none\"\u001b[39m\n                    \u001b[33mheight\u001b[39m=\u001b[32m\"12\"\u001b[39m\n                    \u001b[33mstroke\u001b[39m=\u001b[32m\"currentColor\"\u001b[39m\n                    \u001b[33mstroke-linecap\u001b[39m=\u001b[32m\"round\"\u001b[39m\n                    \u001b[33mstroke-linejoin\u001b[39m=\u001b[32m\"round\"\u001b[39m\n                    \u001b[33mstroke-width\u001b[39m=\u001b[32m\"2\"\u001b[39m\n                    \u001b[33mviewBox\u001b[39m=\u001b[32m\"0 0 24 24\"\u001b[39m\n                    \u001b[33mwidth\u001b[39m=\u001b[32m\"12\"\u001b[39m\n                    \u001b[33mxmlns\u001b[39m=\u001b[32m\"http://www.w3.org/2000/svg\"\u001b[39m\n                  \u001b[36m>\u001b[39m\n                    \u001b[36m<path\u001b[39m\n                      \u001b[33md\u001b[39m=\u001b[32m\"M12 10v6\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                    \u001b[36m<path\u001b[39m\n                      \u001b[33md\u001b[39m=\u001b[32m\"M9 13h6\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                    \u001b[36m<path\u001b[39m\n                      \u001b[33md\u001b[39m=\u001b[32m\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                  \u001b[36m</svg>\u001b[39m\n                \u001b[36m</button>\u001b[39m\n                \u001b[36m<button\u001b[39m\n                  \u001b[33maria-label\u001b[39m=\u001b[32m\"Archive all\"\u001b[39m\n                  \u001b[33mdata-testid\u001b[39m=\u001b[32m\"folder-tree-archive-all\"\u001b[39m\n                  \u001b[33mstyle\u001b[39m=\u001b[32m\"background: transparent; border: medium; color: var(--fg-muted); cursor: pointer; padding: var(--space-1);\"\u001b[39m\n                  \u001b[33mtitle\u001b[39m=\u001b[32m\"Archive all\"\u001b[39m\n                  \u001b[33mtype\u001b[39m=\u001b[32m\"button\"\u001b[39m\n                \u001b[36m>\u001b[39m\n                  \u001b[36m<svg\u001b[39m\n                    \u001b[33maria-hidden\u001b[39m=\u001b[32m\"true\"\u001b[39m\n                    \u001b[33mclass\u001b[39m=\u001b[32m\"lucide lucide-archive\"\u001b[39m\n                    \u001b[33mfill\u001b[39m=\u001b[32m\"none\"\u001b[39m\n                    \u001b[33mheight\u001b[39m=\u001b[32m\"12\"\u001b[39m\n                    \u001b[33mstroke\u001b[39m=\u001b[32m\"currentColor\"\u001b[39m\n                    \u001b[33mstroke-linecap\u001b[39m=\u001b[32m\"round\"\u001b[39m\n                    \u001b[33mstroke-linejoin\u001b[39m=\u001b[32m\"round\"\u001b[39m\n                    \u001b[33mstroke-width\u001b[39m=\u001b[32m\"2\"\u001b[39m\n                    \u001b[33mviewBox\u001b[39m=\u001b[32m\"0 0 24 24\"\u001b[39m\n                    \u001b[33mwidth\u001b[39m=\u001b[32m\"12\"\u001b[39m\n                    \u001b[33mxmlns\u001b[39m=\u001b[32m\"http://www.w3.org/2000/svg\"\u001b[39m\n                  \u001b[36m>\u001b[39m\n                    \u001b[36m<rect\u001b[39m\n                      \u001b[33mheight\u001b[39m=\u001b[32m\"5\"\u001b[39m\n                      \u001b[33mrx\u001b[39m=\u001b[32m\"1\"\u001b[39m\n                      \u001b[33mwidth\u001b[39m=\u001b[32m\"20\"\u001b[39m\n                      \u001b[33mx\u001b[39m=\u001b[32m\"2\"\u001b[39m\n                      \u001b[33my\u001b[39m=\u001b[32m\"3\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                    \u001b[36m<path\u001b[39m\n                      \u001b[33md\u001b[39m=\u001b[32m\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                    \u001b[36m<path\u001b[39m\n                      \u001b[33md\u001b[39m=\u001b[32m\"M10 12h4\"\u001b[39m\n                    \u001b[36m/>\u001b[39m\n                  \u001b[36m</svg>\u001b[39m\n                \u001b[36m</button>\u001b[39m\n                \u001b[36m<button\u001b[39m\n                  \u001b[33maria-label\u001b[39m=\u001b[32m\"Delete all\"\u001b[39m\n                  \u001b[33mdata-testid\u001b[39m=\u001b[32m\"folder-tree-delete-all\"\u001b[39m\n   ...\n    at Proxy.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/node_modules/chai/index.js:1737:25)\n    at C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/desktop/tests/ChatPage.streaming.test.tsx:172:109\n    at runWithExpensiveErrorDiagnosticsDisabled (C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\node_modules\\@testing-library\\dom\\dist\\config.js:47:12)\n    at checkCallback (C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\node_modules\\@testing-library\\dom\\dist\\wait-for.js:124:77)\n    at Timeout.checkRealTimersCallback (C:\\Users\\bdour\\.codex\\worktrees\\v216-release-source\\Nexus-AI\\node_modules\\@testing-library\\dom\\dist\\wait-for.js:118:16)\n    at listOnTimeout (node:internal/timers:605:17)\n    at process.processTimers (node:internal/timers:541:7)"
+          ],
+          "finalRerun": "passed"
+        }
+      ],
+      "claim": "Initial full sweep plus passing final affected Chat/turn/stream tests, not a single all-green full desktop sweep.",
+      "managerAndWireControls": {
+        "passed": 53,
+        "failed": 0,
+        "skipped": 0,
+        "reportSha256": "806c73fc36cb9c0fa2fedfd1fc3578299dd7d2503c3e29fec9af1014b1192079"
+      },
+      "relatedChatControls": {
+        "passed": 69,
+        "failed": 0,
+        "skipped": 0,
+        "reportSha256": "254f25db0dccc1f5a20eab6071ad795374edc43b1d217ce647bb465b2187a87b"
+      }
+    },
+    "actualRpc": {
+      "observedAt": "2026-11-05T21:42:43.679Z",
+      "boundary": "Actual rebuilt Node22 sidecar public transcript RPCs, private SQLite, real failed insert transaction, two launches",
+      "privateHome": "C:\\Users\\bdour\\AppData\\Local\\Temp\\nexus-v217-transcript-rpc-0weZDU",
+      "calls": [
+        {
+          "method": "chat.explorer.createChat",
+          "params": {
+            "folderId": null,
+            "title": "Transcript process controls",
+            "modelId": "gemma4:e4b"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "id": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+              "folderId": null,
+              "title": "Transcript process controls",
+              "modelId": "gemma4:e4b",
+              "contextScopeId": null,
+              "createdAt": 1793914962222,
+              "updatedAt": 1793914962222,
+              "messageCount": 0,
+              "forkedFromChatId": null,
+              "forkedFromMessageId": null,
+              "activeLeafChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+              "parentUnresolved": false
+            }
+          }
+        },
+        {
+          "method": "chat.transcript.read",
+          "params": {
+            "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "owner": {
+                "rootChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                "parentChatId": null,
+                "parentMessageId": null,
+                "continuationId": "afbf3e00-14ed-4dfa-a32a-d6e6b1d25314",
+                "activeLeafChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                "familyRevision": 0,
+                "revision": 0
+              },
+              "messages": []
+            }
+          }
+        },
+        {
+          "method": "chat.transcript.append",
+          "params": {
+            "owner": {
+              "rootChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+              "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+              "parentChatId": null,
+              "parentMessageId": null,
+              "continuationId": "afbf3e00-14ed-4dfa-a32a-d6e6b1d25314",
+              "activeLeafChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+              "familyRevision": 0,
+              "revision": 0
+            },
+            "messages": [
+              {
+                "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                "id": "user-1",
+                "role": "user",
+                "content": "Original durable question",
+                "createdAt": 10
+              },
+              {
+                "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                "id": "assistant-1",
+                "role": "assistant",
+                "content": "Original durable answer",
+                "createdAt": 11,
+                "nativeHistory": [
+                  {
+                    "role": "assistant",
+                    "content": "",
+                    "tool_calls": [
+                      {
+                        "id": "call-1",
+                        "function": {
+                          "name": "read_file",
+                          "arguments": {
+                            "path": "README.md"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "role": "tool",
+                    "content": "Owned local result",
+                    "tool_call_id": "call-1",
+                    "tool_name": "read_file"
+                  }
+                ]
+              }
+            ]
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "result": {
+              "state": "committed",
+              "transcript": {
+                "owner": {
+                  "rootChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                  "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                  "parentChatId": null,
+                  "parentMessageId": null,
+                  "continuationId": "afbf3e00-14ed-4dfa-a32a-d6e6b1d25314",
+                  "activeLeafChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                  "familyRevision": 0,
+                  "revision": 1
+                },
+                "messages": [
+                  {
+                    "id": "user-1",
+                    "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                    "role": "user",
+                    "content": "Original durable question",
+                    "attachments": [],
+                    "createdAt": 10,
+                    "inputTokens": null,
+                    "reasoningTokens": null,
+                    "reasoningText": null,
+                    "outputTokens": null,
+                    "tokensEstimated": false
+                  },
+                  {
+                    "id": "assistant-1",
+                    "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                    "role": "assistant",
+                    "content": "Original durable answer",
+                    "attachments": [],
+                    "createdAt": 11,
+                    "inputTokens": null,
+                    "reasoningTokens": null,
+                    "reasoningText": null,
+                    "outputTokens": null,
+                    "tokensEstimated": false,
+                    "nativeHistory": [
+                      {
+                        "role": "assistant",
+                        "content": "",
+                        "tool_calls": [
+                          {
+                            "id": "call-1",
+                            "function": {
+                              "name": "read_file",
+                              "arguments": {
+                                "path": "README.md"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "role": "tool",
+                        "content": "Owned local result",
+                        "tool_name": "read_file",
+                        "tool_call_id": "call-1"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "method": "chat.transcript.append",
+          "params": {
+            "owner": {
+              "rootChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+              "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+              "parentChatId": null,
+              "parentMessageId": null,
+              "continuationId": "afbf3e00-14ed-4dfa-a32a-d6e6b1d25314",
+              "activeLeafChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+              "familyRevision": 0,
+              "revision": 0
+            },
+            "messages": []
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "result": {
+              "state": "conflict",
+              "transcript": {
+                "owner": {
+                  "rootChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                  "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                  "parentChatId": null,
+                  "parentMessageId": null,
+                  "continuationId": "afbf3e00-14ed-4dfa-a32a-d6e6b1d25314",
+                  "activeLeafChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                  "familyRevision": 0,
+                  "revision": 1
+                },
+                "messages": [
+                  {
+                    "id": "user-1",
+                    "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                    "role": "user",
+                    "content": "Original durable question",
+                    "attachments": [],
+                    "createdAt": 10,
+                    "inputTokens": null,
+                    "reasoningTokens": null,
+                    "reasoningText": null,
+                    "outputTokens": null,
+                    "tokensEstimated": false
+                  },
+                  {
+                    "id": "assistant-1",
+                    "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                    "role": "assistant",
+                    "content": "Original durable answer",
+                    "attachments": [],
+                    "createdAt": 11,
+                    "inputTokens": null,
+                    "reasoningTokens": null,
+                    "reasoningText": null,
+                    "outputTokens": null,
+                    "tokensEstimated": false,
+                    "nativeHistory": [
+                      {
+                        "role": "assistant",
+                        "content": "",
+                        "tool_calls": [
+                          {
+                            "id": "call-1",
+                            "function": {
+                              "name": "read_file",
+                              "arguments": {
+                                "path": "README.md"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "role": "tool",
+                        "content": "Owned local result",
+                        "tool_name": "read_file",
+                        "tool_call_id": "call-1"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "method": "chat.transcript.replace",
+          "params": {
+            "owner": {
+              "rootChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+              "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+              "parentChatId": null,
+              "parentMessageId": null,
+              "continuationId": "foreign",
+              "activeLeafChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+              "familyRevision": 0,
+              "revision": 1
+            },
+            "messages": []
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 5,
+            "result": {
+              "state": "conflict",
+              "transcript": {
+                "owner": {
+                  "rootChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                  "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                  "parentChatId": null,
+                  "parentMessageId": null,
+                  "continuationId": "afbf3e00-14ed-4dfa-a32a-d6e6b1d25314",
+                  "activeLeafChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                  "familyRevision": 0,
+                  "revision": 1
+                },
+                "messages": [
+                  {
+                    "id": "user-1",
+                    "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                    "role": "user",
+                    "content": "Original durable question",
+                    "attachments": [],
+                    "createdAt": 10,
+                    "inputTokens": null,
+                    "reasoningTokens": null,
+                    "reasoningText": null,
+                    "outputTokens": null,
+                    "tokensEstimated": false
+                  },
+                  {
+                    "id": "assistant-1",
+                    "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                    "role": "assistant",
+                    "content": "Original durable answer",
+                    "attachments": [],
+                    "createdAt": 11,
+                    "inputTokens": null,
+                    "reasoningTokens": null,
+                    "reasoningText": null,
+                    "outputTokens": null,
+                    "tokensEstimated": false,
+                    "nativeHistory": [
+                      {
+                        "role": "assistant",
+                        "content": "",
+                        "tool_calls": [
+                          {
+                            "id": "call-1",
+                            "function": {
+                              "name": "read_file",
+                              "arguments": {
+                                "path": "README.md"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "role": "tool",
+                        "content": "Owned local result",
+                        "tool_name": "read_file",
+                        "tool_call_id": "call-1"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "method": "chat.transcript.replace",
+          "params": {
+            "owner": {
+              "rootChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+              "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+              "parentChatId": null,
+              "parentMessageId": null,
+              "continuationId": "afbf3e00-14ed-4dfa-a32a-d6e6b1d25314",
+              "activeLeafChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+              "familyRevision": 0,
+              "revision": 1
+            },
+            "messages": [
+              {
+                "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                "id": "malformed",
+                "role": "assistant",
+                "content": "",
+                "nativeHistory": [
+                  {
+                    "role": "tool",
+                    "content": "Owned local result",
+                    "tool_call_id": "call-1",
+                    "tool_name": "read_file"
+                  }
+                ]
+              }
+            ]
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 6,
+            "error": {
+              "code": -32031,
+              "message": "Transcript storage is unavailable or busy. The previous transcript was retained. Reload and retry."
+            }
+          }
+        },
+        {
+          "method": "chat.transcript.read",
+          "params": {
+            "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 7,
+            "result": {
+              "owner": {
+                "rootChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                "parentChatId": null,
+                "parentMessageId": null,
+                "continuationId": "afbf3e00-14ed-4dfa-a32a-d6e6b1d25314",
+                "activeLeafChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                "familyRevision": 0,
+                "revision": 1
+              },
+              "messages": [
+                {
+                  "id": "user-1",
+                  "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                  "role": "user",
+                  "content": "Original durable question",
+                  "attachments": [],
+                  "createdAt": 10,
+                  "inputTokens": null,
+                  "reasoningTokens": null,
+                  "reasoningText": null,
+                  "outputTokens": null,
+                  "tokensEstimated": false
+                },
+                {
+                  "id": "assistant-1",
+                  "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                  "role": "assistant",
+                  "content": "Original durable answer",
+                  "attachments": [],
+                  "createdAt": 11,
+                  "inputTokens": null,
+                  "reasoningTokens": null,
+                  "reasoningText": null,
+                  "outputTokens": null,
+                  "tokensEstimated": false,
+                  "nativeHistory": [
+                    {
+                      "role": "assistant",
+                      "content": "",
+                      "tool_calls": [
+                        {
+                          "id": "call-1",
+                          "function": {
+                            "name": "read_file",
+                            "arguments": {
+                              "path": "README.md"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "role": "tool",
+                      "content": "Owned local result",
+                      "tool_name": "read_file",
+                      "tool_call_id": "call-1"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "method": "chat.transcript.replace",
+          "params": {
+            "owner": {
+              "rootChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+              "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+              "parentChatId": null,
+              "parentMessageId": null,
+              "continuationId": "afbf3e00-14ed-4dfa-a32a-d6e6b1d25314",
+              "activeLeafChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+              "familyRevision": 0,
+              "revision": 1
+            },
+            "messages": [
+              {
+                "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                "id": "refused",
+                "role": "assistant",
+                "content": "Not committed"
+              }
+            ]
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 8,
+            "error": {
+              "code": -32031,
+              "message": "Transcript storage is unavailable or busy. The previous transcript was retained. Reload and retry."
+            }
+          }
+        },
+        {
+          "method": "chat.transcript.read",
+          "params": {
+            "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 9,
+            "result": {
+              "owner": {
+                "rootChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                "parentChatId": null,
+                "parentMessageId": null,
+                "continuationId": "afbf3e00-14ed-4dfa-a32a-d6e6b1d25314",
+                "activeLeafChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                "familyRevision": 0,
+                "revision": 1
+              },
+              "messages": [
+                {
+                  "id": "user-1",
+                  "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                  "role": "user",
+                  "content": "Original durable question",
+                  "attachments": [],
+                  "createdAt": 10,
+                  "inputTokens": null,
+                  "reasoningTokens": null,
+                  "reasoningText": null,
+                  "outputTokens": null,
+                  "tokensEstimated": false
+                },
+                {
+                  "id": "assistant-1",
+                  "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                  "role": "assistant",
+                  "content": "Original durable answer",
+                  "attachments": [],
+                  "createdAt": 11,
+                  "inputTokens": null,
+                  "reasoningTokens": null,
+                  "reasoningText": null,
+                  "outputTokens": null,
+                  "tokensEstimated": false,
+                  "nativeHistory": [
+                    {
+                      "role": "assistant",
+                      "content": "",
+                      "tool_calls": [
+                        {
+                          "id": "call-1",
+                          "function": {
+                            "name": "read_file",
+                            "arguments": {
+                              "path": "README.md"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "role": "tool",
+                      "content": "Owned local result",
+                      "tool_name": "read_file",
+                      "tool_call_id": "call-1"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "method": "chat.transcript.replace",
+          "params": {
+            "owner": {
+              "rootChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+              "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+              "parentChatId": null,
+              "parentMessageId": null,
+              "continuationId": "afbf3e00-14ed-4dfa-a32a-d6e6b1d25314",
+              "activeLeafChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+              "familyRevision": 0,
+              "revision": 1
+            },
+            "messages": [
+              {
+                "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                "id": "summary",
+                "role": "assistant",
+                "content": "Durable summary",
+                "createdAt": 12
+              }
+            ]
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 10,
+            "result": {
+              "state": "committed",
+              "transcript": {
+                "owner": {
+                  "rootChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                  "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                  "parentChatId": null,
+                  "parentMessageId": null,
+                  "continuationId": "afbf3e00-14ed-4dfa-a32a-d6e6b1d25314",
+                  "activeLeafChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                  "familyRevision": 0,
+                  "revision": 2
+                },
+                "messages": [
+                  {
+                    "id": "summary",
+                    "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                    "role": "assistant",
+                    "content": "Durable summary",
+                    "attachments": [],
+                    "createdAt": 12,
+                    "inputTokens": null,
+                    "reasoningTokens": null,
+                    "reasoningText": null,
+                    "outputTokens": null,
+                    "tokensEstimated": false
+                  }
+                ],
+                "undoSnapshotId": "e3b350fb-6ba5-453b-bf73-48581c18d8d0"
+              },
+              "snapshotId": "e3b350fb-6ba5-453b-bf73-48581c18d8d0"
+            }
+          }
+        },
+        {
+          "method": "chat.transcript.read",
+          "params": {
+            "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "owner": {
+                "rootChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                "parentChatId": null,
+                "parentMessageId": null,
+                "continuationId": "afbf3e00-14ed-4dfa-a32a-d6e6b1d25314",
+                "activeLeafChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                "familyRevision": 0,
+                "revision": 2
+              },
+              "messages": [
+                {
+                  "id": "summary",
+                  "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                  "role": "assistant",
+                  "content": "Durable summary",
+                  "attachments": [],
+                  "createdAt": 12,
+                  "inputTokens": null,
+                  "reasoningTokens": null,
+                  "reasoningText": null,
+                  "outputTokens": null,
+                  "tokensEstimated": false
+                }
+              ],
+              "undoSnapshotId": "e3b350fb-6ba5-453b-bf73-48581c18d8d0"
+            }
+          }
+        },
+        {
+          "method": "chat.transcript.undo",
+          "params": {
+            "owner": {
+              "rootChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+              "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+              "parentChatId": null,
+              "parentMessageId": null,
+              "continuationId": "afbf3e00-14ed-4dfa-a32a-d6e6b1d25314",
+              "activeLeafChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+              "familyRevision": 0,
+              "revision": 2
+            },
+            "snapshotId": "e3b350fb-6ba5-453b-bf73-48581c18d8d0"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "state": "committed",
+              "transcript": {
+                "owner": {
+                  "rootChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                  "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                  "parentChatId": null,
+                  "parentMessageId": null,
+                  "continuationId": "afbf3e00-14ed-4dfa-a32a-d6e6b1d25314",
+                  "activeLeafChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                  "familyRevision": 0,
+                  "revision": 3
+                },
+                "messages": [
+                  {
+                    "id": "user-1",
+                    "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                    "role": "user",
+                    "content": "Original durable question",
+                    "attachments": [],
+                    "createdAt": 10,
+                    "inputTokens": null,
+                    "reasoningTokens": null,
+                    "reasoningText": null,
+                    "outputTokens": null,
+                    "tokensEstimated": false
+                  },
+                  {
+                    "id": "assistant-1",
+                    "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                    "role": "assistant",
+                    "content": "Original durable answer",
+                    "attachments": [],
+                    "createdAt": 11,
+                    "inputTokens": null,
+                    "reasoningTokens": null,
+                    "reasoningText": null,
+                    "outputTokens": null,
+                    "tokensEstimated": false,
+                    "nativeHistory": [
+                      {
+                        "role": "assistant",
+                        "content": "",
+                        "tool_calls": [
+                          {
+                            "id": "call-1",
+                            "function": {
+                              "name": "read_file",
+                              "arguments": {
+                                "path": "README.md"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "role": "tool",
+                        "content": "Owned local result",
+                        "tool_name": "read_file",
+                        "tool_call_id": "call-1"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "method": "chat.transcript.undo",
+          "params": {
+            "owner": {
+              "rootChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+              "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+              "parentChatId": null,
+              "parentMessageId": null,
+              "continuationId": "afbf3e00-14ed-4dfa-a32a-d6e6b1d25314",
+              "activeLeafChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+              "familyRevision": 0,
+              "revision": 3
+            },
+            "snapshotId": "e3b350fb-6ba5-453b-bf73-48581c18d8d0"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "result": {
+              "state": "conflict",
+              "transcript": {
+                "owner": {
+                  "rootChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                  "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                  "parentChatId": null,
+                  "parentMessageId": null,
+                  "continuationId": "afbf3e00-14ed-4dfa-a32a-d6e6b1d25314",
+                  "activeLeafChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                  "familyRevision": 0,
+                  "revision": 3
+                },
+                "messages": [
+                  {
+                    "id": "user-1",
+                    "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                    "role": "user",
+                    "content": "Original durable question",
+                    "attachments": [],
+                    "createdAt": 10,
+                    "inputTokens": null,
+                    "reasoningTokens": null,
+                    "reasoningText": null,
+                    "outputTokens": null,
+                    "tokensEstimated": false
+                  },
+                  {
+                    "id": "assistant-1",
+                    "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                    "role": "assistant",
+                    "content": "Original durable answer",
+                    "attachments": [],
+                    "createdAt": 11,
+                    "inputTokens": null,
+                    "reasoningTokens": null,
+                    "reasoningText": null,
+                    "outputTokens": null,
+                    "tokensEstimated": false,
+                    "nativeHistory": [
+                      {
+                        "role": "assistant",
+                        "content": "",
+                        "tool_calls": [
+                          {
+                            "id": "call-1",
+                            "function": {
+                              "name": "read_file",
+                              "arguments": {
+                                "path": "README.md"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "role": "tool",
+                        "content": "Owned local result",
+                        "tool_name": "read_file",
+                        "tool_call_id": "call-1"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "method": "chat.explorer.forkChat",
+          "params": {
+            "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+            "messageId": "assistant-1"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "result": {
+              "id": "5eb6d011-5553-4c53-abce-cd823f210443",
+              "folderId": null,
+              "title": "Transcript process controls (branch)",
+              "modelId": "gemma4:e4b",
+              "contextScopeId": null,
+              "createdAt": 1793914963625,
+              "updatedAt": 11,
+              "messageCount": 2,
+              "persona": null,
+              "userRenamed": false,
+              "archivedAt": null,
+              "archivedFolderId": null,
+              "forkedFromChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+              "forkedFromMessageId": "assistant-1",
+              "activeLeafChatId": "5eb6d011-5553-4c53-abce-cd823f210443",
+              "parentUnresolved": false
+            }
+          }
+        },
+        {
+          "method": "chat.transcript.read",
+          "params": {
+            "chatId": "5eb6d011-5553-4c53-abce-cd823f210443"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 5,
+            "result": {
+              "owner": {
+                "rootChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                "chatId": "5eb6d011-5553-4c53-abce-cd823f210443",
+                "parentChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                "parentMessageId": "assistant-1",
+                "continuationId": "9a31fed3-8605-4a81-af24-65c8bf43dd98",
+                "activeLeafChatId": "5eb6d011-5553-4c53-abce-cd823f210443",
+                "familyRevision": 1,
+                "revision": 0
+              },
+              "messages": [
+                {
+                  "id": "11d3693a-4cea-4c44-a5cb-648e3c204035",
+                  "chatId": "5eb6d011-5553-4c53-abce-cd823f210443",
+                  "role": "user",
+                  "content": "Original durable question",
+                  "attachments": [],
+                  "createdAt": 10,
+                  "inputTokens": null,
+                  "reasoningTokens": null,
+                  "reasoningText": null,
+                  "outputTokens": null,
+                  "tokensEstimated": false
+                },
+                {
+                  "id": "143df9fd-9e98-4bce-9b92-43c88777fe50",
+                  "chatId": "5eb6d011-5553-4c53-abce-cd823f210443",
+                  "role": "assistant",
+                  "content": "Original durable answer",
+                  "attachments": [],
+                  "createdAt": 11,
+                  "inputTokens": null,
+                  "reasoningTokens": null,
+                  "reasoningText": null,
+                  "outputTokens": null,
+                  "tokensEstimated": false,
+                  "nativeHistory": [
+                    {
+                      "role": "assistant",
+                      "content": "",
+                      "tool_calls": [
+                        {
+                          "id": "call-1",
+                          "function": {
+                            "name": "read_file",
+                            "arguments": {
+                              "path": "README.md"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "role": "tool",
+                      "content": "Owned local result",
+                      "tool_name": "read_file",
+                      "tool_call_id": "call-1"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "method": "chat.transcript.append",
+          "params": {
+            "owner": {
+              "rootChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+              "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+              "parentChatId": null,
+              "parentMessageId": null,
+              "continuationId": "afbf3e00-14ed-4dfa-a32a-d6e6b1d25314",
+              "activeLeafChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+              "familyRevision": 0,
+              "revision": 3
+            },
+            "messages": []
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 6,
+            "result": {
+              "state": "conflict",
+              "transcript": {
+                "owner": {
+                  "rootChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                  "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                  "parentChatId": null,
+                  "parentMessageId": null,
+                  "continuationId": "afbf3e00-14ed-4dfa-a32a-d6e6b1d25314",
+                  "activeLeafChatId": "5eb6d011-5553-4c53-abce-cd823f210443",
+                  "familyRevision": 1,
+                  "revision": 3
+                },
+                "messages": [
+                  {
+                    "id": "user-1",
+                    "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                    "role": "user",
+                    "content": "Original durable question",
+                    "attachments": [],
+                    "createdAt": 10,
+                    "inputTokens": null,
+                    "reasoningTokens": null,
+                    "reasoningText": null,
+                    "outputTokens": null,
+                    "tokensEstimated": false
+                  },
+                  {
+                    "id": "assistant-1",
+                    "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                    "role": "assistant",
+                    "content": "Original durable answer",
+                    "attachments": [],
+                    "createdAt": 11,
+                    "inputTokens": null,
+                    "reasoningTokens": null,
+                    "reasoningText": null,
+                    "outputTokens": null,
+                    "tokensEstimated": false,
+                    "nativeHistory": [
+                      {
+                        "role": "assistant",
+                        "content": "",
+                        "tool_calls": [
+                          {
+                            "id": "call-1",
+                            "function": {
+                              "name": "read_file",
+                              "arguments": {
+                                "path": "README.md"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "role": "tool",
+                        "content": "Owned local result",
+                        "tool_name": "read_file",
+                        "tool_call_id": "call-1"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "method": "chat.transcript.read",
+          "params": {
+            "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 7,
+            "result": {
+              "owner": {
+                "rootChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                "parentChatId": null,
+                "parentMessageId": null,
+                "continuationId": "afbf3e00-14ed-4dfa-a32a-d6e6b1d25314",
+                "activeLeafChatId": "5eb6d011-5553-4c53-abce-cd823f210443",
+                "familyRevision": 1,
+                "revision": 3
+              },
+              "messages": [
+                {
+                  "id": "user-1",
+                  "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                  "role": "user",
+                  "content": "Original durable question",
+                  "attachments": [],
+                  "createdAt": 10,
+                  "inputTokens": null,
+                  "reasoningTokens": null,
+                  "reasoningText": null,
+                  "outputTokens": null,
+                  "tokensEstimated": false
+                },
+                {
+                  "id": "assistant-1",
+                  "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                  "role": "assistant",
+                  "content": "Original durable answer",
+                  "attachments": [],
+                  "createdAt": 11,
+                  "inputTokens": null,
+                  "reasoningTokens": null,
+                  "reasoningText": null,
+                  "outputTokens": null,
+                  "tokensEstimated": false,
+                  "nativeHistory": [
+                    {
+                      "role": "assistant",
+                      "content": "",
+                      "tool_calls": [
+                        {
+                          "id": "call-1",
+                          "function": {
+                            "name": "read_file",
+                            "arguments": {
+                              "path": "README.md"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "role": "tool",
+                      "content": "Owned local result",
+                      "tool_name": "read_file",
+                      "tool_call_id": "call-1"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "method": "chat.transcript.replace",
+          "params": {
+            "owner": {
+              "rootChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+              "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+              "parentChatId": null,
+              "parentMessageId": null,
+              "continuationId": "afbf3e00-14ed-4dfa-a32a-d6e6b1d25314",
+              "activeLeafChatId": "5eb6d011-5553-4c53-abce-cd823f210443",
+              "familyRevision": 1,
+              "revision": 3
+            },
+            "messages": []
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 8,
+            "error": {
+              "code": -32603,
+              "message": "Replacement must preserve each existing branch-point message unchanged."
+            }
+          }
+        },
+        {
+          "method": "chat.transcript.read",
+          "params": {
+            "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05"
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 9,
+            "result": {
+              "owner": {
+                "rootChatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                "parentChatId": null,
+                "parentMessageId": null,
+                "continuationId": "afbf3e00-14ed-4dfa-a32a-d6e6b1d25314",
+                "activeLeafChatId": "5eb6d011-5553-4c53-abce-cd823f210443",
+                "familyRevision": 1,
+                "revision": 3
+              },
+              "messages": [
+                {
+                  "id": "user-1",
+                  "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                  "role": "user",
+                  "content": "Original durable question",
+                  "attachments": [],
+                  "createdAt": 10,
+                  "inputTokens": null,
+                  "reasoningTokens": null,
+                  "reasoningText": null,
+                  "outputTokens": null,
+                  "tokensEstimated": false
+                },
+                {
+                  "id": "assistant-1",
+                  "chatId": "4ab89b4a-3f5b-463d-aa64-894d8b852a05",
+                  "role": "assistant",
+                  "content": "Original durable answer",
+                  "attachments": [],
+                  "createdAt": 11,
+                  "inputTokens": null,
+                  "reasoningTokens": null,
+                  "reasoningText": null,
+                  "outputTokens": null,
+                  "tokensEstimated": false,
+                  "nativeHistory": [
+                    {
+                      "role": "assistant",
+                      "content": "",
+                      "tool_calls": [
+                        {
+                          "id": "call-1",
+                          "function": {
+                            "name": "read_file",
+                            "arguments": {
+                              "path": "README.md"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "role": "tool",
+                      "content": "Owned local result",
+                      "tool_name": "read_file",
+                      "tool_call_id": "call-1"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "databaseControls": [
+        {
+          "control": "real SQLite insert trigger rollback",
+          "before": {
+            "snapshots": 0,
+            "schema": 5
+          },
+          "after": {
+            "snapshots": 0,
+            "schema": 5
+          },
+          "result": "unchanged snapshots, transcript and revision"
+        }
+      ],
+      "processes": [
+        {
+          "pid": 30332,
+          "exitCode": 0,
+          "stderrSha256": "ae2947174919c3dacf2ee4135aba4a168048bb3aa3cff791f2baa7ff0cc7ddc4"
+        },
+        {
+          "pid": 27044,
+          "exitCode": 0,
+          "stderrSha256": "92be52e592167479e5a4ab6c989bdc0e3d98293439ad4670fc49a3cb65e4be35"
+        }
+      ],
+      "receiptSha256": "6c750d0d0ac9d3a75ca67d891d1d7c31d350ed5b5b72ee6e2abba2c8085bd941",
+      "inferenceCalls": 0,
+      "paidServiceCalls": 0,
+      "originalRuntimePortUsed": false
+    },
+    "diagnosedFailures": [
+      "An initial turn-state validation called the existing serialized JSON parser with an object. Corrected to serialize before validation, retained declared array element types across Array.isArray narrowing, and added positive owned-state round-trip plus omitted-owner controls.",
+      "The stronger native validator initially rejected existing non-native user-role tool labels. Preserved that established label-only format explicitly while keeping stored native-history validation strict; affected headless, optimizer, driver and metrics controls all pass again.",
+      "The VS Code call-limit notice was appended before native results and repair placeholders. Deferred batch diagnostics until repair completes. Existing AgentLoop tests now prove full native group validity after a limit or error stop.",
+      "Original interrupted-stream persistence fixtures now capture the real current owner before appending owned metadata. Their prior transcript/count, migration and corrupt-optional-state assertions remain intact.",
+      "Five desktop streaming fixtures exposed a missing actual transcript-port binding and component-local owner storage. Bound the fixture to the real SQLite owner, preserved its provider/stop/error/restart assertions, and moved the owner into the existing shared in-flight turn so remount cancellation retains its CAS token. Added stale/foreign-binding refusal; final affected Chat controls all pass."
+    ],
+    "checks": {
+      "rootTypes": "tsc -b: exit 0",
+      "desktopTypes": "tsc --noEmit: exit 0",
+      "targetedLint": "Four root source paths and fourteen desktop source/test paths: exit 0",
+      "rootBuild": "npm run build --silent: exit 0",
+      "webBuild": "Vite production build: exit 0",
+      "sidecarBuild": "Final bundle build: exit 0, real Node22 native SQLite exercised",
+      "whitespace": "git diff --check: exit 0"
+    },
+    "typedBoundaryAudit": {
+      "scope": "Changed transcript and manager/client paths only",
+      "unknown": "Native JSON parser, SQLite snapshot row schema and IPC/error boundaries",
+      "assertions": "New production code uses runtime schemas and checked properties, with no new non-const type assertion or explicit any. A retained typed alias avoids Array.isArray widening readonly elements to any[].",
+      "testBoundaries": "Actual storage/manager controls and explicit IPC invocation seam; no whole-module native-history or settings mock."
+    }
+  },
+  "limits": [
+    "This closes only T022 port controls. DF-137 remains T060/T117; DF-138 remains T035/T117; DF-104 and DF-132 remain T033/T112; DF-172 remains T057/T112. Final-byte acceptance remains T131. Original requirement states remain unchanged.",
+    "Compaction/search UI integration, native tool-card rendering and real installed replay/model behavior are not qualified here. Optional native rows establish a validated storage leg, not a native producer or backend admission. Existing OpenAI-compatible legacy history remains supported; its conditional native path remains unproven.",
+    "Manager tests use a controlled runner to create the race and exercise real file-backed SQLite; they do not claim local-model inference. The public RPC probe uses the actual rebuilt sidecar and real transactions/restarts without invoking a model.",
+    "The initial root failures are retained as implementation findings and corrected source, not reclassified as load-only failures or removed from the report. Limits and thresholds were not weakened.",
+    "No paid inference/services, model admissions/default changes, new runtime setting keys, global hooks, remote CI, signed-approval edits or private port 11567 use. docs/DEVLOG.md remains untouched, unstaged and unaccepted."
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-13T02:47:42.031837Z",
+  "task": "T063",
+  "requirements": [
+    "DF-98"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "The coding request budget reports estimated tokens per category; the Coding meter measures that complete request (input, reply reserve, framing) against its window and names what fills it on hover and to screen readers."
+    },
+    "qualification": {
+      "state": "live-sidecar-boundary-observed",
+      "owner": "T063",
+      "laterQualificationOwners": [
+        "T065",
+        "T124",
+        "T131"
+      ]
+    },
+    "originalAcceptance": {
+      "state": "OPEN",
+      "note": "Crossing 80% in the packaged app, the Images/Videos pills against their visual budgets on screen, and supported-width captures are installed qualification."
+    }
+  },
+  "before": [
+    "the request budget carried only aggregates (estimated input, reply reserve, framing) and identity hashes, so no surface could show what filled a request",
+    "the Coding meter measured the transcript, not the accounted request"
+  ],
+  "surfaces": {
+    "Coding": "request budget from the sidecar: percent = totalReserved / window, tooltip lists System policy, Selected skill, Memory, History, Tool schemas, Task and turns, Reply reserve, Framing (all estimated)",
+    "Chat": "unchanged: transcript estimate against the model window; the Chat sidecar does not account requests, so it has no category report (recorded as a limit, not claimed)",
+    "Images and Videos": "unchanged: prompt against the visual token budget, the only real denominator"
+  },
+  "liveSidecar": {
+    "model": "gemma4:e2b",
+    "sendError": null,
+    "budgetCount": 1,
+    "budget": {
+      "contextWindowTokens": 8192,
+      "contextSource": "configured",
+      "estimatedInputTokens": 3011,
+      "reservedOutputTokens": 1024,
+      "framingReserveTokens": 200,
+      "totalReservedTokens": 4235,
+      "categoryTokens": {
+        "policy": 140,
+        "skill": 0,
+        "memory": 0,
+        "history": 0,
+        "tools": 2605,
+        "task": 266
+      },
+      "percentShown": 51
+    },
+    "answer": "READY"
+  },
+  "liveNote": "One real coding turn on gemma4:e2b with an 8,192 window: categories sum to the 3,011 estimated input (policy 140, tool schemas 2,605, task 266); the meter shows 51% of the window for the full 4,235-token request.",
+  "verification": {
+    "rootIntegration": "tests/integration/coding-pillar/request-budget-categories.test.ts: each input grows its category and the named inputs never exceed the estimated input; coding-pillar suites 52 of 52",
+    "desktop": "ContextUsageBar (79% no CTA, 80% CTA once, hidden without a denominator, tooltip and accessible description), CodingPage (meter from the budget and the category text), ChatPage (cancelled switch issues no models.warm; a confirmed switch issues exactly one), ImageStudioPage, VideoLabPage, composerSessionUsage: all passed",
+    "harnessSha256": "5036742ef76e892da4dd0293cb3a53a878a8f848410dbe5802a37e8cc3880b6c"
+  },
+  "notProvenHere": [
+    "packaged 79/80 crossing, old Chat retention after New on screen, and supported-width captures (T065, T124)",
+    "a Chat request category report (no Chat request accounting exists)"
+  ],
+  "source": {
+    "baseHead": "e38dadecd35e452eebecbd2c1f68171115fb5771",
+    "files": {
+      "modules/coding/runtime/HeadlessAgentSession.ts": "3515524315cdbf4624681cc6a634ae22e5bd9a429e81a35de8f7db1c15a8ac17",
+      "modules/coding/runtime/outputBudget.ts": "1f1d9888b155e27b4b901e963abd4ea594cbc64c1c91a977cbda98fe2e29a825",
+      "desktop/sidecar/src/protocol.ts": "49a7b195ef80823843f63e15fbb71e823df164de5afc369558d4c5f86b82c95e",
+      "desktop/src/shared/chat/ContextUsageBar.tsx": "8df7c9a3098209ff626a18c93a78c8bc747bf404feb33b396ff565e8501ce8bc",
+      "desktop/src/shared/chat/ComposerContextRow.tsx": "ef9cd985e817bb4b46ad68f7774111371e298e0a31cf6d0d0f85f38db2b63a96",
+      "desktop/src/modules/coding/CodingPage.tsx": "f6ea2fbe095562421d9416c934d2c5b7de2f4d8c7d92aa80e6c867cec35d30d6",
+      "tests/integration/coding-pillar/request-budget-categories.test.ts": "3efc79eafa77e22e80b7acffcfe624fce9d92a463024012108903711d311f161"
+    }
+  }
+}

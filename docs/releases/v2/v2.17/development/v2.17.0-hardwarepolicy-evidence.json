@@ -1,0 +1,266 @@
+{
+  "schemaVersion": 1,
+  "task": "T071",
+  "state": "construction-complete",
+  "supportTier": "candidate",
+  "recordedAt": "2026-11-13T16:00:50.342590+00:00",
+  "requirements": [
+    "DF-175",
+    "DF-189",
+    "NI-9"
+  ],
+  "implemented": [
+    "Hardware tier readout and revision-aware persisted override set/clear",
+    "Installed LLM pin checkboxes, pin readback and revision refresh after pin writes",
+    "Automatic media eviction respects persistent pins; explicit unload retains user control",
+    "Image/video defaults derive from resolved tier and installed selected model limits; explicit edits survive telemetry refresh",
+    "Low-tier video and conditioning policy; bounded native frame/fps defaults",
+    "Video cancellation forwarded to Python and listener removed when dispatch ends"
+  ],
+  "source": {
+    "desktop/src/pages/settings/HardwareSettings.tsx": "118446162c35f8c6806f11d0b817f0f9b96d726dbb859453bc7cb64b6a2fc061",
+    "desktop/src/pages/settings/HardwareSettings.css": "d7eb873f4d52830ec1e78214743fa269ed1471e2667b25f8222b748a670d47b2",
+    "desktop/src/pages/settings/hardwareSettingsClient.ts": "c01aec7134b728d1196e05c34c88559accadfc1e9a3428972412ccdeaa492225",
+    "desktop/src/pages/settings/SettingsPage.tsx": "84569e7f60cc461f9e99ab450e1191290f95f8419742fbe44be42eda8d17f0d2",
+    "desktop/src/shared/studio/tierDefaults.ts": "de8f1b68c62aaa51b2e45ee4b1db4c35eb50a32938a2c6eae063c5bb6c2fda88",
+    "desktop/src/modules/image/ImageStudioPage.tsx": "76ffff9c35d3192b4ff4f8928b7f1f4ad2f4184a450bb7e9959b7284de847c61",
+    "desktop/src/modules/image/ImagePromptForm.tsx": "cf72d93c7f0713b5e582e11c65bca3cf9ca301ef33afa0d4480710ab0d0b555e",
+    "desktop/src/modules/video/VideoLabPage.tsx": "c4b15f47c732d5190b510823c5f96e72df7469d8bc7b0ce92037e25f33f6850a",
+    "desktop/src/modules/video/VideoPromptForm.tsx": "de4d710aa3a0f6975d7c4fe3471890f9e578bc7e222267cb8a1330a4837970f0",
+    "desktop/sidecar/src/handlers.ts": "eca8670bc50fa63fd739813bfe98c7f2e503e6c369846077aec34d3140895220",
+    "desktop/sidecar/src/models/ollamaResidency.ts": "958839ebed698c3cd1c68355a89d575cb8e3aade7d1eef4c81be5b06fdd74ce7",
+    "desktop/tests/hardware-settings.test.tsx": "76d161f7f3815d98d2d1c2ebf4159717810b9890af314e8ad7a40ba4a6bed359",
+    "desktop/tests/studio-tier-defaults.test.tsx": "2319cd28fb6122d98a76e5aada0596b15d7bd7bf6a4a54c0752f62741a35ad76",
+    "desktop/tests/pinned-eviction.test.ts": "f9824dd41b1bfab114c9d1c9100a36e6b3319009e5bf809d56dff0e324354961",
+    "desktop/tests/video-cancel-forwarding.test.ts": "760d69e947882deeb1f1883cb40fbbc589d3048e17af3d7f9d686e3fa33f456f"
+  },
+  "verification": {
+    "focusedEarlier": "129 tests passed across 11 files",
+    "freshFinal": "11 tests passed across four files, including six Hardware controls; desktop tsc passed",
+    "browser": {
+      "boundary": "Chromium current-source Hardware UI -> IPC host adapter -> isolated current-source Node sidecar -> persistent SQLite settings and model pins",
+      "hostLimit": "Native Tauri window/event operations unavailable in this browser harness; installed-product qualification remains OPEN",
+      "savedLow": {
+        "key": "nexus.diffusion.tierOverride",
+        "exists": true,
+        "value": "diffusion-low",
+        "revision": 5
+      },
+      "installedLlmCheckboxes": 0,
+      "pinApiOnly": {
+        "id": "lfm2.5:2.6b",
+        "reason": "Admitted ID is unloaded; Ollama is not listening, so UI and GPU residency remain unqualified."
+      },
+      "pinned": {
+        "pinned": [
+          "lfm2.5:2.6b"
+        ]
+      },
+      "restart": {
+        "oldPid": 7764,
+        "newPid": 35484
+      },
+      "restoredLow": {
+        "key": "nexus.diffusion.tierOverride",
+        "exists": true,
+        "value": "diffusion-low",
+        "revision": 5
+      },
+      "restoredPins": {
+        "pinned": [
+          "lfm2.5:2.6b"
+        ]
+      },
+      "cleared": {
+        "key": "nexus.diffusion.tierOverride",
+        "exists": true,
+        "value": null,
+        "revision": 6
+      },
+      "overflow": {
+        "420": false,
+        "900": false,
+        "1440": false
+      },
+      "pageErrors": [],
+      "cleanup": {
+        "stopped": true
+      }
+    },
+    "liveVideoCancel": {
+      "boundary": "Current-source isolated sidecar queue cancellation -> managed Python with disposable Diffusers 0.38 overlay -> real SANA GPU sampling",
+      "beforeMiB": 0,
+      "jobId": "video-mwf5onhf-1",
+      "cancelAtStep": 2,
+      "cancelReply": {
+        "job": {
+          "id": "video-mwf5onhf-1",
+          "pillar": "video",
+          "jobType": "text2video",
+          "parameters": {
+            "modelId": "sana-video-2b-720p",
+            "prompt": "A red paper boat drifting slowly on blue water.",
+            "negativePrompt": "",
+            "width": 1280,
+            "height": 720,
+            "durationSeconds": 4,
+            "fps": 24,
+            "steps": 40,
+            "cfgScale": 4.5,
+            "sampler": "flow-dpm-solver",
+            "seed": 43,
+            "latentPreview": true
+          },
+          "parentId": null,
+          "enhancement": null,
+          "state": "failed",
+          "priority": "interactive",
+          "sortOrder": 0,
+          "error": "cancelled",
+          "threadId": null
+        }
+      },
+      "cancelAtSeconds": 71.73500000000058,
+      "steps": [
+        1,
+        2
+      ],
+      "terminal": [],
+      "afterCancelMiB": 360,
+      "healthAfter": {
+        "ok": true,
+        "torch": "2.5.1+cu121",
+        "cuda": "12.1",
+        "device": "NVIDIA GeForce RTX 3080 Ti Laptop GPU",
+        "vramTotalGB": 16,
+        "vramFreeGB": 14.81
+      },
+      "passed": false
+    },
+    "componentVisual": {
+      "viewports": [
+        420,
+        900,
+        1440
+      ],
+      "findings": 0
+    },
+    "shellVisual": {
+      "findings": 5,
+      "owners": "Existing frozen canvas at two viewports and sidebar overflow at three; retain for whole-shell qualification"
+    }
+  },
+  "open": [
+    "Rendered Hardware checkbox against real Ollama and the native Tauri window remain with installed-product qualification (T111/T124)",
+    "Final cross-tier hardware qualification remains owed"
+  ],
+  "baselineAuthority": [
+    "Native blocker 3 whole-message approval adopted exact plan/progress baselines",
+    "Native blocker 4 whole-message approval adopted exact handlers.ts baseline; inherited changes preserved"
+  ],
+  "closure": {
+    "recordedAt": "2026-11-24T15:27:00.691401+00:00",
+    "livePinEviction": {
+      "boundary": "Current-source isolated sidecar (rebuilt bundle, shipped Node 22.11) -> host Ollama with installed admitted models -> real GPU; SANA video job enqueued to trigger eviction",
+      "pinned": [
+        "gemma4:e2b",
+        "lfm2.5:2.6b"
+      ],
+      "residentAfterWarm": [
+        {
+          "name": "hf.co/openbmb/MiniCPM5-2B-GGUF:Q4_K_M",
+          "vramMiB": 1561
+        },
+        {
+          "name": "gemma4:e2b",
+          "vramMiB": 1629
+        },
+        {
+          "name": "hf.co/LiquidAI/LFM2.5-2.6B-GGUF:Q4_K_M",
+          "vramMiB": 1728
+        }
+      ],
+      "freeMiBBeforeMediaJob": 9586,
+      "residentAfterMediaJob": [
+        {
+          "name": "gemma4:e2b",
+          "vramMiB": 1629
+        },
+        {
+          "name": "hf.co/LiquidAI/LFM2.5-2.6B-GGUF:Q4_K_M",
+          "vramMiB": 1728
+        }
+      ],
+      "sidecarLog": [
+        "[nexus-sidecar] evicted ollama models before video job: hf.co/openbmb/MiniCPM5-2B-GGUF:Q4_K_M"
+      ],
+      "explicitRelease": {
+        "sidecarLog": [
+          "[nexus-sidecar] evicted ollama models on request: gemma4:e2b, hf.co/LiquidAI/LFM2.5-2.6B-GGUF:Q4_K_M"
+        ],
+        "residentTwoSecondsLater": [
+          {
+            "name": "hf.co/LiquidAI/LFM2.5-2.6B-GGUF:Q4_K_M",
+            "vramMiB": 1728
+          }
+        ],
+        "note": "The explicit GPU release asks Ollama to unload every resident model, pinned or not (user control); Ollama accepted both, and one was still listed two seconds later because Ollama unloads asynchronously."
+      },
+      "verdict": {
+        "allThreeLoaded": true,
+        "unpinnedEvicted": true,
+        "pinnedKept": true,
+        "explicitReleaseDropsAll": false
+      }
+    },
+    "cancelMemoryRelease": {
+      "finding": "Not a leak. A bare CUDA context in the media runtime's torch 2.5.1 costs 200 MiB. A real SANA-Video job cancelled at step 2 leaves torch's allocator at 8,519,680 B allocated / 20,971,520 B reserved and the GPU at 240 MiB after the runner's own release, identical across two cancelled jobs in one process (no growth). The 360 MiB the earlier check measured is the warm runtime process's own footprint (context plus loaded GPU libraries), which only process exit frees; its zero-start-plus-300-MiB bar did not account for a warm process.",
+      "measurements": {
+        "bareContextMiB": 200,
+        "afterCancelSingleRun": {
+          "allocatedBytes": 8519680,
+          "reservedBytes": 20971520,
+          "nvsmiMiB": 240
+        },
+        "afterCancelTwoRounds": [
+          {
+            "round": 1,
+            "allocatedBytes": 8519680,
+            "reservedBytes": 20971520,
+            "nvsmiMiB": 240
+          },
+          {
+            "round": 2,
+            "allocatedBytes": 8519680,
+            "reservedBytes": 20971520,
+            "nvsmiMiB": 240
+          }
+        ]
+      },
+      "runtime": "media venv Python with a disposable diffusers 0.38.0 overlay matching the project pin; installed venv unchanged"
+    },
+    "ownerDecision": {
+      "decidedAt": "2026-11-22",
+      "decision": "Historical SD 1.5 / SDXL Turbo tier model defaults are owner-declined for v2.17: those models are not admitted and the run forbids new admissions and default changes. The obligation is closed as not applicable to the admitted catalog, with no substitution."
+    },
+    "predicates": {
+      "DF-175 Checkbox actual state": "NOT PROVEN here: HardwareSettings binds the checkbox to models.pin/models.pins (component tests); the rendered page against real Ollama is owned by installed-product qualification",
+      "DF-175 Production pin/isPinned works": "MET live: models.pin recorded both ids and models.pins read them back",
+      "DF-175 Pin survives restart and affects eviction": "MET: restart persistence observed in the earlier browser-sidecar run; eviction observed live -- before a SANA job with 9.6 GB free (needs 12 GB) only the unpinned minicpm5:2b was evicted while pinned gemma4:e2b and aliased lfm2.5:2.6b stayed resident",
+      "DF-175 Unpin accurate and evictable": "MET live for the evictable side (an unpinned resident model was evicted); unpin readback observed in the earlier run",
+      "DF-189 Low/mid/high tier defaults and telemetry-safe edits": "MET for the admitted catalog (earlier tests); historical SD 1.5 / SDXL Turbo defaults owner-declined",
+      "NI-9 Honest detected class / override set-clear-restart / forms use override / unsupported video explained": "MET in the earlier browser-sidecar run and tests; native Tauri window NOT PROVEN here",
+      "Cancellation memory release": "MET with cause: allocator returns to a fixed 8 MiB cache with no growth; the warm-process footprint is not job memory"
+    }
+  },
+  "retainedArtifacts": {
+    "root": "Nexus-AI-retained-evidence/v2.17/t071-hardwarepolicy",
+    "files": {
+      "cancel_release_growth.py": "e8c95d348204c681de25047f5277de83552aedaab83ed5ae3d8b8a21575ba3a6",
+      "cancel_release_repro.py": "bf29831bd713f6f21a0603c56387192274d210c51c7628e9b97af30fa344ae55",
+      "cuda_context_baseline.py": "0717f55500e92138ca20179a2822930474b27063c3d5afcc4150fc912ef26226",
+      "pin-eviction-live.cjs": "b24120d593093d9ae18420a8c16d2968811be87202fd777e9ab249f159328d57",
+      "pin-eviction-live.json": "a97e2a884a7f421358cfc5daf18e458b9a16fcf8c4c13cb9ccffdf49acd45c80"
+    }
+  }
+}

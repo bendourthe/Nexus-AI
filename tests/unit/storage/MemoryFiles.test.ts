@@ -6,7 +6,7 @@ import {
   MemoryFiles,
   deriveWorkspaceId,
   type MemoryExportPayload,
-} from "../../../src/storage/MemoryFiles.js";
+} from "../../../modules/coding/storage/MemoryFiles.js";
 
 function makeTempBaseDir(): string {
   return fs.mkdtempSync(path.join(os.tmpdir(), "gemma-mem-"));

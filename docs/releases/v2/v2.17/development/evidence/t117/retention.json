@@ -1,0 +1,99 @@
+{
+  "created_at": "2026-11-30T05:18:47.643381+00:00",
+  "scope": "v2.17.0 Phase 9 T117 installed/hardware qualification artifacts kept outside git (binary or larger than 256 KB)",
+  "store": "Nexus-AI-retained-evidence/v2.17/t117/",
+  "retained": {
+    "bulk1.png": {
+      "sha256": "1908429c444a1ddcbad2dacecc0e0f3182e6249d011b2a5cddfd8aa38a04bfe8",
+      "bytes": 419142
+    },
+    "bulk2.png": {
+      "sha256": "db61104565c055243542aed5f3de532aec2a373a095d098a2dbfbe7a76dc8d16",
+      "bytes": 434450
+    },
+    "compact-done.png": {
+      "sha256": "d3d0e30658f03c0a4818c1f71596581b052c5554fdc3b5596158820c26f6c1fe",
+      "bytes": 426431
+    },
+    "h-bulk1.png": {
+      "sha256": "7887d5ee272761b1e1fd1d006d9599a1deef48321b9eb404f941f8bea61c7229",
+      "bytes": 423821
+    },
+    "h-bulk2.png": {
+      "sha256": "70bc3fcabb613a0ec5958786e379f560ed6612585d777f73f8a4dc7011e8d0cf",
+      "bytes": 269430
+    },
+    "h-hang.png": {
+      "sha256": "582e3fa582d63fae9edb08048fc3be4ea31834f85ca4511ba9dd5a98d3ed4df5",
+      "bytes": 269691
+    },
+    "h-turn1.png": {
+      "sha256": "c9e7a1c1c897bf1e1077d09042b7f4f79cfbe4decfee3104b7a4d19178985568",
+      "bytes": 259373
+    },
+    "h-turn2.png": {
+      "sha256": "8555e30087cdebcad2321e6fab53918f8e86eff6e9e2b04034e491c33adad125",
+      "bytes": 287929
+    },
+    "h-turn3.png": {
+      "sha256": "589c6e8b4eb43ce9e283cfb6017b2d709a81e53fde4723033b148b1198dc0c25",
+      "bytes": 295929
+    },
+    "h-turn4.png": {
+      "sha256": "3f21258aedd5eb9b1760cd240be57a392f3fb03865f2a3b20f2a73d903b8064c",
+      "bytes": 304702
+    },
+    "h-turn5.png": {
+      "sha256": "2688d5600eb4cd324772120715a25313e5c66bf5af7a8eefc38db918765a9c16",
+      "bytes": 301211
+    },
+    "h-turn6.png": {
+      "sha256": "11f5cc606bc45a49b8cd55631434ca13d114b2c5ad3bf00361e068e9dd00f701",
+      "bytes": 291117
+    },
+    "i-compact-done.png": {
+      "sha256": "0f8a2ace1d9fb869b9026900ad52f257d1924c2ea5c8fd08ff119f99d097708f",
+      "bytes": 333981
+    },
+    "i-display.png": {
+      "sha256": "e1e9c3eb0352b4f54508507b047f0e85c2661cd5268d62ed4ea7c820982d9a9a",
+      "bytes": 331785
+    },
+    "i-hit-opened.png": {
+      "sha256": "fd906ee312693670def9ed80a0c74f897155c65f82e745d9106eab04ee57aef1",
+      "bytes": 336177
+    },
+    "i-undo-done.png": {
+      "sha256": "ef6eedb75554d970d691c6bd277eea2ebf8f4e8e5ab158e7c1157083a323eab8",
+      "bytes": 329248
+    },
+    "turn1.png": {
+      "sha256": "f46dba0d9e09e2821a1d77c34850296cfcf7d2cdfb44cde516f5bbffaea6e2e3",
+      "bytes": 266327
+    },
+    "turn2.png": {
+      "sha256": "ae14208f95276d02b91d1363a862155cb474bf43f73570afc07ff1bb17d9a580",
+      "bytes": 285718
+    },
+    "turn3.png": {
+      "sha256": "a8b4fbef510d7bd46b945bd833367a43b75345ec09153fe2ae70d23d86d8782f",
+      "bytes": 289630
+    },
+    "turn4.png": {
+      "sha256": "4a0b49b426c21fda00675ca6238d52e0a117264bfe1f5c82443aab718d0528e7",
+      "bytes": 294656
+    },
+    "turn5.png": {
+      "sha256": "845d23ea6be66c6e95357bd482ee1c5fa18c4eb32cbdc8880125d7d5650775cd",
+      "bytes": 295543
+    },
+    "turn6.png": {
+      "sha256": "7cc9639e97b49675947c64a74625dc31ce928c0bb910eec3092a4a282d9cd02e",
+      "bytes": 289454
+    },
+    "undo-done.png": {
+      "sha256": "de2df1f55e324f790b2d5b09f57ca0971ce7221e900d3298aec653797d6c1200",
+      "bytes": 435428
+    }
+  }
+}

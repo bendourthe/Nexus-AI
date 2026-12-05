@@ -1,8 +1,6 @@
 /* Nexus design tokens - dark-theme base + four module accent colors.
  * Source: docs/archive/v1/v1.0/design-tokens.md, docs/archive/v1/v1.0/pivot-brief.md S3.
- * Consumed directly as CSS custom properties. (The Tailwind bridge this
- * comment once described does not exist: no tailwind.css ships and no
- * Tailwind dependency is installed.) */
+ * CSS custom properties are canonical for desktop and compiled webview utilities. */
 
 :root {
   /* Dark surfaces */
@@ -156,12 +154,9 @@
   color-scheme: dark;
 }
 
-/* Tailwind v4 theme bridge. The shell currently consumes tokens as CSS
- * custom properties (see globals.css); this block maps the motion group
- * onto `@theme inline` so a future Tailwind pipeline resolves the same
- * values as utilities without a second palette. Unknown at-rules are
- * ignored by the browser until that pipeline lands. */
+/* Inline aliases compile utilities against the canonical values above. */
 @theme inline {
+  --color-fg-muted: var(--fg-muted);
   --duration-motion-fast: var(--motion-duration-fast);
   --duration-motion-base: var(--motion-duration-base);
   --duration-motion-slow: var(--motion-duration-slow);

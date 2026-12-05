@@ -29,7 +29,7 @@ import {
   WTinyLFUEvictor,
   type EvictionStrategy,
   type Evictor,
-} from "../../src/storage/eviction/index.js";
+} from "../../modules/coding/storage/eviction/index.js";
 
 const FIXTURE_PATH = resolve(__dirname, "../fixtures/access-trace.json");
 const CACHE_SIZE = 16;

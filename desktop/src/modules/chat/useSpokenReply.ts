@@ -23,6 +23,26 @@ import type { VoiceLoopEvent } from "./voiceLoop";
  */
 export const SPOKEN_REPLY_POLL_MS = 100;
 
+/**
+ * v2.17.0 T092 (QG-10): timing anchors for gate V-5 (playback stops within
+ * 150 ms of barge-in). `BARGE_IN_MARK` is set when the job is aborted and
+ * `SILENCE_MARK` when the segment that was sounding has stopped (at once when
+ * nothing was playing); `BARGE_IN_TO_SILENCE` is the measure between them.
+ * They time the app's own playback stop, not the device's output buffer.
+ */
+export const BARGE_IN_MARK = "nexus:voice:barge-in";
+export const SILENCE_MARK = "nexus:voice:silence";
+export const BARGE_IN_TO_SILENCE = "nexus:voice:barge-in-to-silence";
+
+function markSilence(): void {
+  performance.mark(SILENCE_MARK);
+  try {
+    performance.measure(BARGE_IN_TO_SILENCE, BARGE_IN_MARK, SILENCE_MARK);
+  } catch {
+    // No barge-in mark (cleared by the page): the silence mark alone remains.
+  }
+}
+
 export type PlayAudio = (url: string, signal: AbortSignal) => Promise<void>;
 
 export interface SpokenReplyOptions {
@@ -68,6 +88,8 @@ interface ActiveJob {
   readonly jobId: string;
   readonly controller: AbortController;
   replyDone: boolean;
+  /** A segment is sounding right now (for the V-5 silence mark). */
+  playing: boolean;
 }
 
 export class SpokenReplyController {
@@ -80,12 +102,15 @@ export class SpokenReplyController {
     this.abort();
     const jobId = (this.options.newJobId ?? (() => crypto.randomUUID()))();
     const controller = new AbortController();
-    const job: ActiveJob = { sessionId, jobId, controller, replyDone: false };
+    const job: ActiveJob = { sessionId, jobId, controller, replyDone: false, playing: false };
     this.active = job;
     this.options.abortRef.current = controller;
+    // Registered before any playback listener, so the barge-in mark comes first.
     controller.signal.addEventListener(
       "abort",
       () => {
+        performance.mark(BARGE_IN_MARK);
+        if (!job.playing) markSilence();
         void this.options.audioClient.speakCancel(sessionId, jobId).catch(() => undefined);
       },
       { once: true },
@@ -99,8 +124,9 @@ export class SpokenReplyController {
     if (this.active) this.active.replyDone = true;
   }
 
-  abort(): void {
+  abort(sessionId?: string): void {
     const job = this.active;
+    if (sessionId !== undefined && job?.sessionId !== sessionId) return;
     this.active = null;
     if (!job) return;
     if (this.options.abortRef.current === job.controller) this.options.abortRef.current = null;
@@ -129,6 +155,7 @@ export class SpokenReplyController {
           // v2.14.0 T001 anchor: time to first audio in the packaged app.
           performance.mark("nexus:voice:first-playback");
         }
+        job.playing = true;
         try {
           await (this.options.play ?? playWithAudioElement)(
             `data:${segment.mimeType};base64,${segment.audioBase64}`,
@@ -137,6 +164,9 @@ export class SpokenReplyController {
         } catch (err) {
           fail(err instanceof Error ? err.message : String(err));
           return;
+        } finally {
+          job.playing = false;
+          if (signal.aborted) markSilence();
         }
       }
       if (!signal.aborted) dispatchVoice({ type: "queue-drained" });

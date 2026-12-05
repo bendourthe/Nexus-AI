@@ -123,4 +123,24 @@ describe("InteractiveArtifact", () => {
     const payload = JSON.parse(clipboardSpy.mock.calls[0]![0] as string);
     expect(payload).toEqual({ wrapped: { a: "1" } });
   });
+
+  it("keeps an artifact form submit and link click from navigating the app", () => {
+    render(
+      <InteractiveArtifact
+        html={`<form data-nexus-artifact="true" action="https://example.invalid/x"><input name="a" value="1" /></form><a href="https://example.invalid/">away</a><a href="#part">jump</a>`}
+      />,
+    );
+    const body = screen.getByTestId("interactive-artifact-body");
+    const submit = new Event("submit", { bubbles: true, cancelable: true });
+    body.querySelector("form")!.dispatchEvent(submit);
+    expect(submit.defaultPrevented).toBe(true);
+
+    const away = new MouseEvent("click", { bubbles: true, cancelable: true });
+    screen.getByText("away").dispatchEvent(away);
+    expect(away.defaultPrevented).toBe(true);
+
+    const jump = new MouseEvent("click", { bubbles: true, cancelable: true });
+    screen.getByText("jump").dispatchEvent(jump);
+    expect(jump.defaultPrevented).toBe(false);
+  });
 });

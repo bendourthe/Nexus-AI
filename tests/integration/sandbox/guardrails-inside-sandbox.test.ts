@@ -1,6 +1,6 @@
 import { EventEmitter } from "events";
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
-import { RunTerminalTool } from "../../../src/tools/handlers/terminal.js";
+import { RunTerminalTool } from "../../../modules/coding/tools/handlers/terminal.js";
 import { scrubEnv } from "../../../core/observability/scrubEnv.js";
 
 vi.mock("child_process", () => ({

@@ -159,9 +159,26 @@ def resolve_selected_models(state: InstallerState) -> list[str]:
     `selected_model_ids` (the Phase 3 multi-selection surface) wins when
     non-empty; otherwise the wired single-model `selected_model` is used.
     """
+    skipped = getattr(state, "skip_models", False)
+    if not isinstance(skipped, bool):
+        raise ValueError(
+            "Invalid skip-models choice; return to Models before installing."
+        )
+    if skipped:
+        return []
     raw = state.selected_model_ids or (
         [state.selected_model] if state.selected_model else []
     )
+    if not isinstance(raw, list) or any(
+        not isinstance(model_id, str)
+        or not model_id.strip()
+        or model_id != model_id.strip()
+        or "\x00" in model_id
+        for model_id in raw
+    ):
+        raise ValueError(
+            "Invalid model selection; return to Models and select valid catalog IDs."
+        )
     seen: set[str] = set()
     ordered: list[str] = []
     for model_id in raw:
@@ -253,7 +270,7 @@ class ModelStepRouter:
             return True
         log("Ollama server is not running; starting it...", "info")
         try:
-            self._server_proc = subprocess.Popen(
+            self._server_proc = subprocess.Popen(  # nexus: console-window-ok helper
                 ["ollama", "serve"],
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { LoopGuards, DEFAULT_LOOP_GUARDS, clampAgentIterations, HARD_AGENT_ITERATION_CEILING } from "../../../modules/coding/guardrails/LoopGuards.js";
-import type { ToolCall } from "../../../src/tools/types.js";
+import type { ToolCall } from "../../../modules/coding/tools/types.js";
 
 function call(tool: string, path: string): ToolCall {
   return { tool, id: `id-${Math.random()}`, parameters: { path } };

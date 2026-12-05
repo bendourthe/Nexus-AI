@@ -1,0 +1,195 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-11-03T00:24:36Z",
+  "scope": "Read-only prerequisite preparation; not T001 completion, implementation authority, signing authority or hardware qualification.",
+  "sourceBindings": {
+    "plan": "56202e62344b3c98ef5f6489531e57de22eece5db624d2d8f567d27b6c07b4f4",
+    "approvalScope": "9e08181c6bfae626061a055be52c175e1fbd5b08dd4980a4952028c4596ff543",
+    "criteriaAnnex": "fe2e78b2fe1270bfb5de592b41f830a69cbff81dd56b56f6fa05977c69ba8898",
+    "taskContract": "f7f54624593f89d59247da3229d384c62874ae4ba99fc32ad41a41b3f3b641bc"
+  },
+  "v216NativeCompletion": {
+    "exit": 1,
+    "predicates": {
+      "approval.remote": "cannot-verify",
+      "archive.empty-dirs": "n/a",
+      "archive.minor": "n/a",
+      "cleanup.branches": "met",
+      "cleanup.worktree": "met",
+      "evidence.file": "met",
+      "gaps.carried": "cannot-verify",
+      "gaps.version": "met",
+      "integration.checks": "unmet",
+      "integration.merged": "unmet",
+      "release.changelog": "met",
+      "release.github": "met",
+      "release.main": "met",
+      "release.tag": "met",
+      "release.version-sync": "n/a",
+      "task.T001": "met",
+      "task.T002": "met",
+      "task.T003": "met",
+      "task.T004": "met",
+      "task.T005": "met",
+      "task.T006": "met",
+      "task.T007": "met",
+      "task.T008": "met",
+      "task.T009": "met",
+      "task.T010": "met",
+      "task.T011": "met",
+      "tests.evidence": "met"
+    },
+    "verdict": "INCOMPLETE: approval.remote integration.merged integration.checks gaps.carried"
+  },
+  "publishedReleaseCurrent": {
+    "isDraft": false,
+    "isPrerelease": false,
+    "publishedAt": "2026-11-02T21:31:14Z",
+    "tagName": "v2.16.1",
+    "url": "https://github.com/bendourthe/Nexus-AI/releases/tag/v2.16.1"
+  },
+  "v217NativeRecord": {
+    "present": false,
+    "pathCheckExit": 1,
+    "genuineApprovalObservedInChat": false,
+    "pendingReview": "C:/Users/bdour/.nexus-hub/requests/v2.17.0-full-run-review-56202e62344b-final.md",
+    "captureLimit": "Direct question callback unsupported; requires genuine whole-message response. No approval round rerendered."
+  },
+  "childEnvironmentDiagnosis": {
+    "initialGitHubExit": 4,
+    "cause": "Missing APPDATA in this command executor.",
+    "repair": "Use Windows-known-folder API values only in child environment; no global environment, configuration or account change.",
+    "restoredGitHubExit": 0,
+    "addedPaths": {
+      "APPDATA": "C:\\Users\\bdour\\AppData\\Roaming",
+      "SystemRoot": "C:\\WINDOWS"
+    },
+    "credentialValuesReadOrPersisted": false
+  },
+  "gpu": {
+    "currentQueryExit": 255,
+    "currentQueryOutput": "Failed to initialize NVML: Unknown Error",
+    "withStandardPaths": {
+      "name": "gpu",
+      "exit": 255,
+      "stdout": "Failed to initialize NVML: Unknown Error\n",
+      "stderr": ""
+    },
+    "qualification": "NOT PROVEN now. Earlier successful RTX3080TiLaptop16GB observation remains historical, not current GPU availability or a 20/24GB-host proof."
+  },
+  "privateRuntime": {
+    "endpoint": "http://127.0.0.1:11567",
+    "version": {
+      "observed": true,
+      "data": {
+        "version": "0.40.13"
+      }
+    },
+    "cachedModels": {
+      "observed": true,
+      "data": {
+        "models": [
+          {
+            "name": "lfm2.5:2.6b",
+            "size": 1674466581,
+            "digest": "26d07caa2ddb76ed45e54f71deb656b7ff5b9c8978feabfa84407d69022c9198",
+            "details": {
+              "parent_model": "",
+              "format": "gguf",
+              "family": "lfm2",
+              "families": [
+                "lfm2"
+              ],
+              "parameter_size": "2.7B",
+              "quantization_level": "Q4_K_M",
+              "context_length": 131072,
+              "embedding_length": 2048,
+              "runner": "ggml"
+            }
+          },
+          {
+            "name": "hf.co/LiquidAI/LFM2.5-2.6B-GGUF:Q4_K_M",
+            "size": 1674466581,
+            "digest": "26d07caa2ddb76ed45e54f71deb656b7ff5b9c8978feabfa84407d69022c9198",
+            "details": {
+              "parent_model": "",
+              "format": "gguf",
+              "family": "lfm2",
+              "families": [
+                "lfm2"
+              ],
+              "parameter_size": "2.7B",
+              "quantization_level": "Q4_K_M",
+              "context_length": 131072,
+              "embedding_length": 2048,
+              "runner": "ggml"
+            }
+          },
+          {
+            "name": "nemotron-3.5-bolt:e4b-q4_K_M",
+            "size": 7908813050,
+            "digest": "69f2be39b309ade35ef04ee02507915f4cd839f6631e14425146cb6c9df3bd39",
+            "details": {
+              "parent_model": "nemo-context-65536/gguf/Nemotron-3.5-Bolt-E4B-Q4_K_M.gguf",
+              "format": "gguf",
+              "family": "gemma4",
+              "families": [
+                "gemma4"
+              ],
+              "parameter_size": "7.5B",
+              "quantization_level": "Q4_K_M",
+              "context_length": 65536,
+              "embedding_length": 2560,
+              "runner": "llamacpp"
+            }
+          }
+        ]
+      }
+    },
+    "running": {
+      "observed": true,
+      "data": {
+        "models": []
+      }
+    },
+    "limitations": "GET metadata only; no model load, inference or download. Existing LFM holder remains distinct from cached unadmitted Nemotron candidate. No admission or default changed."
+  },
+  "windowsSigningMetadata": {
+    "stores": [
+      {
+        "store": "CurrentUser",
+        "readable": true,
+        "validCodeSigningCertificatesWithPrivateKey": 0,
+        "qualification": "Metadata only; no key used and no signing authority inferred"
+      },
+      {
+        "store": "LocalMachine",
+        "readable": true,
+        "validCodeSigningCertificatesWithPrivateKey": 0,
+        "qualification": "Metadata only; no key used and no signing authority inferred"
+      }
+    ],
+    "limits": "Only CurrentUser/My and LocalMachine/My public metadata examined. No private key used/exported. Remote, other stores and organization signing facilities remain unproven; these counts do not prove every signing method absent."
+  },
+  "otherPrerequisites": {
+    "localOS": "Windows11 AMD64",
+    "otherOSQualification": "Linux/macOS v2.17 installed qualification NOT PROVEN here; earlier v2.16 artifact jobs do not qualify v2.17.",
+    "hubReleaseAndMarketplaceAuthority": "Still requires actual scoped qualification and verified publication authority; neither is inferred from GitHub login or installed skill catalog."
+  },
+  "preservation": {
+    "applicationSourceChanges": 0,
+    "all388RequirementsRemainOpen": true,
+    "v217TaskCompletionClaimed": false,
+    "existingWorkspaces": "KEEP",
+    "paidInferenceOrServicesUsed": false,
+    "globalRuntimeHooksTrustKeysChanged": false
+  },
+  "rawEvidence": {
+    "initial-observations.json": "e1cad26428c11c5950a2fcb849c4d347989f3f5e67d70ce044c91a6f03a37a09",
+    "native-and-signing-observations-v2.json": "a98bb0821342c7c09f59bf6a2b4501565c4319df4da812da3c0e7675585604e2",
+    "native-and-signing-observations.json": "7ee3effc7c0c33fc07cdf37440ec43b12d902770b43fe1ca7c21ad27ce81ff10",
+    "release-and-host-diagnostics.json": "717cf435bffc2cc03a018b10bee06e3ed647f3d28ef57defe0e3e5b1ee86414e",
+    "runtime-and-record-observations.json": "3b474b69e71c178adb1ad18a37f04a7e89cbea066c527c186994d29c0c7c188a",
+    "standard-child-environment-probe.json": "40980ceeedd26ab82edbda1053fd252acab41036d116d3a0513a98cca9442da6"
+  }
+}

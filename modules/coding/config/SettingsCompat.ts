@@ -1,11 +1,7 @@
 /**
  * v1.0.0 Phase 2.1: Settings compatibility shim.
  *
- * Reads a `nexus.*` setting; if the key is unset in workspace, user, and
- * default scopes BUT the legacy `gemma-code.*` counterpart in
- * `settingsKeyMap.ts` has a value, returns the legacy value and emits a
- * one-line deprecation warning once per (legacy key, session). Removed in
- * v1.1.0 (the legacy keys themselves are then deleted from `package.json`).
+ * Reads explicit `nexus.*` settings, falling back to the mapped explicit `gemma-code.*` value with a one-line warning once per (legacy key, session). Aliases remain supported for compatibility; no removal release is currently declared.
  *
  * Design notes:
  *  - We use `inspect()` rather than `get()` because `get()` falls back to the
@@ -36,8 +32,6 @@ export type ConfigurationFactory = (section?: string) => WorkspaceConfigurationL
 
 export type WarnSink = (message: string) => void;
 
-const DEPRECATION_MESSAGE_VERSION = "v1.1.0";
-
 /**
  * SettingsCompat resolves new `nexus.*` keys with a one-time deprecation
  * warning when only the legacy `gemma-code.*` key is set.
@@ -57,10 +51,8 @@ export class SettingsCompat {
    * neither the new nor the mapped legacy key has an explicit value.
    *
    * The resolution order is:
-   *   1. The new key in workspace > user > default scope (via `inspect`).
-   *   2. The mapped legacy key in workspace > user scope (default scope on
-   *      the legacy key is ignored because we own it and it has been removed
-   *      from the schema in `package.json`).
+   *   1. The new key in workspace-folder > workspace > user scope (via `inspect`).
+   *   2. The mapped legacy key in workspace-folder > workspace > user scope. Schema defaults are ignored for both names so a registered default cannot hide an explicit legacy value.
    *   3. The provided `defaultValue`.
    */
   get<T>(newKey: string, defaultValue: T): T {
@@ -114,7 +106,7 @@ export class SettingsCompat {
     this._warned.add(legacyKey);
     this._warn(
       `[nexus] Deprecated setting ${legacyKey} -- migrate to ${newKey}. ` +
-        `Removed in ${DEPRECATION_MESSAGE_VERSION}.`,
+        "The legacy alias remains supported for compatibility.",
     );
   }
 

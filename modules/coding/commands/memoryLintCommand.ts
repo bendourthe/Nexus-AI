@@ -1,8 +1,8 @@
-import type { MemoryStore } from "../../../src/storage/MemoryStore.js";
+import type { MemoryStore } from "../storage/MemoryStore.js";
 import {
   MemoryHealthCheck,
   type MemoryHealthReport,
-} from "../../../src/storage/MemoryHealthCheck.js";
+} from "../storage/MemoryHealthCheck.js";
 
 export type MemoryLintMode = "default" | "dry-run" | "apply" | "help";
 

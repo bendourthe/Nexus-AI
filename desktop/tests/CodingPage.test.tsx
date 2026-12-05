@@ -1,6 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import type { LLMClient } from "../../modules/coding/llm/types";
+import { CodingSessionManager } from "../sidecar/src/coding/sessionManager";
+import { createHeadlessAgentRunner } from "../sidecar/src/coding/headlessAgentRunner";
+import { JsonFileSessionStore } from "../sidecar/src/coding/sessionStore";
+import { CodingApprovalDecisionRequest, CodingSessionStartRequest } from "../sidecar/src/protocol";
 import { CodingPage } from "../src/modules/coding/CodingPage";
 import { clearInvokeOverride, setInvokeOverride } from "../src/lib/ipc";
 import { createInMemoryDocumentClient } from "../src/modules/chat/documentClient";
@@ -14,6 +22,7 @@ interface InvokeArgs {
 
 function makeFakeInvoke() {
   const calls: InvokeArgs[] = [];
+  const folderState: { overlay: unknown; revision: number } = { overlay: null, revision: 0 };
   const transcripts = new Map<
     string,
     { prompt: string; assistantText: string }[]
@@ -122,6 +131,17 @@ function makeFakeInvoke() {
             turns,
           };
         }
+        // v2.17.0 T061: the sidecar's durable Agents folders (same revision rule).
+        case "coding.folders.read":
+          return { overlay: folderState.overlay, revision: folderState.revision };
+        case "coding.folders.write": {
+          if (a.params.expectedRevision !== folderState.revision) {
+            throw new Error("Agents folders changed elsewhere");
+          }
+          folderState.overlay = a.params.overlay;
+          folderState.revision += 1;
+          return { revision: folderState.revision };
+        }
         case "coding.session.rename": {
           const session = fakeSessions.find(
             (item) => item.sessionId === a.params.sessionId,
@@ -141,6 +161,8 @@ function makeFakeInvoke() {
           transcripts.delete(sessionId);
           return { sessionId, deleted: true };
         }
+        case "coding.session.approvals":
+          return { requests: [] };
         case "coding.session.cancel":
           return { sessionId: a.params.sessionId, cancelled: true };
         case "coding.memory.snapshot":
@@ -244,6 +266,12 @@ describe("CodingPage", () => {
     expect(screen.getByTestId("coding-chat")).toHaveTextContent(
       /Start by asking/,
     );
+    // v2.17.0 T058: exactly one composer on the page.
+    expect(
+      document.querySelectorAll(
+        '[data-testid="media-composer-textarea"], [data-testid="coding-input-textarea"], [data-testid="chat-input-textarea"]',
+      ),
+    ).toHaveLength(1);
   });
 
   it("submitting a message starts a session and renders the rendered turn", async () => {
@@ -725,6 +753,7 @@ describe("CodingPage", () => {
 
   it("ignores leftover favorite on an empty session and protects a manual choice from a later catalog refresh", async () => {
     window.localStorage.setItem("nexus.ui.favoriteModel.agentic", "gemma4:e4b");
+    const setItem = vi.spyOn(Storage.prototype, "setItem");
     const models = [
       {
         id: "qwen2.5-coder:7b",
@@ -776,9 +805,11 @@ describe("CodingPage", () => {
     expect(await screen.findByTestId("coding-model-select")).toHaveValue(
       "gemma4:e4b",
     );
-    expect(window.localStorage.getItem("nexus.ui.favoriteModel.agentic")).toBe(
-      "gemma4:e4b",
-    );
+    // v2.17.0 T085 (DF-120): favorites were removed; a manual choice is not
+    // saved as one.
+    expect(
+      setItem.mock.calls.filter(([key]) => String(key).startsWith("nexus.ui.favoriteModel.")),
+    ).toEqual([]);
   });
 
   it("shows an error banner when the IPC layer is unavailable", async () => {
@@ -789,6 +820,72 @@ describe("CodingPage", () => {
     await waitFor(() => {
       expect(screen.getByTestId("coding-error")).toBeInTheDocument();
     });
+  });
+
+  it("polls actual active-session activity while the panel is visible", async () => {
+    let reads = 0;
+    const selected: unknown[] = [];
+    setInvokeOverride(async (cmd, args) => {
+      if (cmd === "canonicalize_workspace_roots") return args?.paths ?? [];
+      if (cmd === "default_workspace_root") return "C:\\Users\\tester";
+      const a = args as unknown as InvokeArgs;
+      if (a.method === "coding.trace.subscribe") {
+        selected.push(a.params.sessionId); reads++;
+        return { events: [{ id: "live-" + reads, kind: "tool", timestamp: "2026-11-05T12:00:00Z", summary: "Live row " + reads }] };
+      }
+      return fake.invoke("ipc_call", args ?? {});
+    });
+    render(<CodingPage />);
+    await userEvent.type(screen.getByTestId("coding-input-textarea"), "Hello");
+    await userEvent.click(screen.getByTestId("coding-input-submit"));
+    await waitFor(() => expect(fake.calls.some(call => call.method === "coding.session.sendMessage")).toBe(true));
+    await userEvent.click(screen.getByTestId("coding-tab-activity"));
+    expect(await screen.findByText("Live row 1")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText("Live row 2")).toBeInTheDocument(), { timeout: 3500 });
+    expect(selected).toEqual(["sess-1", "sess-1"]);
+  });
+
+  it("discards a late trace reply from the previously selected session", async () => {
+    let resolveOld: ((reply: unknown) => void) | undefined;
+    setInvokeOverride(async (cmd, args) => {
+      if (cmd === "canonicalize_workspace_roots") return args?.paths ?? [];
+      if (cmd === "default_workspace_root") return "C:\\Users\\tester";
+      const a = args as unknown as InvokeArgs;
+      if (a.method === "coding.trace.subscribe") {
+        if (a.params.sessionId === "prev-1") return new Promise(resolve => { resolveOld = resolve; });
+        return { events: a.params.sessionId === "missing-1" ? [{ id: "new", kind: "tool", timestamp: "2026-11-05T12:00:00Z", summary: "Selected session row" }] : [] };
+      }
+      return fake.invoke("ipc_call", args ?? {});
+    });
+    render(<CodingPage />);
+    await userEvent.click(screen.getByTestId("coding-tab-activity"));
+    await userEvent.click(await screen.findByTestId("trace-session-prev-1"));
+    await waitFor(() => expect(resolveOld).toBeDefined());
+    await userEvent.click(screen.getByTestId("trace-session-missing-1"));
+    expect(await screen.findByText("Selected session row")).toBeInTheDocument();
+    await act(async () => { resolveOld!({ events: [{ id: "old", kind: "tool", timestamp: "2026-11-05T12:00:00Z", summary: "Retired session row" }] }); });
+    expect(screen.queryByText("Retired session row")).toBeNull();
+    expect(screen.getByText("Selected session row")).toBeInTheDocument();
+  });
+
+  it.each(["complete", "interrupted"] as const)("restores saved %s tool cards from the resumed turn", async status => {
+    setInvokeOverride(async (cmd, args) => {
+      if (cmd === "canonicalize_workspace_roots") return args?.paths ?? [];
+      if (cmd === "default_workspace_root") return "C:\\Users\\tester";
+      const a = args as unknown as InvokeArgs;
+      const value = await fake.invoke("ipc_call", args ?? {});
+      if (a.method === "coding.session.resume") {
+        const reply = value as { turns: Array<Record<string, unknown>> };
+        return { ...reply, turns: reply.turns.map(turn => ({ ...turn, toolHistory: { version: 1, messages: [], cards: [{ callId: "saved-call", name: "read_file", args: '{"path":"fixture.txt"}', result: status === "complete" ? "Saved actual result" : null, status }] } })) };
+      }
+      return value;
+    });
+    render(<CodingPage />);
+    await userEvent.click(await screen.findByTestId("tree-row-chat-prev-1"));
+    const card = await screen.findByTestId("tool-card-saved-call");
+    expect(card).toHaveTextContent("read_file"); expect(card).toHaveTextContent("fixture.txt");
+    if (status === "complete") expect(card).toHaveTextContent("Saved actual result");
+    else { expect(card).toHaveTextContent("Interrupted before a result was saved."); expect(card).not.toHaveTextContent("Saved actual result"); }
   });
 
   it("tab navigation switches between Chat, Memory, and Activity", async () => {
@@ -1116,5 +1213,197 @@ describe("CodingPage", () => {
     await waitFor(() => {
       expect(screen.queryByTestId("tree-row-chat-prev-1")).toBeNull();
     });
+  });
+
+  it.each(["approve", "reject", "stop"])("shows the bound approval and sends only the selected decision (%s)", async (action) => {
+    const approved = action === "approve";
+    let complete!: () => void;
+    const gate = new Promise<void>((resolve) => { complete = resolve; });
+    const request = {
+      requestId: "11111111-1111-4111-8111-111111111111", sessionId: "sess-1",
+      runId: "22222222-2222-4222-8222-222222222222", toolName: "write_file",
+      summary: "Write approved.txt?", detail: "One file in the current workspace.",
+      argumentsJson: '{"path":"approved.txt","content":"<script>fixture</script>"}',
+      argumentHash: "a".repeat(64), expiresAt: Date.now() + 60_000,
+    };
+    const decisions: Record<string, unknown>[] = [];
+    let decided = false;
+    setInvokeOverride(async (cmd, args) => {
+      if (cmd === "canonicalize_workspace_roots") return args?.paths ?? [];
+      if (cmd === "default_workspace_root") return "C:\\Users\\tester";
+      const input = args as unknown as InvokeArgs;
+      if (input.method === "coding.session.approvals") return { requests: decided ? [] : [request] };
+      if (input.method === "coding.session.approve") {
+        decisions.push(input.params);
+        decided = true;
+        complete();
+        return { accepted: true };
+      }
+      if (input.method === "coding.session.cancel" && action === "stop") complete();
+      if (input.method === "coding.session.sendMessage") await gate;
+      return fake.invoke(cmd, args);
+    });
+    try {
+      render(<CodingPage initialModelId="gemma4:e4b" />);
+      await screen.findByTestId("coding-model-select");
+      await userEvent.type(screen.getByTestId("coding-input-textarea"), "Write a fixture");
+      await userEvent.click(screen.getByTestId("coding-input-submit"));
+      const dialog = await screen.findByTestId("coding-tool-approval");
+      expect(dialog).toHaveTextContent("Write approved.txt?");
+      expect(dialog).toHaveTextContent("approved.txt");
+      expect(dialog.querySelector("script")).toBeNull();
+      expect(decisions).toEqual([]);
+      if (action === "stop") {
+        await userEvent.click(screen.getByRole("button", { name: "Stop run" }));
+        await waitFor(() => expect(fake.calls.some((call) => call.method === "coding.session.cancel")).toBe(true));
+        expect(decisions).toEqual([]);
+      } else {
+      await userEvent.click(screen.getByTestId(approved ? "coding-tool-approval-confirm" : "coding-tool-approval-cancel"));
+      await waitFor(() => expect(decisions).toEqual([{
+        sessionId: request.sessionId, requestId: request.requestId, runId: request.runId,
+        argumentHash: request.argumentHash, approved,
+      }]));
+      }
+      await waitFor(() => expect(screen.queryByTestId("coding-tool-approval")).toBeNull());
+    } finally {
+      complete();
+    }
+  });
+
+  it("stops the actual guarded runner from the second-write dialog and preserves one partial turn", async () => {
+    const root = mkdtempSync(join(tmpdir(), "nexus-coding-page-flow-"));
+    const storePath = join(root, "sessions.json");
+    let calls = 0;
+    const llm: LLMClient = {
+      checkHealth: async () => true, listModels: async () => [],
+      inspectContextWindow: async (model) => ({ model, loadedContextTokens: 8_192, maximumContextTokens: 32_768, configuredContextTokens: null }),
+      async *streamChat() {
+        calls += 1;
+        yield { message: { role: "assistant", content: `Visible step ${calls}. ` }, done: false };
+        yield { message: { role: "assistant", content: `<|tool_call>call:write_file{path:<|"|>${calls === 1 ? "first.txt" : "second.txt"}<|"|>content:<|"|>approved<|"|>}<tool_call|>` }, done: true, prompt_eval_count: 1_000 };
+      },
+    };
+    const manager = new CodingSessionManager({ store: new JsonFileSessionStore(storePath), agentRunner: createHeadlessAgentRunner({ llm, workspace: root }) });
+    window.localStorage.setItem(PERSISTENCE_KEYS.codingWorkspacePath, root);
+    setInvokeOverride(async (cmd, args) => {
+      if (cmd === "canonicalize_workspace_roots") return args?.paths ?? [];
+      if (cmd === "default_workspace_root") return root;
+      const request = args as unknown as InvokeArgs;
+      const sessionId = String(request.params.sessionId);
+      switch (request.method) {
+        case "coding.session.start": return manager.start(CodingSessionStartRequest.parse(request.params));
+        case "coding.session.sendMessage": return { sessionId, events: await manager.sendMessage(sessionId, String(request.params.message), {}, {
+          onEvent: (frame) => (args?.onEvent as { onmessage: (frame: unknown) => void }).onmessage(frame),
+        }) };
+        case "coding.session.approvals": return { requests: await manager.pendingApprovals(sessionId) };
+        case "coding.session.approve": return manager.resolveApproval(CodingApprovalDecisionRequest.parse(request.params));
+        case "coding.session.cancel": return manager.cancel(sessionId);
+        default: return fake.invoke(cmd, args);
+      }
+    });
+    const view = render(<CodingPage initialModelId="gemma4:e4b" />);
+    try {
+      await screen.findByTestId("coding-model-select");
+      await userEvent.type(screen.getByTestId("coding-input-textarea"), "Write two fixture files");
+      await userEvent.click(screen.getByTestId("coding-input-submit"));
+      const first = await screen.findByTestId("coding-tool-approval");
+      expect(first).toHaveTextContent("first.txt");
+      expect(screen.getByTestId("coding-chat")).toHaveTextContent("Visible step 1.");
+      await userEvent.click(screen.getByTestId("coding-tool-approval-confirm"));
+      await waitFor(() => expect(screen.getByTestId("coding-tool-approval")).toHaveTextContent("second.txt"));
+      expect(readFileSync(join(root, "first.txt"), "utf8")).toBe("approved");
+      await userEvent.click(screen.getByRole("button", { name: "Stop run" }));
+      await waitFor(() => expect(screen.queryByTestId("coding-tool-approval")).toBeNull());
+      expect(existsSync(join(root, "second.txt"))).toBe(false);
+      expect(calls).toBe(2);
+      expect(screen.getByTestId("coding-chat")).toHaveTextContent("Visible step 1.");
+      expect(screen.getByTestId("coding-composer-beam")).not.toHaveAttribute("data-beam-mode", "traveling");
+      const sessionId = manager.list().sessions[0]!.sessionId;
+      const restored = new CodingSessionManager({ store: new JsonFileSessionStore(storePath) }).resume(sessionId);
+      expect(restored.turns).toHaveLength(1);
+      expect(restored.turns[0]).toMatchObject({ status: "interrupted", finishReason: "aborted", assistantText: expect.stringContaining("Visible step 1.") });
+    } finally {
+      manager.disconnectApprovals(); view.unmount(); rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it.each(["stop", "switch", "unmount", "done"] as const)("renders incremental text and tool events before terminal, then drops late events after %s", async (ending) => {
+    let channel!: { onmessage: (frame: unknown) => void };
+    let complete!: (reply: unknown) => void;
+    const gate = new Promise((resolve) => { complete = resolve; });
+    const cancels: unknown[] = [];
+    setInvokeOverride(async (cmd, args) => {
+      if (cmd === "canonicalize_workspace_roots") return args?.paths ?? [];
+      if (cmd === "default_workspace_root") return "C:\\Users\\tester";
+      const input = args as unknown as InvokeArgs;
+      if (input.method === "coding.session.cancel") cancels.push(input.params);
+      if (input.method === "coding.session.sendMessage") {
+        channel = args?.onEvent as typeof channel;
+        return gate;
+      }
+      return fake.invoke(cmd, args);
+    });
+    const view = render(<CodingPage initialModelId="gemma4:e4b" />);
+    await screen.findByTestId("coding-model-select");
+    await userEvent.type(screen.getByTestId("coding-input-textarea"), "Stream a coding turn");
+    await userEvent.click(screen.getByTestId("coding-input-submit"));
+    await waitFor(() => expect(channel).toBeTruthy());
+    const events = [
+      { kind: "token", text: "First visible delta. " },
+      { kind: "token", text: "Second visible delta." },
+      { kind: "toolCallHeader", callId: "run:1", name: "read_file" },
+      { kind: "toolCallArgDelta", callId: "run:1", delta: JSON.stringify({ path: "fixture.txt" }) },
+      { kind: "toolCallComplete", callId: "run:1", result: "tool result before terminal" },
+    ];
+    for (const [sequence, event] of events.entries()) {
+      await act(async () => channel.onmessage({ version: 1, sessionId: "sess-1", runId: "run", turnId: "turn", sequence, event }));
+    }
+    expect(screen.getByTestId("coding-chat")).toHaveTextContent("First visible delta. Second visible delta.");
+    expect(screen.getByTestId("coding-chat")).toHaveTextContent("read_file");
+    expect(screen.getByTestId("coding-chat")).toHaveTextContent("tool result before terminal");
+    expect(screen.getByTestId("coding-composer-beam")).toHaveAttribute("data-beam-mode", "traveling");
+    if (ending === "stop") await userEvent.click(screen.getByTestId("coding-cancel"));
+    if (ending === "switch") await userEvent.click(screen.getByTestId("coding-new-session"));
+    if (ending === "unmount") view.unmount();
+    if (ending === "done") {
+      await act(async () => channel.onmessage({ version: 1, sessionId: "sess-1", runId: "run", turnId: "turn", sequence: 5, event: { kind: "done", finishReason: "stop" } }));
+      expect(screen.getByTestId("coding-composer-beam")).not.toHaveAttribute("data-beam-mode", "traveling");
+    } else await waitFor(() => expect(cancels).toContainEqual({ sessionId: "sess-1" }));
+    await act(async () => {
+      channel.onmessage({ version: 1, sessionId: "sess-1", runId: "run", turnId: "turn", sequence: 5, event: { kind: "token", text: "LATE WRONG TURN" } });
+      complete({ sessionId: "sess-1", events: [...events, ...(ending === "done" ? [] : [{ kind: "token", text: "LATE WRONG TURN" }]), { kind: "done", finishReason: "stop" }] });
+      await gate;
+    });
+    expect(view.container).not.toHaveTextContent("LATE WRONG TURN");
+    if (ending === "stop") expect(screen.getByTestId("coding-chat")).toHaveTextContent("First visible delta.");
+  });
+
+  it("requests a supported larger window and displays the shared allocation estimate", async () => {
+    const hashes = { policySha256: "a".repeat(64), skillSha256: "b".repeat(64), memorySha256: "c".repeat(64), historySha256: "d".repeat(64), toolContractsSha256: "e".repeat(64) };
+    const budget = { version: 1, contextWindowTokens: 8_192, contextSource: "configured", estimatedInputTokens: 1_200, reservedOutputTokens: 1_024, framingReserveTokens: 80, totalReservedTokens: 2_304, serializedRequestBytes: 4_800, serializedMessagesBytes: 3_000, serializedNativeToolsBytes: 1_400, requestSha256: "f".repeat(64), inputIdentities: hashes, accuracy: "estimated", fits: true,
+      categoryTokens: { policy: 400, skill: 100, memory: 50, history: 200, tools: 350, task: 100 } };
+    setInvokeOverride(async (cmd, args) => {
+      if (cmd === "canonicalize_workspace_roots") return args?.paths ?? [];
+      if (cmd === "default_workspace_root") return "C:\\Users\\tester";
+      const input = args as unknown as InvokeArgs;
+      const reply = await fake.invoke(cmd, args) as { events?: unknown[] };
+      return input.method === "coding.session.sendMessage" ? { ...reply, events: [{ kind: "requestBudget", budget }, ...reply.events ?? []] } : reply;
+    });
+    render(<CodingPage initialModelId="gemma4:e4b" />);
+    await screen.findByTestId("coding-model-select");
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: "Context window" }), "8192");
+    await userEvent.type(screen.getByTestId("coding-input-textarea"), "Fitting larger-window task");
+    await userEvent.click(screen.getByTestId("coding-input-submit"));
+    const report = await screen.findByTestId("coding-request-budget");
+    expect(report).toHaveTextContent("Estimated request");
+    expect(report).toHaveTextContent((1_280).toLocaleString());
+    expect(report).toHaveTextContent((8_192).toLocaleString());
+    expect(fake.calls.find((call) => call.method === "coding.session.sendMessage")?.params).toMatchObject({ contextWindowTokens: 8_192 });
+    // v2.17.0 T063 (DF-98): the meter measures that complete request and names what fills it.
+    const bar = await screen.findByTestId("context-usage-bar");
+    expect(bar).toHaveAttribute("aria-valuenow", String(Math.floor((2_304 / 8_192) * 100)));
+    expect(screen.getByTestId("context-usage-bar-breakdown")).toHaveTextContent(
+      "Estimated: System policy 400; Selected skill 100; Memory 50; History 200; Tool schemas 350; Task and turns 100; Reply reserve 1,024; Framing 80",
+    );
   });
 });

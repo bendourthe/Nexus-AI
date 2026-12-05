@@ -109,10 +109,12 @@ export async function listResidentOllamaModels(
 export async function evictOllamaModels(
   baseUrl: string,
   fetchImpl: typeof fetch = fetch,
+  canEvict: (name: string) => boolean = () => true,
 ): Promise<string[]> {
   const resident = await listResidentOllamaModels(baseUrl, fetchImpl);
   const evicted: string[] = [];
   for (const model of resident) {
+    if (!canEvict(model.name)) continue;
     try {
       const res = await fetchImpl(`${baseUrl}/api/generate`, {
         method: "POST",
@@ -161,8 +163,9 @@ export async function evictOllamaIfTight(input: {
   readonly modelVramGB: number;
   readonly baseUrl: string;
   readonly fetchImpl?: typeof fetch;
+  readonly canEvict?: (name: string) => boolean;
 }): Promise<string[]> {
   if (input.freeVramGB === null) return [];
   if (input.freeVramGB >= input.modelVramGB * KEEP_ON_GPU_MULTIPLIER) return [];
-  return evictOllamaModels(input.baseUrl, input.fetchImpl ?? fetch);
+  return evictOllamaModels(input.baseUrl, input.fetchImpl ?? fetch, input.canEvict);
 }

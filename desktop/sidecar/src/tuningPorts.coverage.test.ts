@@ -1,4 +1,8 @@
 import { EventEmitter } from "node:events";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { controlGguf } from "../../../tests/fixtures/tuningTrainer";
 import { describe, expect, it } from "vitest";
 
 import { getSharedAudioRuntime, resetSharedAudioRuntime } from "./audio/sharedRuntime";
@@ -11,14 +15,19 @@ describe("createGoldenEvalPort", () => {
     const port = createGoldenEvalPort({
       tasksDir: "/tasks",
       loadTasks: () => [{ id: "t1" } as never],
-      runTask: async () => ({ passed: true }),
+      driverFor: () => ({ async run() { return {}; } }),
+      runTask: async (_task, options) => {
+        expect(options.mode).toBe("live");
+        expect(options.driver).toBeDefined();
+        return { passed: true };
+      },
     });
     expect(await port.score("model-a")).toBe(1);
   });
 
-  it("returns 0 when no tasks load", async () => {
+  it("refuses when no tasks load", async () => {
     const port = createGoldenEvalPort({ tasksDir: "" });
-    expect(await port.score("model-a")).toBe(0);
+    await expect(port.score("model-a")).rejects.toThrow("tuning-golden-tasks-missing");
   });
 });
 
@@ -30,7 +39,9 @@ describe("createOllamaCreatePort", () => {
       return child;
     }) as unknown as typeof import("node:child_process").spawn;
     const port = createOllamaCreatePort(spawnFn);
-    await expect(port.importGguf("/tmp/m.gguf", "my-model")).resolves.toBeUndefined();
+    const file = join(mkdtempSync(join(tmpdir(), "tuning-import-control-")), "control.gguf");
+    writeFileSync(file, controlGguf());
+    await expect(port.importGguf(file, "my-model")).resolves.toBeUndefined();
   });
 });
 

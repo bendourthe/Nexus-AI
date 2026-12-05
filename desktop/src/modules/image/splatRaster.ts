@@ -7,6 +7,18 @@ import { MAX_GAUSSIANS, GaussianSplatError, decodeViewRequest, type GaussianClou
 import { METAL_INSTANCE_CAP } from "../../components/metalRegistry";
 import { splatViewProjection, type SplatCamera } from "./splatCamera";
 
+/**
+ * `.splat` and 3DGS PLY data is y-down (TripoSplat exports in that convention
+ * for SparkJS and SuperSplat), while the orbit camera is y-up. Both draw paths
+ * go through a 180-degree turn about X (negated Y and Z columns), a rotation,
+ * not a mirror; without it every real splat rendered upside down (v2.17.0 T074).
+ */
+export function splatDrawMatrix(camera: SplatCamera, aspect: number): Float32Array {
+  const matrix = splatViewProjection(camera, aspect);
+  for (let i = 4; i < 12; i += 1) matrix[i] = -(matrix[i] ?? 0);
+  return matrix;
+}
+
 /** Same numeric budget as the metal rings. Each splat canvas still owns its own context. */
 export const SPLAT_CONTEXT_CAP = METAL_INSTANCE_CAP;
 
@@ -167,13 +179,17 @@ export function drawSplatFrame(
   gl.viewport(0, 0, width, height);
   gl.enable(gl.DEPTH_TEST);
   gl.enable(gl.BLEND);
-  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  // Blend color by source alpha but accumulate destination alpha toward 1.
+  // Plain SRC_ALPHA/ONE_MINUS_SRC_ALPHA also blended alpha, leaving splat
+  // pixels near 0.5 alpha, so the page and the exported PNG showed the
+  // splat washed out toward white (v2.17.0 T074 capture).
+  gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   gl.clearColor(0.04, 0.05, 0.08, 1);
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   if (cloud.count <= 0) return;
   gl.useProgram(splat.program);
   if (splat.mvp) {
-    gl.uniformMatrix4fv(splat.mvp, false, splatViewProjection(camera, width / Math.max(height, 1)));
+    gl.uniformMatrix4fv(splat.mvp, false, splatDrawMatrix(camera, width / Math.max(height, 1)));
   }
   gl.bindBuffer(gl.ARRAY_BUFFER, splat.positionBuffer);
   gl.bufferData(gl.ARRAY_BUFFER, cloud.positions, gl.DYNAMIC_DRAW);
@@ -200,7 +216,7 @@ export function drawSplatStill(
   ctx.clearRect(0, 0, width, height);
   ctx.fillStyle = "#0a0d14";
   ctx.fillRect(0, 0, width, height);
-  const mvp = splatViewProjection(camera, width / Math.max(height, 1));
+  const mvp = splatDrawMatrix(camera, width / Math.max(height, 1));
   for (let i = 0; i < cloud.count; i++) {
     const x = cloud.positions[i * 3] ?? 0;
     const y = cloud.positions[i * 3 + 1] ?? 0;

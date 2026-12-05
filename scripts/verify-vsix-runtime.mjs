@@ -9,19 +9,24 @@ import {
   rm,
   stat,
 } from "node:fs/promises";
+import { writeFile as writeFileText } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
+import { spawn } from "node:child_process";
 import {
   downloadAndUnzipVSCode,
+  resolveCliPathFromVSCodeExecutablePath,
   runTests,
   runVSCodeCommand,
 } from "@vscode/test-electron";
 
-const VS_CODE_VERSION = "1.134.0";
-const ELECTRON_VERSION = "42.8.1";
-const NODE_MODULE_VERSION = "146";
+// The pinned host matches scripts/build-vsix.ps1 ($SupportedElectronVersion).
+// VS Code 1.139 through 1.148 run Electron 43 (native ABI 148); see WN-8.
+const VS_CODE_VERSION = "1.148.0";
+const ELECTRON_VERSION = "43.8.10";
+const NODE_MODULE_VERSION = "148";
 const DOWNLOAD_PLATFORM = "win32-x64-archive";
 const VSIX_TARGET = "win32-x64";
 const EXTENSION_ID = "nexus-coding.nexus-coding";
@@ -47,9 +52,32 @@ function fail(message) {
 
 function parseArgs(argv) {
   let vsixPath;
+  let desktopHome;
+  let expectMode;
+  let vscodeExecutable;
 
   for (let index = 0; index < argv.length; index += 1) {
     const argument = argv[index];
+    // v2.17.0 WN-8: run against an installed VS Code (its Code.exe) instead of
+    // downloading the pinned build. The suite still asserts the pinned
+    // VS Code, Electron and ABI versions, so a different host fails.
+    if (argument === "--vscode-executable") {
+      const value = argv[index + 1];
+      if (!value || value.startsWith("--")) fail(`${argument} requires a value.`);
+      vscodeExecutable = path.resolve(value);
+      index += 1;
+      continue;
+    }
+    // v2.17.0 T066: run the extension against a running desktop sidecar whose
+    // home is <dir> (desktop proxy on), or require a mode.
+    if (argument === "--desktop-home" || argument === "--expect-mode") {
+      const value = argv[index + 1];
+      if (!value || value.startsWith("--")) fail(`${argument} requires a value.`);
+      if (argument === "--desktop-home") desktopHome = value;
+      else expectMode = value;
+      index += 1;
+      continue;
+    }
     if (argument === "--vsix") {
       const value = argv[index + 1];
       if (!value || value.startsWith("--")) {
@@ -68,7 +96,26 @@ function parseArgs(argv) {
     fail(`Unknown argument: ${argument}`);
   }
 
-  return { vsixPath };
+  return { vsixPath, desktopHome, expectMode, vscodeExecutable };
+}
+
+function runInstalledCli(vscodeExecutablePath, args) {
+  const cli = resolveCliPathFromVSCodeExecutablePath(vscodeExecutablePath, DOWNLOAD_PLATFORM);
+  return new Promise((resolve, reject) => {
+    // The CLI is a .cmd script on Windows, so it needs a quoted shell launch
+    // (the same CVE-2024-27980 handling @vscode/test-electron uses).
+    const child = spawn(`"${cli}"`, args.map((arg) => `"${arg}"`), {
+      stdio: "pipe",
+      shell: process.platform === "win32",
+      windowsHide: true,
+    });
+    let stderr = "";
+    child.stderr?.setEncoding("utf-8").on("data", (data) => (stderr += data));
+    child.on("error", reject);
+    child.on("exit", (code) =>
+      code === 0 ? resolve() : reject(new Error(`[vsix-runtime] ${cli} exited ${code}: ${stderr.trim()}`)),
+    );
+  });
 }
 
 async function readJson(filePath) {
@@ -207,7 +254,8 @@ async function main() {
 
   const rootManifest = await readJson(path.join(REPO_ROOT, "package.json"));
   const expectedFilename = `nexus-coding-${rootManifest.version}-${VSIX_TARGET}.vsix`;
-  const { vsixPath: requestedVsixPath } = parseArgs(process.argv.slice(2));
+  const { vsixPath: requestedVsixPath, desktopHome, expectMode, vscodeExecutable } = parseArgs(process.argv.slice(2));
+  if (vscodeExecutable) await access(vscodeExecutable);
   const vsixPath = path.resolve(REPO_ROOT, requestedVsixPath ?? expectedFilename);
   if (path.basename(vsixPath) !== expectedFilename) {
     fail(`Expected target-qualified artifact name ${expectedFilename}.`);
@@ -227,24 +275,34 @@ async function main() {
     mkdir(userDataDir, { recursive: true }),
     mkdir(extensionsDir, { recursive: true }),
     mkdir(workspaceDir, { recursive: true }),
-    mkdir(DOWNLOAD_CACHE_PATH, { recursive: true }),
+    ...(vscodeExecutable ? [] : [mkdir(DOWNLOAD_CACHE_PATH, { recursive: true })]),
   ]);
+  if (desktopHome) {
+    // The isolated editor opts into the desktop proxy; nothing else changes.
+    await mkdir(path.join(userDataDir, "User"), { recursive: true });
+    await writeFileText(
+      path.join(userDataDir, "User", "settings.json"),
+      `${JSON.stringify({ "nexus.coding.desktopProxy": true }, null, 2)}\n`,
+    );
+  }
 
   try {
-    await runVSCodeCommand(
-      [
-        `--user-data-dir=${userDataDir}`,
-        `--extensions-dir=${extensionsDir}`,
-        "--install-extension",
-        vsixPath,
-        "--force",
-      ],
-      {
+    const installArgs = [
+      `--user-data-dir=${userDataDir}`,
+      `--extensions-dir=${extensionsDir}`,
+      "--install-extension",
+      vsixPath,
+      "--force",
+    ];
+    if (vscodeExecutable) {
+      await runInstalledCli(vscodeExecutable, installArgs);
+    } else {
+      await runVSCodeCommand(installArgs, {
         version: VS_CODE_VERSION,
         platform: DOWNLOAD_PLATFORM,
         cachePath: DOWNLOAD_CACHE_PATH,
-      },
-    );
+      });
+    }
 
     const installed = await findInstalledExtension(
       extensionsDir,
@@ -256,11 +314,13 @@ async function main() {
         `Installed manifest engines.vscode is ${installed.manifest.engines?.vscode}; expected ${rootManifest.engines.vscode}.`,
       );
     }
-    const vscodeExecutablePath = await downloadAndUnzipVSCode({
-      version: VS_CODE_VERSION,
-      platform: DOWNLOAD_PLATFORM,
-      cachePath: DOWNLOAD_CACHE_PATH,
-    });
+    const vscodeExecutablePath =
+      vscodeExecutable ??
+      (await downloadAndUnzipVSCode({
+        version: VS_CODE_VERSION,
+        platform: DOWNLOAD_PLATFORM,
+        cachePath: DOWNLOAD_CACHE_PATH,
+      }));
     const installedExtensionPath = await realpath(installed.extensionPath);
 
     await runTests({
@@ -274,6 +334,8 @@ async function main() {
         NEXUS_VSIX_SMOKE_ELECTRON_VERSION: ELECTRON_VERSION,
         NEXUS_VSIX_SMOKE_NODE_MODULE_VERSION: NODE_MODULE_VERSION,
         NEXUS_VSIX_SMOKE_EXTENSION_VERSION: rootManifest.version,
+        ...(expectMode ? { NEXUS_VSIX_SMOKE_EXPECT_MODE: expectMode } : {}),
+        ...(desktopHome ? { USERPROFILE: desktopHome, HOME: desktopHome } : {}),
       },
       launchArgs: [
         workspaceDir,
@@ -298,6 +360,10 @@ async function main() {
       `[vsix-runtime] PASS ${EXTENSION_ID}@${rootManifest.version} on VS Code ${result.vscodeVersion} / Electron ${result.electronVersion} / ABI ${result.nodeModuleVersion}.`,
     );
     console.log(`[vsix-runtime] VSIX SHA-256 ${await sha256(vsixPath)}.`);
+    console.log(`[vsix-runtime] MODE ${result.mode ?? "unknown"} via ${result.probedPath ?? "unknown"}`);
+    if (result.identity) {
+      console.log(`[vsix-runtime] IDENTITY ${JSON.stringify(result.identity)}`);
+    }
   } finally {
     await rm(isolatedRoot, { recursive: true, force: true });
   }

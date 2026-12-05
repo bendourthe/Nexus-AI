@@ -8,11 +8,9 @@ For the ADR-level architecture see [../ARCHITECTURE.md](../ARCHITECTURE.md) and 
 
 | Module | Files | LOC | Entry point | Top exports |
 |--------|------:|----:|-------------|-------------|
-| `activation` | 5 | 981 | [src/activation/extensionOnly.ts](../src/activation/extensionOnly.ts) | `activateExtensionOnly`, `activateProxy`, `COMPAT_COMMAND_MAP` |
-| `desktop` | 2 | 299 | [src/desktop/ipcClient.ts](../src/desktop/ipcClient.ts) | `createInProcessIpcClient`, `DaemonDiscoveryOptions`, `DaemonDiscoveryResult` |
-| `panels` | 32 | 10336 | [src/panels/webview/index.ts](../src/panels/webview/index.ts) | `ACTION_TAG_FN_SOURCE`, `ActionClassificationMessage`, `actionLabelFor` |
-| `storage` | 37 | 9132 | [src/storage/eviction/index.ts](../src/storage/eviction/index.ts) | `ARCEvictor`, `ArchiveResult`, `BrokenPathIssue` |
-| `tools` | 32 | 8695 | [src/tools/AgentLoop.ts](../src/tools/AgentLoop.ts) | `_checkCacheSizeForTests`, `AgentLoop`, `AgentLoopOptions` |
+| `activation` | 10 | 1640 | [src/activation/extensionOnly.ts](../src/activation/extensionOnly.ts) | `activateExtensionOnly`, `activateProxy`, `ActivationSyncOutcome` |
+| `desktop` | 3 | 517 | [src/desktop/controlSurfaceClient.ts](../src/desktop/controlSurfaceClient.ts) | `ControlSurfaceDiscoveryOptions`, `ControlSurfaceEndpoint`, `ControlSurfaceIpcClient` |
+| `panels` | 35 | 11399 | [src/panels/webview/index.ts](../src/panels/webview/index.ts) | `ACTION_TAG_FN_SOURCE`, `ActionClassificationMessage`, `actionLabelFor` |
 
 ## Module purposes
 
@@ -27,14 +25,6 @@ Desktop-shell discovery and proxy bridge: daemonDiscovery decides between proxy 
 ### `panels`
 
 VS Code webview panels and message protocol. Communication with the runtime goes through panels/messages.ts; direct storage imports are forbidden.
-
-### `storage`
-
-Four-layer memory (Working, Episodic, Semantic, Graph) plus ChatHistoryStore, ToolOutputCache, and the consolidator. UnifiedMemoryRetriever is the public retrieval API (ADR-0002).
-
-### `tools`
-
-Tool registry, agent loop, output redirector, and the handlers under tools/handlers/. Routes every call through ConfirmationGate and PermissionTiers.
 
 ---
 

@@ -93,24 +93,35 @@ def _strip_data_url(payload: str) -> bytes:
     return base64.b64decode(raw)
 
 
+STT_PACKAGE_MISSING = "faster-whisper is not installed in the audio runtime venv"
+TTS_PACKAGE_MISSING = "kokoro is not installed in the audio runtime venv"
+
+
+def _engine_state(weights: Path, package: str, no_weights: str, no_package: str) -> dict[str, Any]:
+    """Available only when the weights AND the engine package are present.
+
+    v2.17.0 T092 (WN-10): a host without the provisioned environment runs this
+    runtime under a bare interpreter; reporting "installed" from the weights
+    alone promised speech that the first request then failed. `find_spec`
+    locates the package without importing it, so health stays fast.
+    """
+    import importlib.util
+
+    if not weights.is_dir():
+        return {"available": False, "reason": no_weights}
+    if importlib.util.find_spec(package) is None:
+        return {"available": False, "reason": no_package}
+    return {"available": True, "reason": "installed"}
+
+
 def health() -> dict[str, Any]:
     stub = os.environ.get("NEXUS_AUDIO_STUB") == "1"
-    stt_dir = weights_dir(version.STT_MODEL_ID)
-    tts_dir = weights_dir(version.TTS_MODEL_ID)
-    stt_ok = stub or stt_dir.is_dir()
-    tts_ok = stub or tts_dir.is_dir()
-    return {
-        "ok": True,
-        "stt": {
-            "available": stt_ok,
-            "reason": "stub" if stub else ("installed" if stt_ok else STT_UNAVAILABLE),
-        },
-        "tts": {
-            "available": tts_ok,
-            "reason": "stub" if stub else ("installed" if tts_ok else TTS_UNAVAILABLE),
-        },
-        "platform": f"{os.name}",
-    }
+    if stub:
+        stt = tts = {"available": True, "reason": "stub"}
+    else:
+        stt = _engine_state(weights_dir(version.STT_MODEL_ID), "faster_whisper", STT_UNAVAILABLE, STT_PACKAGE_MISSING)
+        tts = _engine_state(weights_dir(version.TTS_MODEL_ID), "kokoro", TTS_UNAVAILABLE, TTS_PACKAGE_MISSING)
+    return {"ok": True, "stt": stt, "tts": tts, "platform": f"{os.name}"}
 
 
 _WHISPER_LOCK = threading.Lock()
@@ -134,7 +145,7 @@ def _whisper_model() -> Any:
         try:
             from faster_whisper import WhisperModel  # type: ignore[import-untyped]
         except ImportError as exc:
-            raise RuntimeError("faster-whisper is not installed in the audio runtime venv") from exc
+            raise RuntimeError(STT_PACKAGE_MISSING) from exc
         _WHISPER = WhisperModel(str(model_dir), local_files_only=True)
         return _WHISPER
 
@@ -190,7 +201,7 @@ def _kokoro_pipeline() -> Any:
         try:
             from kokoro import KModel, KPipeline  # type: ignore[import-untyped]
         except ImportError as exc:
-            raise RuntimeError("kokoro is not installed in the audio runtime venv") from exc
+            raise RuntimeError(TTS_PACKAGE_MISSING) from exc
         model = KModel(
             repo_id=KOKORO_REPO_ID,
             config=str(model_dir / "config.json"),
@@ -215,12 +226,15 @@ def iter_speak_segments(
     params: dict[str, Any] | None,
     cancelled: Callable[[], bool] = lambda: False,
     clock: Callable[[], float] = time.monotonic,
+    on_ready: Callable[[], None] = lambda: None,
 ) -> Iterator[str]:
     """Yield one base64 WAV per Kokoro segment, enforcing every frozen bound.
 
     `cancelled` is checked before each segment is produced and before it is
     yielded, so a cancel takes effect between segments. Raises SpeakLimitError
     when a segment, the job, or a segment's synthesis time exceeds its bound.
+    `on_ready` runs once the engine is loaded, when the per-segment clock
+    starts (v2.17.0 T092: the client arms its idle bound from that point).
     """
     text = _speak_text(params)
     if os.environ.get("NEXUS_AUDIO_STUB") == "1":
@@ -234,6 +248,7 @@ def iter_speak_segments(
         stub = False
     total = 0
     count = 0
+    on_ready()
     started = clock()
     while not cancelled():
         try:

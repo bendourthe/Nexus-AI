@@ -16,6 +16,7 @@ describe("ci profiles", () => {
     const fast = profileCommands("fast").map(([cmd, args]) => [cmd, ...args].join(" "));
     const full = profileCommands("full").map(([cmd, args]) => [cmd, ...args].join(" "));
     expect(fast.some((line) => line.includes("npm test"))).toBe(false);
+    expect(fast).toContain("node scripts/generate-handbooks.mjs --check");
     expect(full.some((line) => line.startsWith("npm test"))).toBe(true);
     expect(profileCommands("release").map(([cmd]) => cmd)).toContain("node");
     expect(profileCommands("platform", "win32")[0][0]).toBe("pwsh");

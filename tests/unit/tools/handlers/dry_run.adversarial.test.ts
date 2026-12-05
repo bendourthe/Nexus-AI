@@ -12,8 +12,8 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { RunTerminalTool } from "../../../../src/tools/handlers/terminal.js";
-import { DeleteFileTool } from "../../../../src/tools/handlers/filesystem.js";
+import { RunTerminalTool } from "../../../../modules/coding/tools/handlers/terminal.js";
+import { DeleteFileTool } from "../../../../modules/coding/tools/handlers/filesystem.js";
 import { mockFs } from "../../../setup.js";
 
 vi.mock("child_process", () => ({

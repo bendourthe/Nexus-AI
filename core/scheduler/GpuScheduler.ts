@@ -20,7 +20,7 @@
  * `InsufficientVramError`.
  *
  * Telemetry: every state transition publishes a `job.queued`,
- * `job.started`, `job.completed`, or `job.failed` event on the injected
+ * `job.started`, `job.completed`, `job.failed`, or `job.cancelled` event on the injected
  * `TelemetryBus`. The `source` is always `gpu-scheduler` and the payload
  * carries the originating module + job metadata.
  *
@@ -706,15 +706,11 @@ export class GpuScheduler {
       | "job.cancelled",
     payload: Record<string, unknown>,
   ): void {
-    // The TelemetryBus typings declare a closed `TelemetryEventKind` union.
-    // `job.cancelled` is published with the closest available kind
-    // (`job.failed`) re-tagged via payload.reason. The bus is lenient about
-    // payload shape; this keeps the public scheduler API faithful to the
-    // Phase 8.1 spec while staying within the v1.0.0 Phase 2.6 enum.
-    const busKind: "job.queued" | "job.started" | "job.completed" | "job.failed" =
-      kind === "job.cancelled" ? "job.failed" : kind;
+    // v2.17.0 T076 (WN-22): `job.cancelled` is its own bus kind now, instead
+    // of the `job.failed` overload. `payload.schedulerEvent` still carries the
+    // scheduler's event name for subscribers that read the payload.
     this._telemetry.publish({
-      kind: busKind,
+      kind,
       source: "gpu-scheduler",
       payload: { ...payload, schedulerEvent: kind },
     });

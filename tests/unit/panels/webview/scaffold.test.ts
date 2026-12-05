@@ -5,6 +5,11 @@ import {
 } from "../../../../src/panels/webview/scaffold.js";
 
 describe("formatModelName", () => {
+  // v2.17.0 T138: the extension now stores catalog ids; the label read "Gemma- 4- 1 2b-it-gguf".
+  it("labels a catalog id by the runtime tag it folds to", () => {
+    expect(formatModelName("gemma-4-12b-it-gguf")).toBe("Gemma 4 12B");
+  });
+
   it("splits trailing digits into a separate token", () => {
     expect(formatModelName("gemma4")).toBe("Gemma 4");
   });

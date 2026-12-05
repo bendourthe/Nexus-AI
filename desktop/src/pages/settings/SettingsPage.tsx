@@ -11,6 +11,8 @@ import {
   type DesktopPayloadIdentity,
 } from "../../../../core/storage/desktopPayload";
 import { DataSettings } from "./DataSettings";
+import { HardwareSettings } from "./HardwareSettings";
+import type { HardwareSettingsClient } from "./hardwareSettingsClient";
 import { VideoSettings } from "./VideoSettings";
 import type { VideoSettingsClient } from "./videoSettingsTypes";
 import { createMockVideoSettingsClient } from "./mockVideoSettingsClient";
@@ -45,6 +47,7 @@ type SettingsTab =
   | "preferences"
   | "personas"
   | "models"
+  | "hardware"
   | "skills"
   | "optimizer"
   | "credentials"
@@ -55,31 +58,64 @@ type SettingsTab =
   | "data"
   | "video";
 
-const SETTINGS_TABS: readonly SettingsTab[] = [
-  "preferences",
-  "personas",
-  "models",
-  "skills",
-  "optimizer",
-  "credentials",
-  "serving",
-  "tuning",
-  "mcp",
-  "security",
-  "data",
-  "video",
+/** Everything a tab body may need; built once per render of the page. */
+interface SettingsTabContext {
+  readonly models: ModelsClient;
+  readonly modelsClient: ModelsClient | undefined;
+  readonly hardwareClient: HardwareSettingsClient | undefined;
+  readonly skills: SkillsSettingsClient;
+  readonly skillOptimizer: SkillOptimizerClient;
+  readonly credentials: CredentialsClient;
+  readonly serving: ServingClient;
+  readonly fineTuning: FineTuningClient;
+  readonly mcp: McpRegistryClient;
+  readonly video: VideoSettingsClient;
+  readonly securityClient: SecuritySettingsClient | undefined;
+  readonly auditClient: AuditLogClient | undefined;
+  readonly archivedChatsClient: ArchivedChatsClient | undefined;
+  readonly hostVramGB: number | null;
+  readonly hostGpuVendor: string | null;
+}
+
+interface SettingsTabEntry {
+  readonly id: SettingsTab;
+  readonly label: string;
+  /** Rendered only while the tab is active; inactive tabs are never mounted. */
+  readonly render: (context: SettingsTabContext) => JSX.Element;
+}
+
+/**
+ * v2.17.0 T085 (DF-90): the one declarative tab registry. The strip order, the
+ * addressable ids (`/settings?tab=<id>`) and the bodies all come from here.
+ */
+export const SETTINGS_TAB_REGISTRY: readonly SettingsTabEntry[] = [
+  { id: "preferences", label: "Preferences", render: () => <PreferencesSettings /> },
+  { id: "personas", label: "Personas", render: () => <PersonasSettings /> },
+  { id: "models", label: "Models", render: (c) => <ModelsSettings client={c.models} hostVramGB={c.hostVramGB} gpuVendor={c.hostGpuVendor} /> },
+  { id: "hardware", label: "Hardware", render: (c) => <HardwareSettings client={c.hardwareClient} modelsClient={c.modelsClient} hostVramGB={c.hostVramGB} /> },
+  { id: "skills", label: "Skills", render: (c) => <SkillsSettings client={c.skills} /> },
+  { id: "optimizer", label: "Skill Optimizer", render: (c) => <SkillOptimizerSettings client={c.skillOptimizer} /> },
+  { id: "credentials", label: "Credentials", render: (c) => <CredentialsSettings client={c.credentials} /> },
+  { id: "serving", label: "Local API server", render: (c) => <ServingSettings client={c.serving} /> },
+  { id: "tuning", label: "Training", render: (c) => <FineTuningSettings client={c.fineTuning} hostVramGB={c.hostVramGB} gpuVendor={c.hostGpuVendor} /> },
+  { id: "video", label: "Video", render: (c) => <VideoSettings client={c.video} /> },
+  { id: "mcp", label: "MCP", render: (c) => <McpRegistrySettings client={c.mcp} /> },
+  { id: "security", label: "Security", render: (c) => <SecuritySettings client={c.securityClient} auditClient={c.auditClient} /> },
+  { id: "data", label: "Data", render: (c) => <DataSettings archivedChatsClient={c.archivedChatsClient} /> },
 ];
 
+/** Retired ids that still resolve, so old links land on the right tab. */
+const SETTINGS_TAB_ALIASES: Readonly<Record<string, SettingsTab>> = { archives: "data" };
+
 function parseSettingsTab(raw: string | null): SettingsTab | null {
-  if (raw === "archives") return "data";
-  if (raw && (SETTINGS_TABS as readonly string[]).includes(raw)) {
-    return raw as SettingsTab;
-  }
-  return null;
+  if (raw === null) return null;
+  const id = SETTINGS_TAB_ALIASES[raw] ?? raw;
+  return SETTINGS_TAB_REGISTRY.some((entry) => entry.id === id) ? (id as SettingsTab) : null;
 }
 
 export interface SettingsPageProps {
   modelsClient?: ModelsClient;
+  hardwareClient?: HardwareSettingsClient;
   skillsClient?: SkillsSettingsClient;
   skillOptimizerClient?: SkillOptimizerClient;
   credentialsClient?: CredentialsClient;
@@ -103,6 +139,7 @@ export interface SettingsPageProps {
 
 export function SettingsPage({
   modelsClient,
+  hardwareClient,
   skillsClient,
   skillOptimizerClient,
   credentialsClient,
@@ -118,11 +155,14 @@ export function SettingsPage({
   hostGpuVendor = null,
   payloadIdentity,
 }: SettingsPageProps = {}): JSX.Element {
+  // v2.17.0 T085 (DF-55, DF-90): the URL is the single source of the active
+  // tab, so a deep link opens it fresh or mounted and back/forward move
+  // between tabs. A missing tab shows the default; an unknown one is replaced
+  // in the URL by the default instead of leaving a stale tab on screen.
   const [searchParams, setSearchParams] = useSearchParams();
-  const tabFromUrl = parseSettingsTab(searchParams.get("tab"));
-  const [tab, setTabState] = useState<SettingsTab>(
-    tabFromUrl ?? (initialTab === "archives" ? "data" : initialTab),
-  );
+  const rawTab = searchParams.get("tab");
+  const defaultTab: SettingsTab = parseSettingsTab(initialTab) ?? "preferences";
+  const tab: SettingsTab = parseSettingsTab(rawTab) ?? defaultTab;
   const identityInjected = payloadIdentity !== undefined;
   const [identity, setIdentity] = useState<DesktopPayloadIdentity | null>(
     payloadIdentity ?? null,
@@ -141,20 +181,26 @@ export function SettingsPage({
   }, [identityInjected, payloadIdentity]);
 
   useEffect(() => {
-    const next = parseSettingsTab(searchParams.get("tab"));
-    if (next) setTabState(next);
-  }, [searchParams]);
-
-  function setTab(next: SettingsTab): void {
-    setTabState(next);
+    // Normalize an unknown or retired id in place (no extra history entry).
+    if (rawTab === null || rawTab === tab) return;
     setSearchParams(
       (prev) => {
         const copy = new URLSearchParams(prev);
-        copy.set("tab", next);
+        copy.set("tab", tab);
         return copy;
       },
       { replace: true },
     );
+  }, [rawTab, tab, setSearchParams]);
+
+  function setTab(next: SettingsTab): void {
+    if (next === tab && rawTab === next) return;
+    // A new history entry per tab, so browser and mouse back/forward work.
+    setSearchParams((prev) => {
+      const copy = new URLSearchParams(prev);
+      copy.set("tab", next);
+      return copy;
+    });
   }
   const models = useMemo<ModelsClient>(
     () => modelsClient ?? createMockModelsClient(),
@@ -191,129 +237,25 @@ export function SettingsPage({
 
   return (
     <div data-testid="settings-shell" style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", overflow: "hidden" }}>
-      <nav data-testid="settings-tabs" style={tabsStyle}>
-        <button
-          type="button"
-          data-testid="settings-tab-preferences"
-          onClick={() => setTab("preferences")}
-          style={tabButtonStyle(tab === "preferences")}
-        >
-          Preferences
-        </button>
-        <button
-          type="button"
-          data-testid="settings-tab-personas"
-          onClick={() => setTab("personas")}
-          style={tabButtonStyle(tab === "personas")}
-        >
-          Personas
-        </button>
-        <button
-          type="button"
-          data-testid="settings-tab-models"
-          onClick={() => setTab("models")}
-          style={tabButtonStyle(tab === "models")}
-        >
-          Models
-        </button>
-        <button
-          type="button"
-          data-testid="settings-tab-skills"
-          onClick={() => setTab("skills")}
-          style={tabButtonStyle(tab === "skills")}
-        >
-          Skills
-        </button>
-        <button
-          type="button"
-          data-testid="settings-tab-optimizer"
-          onClick={() => setTab("optimizer")}
-          style={tabButtonStyle(tab === "optimizer")}
-        >
-          Skill Optimizer
-        </button>
-        <button
-          type="button"
-          data-testid="settings-tab-credentials"
-          onClick={() => setTab("credentials")}
-          style={tabButtonStyle(tab === "credentials")}
-        >
-          Credentials
-        </button>
-        <button
-          type="button"
-          data-testid="settings-tab-serving"
-          onClick={() => setTab("serving")}
-          style={tabButtonStyle(tab === "serving")}
-        >
-          Local API server
-        </button>
-        <button
-          type="button"
-          data-testid="settings-tab-tuning"
-          onClick={() => setTab("tuning")}
-          style={tabButtonStyle(tab === "tuning")}
-        >
-          Training
-        </button>
-        <button
-          type="button"
-          data-testid="settings-tab-video"
-          onClick={() => setTab("video")}
-          style={tabButtonStyle(tab === "video")}
-        >
-          Video
-        </button>
-        <button
-          type="button"
-          data-testid="settings-tab-mcp"
-          onClick={() => setTab("mcp")}
-          style={tabButtonStyle(tab === "mcp")}
-        >
-          MCP
-        </button>
-        <button
-          type="button"
-          data-testid="settings-tab-security"
-          onClick={() => setTab("security")}
-          style={tabButtonStyle(tab === "security")}
-        >
-          Security
-        </button>
-        <button
-          type="button"
-          data-testid="settings-tab-data"
-          onClick={() => setTab("data")}
-          style={tabButtonStyle(tab === "data")}
-        >
-          Data
-        </button>
-      </nav>
-      {tab === "preferences" ? (
-        <PreferencesSettings />
-      ) : tab === "personas" ? (
-        <PersonasSettings />
-      ) : tab === "models" ? (
-        <ModelsSettings client={models} hostVramGB={hostVramGB} gpuVendor={hostGpuVendor} />
-      ) : tab === "skills" ? (
-        <SkillsSettings client={skills} />
-      ) : tab === "optimizer" ? (
-        <SkillOptimizerSettings client={skillOptimizer} />
-      ) : tab === "serving" ? (
-        <ServingSettings client={serving} />
-      ) : tab === "tuning" ? (
-        <FineTuningSettings client={fineTuning} hostVramGB={hostVramGB} gpuVendor={hostGpuVendor} />
-      ) : tab === "video" ? (
-        <VideoSettings client={video} />
-      ) : tab === "mcp" ? (
-        <McpRegistrySettings client={mcp} />
-      ) : tab === "security" ? (
-        <SecuritySettings client={securityClient} auditClient={auditClient} />
-      ) : tab === "data" ? (
-        <DataSettings archivedChatsClient={archivedChatsClient} />
-      ) : (
-        <CredentialsSettings client={credentials} />
-      )}
+      <div data-testid="settings-tabs" role="tablist" aria-label="Settings sections" style={tabsStyle}>
+        {SETTINGS_TAB_REGISTRY.map((entry) => (
+          <button
+            key={entry.id}
+            type="button"
+            role="tab"
+            aria-selected={tab === entry.id}
+            data-testid={`settings-tab-${entry.id}`}
+            onClick={() => setTab(entry.id)}
+            style={tabButtonStyle(tab === entry.id)}
+          >
+            {entry.label}
+          </button>
+        ))}
+      </div>
+      {SETTINGS_TAB_REGISTRY.find((entry) => entry.id === tab)!.render({
+        models, modelsClient, hardwareClient, skills, skillOptimizer, credentials, serving, fineTuning,
+        mcp, video, securityClient, auditClient, archivedChatsClient, hostVramGB, hostGpuVendor,
+      })}
       <p
         data-testid="settings-payload-fingerprint"
         style={{
@@ -332,6 +274,8 @@ export function SettingsPage({
 
 const tabsStyle: React.CSSProperties = {
   display: "flex",
+  overflowX: "auto",
+  flexShrink: 0,
   gap: "var(--space-2, 8px)",
   padding: "var(--space-3, 12px) var(--space-6, 24px) 0",
   borderBottom: "1px solid var(--border-1, #2a2a2a)",

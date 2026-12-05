@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { SubAgentManager } from "../../../modules/coding/agents/SubAgentManager.js";
 import type { SubAgentConfig, SubAgentResult } from "../../../modules/coding/agents/types.js";
 import type { OllamaClient } from "../../../modules/coding/llm/types.js";
-import type { MemoryStore } from "../../../src/storage/MemoryStore.js";
+import type { MemoryStore } from "../../../modules/coding/storage/MemoryStore.js";
 import { PromptBuilder } from "../../../modules/coding/chat/PromptBuilder.js";
 import {
   collectMessages,

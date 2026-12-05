@@ -1,9 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { UnifiedMemoryRetriever } from "../../../src/storage/UnifiedMemoryRetriever.js";
-import type { WorkingMemory } from "../../../src/storage/WorkingMemory.js";
-import type { EpisodicMemory } from "../../../src/storage/EpisodicMemory.js";
-import type { MemoryStore } from "../../../src/storage/MemoryStore.js";
-import type { GraphQueryEngine } from "../../../src/storage/GraphQueryEngine.js";
+import { UnifiedMemoryRetriever } from "../../../modules/coding/storage/UnifiedMemoryRetriever.js";
+import type { WorkingMemory } from "../../../modules/coding/storage/WorkingMemory.js";
+import type { EpisodicMemory } from "../../../modules/coding/storage/EpisodicMemory.js";
+import type { MemoryStore } from "../../../modules/coding/storage/MemoryStore.js";
+import type { GraphQueryEngine } from "../../../modules/coding/storage/GraphQueryEngine.js";
 import { mockOf } from "../../helpers/factories.js";
 
 function mockWorkingMemory(): WorkingMemory {
@@ -161,7 +161,7 @@ describe("UnifiedMemoryRetriever", () => {
 
       // Semantic should get the full budget since it's the only active layer.
       // Third arg is the corroboration threshold, defaulting to 1.
-      expect(semantic.retrieve).toHaveBeenCalledWith("test", 1000, 1);
+      expect(semantic.retrieve).toHaveBeenCalledWith("test", 1000, 1, undefined);
     });
 
     it("trims episodic first when over budget", async () => {
@@ -243,14 +243,14 @@ describe("UnifiedMemoryRetriever", () => {
         content: string;
       }>;
     }): {
-      cache: import("../../../src/storage/ToolOutputCache.js").ToolOutputCache;
+      cache: import("../../../modules/coding/storage/ToolOutputCache.js").ToolOutputCache;
       searchByEmbedding: ReturnType<typeof vi.fn>;
       searchByKeyword: ReturnType<typeof vi.fn>;
     } {
       const searchByEmbedding = vi.fn(() => opts.semanticResults ?? []);
       const searchByKeyword = vi.fn(() => opts.keywordResults ?? []);
       const cache = mockOf<
-        import("../../../src/storage/ToolOutputCache.js").ToolOutputCache
+        import("../../../modules/coding/storage/ToolOutputCache.js").ToolOutputCache
       >({
         searchByEmbedding,
         searchByKeyword,
@@ -260,9 +260,9 @@ describe("UnifiedMemoryRetriever", () => {
 
     function makeMockEmbedder(
       embedFn: (text: string) => Promise<number[] | null>,
-    ): import("../../../src/storage/EmbeddingClient.js").EmbeddingClient {
+    ): import("../../../modules/coding/storage/EmbeddingClient.js").EmbeddingClient {
       return mockOf<
-        import("../../../src/storage/EmbeddingClient.js").EmbeddingClient
+        import("../../../modules/coding/storage/EmbeddingClient.js").EmbeddingClient
       >({
         embed: vi.fn(embedFn),
         embedBatch: vi.fn(),

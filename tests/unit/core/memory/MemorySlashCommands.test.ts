@@ -225,12 +225,12 @@ describe("handleForget", () => {
 
 class FakeEmbedder implements Embedder {
   readonly dim = 8;
-  readonly backend = "hash-fallback" as const;
+  readonly backend = "configured" as const;
   async embed(_text: string): Promise<Float32Array> {
-    return new Float32Array(this.dim);
+    const vector = new Float32Array(this.dim); vector[0] = 1; return vector;
   }
   async embedBatch(texts: string[]): Promise<Float32Array[]> {
-    return texts.map(() => new Float32Array(this.dim));
+    return Promise.all(texts.map(text => this.embed(text)));
   }
 }
 

@@ -85,6 +85,29 @@ def test_variant_files_are_release_checked() -> None:
     ]
 
 
+def test_a_sibling_repo_file_is_checked_at_its_own_pinned_commit() -> None:
+    mod = _module()
+    catalog = _catalog()
+    sha = "c" * 40
+    catalog["models"][0]["weights"] = {
+        "files": [
+            {"path": "model.safetensors"},
+            {"path": "vae/model.safetensors", "repo": "org/base", "revision": sha},
+        ]
+    }
+    visited: list[str] = []
+
+    def head(url: str, **_kwargs: object) -> MagicMock:
+        visited.append(url)
+        return MagicMock(status_code=200)
+
+    assert mod.check_catalog(catalog, head) == []
+    assert visited == [
+        "https://huggingface.co/org/model/resolve/main/model.safetensors",
+        f"https://huggingface.co/org/base/resolve/{sha}/vae/model.safetensors",
+    ]
+
+
 def test_non_selectable_auxiliary_models_are_not_release_checked() -> None:
     mod = _module()
     catalog = _catalog()

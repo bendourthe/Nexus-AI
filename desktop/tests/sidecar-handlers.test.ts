@@ -1,4 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { MemorySubsystem } from "../../modules/coding/storage/MemorySubsystem";
 import {
   createHandlerContext,
   dispatch,
@@ -8,7 +12,7 @@ import {
   type HandlerContext,
 } from "../sidecar/src/handlers";
 import { CodingSessionManager } from "../sidecar/src/coding/sessionManager";
-import { IPC_METHODS, NotImplementedError, isMethod } from "../sidecar/src/protocol";
+import { IPC_METHODS, NotImplementedError, isMethod, type CodingApprovalRequestT } from "../sidecar/src/protocol";
 
 function makeCtx(): HandlerContext {
   return createHandlerContext(
@@ -56,11 +60,28 @@ describe("sidecar handlers", () => {
         ![
           "ping",
           "runtime.desktopPayload",
+          // T021 wires the validated persistent settings port.
+          "settings.get",
+          "settings.set",
+          "chat.transcript.read",
+          "chat.transcript.append",
+          "chat.transcript.replace",
+          "chat.transcript.undo",
           // v1.15.0 Phase 4 wired the Settings > Models registry surface.
           "models.list",
           "models.install",
           "models.remove",
           "models.diskUsage",
+          "models.pin",
+          "models.pins",
+          // v2.17.0 T075: installed LoRA files for Image Studio.
+          "image.loras",
+          // v2.17.0 T076: media job events over the native channel.
+          "diffusion.job.stream",
+          "diffusion.job.unsubscribe",
+          // v2.17.0 T061: durable Agents folders.
+          "coding.folders.read",
+          "coding.folders.write",
           "models.install.drainEvents",
           "models.install.cancel",
           // v2.4.8 follow-up wired Ollama residency and warm-up.
@@ -90,6 +111,8 @@ describe("sidecar handlers", () => {
           "coding.session.start",
           "coding.session.sendMessage",
           "coding.session.cancel",
+          "coding.session.approvals",
+          "coding.session.approve",
           "coding.session.list",
           "coding.session.resume",
           "coding.session.rename",
@@ -98,13 +121,21 @@ describe("sidecar handlers", () => {
           "sessions.listArchived",
           "sessions.restore",
           "coding.memory.snapshot",
+          "coding.memory.forget.prepare",
+          "coding.memory.forget.decide",
+          "memory.maintenance.activity",
+          "memory.maintenance.status",
+          // v2.17.0 T048: explicit workspace code ingest.
+          "memory.code.ingest",
           "coding.trace.subscribe",
           "coding.sessions.list",
           // v1.7.0 wired the Local Chatbot Explorer surface.
           "chat.session.start",
           "chat.session.sendMessage",
+          "chat.session.cancel",
           "memory.episodic.record",
           "memory.episodic.search",
+          "memory.retrieve",
           // v1.5.0 Phase 5 wired the credential-vault surface.
           "credentials.status",
           "credentials.list",
@@ -129,6 +160,11 @@ describe("sidecar handlers", () => {
           "diffusion.video.image2video",
           "diffusion.video.audio2video",
           "diffusion.video.workflow.extract",
+          // v2.17.0 T077: Video Lab output actions.
+          "video.asset.inspect",
+          "video.asset.saveAs",
+          "video.asset.lastFrame",
+          "video.output.resolve",
           "generation.queue.list",
           "generation.queue.enqueue",
           "generation.queue.cancel",
@@ -215,6 +251,8 @@ describe("sidecar handlers", () => {
           "data.categories",
           "data.export",
           "data.import",
+          // v2.17.0 T090: the last restore's outcome for Settings > Data.
+          "data.restoreStatus",
           // v1.10.0 Phase 6 wired the Nexus-Hub catalog sync + update detection.
           "skills.sync",
           "skills.status",
@@ -683,6 +721,10 @@ describe("sidecar handlers", () => {
   describe("panel handlers", () => {
     it("coding.memory.snapshot returns the full memory layout", async () => {
       const ctx = makeCtx();
+      const root = mkdtempSync(path.join(tmpdir(), "nexus-panel-handler-"));
+      const memory = new MemorySubsystem({ dbPath: path.join(root, "memory.db"), embeddingModel: null });
+      ctx.memoryConfirmation.records = memory;
+      try {
       const result = (await dispatch("coding.memory.snapshot", {}, ctx)) as {
         snapshot: {
           layers: Record<string, string[]>;
@@ -698,6 +740,7 @@ describe("sidecar handlers", () => {
       ]);
       expect(Array.isArray(result.snapshot.anticipated)).toBe(true);
       expect(Array.isArray(result.snapshot.proposedSkills)).toBe(true);
+      } finally { memory.close(); rmSync(root, { recursive: true, force: true }); }
     });
 
     it("coding.trace.subscribe returns redacted summaries", async () => {
@@ -709,5 +752,32 @@ describe("sidecar handlers", () => {
       const concatenated = result.events.map((e) => e.summary).join(" ");
       expect(concatenated).not.toMatch(/AKIA[0-9A-Z]{16}/);
     });
+  });
+
+  it("validates exact approval bindings on the real IPC dispatch path and rejects replay", async () => {
+    let effects = 0;
+    const manager = new CodingSessionManager({ agentRunner: async (input) => {
+      if (await input.confirm!("write_file", "Fixture write", "", { path: "fixture.txt" })) effects += 1;
+      return [{ kind: "done", finishReason: "done" }];
+    } });
+    const ctx = createHandlerContext({ pid: 12345, platform: process.platform }, manager);
+    const { sessionId } = manager.start({ modelId: "gemma4:e4b" });
+    const run = manager.sendMessage(sessionId, "fixture");
+    let request: CodingApprovalRequestT | undefined;
+    await vi.waitFor(async () => {
+      const listed = await dispatch("coding.session.approvals", { sessionId }, ctx) as { requests: CodingApprovalRequestT[] };
+      expect(listed.requests.length).toBe(1);
+      request = listed.requests[0];
+    });
+    const answer = { sessionId, requestId: request!.requestId, runId: request!.runId, argumentHash: request!.argumentHash, approved: true };
+    for (const malformed of [{ ...answer, approved: "true" }, { ...answer, requestId: "forged" }, { ...answer, args: { path: "changed.txt" } }]) {
+      await expect(dispatch("coding.session.approve", malformed, ctx)).rejects.toThrow();
+    }
+    expect(await dispatch("coding.session.approve", { ...answer, argumentHash: "0".repeat(64) }, ctx)).toEqual({ accepted: false });
+    expect(effects).toBe(0);
+    expect(await dispatch("coding.session.approve", answer, ctx)).toEqual({ accepted: true });
+    await run;
+    expect(effects).toBe(1);
+    expect(await dispatch("coding.session.approve", answer, ctx)).toEqual({ accepted: false });
   });
 });

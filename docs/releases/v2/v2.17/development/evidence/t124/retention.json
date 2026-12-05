@@ -1,0 +1,59 @@
+{
+  "created_at": "2026-12-01T02:41:05.072020+00:00",
+  "scope": "v2.17.0 Phase 10 T124 handbook renders at 390 and 1280 px (binary, kept outside git)",
+  "store": "Nexus-AI-retained-evidence/v2.17/t124/",
+  "retained": {
+    "after-atlas-1280.png": {
+      "sha256": "48e24593721cee48e2be914327a6266e832a298a92b6b2d04b813ca97482ad50",
+      "bytes": 73868
+    },
+    "after-atlas-390.png": {
+      "sha256": "f1614a135820563aa6d978093da80dceb84828dc020b632e0ee8cbf5b5ca14b2",
+      "bytes": 36007
+    },
+    "after-document-outline-1280.png": {
+      "sha256": "25370eea6a8e23518034bf9c13b8f578f105b2e8dc0d0adfcf74fdf6924d8208",
+      "bytes": 74512
+    },
+    "after-document-outline-390.png": {
+      "sha256": "2c606fbb8643e7d750b899f2e65171b91e4933010c54d19673ab228d5089c1a7",
+      "bytes": 46997
+    },
+    "after-generation-recovery-1280.png": {
+      "sha256": "1cb91a4861ca7be913b6cb12a7cc8723e320e53aab734a56cd9474a7e07673c5",
+      "bytes": 77476
+    },
+    "after-generation-recovery-390.png": {
+      "sha256": "d5f71bec43621096fbfe384fd806bbf6e956749297554b7156bb0b12793f0623",
+      "bytes": 48437
+    },
+    "after-installer-runtime-1280.png": {
+      "sha256": "9b49888c26e753de57743973f01a8cd739783beab7a768bd9b52697a77caa3f9",
+      "bytes": 59110
+    },
+    "after-installer-runtime-390.png": {
+      "sha256": "808649b1a2427dd1635f63070f7735d94b6ca89ab2a91be7c5446ebf631d2a80",
+      "bytes": 50223
+    },
+    "after-media-runtime-1280.png": {
+      "sha256": "46967c037350dbfe8a5042b2731501bde5c5f42d14cecebb8e50a356bc4ec615",
+      "bytes": 53922
+    },
+    "after-media-runtime-390.png": {
+      "sha256": "dfac6933e0ed7252cb9d30cb91da82dbbb4e5b8f7dfd1d1a489fd5cda7c24817",
+      "bytes": 47395
+    },
+    "after-transcript-and-workspaces-1280.png": {
+      "sha256": "81de6394f43a452ea1c3750e3a2d64e0198ab6575852e4a736cda2fa5c820be4",
+      "bytes": 69704
+    },
+    "after-transcript-and-workspaces-390.png": {
+      "sha256": "c9576e848691320623b7f0b2e1721ec2c13c5d72b3ff9541993bd1a2d2dfeefd",
+      "bytes": 49652
+    },
+    "before-atlas-390.png": {
+      "sha256": "59d2e03c83e15994467669ec87c01bf526860e7eb9b4da102377a6fe5f4915e5",
+      "bytes": 41030
+    }
+  }
+}

@@ -32,11 +32,45 @@ KNOWN_BROKEN_OLLAMA_REFS: tuple[str, ...] = ("unsloth/gemma-4-12b-it-GGUF",)
 #: that exact artifact, quantization, and chat template. This frozenset is
 #: authoritative. The "Qwen3.8 family" section of
 #: docs/reference/model-acceptance.md mirrors it.
+#: v2.17.0 T087 (DF-139): ``p`` is a separator too (``qwen3p8``), and the guard
+#: reads every identity surface (see ``_identity_surfaces``), mirroring
+#: core/registry/familyGuard.ts.
 QWEN38_FAMILY_PATTERN = re.compile(
-    r"qwen[._\-: ]?3[._\-: ]?8(?![bB]\b)",
+    r"qwen[._\-: ]?3[._\-: p]?8(?![bB]\b)",
     re.IGNORECASE,
 )
 QWEN38_ADMITTED_IDS: frozenset[str] = frozenset()
+
+
+def _identity_surfaces(model: dict[str, Any]) -> list[tuple[str, str]]:
+    """Every identity or source-alias string a catalog row carries."""
+    out: list[tuple[str, str]] = []
+
+    def add(field: str, value: object) -> None:
+        if isinstance(value, str) and value:
+            out.append((field, value))
+
+    for field in ("id", "name", "displayName", "family", "tag", "origin"):
+        add(field, model.get(field))
+    source = model.get("source")
+    if isinstance(source, dict):
+        add("source.url", source.get("url"))
+        add("source.repo", source.get("repo"))
+    weights = model.get("weights")
+    if isinstance(weights, dict):
+        for index, entry in enumerate(weights.get("files") or []):
+            if isinstance(entry, dict):
+                add(f"weights.files[{index}].repo", entry.get("repo"))
+        for v, variant in enumerate(weights.get("variants") or []):
+            if isinstance(variant, dict):
+                for index, entry in enumerate(variant.get("files") or []):
+                    if isinstance(entry, dict):
+                        add(
+                            f"weights.variants[{v}].files[{index}].repo",
+                            entry.get("repo"),
+                        )
+    return out
+
 
 #: Model ids known to live in access-gated Hugging Face repos (an
 #: unauthenticated fetch returns HTTP 401). They MUST stay flagged ``gated`` so
@@ -52,23 +86,9 @@ LFM_LICENSE = "LFM Open License v1.0"
 LFM_OLLAMA_TARGET = "hf.co/LiquidAI/LFM2.5-2.6B-GGUF"
 PLACEHOLDER_SHA256 = "0" * 64
 
-#: v2.4.10 Phase 3 (T013) -- ids exempt from the catalog-wide placeholder-SHA rule.
-#:
-#: These three entries have shipped all-zero pins since v1.1.0 Phase 12 and CANNOT be
-#: rotated: `Efficient-Large-Model/SANA-ControlNet-*` returns HTTP 401 to an
-#: unauthenticated fetch, so `pin-hf-weights.py` has nothing to read. They are also not
-#: flagged `gated`, so invariants B and C do not catch them either.
-#:
-#: The exemption is deliberately a NAMED LIST rather than a softened rule: every future
-#: entry is covered, and removing an id from here is the whole fix. Tracked as BG-2 in
-#: docs/archive/v2/v2.4/known-gaps.md with an evaluable exit condition.
-PLACEHOLDER_SHA_LEGACY_EXEMPT: frozenset[str] = frozenset(
-    {
-        "sana-controlnet-canny",
-        "sana-controlnet-depth",
-        "sana-controlnet-pose",
-    }
-)
+# v2.17.0 T075 removed the legacy placeholder exemption. Its three SANA ControlNet
+# ids pointed at repositories that do not exist, so they were dropped from the
+# catalog and every weighted entry now carries a real pin.
 
 #: v2.4.10 Phase 3 (T013) -- benchmark suite names that must not be ASSERTED in any
 #: entry's card copy. Hoisted from the per-id tuples, which stay in place as additions.
@@ -260,18 +280,19 @@ def validate_catalog(catalog: dict[str, Any]) -> list[str]:
                     )
 
         # A2) Qwen3.8 family is deny-by-default. Read the allowlist at call
-        # time so tests can monkeypatch the module attribute. Match id and
-        # source.url for every protocol, not only Ollama.
+        # time so tests can monkeypatch the module attribute. Match every
+        # identity surface for every protocol, not only Ollama.
         admitted = QWEN38_ADMITTED_IDS
         id_text = str(model_id) if model_id else ""
-        url_text = str(source.get("url") or "") if isinstance(source, dict) else ""
-        if (
-            QWEN38_FAMILY_PATTERN.search(id_text)
-            or QWEN38_FAMILY_PATTERN.search(url_text)
-        ) and id_text not in admitted:
+        hits = [
+            field
+            for field, value in _identity_surfaces(model)
+            if QWEN38_FAMILY_PATTERN.search(value)
+        ]
+        if hits and id_text not in admitted:
             problems.append(
-                f"{where}: Qwen3.8 family is not admitted. See "
-                "docs/reference/model-acceptance.md"
+                f"{where}: Qwen3.8 family is not admitted (named in "
+                f"{', '.join(hits)}). See docs/reference/model-acceptance.md"
             )
 
         # B) Gated consistency: requiresLicense implies gated, and a gated model
@@ -568,8 +589,6 @@ def _check_weight_pins(model: dict[str, Any], where: str) -> list[str]:
     files = weights.get("files")
     if not isinstance(files, list) or not files:
         return problems
-    if str(model.get("id") or "") in PLACEHOLDER_SHA_LEGACY_EXEMPT:
-        return problems
     for entry in files:
         if not isinstance(entry, dict):
             continue
@@ -732,6 +751,7 @@ def _contract_model_only(
 ) -> Callable[[dict[str, Any], str], list[str]]:
     def run(model: dict[str, Any], _where: str) -> list[str]:
         return fn(model)
+
     return run
 
 

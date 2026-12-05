@@ -1,0 +1,268 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-06T15:17:40.377Z",
+  "task": "T033",
+  "requirements": [
+    "DF-104",
+    "DF-132"
+  ],
+  "supportTier": "internal-compatible",
+  "roles": {
+    "implementation": {
+      "state": "construction-complete",
+      "scope": "Versioned bounded durable tool cards and native group history in the existing session/turn owner; real call IDs, atomic file ownership, interrupted state, correct provider replay and resumed UI."
+    },
+    "qualification": {
+      "state": "local-boundaries-observed",
+      "owner": "T033",
+      "laterQualificationOwners": [
+        "T112",
+        "T131"
+      ],
+      "scope": "Actual compiled sidecar RPC and local Ollama-compatible fixture across three turns and restart. Actual file tool and captured provider wire ownership, plus production component resume tests. No real neural-model or installed Tauri qualification."
+    },
+    "originalAcceptance": {
+      "state": "OPEN",
+      "assignments": [
+        {
+          "address": "DF-104#predicate-1",
+          "implementationOwner": "T033",
+          "qualificationOwner": "T112",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-104#predicate-2",
+          "implementationOwner": "T033",
+          "qualificationOwner": "T112",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-104#predicate-3",
+          "implementationOwner": "T033",
+          "qualificationOwner": "T112",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-104#predicate-4",
+          "implementationOwner": "T033",
+          "qualificationOwner": "T112",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-104#predicate-5",
+          "implementationOwner": "T033",
+          "qualificationOwner": "T112",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-132#predicate-1",
+          "implementationOwner": "T033",
+          "qualificationOwner": "T112",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        },
+        {
+          "address": "DF-132#predicate-2",
+          "implementationOwner": "T033",
+          "qualificationOwner": "T112",
+          "finalByteOwner": "T131",
+          "state": "OPEN"
+        }
+      ]
+    }
+  },
+  "source": {
+    "head": "0ae0908d880bb4ae44ada2abb08fedd37cc97059",
+    "uncommittedSource": true,
+    "files": [
+      {
+        "path": "core/chat/codingToolHistory.ts",
+        "sha256": "889703b5a0f1a9aef48bbfc189b729c6beb32f25978ab9ca67f264ade17634a7"
+      },
+      {
+        "path": "core/chat/transcript.ts",
+        "sha256": "2e9c84c72c1d13fa5ba8e0a6082d8279db1089d64911d98519a1565e16143b73"
+      },
+      {
+        "path": "core/chat/nativeToolGroups.ts",
+        "sha256": "7191c989de72aa9f2ab44f36883f484500d1ecc313e8ce52cc215193c6964401"
+      },
+      {
+        "path": "modules/coding/llm/parseAgentToolCalls.ts",
+        "sha256": "4d7b1323414f3f0445f64a67357c0482a851188bb23ba07eb934e3e2dbd08395"
+      },
+      {
+        "path": "modules/coding/llm/toolHistory.ts",
+        "sha256": "0526206d44f1db52a2f08eafaf4dd9299ef5f0458af0dd3dd38c054ecff7e381"
+      },
+      {
+        "path": "modules/coding/runtime/HeadlessAgentSession.ts",
+        "sha256": "c62e7e7f19a6de4c62c40b944c0365d856ca11a6fda26077636d2b12533e4cbc"
+      },
+      {
+        "path": "desktop/sidecar/src/coding/headlessRunEnrichment.ts",
+        "sha256": "d3faca9c25e348a1d137282e19bde43fc01bfb79395669b695612525b68328dd"
+      },
+      {
+        "path": "desktop/sidecar/src/coding/headlessAgentRunner.ts",
+        "sha256": "33fdb7a3fd281f6ef1b39b77bfcec20278e08cf76a32e3ca08048feb5ebe0df4"
+      },
+      {
+        "path": "desktop/sidecar/src/coding/sessionManager.ts",
+        "sha256": "6c5a94ce726d004f5996cca0b863777fb0df3db8d48418f59e8b33ff9e34598b"
+      },
+      {
+        "path": "desktop/sidecar/src/coding/sessionStore.ts",
+        "sha256": "9e189b04e67535e40bf1143fff70a7035d55d793ae731441addc665dc2930958"
+      },
+      {
+        "path": "desktop/sidecar/src/protocol.ts",
+        "sha256": "1c0f070d3e062047b554b184f121c07be6d417d75062980d334aab7aee7f9d9b"
+      },
+      {
+        "path": "desktop/src/modules/coding/toolCallCard.ts",
+        "sha256": "4dcc2754097a4aca3a111a763277eb6b720fb4be4825fe6063a1d7185e45a575"
+      },
+      {
+        "path": "desktop/src/modules/coding/CodingPage.tsx",
+        "sha256": "2efa56fc96ede9b2eb1d26dcaef0f3b1229b1fd2231a52009a5da82a391e8c73"
+      },
+      {
+        "path": "desktop/src/shared/chat/types.ts",
+        "sha256": "4b60f3efbf2b005c7f76447125ddea87a288111f70a4145ab9ed2592fb6fd0bc"
+      },
+      {
+        "path": "desktop/src/shared/chat/MessageBubble.tsx",
+        "sha256": "cf9bb57d83bfc0a196d452ae680109c80f9148796d9aea9bb93394d02e8c0771"
+      },
+      {
+        "path": "tests/unit/core/chat/codingToolHistory.test.ts",
+        "sha256": "c497fc63cddd26546f43a51c8d8c913a77c17e2bf16ce6bfc21040eb1abc04cc"
+      },
+      {
+        "path": "tests/unit/runtime/HeadlessAgentSession.test.ts",
+        "sha256": "5c1cc9d7495081513563ce2d118f92e4ea177165bf5d70d168e2eef8a0ee6180"
+      },
+      {
+        "path": "tests/unit/llm/parseAgentToolCalls.test.ts",
+        "sha256": "ab40670f35d927c0d9d0b99ffd096a57c67e21de00a018eb25e7836fd08e06e3"
+      },
+      {
+        "path": "desktop/tests/coding-toolhistory.test.ts",
+        "sha256": "93b571df69162392b4f5522901981613b36dad62f19e8b303dda4b72637f2b1a"
+      },
+      {
+        "path": "desktop/tests/toolCallCard.test.ts",
+        "sha256": "60ca1f7b2107f9a2afba7b485a7f65c9d6842143a25c53f705dc6be4e868f090"
+      },
+      {
+        "path": "desktop/tests/CodingPage.test.tsx",
+        "sha256": "d7363cb6270cd585661baa945e084455d173debf26e55959a541ff037a94947d"
+      }
+    ],
+    "observedArtifacts": [
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/desktop/sidecar/dist/main.js",
+        "sha256": "35a2666846263b795949a5e11acd12606b7f16e83454025863022e863deee912"
+      },
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/desktop/sidecar/dist/node_modules/better-sqlite3/build/Release/better_sqlite3.node",
+        "sha256": "c4b95a94a963258a9ef41b12fd3bb86f0b08a2ac5c5b499fe94de57a5443682d"
+      },
+      {
+        "path": "C:/Users/bdour/AppData/Local/Nexus/runtime/node/node.exe",
+        "sha256": "7447c4ece014aa41fb2ff866c993c708e5a8213a00913cc2ac5049ea3ffc230d"
+      }
+    ]
+  },
+  "implementation": {
+    "identity": "Preserve supplied native call IDs; allocate a UUID once only when the backend omits one. Reject invalid, secret-bearing or duplicate supplied IDs as one batch before tools execute. Actual engine IDs pass through tool events to persisted cards and provider history.",
+    "ownership": "Reuse shared native-group validator. Current-turn history snapshots contain complete assistant/tool groups and narrative, exclude unfinished last batches, and cannot introduce system messages. Stored card/native names must agree for the same ID; duplicate/dangling groups are refused. Actual session, workspace, turn and run IDs remain owned by the canonical manager.",
+    "bounds": "History version 1, at most 64 cards, 16,384 argument characters/card, 65,536 result characters/card, 256 provider messages and 1 MiB serialized history. Redact before saving; oversize events stop with an explicit error and preserve earlier committed state.",
+    "cancellation": "Accepted tool metadata is saved during the run. Restart/cancel marks pending cards interrupted with null result. No fake native result is created to fill an incomplete batch. Complete groups remain valid for provider replay.",
+    "storage": "Existing JSON session-file schema advances to 6; schemas 1-5 remain readable as text-only turns without fabricated calls. Unsupported/corrupt data refuses startup without replacement. Exclusive per-file write lock plus exact loaded-byte comparison rejects competing/stale writers. Temp file is exclusive and replaced atomically; only a temp file created by this write is removed on failure. Cache updates follow successful replacement. Interrupted lock is fail-closed and requires inspection rather than automatic deletion.",
+    "completion": "Final turn persistence precedes the successful terminal frame. Final save refusal emits an error frame, preserves prior saved state and raises the concrete storage failure.",
+    "ui": "Resume reads persisted tool cards with real IDs/arguments/results and interrupted/error status. Interrupted cards are labeled without invented result text. Live and resumed views share the reducer/card shape.",
+    "openAiGate": "DF-132 remains unproven under its exact original gate. No native OpenAI converter was added; toolHistory.toRequestMessages still exposes only ollama and legacy shapes. Controlled Ollama transport does not qualify LM Studio/OpenAI native compatibility.",
+    "constructionDebt": "Reuse existing session file, turn owner, native validator, provider converter and shared message renderer. No second session database or external service."
+  },
+  "verification": {
+    "root": {
+      "passed": 61,
+      "failed": 0,
+      "skipped": 0,
+      "receipt": {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/toolhistory-root-final.json",
+        "sha256": "c221ba618aaaa34ef98cbd0e551fc416de7adf2f0c691581a21f1d3e0eba8a03"
+      }
+    },
+    "desktop": {
+      "passed": 145,
+      "failed": 0,
+      "skipped": 0,
+      "receipt": {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/toolhistory-desktop-final.json",
+        "sha256": "77a41577ffdfb3a9984159ad1cfa6a3980452ec4300c71d383569dbadab8070f"
+      }
+    },
+    "actual": {
+      "receipt": {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/toolhistory-final-byte-rpc-receipt.json",
+        "sha256": "3fbd0aa3737dce2e7edeb6394cba063f9ea7864b92fcd783b8b2f624d8dc3ca6"
+      },
+      "proof": {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/toolhistory-final-byte-rpc/proof.json",
+        "sha256": "e43c69c9e5df41a41e955947726c6ecf2c313baa1dad0ecac82766f13fe51570"
+      },
+      "rpcCalls": 14,
+      "launches": 2,
+      "exits": [
+        0,
+        0
+      ],
+      "turns": 3,
+      "nativeCallId": "native-call-rpc",
+      "observed": [
+        "Real read_file through actual headless execution",
+        "Native ID identical in live event, saved card and provider group",
+        "Same tool result ownership in next-turn and post-restart HTTP requests",
+        "Same saved turn/run and workspace identities across restart",
+        "CLI session list matches RPC",
+        "Unknown trace session rejected and stored telemetry persists"
+      ]
+    },
+    "checks": [
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/toolhistory-types-final.json",
+        "sha256": "ca8dccbe3c55e7fbe6ef89a51e1b18303fbb61ead3aabd25e61f2ea90ce53156"
+      },
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/toolhistory-root-types-final.json",
+        "sha256": "c672963e6c9b723791927d96db35414b054521e0fdc6e779c10a1bc564c4046a"
+      },
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/toolhistory-lint-final.json",
+        "sha256": "d41100466c50b1160262c9f58960860e171982b225c664764f98331e9ad27a66"
+      },
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/toolhistory-root-lint-final.json",
+        "sha256": "7bd291ea86b40465ab19893b620f436a058a195d9f79371e5df4fb9de936c6b2"
+      },
+      {
+        "path": "C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/.nexus-hub/work/v216-release-source/v217-resume-20261105/toolhistory-sidecar-build-final.json",
+        "sha256": "472a6f715a1a5bb35a000e8ca4dd0aca63080beaff71a8c62d1183ef5cfe49b7"
+      }
+    ]
+  },
+  "limits": [
+    "Loopback model transport was controlled; no actual neural model, LM Studio or native OpenAI qualification claimed.",
+    "Browser/native computer-use host remains unavailable. Component tests exercise actual production rendering in jsdom; no rendered-browser or installed Tauri claim.",
+    "Coding session/turn/workspace identities are verified here. Existing Chat branch-family ownership remains under its own transcript owner and later qualification.",
+    "Full run and original acceptance remain OPEN; no remote CI, publication or release in this non-final phase."
+  ]
+}

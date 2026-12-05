@@ -52,6 +52,7 @@ class PptxEngine:
                 pages=tuple(parsed),
                 engine=self.name,
                 markdown=joined or None,
+                total_pages=len(slides),
             )
         except DocumentError:
             raise

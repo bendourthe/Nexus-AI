@@ -20,8 +20,9 @@ Re-run after any branding refresh:
 
     python scripts/desktop/generate-icons.py
 
-If the source asset is missing, the script falls back to a procedurally-
-rendered teal-on-charcoal "N" mark so dev / CI builds keep working.
+If the source asset is missing or unusable, the script stops before writing
+anything. `--placeholder` renders the procedural teal-on-charcoal "N" mark for
+a throwaway development build (v2.17.0 T084).
 """
 
 from __future__ import annotations
@@ -229,16 +230,65 @@ def write_icns(path: Path, source: Image.Image | None) -> None:
     path.write_bytes(header + body)
 
 
-def main() -> None:
-    ICONS_DIR.mkdir(parents=True, exist_ok=True)
-    source = _load_source()
-    if source is None:
+#: v2.17.0 T084: the largest frame rendered from the source (icon.png).
+MIN_SOURCE_PX = 512
+
+
+def _checked_source(placeholder: bool) -> Image.Image | None:
+    """The approved source mark, or exit with a reason before anything is written.
+
+    v2.17.0 T084 (DF-192): a missing or unusable source used to fall back to the
+    procedural "N" placeholder with only a warning, silently shipping fixture art
+    under the approved file names. The placeholder now needs `--placeholder`.
+    """
+    if placeholder:
         print(
-            f"warning: {SOURCE_PNG} not found; using procedural fallback "
-            f"art. Re-run after committing the source asset."
+            "--placeholder: rendering the procedural development mark, not the approved icon"
         )
-    else:
+        return None
+    if not SOURCE_PNG.exists():
+        raise SystemExit(
+            f"error: the approved icon source {SOURCE_PNG} is missing. Restore it from git "
+            "(it is the owner-approved Nexus AI mark), or pass --placeholder for a throwaway "
+            "development build. Nothing was written."
+        )
+    try:
+        source = _load_source()
+    except OSError as exc:
+        raise SystemExit(
+            f"error: cannot read the icon source {SOURCE_PNG}: {exc}. Nothing was written."
+        ) from exc
+    assert source is not None
+    width, height = source.size
+    if width != height or width < MIN_SOURCE_PX:
+        raise SystemExit(
+            f"error: the icon source must be square and at least {MIN_SOURCE_PX}px; "
+            f"{SOURCE_PNG.name} is {width}x{height}. Nothing was written."
+        )
+    if source.getchannel("A").getextrema()[0] == 255:
+        raise SystemExit(
+            f"error: the icon source {SOURCE_PNG.name} has no transparent pixels; the frames "
+            "need the transparent mark. Nothing was written."
+        )
+    return source
+
+
+def main(argv: list[str] | None = None) -> None:
+    import argparse
+
+    parser = argparse.ArgumentParser(
+        description="Generate the Tauri and legacy icon sets."
+    )
+    parser.add_argument(
+        "--placeholder",
+        action="store_true",
+        help="render the procedural development mark",
+    )
+    args = parser.parse_args(argv)
+    source = _checked_source(args.placeholder)
+    if source is not None:
         print(f"using source asset: {SOURCE_PNG} ({source.size[0]}x{source.size[1]})")
+    ICONS_DIR.mkdir(parents=True, exist_ok=True)
 
     pngs = {
         "32x32.png": 32,

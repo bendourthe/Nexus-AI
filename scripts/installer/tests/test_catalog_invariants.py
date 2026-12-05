@@ -12,10 +12,13 @@ import json
 import sys
 from typing import Any
 
+import pytest
+
 from nexus_installer.catalog_invariants import (
     POST_2025_OLLAMA_TARGETS,
     QWEN38_ADMITTED_IDS,
     QWEN38_FAMILY_PATTERN,
+    _identity_surfaces,
     validate_catalog,
 )
 from nexus_installer.registry_paths import default_catalog_path
@@ -500,15 +503,14 @@ def test_hoisted_placeholder_sha_ignores_entries_with_no_weights() -> None:
     assert not any("placeholder SHA-256" in p for p in _problems(_plain_entry()))
 
 
-def test_legacy_sana_ids_stay_exempt_from_the_placeholder_rule() -> None:
-    # Efficient-Large-Model/SANA-ControlNet-* returns HTTP 401 unauthenticated, so
-    # pin-hf-weights.py cannot rotate these. Tracked as BG-2 rather than softening
-    # the rule for everyone.
+def test_former_sana_controlnet_ids_are_no_longer_exempt() -> None:
+    # v2.17.0 T075 dropped the legacy exemption: an all-zero pin now fails for
+    # every id, including the three SANA ControlNet ids that once had it.
     entry = _plain_entry(
         id="sana-controlnet-canny",
         weights={"files": [{"path": "m.safetensors", "sha256": "0" * 64}]},
     )
-    assert not any("placeholder SHA-256" in p for p in _problems(entry))
+    assert any("placeholder SHA-256" in p for p in _problems(entry))
 
 
 def test_hoisted_forbidden_copy_fails_on_entry_with_no_bespoke_block() -> None:
@@ -699,6 +701,75 @@ class TestQwen38FamilyGuard:
         present = {str(model.get("id")) for model in catalog["models"]}
         assert spared <= present
 
+    # v2.17.0 T087 (DF-139): the residual bypasses recorded in v2.6.
+    @pytest.mark.parametrize(
+        "field, value",
+        [
+            ("id", "qwen3p8:27b"),
+            ("family", "qwen3.8"),
+            ("name", "Qwen 3.8"),
+            ("displayName", "Qwen3_8 27B Coder"),
+            ("tag", "qwen3-8-27b"),
+            ("origin", "Qwen/Qwen3.8-27B re-upload"),
+        ],
+    )
+    def test_every_identity_surface_is_checked(self, field: str, value: str) -> None:
+        # A re-upload whose id and url drop the version still names the family.
+        entry = _qwen_entry(
+            "local-coder", "ollama://hf.co/someone/coder-27b-gguf:Q4_K_M"
+        )
+        entry["models"][0][field] = value
+        problems = validate_catalog(entry)
+        assert any("model-acceptance" in p and field in p for p in problems), problems
+
+    def test_source_repo_and_weights_repos_are_checked(self) -> None:
+        repo_entry = _qwen_entry(
+            "weights", "https://huggingface.co/x/y", protocol="huggingface"
+        )
+        repo_entry["models"][0]["source"]["repo"] = "Qwen/Qwen3p8-27B"
+        assert any("source.repo" in p for p in validate_catalog(repo_entry))
+        weights_entry = _qwen_entry(
+            "weights", "https://huggingface.co/x/y", protocol="huggingface"
+        )
+        weights_entry["models"][0]["weights"] = {
+            "layoutVersion": 2,
+            "files": [
+                {
+                    "path": "a.safetensors",
+                    "sha256": "1" * 64,
+                    "repo": "Qwen/Qwen3.8-27B",
+                }
+            ],
+        }
+        assert any(
+            "weights.files[0].repo" in p for p in validate_catalog(weights_entry)
+        )
+
+    @pytest.mark.parametrize(
+        "field, value",
+        [
+            ("family", "qwen3"),
+            ("name", "Qwen3 8B"),
+            ("displayName", "Qwen3-8B Instruct"),
+            ("tag", "qwen3:8b"),
+            ("origin", "Qwen/Qwen3-8B-GGUF"),
+        ],
+    )
+    def test_qwen3_8b_neighbors_stay_legal(self, field: str, value: str) -> None:
+        entry = _qwen_entry("qwen3:8b", "ollama://qwen3:8b")
+        entry["models"][0][field] = value
+        assert not any("Qwen3.8" in p for p in validate_catalog(entry))
+
+    def test_shipped_catalog_identity_surfaces_do_not_match(self) -> None:
+        catalog = json.loads(default_catalog_path().read_text(encoding="utf-8"))
+        hits = [
+            (model.get("id"), field)
+            for model in catalog["models"]
+            for field, value in _identity_surfaces(model)
+            if QWEN38_FAMILY_PATTERN.search(value)
+        ]
+        assert hits == [], hits
+
     def test_admitted_ids_are_mirrored_in_the_living_bar(self) -> None:
         root = default_catalog_path().parents[2]
         bar = (root / "docs" / "reference" / "model-acceptance.md").read_text(
@@ -707,3 +778,29 @@ class TestQwen38FamilyGuard:
         assert (root / "docs" / "reference" / "model-acceptance.md").is_file()
         for admitted in QWEN38_ADMITTED_IDS:
             assert admitted in bar
+
+
+# v2.17.0 T099 (DF-18, closed by the owner as policy): `origin` is a country
+# chip, or the neutral "Community". The publisher pill comes from `family`
+# through FAMILY_TO_PUBLISHER, so a vendor name in `origin` would duplicate the
+# publisher and lose the country.
+def _origins_naming_a_publisher(models: list[dict[str, Any]]) -> list[str]:
+    from nexus_installer.constants import FAMILY_TO_PUBLISHER
+
+    publishers = set(FAMILY_TO_PUBLISHER.values()) - {"Community"}
+    return [m["id"] for m in models if m.get("origin") in publishers]
+
+
+def test_origin_is_a_country_and_publisher_comes_from_family() -> None:
+    from nexus_installer.constants import publisher_for_family
+
+    models = json.loads(default_catalog_path().read_text(encoding="utf-8"))["models"]
+    assert _origins_naming_a_publisher(models) == []
+    lfm = [m for m in models if m.get("family") == "lfm2.5"]
+    assert lfm, "expected the LFM entries this rule was recorded for"
+    for entry in lfm:
+        assert entry["origin"] == "USA"
+        assert publisher_for_family(entry["family"]) == "Liquid AI"
+    # Control: the same check rejects a vendor name placed in `origin`.
+    mutated = [{**lfm[0], "origin": "Liquid AI"}]
+    assert _origins_naming_a_publisher(mutated) == [lfm[0]["id"]]

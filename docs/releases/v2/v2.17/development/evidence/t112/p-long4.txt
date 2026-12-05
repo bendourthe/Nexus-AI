@@ -1,0 +1,1 @@
+﻿Write a detailed 500-word explanation of how a compiler parses source code, with numbered sections.
