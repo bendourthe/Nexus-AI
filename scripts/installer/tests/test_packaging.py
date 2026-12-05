@@ -332,7 +332,7 @@ class TestWorkflows:
         assert '"refs/tags/${RELEASE_TAG}^{}"' in content
         assert r"awk '$2 ~ /\^\{\}$/ {print $1; exit}'" in content
         assert '"$TAG_SHA" != "$EXPECTED_SHA"' in content
-        assert "target_commitish: ${{ github.sha }}" in content
+        assert "target_commitish: ${{ needs.release-metadata.outputs.source_sha }}" in content
         assert content.index(final_check) < content.index(create_release)
 
     def test_release_notes_extraction_keeps_markdown_subsections(
