@@ -165,8 +165,8 @@ jobs:
           if ("${{ matrix.platform }}" -eq "linux") {
             # Electron 43 V8 headers need Clang for the combined class attributes.
             # Keep Ubuntu 22.04 so the native addon retains its glibc baseline.
-            $env:CC = (Get-Command clang-15 -CommandType Application -ErrorAction Stop).Source
-            $env:CXX = (Get-Command clang++-15 -CommandType Application -ErrorAction Stop).Source
+            $env:CC = Get-Command clang-15 -CommandType Application -ErrorAction Stop | Select-Object -First 1 -ExpandProperty Source
+            $env:CXX = Get-Command clang++-15 -CommandType Application -ErrorAction Stop | Select-Object -First 1 -ExpandProperty Source
             & $env:CXX --version
             if ($LASTEXITCODE -ne 0) { throw "Linux Electron C++ compiler is unavailable" }
           }
