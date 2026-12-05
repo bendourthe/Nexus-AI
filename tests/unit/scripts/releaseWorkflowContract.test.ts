@@ -58,7 +58,11 @@ describe("exact-tag artifact publication", () => {
     expect(verify).toBeGreaterThan(-1);
     expect(publish).toBeGreaterThan(verify);
     expect(steps[verify].run).toContain('"$TAG_SHA" != "$EXPECTED_SHA"');
-    expect(steps[publish].with?.target_commitish).toBe("${{ github.sha }}");
+    const verifiedSource = "${{ needs.release-metadata.outputs.source_sha }}";
+    const checkout = steps.find((step) => step.uses?.startsWith("actions/checkout@"));
+    expect(checkout?.with?.ref).toBe(verifiedSource);
+    expect(steps[verify].env?.EXPECTED_SHA).toBe(verifiedSource);
+    expect(steps[publish].with?.target_commitish).toBe(verifiedSource);
     expect(steps[publish].with?.files).toContain("artifacts/nexus-coding-*.vsix");
     expect(steps[publish].with?.files).toContain("artifacts/NexusSetup.exe");
     expect(steps[publish].with?.files).toContain("artifacts/SHA256SUMS.txt");
