@@ -200,6 +200,9 @@ jobs:
           name: desktop-bundle-windows
           path: desktop-bundle-windows
 
+      - name: Stage pinned Windows FFmpeg payload
+        run: python -B scripts/installer/build/stage-media-tools.py --pinned-windows --dest scripts/installer/build/media-tools/ffmpeg-windows
+
       - name: Build installer
         run: pwsh -NonInteractive -File scripts/installer/build/build-windows.ps1 -SkipSign
 
