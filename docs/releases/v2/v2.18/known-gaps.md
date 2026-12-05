@@ -3,7 +3,7 @@
 **Project**: Nexus AI Studio
 **Status**: in-progress
 **Last updated**: 2026-12-04
-**Open items**: 423
+**Open items**: 424
 
 ## v2.18.0
 
@@ -16,7 +16,7 @@
 | Bugs / regressions (BG) | 21 | 0 |
 | Warnings (WN) | 44 | 0 |
 | Missing tests / coverage gaps (MT) | 51 | 0 |
-| Quality-gate gaps (QG) | 21 | 0 |
+| Quality-gate gaps (QG) | 22 | 0 |
 
 ### Open Items
 
@@ -5601,6 +5601,14 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 
 - **Migrated from**: v2.17.0#QG-21 on 2026-12-03 (reason: user-deferred)
 - **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### QG-22 - The plan scope guard test still enforces the v2.17.0 contract, so every later pull request into develop fails diff-cover
+
+- **Source phase**: Publication of the v2.21.1 and v2.21.3 planning documents (PR #189, merged 2026-12-04 as `02a8d8ec`)
+- **Plan reference**: [v2.21.3 plan](../v2.21/plans/v2.21.3-adoption-visionpsy-paged-experts-docling-svg.md); guard owner [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md)
+- **Reason**: `tests/unit/scripts/planScopeGuard.test.ts` runs `runScopeGuard` with the fixed contract `docs/releases/v2/v2.17/development/v2.17.0-task-contract.json` and the fixed base `6877f7ffdf4382686cc2c43b3180556808537865`. On PR #189 (four Markdown files outside that contract) the "touches no out-of-scope path on this branch" assertion failed with `expected [ ...(4) ] to deeply equal []` in the `diff-cover (80% on changed lines)` job, which resolves a base ref; the shallow `Test TypeScript` jobs skip that assertion. Any post-v2.17 branch that touches a path outside the v2.17 claims fails the same way. `diff-cover` is not a required check, so merges are not blocked, but the check is red on every such pull request and its signal is lost.
+- **Owner**: the maintainer.
+- **Suggested next step**: point the test at the active plan's contract when one exists, or skip the branch-scope assertion when no active contract covers the branch, keeping the fail-closed and tamper tests. Verify with one documentation-only pull request that `diff-cover` passes.
 
 #### WN-39 - The v2.17 run record restarted on 2026-11-30, so tasks finished earlier do not count toward completion
 
