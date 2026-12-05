@@ -401,7 +401,8 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: "Nexus v${{ needs.release-metadata.outputs.version }}"
           body_path: release-notes.md
-          draft: false
+          # v2.17.0 requires installed checks on the attached binaries before publication.
+          draft: ${{ needs.release-metadata.outputs.tag_name == 'v2.17.0' }}
           prerelease: ${{ contains(needs.release-metadata.outputs.tag_name, '-') }}
           fail_on_unmatched_files: true
           files: |
