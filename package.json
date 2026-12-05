@@ -2,7 +2,7 @@
   "name": "nexus-coding",
   "displayName": "Nexus AI Studio",
   "description": "Nexus Code: the Agentic AI Coding module of Nexus. A local agentic coding assistant that runs open-source models through Ollama, with no data leaving your machine. Formerly Gemma Code: old gemma-code command IDs and settings keys keep working.",
-  "version": "2.16.2",
+  "version": "2.17.0",
   "publisher": "nexus-coding",
   "license": "MIT",
   "icon": "assets/icon.png",

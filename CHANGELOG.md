@@ -1,3 +1,25 @@
+## [2.17.0](https://github.com/bendourthe/Nexus-AI/compare/v2.16.2...v2.17.0) (2026-12-04)
+
+### Added
+
+- Index selected workspace code for local retrieval, and inspect, back up, or restore project-scoped memory through the desktop app and CLI.
+- Parse PDF and image attachments with optional local OCR and parse Word, PowerPoint, and Excel documents with native readers. Review the extracted content before submitting a prompt.
+- Extend local image and video workflows with editable generation history, follow-up assets, and clearer guidance when a selected runtime needs repair.
+
+### Changed
+
+- Improve context handling, transcripts, and restart recovery across Chat and the coding agent. Keep workspace memories and related data tied to their selected project.
+- Verify installer runtime and model payloads against pinned source and checksum information. Include the frozen installer dependency lock in desktop source verification.
+
+### Fixed
+
+- Stop canceled tuning workers and their subprocesses on Linux and macOS. Preserve CRLF line endings for headless file edits on Windows.
+- Harden local file access, temporary writes, and catalog extraction. Update dependencies to address production security advisories.
+
+### Availability
+
+- The desktop installer targets Windows x64 and is unsigned. Optional VS Code extension packages are provided for Windows x64, macOS Apple Silicon, and Linux x64.
+
 ## [2.16.2](https://github.com/bendourthe/Nexus-AI/compare/v2.16.1...v2.16.2) (2026-11-21)
 
 ### Added
