@@ -221,7 +221,7 @@ jobs:
         uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
         with:
           name: desktop-bundle-windows
-          path: desktop-bundle-windows
+          path: desktop/src-tauri/target/release/bundle/nsis
 
       - name: Stage pinned Windows FFmpeg payload
         run: python -B scripts/installer/build/stage-media-tools.py --pinned-windows --dest scripts/installer/build/media-tools/ffmpeg-windows
@@ -337,7 +337,8 @@ jobs:
             throw "Expected exactly one Windows desktop bundle for version $v; found $($Matches.Count)"
           }
           New-Item -ItemType Directory -Force bundle-out | Out-Null
-          Copy-Item -LiteralPath $Matches[0].FullName "bundle-out/Nexus-Desktop_${v}_x64-setup.exe"
+          Copy-Item -LiteralPath $Matches[0].FullName -Destination bundle-out
+          Copy-Item -LiteralPath (Join-Path $BundleDir "desktop-source-stamp.json") -Destination bundle-out
           $smokePath = "shell-smoke.json"
           if (-not (Test-Path -LiteralPath $smokePath)) {
             throw "shell smoke report is missing"
