@@ -18,13 +18,13 @@ Every clip in this README is a screen recording of the real desktop app running 
 
 > Nexus AI was called **Gemma Code** from v0.1.0 to v0.22.x, when it was a single-purpose coding extension for VS Code. At v1.0.0 that engine became the Agentic AI Coding pillar of the desktop app. The extension is still available as an optional surface.
 
-## What's New in v2.16.2
+## What's New in v2.17.0
 
-- **Creative briefs:** type `/creative-brief` in the desktop agent or the VS Code extension to keep the facts of a repeated image job in a local Markdown brief and reuse them in every later request. See the [creative briefs guide](docs/guides/creative-briefs.md).
-- **Starts on a fresh PC:** the Windows app no longer needs the Visual C++ Redistributable to start. Since v2.12.0 it failed to open on a PC without it.
-- **Proved on a clean machine:** the Windows installer was tested in a disposable Windows Sandbox, where an image edit survived an app restart with the expected pixels.
+- **Workspace memory:** index selected code for local retrieval and use the memory audit, export, and import tools to manage project-scoped data.
+- **Local document parsing:** review text extracted from PDFs, images, and Office documents before it reaches a model.
+- **Generation and recovery:** reopen prior image and video work, reuse generated media, and see which runtime component to repair when a job cannot start.
 
-[Release details](CHANGELOG.md#2162-2026-11-21) | [Earlier releases](docs/reference/release-history.md)
+[Release details](CHANGELOG.md#2170-2026-12-04) | [Earlier releases](docs/reference/release-history.md)
 
 ## Installation
 
