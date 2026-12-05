@@ -33,10 +33,10 @@ interface ScopeGuardResult {
 // violation still fails the suite, and when it does not, the reason is asserted to be
 // the missing base ref and nothing else.
 const contractPath = "docs/releases/v2/v2.17/development/v2.17.0-task-contract.json";
-// v2.17.0 T130 (WN-45): develop was rewritten on 2026-11-28, so the plan was replayed onto
-// eb5b98b1, the rewritten twin of the develop commit it merged; the old base a3c45025 is not
-// in this history and would leave the guard unable to resolve a base.
-const result = runScopeGuard({ contractPath, baseRef: "eb5b98b1bdfe9be4abeb31cfd72436e73d4d3c50" }) as ScopeGuardResult;
+// Pin the first parent of the v2.17 integration merge. The guard resolves
+// its merge base with HEAD, so the source branch still uses the point where
+// it diverged, while release descendants exclude pre-existing develop changes.
+const result = runScopeGuard({ contractPath, baseRef: "6877f7ffdf4382686cc2c43b3180556808537865" }) as ScopeGuardResult;
 const baseResolved = result.base !== null;
 
 describe("declared plan scope guard", () => {
