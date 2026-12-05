@@ -3,7 +3,7 @@
 **Project**: Nexus AI Studio
 **Status**: in-progress
 **Last updated**: 2026-12-05
-**Open items**: 423
+**Open items**: 424
 
 ## v2.18.0
 
@@ -16,7 +16,7 @@
 | Bugs / regressions (BG) | 21 | 0 |
 | Warnings (WN) | 44 | 0 |
 | Missing tests / coverage gaps (MT) | 51 | 0 |
-| Quality-gate gaps (QG) | 21 | 1 |
+| Quality-gate gaps (QG) | 22 | 1 |
 
 ### Open Items
 
@@ -5601,6 +5601,14 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 
 - **Migrated from**: v2.17.0#QG-21 on 2026-12-03 (reason: user-deferred)
 - **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+#### QG-23 - 162 process launches on develop do not hide their console window, so the console-window guard blocks every local test command
+
+- **Source phase**: QG-22 fix (PR #194, 2026-12-05); found when the Nexus-Hub `console-window-guard` hook refused `npm ci` and `vitest` in both the develop checkout and a fresh worktree
+- **Plan reference**: none yet; owner decision 2026-12-05 to log it as a gap rather than fix it in the QG-22 change
+- **Reason**: the guard's own scanner, run against develop at `e04f63b6`, reports 162 findings with a complete scan: 109 `child_process` calls without `windowsHide: true`, 49 Python launches without `CREATE_NO_WINDOW` or a shared subprocess default, and 4 `Start-Process` calls that open a new window. About 70 sit outside test paths, for example `core/lifecycle/PreCompactHook.ts:88`, `core/skills/NexusHubSyncer.ts:571`, `core/telemetry/EnergyEstimator.ts:167`, `desktop/sidecar/src/telemetry/gpuRuntime.ts:73` and `modules/coding/agents/BackgroundWorkers.ts:36`. By area, the largest groups are `tests/` (76), `scripts/installer/` (30), `modules/coding/` (13) and `desktop/tests/` (9). On Windows each unhidden launch from an agent or IDE runner can open a console window that takes keyboard focus, and the guard blocks any test, installer or build command whose project contains one. Local verification currently works only by starting the command from a folder outside the repository (`env --chdir`), which also skips the guard's protection.
+- **Owner**: the maintainer.
+- **Suggested next step**: plan a focused change that adds `windowsHide: true` to each Node `child_process` call, routes Python launches through one shared subprocess default that adds `CREATE_NO_WINDOW` on Windows (product entry points and every pytest root), and changes the `Start-Process` calls to `-WindowStyle Hidden`; mark any deliberate exception with `nexus: console-window-ok <reason>`. Done when the guard's scan of develop returns zero findings and `npm test` runs from the repository root without the workaround.
 
 #### WN-39 - The v2.17 run record restarted on 2026-11-30, so tasks finished earlier do not count toward completion
 
