@@ -33,7 +33,7 @@ import tempfile
 import zipfile
 from collections.abc import Callable, Mapping
 from datetime import UTC, datetime
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 import httpx
 
@@ -81,7 +81,9 @@ NODE_DOWNLOADS: dict[str, dict[str, str]] = {
 
 def _is_store_alias(executable: str) -> bool:
     """True for a Microsoft Store alias (a path under ``Microsoft\\WindowsApps``)."""
-    parts = [part.lower() for part in Path(executable).parts]
+    # A Store alias is always a Windows path; parse it as one on every host so
+    # the backslash separators split correctly when the tests run on Linux.
+    parts = [part.lower() for part in PureWindowsPath(executable).parts]
     return any(
         first == "microsoft" and second == "windowsapps"
         for first, second in zip(parts, parts[1:], strict=False)
