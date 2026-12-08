@@ -15,6 +15,7 @@
 
 - Stop canceled tuning workers and their subprocesses on Linux and macOS. Preserve CRLF line endings for headless file edits on Windows.
 - Harden local file access, temporary writes, and catalog extraction. Update dependencies to address production security advisories.
+- Restore the newest chat database snapshot when two backups share the same filesystem modification time.
 
 ### Availability
 
