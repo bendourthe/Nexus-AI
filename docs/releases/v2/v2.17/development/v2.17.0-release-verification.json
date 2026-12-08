@@ -1,0 +1,127 @@
+{
+  "version": "v2.17.0",
+  "task": "T131",
+  "observedDate": "2026-12-07",
+  "status": "integration-verified",
+  "supportTier": "candidate",
+  "integration": {
+    "repository": "bendourthe/Nexus-AI",
+    "remote": "origin",
+    "sourceBranch": "feat/v2.17.0-v2.17.0-local-product-completion",
+    "targetBranch": "develop",
+    "workerBase": "3481ce97d0eb33a19aed8e3bcdba434e16a4e5ef",
+    "nativePublicationStart": "Nexus Hub accepted v2.17.0 at the exact worker base on 2026-12-07.",
+    "pullRequest": 201,
+    "pullRequestHead": "14be93db767df6ee18efbcf1953ed4a3732ec25b",
+    "mergeCommit": "93548939b9318c2ffa5476dd1475693f4cb2d7b9",
+    "requiredCheck": "ci-required",
+    "requiredCheckOutcome": "success",
+    "requiredCheckRun": 48086962086,
+    "postMergeRun": 48088772398,
+    "postMergeOutcome": "success",
+    "observations": [
+      "GitHub verified PR 201 merged from the approved source into develop at the recorded commit.",
+      "PR 200 merged the plan identity repair into develop with ci-required successful. It is not the feature integration pull request.",
+      "PR 187 promoted develop to main at the tag commit. PR 192 merged the recovery workflow into main. Neither matches the approved integration source and target.",
+      "The existing draft tag is an ancestor of origin/main and is absent from origin/develop.",
+      "CodeQL, secret scan, and Shell Build also passed on the merge commit. The duplicate post-merge full run matches the existing owner deferral in QG-21.",
+      "The PR checklist failed before the description was corrected and passed on its scoped rerun. The non-required Linux installer rehearsal failed at the same better-sqlite3 rebuild as PR 200."
+    ]
+  },
+  "tag": "v2.17.0",
+  "commit": "25d482b2e6fdc14e572eaf5555c665e70f17c49f",
+  "release": {
+    "url": "https://github.com/bendourthe/Nexus-AI/releases/tag/untagged-ebdf81b5db7a057f42ac",
+    "draft": true,
+    "publishedAt": null,
+    "workflowRun": 47492553140,
+    "workflowConclusion": "success",
+    "workflowHead": "3291d6f760e1871a5efdca3319729567a800f994",
+    "verifySourceJob": 145588632096
+  },
+  "assets": [
+    {
+      "name": "NexusSetup.exe",
+      "bytes": 464003166,
+      "sha256": "7345efac1803d653e7a0a31ed5da6c1f43b74d2c7f6b404951906181f6c2c9d2",
+      "sha256Evidence": "Downloaded draft installer, local Get-FileHash, matches GitHub digest",
+      "authenticode": "NotSigned"
+    },
+    {
+      "name": "nexus-coding-2.17.0-darwin-arm64.vsix",
+      "bytes": 218939089,
+      "sha256": "7effb939d5fcd0fe192366f286acac927f60d58f78a85ab8abb3f97a8abded62",
+      "sha256Evidence": "GitHub draft asset metadata"
+    },
+    {
+      "name": "nexus-coding-2.17.0-linux-x64.vsix",
+      "bytes": 452282523,
+      "sha256": "4b64094d97acc3b8d5940e55a5b03f1d1f53a03c3e78ed9b3bbaaf5f8af21a2f",
+      "sha256Evidence": "GitHub draft asset metadata"
+    },
+    {
+      "name": "nexus-coding-2.17.0-win32-x64.vsix",
+      "bytes": 234915945,
+      "sha256": "d73e8e03b41787e98658bcbd0c6cbf01dfa639a6a39a7c4e4f8887356d50675f",
+      "sha256Evidence": "GitHub draft asset metadata"
+    }
+  ],
+  "draftAssetVerification": {
+    "date": "2026-12-07",
+    "source": "Compared retained downloads with the current v2.17.0 GitHub draft asset digests and sizes. All five matched.",
+    "checksumManifestSha256": "58a94a0391a622814a259e9922d006c3290cb25d1b7f5440d2899e5a58d7e047",
+    "manifestMatches": 4,
+    "vsixVersion": "2.17.0",
+    "vsixManifestPlatforms": ["darwin-arm64", "linux-x64", "win32-x64"],
+    "windowsInstallerAuthenticode": "NotSigned",
+    "scope": "Draft file integrity and embedded extension metadata. Installation and post-publication checks remain open."
+  },
+  "sourceComparison": {
+    "draftTagCommit": "25d482b2e6fdc14e572eaf5555c665e70f17c49f",
+    "integrationBase": "3481ce97d0eb33a19aed8e3bcdba434e16a4e5ef",
+    "mergeBase": "c79f046b125dcb1f8dfb395825f5b9fe02ce2a77",
+    "changedImplementation": [
+      "59cd0e15 changes Windows Store alias parsing in the installer.",
+      "587b80cc changes the locked installer dependency filelock from 4.2.7 to 4.3.3.",
+      "68d61a19 changes the plan-scope test."
+    ],
+    "disposition": "The draft assets are verified for their existing tag. Exact-source T131 requires a build from the approved integration and release source. The tag has not moved."
+  },
+  "localValidation": {
+    "date": "2026-12-08",
+    "commit": "3481ce97d0eb33a19aed8e3bcdba434e16a4e5ef",
+    "environment": "Debian 13 in WSL 2, Node 22.23.5, installer coverage on CI Python 3.12.16",
+    "build": "npm ci --prefer-offline --no-audit --no-fund, npm run build, npm run lint, and npm run lint:shell passed.",
+    "rootCoverage": "npm run test -- --coverage reported 7573 passed, 37 skipped, and 5 failures. Three runtime tests passed after providing python on PATH. The timed memory test passed in isolation. The SQLite pre-migration restore test failed again in a focused run.",
+    "desktopCoverage": "npm run test:shell:coverage reported 2964 passed, 16 skipped, and 3 failures. All 48 tests in the three affected desktop files passed in a single-worker rerun. Full desktop coverage remains open.",
+    "installerCoverage": "uv run --locked --python 3.12 pytest --cov=nexus_installer --cov-branch --cov-report=term --cov-report=json:/tmp/nexus-v2170-installer-py312-coverage.json -o addopts= -q passed 1665 tests with 5 skipped. Coverage JSON reports 86.58% of lines and 73.40% of branches. Python 3.13 hit the expected unsupported model ABI before the CUDA assertion.",
+    "persistentFinding": "Before the repair, the compiled SQLite snapshot selector chose the older empty snapshot in 8 of 20 independent trials when filesystem modification times tied. Selection and pruning used modification time alone.",
+    "snapshotRepair": {
+      "scope": "Nexus Hub granted core/storage/preMigrationSnapshot.ts and tests/unit/storage/chatHistoryBranching.test.ts for v2.17.0.",
+      "change": "Recovery and retention share one ranking. The timestamp in the filename breaks modification-time ties.",
+      "regression": "The deterministic restore test selected restore.db.v3.1000.snapshot instead of restore.db.v3.2000.snapshot with the original source. After the fix all eight branching tests passed and the compiled store selected the original-thread snapshot in all 20 independent trials.",
+      "sourceSha256": "bfef1fd30845edfbc2d5fdfb0b85548f48037ea62ec9b0faa2d26ce2f09d56cd",
+      "testSha256": "84dd8a439d282da1559f0edd4da17721cae3dda78eaabfc8e477622f06fe5085"
+    }
+  },
+  "validatedCandidate": {
+    "date": "2026-12-08",
+    "source": "Integration base 3481ce97d0eb33a19aed8e3bcdba434e16a4e5ef with the two exact snapshot repair files identified by the localValidation SHA256 values.",
+    "buildAndLint": "npm run build, npm run lint, and npm run lint:shell passed on the repaired Debian checkout.",
+    "rootCoverage": "npm run test -- --coverage --maxWorkers=4 --reporter=dot passed 7578 tests with 37 skipped. Coverage was 87.38% lines and 76.86% branches.",
+    "desktopCoverage": "npm run test:shell:coverage -- -- --maxWorkers=2 --reporter=dot passed 2967 tests with 16 skipped. Coverage was 84.93% lines and 74.31% branches.",
+    "installerCoverageReuse": "The installer and its lockfile are identical to the integration base used for the passing CI-Python 3.12 installer coverage receipt."
+  },
+  "ownerReleaseDecision": {
+    "date": "2026-12-07",
+    "scope": "v2.17.0 only",
+    "windowsInstallerSigning": "Waived by the repository owner. NexusSetup.exe Authenticode was observed as NotSigned.",
+    "macosNotarization": "Waived by the repository owner.",
+    "nativeStatus": "Nexus Hub accepted the owner's exact reply and closed v2.17.0 blocker 2. The admitted plan's completion scope still requires reconciliation before publication."
+  },
+  "blockers": [
+    "The existing GitHub draft and tag point to an earlier source tree with a different installer. Exact-source release requires approved tag disposition and a fresh build.",
+    "Fresh final installed-byte evidence is still outstanding.",
+    "T131 calls for PLAN COMPLETE from the native single-plan route and excludes broad cleanup-merged. The current minor record requires coordinator reconciliation of that scope before completion or cleanup."
+  ]
+}

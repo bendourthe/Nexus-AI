@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -38,6 +39,21 @@ const contractPath = "docs/releases/v2/v2.17/development/v2.17.0-task-contract.j
 // it diverged, while release descendants exclude pre-existing develop changes.
 const result = runScopeGuard({ contractPath, baseRef: "6877f7ffdf4382686cc2c43b3180556808537865" }) as ScopeGuardResult;
 const baseResolved = result.base !== null;
+
+// QG-22: the v2.17 integration closed at the develop commit merged into main as v2.17.0
+// (`v2.17.0^2`, Merge PR #186). A branch that descends from it is later work that the
+// v2.17 contract never claimed, so measuring it against that contract reports every
+// post-release path as out of scope. The branch-scope assertion therefore applies only
+// while HEAD is still inside the v2.17 integration. The contract-integrity and
+// fail-closed tests below keep running everywhere. On a shallow clone the commit is
+// absent, `--is-ancestor` fails, and the existing fail-closed path covers that case.
+const V217_INTEGRATION_CLOSE = "c79f046b125dcb1f8dfb395825f5b9fe02ce2a77";
+function isPastV217Integration(): boolean {
+  const run = (args: string[]) => spawnSync("git", args, { windowsHide: true, encoding: "utf8" });
+  const head = run(["rev-parse", "HEAD"]).stdout.trim();
+  return head !== V217_INTEGRATION_CLOSE && run(["merge-base", "--is-ancestor", V217_INTEGRATION_CLOSE, "HEAD"]).status === 0;
+}
+const pastV217Integration = baseResolved && isPastV217Integration();
 
 describe("declared plan scope guard", () => {
   it.each(["..", ".", "../outside.json", "nested\\outside.json", String.fromCharCode(0)])("rejects an unsafe contract reference %j before reading it", (reference) => {
@@ -121,7 +137,7 @@ describe("declared plan scope guard", () => {
     }
   });
 
-  it("touches no out-of-scope path on this branch", () => {
+  it.skipIf(pastV217Integration)("touches no out-of-scope path on this branch", () => {
     if (!baseResolved) {
       // Shallow checkout: there is nothing to diff against. Recorded rather than
       // silently passing, so a reader knows which of the two branches ran.

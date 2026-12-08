@@ -2,6 +2,10 @@
 
 ## v2.16 and v2.17 Full Release [IN PROGRESS]
 
+- [ ] Publish v2.17.0 after rebuilding and qualifying the final installer. [PR 201](https://github.com/bendourthe/Nexus-AI/pull/201) merged into `develop` at `93548939`. The required PR and post-merge checks passed. See the [release verification record](releases/v2/v2.17/development/v2.17.0-release-verification.json).
+
+- [ ] Implement [November Model Wave](releases/v2/v2.17/plans/v2.17.2-adoption-november-model-wave.md) at v2.17.2 after the Local Product Completion release and the reserved Windows Ollama patch. The plan has 24 open tasks.
+
 - [ ] Finish T070 video pipeline scope and qualification: loader/cancel/frame controls pass 266 diffusion and 59 desktop tests plus nine installer contracts; actual SANA 1280x720 MP4 decoded (97 frames at 24 fps, about 96 seconds) with a disposable Diffusers 0.38.0 overlay. Project pins updated, installed runtime unchanged. Historical LTX/SVD/CogVideoX and real Wan2.2 evidence remain OPEN; native session resumed and exact plan/progress baselines adopted under captured approval. See [partial evidence](releases/v2/v2.17/development/v2.17.0-videopipelines-evidence.json).
 
 - [ ] Finish T071 hardware-policy qualification: tier override, pins and form defaults implemented; 129 focused tests and 11 final controls passed, browser-to-sidecar persistence survived restart, Hardware component visual checks passed at 420/900/1440. Installed-model GPU residency, native Tauri, historical model defaults and the 360 MiB cancellation-memory result remain OPEN. See [partial evidence](releases/v2/v2.17/development/v2.17.0-hardwarepolicy-evidence.json).
