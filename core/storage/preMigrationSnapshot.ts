@@ -49,13 +49,8 @@ export function newestSnapshotPath(filePath: string): string | null {
   const dir = path.dirname(filePath);
   const base = path.basename(filePath);
   if (!fs.existsSync(dir)) return null;
-  const ranked = fs
-    .readdirSync(dir)
-    .filter((name) => name.startsWith(`${base}.v`) && name.endsWith(".snapshot"))
-    .map((name) => ({ name, mtime: fs.statSync(path.join(dir, name)).mtimeMs }))
-    .sort((a, b) => b.mtime - a.mtime);
-  const newest = ranked[0];
-  return newest ? path.join(dir, newest.name) : null;
+  const [newest] = rankedSnapshotNames(dir, base);
+  return newest ? path.join(dir, newest) : null;
 }
 
 export function assertNotHalfMigrated(filePath: string | null): void {
@@ -100,14 +95,23 @@ export function snapshotBeforeMigration(
 }
 
 function pruneSnapshots(dir: string, base: string): void {
-  const ranked = fs
+  for (const old of rankedSnapshotNames(dir, base).slice(SNAPSHOT_RETAIN)) {
+    fs.unlinkSync(path.join(dir, old));
+  }
+}
+
+function rankedSnapshotNames(dir: string, base: string): string[] {
+  return fs
     .readdirSync(dir)
     .filter((name) => name.startsWith(`${base}.v`) && name.endsWith(".snapshot"))
-    .map((name) => ({ name, mtime: fs.statSync(path.join(dir, name)).mtimeMs }))
-    .sort((a, b) => b.mtime - a.mtime);
-  for (const old of ranked.slice(SNAPSHOT_RETAIN)) {
-    fs.unlinkSync(path.join(dir, old.name));
-  }
+    .map((name) => ({
+      name,
+      mtime: fs.statSync(path.join(dir, name)).mtimeMs,
+      createdAt: Number(/\.(\d+)\.snapshot$/.exec(name)?.[1] ?? 0),
+    }))
+    // Files created in quick succession can have the same filesystem mtime.
+    .sort((a, b) => b.mtime - a.mtime || b.createdAt - a.createdAt)
+    .map(({ name }) => name);
 }
 
 export function markMigrationPending(filePath: string | null): void {
