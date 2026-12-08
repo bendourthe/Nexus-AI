@@ -4,9 +4,8 @@ on:
   push:
     tags:
       - "v*.*.*"
-  # Rebuild and attach assets to an existing tag only when the selected ref
-  # resolves to that exact tagged commit. This prevents attaching assets built
-  # from different code to an older release.
+  # Rebuild from the exact annotated tag. The v2.17.0 recovery also permits
+  # dispatch from reviewed main, with the source pinned below.
   workflow_dispatch:
     inputs:
       tag_name:
@@ -31,9 +30,11 @@ jobs:
     outputs:
       version: ${{ steps.metadata.outputs.version }}
       tag_name: ${{ steps.metadata.outputs.tag_name }}
+      source_sha: ${{ steps.metadata.outputs.source_sha }}
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
         with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.tag_name == 'v2.17.0' && 'refs/tags/v2.17.0' || github.sha }}
           fetch-depth: 0
 
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
@@ -59,9 +60,16 @@ jobs:
           fi
           TAG_SHA=$(git rev-parse "refs/tags/${RELEASE_TAG}^{commit}")
           CURRENT_SHA=$(git rev-parse HEAD)
-          if [ "$TAG_SHA" != "$CURRENT_SHA" ] || [ "$TAG_SHA" != "$GITHUB_SHA" ]; then
-            echo "Release tag $RELEASE_TAG does not resolve to the checked-out workflow commit" >&2
+          if [ "$TAG_SHA" != "$CURRENT_SHA" ]; then
+            echo "Release tag $RELEASE_TAG does not resolve to the checked-out source commit" >&2
             exit 1
+          fi
+          if [ "$TAG_SHA" != "$GITHUB_SHA" ]; then
+            if [ "$GITHUB_EVENT_NAME" != "workflow_dispatch" ] || [ "$GITHUB_REF" != "refs/heads/main" ] ||
+               [ "$RELEASE_TAG" != "v2.17.0" ] || [ "$TAG_SHA" != "25d482b2e6fdc14e572eaf5555c665e70f17c49f" ]; then
+              echo "Cross-ref dispatch is only allowed from main for the pinned v2.17.0 commit" >&2
+              exit 1
+            fi
           fi
           git fetch --no-tags origin main
           if ! git merge-base --is-ancestor "$TAG_SHA" FETCH_HEAD; then
@@ -70,6 +78,7 @@ jobs:
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "tag_name=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
+          echo "source_sha=$TAG_SHA" >> "$GITHUB_OUTPUT"
 
       - name: Validate release notes before packaging
         env:
@@ -84,6 +93,8 @@ jobs:
     needs: release-metadata
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          ref: ${{ needs.release-metadata.outputs.source_sha }}
 
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
@@ -103,11 +114,11 @@ jobs:
       - name: Lint extension source
         run: npm run lint --silent
 
+      - name: Build extension source for live CLI tests
+        run: npm run build --silent
+
       - name: Test extension source
         run: npm run test --silent
-
-      - name: Build extension source
-        run: npm run build --silent
 
   # -- Build native VSIX packages (3-OS) --------------------------------------
 
@@ -135,6 +146,8 @@ jobs:
             vsce_arch: x64
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          ref: ${{ needs.release-metadata.outputs.source_sha }}
 
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
@@ -148,6 +161,14 @@ jobs:
           $ExpectedArch = "${{ matrix.vsce_arch }}"
           if ($HostArch -ne $ExpectedArch) {
             throw "Runner architecture mismatch for ${{ matrix.platform }}: expected $ExpectedArch, found $HostArch"
+          }
+          if ("${{ matrix.platform }}" -eq "linux") {
+            # Electron 43 V8 headers need Clang for the combined class attributes.
+            # Keep Ubuntu 22.04 so the native addon retains its glibc baseline.
+            $env:CC = Get-Command clang-15 -CommandType Application -ErrorAction Stop | Select-Object -First 1 -ExpandProperty Source
+            $env:CXX = Get-Command clang++-15 -CommandType Application -ErrorAction Stop | Select-Object -First 1 -ExpandProperty Source
+            & $env:CXX --version
+            if ($LASTEXITCODE -ne 0) { throw "Linux Electron C++ compiler is unavailable" }
           }
           $Target = "${{ matrix.vsce_os }}-$ExpectedArch"
           ./scripts/build-vsix.ps1 -SkipTests -Target $Target
@@ -176,9 +197,11 @@ jobs:
     # The wizard embeds the Tauri NSIS bundle (v1.11.0 T401, fail-closed).
     # That file is produced by desktop-bundle, not by this job, so wait
     # for the Windows matrix leg's artifact rather than racing it.
-    needs: [build-vsix, desktop-bundle]
+    needs: [release-metadata, build-vsix, desktop-bundle]
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          ref: ${{ needs.release-metadata.outputs.source_sha }}
 
       - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
         with:
@@ -198,7 +221,7 @@ jobs:
         uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
         with:
           name: desktop-bundle-windows
-          path: desktop-bundle-windows
+          path: desktop/src-tauri/target/release/bundle/nsis
 
       - name: Stage pinned Windows FFmpeg payload
         run: python -B scripts/installer/build/stage-media-tools.py --pinned-windows --dest scripts/installer/build/media-tools/ffmpeg-windows
@@ -208,7 +231,13 @@ jobs:
 
       - name: Smoke-test the installer
         shell: pwsh
-        run: pwsh -NonInteractive -File scripts/installer/build/smoke-windows-exe.ps1 -InstallDesktop
+        env:
+          RELEASE_SOURCE_SHA: ${{ needs.release-metadata.outputs.source_sha }}
+        run: |
+          if ((git rev-parse HEAD) -ne $env:RELEASE_SOURCE_SHA) { throw 'Installer smoke source SHA mismatch' }
+          # The tagged smoke script records GITHUB_SHA as its source identity.
+          $env:GITHUB_SHA = $env:RELEASE_SOURCE_SHA
+          pwsh -NonInteractive -File scripts/installer/build/smoke-windows-exe.ps1 -InstallDesktop
 
       - name: Retain frozen installation acceptance
         if: always()
@@ -239,6 +268,8 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          ref: ${{ needs.release-metadata.outputs.source_sha }}
 
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
@@ -306,7 +337,8 @@ jobs:
             throw "Expected exactly one Windows desktop bundle for version $v; found $($Matches.Count)"
           }
           New-Item -ItemType Directory -Force bundle-out | Out-Null
-          Copy-Item -LiteralPath $Matches[0].FullName "bundle-out/Nexus-Desktop_${v}_x64-setup.exe"
+          Copy-Item -LiteralPath $Matches[0].FullName -Destination bundle-out
+          Copy-Item -LiteralPath (Join-Path $BundleDir "desktop-source-stamp.json") -Destination bundle-out
           $smokePath = "shell-smoke.json"
           if (-not (Test-Path -LiteralPath $smokePath)) {
             throw "shell smoke report is missing"
@@ -334,6 +366,7 @@ jobs:
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
         with:
+          ref: ${{ needs.release-metadata.outputs.source_sha }}
           fetch-depth: 0
 
       - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
@@ -383,7 +416,7 @@ jobs:
       - name: Revalidate annotated tag immediately before publication
         env:
           RELEASE_TAG: ${{ needs.release-metadata.outputs.tag_name }}
-          EXPECTED_SHA: ${{ github.sha }}
+          EXPECTED_SHA: ${{ needs.release-metadata.outputs.source_sha }}
         run: |
           set -euo pipefail
           REMOTE_TAGS=$(git ls-remote --tags origin "refs/tags/${RELEASE_TAG}" "refs/tags/${RELEASE_TAG}^{}")
@@ -401,7 +434,7 @@ jobs:
         uses: softprops/action-gh-release@da05d552573ad5aba039eaac05058a918a7bf631 # v2.2.2
         with:
           tag_name: ${{ needs.release-metadata.outputs.tag_name }}
-          target_commitish: ${{ github.sha }}
+          target_commitish: ${{ needs.release-metadata.outputs.source_sha }}
           name: "Nexus v${{ needs.release-metadata.outputs.version }}"
           body_path: release-notes.md
           # v2.17.0 requires installed checks on the attached binaries before publication.
