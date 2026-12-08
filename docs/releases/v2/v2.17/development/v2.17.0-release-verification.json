@@ -2,7 +2,7 @@
   "version": "v2.17.0",
   "task": "T131",
   "observedDate": "2026-12-07",
-  "status": "blocked",
+  "status": "integration-verified",
   "supportTier": "candidate",
   "integration": {
     "repository": "bendourthe/Nexus-AI",
@@ -11,12 +11,21 @@
     "targetBranch": "develop",
     "workerBase": "3481ce97d0eb33a19aed8e3bcdba434e16a4e5ef",
     "nativePublicationStart": "Nexus Hub accepted v2.17.0 at the exact worker base on 2026-12-07.",
-    "pullRequest": null,
+    "pullRequest": 201,
+    "pullRequestHead": "14be93db767df6ee18efbcf1953ed4a3732ec25b",
+    "mergeCommit": "93548939b9318c2ffa5476dd1475693f4cb2d7b9",
+    "requiredCheck": "ci-required",
+    "requiredCheckOutcome": "success",
+    "requiredCheckRun": 48086962086,
+    "postMergeRun": 48088772398,
+    "postMergeOutcome": "success",
     "observations": [
-      "GitHub returned no pull request for the exact source branch.",
+      "GitHub verified PR 201 merged from the approved source into develop at the recorded commit.",
       "PR 200 merged the plan identity repair into develop with ci-required successful. It is not the feature integration pull request.",
       "PR 187 promoted develop to main at the tag commit. PR 192 merged the recovery workflow into main. Neither matches the approved integration source and target.",
-      "The tag commit is an ancestor of origin/main and is absent from origin/develop."
+      "The existing draft tag is an ancestor of origin/main and is absent from origin/develop.",
+      "CodeQL, secret scan, and Shell Build also passed on the merge commit. The duplicate post-merge full run matches the existing owner deferral in QG-21.",
+      "The PR checklist failed before the description was corrected and passed on its scoped rerun. The non-required Linux installer rehearsal failed at the same better-sqlite3 rebuild as PR 200."
     ]
   },
   "tag": "v2.17.0",
@@ -111,7 +120,6 @@
     "nativeStatus": "Nexus Hub accepted the owner's exact reply and closed v2.17.0 blocker 2. The admitted plan's completion scope still requires reconciliation before publication."
   },
   "blockers": [
-    "The approved integration source branch needs its own green merged PR into develop and post-merge evidence.",
     "The existing GitHub draft and tag point to an earlier source tree with a different installer. Exact-source release requires approved tag disposition and a fresh build.",
     "Fresh final installed-byte evidence is still outstanding.",
     "T131 calls for PLAN COMPLETE from the native single-plan route and excludes broad cleanup-merged. The current minor record requires coordinator reconciliation of that scope before completion or cleanup."
