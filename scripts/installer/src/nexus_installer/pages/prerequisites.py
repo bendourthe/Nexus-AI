@@ -43,7 +43,10 @@ from nexus_installer.constants import (
     rgba_css,
 )
 from nexus_installer.engine.host_detect import detect_total_ram_gb
-from nexus_installer.engine.platform_utils import no_window_kwargs
+from nexus_installer.engine.platform_utils import (
+    find_ollama_executable,
+    no_window_kwargs,
+)
 from nexus_installer.pages.gpu_detection import _GpuDetectionWorker, recommend_model
 from nexus_installer.vram_display import display_vram_gb
 
@@ -162,12 +165,7 @@ def find_python() -> tuple[str, str]:
 
 def find_ollama() -> tuple[bool, str]:
     """Return (installed, version_or_info)."""
-    path = shutil.which("ollama")
-    if path is None and sys.platform == "win32":
-        localappdata = os.environ.get("LOCALAPPDATA", "")
-        candidate = os.path.join(localappdata, "Programs", "Ollama", "ollama.exe")
-        if os.path.isfile(candidate):
-            path = candidate
+    path = find_ollama_executable()
     if path is None:
         return False, ""
     try:
