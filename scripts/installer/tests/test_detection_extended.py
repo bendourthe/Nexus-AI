@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import sys
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 from nexus_installer.pages.gpu_detection import (
@@ -145,25 +146,26 @@ class TestFindVscodeWindows:
 
 
 class TestFindOllamaWindows:
-    def test_found_in_localappdata(self) -> None:
+    def test_found_in_localappdata(self, tmp_path: Path) -> None:
+        executable = tmp_path / "Programs" / "Ollama" / "ollama.exe"
+        executable.parent.mkdir(parents=True)
+        executable.touch()
         with (
             patch(
-                "nexus_installer.pages.prerequisites.shutil.which", return_value=None
-            ),
-            patch("nexus_installer.pages.prerequisites.sys") as mock_sys,
-            patch(
-                "nexus_installer.pages.prerequisites.os.path.isfile", return_value=True
+                "nexus_installer.engine.platform_utils.shutil.which", return_value=None
             ),
             patch(
-                "nexus_installer.pages.prerequisites.os.environ",
-                {"LOCALAPPDATA": r"C:\Users\test\AppData\Local"},
+                "nexus_installer.engine.platform_utils.is_windows", return_value=True
+            ),
+            patch.dict("os.environ", {"LOCALAPPDATA": str(tmp_path)}),
+            patch(
+                "nexus_installer.pages.prerequisites.no_window_kwargs", return_value={}
             ),
             patch("nexus_installer.pages.prerequisites.subprocess.run") as mock_run,
         ):
-            mock_sys.platform = "win32"
             mock_run.return_value.stdout = "ollama version 0.1.44"
-            installed, version = find_ollama()
-            assert installed is True
+            assert find_ollama() == (True, "ollama version 0.1.44")
+            assert mock_run.call_args.args[0] == [str(executable), "--version"]
 
 
 class TestRecommendModelEdgeCases:
