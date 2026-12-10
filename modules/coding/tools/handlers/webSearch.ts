@@ -1,7 +1,7 @@
 // Privacy note: DuckDuckGo does not track users, which aligns with Gemma Code's
 // privacy-first goal. No API key is required for the HTML endpoint.
 
-import { parse as parseHtml } from "node-html-parser";
+import { DomUtils, parseDocument } from "htmlparser2";
 import { formatForUser } from "../../utils/errors.js";
 import type {
   ToolHandler,
@@ -32,6 +32,10 @@ function failResult(id: string, error: string): ToolResult {
 
 export function stripHtmlTags(html: string): string {
   return html.replace(/<[^>]+>/g, " ").replace(/\s{2,}/g, " ").trim();
+}
+
+function hasClass(classes: string | undefined, name: string): boolean {
+  return classes?.split(/[\t\n\f\r ]+/).includes(name) ?? false;
 }
 
 function truncate(s: string, max: number): string {
@@ -133,18 +137,23 @@ export class WebSearchTool implements ToolHandler {
 
     const results: SearchResult[] = [];
     try {
-      const root = parseHtml(html);
-      const resultNodes = root.querySelectorAll(".result");
+      const root = parseDocument(html);
+      const resultNodes = DomUtils.findAll(
+        (element) => hasClass(element.attribs.class, "result"),
+        root.children,
+      );
 
       for (const node of resultNodes.slice(0, maxResults)) {
-        const titleEl = node.querySelector(".result__title");
-        const snippetEl = node.querySelector(".result__snippet");
-        const linkEl = node.querySelector(".result__url");
-
-        const title = truncate(stripHtmlTags(titleEl ? titleEl.text : ""), MAX_SNIPPET_CHARS);
-        const snippet = truncate(stripHtmlTags(snippetEl ? snippetEl.text : ""), MAX_SNIPPET_CHARS);
-        const url = linkEl ? linkEl.text.trim() : "";
-
+        const fieldText = (className: string): string => {
+          const element = DomUtils.findOne(
+            (candidate) => hasClass(candidate.attribs.class, className),
+            node.children,
+          );
+          return element ? DomUtils.textContent(element) : "";
+        };
+        const title = truncate(stripHtmlTags(fieldText("result__title")), MAX_SNIPPET_CHARS);
+        const snippet = truncate(stripHtmlTags(fieldText("result__snippet")), MAX_SNIPPET_CHARS);
+        const url = fieldText("result__url").trim();
         if (title) {
           results.push({ title, url, snippet });
         }
