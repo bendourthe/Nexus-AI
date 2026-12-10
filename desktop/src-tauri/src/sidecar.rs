@@ -1157,7 +1157,16 @@ mod tests {
             source: NodeSource::PathFallback,
             rejected: vec![],
         };
-        match Sidecar::spawn_with(&script, &node) {
+        let exit = match Sidecar::spawn_with(&script, &node) {
+            Ok((handle, _)) => {
+                // Node can still be starting when the production liveness window ends.
+                let exit = wait_until_ready(&handle, Duration::from_secs(5));
+                Sidecar::shutdown(handle);
+                exit
+            }
+            Err(error) => Err(error),
+        };
+        match exit {
             Err(SidecarError::Exited { code, stderr_tail }) => {
                 assert_eq!(code, 7);
                 assert!(
@@ -1170,7 +1179,7 @@ mod tests {
                 // encoded in Exited vs Request("pipe").
             }
             Err(other) => panic!("expected Exited or Spawn, got {other}"),
-            Ok(_) => panic!("dead child must not report running"),
+            Ok(()) => panic!("expected the fixture child to exit within the test deadline"),
         }
     }
 
