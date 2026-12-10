@@ -29,7 +29,10 @@ import threading
 import time
 from collections.abc import Callable
 
-from nexus_installer.engine.platform_utils import no_window_kwargs
+from nexus_installer.engine.platform_utils import (
+    find_ollama_executable,
+    no_window_kwargs,
+)
 from nexus_installer.installer_state import InstallerState
 
 _PROGRESS_RE = re.compile(r"(\d+)%")
@@ -196,7 +199,7 @@ class ModelPuller:
 
         try:
             self._process = subprocess.Popen(
-                ["ollama", "pull", model],
+                [find_ollama_executable() or "ollama", "pull", model],
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
                 **no_window_kwargs(),

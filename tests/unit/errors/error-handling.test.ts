@@ -17,7 +17,6 @@ import { ReadFileTool } from "../../../modules/coding/tools/handlers/filesystem.
 import { ConversationManager } from "../../../modules/coding/chat/ConversationManager.js";
 import { ContextCompactor } from "../../../modules/coding/chat/ContextCompactor.js";
 
-vi.mock("node-html-parser", () => ({ parse: vi.fn(() => ({ querySelectorAll: () => [] })) }));
 vi.mock("../../../modules/coding/llm/OllamaClient.js", () => ({
   createOllamaClient: vi.fn(),
 }));
