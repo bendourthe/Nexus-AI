@@ -190,7 +190,8 @@ describe("importData", () => {
     expect(withOptIn.applied).toEqual(["credentials"]);
   });
 
-  it("restores preferences now and swaps the stores at the next start, readable across restart", async () => {
+  // The archive and SQLite swaps use real disk, which was slower on Windows CI.
+  it("restores preferences now and swaps the stores at the next start, readable across restart", { timeout: 10_000 }, async () => {
     const archive = await pack();
     // Local state diverges after the export.
     const live = liveDb("chat/explorer.db", ["local-only"]);

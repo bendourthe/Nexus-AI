@@ -85,7 +85,8 @@ describe("production memory worker registration controls", () => {
     expect(f.runtime.snapshot().workers.find(worker => worker.id === "memory.decay-sweep")?.lastFinishedAt).toBe(f.now());
   });
 
-  it("reports actual model failure, retains live rows and bounds retries", async () => {
+  // The scheduler clock is injected, but these DB operations use real disk.
+  it("reports actual model failure, retains live rows and bounds retries", { timeout: 10_000 }, async () => {
     const f = fixture(); await f.store.save("A distinct first semantic candidate with substantial source text", "fact"); await f.store.save("Completely separate second instruction about installation behavior", "fact");
     f.settings.set(MEMORY_CONSOLIDATION_KEY, true); f.failModel(true);
     f.advance(5 * 60_000); await f.scheduler.tick();
