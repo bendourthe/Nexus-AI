@@ -7,7 +7,7 @@
 // effect without a restart. An unreadable or malformed file denies the call
 // rather than silently disabling the operator's rules.
 
-import { readFile } from "node:fs/promises";
+import { readFile, realpath } from "node:fs/promises";
 import * as path from "node:path";
 
 import {
@@ -219,5 +219,24 @@ export async function permissionsDenyRefusal(
     ...(options.installed ?? []).map((list) => ({ root: null, list })),
     ...load.lists,
   ];
-  return evaluatePermissionsDenyCall(toolName, args, lists, roots)?.message ?? null;
+  if (lists.every(({ list }) => list.rules.length === 0)) return null;
+
+  // Callers may pass a resolved file path under a workspace opened through an alias.
+  // Keep both root spellings so existing relative and absolute rule matches still apply.
+  let canonicalRoots: string[];
+  try {
+    canonicalRoots = await Promise.all(roots.map(async (root) => {
+      try {
+        return await realpath(root);
+      } catch (error) {
+        const code = (error as NodeJS.ErrnoException).code;
+        if (code === "ENOENT" || code === "ENOTDIR") return root;
+        throw error;
+      }
+    }));
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code ?? "unknown error";
+    return `Tool "${toolName}" denied: could not resolve workspace roots for .nexus/permissions.deny (${code}).`;
+  }
+  return evaluatePermissionsDenyCall(toolName, args, lists, [...new Set([...roots, ...canonicalRoots])])?.message ?? null;
 }

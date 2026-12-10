@@ -25,7 +25,7 @@ let catalogDir: string;
 let skillsRoot: string;
 
 beforeEach(async () => {
-  workspace = await fs.mkdtemp(path.join(os.tmpdir(), "nexus-user-skill-"));
+  workspace = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), "nexus-user-skill-"));
   profile.root = path.join(workspace, "profile");
   skillsRoot = path.join(profile.root, "skills");
   catalogDir = path.join(workspace, "catalog");
