@@ -19,8 +19,10 @@ export default defineConfig({
     // ~200 files. Parallel workers starve PowerShell Add-Type in the live
     // process-host tests (empty stdout, timedOut, no ready.txt). Local Windows
     // keeps the default pool. This is runner config, not a workflow topology change.
+    // Hosted Windows coverage has exceeded the default 5s in disk-backed and UI tests.
+    // Keep a bounded test deadline scoped to this runner configuration.
     ...(process.env.CI && process.platform === "win32"
-      ? { maxWorkers: 1, fileParallelism: false }
+      ? { maxWorkers: 1, fileParallelism: false, testTimeout: 20_000 }
       : {}),
     coverage: {
       provider: "v8",
