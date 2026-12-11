@@ -41,6 +41,7 @@ pub fn canonicalize_dialog_selection(kind: String, paths: Vec<String>) -> Result
 mod tests {
     use super::*;
     use std::path::PathBuf;
+    use std::sync::atomic::{AtomicU64, Ordering};
 
     fn cleanup(root: &Path) {
         assert_eq!(root.parent(), Some(std::env::temp_dir().as_path()));
@@ -49,7 +50,16 @@ mod tests {
     }
 
     fn scratch() -> PathBuf {
-        let root = std::env::temp_dir().join(format!("nexus-dialog-paths-{}-{}", std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+        static NEXT_SCRATCH_ID: AtomicU64 = AtomicU64::new(0);
+        let id = NEXT_SCRATCH_ID.fetch_add(1, Ordering::Relaxed);
+        let timestamp = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let root = std::env::temp_dir().join(format!(
+            "nexus-dialog-paths-{}-{timestamp}-{id}",
+            std::process::id()
+        ));
         std::fs::create_dir(&root).unwrap();
         root
     }
