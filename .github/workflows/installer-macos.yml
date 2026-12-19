@@ -55,6 +55,11 @@ jobs:
         shell: pwsh
         run: ./scripts/build-vsix.ps1 -SkipTests
 
+      - name: Stage host media tools for the macOS rehearsal
+        run: |
+          brew list --versions ffmpeg >/dev/null || brew install ffmpeg
+          python -B scripts/installer/build/stage-media-tools.py --source "$(brew --prefix ffmpeg)/bin" --dest scripts/installer/build/media-tools/ffmpeg-mac
+
       - name: Build non-release installer rehearsal (PyInstaller onefile + DMG)
         run: bash scripts/installer/build/build-macos.sh
 
