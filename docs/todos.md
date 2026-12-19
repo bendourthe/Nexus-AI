@@ -2,7 +2,8 @@
 
 ## v2.16 and v2.17 Full Release [IN PROGRESS]
 
-- [ ] Publish v2.17.0 after rebuilding and qualifying the final installer. [PR 201](https://github.com/bendourthe/Nexus-AI/pull/201) merged into `develop` at `93548939`. The required PR and post-merge checks passed. See the [release verification record](releases/v2/v2.17/development/v2.17.0-release-verification.json).
+- [x] Published [v2.17.0](https://github.com/bendourthe/Nexus-AI/releases/tag/v2.17.0) from `21d2327e` on 2026-12-18 UTC. All five downloads matched their checksums. All 78 installed files matched the offline test copy. See the [release verification record](releases/v2/v2.17/development/v2.17.0-release-verification.json).
+- [ ] Finish T131 after recording the Windows SmartScreen observation and verifying Nexus Hub completion. The silent installation did not capture an interactive prompt.
 
 - [ ] Implement [November Model Wave](releases/v2/v2.17/plans/v2.17.2-adoption-november-model-wave.md) at v2.17.2 after the Local Product Completion release and the reserved Windows Ollama patch. The plan has 24 open tasks.
 

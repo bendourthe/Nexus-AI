@@ -1,8 +1,8 @@
 {
   "version": "v2.17.0",
   "task": "T131",
-  "observedDate": "2026-12-07",
-  "status": "integration-verified",
+  "observedDate": "2026-12-18",
+  "status": "published-verification-in-progress",
   "supportTier": "candidate",
   "integration": {
     "repository": "bendourthe/Nexus-AI",
@@ -29,8 +29,28 @@
     ]
   },
   "tag": "v2.17.0",
-  "commit": "25d482b2e6fdc14e572eaf5555c665e70f17c49f",
+  "commit": "21d2327e679d43a5a3ed67ba2aa822221f4fe30b",
   "release": {
+    "url": "https://github.com/bendourthe/Nexus-AI/releases/tag/v2.17.0",
+    "draft": false,
+    "publishedAt": "2026-12-18T02:38:19Z",
+    "workflowRun": 48724993556,
+    "workflowConclusion": "success",
+    "workflowHead": "21d2327e679d43a5a3ed67ba2aa822221f4fe30b",
+    "mainRun": 48710341211,
+    "mainConclusion": "success",
+    "pullRequest": 221
+  },
+  "assets": [
+    {"name": "NexusSetup.exe", "bytes": 763538383, "sha256": "198ca6c3197b0ee05c6d28ef1cdd2b52bf1281faae0bbb2baea258c76ef056bd", "authenticode": "NotSigned"},
+    {"name": "nexus-coding-2.17.0-darwin-arm64.vsix", "bytes": 218938337, "sha256": "c0cec1f571e7dcd61bfc29358baadbaa447d1ebb658d47ef9837d982962b9b35"},
+    {"name": "nexus-coding-2.17.0-linux-x64.vsix", "bytes": 452281776, "sha256": "e27f33494ff6a1d5d9d1667bec9ecc0f3154bae955027a9cd77e83057bd2bf3e"},
+    {"name": "nexus-coding-2.17.0-win32-x64.vsix", "bytes": 234953297, "sha256": "c959b5c6bf396e0e36fdbeb9c9c8ac66cea03eda7e8c5bc4c2bf8a3cf0a96421"},
+    {"name": "SHA256SUMS.txt", "bytes": 387, "sha256": "11cf5956196d3d7f91723d69223bd98faa0cb40d28467996750fba1b49762ac3"}
+  ],
+  "previousDraft": {
+    "observedDate": "2026-12-07",
+    "commit": "25d482b2e6fdc14e572eaf5555c665e70f17c49f",
     "url": "https://github.com/bendourthe/Nexus-AI/releases/tag/untagged-ebdf81b5db7a057f42ac",
     "draft": true,
     "publishedAt": null,
@@ -39,7 +59,7 @@
     "workflowHead": "3291d6f760e1871a5efdca3319729567a800f994",
     "verifySourceJob": 145588632096
   },
-  "assets": [
+  "previousDraftAssets": [
     {
       "name": "NexusSetup.exe",
       "bytes": 464003166,
@@ -120,6 +140,10 @@
     "nativeStatus": "Nexus Hub accepted the owner's exact reply and closed v2.17.0 blocker 2. The admitted plan's completion scope still requires reconciliation before publication."
   },
   "blockers": [
+    "OA-02 requires an interactive SmartScreen observation. The public installer passed silent installation and uninstall.",
+    "Nexus Hub has not confirmed plan completion."
+  ],
+  "previousDraftBlockers": [
     "The existing GitHub draft and tag point to an earlier source tree with a different installer. Exact-source release requires approved tag disposition and a fresh build.",
     "Fresh final installed-byte evidence is still outstanding.",
     "T131 calls for PLAN COMPLETE from the native single-plan route and excludes broad cleanup-merged. The current minor record requires coordinator reconciliation of that scope before completion or cleanup."
