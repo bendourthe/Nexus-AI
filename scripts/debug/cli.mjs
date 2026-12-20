@@ -206,6 +206,7 @@ async function runVitestKind(kind, rawArgs) {
 
   const args = buildVitestArgs(kind, parsed);
   const child = spawn("npx", ["vitest", ...args], {
+    windowsHide: true,
     cwd: REPO_ROOT,
     shell: process.platform === "win32",
   });

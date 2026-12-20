@@ -586,7 +586,7 @@ export function createHeadlessTools(options: HeadlessToolOptions = {}): Headless
       try {
         const command = asString(args, "command");
         const cwd = resolveForContext(ctx, optString(args, "cwd") ?? ".");
-        const outcome = await exec(
+        const outcome = await exec( // nexus: console-window-ok injected runner, not a child process call
           command,
           cwd,
           ctx.signal,

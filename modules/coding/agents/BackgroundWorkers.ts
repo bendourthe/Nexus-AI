@@ -33,7 +33,7 @@ export type WorkerCommandRunner = (
 
 const defaultRunner: WorkerCommandRunner = (command, args, cwd) => {
   return new Promise((resolve) => {
-    const child = spawn(command, args, { cwd, shell: false });
+    const child = spawn(command, args, { windowsHide: true, cwd, shell: false });
     let stdout = "";
     let stderr = "";
     child.stdout.on("data", (chunk: Buffer) => {

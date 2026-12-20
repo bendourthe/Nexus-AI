@@ -187,7 +187,7 @@ function ocrPython(): string {
 
 function prerequisitesOk(python: string): { ok: boolean; detail: string } {
   try {
-    execFileSync(python, ["-c", "import rapidocr_onnxruntime, pypdfium2, docx"], { stdio: "pipe" });
+    execFileSync(python, ["-c", "import rapidocr_onnxruntime, pypdfium2, docx"], { windowsHide: true, stdio: "pipe" });
     return { ok: true, detail: `${python}: rapidocr_onnxruntime, pypdfium2, python-docx importable` };
   } catch (err) {
     return { ok: false, detail: `${python}: ${(err as Error).message.split("\n")[0] ?? "import failed"}` };

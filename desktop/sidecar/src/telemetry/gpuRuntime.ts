@@ -70,7 +70,7 @@ export async function queryHostGpu(
   const commands =
     platform === "win32" ? ["nvidia-smi", WINDOWS_NVIDIA_SMI] : ["nvidia-smi"];
   for (const command of commands) {
-    const smi = await exec(command, [...NVIDIA_SMI_ARGS]);
+    const smi = await exec(command, [...NVIDIA_SMI_ARGS]); // nexus: console-window-ok injected runner, not a child process call
     if (smi) {
       const parsed = parseNvidiaSmiCsv(smi);
       if (parsed) return parsed;
@@ -81,7 +81,7 @@ export async function queryHostGpu(
     // v2.17.0 T043 (DF-187): `-json` is required -- the parser reads JSON, so
     // without it every Mac fell back to the CPU sample. Apple GPUs share
     // system memory, so "free" is the system's free memory, not the total.
-    const profile = await exec("system_profiler", ["SPDisplaysDataType", "-json"]);
+    const profile = await exec("system_profiler", ["SPDisplaysDataType", "-json"]); // nexus: console-window-ok injected runner, not a child process call
     if (profile) {
       const totalRamGB = os.totalmem() / 2 ** 30;
       const parsed = parseAppleSystemProfiler(profile, totalRamGB);
