@@ -87,7 +87,7 @@ export interface GoldenRunOptions {
   readonly baseDir?: string;
   /** Initialize a git baseline in the copy (default: true). */
   readonly initGit?: boolean;
-  /** Injectable clock for deterministic duration in tests (default: Date.now). */
+  /** Injectable monotonic clock for deterministic duration in tests. */
   readonly now?: () => number;
   /** Retain the workspace after the run for inspection (default: false). */
   readonly keepWorkspace?: boolean;
@@ -172,9 +172,9 @@ function collectFailures(outcomes: readonly CriterionOutcome[], runError: string
 export async function runGoldenTask(
   spec: GoldenTaskSpec,
   options: GoldenRunOptions,
-): Promise<GoldenTaskResult> {
+): Promise<GoldenTaskResult & { timedOut: boolean }> {
   const mode = options.mode ?? "dry";
-  const now = options.now ?? Date.now;
+  const now = options.now ?? (() => performance.now());
   const runCommand = options.runCommand ?? defaultCommandRunner;
   const timeoutMs = Math.max(1, spec.timeoutSeconds) * 1000;
 
@@ -188,6 +188,7 @@ export async function runGoldenTask(
   const start = now();
   let traceId = "";
   let metrics = zeroSessionMetrics();
+  let timedOut = false;
   let runError: string | undefined;
 
   try {
@@ -201,6 +202,7 @@ export async function runGoldenTask(
           timeoutMs,
         );
         if (raced.timedOut) {
+          timedOut = true;
           runError = `task timed out after ${timeoutMs}ms`;
         } else {
           traceId = raced.value.traceId ?? "";
@@ -216,6 +218,7 @@ export async function runGoldenTask(
 
     return {
       taskId: spec.id,
+      timedOut,
       passed,
       traceId,
       // Surface the measured wall-clock when the driver did not report its own.
