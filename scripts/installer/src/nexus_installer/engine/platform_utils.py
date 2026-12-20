@@ -51,7 +51,7 @@ def run_command(
 ) -> tuple[int, str, str]:
     """Run a command and return (exit_code, stdout, stderr)."""
     try:
-        result = subprocess.run(
+        result = subprocess.run(  # nexus: console-window-ok no_window_kwargs
             cmd,
             capture_output=True,
             text=True,
@@ -76,7 +76,7 @@ def run_command_streaming(
 ) -> int:
     """Run a command and call `callback` with each output line. Returns exit code."""
     try:
-        proc = subprocess.Popen(
+        proc = subprocess.Popen(  # nexus: console-window-ok no_window_kwargs
             cmd,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,

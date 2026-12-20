@@ -141,7 +141,7 @@ def find_python() -> tuple[str, str]:
         if "WindowsApps" in path:
             continue
         try:
-            result = subprocess.run(
+            result = subprocess.run(  # nexus: console-window-ok no_window_kwargs
                 [
                     path,
                     "-c",
@@ -169,7 +169,7 @@ def find_ollama() -> tuple[bool, str]:
     if path is None:
         return False, ""
     try:
-        result = subprocess.run(
+        result = subprocess.run(  # nexus: console-window-ok no_window_kwargs
             [path, "--version"],
             capture_output=True,
             text=True,

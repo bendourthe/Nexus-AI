@@ -35,6 +35,7 @@ def changed_paths(root: Path) -> list[Path]:
         text=True,
         encoding="utf-8",
         errors="replace",
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
     if completed.returncode != 0:
         return []

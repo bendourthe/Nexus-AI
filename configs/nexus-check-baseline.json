@@ -292,30 +292,6 @@
     },
     {
       "rule": "no-unhidden-console-launch",
-      "file": "scripts/check-architecture.ps1",
-      "message": "Start-Process requires -WindowStyle Hidden or -NoNewWindow",
-      "count": 1
-    },
-    {
-      "rule": "no-unhidden-console-launch",
-      "file": "scripts/installer/testing/run-sandbox-test.ps1",
-      "message": "Start-Process requires -WindowStyle Hidden or -NoNewWindow",
-      "count": 1
-    },
-    {
-      "rule": "no-unhidden-console-launch",
-      "file": "scripts/installer/testing/sandbox-bootstrap.ps1",
-      "message": "Start-Process requires -WindowStyle Hidden or -NoNewWindow",
-      "count": 1
-    },
-    {
-      "rule": "no-unhidden-console-launch",
-      "file": "scripts/installer/testing/scenarios/background-continuation.ps1",
-      "message": "Start-Process requires -WindowStyle Hidden or -NoNewWindow",
-      "count": 1
-    },
-    {
-      "rule": "no-unhidden-console-launch",
       "file": "tests/benchmarks/golden-task-perf.bench.ts",
       "message": "Child process requires windowsHide: true",
       "count": 1

@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from nexus_installer.engine.host_detect import HostProfile
-from nexus_installer.engine.platform_utils import is_windows
+from nexus_installer.engine.platform_utils import is_windows, no_window_kwargs
 from nexus_installer.registry_paths import tuning_file
 
 LogFn = Callable[[str, str], None]
@@ -125,11 +125,12 @@ class UnslothVenvProvisioner:
 
     @staticmethod
     def _default_runner(argv: list[str]) -> subprocess.CompletedProcess[str]:
-        return subprocess.run(
+        return subprocess.run(  # nexus: console-window-ok no_window_kwargs
             argv,
             capture_output=True,
             text=True,
             check=False,
+            **no_window_kwargs(),
         )
 
     def _write_state(self, payload: dict[str, Any]) -> None:

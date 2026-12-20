@@ -35,6 +35,7 @@ from nexus_installer.engine.model_router import (
     default_catalog_path,
     load_catalog_index,
 )
+from nexus_installer.engine.platform_utils import no_window_kwargs
 from nexus_installer.video_enhancement_support import INSTALLER_NOTE
 from nexus_installer.widgets.callout_box import CalloutBox
 from nexus_installer.widgets.page_intro import PageLede
@@ -403,7 +404,9 @@ class CompletePage(QWidget):
             return
         self._state.launch_desktop_on_finish = True
         with contextlib.suppress(OSError):
-            subprocess.Popen([self._state.desktop_exe_path])
+            subprocess.Popen(  # nexus: console-window-ok show desktop GUI
+                [self._state.desktop_exe_path], **no_window_kwargs()
+            )
 
     def _save_log(self) -> None:
         path, _ = QFileDialog.getSaveFileName(

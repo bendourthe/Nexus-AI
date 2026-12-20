@@ -68,7 +68,7 @@ class MetalProvisioner:
             "--disable-pip-version-check",
         ]
         try:
-            result = subprocess.run(
+            result = subprocess.run(  # nexus: console-window-ok no_window_kwargs
                 cmd,
                 capture_output=True,
                 text=True,
