@@ -51,6 +51,7 @@ import {
   LoopGuards,
   clampAgentIterations,
 } from "../guardrails/LoopGuards.js";
+import { haltEvent } from "../restart/haltEvent.js";
 import {
   applyHarnessOverlay,
   defaultHarnessSelector,
@@ -94,6 +95,8 @@ export type HeadlessAgentEvent =
 export type HeadlessFinishReason = "done" | "max-iterations" | "aborted" | "error";
 
 export interface HeadlessRunOptions {
+  readonly sessionId?: string;
+  readonly hookBus?: import("../../../core/lifecycle/HookBus.js").HookBus;
   /** Natural-language instruction handed to the agent. */
   readonly task: string;
   /** Absolute working directory every tool is scoped to. */
@@ -364,6 +367,7 @@ export class HeadlessAgentSession {
     guards.reset();
     // v2.17.0 T007: every tool call carries this run's id, so browser sessions
     // are owned per run and teardown closes only what this run opened.
+    let halted: import("../../../core/lifecycle/HookBus.js").LifecycleLoopHaltedEvent | undefined;
     const runId = randomUUID();
     // v2.12.0: how full the window is when each tool runs, so document tools
     // size their output from the room left (see `outputBudget.ts`).
@@ -477,6 +481,8 @@ export class HeadlessAgentSession {
     ): Promise<{ stop?: HeadlessRunResult; success: boolean }> => {
       const identical = guards.recordToolCall(call);
       if (identical.action === "halt") {
+        halted = haltEvent(opts.sessionId, identical);
+
         return { stop: finish("error", identical.message), success: false };
       }
       const tool = toolsByName.get(call.tool);
@@ -504,6 +510,8 @@ export class HeadlessAgentSession {
       });
       const burst = guards.recordToolOutcome(toolResult.success);
       if (burst.action === "halt") {
+        halted = haltEvent(opts.sessionId, burst);
+
         return { stop: finish("error", burst.message), success: false };
       }
       opts.onEvent?.({
@@ -684,6 +692,8 @@ export class HeadlessAgentSession {
       iterations += 1;
       const ceiling = guards.recordIteration();
       if (ceiling.action === "halt") {
+        halted = haltEvent(opts.sessionId, ceiling);
+
         return finish("error", ceiling.message);
       }
 
@@ -775,7 +785,10 @@ export class HeadlessAgentSession {
         // an answer; continue once so the model makes the call it described.
         actionNudgeIssued = true;
         const noAction = guards.recordNoAction();
-        if (noAction.action === "halt") return finish("error", noAction.message);
+        if (noAction.action === "halt") {
+        halted = haltEvent(opts.sessionId, noAction);
+          return finish("error", noAction.message);
+        }
         messages.push({ role: "user", content: ANNOUNCED_ACTION_NUDGE });
         // The desktop joins streamed text into one reply; keep the next step a new paragraph.
         opts.onEvent?.({ kind: "token", text: "\n\n" });
@@ -793,7 +806,10 @@ export class HeadlessAgentSession {
       // so it counts toward the no-action budget; a parsed call resets it.
       if (!parsed.results.some((r) => r.ok)) {
         const noAction = guards.recordNoAction();
-        if (noAction.action === "halt") return finish("error", noAction.message);
+        if (noAction.action === "halt") {
+        halted = haltEvent(opts.sessionId, noAction);
+          return finish("error", noAction.message);
+        }
       }
 
       // Execute each parsed call in order, feeding results back as a tool turn.
@@ -816,6 +832,7 @@ export class HeadlessAgentSession {
     return finish("max-iterations");
     } finally {
       await closeBrowserSessions({ runId });
+      if (halted) opts.hookBus?.emit(halted);
     }
   }
 }

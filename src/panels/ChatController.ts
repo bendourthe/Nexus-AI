@@ -183,7 +183,58 @@ export interface PlanArchiveLike {
  * callback (provided via the supplied {@link ChatControllerContext}) so it
  * can be tested with a stub message bus.
  */
+import { RestartService, type RestartRequest, type RestartResult } from "../../modules/coding/restart/LessonsDraft.js";
+
 export class ChatController {
+  private readonly restarts = new RestartService();
+  private readonly restartData = new Map<string, { files: Set<string>; tools: { name: string; ok: boolean }[]; guard?: string }>();
+  private activeTurns = 0;
+
+  attachRestart(bus: HookBus, summarize: (value: string) => Promise<string>): Array<{ dispose(): void }> {
+    this.summarizeLessons = summarize;
+    const data = (id: string): { files: Set<string>; tools: { name: string; ok: boolean }[]; guard?: string } => {
+      if (!this.restartData.has(id)) this.restartData.set(id, { files: new Set(), tools: [] });
+      return this.restartData.get(id)!;
+    };
+    return [
+      bus.on("lifecycle.tool.post", e => data(e.sessionId).tools.push({ name: e.toolName, ok: e.ok })),
+      bus.on("lifecycle.session.reflection", e => e.filesWritten.forEach(file => data(e.sessionId).files.add(file))),
+      bus.on("lifecycle.loop.halted", e => {
+        data(e.sessionId).guard = e.guard;
+        if (e.guard === "error-burst" || e.guard === "identical-call") {
+          this._ctx.postMessage({ type: "restartResult", result: { sessionId: e.sessionId, offer: true } });
+        }
+      }),
+    ];
+  }
+  private summarizeLessons?: (value: string) => Promise<string>;
+
+  async restartFresh(req: RestartRequest): Promise<RestartResult> {
+    const manager = this._ctx.manager;
+    return this.restarts.handle(req, () => {
+      const sessionId = manager.sessionId;
+      if (!sessionId || sessionId !== req.sessionId || this.activeTurns) throw new Error("Wait for the active session to stop.");
+      const info = this.restartData.get(sessionId);
+      const history = manager.getHistory();
+      // Restored tool results keep their ID marker but lose tool_name in SQLite.
+      const toolResults = new Set(manager.toolResultIndices);
+      return {
+        sessionId,
+        userTurns: history.filter((m, i) => m.role === "user" && !m.tool_name && !toolResults.has(i)).map(m => m.content),
+        assistantTurns: history.filter(m => m.role === "assistant").map(m => m.content),
+        filesWritten: Array.from(info?.files ?? []),
+        activityIncomplete: manager.restoredHistory,
+        toolEvents: info?.tools ?? [],
+        terminalCommandsRan: !!info?.tools.some(t => t.name === "run_terminal"),
+        haltGuard: info?.guard,
+      };
+    }, seed => {
+      const fresh = manager.restartWithLessons(seed.firstUserMessage);
+      this._ctx.planMode.resetPlan();
+      return fresh;
+    }, this.summarizeLessons);
+  }
+
   private readonly _commandHandlers: ChatCommandHandlers;
 
   constructor(private readonly _ctx: ChatControllerContext) {
@@ -354,6 +405,16 @@ export class ChatController {
    * `error` messages via the supplied postMessage callback.
    */
   async submitUserMessage(rawText: string, attachments?: readonly unknown[]): Promise<void> {
+    this.activeTurns++;
+    const origin = this._ctx.manager.sessionId ?? "";
+    this.restarts.invalidate(origin);
+    const previous = this.restartData.get(origin);
+    if (previous) delete previous.guard;
+    try { await this.submitTurn(rawText, attachments); }
+    finally { this.activeTurns--; }
+  }
+
+  private async submitTurn(rawText: string, attachments?: readonly unknown[]): Promise<void> {
     const ctx = this._ctx;
     const postMessage = (msg: ExtensionToWebviewMessage): void =>
       ctx.postMessage(msg);
