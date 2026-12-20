@@ -271,6 +271,468 @@
       "file": "tests/unit/tools/OutputRedirector.test.ts",
       "message": "GitHub PAT matched in committed file; rotate the credential and remove from source",
       "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "bin/gemma-check-compat.mjs",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "bin/nexus-video.mjs",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "core/lifecycle/PreCompactHook.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "core/skills/NexusHubSyncer.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 3
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "core/telemetry/EnergyEstimator.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "desktop/sidecar/src/telemetry/gpuRuntime.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 2
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "desktop/tests/a11y-config.test.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "desktop/tests/webview/image-edit-pixels.mjs",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "desktop/tests/windows-video-process-host.test.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 7
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "modules/coding/agents/BackgroundWorkers.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "modules/coding/agents/WorktreeManager.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "modules/coding/autonomy/gitCheckpoint.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "modules/coding/chat/RegenerateFromSource.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 2
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "modules/coding/config/GpuDetector.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 2
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "modules/coding/evaluation/goldenCriteria.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "modules/coding/evaluation/goldenSnapshot.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "modules/coding/guardrails/GitSafetyNet.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "modules/coding/runtime/headlessTools.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "modules/coding/skilloptimizer/HeadlessOptimizerFactory.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "modules/coding/tools/handlers/filesystem.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "scripts/check-architecture.ps1",
+      "message": "Start-Process requires -WindowStyle Hidden or -NoNewWindow",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "scripts/check-pr-checklist.mjs",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "scripts/ci-profile.mjs",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "scripts/crash-class-report.mjs",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "scripts/debug/cli.mjs",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "scripts/deep-work/start.mjs",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "scripts/evaluate-local-rewrites.mjs",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "scripts/hooks/lib/git-control.mjs",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "scripts/installer/testing/run-sandbox-test.ps1",
+      "message": "Start-Process requires -WindowStyle Hidden or -NoNewWindow",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "scripts/installer/testing/sandbox-bootstrap.ps1",
+      "message": "Start-Process requires -WindowStyle Hidden or -NoNewWindow",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "scripts/installer/testing/scenarios/background-continuation.ps1",
+      "message": "Start-Process requires -WindowStyle Hidden or -NoNewWindow",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "scripts/known-gaps/adapter.mjs",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "scripts/lint-desktop-staged.mjs",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "scripts/measure-document-outline.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "scripts/measure-voice-latency.mjs",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "scripts/review/review.mjs",
+      "message": "Child process requires windowsHide: true",
+      "count": 2
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "scripts/smoke/live-gpu-generation.mjs",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "scripts/test.mjs",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "scripts/work.mjs",
+      "message": "Child process requires windowsHide: true",
+      "count": 5
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "tests/benchmarks/golden-task-perf.bench.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "tests/benchmarks/hooks.bench.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 7
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "tests/fixtures/skills-audit-benchmark-results/2026-05-28/run-benchmark.mjs",
+      "message": "Child process requires windowsHide: true",
+      "count": 3
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "tests/integration/agents/swarm-orchestration.test.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "tests/integration/agents/worktree-isolation.test.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "tests/integration/agents/worktree-read-rooting.test.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "tests/integration/dep-cruiser-clean.test.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "tests/integration/doctor-cli.test.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "tests/integration/golden/golden-run-cli.test.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "tests/integration/hooks/preToolUse.test.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "tests/integration/releaseSourceGuards.test.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 2
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "tests/integration/scripts-deep-work.test.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "tests/integration/scripts-review.test.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "tests/integration/skills-audit-cli.test.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "tests/integration/skills-audit-deep-logs.test.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "tests/integration/storage/cleanupScanner.test.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "tests/smoke/document-outline-smoke.test.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "tests/unit/cli/gemma-check.test.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "tests/unit/hooks/check-commit-msg.test.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "tests/unit/hooks/check-git-control-plane.test.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 3
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "tests/unit/hooks/check-prompt-policy.test.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "tests/unit/hooks/check-tool-permission.protocol.test.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "tests/unit/hooks/check-tool-permission.test.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "tests/unit/lib/checks-tampering-rules.test.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "tests/unit/lib/gemma-check-exit-codes.test.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "tests/unit/scripts/check-docs-layout.test.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "tests/unit/scripts/ci-profile-report.test.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "tests/unit/scripts/debug.test.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "tests/unit/scripts/evaluate-local-embeddings.test.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 3
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "tests/unit/scripts/evaluate-local-rewrites.test.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 4
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "tests/unit/scripts/extractReleaseNotes.test.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 2
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "tests/unit/scripts/generate-handbooks.test.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "tests/unit/scripts/known-gaps-inventory.test.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "tests/unit/scripts/security-ssot-generator.test.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "tests/unit/scripts/sync-tauri-version.test.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 3
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "tests/unit/scripts/testRunner.test.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 2
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "tests/unit/tools/handlers/terminal.sandbox.test.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 1
+    },
+    {
+      "rule": "no-unhidden-console-launch",
+      "file": "tests/unit/video/video-enhancement-packaging.test.ts",
+      "message": "Child process requires windowsHide: true",
+      "count": 2
     }
   ]
 }
