@@ -25,6 +25,11 @@ describe("no-unhidden-console-launch", () => {
   });
 
   it("ends the window at the closing parenthesis", () => {
+    const safe = call + '("app", [], ' + hidden + ');';
+    const unsafe = call + '("app");';
+    expect(scan("x.ts", header + safe + unsafe)).toHaveLength(1);
+    expect(scan("x.ts", header + unsafe + safe)).toHaveLength(1);
+    expect(scan("x.ts", header + safe + safe)).toEqual([]);
     expect(scan("x.ts", header + call + '("app");\n' + hidden)).toHaveLength(1);
     expect(scan("x.ts", header + "// " + call + '("app");')).toEqual([]);
   });
@@ -40,6 +45,9 @@ describe("no-unhidden-console-launch", () => {
     expect(scan("x.ps1", start + " -NoNewWindow")).toEqual([]);
     expect(scan("x.ps1", start + " -WindowStyle Hidden")).toEqual([]);
     const psi = "$psi = New-Object System.Diagnostics.Process" + "StartInfo";
+    const other = psi.replace("$psi", "$other");
+    expect(scan("x.ps1", psi + "\n$psi.CreateNoWindow = $true\n" + other)).toHaveLength(1);
+    expect(scan("x.ps1", psi + "\n$other.CreateNoWindow = $true")).toHaveLength(1);
     expect(scan("x.ps1", "# " + psi)).toEqual([]);
     expect(scan("x.ps1", psi)).toHaveLength(1);
     expect(scan("x.ps1", psi + "\n# $psi.CreateNoWindow = $true")).toHaveLength(1);

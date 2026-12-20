@@ -48,7 +48,15 @@ def findings(source):
         if isinstance(node, ast.BinOp) and isinstance(node.op, ast.BitOr):
             return flags(node.left, seen) | flags(node.right, seen)
         if isinstance(node, ast.IfExp):
-            return flags(node.body, seen) | flags(node.orelse, seen)
+            test = node.test
+            if isinstance(test, ast.Compare) and len(test.ops) == 1 and isinstance(test.comparators[0], ast.Constant):
+                platform = {"os.name": "nt", "sys.platform": "win32"}.get(name(test.left))
+                if platform and isinstance(test.ops[0], (ast.Eq, ast.NotEq)):
+                    equal = test.comparators[0].value == platform
+                    return flags(node.body if equal == isinstance(test.ops[0], ast.Eq) else node.orelse, seen)
+            # Unknown conditions must hide the console on both paths.
+            left, right = flags(node.body, seen), flags(node.orelse, seen)
+            return (left & right) | ((left | right) & 0x18)
         if isinstance(node, ast.Dict):
             for key, value in zip(node.keys, node.values):
                 if isinstance(key, ast.Constant) and key.value == "creationflags":
@@ -89,6 +97,8 @@ def test_repository_launches():
     "from asyncio import create_subprocess_exec as launch\nlaunch('app')",
     "os.system('app')", "os.popen('app')", "os.spawnv(0, 'app', [])",
     "subprocess.run([], creationflags=0x08000008)",
+    "subprocess.run([], creationflags=0 if os.name == 'nt' else subprocess.CREATE_NO_WINDOW)",
+    "subprocess.run([], creationflags=subprocess.CREATE_NO_WINDOW if unknown else 0)",
     "subprocess.Popen([], creationflags=subprocess.CREATE_NEW_CONSOLE)",
     "subprocess.run([]) # nexus: console-window-ok",
 ])
@@ -100,7 +110,8 @@ def test_rejected(call):
     "subprocess.run([], creationflags=subprocess.CREATE_NO_WINDOW)",
     "subprocess.Popen([], creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))",
     "opts = {'creationflags': 0x08000000}\nsubprocess.call([], **opts)",
-    "asyncio.create_subprocess_exec('app', creationflags=0x08000000 if win else 0)",
+    "asyncio.create_subprocess_exec('app', creationflags=0x08000000 if sys.platform == 'win32' else 0)",
+    "subprocess.run([], creationflags=0 if os.name != 'nt' else subprocess.CREATE_NO_WINDOW)",
     "subprocess.run([]) # nexus: console-window-ok visible app",
 ])
 def test_accepted(call):
