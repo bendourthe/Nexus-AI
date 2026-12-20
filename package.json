@@ -1102,7 +1102,6 @@
     ]
   },
   "devDependencies": {
-    "node-html-parser": "^6.1.13",
     "@commitlint/cli": "^19.5.0",
     "@commitlint/config-conventional": "^19.5.0",
     "@electron/rebuild": "^4.2.0",
@@ -1141,6 +1140,7 @@
     "marked": "^12.0.0",
     "minimatch": "^11.0.8",
     "htmlparser2": "10.1.0",
+    "node-html-parser": "^6.1.13",
     "quickjs-emscripten-core": "0.32.0",
     "tiktoken": "^1.0.17",
     "tree-sitter-wasms": "^0.1.13",
