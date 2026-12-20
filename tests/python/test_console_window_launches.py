@@ -80,30 +80,8 @@ def test_repository_launches():
             if filename.endswith(".py"):
                 file = Path(path) / filename
                 source = file.read_text(encoding="utf-8-sig")
-                violations.extend(f"{file.relative_to(ROOT).as_posix()}:{n}" for n in findings(source))
-    known = {
-        "scripts/installer/tests/test_hub_catalog_provisioner.py:373",
-        "scripts/installer/tests/test_packaging.py:363",
-        "tests/golden/framework/baseline.py:17",
-        "tests/golden/framework/evaluator.py:37",
-        "tests/golden/framework/evaluator.py:60",
-        "tests/golden/framework/snapshot.py:63",
-        "tests/golden/framework/snapshot.py:65",
-        "tests/golden/framework/snapshot.py:70",
-        "tests/golden/framework/snapshot.py:75",
-        "tests/golden/framework/snapshot.py:76",
-        "tests/golden/snapshots/_scaffold.py:25",
-        "tests/golden/snapshots/_scaffold.py:36",
-        "tests/golden/snapshots/_scaffold.py:38",
-        "tests/golden/snapshots/_scaffold.py:42",
-        "tests/golden/snapshots/_scaffold.py:47",
-        "tests/golden/snapshots/_scaffold.py:48",
-        "tests/python/audio/test_audio_stdin_windows.py:43",
-        "tests/smoke/cleanup.py:19",
-        "tests/smoke/verify-components.py:42",
-        "tests/smoke/verify-components.py:118",
-    }
-    assert set(violations) == known
+                violations.extend(f"{file.relative_to(ROOT)}:{n}" for n in findings(source))
+    assert not violations, "\n".join(violations)
 
 
 @pytest.mark.parametrize("call", [

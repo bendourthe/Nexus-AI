@@ -9,6 +9,7 @@ const SCANNER = path.join(REPO_ROOT, "scripts", "cleanup-scanner.mjs");
 
 function runScanner(args: string[], cwd: string) {
   return spawnSync(process.execPath, [SCANNER, ...args], {
+    windowsHide: true,
     cwd,
     encoding: "utf8",
   });

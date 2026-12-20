@@ -235,6 +235,7 @@ describe("video enhancement packaging parity", () => {
     const outputDir = mkdtempSync(join(tmpdir(), "nexus-video-enh-pack-"));
     try {
       const stdout = execFileSync(process.execPath, [BENCH, "--backend", "fake", "--output-dir", outputDir], {
+        windowsHide: true,
         encoding: "utf8",
         cwd: REPO_ROOT,
       });
@@ -263,7 +264,7 @@ describe("video enhancement packaging parity", () => {
         execFileSync(
           process.execPath,
           [BENCH, "--backend", "fake", "--output-dir", outputDir],
-          { encoding: "utf8", cwd: REPO_ROOT },
+          { windowsHide: true, encoding: "utf8", cwd: REPO_ROOT },
         ),
       ).toThrow();
     } finally {

@@ -150,11 +150,11 @@ function measureWallClock() {
   const cliPath = joinPath(repoRoot, "bin", "nexus.mjs");
   const args = [cliPath, "skills", "audit"];
   // warmup (filesystem cache, module graph) -- discarded
-  spawnSync(process.execPath, args, { cwd: repoRoot, encoding: "utf8" });
+  spawnSync(process.execPath, args, { windowsHide: true, cwd: repoRoot, encoding: "utf8" });
   const samples = [];
   for (let i = 0; i < TIMED_RUNS; i += 1) {
     const t0 = performance.now();
-    const res = spawnSync(process.execPath, args, { cwd: repoRoot, encoding: "utf8" });
+    const res = spawnSync(process.execPath, args, { windowsHide: true, cwd: repoRoot, encoding: "utf8" });
     const t1 = performance.now();
     if (res.status !== 0) {
       throw new Error(`skills audit exited ${res.status}: ${res.stderr}`);
@@ -174,7 +174,7 @@ function measureWallClock() {
 // --- (b) peak RSS of an audit-only child process -------------------------------
 function measurePeakRss() {
   const probe = joinPath(__dirname, "rss-probe.mjs");
-  const res = spawnSync(process.execPath, [probe], { cwd: repoRoot, encoding: "utf8" });
+  const res = spawnSync(process.execPath, [probe], { windowsHide: true, cwd: repoRoot, encoding: "utf8" });
   if (res.status !== 0) {
     throw new Error(`rss-probe exited ${res.status}: ${res.stderr}`);
   }

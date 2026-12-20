@@ -89,12 +89,12 @@ async function serverFor(s: ReturnType<typeof sandbox>, behavior = "valid") {
 
 describe("local rewrite evaluation boundary", () => {
   test("real CLI validates frozen corpus without runtime or VS Code", () => {
-    const result = spawnSync(process.execPath, [script, "--contract", contractFile, "--validate-only"], { cwd: root, encoding: "utf8" });
+    const result = spawnSync(process.execPath, [script, "--contract", contractFile, "--validate-only"], { windowsHide: true, cwd: root, encoding: "utf8" });
     expect(result.status).toBe(0);
     expect(JSON.parse(result.stdout)).toMatchObject({ inference: false, pilot: 4, heldOut: 16 });
   });
   test.each([["--unknown"], ["--contract"], ["--validate-only", "--validate-only"], ["--run-pilot", "--run-baseline"]])("real CLI rejects invalid flags %j", (args) => {
-    const result = spawnSync(process.execPath, [script, ...args], { cwd: root, encoding: "utf8" });
+    const result = spawnSync(process.execPath, [script, ...args], { windowsHide: true, cwd: root, encoding: "utf8" });
     expect(result.status).toBe(1); expect(result.stderr).toMatch(/INVALID_ARGUMENT|DUPLICATE_FLAG/);
   });
   test("changed frozen contract, fixture and rubric are refused", () => {
@@ -134,8 +134,8 @@ describe("local rewrite evaluation boundary", () => {
     const s = sandbox(); const input = join(s.dir, "input.jsonl"); const out = join(s.dir, "score.json");
     writeFileSync(input, JSON.stringify({ type: "run", group: "heldOut", contractSha256: load(root, s.file).contractSha256 }) + "\n");
     const args = [script, "--contract", s.file, "--score", input, "--output", out];
-    expect(spawnSync(process.execPath, args, { encoding: "utf8" }).status).toBe(0);
-    const before = readFileSync(out); expect(spawnSync(process.execPath, args, { encoding: "utf8" }).status).toBe(1); expect(readFileSync(out)).toEqual(before);
+    expect(spawnSync(process.execPath, args, { windowsHide: true, encoding: "utf8" }).status).toBe(0);
+    const before = readFileSync(out); expect(spawnSync(process.execPath, args, { windowsHide: true, encoding: "utf8" }).status).toBe(1); expect(readFileSync(out)).toEqual(before);
   });
   test.each(["valid", "thinking", "format", "tool", "cap", "incomplete", "usage", "identity", "malformed", "duplicate-terminal", "delayed-terminal", "duplicate-content", "wire-error", "length", "oversized-probe"]) ("existing headless client observes controlled %s response", async (behavior) => {
     const s = sandbox(); const calls = await serverFor(s, behavior);

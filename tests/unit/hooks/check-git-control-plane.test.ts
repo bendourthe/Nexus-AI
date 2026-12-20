@@ -26,6 +26,7 @@ interface RunResult {
 function runHook(workspaceRoot: string, env: NodeJS.ProcessEnv = {}): Promise<RunResult> {
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, [HOOK_PATH], {
+      windowsHide: true,
       stdio: ["pipe", "pipe", "pipe"],
       env: {
         ...process.env,
@@ -45,6 +46,7 @@ function runHook(workspaceRoot: string, env: NodeJS.ProcessEnv = {}): Promise<Ru
 
 function git(args: string[], cwd: string): void {
   execFileSync("git", args, {
+    windowsHide: true,
     cwd,
     encoding: "utf-8",
     stdio: ["ignore", "pipe", "pipe"],
@@ -67,7 +69,7 @@ describe("check-git-control-plane hook", { timeout: 30_000 }, () => {
   let gitAvailable = true;
   beforeAll(() => {
     try {
-      execFileSync("git", ["--version"], { stdio: "ignore" });
+      execFileSync("git", ["--version"], { windowsHide: true, stdio: "ignore" });
     } catch {
       gitAvailable = false;
     }
