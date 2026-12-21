@@ -190,7 +190,7 @@ class Studio:
                    if Path(psutil.Process(w.process_id()).exe()).resolve() == Path(self.cfg["app"]).resolve()]
         if len(dialogs) != 1:
             raise RuntimeError("Expected one installed-app folder dialog")
-        dialog = dialogs[0]
+        dialog = Desktop(backend="uia").window(handle=dialogs[0].handle, process=dialogs[0].process_id())
         edit = dialog.child_window(auto_id="1152", control_type="Edit").wrapper_object()
         edit.set_edit_text(str(folder))
         dialog.child_window(auto_id="1", control_type="Button").wrapper_object().invoke()
@@ -200,6 +200,20 @@ class Studio:
           return e && [e,...e.querySelectorAll('[title]')].some(x => [x.title,x.innerText].includes(p))
         }""", arg=str(folder))
         self.shot("workspace")
+
+    def wait_for_operator(self):
+        dialog = self.page.get_by_test_id("coding-tool-approval")
+        if not dialog.is_visible():
+            return
+        print("Inspect the tool request in Studio. Decide manually. Waiting up to 120 seconds.", flush=True)
+        self.shot("permission")
+        deadline = time.monotonic() + 120
+        while dialog.is_visible():
+            if time.monotonic() >= deadline:
+                raise TimeoutError("Tool request still awaiting a manual decision")
+            self.shot()
+            self.page.wait_for_timeout(400)
+        self.shot("permission-closed")
 
     def run(self, case, rec):
         self.rec = rec
@@ -265,9 +279,8 @@ class Studio:
             seconds = time.monotonic() - start
             if seconds > {"video": 1800, "image": 600}.get(kind, 240):
                 raise TimeoutError("No stable completed response")
-            if get("coding-tool-approval").is_visible():
-                self.shot("permission")
-                raise RuntimeError("Agent requested approval. Inspect the proposed operation.")
+            if kind == "coding":
+                self.wait_for_operator()
             if get("generation-failure-headline").is_visible() or get("coding-error").is_visible():
                 self.shot("error")
                 raise RuntimeError("Application displayed a generation or tool error")

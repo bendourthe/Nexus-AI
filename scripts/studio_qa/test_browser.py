@@ -17,6 +17,28 @@ class Samples:
 
 
 class BrowserChecks(unittest.TestCase):
+    def test_driver_never_clicks_a_tool_decision(self):
+        from playwright.sync_api import sync_playwright
+        with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
+            browser = pw.chromium.launch(headless=True)
+            try:
+                page = browser.new_page()
+                page.set_content("""
+                <div data-testid="coding-tool-approval">
+                    <button onclick="window.clicked=true">Approve once</button>
+                    <button onclick="window.clicked=true">Reject</button>
+                </div>
+                <script>setTimeout(() => document.querySelector('div').remove(), 1100)</script>
+                """)
+                studio = Studio(page, Path(folder), {})
+                studio.rec = Samples()
+                studio.wait_for_operator()
+                self.assertEqual(studio.rec.record["screens"], ["permission", "permission-closed"])
+                self.assertFalse(page.evaluate("!!window.clicked"))
+                self.assertFalse(page.get_by_test_id("coding-tool-approval").count())
+            finally:
+                browser.close()
+
     def test_driver_waits_for_new_response_and_rejects_wrong_answer(self):
         from playwright.sync_api import sync_playwright
         with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
