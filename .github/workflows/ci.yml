@@ -1,14 +1,11 @@
 name: CI
 
 on:
-  # `branches-ignore: ["dependabot/**"]` (instead of `branches: ["**"]`)
-  # prevents Dependabot's branch-push from racing with the PR-open event.
-  # Dependabot PRs still get CI via the `pull_request:` trigger; the push
-  # event was producing a duplicate run that survived the concurrency
-  # cancellation because `github.ref` is `refs/heads/...` for push and
-  # `refs/pull/N/merge` for pull_request.
+  # Protected pushes use post-merge.yml, which calls this workflow when
+  # it cannot prove that the merged tree passed pull-request validation.
+  workflow_call:
   push:
-    branches-ignore: ["dependabot/**"]
+    branches-ignore: ["dependabot/**", "develop", "main"]
   pull_request:
     # v2.4.4 Phase 7 (QG-5): `develop` joined this list because the
     # integration pull request targets it. Without it a develop-targeted
@@ -384,6 +381,8 @@ jobs:
   check-feature-drift:
     name: check-feature-drift
     runs-on: ubuntu-latest
+    outputs:
+      tree: ${{ steps.snapshot.outputs.tree }}
     permissions:
       contents: read
     steps:
@@ -392,6 +391,8 @@ jobs:
         with:
           node-version: "22"
       - run: node scripts/check-feature-drift.mjs
+      - id: snapshot
+        run: echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
 
   # v2.5.1 Phase 2: command parity. Not path-scoped. A skipped path-filtered
   # job is treated as green by branch protection, and the commit that adds a
@@ -470,9 +471,6 @@ jobs:
   init-check-windows:
     name: init.ps1 (Windows)
     runs-on: windows-latest
-    # Cost control: Windows is a 2x-minute runner. Validate the PowerShell
-    # bootstrap on push to main only, not on every PR (init.sh covers Linux on PRs).
-    if: ${{ github.event_name != 'pull_request' }}
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
@@ -790,3 +788,8 @@ jobs:
             esac
           done
           exit "$fail"
+      - name: Validated PR ${{ github.event.pull_request.number }} tree ${{ needs.check-feature-drift.outputs.tree }}
+        if: github.event_name == 'pull_request' && success()
+        env:
+          TREE: ${{ needs.check-feature-drift.outputs.tree }}
+        run: test "${#TREE}" -eq 40
