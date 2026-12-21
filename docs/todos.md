@@ -1,5 +1,7 @@
 # Nexus - Progress Dashboard
 
+- [ ] Run [installed Studio acceptance](runbooks/installed-studio-qa.md) after implementation and fresh downtime approval. Review the 51 baseline cases and feature inventory, correct findings and repeat until every required score reaches 90/100.
+
 ## v2.16 and v2.17 Full Release [IN PROGRESS]
 
 - [ ] Verify [post-merge validation](runbooks/ci-lifecycle.md#failure-recovery) on a merged PR for QG-21. Confirm the exact tested tree runs smoke and a missing proof runs full CI. Other QG-21 migration work remains open.
