@@ -41,6 +41,11 @@
     "copyright": "(c) 2026 Benjamin Dourthe. MIT License.",
     "targets": "all",
     "publisher": "Nexus",
+    "windows": {
+      "webviewInstallMode": {
+        "type": "offlineInstaller"
+      }
+    },
     "resources": {
       "../sidecar/dist": "sidecar/dist"
     },

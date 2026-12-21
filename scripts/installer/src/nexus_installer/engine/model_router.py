@@ -50,7 +50,10 @@ from nexus_installer.engine.hf_weights_puller import HFWeightsPuller
 from nexus_installer.engine.model_puller import ModelPuller, remedy_for_failure
 from nexus_installer.engine.ollama_digest import verify_pull
 from nexus_installer.engine.ollama_installer import ensure_ollama_supports
-from nexus_installer.engine.platform_utils import no_window_kwargs
+from nexus_installer.engine.platform_utils import (
+    find_ollama_executable,
+    no_window_kwargs,
+)
 from nexus_installer.installer_state import InstallerState
 
 LogFn = Callable[[str, str], None]
@@ -271,7 +274,7 @@ class ModelStepRouter:
         log("Ollama server is not running; starting it...", "info")
         try:
             self._server_proc = subprocess.Popen(  # nexus: console-window-ok helper
-                ["ollama", "serve"],
+                [find_ollama_executable() or "ollama", "serve"],
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
                 **no_window_kwargs(),

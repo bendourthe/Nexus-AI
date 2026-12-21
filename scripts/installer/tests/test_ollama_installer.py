@@ -196,6 +196,21 @@ class TestOllamaVersionGate:
 
 
 class TestOllamaInstallerWindows:
+    def test_waits_for_ollama_on_a_fresh_windows_install(self) -> None:
+        module = "nexus_installer.engine.ollama_installer"
+        state = InstallerState()
+        unavailable = MagicMock(status_code=503)
+        ready = MagicMock(status_code=200)
+        with (
+            patch(f"{module}.is_windows", return_value=True),
+            patch(f"{module}.httpx.get", side_effect=[unavailable, unavailable, ready]),
+            patch(f"{module}.subprocess.Popen"),
+            patch(f"{module}.time.monotonic", side_effect=[0, 29, 31]),
+            patch(f"{module}.time.sleep"),
+        ):
+            assert OllamaInstaller()._verify_ollama(state, MagicMock())
+        assert state.ollama_installed
+
     @patch("nexus_installer.engine.ollama_installer.is_windows", return_value=True)
     @patch("nexus_installer.engine.ollama_installer.is_macos", return_value=False)
     @patch("nexus_installer.engine.ollama_installer.is_linux", return_value=False)

@@ -58,7 +58,11 @@ describe("exact-tag artifact publication", () => {
     expect(verify).toBeGreaterThan(-1);
     expect(publish).toBeGreaterThan(verify);
     expect(steps[verify].run).toContain('"$TAG_SHA" != "$EXPECTED_SHA"');
-    expect(steps[publish].with?.target_commitish).toBe("${{ github.sha }}");
+    const verifiedSource = "${{ needs.release-metadata.outputs.source_sha }}";
+    const checkout = steps.find((step) => step.uses?.startsWith("actions/checkout@"));
+    expect(checkout?.with?.ref).toBe(verifiedSource);
+    expect(steps[verify].env?.EXPECTED_SHA).toBe(verifiedSource);
+    expect(steps[publish].with?.target_commitish).toBe(verifiedSource);
     expect(steps[publish].with?.files).toContain("artifacts/nexus-coding-*.vsix");
     expect(steps[publish].with?.files).toContain("artifacts/NexusSetup.exe");
     expect(steps[publish].with?.files).toContain("artifacts/SHA256SUMS.txt");
@@ -67,6 +71,22 @@ describe("exact-tag artifact publication", () => {
 
 
 describe("frozen Windows installer acceptance", () => {
+  it("bundles WebView2 for clean offline installation", () => {
+    const tauri = JSON.parse(read("desktop/src-tauri/tauri.conf.json"));
+    expect(tauri.bundle.windows.webviewInstallMode.type).toBe("offlineInstaller");
+  });
+
+  it("requires the actual installed window to render before recording a pass", () => {
+    const smoke = read("scripts/installer/build/smoke-windows-exe.ps1");
+    const windowStage = smoke.indexOf("$stage = 'installed-window'");
+    const receipt = smoke.indexOf("$receipt.windowProbePassed = $true");
+    expect(windowStage).toBeGreaterThan(-1);
+    expect(receipt).toBeGreaterThan(windowStage);
+    const windowCheck = smoke.slice(windowStage, receipt);
+    expect(windowCheck).toContain("desktop/tests/packaged/launch-probe.mjs");
+    expect(windowCheck).toMatch(/Invoke-PackagedProcess -File \$nodePath -Arguments @\(.*\$windowProbe.*\$installed.*\) -Label 'window'/);
+  });
+
   it("requires real installation before publishing the installer and retains its receipt", () => {
     for (const [workflow, jobName] of [[release, "build-installer-windows"], [parse(read(".github/workflows/installer-build.yml")) as Workflow, "build-windows-installer"]] as const) {
       const steps = workflow.jobs[jobName].steps;

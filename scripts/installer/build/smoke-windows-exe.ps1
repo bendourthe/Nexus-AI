@@ -15,7 +15,7 @@
     source mode) and the Phase 6 clean-VM rehearsal.
 
     -InstallDesktop additionally installs the embedded desktop on a fresh hosted
-    Windows runner and records strict backend/runtime proof. It refuses local use.
+    Windows runner and records backend, runtime, and window proof. It refuses local use.
     Detached descendants are contained by the disposable hosted job; the local
     environment guard is not a security sandbox.
 
@@ -175,14 +175,23 @@ if ($InstallDesktop) {
         $health = $healthLines[0] | ConvertFrom-Json
         if ($health.sidecar -ne 'ok' -or -not ($health.catalogRows -is [int] -or $health.catalogRows -is [long]) -or $health.catalogRows -le 0) { throw 'Installed sidecar health or model catalog failed.' }
         if ((Normalized-ExecutablePath $health.nodePath) -ne (Normalized-ExecutablePath $nodePath)) { throw 'The installed app used a different Node runtime.' }
+        $stage = 'installed-window'
+        $windowProbe = Join-Path $RepoRoot 'desktop/tests/packaged/launch-probe.mjs'
+        try {
+            $null = Invoke-PackagedProcess -File $nodePath -Arguments @("`"$windowProbe`"", "`"$installed`"") -Label 'window' -Seconds 300
+        } catch {
+            Get-Content -LiteralPath (Join-Path $runRoot 'window.stderr.log') -Tail 12 -ErrorAction SilentlyContinue | Write-Host
+            throw
+        }
         $stage = 'runtime-inventory'
         $nodeOutput = Invoke-PackagedProcess -File $nodePath -Arguments @('--version') -Label 'node' -Seconds 15
         $nodeVersion = (Get-Content -LiteralPath $nodeOutput -Raw).Trim()
         if ($nodeVersion -notmatch '^v\d+\.\d+\.\d+$') { throw 'Provisioned Node did not report a version.' }
         if ((Get-FileHash -LiteralPath $ExePath -Algorithm SHA256).Hash.ToLowerInvariant() -ne $installerHash) { throw 'Installer bytes changed during acceptance.' }
         $receipt = @{ schema = 'nexus-packaged-install/v1'; status = 'pass'; sourceSha = $env:GITHUB_SHA; runId = $env:GITHUB_RUN_ID; version = $version; installerSha256 = $installerHash; installedExeSha256 = (Get-FileHash -LiteralPath $installed -Algorithm SHA256).Hash.ToLowerInvariant(); payloadVersion = $identity.version; payloadSha256 = $identity.sha256; nodeVersion = $nodeVersion; nodeSha256 = (Get-FileHash -LiteralPath $nodePath -Algorithm SHA256).Hash.ToLowerInvariant(); nodePathMatchesProvisionedRuntime = $true; sidecar = $health.sidecar; catalogRows = $health.catalogRows; hubCatalog = $health.hubCatalog; modelsSelected = 0; stepsDone = $result.steps_done }
+        $receipt.windowProbePassed = $true
         $receipt | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $receiptPath -Encoding utf8
-        Write-Host "  PASS  Frozen desktop install and real backend health; receipt $receiptPath"
+        Write-Host "  PASS  Frozen desktop install, backend health, and window probe; receipt $receiptPath"
     } catch {
         @{ schema = 'nexus-packaged-install/v1'; status = 'failed'; sourceSha = $env:GITHUB_SHA; installerSha256 = $installerHash; stage = $stage; message = $_.Exception.Message } | ConvertTo-Json -Depth 3 | Set-Content -LiteralPath $failurePath -Encoding utf8
         throw

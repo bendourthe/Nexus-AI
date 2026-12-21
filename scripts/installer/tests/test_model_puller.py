@@ -5,8 +5,13 @@ pull)."""
 from __future__ import annotations
 
 import io
+import subprocess
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
+from pytest import MonkeyPatch
+
+from nexus_installer.engine import platform_utils
 from nexus_installer.engine.model_puller import (
     _PROGRESS_RE,
     ModelPuller,
@@ -95,6 +100,27 @@ class TestModelPullerExecution:
         assert result is True
         assert progress.call_count >= 2
         assert puller.last_error == ""
+
+    def test_pulls_with_windows_user_install_missing_from_path(
+        self, tmp_path: Path, monkeypatch: MonkeyPatch
+    ) -> None:
+        executable = tmp_path / "Programs" / "Ollama" / "ollama.exe"
+        executable.parent.mkdir(parents=True)
+        executable.touch()
+        monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+        monkeypatch.setattr(platform_utils, "is_windows", lambda: True)
+        monkeypatch.setattr(platform_utils.shutil, "which", lambda _name: None)
+        monkeypatch.setattr(subprocess, "CREATE_NO_WINDOW", 0, raising=False)
+
+        with patch(
+            "nexus_installer.engine.model_puller.subprocess.Popen",
+            return_value=_mock_proc(b"", returncode=0),
+        ) as spawn:
+            assert ModelPuller().pull(
+                InstallerState(selected_model="gemma4:e2b"), MagicMock(), MagicMock()
+            )
+
+        assert spawn.call_args.args[0] == [str(executable), "pull", "gemma4:e2b"]
 
     def test_pull_failure_captures_reason(self) -> None:
         state = InstallerState(selected_model="gemma4:e2b")

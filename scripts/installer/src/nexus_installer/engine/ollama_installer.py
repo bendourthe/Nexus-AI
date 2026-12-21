@@ -30,6 +30,7 @@ from pathlib import Path
 import httpx
 
 from nexus_installer.engine.platform_utils import (
+    find_ollama_executable,
     is_linux,
     is_macos,
     is_windows,
@@ -69,6 +70,8 @@ MANUAL_INSTALL_SUGGESTION = (
 TRUSTED_WINDOWS_SIGNERS = ("CN=Ollama Inc.",)
 
 OLLAMA_HEALTH_TIMEOUT = 30
+# Fresh Windows installs can take longer to initialize the Ollama server.
+WINDOWS_OLLAMA_HEALTH_TIMEOUT = 60
 
 
 def _sha256_file(path: str) -> str:
@@ -374,14 +377,17 @@ class OllamaInstaller:
         if not server_up:
             try:
                 subprocess.Popen(
-                    ["ollama", "serve"],
+                    [find_ollama_executable() or "ollama", "serve"],
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.DEVNULL,
                     **no_window_kwargs(),
                 )
             except (OSError, FileNotFoundError) as exc:
                 log(f"Could not start the Ollama server: {exc}", "warn")
-        deadline = time.monotonic() + OLLAMA_HEALTH_TIMEOUT
+        timeout = (
+            WINDOWS_OLLAMA_HEALTH_TIMEOUT if is_windows() else OLLAMA_HEALTH_TIMEOUT
+        )
+        deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             try:
                 resp = httpx.get(f"{state.ollama_url}/api/tags", timeout=5)
@@ -398,7 +404,7 @@ class OllamaInstaller:
             "Restart the computer and re-run the installer, or start Ollama "
             "manually and try again.",
         )
-        log("Ollama did not respond within 30 seconds.", "error")
+        log(f"Ollama did not respond within {timeout} seconds.", "error")
         return False
 
     def _existing_meets_min_version(
@@ -454,7 +460,7 @@ class OllamaInstaller:
             pass
         try:
             result = subprocess.run(
-                ["ollama", "--version"],
+                [find_ollama_executable() or "ollama", "--version"],
                 capture_output=True,
                 text=True,
                 timeout=10,

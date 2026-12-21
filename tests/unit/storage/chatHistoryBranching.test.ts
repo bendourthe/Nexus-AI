@@ -2,9 +2,12 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import Database from "better-sqlite3";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { MAX_BRANCH_DEPTH } from "../../../core/chat/branchPolicy.js";
-import { HalfMigratedDatabaseError } from "../../../core/storage/preMigrationSnapshot.js";
+import {
+  HalfMigratedDatabaseError,
+  newestSnapshotPath,
+} from "../../../core/storage/preMigrationSnapshot.js";
 import {
   ChatHistoryStore,
   NewerSchemaError,
@@ -142,7 +145,11 @@ describe("ChatHistoryStore branching", () => {
     raw.close();
   });
 
-  it("restores the pre-migration snapshot and reads the original thread", () => {
+  it("restores the newer pre-migration snapshot when file modification times tie", ({ onTestFinished }) => {
+    const clock = vi.spyOn(Date, "now").mockReturnValue(1_000);
+    onTestFinished(() => {
+      clock.mockRestore();
+    });
     const dir = tempDir();
     const dbPath = path.join(dir, "restore.db");
     const store = new ChatHistoryStore(dbPath);
@@ -151,19 +158,22 @@ describe("ChatHistoryStore branching", () => {
     const raw = new Database(dbPath);
     raw.pragma("user_version = 2");
     raw.close();
+    clock.mockReturnValue(2_000);
     const migrating = new ChatHistoryStore(dbPath);
     migrating.close();
-    const snapshot = fs
-      .readdirSync(dir)
-      .filter((name) => name.endsWith(".snapshot"))
-      .map((name) => ({ name, mtime: fs.statSync(path.join(dir, name)).mtimeMs }))
-      .sort((a, b) => b.mtime - a.mtime)[0]?.name;
-    expect(snapshot).toBeTruthy();
-    fs.copyFileSync(path.join(dir, snapshot!), dbPath);
+    const snapshots = fs.readdirSync(dir).filter((name) => name.endsWith(".snapshot"));
+    expect(snapshots).toHaveLength(2);
+    for (const name of snapshots) {
+      fs.utimesSync(path.join(dir, name), 3, 3);
+    }
+    const snapshot = newestSnapshotPath(dbPath);
+    expect(snapshot).toMatch(/\.2000\.snapshot$/);
+    fs.copyFileSync(snapshot!, dbPath);
     for (const suffix of ["-wal", "-shm"]) {
       const sidecar = `${dbPath}${suffix}`;
       if (fs.existsSync(sidecar)) fs.rmSync(sidecar);
     }
+    clock.mockReturnValue(4_000);
     const restored = new ChatHistoryStore(dbPath);
     expect(restored.getSession(seeded.sessionId)?.messages.map((message) => message.content)).toEqual([
       "one",

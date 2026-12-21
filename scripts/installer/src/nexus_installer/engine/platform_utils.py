@@ -101,6 +101,15 @@ def run_command_streaming(
         return -1
 
 
+def find_ollama_executable() -> str | None:
+    """Find Ollama even before Windows refreshes PATH after user setup."""
+    local_app_data = os.environ.get("LOCALAPPDATA")
+    extra_paths = []
+    if is_windows() and local_app_data and os.path.isabs(local_app_data):
+        extra_paths.append(os.path.join(local_app_data, "Programs", "Ollama"))
+    return find_executable("ollama", extra_paths)
+
+
 def find_executable(name: str, extra_paths: list[str] | None = None) -> str | None:
     """Find an executable on PATH or in extra_paths."""
     path = shutil.which(name)

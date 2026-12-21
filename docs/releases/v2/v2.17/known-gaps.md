@@ -797,13 +797,14 @@
 - **Plan reference**: `docs/archive/v2/v2.2/plans/v2.2.3-glass-orbs-and-pillar-runtime.md` (Phase 6.1, Phase 8.2)
 - **Reason**: The repository has no Tauri dialog plugin. Phase 6 ships a validated workspace text field persisted under `nexus.coding.workspacePath`, while Settings data transfer also remains path-text based.
 - **Suggested next step**: Add and capability-scope the dialog plugin in a dedicated cross-platform file-dialog task.
-- **Disposition (T127)**: Resolved in v2.17.0 by T020 and T086. `desktop/src-tauri/Cargo.toml` depends on `tauri-plugin-dialog`, `capabilities/default.json` grants `dialog:allow-open`, and Settings > Data and the workspace picker use the native dialogs.
 
 - **Migrated from**: v2.2.3#DF-16 on 2026-10-21 (reason: user-deferred)
 - **Migration evidence**: v2.15.1 recorded triage; source v2.2.3#DF-16; still owed: Required implementation/qualification; next: Implement bounded data-transfer open/save dialog task with capability scope and cross-platform tests; correct any stale global no-dialog claim. Preserve B-IMPORT-APPLY and B-DATA-DIALOGS separately; imported files remaining in import-staging do not fulfill full restore.
 
 - **Migrated from**: v2.16#DF-54 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
+
+- **Disposition (T127)**: Resolved in v2.17.0 by T020 and T086. `desktop/src-tauri/Cargo.toml` depends on `tauri-plugin-dialog`, `capabilities/default.json` grants `dialog:allow-open`, and Settings > Data and the workspace picker use the native dialogs.
 
 #### DF-55 - Settings tabs are not URL-addressable - MIGRATED to v2.18.0
 
@@ -2918,7 +2919,6 @@ That template is outside this repo.
 
 - **Why still owed**: The TripoSplat files are still unpinned, and the pin check cannot see the entry, so the gap is also invisible to it.
 - **Next step**: Add a weights.files list for the TripoSplat files at revision 56a96e60, then run `pin-hf-weights.py --model triposplat`.
-- **Disposition (T127)**: Resolved in v2.17.0 by T074. `core/registry/catalog.json` now gives `triposplat` a real `source.sha256` (`c870b97a...`) and five pinned `weights.files` entries with per-file SHA-256.
 - **Migrated from**: v2.12#DF-v240-2 on 2026-10-19 (reason: user-deferred)
 - **Migration evidence**: triaged in `docs/releases/v2/v2.15/development/v2.15.0-gap-triage.md` (v2.15.0 T009 and T010)
 
@@ -2927,6 +2927,8 @@ That template is outside this repo.
 
 - **Migrated from**: v2.16#DF-135 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
+
+- **Disposition (T127)**: Resolved in v2.17.0 by T074. `core/registry/catalog.json` now gives `triposplat` a real `source.sha256` (`c870b97a...`) and five pinned `weights.files` entries with per-file SHA-256.
 
 #### DF-136 - Older version gap logs still contain operator and hardware items that were not re-tested. - MIGRATED to v2.18.0
 

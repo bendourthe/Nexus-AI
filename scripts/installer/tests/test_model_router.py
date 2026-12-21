@@ -410,12 +410,14 @@ class TestServerAwareness:
         import httpx as _httpx
 
         router = ModelStepRouter(catalog_path=Path("unused"))
+        executable = str(Path("Ollama") / "ollama.exe")
         resp = MagicMock(status_code=200)
         with (
             patch(
                 f"{_MOD}.httpx.get",
                 side_effect=[_httpx.ConnectError("down"), resp],
             ),
+            patch(f"{_MOD}.find_ollama_executable", return_value=executable),
             patch(f"{_MOD}.subprocess.Popen") as mock_popen,
             patch(f"{_MOD}.time.sleep"),
         ):
@@ -423,7 +425,7 @@ class TestServerAwareness:
         assert ok is True
         mock_popen.assert_called_once()
         args, kwargs = mock_popen.call_args
-        assert args[0] == ["ollama", "serve"]
+        assert args[0] == [executable, "serve"]
         # DEVNULL streams: the server must never inherit installer pipes.
         import subprocess as _sp
 

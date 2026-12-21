@@ -2,7 +2,13 @@
 
 ## v2.16 and v2.17 Full Release [IN PROGRESS]
 
+- [x] Published [v2.17.0](https://github.com/bendourthe/Nexus-AI/releases/tag/v2.17.0) from `21d2327e` on 2026-12-18 UTC. All five downloads matched their checksums. All 78 installed files matched the offline test copy. See the [release verification record](releases/v2/v2.17/development/v2.17.0-release-verification.json).
+- [x] Complete [T131 publication and integration](releases/v2/v2.17/development/v2.17.0-last-phase-evidence.md#t131-disposition-on-2026-12-20). On 2026-12-20 the owner accepted the two extra passing test runs for v2.17.0 only.
+- [ ] Record the interactive Windows SmartScreen observation for OA-02 and verify Nexus Hub closeout. The silent installation did not capture an interactive prompt.
+
 - [ ] Implement [November Model Wave](releases/v2/v2.17/plans/v2.17.2-adoption-november-model-wave.md) at v2.17.2 after the Local Product Completion release and the reserved Windows Ollama patch. The plan has 24 open tasks.
+
+- [ ] Implement [KV-Cache, Video Evidence and Memory Origin Adoption](releases/v2/v2.21/plans/v2.21.5-adoption-efficiency-clipy-infinitary.md) at v2.21.5 after the v2.21.0 and v2.21.3 plans, which share the declined-models record it extends. The plan has 26 open tasks.
 
 - [ ] Finish T070 video pipeline scope and qualification: loader/cancel/frame controls pass 266 diffusion and 59 desktop tests plus nine installer contracts; actual SANA 1280x720 MP4 decoded (97 frames at 24 fps, about 96 seconds) with a disposable Diffusers 0.38.0 overlay. Project pins updated, installed runtime unchanged. Historical LTX/SVD/CogVideoX and real Wan2.2 evidence remain OPEN; native session resumed and exact plan/progress baselines adopted under captured approval. See [partial evidence](releases/v2/v2.17/development/v2.17.0-videopipelines-evidence.json).
 
@@ -82,7 +88,7 @@
 | Goal | Verified current state | Required outcome |
 |---|---|---|
 | v2.16 release | v2.16.1 published 2026-11-02; v2.16.2 integrated (PR154, PR164) with QG-1 passed in a clean Windows Sandbox and BG-1 (static VC++ runtime) fixed; v2.16.2 published 2026-11-21 and its installer verified in a clean Windows Sandbox; v2.16 closed and archived; model HOLD retained | Carry v2.17 BG-21 (Rust 1.100 and tauri-build 2.6.3; cited as BG-11 before the v2.17 merge) into v2.17 |
-| v2.17 release | Native approval recorded; 137/138 construction checkboxes checked (T001-T130, T132-T138), with native acceptance still open. Phases 1-8 committed locally. Hardware, installed-product, integration, publication and archive gates remain required | Complete the actual requirements and publish verified artifacts |
+| v2.17 release | v2.17.0 published with 138/138 construction tasks checked. T131 has a one-time owner exception for extra passing tests. | Verify OA-02, complete the model decision and confirm cleanup and archive eligibility |
 | Final review | Not started | Full codebase, local-agent, UI and behavioral review after both releases |
 
 - [x] Stabilize phase 3 with 990 root/233 desktop/23 scheduler passes and combined two-project Node 22 restart, transfer, compact/undo and confirmed Forget proof; original acceptance and BG-15/WN-27/QG-20 remain OPEN; see [phase evidence](releases/v2/v2.17/development/v2.17.0-phase3-evidence.md).

@@ -178,6 +178,21 @@ class TestWorkflows:
         linux = (WORKFLOWS / "installer-linux.yml").read_text()
         assert "build-macos.sh" in mac
         assert "build-linux.sh" in linux
+        for workflow, platform, script in (
+            (mac, "mac", "build-macos.sh"),
+            (linux, "linux", "build-linux.sh"),
+        ):
+            stage = workflow.index("stage-media-tools.py")
+            destination = workflow.index(
+                f"--dest scripts/installer/build/media-tools/ffmpeg-{platform}"
+            )
+            assert (
+                stage
+                < destination
+                < workflow.index(f"run: bash scripts/installer/build/{script}")
+            )
+        assert "CC: clang-15" in linux
+        assert "CXX: clang++-15" in linux
         # The old hand-rolled invocations bypassed the spec (and with it the
         # bundled VSIX + registry data files).
         assert "pyinstaller --noconfirm" not in mac
@@ -332,7 +347,7 @@ class TestWorkflows:
         assert '"refs/tags/${RELEASE_TAG}^{}"' in content
         assert r"awk '$2 ~ /\^\{\}$/ {print $1; exit}'" in content
         assert '"$TAG_SHA" != "$EXPECTED_SHA"' in content
-        assert "target_commitish: ${{ github.sha }}" in content
+        assert "target_commitish: ${{ needs.release-metadata.outputs.source_sha }}" in content
         assert content.index(final_check) < content.index(create_release)
 
     def test_release_notes_extraction_keeps_markdown_subsections(
