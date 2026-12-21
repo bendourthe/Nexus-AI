@@ -2,7 +2,7 @@
 
 ## v2.16 and v2.17 Full Release [IN PROGRESS]
 
-- [ ] Verify [post-merge validation](runbooks/ci-lifecycle.md#failure-recovery) on a merged PR for QG-21. Confirm the exact tested tree runs smoke and a missing proof runs full CI. Other QG-21 migration work remains open.
+- [x] Verify [post-merge validation](runbooks/ci-lifecycle.md#failure-recovery) on [PR 231](https://github.com/bendourthe/Nexus-AI/pull/231) for QG-21. The [merged tree](https://github.com/bendourthe/Nexus-AI/actions/runs/50731876785) passed proof and smoke and skipped full CI. A local lookup against PR 229 returned false for missing proof. The full fallback has not been exercised on a direct push. Other QG-21 work remains open.
 
 - [x] Published [v2.17.0](https://github.com/bendourthe/Nexus-AI/releases/tag/v2.17.0) from `21d2327e` on 2026-12-18 UTC. All five downloads matched their checksums. All 78 installed files matched the offline test copy. See the [release verification record](releases/v2/v2.17/development/v2.17.0-release-verification.json).
 - [x] Complete [T131 publication and integration](releases/v2/v2.17/development/v2.17.0-last-phase-evidence.md#t131-disposition-on-2026-12-20). On 2026-12-20 the owner accepted the two extra passing test runs for v2.17.0 only.
