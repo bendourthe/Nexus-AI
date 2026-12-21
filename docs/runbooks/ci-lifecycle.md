@@ -20,6 +20,8 @@ The package has fast/full/platform script names, but their contents do not imple
 
 ## Failure recovery
 
+For pushes to develop or main, [post-merge validation](../../.github/workflows/post-merge.yml) checks the merged PR number, source commit, target branch and Git tree against the successful `ci-required` step recorded by [CI](../../.github/workflows/ci.yml). Windows initialization and the audio pipe tests run before merge. A verified tree runs the feature inventory smoke check. A direct push, different tree, missing record or GitHub lookup error runs the full CI workflow. If the proof job itself fails, inspect that failure as well as the fallback run before releasing. Independent security and platform workflows keep their existing triggers.
+
 1. Classify the failed check and reproduce its exact command locally on the candidate with the same runtime floor.
 2. If reproduced, fix the cause, rerun the failed check and affected local gate, then make one narrowly scoped stabilization commit. Publish only within the applicable recorded approval and rerun budget.
 3. If not reproduced, retain the failure and investigate the environment, dependency or runtime-floor difference. Do not rerun blindly until green.
