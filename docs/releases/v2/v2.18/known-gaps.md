@@ -2,8 +2,8 @@
 
 **Project**: Nexus AI Studio
 **Status**: in-progress
-**Last updated**: 2026-12-05
-**Open items**: 424
+**Last updated**: 2026-12-09
+**Open items**: 423
 
 ## v2.18.0
 
@@ -12,7 +12,7 @@
 | Category | Open | Resolved |
 |---|---|---|
 | Not implemented (NI) | 14 | 0 |
-| Deferred (DF) | 272 | 0 |
+| Deferred (DF) | 271 | 1 |
 | Bugs / regressions (BG) | 21 | 0 |
 | Warnings (WN) | 44 | 0 |
 | Missing tests / coverage gaps (MT) | 51 | 0 |
@@ -3051,7 +3051,8 @@ A 2026-08-22 rebuild of `nexus-shell.exe --healthcheck` on this Windows host pri
 - **Migrated from**: v2.17.0#QG-10 on 2026-12-03 (reason: user-deferred)
 - **Migration evidence**: left open by v2.17.0, the last plan of v2.17
 
-#### DF-115 - Candidate runtime compatibility blocks scoring
+<a id="df-115---candidate-runtime-compatibility-blocks-scoring"></a>
+#### DF-115 - Candidate runtime compatibility blocks scoring - RESOLVED 2026-12-09 (watch)
 
 - **Source phase**: Phase 2.
 - **Plan reference**: T005; embedding-eval-results.json.
@@ -3072,6 +3073,8 @@ A 2026-08-22 rebuild of `nexus-shell.exe --healthcheck` on this Windows host pri
 
 - **Migrated from**: v2.17.0#DF-129 on 2026-12-03 (reason: user-deferred)
 - **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+- **Disposition (2026-12-09)**: Closed as the approved compatibility watch. Reopen when the reference host is quiet and an authorized isolated Ollama instance can serve the candidate. See the [rerun conditions](../v2.17/development/v2.17.2-embedding-eval-rerun.md).
 
 #### DF-116 - Universal admission evidence is missing
 
