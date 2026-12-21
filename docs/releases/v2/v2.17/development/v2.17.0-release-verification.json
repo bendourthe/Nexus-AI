@@ -4,6 +4,13 @@
   "observedDate": "2026-12-18",
   "status": "published-verification-in-progress",
   "supportTier": "candidate",
+  "publicationTask": {
+    "status": "complete-with-owner-exception",
+    "acceptedOn": "2026-12-20",
+    "scope": "v2.17.0 T131 only",
+    "postMergeRuns": [47390515511, 48088772398],
+    "exception": "The owner accepted the extra passing TypeScript suites on Node 22 and 24. QG-21 and the smoke-only rule remain in effect for future releases."
+  },
   "integration": {
     "repository": "bendourthe/Nexus-AI",
     "remote": "origin",
