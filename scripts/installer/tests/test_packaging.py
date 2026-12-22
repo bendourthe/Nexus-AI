@@ -178,6 +178,21 @@ class TestWorkflows:
         linux = (WORKFLOWS / "installer-linux.yml").read_text()
         assert "build-macos.sh" in mac
         assert "build-linux.sh" in linux
+        for workflow, platform, script in (
+            (mac, "mac", "build-macos.sh"),
+            (linux, "linux", "build-linux.sh"),
+        ):
+            stage = workflow.index("stage-media-tools.py")
+            destination = workflow.index(
+                f"--dest scripts/installer/build/media-tools/ffmpeg-{platform}"
+            )
+            assert (
+                stage
+                < destination
+                < workflow.index(f"run: bash scripts/installer/build/{script}")
+            )
+        assert "CC: clang-15" in linux
+        assert "CXX: clang++-15" in linux
         # The old hand-rolled invocations bypassed the spec (and with it the
         # bundled VSIX + registry data files).
         assert "pyinstaller --noconfirm" not in mac

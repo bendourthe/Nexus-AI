@@ -54,7 +54,7 @@ jobs:
       - name: Install AppImage tooling
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends fuse libfuse2 libxcb-xinerama0 libxkbcommon-x11-0
+          sudo apt-get install -y --no-install-recommends ffmpeg fuse libfuse2 libxcb-xinerama0 libxkbcommon-x11-0
           wget -O /tmp/appimagetool https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage
           chmod +x /tmp/appimagetool
           sudo mv /tmp/appimagetool /usr/local/bin/appimagetool
@@ -64,7 +64,13 @@ jobs:
       # Electron before the installer consumes the artifact.
       - name: Build VSIX (Nexus Coding extension)
         shell: pwsh
+        env:
+          CC: clang-15
+          CXX: clang++-15
         run: ./scripts/build-vsix.ps1 -SkipTests
+
+      - name: Stage host media tools for the Linux rehearsal
+        run: python -B scripts/installer/build/stage-media-tools.py --source /usr/bin --dest scripts/installer/build/media-tools/ffmpeg-linux
 
       - name: Build non-release installer rehearsal (PyInstaller onefile + AppImage)
         env:

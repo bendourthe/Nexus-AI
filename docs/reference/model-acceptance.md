@@ -186,6 +186,16 @@ Declined proposals and the conditions that would reopen them are listed in [decl
 
 Not admitted, no catalog row.
 
+### Arete-27B and DSpine drafter
+
+`NousResearch/Arete-27B` is a supervised fine-tuning derivative of Qwen3.8-27B. Hugging Face metadata declares Apache-2.0. The announcement gives no license, and its Terminal-Bench score uses a configuration the authors describe as nonstandard. See [comparison S11](../releases/v2/v2.17/comparisons/v2.17.2-comparison-november-model-wave.md#s11-arete-27b).
+
+`tencent/Qwen3.8-27B-DSpine-b16` and the community GGUF implement a speculative-decoding drafter that requires a llama.cpp fork branch. See [comparison S13](../releases/v2/v2.17/comparisons/v2.17.2-comparison-november-model-wave.md#s13-qwen38-27b-dspine).
+
+Both inherit Qwen3.8-27B's admission status. Evidence for either derivative applies only to that artifact. An official Ollama library tag for the artifact is required to reopen the bar below.
+
+Not admitted, no catalog row.
+
 ### Contested job
 
 Qwen3.8-27B, if proposed, would contest the 24 GB coding-specialist fallback job held by `qwen3-coder:30b`. Taking that job requires measured numbers from this project's own hardware, on the terms in "Taking a job" above.

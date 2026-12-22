@@ -109,6 +109,7 @@ function runAudit() {
     {
       stdio: ["ignore", "pipe", "pipe"],
       encoding: "utf8",
+      windowsHide: true,
       shell: process.platform === "win32",
     },
   );

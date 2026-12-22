@@ -20,13 +20,13 @@ from nexus_installer.engine.media_resources import (  # noqa: E402
     write_media_manifest,
 )
 
-WINDOWS_BUILD = "ffmpeg-N-129501-g48f73e9288-win64-gpl"
+WINDOWS_BUILD = "ffmpeg-9.1-full_build"
 WINDOWS_ARCHIVE_URL = (
-    "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/"
-    f"autobuild-2026-12-04-12-45/{WINDOWS_BUILD}.zip"
+    "https://github.com/GyanD/codexffmpeg/releases/download/"
+    f"9.1/{WINDOWS_BUILD}.zip"
 )
 WINDOWS_ARCHIVE_SHA256 = (
-    "cb0323c3696f540cf547076ad32bbaf932cd502c066e80dff79aba497e2586f7"
+    "f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48"
 )
 
 
