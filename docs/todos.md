@@ -6,6 +6,8 @@
 
 - [x] Published [v2.17.0](https://github.com/bendourthe/Nexus-AI/releases/tag/v2.17.0) from `21d2327e` on 2026-12-18 UTC. All five downloads matched their checksums. All 78 installed files matched the offline test copy. See the [release verification record](releases/v2/v2.17/development/v2.17.0-release-verification.json).
 - [x] Complete [T131 publication and integration](releases/v2/v2.17/development/v2.17.0-last-phase-evidence.md#t131-disposition-on-2026-12-20). On 2026-12-20 the owner accepted the two extra passing test runs for v2.17.0 only.
+
+- [x] Reconcile the [v2.17.0 verification history](https://github.com/bendourthe/Nexus-AI/pull/224) with the T131 decision. For v2.17.2, [PR 235](https://github.com/bendourthe/Nexus-AI/pull/235) verified the [installed Windows app](https://github.com/bendourthe/Nexus-AI/actions/runs/50823572322) through image editing and restart. The silent installation did not exercise the interactive SmartScreen prompt.
 - [ ] Record the interactive Windows SmartScreen observation for OA-02 and verify Nexus Hub closeout. The silent installation did not capture an interactive prompt.
 
 - [x] Integrate the [November Model Wave](releases/v2/v2.17/plans/v2.17.2-adoption-november-model-wave.md) in [PR 230](https://github.com/bendourthe/Nexus-AI/pull/230). Of 24 tasks, 19 are checked. Runtime qualification stopped before launch (T005), so the plan skips endpoint work (T006 and T007) and live evaluation (T009 and T010). The [Watch decision](releases/v2/v2.17/development/v2.17.2-embedding-eval-rerun.md) records no score.
