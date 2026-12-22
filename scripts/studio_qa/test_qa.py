@@ -121,6 +121,17 @@ class AcceptanceTests(unittest.TestCase):
         records["installer"]["issues"].append("Wrong output")
         self.assertFalse(summarize(case, records, review)["passed"])
 
+    def test_still_cannot_replace_recording(self):
+        Image.new("RGB", (20, 20), "blue").save(self.root / "still.png")
+        with self.assertRaises(ValueError):
+            verify_files(self.root, dict(screens=["still.png"], video="still.png"))
+
+    def test_invalid_review_notes(self):
+        records = {"installer": dict(status="observed", screens=["one.png"], issues=[])}
+        for notes in [None, True, 4, "   "]:
+            review = {"installer": dict(scores=dict.fromkeys(RUBRIC, 95), reviewed=True, notes=notes)}
+            self.assertFalse(summarize(self.plan[:1], records, review)["passed"])
+
     def test_missing_evidence_and_open_inventory(self):
         save(self.root / "plan.json", self.plan[:1])
         save(self.root / "records.json", {"installer": dict(status="observed", screens=["one.png"], video="one.mp4", issues=[])})
@@ -149,6 +160,9 @@ class AcceptanceTests(unittest.TestCase):
         save(self.root / "inventory.json", ["Studio"])
         save(self.root / "coverage.json", {"Studio": dict(observed="opened", score=95, evidence=record["screens"])})
         self.assertTrue(assess(self.root)["passed"])
+        save(self.root / "coverage.json", {"Studio": dict(observed="  ", score=95, evidence=record["screens"])})
+        self.assertFalse(assess(self.root)["passed"])
+        save(self.root / "coverage.json", {"Studio": dict(observed="opened", score=95, evidence=record["screens"])})
         Image.new("RGB", (100, 100), "blue").save(self.root / record["screens"][0])
         self.assertFalse(assess(self.root)["passed"])
 

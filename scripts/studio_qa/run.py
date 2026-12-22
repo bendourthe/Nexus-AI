@@ -34,7 +34,13 @@ def verify_files(root, record):
     from PIL import Image
     from desktop import digest
     hashes = {}
-    for filename in [*record["screens"], record.get("video")]:
+    video = record.get("video")
+    screens = record["screens"]
+    if not isinstance(video, str) or not video.endswith(".mp4") or video in screens:
+        raise ValueError("Missing separate MP4 recording")
+    if not any(name.endswith(".png") for name in screens):
+        raise ValueError("Missing PNG screenshot")
+    for filename in [*screens, video]:
         if not filename or Path(filename).name != filename:
             raise ValueError("Missing recording or invalid evidence name")
         path = root / filename
@@ -77,7 +83,8 @@ def assess(root, *, final=True):
     for name in inventory:
         item = coverage.get(name, {})
         refs = item.get("evidence", [])
-        if not (item.get("observed") and refs and all(
+        observed = item.get("observed")
+        if not (isinstance(observed, str) and observed.strip() and refs and all(
                 ref in evidence and Path(ref).name == ref and (root / ref).is_file()
                 and Path(ref).suffix.lower() in (".png", ".mp4") for ref in refs)
                 and type(item.get("score")) is int and 90 <= item["score"] <= 100):

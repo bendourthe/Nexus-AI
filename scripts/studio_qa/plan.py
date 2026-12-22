@@ -111,7 +111,8 @@ def summarize(plan, records, reviews, threshold=90):
                 issues.append(f"{field}: missing review")
             elif score < threshold:
                 issues.append(f"{field}: {score} below {threshold}")
-        if not str(review.get("notes", "")).strip() or review.get("reviewed") is not True:
+        notes = review.get("notes")
+        if not isinstance(notes, str) or not notes.strip() or review.get("reviewed") is not True:
             issues.append("visual review pending")
         if review.get("defects"):
             issues.extend(review["defects"])
