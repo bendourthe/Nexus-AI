@@ -307,7 +307,7 @@ Each item traces to a known-gaps entry and closes when its work merges and the n
 | Skill optimizer on by default, after a measured A/B win | Gated | [v1.7 gaps](docs/archive/v1/v1.7/known-gaps.md) (`SO003.P3.A`) |
 | Clean-machine installer rehearsals and on-device visual QA on three operating systems | Tracked | [v1.11 gaps](docs/archive/v1/v1.11/known-gaps.md) (`IO.P2.A`) |
 
-Current open work is in the [v2.17 known gaps](docs/releases/v2/v2.17/known-gaps.md) and the [progress tracker](docs/todos.md).
+Current open work is in the [v2.17 known gaps](docs/archives/v2/v2.17/known-gaps.md) and the [progress tracker](docs/todos.md).
 
 ## Documentation
 

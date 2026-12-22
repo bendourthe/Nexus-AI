@@ -1,6 +1,6 @@
 # Chat Session Streams
 
-Chat streaming is internal-compatible. [T012's construction evidence](../releases/v2/v2.17/development/v2.17.0-chatstream-evidence.json) covers source UI, real SQLite persistence, compiled sidecar RPC and controlled HTTP cancellation. T112 owns the DF-3 and DF-58 installed/live qualification, which remains OPEN. Coding's separate DF-161 qualification remains with T118; [Coding streams](coding-session-streams.md) use the same versioned ownership fields and native request routing.
+Chat streaming is internal-compatible. [T012's construction evidence](../archives/v2/v2.17/development/v2.17.0-chatstream-evidence.json) covers source UI, real SQLite persistence, compiled sidecar RPC and controlled HTTP cancellation. T112 owns the DF-3 and DF-58 installed/live qualification, which remains OPEN. Coding's separate DF-161 qualification remains with T118; [Coding streams](coding-session-streams.md) use the same versioned ownership fields and native request routing.
 
 The source UI controls use jsdom. Real-browser interaction and visual geometry detection are NOT COVERED because the browser access host was unavailable; native screen observation was also unavailable because the Windows computer-use pipe was missing. These limits remain visible for the designated qualification tasks.
 
