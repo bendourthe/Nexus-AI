@@ -1,3 +1,12 @@
+# tabs.mjs
+
+Historical v2.17 test driver for review only. This source belongs to the retired browser debugging harness. Use the installed Studio QA runbook for current testing.
+
+Original file at commit `1bf89bc22201e26018e17ee3b9fa1d6e65a21b0e` was `docs/releases/v2/v2.17/development/evidence/t118/vscode/driver/tabs.mjs`.
+
+SHA-256 of the 1676 source bytes is `e26acb5a9e7c120108ed590d9eb152ac92d2100179aec9110b45486c976daa76`.
+
+````javascript
 // List workbench editor tabs and, per Nexus chat frame, its load state, session state and message count.
 // Usage: node tabs.mjs <port>
 const port = process.argv[2];
@@ -20,3 +29,4 @@ for (const [i, f] of frames.entries()) {
   const info = await evalIn(f, `(() => { const fr = document.getElementById('active-frame'); const d = fr && fr.contentDocument; if (!d) return { loaded: false }; return { loaded: true, title: d.title, ready: d.readyState, messages: d.querySelectorAll('#messages .msg').length, input: !!d.getElementById('input'), header: (d.querySelector('header, #header')?.innerText || '').slice(0, 120) }; })()`);
   console.log(i, JSON.stringify(info));
 }
+````

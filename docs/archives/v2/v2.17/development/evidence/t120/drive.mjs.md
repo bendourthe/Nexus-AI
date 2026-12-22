@@ -1,3 +1,12 @@
+# drive.mjs
+
+Historical v2.17 test driver for review only. This source belongs to the retired browser debugging harness. Use the installed Studio QA runbook for current testing.
+
+Original file at commit `1bf89bc22201e26018e17ee3b9fa1d6e65a21b0e` was `docs/releases/v2/v2.17/development/evidence/t120/drive.mjs`.
+
+SHA-256 of the 6758 source bytes is `b3059fb60e6681b2c9c8fb13d84ef5dc2ec2e28522731066539e615b0e048f8c`.
+
+````javascript
 // T120: exercise each ordinary-use path of the installed app once, over its own IPC
 // and its real Chat page, while sockwatch.ps1 records OS sockets. Writes JSON lines.
 // Usage: node drive.mjs <port> <inputsDir> <outFile>
@@ -128,3 +137,4 @@ await leg("video", async () => {
 });
 
 cdp.close();
+````

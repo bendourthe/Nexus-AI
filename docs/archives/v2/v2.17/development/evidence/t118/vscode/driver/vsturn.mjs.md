@@ -1,3 +1,12 @@
+# vsturn.mjs
+
+Historical v2.17 test driver for review only. This source belongs to the retired browser debugging harness. Use the installed Studio QA runbook for current testing.
+
+Original file at commit `1bf89bc22201e26018e17ee3b9fa1d6e65a21b0e` was `docs/releases/v2/v2.17/development/evidence/t118/vscode/driver/vsturn.mjs`.
+
+SHA-256 of the 5982 source bytes is `79ab11a8227901e8ba14971fa6afbab2023a9435778abb8d0aad8e9d4c1150d3`.
+
+````javascript
 // One Nexus AI Studio chat turn in the isolated VS Code: type, send, answer permission cards by policy.
 // Usage: node vsturn.mjs <port> <frameIndex> <outDir> <label> <promptFile> <policyJson>
 // policy: { "rules": [{ "match": "<regex over card text>", "action": "yes|no|stop" }], "default": "yes" }
@@ -81,3 +90,4 @@ log({ event: "end", ms: Date.now() - t0, decisions });
 frame.close();
 bench.close();
 console.log(JSON.stringify({ label, ms: Date.now() - t0, decisions }));
+````

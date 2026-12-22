@@ -1,3 +1,12 @@
+# sendonly.mjs
+
+Historical v2.17 test driver for review only. This source belongs to the retired browser debugging harness. Use the installed Studio QA runbook for current testing.
+
+Original file at commit `1bf89bc22201e26018e17ee3b9fa1d6e65a21b0e` was `docs/releases/v2/v2.17/development/evidence/t112/sendonly.mjs`.
+
+SHA-256 of the 1128 source bytes is `a69f51d30aaf80091f7d07c4f9709ab606cd368eaccba6ffccb818ddfd3e92ab`.
+
+````javascript
 // Send one Chat prompt and return once the visible reply reaches a length (the turn keeps streaming).
 // Usage: node sendonly.mjs <port> <chatRowTestId> <promptFile> <minLen>
 import { readFileSync } from "node:fs";
@@ -20,3 +29,4 @@ while (Date.now() - t0 < 240000) {
 }
 console.log(JSON.stringify({ ms: Date.now() - t0, visibleLen: len }));
 cdp.close();
+````

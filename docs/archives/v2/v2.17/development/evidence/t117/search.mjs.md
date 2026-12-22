@@ -1,3 +1,12 @@
+# search.mjs
+
+Historical v2.17 test driver for review only. This source belongs to the retired browser debugging harness. Use the installed Studio QA runbook for current testing.
+
+Original file at commit `1bf89bc22201e26018e17ee3b9fa1d6e65a21b0e` was `docs/releases/v2/v2.17/development/evidence/t117/search.mjs`.
+
+SHA-256 of the 2306 source bytes is `793d043a808675b278cf75ab0b47bcda88fe49d29f06ed2958cb1b15c617cbea`.
+
+````javascript
 // Search through the Chat Sessions header icon (DF-306). Usage: node search.mjs <port> <query> <outFile>
 import { writeFileSync } from "node:fs";
 import { connect, sleep } from "../t118/desktop/cdp.mjs";
@@ -20,3 +29,4 @@ const out = { query, at: new Date().toISOString(), result: result ? JSON.parse(r
 writeFileSync(outFile, JSON.stringify(out, null, 1));
 console.log(JSON.stringify(out));
 cdp.close();
+````

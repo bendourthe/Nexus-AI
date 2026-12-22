@@ -1,3 +1,12 @@
+# dialogs.mjs
+
+Historical v2.17 test driver for review only. This source belongs to the retired browser debugging harness. Use the installed Studio QA runbook for current testing.
+
+Original file at commit `1bf89bc22201e26018e17ee3b9fa1d6e65a21b0e` was `docs/releases/v2/v2.17/development/evidence/t127/dialogs.mjs`.
+
+SHA-256 of the 4649 source bytes is `b2cc97bbb36daa1d34456a12efb2cd8ccf278308539c6f558bbfafb94d0fa5ee`.
+
+````javascript
 // T127: re-exercise the DF-304 folder memory dialog and the DF-306 Chat search panel on the installed
 // candidate after the post-p9w accessibility fix (focus from an effect, no backdrop-click close).
 // Usage: node dialogs.mjs <port> <outDir>
@@ -81,3 +90,4 @@ record({ check: "DF-304 folder memory dialog", folderId: folder.id, rowFound: Bo
   stillOpenAfterBackdropClick: memoryAfterBackdrop, memoryClosedByEscape, memoryClosedByButton, dialogLabelAfterClose: dialogLabel });
 await app.ipc("chat.explorer.deleteFolder", { id: folder.id }).catch((e) => record({ cleanup: "deleteFolder failed", error: String(e) }));
 app.close();
+````

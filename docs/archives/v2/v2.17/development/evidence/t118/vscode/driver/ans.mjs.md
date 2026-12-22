@@ -1,3 +1,12 @@
+# ans.mjs
+
+Historical v2.17 test driver for review only. This source belongs to the retired browser debugging harness. Use the installed Studio QA runbook for current testing.
+
+Original file at commit `1bf89bc22201e26018e17ee3b9fa1d6e65a21b0e` was `docs/releases/v2/v2.17/development/evidence/t118/vscode/driver/ans.mjs`.
+
+SHA-256 of the 2332 source bytes is `1c1d21b89203aca127a5ced83be54f41933e55d1af36030c0c3b7017669d66ad`.
+
+````javascript
 // Answer (or stop) whatever approval card is pending in one chat tab, then report the tab state.
 // Usage: node ans.mjs <port> <frameIndex> <yes|no|stop|peek>
 const [port, index, action] = process.argv.slice(2);
@@ -22,3 +31,4 @@ const body = `
 const r = await send("Runtime.evaluate", { expression: `(() => { ${body} })()`, returnByValue: true });
 console.log(JSON.stringify(r.result?.result?.value ?? r.result, null, 1));
 ws.close();
+````

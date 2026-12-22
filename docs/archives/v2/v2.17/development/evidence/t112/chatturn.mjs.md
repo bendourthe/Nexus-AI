@@ -1,3 +1,12 @@
+# chatturn.mjs
+
+Historical v2.17 test driver for review only. This source belongs to the retired browser debugging harness. Use the installed Studio QA runbook for current testing.
+
+Original file at commit `1bf89bc22201e26018e17ee3b9fa1d6e65a21b0e` was `docs/releases/v2/v2.17/development/evidence/t112/chatturn.mjs`.
+
+SHA-256 of the 3529 source bytes is `ffef6d5ae4f4e6eb49655d85d4d8f70152e62a416fc8b820d34a4f68157ac7a4`.
+
+````javascript
 // One Chat-pillar turn through the installed app's real composer, sampling the visible reply while it streams.
 // Usage: node chatturn.mjs <port> <chatRowTestId|-> <outDir> <label> <promptFile> [stopAfterMs]
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
@@ -49,3 +58,4 @@ writeFileSync(path.join(outDir, `${label}-samples.json`), JSON.stringify(samples
 await cdp.screenshot(path.join(outDir, `${label}.png`));
 console.log(JSON.stringify({ label, ms: Date.now() - t0, deltas: distinctLens.length, stopped, reply: final.at(-1)?.text?.slice(0, 300) }));
 cdp.close();
+````

@@ -1,3 +1,12 @@
+# lastthought.mjs
+
+Historical v2.17 test driver for review only. This source belongs to the retired browser debugging harness. Use the installed Studio QA runbook for current testing.
+
+Original file at commit `1bf89bc22201e26018e17ee3b9fa1d6e65a21b0e` was `docs/releases/v2/v2.17/development/evidence/t118/vscode/driver/lastthought.mjs`.
+
+SHA-256 of the 1469 source bytes is `5fcab0c153d364b04fded344f57f278ef0997c269bbdb26e89c2565254efefef`.
+
+````javascript
 ﻿// Print the length, head and tail of the last N thinking blocks in a chat frame.
 // Usage: node lastthought.mjs <port> <frameIndex> [count]
 const [port, index, count = "2"] = process.argv.slice(2);
@@ -17,3 +26,4 @@ for (const text of value ?? []) {
 }
 
 
+````

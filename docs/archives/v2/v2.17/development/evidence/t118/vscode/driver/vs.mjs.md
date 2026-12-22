@@ -1,3 +1,12 @@
+# vs.mjs
+
+Historical v2.17 test driver for review only. This source belongs to the retired browser debugging harness. Use the installed Studio QA runbook for current testing.
+
+Original file at commit `1bf89bc22201e26018e17ee3b9fa1d6e65a21b0e` was `docs/releases/v2/v2.17/development/evidence/t118/vscode/driver/vs.mjs`.
+
+SHA-256 of the 2466 source bytes is `6711d5fe46fcd028fe1b989a5b20f0dbc7ff2bf25f2d4c670727c7b6de04f1eb`.
+
+````javascript
 // VS Code workbench driver over the remote-debugging port. Usage: node vs.mjs <port> palette "<command title>" | shot <file> | eval @file | targets
 import { readFileSync } from "node:fs";
 import { connect, sleep } from "./cdp.mjs";
@@ -44,3 +53,4 @@ if (cmd === "palette") {
   console.log(JSON.stringify(await cdp.evaluate(arg), null, 1));
 }
 cdp.close();
+````

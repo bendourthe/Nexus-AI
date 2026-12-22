@@ -1,3 +1,12 @@
+# turn.mjs
+
+Historical v2.17 test driver for review only. This source belongs to the retired browser debugging harness. Use the installed Studio QA runbook for current testing.
+
+Original file at commit `1bf89bc22201e26018e17ee3b9fa1d6e65a21b0e` was `docs/releases/v2/v2.17/development/evidence/t118/desktop/turn.mjs`.
+
+SHA-256 of the 3834 source bytes is `9f33c07bfa1446b159b5fb0fea2b55c22a05f4d97d7b79fa5d6891049be14298`.
+
+````javascript
 // Runs one Coding turn through the installed app's real composer and approval dialog.
 // Usage: node turn.mjs <port> <outDir> <label> <promptFile> <policyJson>
 // policy: { "rules": [{ "match": "<regex over dialog text>", "action": "approve|reject|stop" }], "default": "approve" }
@@ -68,3 +77,4 @@ await cdp.screenshot(path.join(outDir, `${label}-end.png`));
 log({ event: "end", ms: Date.now() - t0, decisions, state: end, timedOut: Date.now() - t0 >= 25 * 60000 });
 cdp.close();
 console.log(JSON.stringify({ label, ms: Date.now() - t0, decisions, alert: end.alert }));
+````

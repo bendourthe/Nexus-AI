@@ -1,3 +1,12 @@
+# soak.mjs
+
+Historical v2.17 test driver for review only. This source belongs to the retired browser debugging harness. Use the installed Studio QA runbook for current testing.
+
+Original file at commit `1bf89bc22201e26018e17ee3b9fa1d6e65a21b0e` was `docs/releases/v2/v2.17/development/evidence/t114/soak.mjs`.
+
+SHA-256 of the 1831 source bytes is `af17ca13a9a7aad831bc978cf0dbd633d24aafffbbcddb2e003601c44500f533`.
+
+````javascript
 // T114 (DF-42): 20-job seed sweep through the installed sidecar's durable queue.
 // Usage: node soak.mjs <port> enqueue <outFile>   -> enqueues the batch, prints the job ids
 //        node soak.mjs <port> status <idsFile>    -> prints state counts for those ids
@@ -30,3 +39,4 @@ if (mode === "enqueue") {
   console.log(JSON.stringify({ at: new Date().toISOString(), found: mine.length, counts, errors: mine.filter((j) => j.error).map((j) => `${j.id}: ${String(j.error).slice(0, 120)}`) }));
 }
 cdp.close();
+````

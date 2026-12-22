@@ -1,3 +1,12 @@
+# viewports.mjs
+
+Historical v2.17 test driver for review only. This source belongs to the retired browser debugging harness. Use the installed Studio QA runbook for current testing.
+
+Original file at commit `1bf89bc22201e26018e17ee3b9fa1d6e65a21b0e` was `docs/releases/v2/v2.17/development/evidence/t119/viewports.mjs`.
+
+SHA-256 of the 5209 source bytes is `70e517c26ec856b981278db7a288a33f4a12b3f5cce7c679679d10da3111888d`.
+
+````javascript
 // T119 / T115: real-renderer layout measurements in the installed shell's WebView2.
 // For each viewport and device scale factor, opens each surface, measures computed
 // geometry and saves a screenshot (longest edge <= 1500 px).
@@ -74,3 +83,4 @@ for (const [w, h] of VIEWPORTS) {
 await cdp.send("Emulation.clearDeviceMetricsOverride");
 writeFileSync(path.join(outDir, "measurements.json"), JSON.stringify({ method: "Emulation.setDeviceMetricsOverride in the installed shell's WebView2 renderer (real Chromium layout; not jsdom)", at: new Date().toISOString(), results }, null, 1));
 cdp.close();
+````

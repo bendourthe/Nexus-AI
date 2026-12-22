@@ -1,3 +1,12 @@
+# perf.mjs
+
+Historical v2.17 test driver for review only. This source belongs to the retired browser debugging harness. Use the installed Studio QA runbook for current testing.
+
+Original file at commit `1bf89bc22201e26018e17ee3b9fa1d6e65a21b0e` was `docs/releases/v2/v2.17/development/evidence/t115/perf.mjs`.
+
+SHA-256 of the 1913 source bytes is `a2bca7bc943ea3be6c78ea916b53dfc394e9083ff8e579bf34621ab896690427`.
+
+````javascript
 // DF-4: frame and CPU cost of the installed shell's motion effects in one state.
 // Samples for <seconds>: requestAnimationFrame rate (visible pages only),
 // Chromium Performance.getMetrics deltas, live canvases and document.hidden.
@@ -26,3 +35,4 @@ appendFileSync(outFile, JSON.stringify(row) + "\n");
 console.log(JSON.stringify(row));
 cdp.close();
 await sleep(0);
+````

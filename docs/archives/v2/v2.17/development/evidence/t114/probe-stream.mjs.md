@@ -1,3 +1,12 @@
+# probe-stream.mjs
+
+Historical v2.17 test driver for review only. This source belongs to the retired browser debugging harness. Use the installed Studio QA runbook for current testing.
+
+Original file at commit `1bf89bc22201e26018e17ee3b9fa1d6e65a21b0e` was `docs/releases/v2/v2.17/development/evidence/t114/probe-stream.mjs`.
+
+SHA-256 of the 1894 source bytes is `16eafd8ecc35fdab43fa3b5596b83eb02b2dbd922c290dd0b363c98c6fbeecbb`.
+
+````javascript
 // T114 DF-45: a VRAM cap below the model minimum, with and without layer streaming.
 import { writeFileSync } from "node:fs";
 import { connect, sleep } from "file:///C:/Users/bdour/.codex/worktrees/v216-release-source/Nexus-AI/docs/releases/v2/v2.17/development/evidence/t118/desktop/cdp.mjs";
@@ -30,3 +39,4 @@ for (;;) {
   if (Date.now() - t0 > 1_500_000) { console.log(JSON.stringify({ streaming, timeout: true, seen })); break; }
 }
 cdp.close();
+````

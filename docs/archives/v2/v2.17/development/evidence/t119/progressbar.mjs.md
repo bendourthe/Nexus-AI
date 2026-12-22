@@ -1,3 +1,12 @@
+# progressbar.mjs
+
+Historical v2.17 test driver for review only. This source belongs to the retired browser debugging harness. Use the installed Studio QA runbook for current testing.
+
+Original file at commit `1bf89bc22201e26018e17ee3b9fa1d6e65a21b0e` was `docs/releases/v2/v2.17/development/evidence/t119/progressbar.mjs`.
+
+SHA-256 of the 3187 source bytes is `4a666eab3bbf88d411b069b9f8994edae935c2a0d2847b3e21b4a0b5fd672867`.
+
+````javascript
 // WN-9: measure the loading progress bar's real geometry while a cold model loads.
 // Clicks New session, sends the prompt, then samples every 300 ms until a reply token appears.
 // Usage: node progressbar.mjs <port> <promptFile> <outFile>
@@ -41,3 +50,4 @@ const summary = { samples: samples.length, samplesWithBar: withBars.length, dist
 writeFileSync(outFile, JSON.stringify({ at: new Date().toISOString(), summary, samples: withBars }, null, 1));
 console.log(JSON.stringify(summary));
 cdp.close();
+````

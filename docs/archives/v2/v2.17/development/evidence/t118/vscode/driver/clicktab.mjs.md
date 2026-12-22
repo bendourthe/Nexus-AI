@@ -1,3 +1,12 @@
+# clicktab.mjs
+
+Historical v2.17 test driver for review only. This source belongs to the retired browser debugging harness. Use the installed Studio QA runbook for current testing.
+
+Original file at commit `1bf89bc22201e26018e17ee3b9fa1d6e65a21b0e` was `docs/releases/v2/v2.17/development/evidence/t118/vscode/driver/clicktab.mjs`.
+
+SHA-256 of the 1697 source bytes is `8f72b543bfb3fd33db29ac356b015225992b461c17803e7d50a50cc0f68cf3a9`.
+
+````javascript
 // Click a workbench editor tab whose label starts with the given text, then save a window screenshot.
 // Usage: node clicktab.mjs <port> <labelPrefix> <screenshotPath>
 import { writeFileSync } from "node:fs";
@@ -19,3 +28,4 @@ await new Promise((r) => setTimeout(r, 6000));
 const shot = await send("Page.captureScreenshot", { format: "png" });
 if (shot.result?.data && shotPath) writeFileSync(shotPath, Buffer.from(shot.result.data, "base64"));
 ws.close();
+````

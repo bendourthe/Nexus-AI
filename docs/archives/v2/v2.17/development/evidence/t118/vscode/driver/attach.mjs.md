@@ -1,3 +1,12 @@
+# attach.mjs
+
+Historical v2.17 test driver for review only. This source belongs to the retired browser debugging harness. Use the installed Studio QA runbook for current testing.
+
+Original file at commit `1bf89bc22201e26018e17ee3b9fa1d6e65a21b0e` was `docs/releases/v2/v2.17/development/evidence/t118/vscode/driver/attach.mjs`.
+
+SHA-256 of the 2442 source bytes is `365ad635b463c66fac7b15596b499716d67bbd656a9af052eceea8c3d088788d`.
+
+````javascript
 // Paste a generated PNG and drop a workspace file into one chat tab's composer, then report the chips.
 // Usage: node attach.mjs <port> <frameIndex> <fileUri>
 const [port, index, fileUri] = process.argv.slice(2);
@@ -31,3 +40,4 @@ const result = await evaluate(`(async () => {
 })()`);
 console.log(JSON.stringify(result));
 ws.close();
+````

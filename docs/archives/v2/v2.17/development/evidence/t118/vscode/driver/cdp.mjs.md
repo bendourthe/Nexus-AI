@@ -1,3 +1,12 @@
+# cdp.mjs
+
+Historical v2.17 test driver for review only. This source belongs to the retired browser debugging harness. Use the installed Studio QA runbook for current testing.
+
+Original file at commit `1bf89bc22201e26018e17ee3b9fa1d6e65a21b0e` was `docs/releases/v2/v2.17/development/evidence/t118/vscode/driver/cdp.mjs`.
+
+SHA-256 of the 3655 source bytes is `15879c33db1b5e651b05c0cb26797744646974c7ef9b20d7357e03686b4744f7`.
+
+````javascript
 // Minimal CDP client for the installed Nexus shell's WebView2 debug port (Node 22+, built-in WebSocket).
 import { writeFileSync } from "node:fs";
 
@@ -56,3 +65,4 @@ export async function connect(port, urlPattern = /tauri\.localhost/) {
   const ipc = (method, params = {}) => evaluate(`window.__TAURI_INTERNALS__.invoke("ipc_call", { method: ${JSON.stringify(method)}, params: ${JSON.stringify(params)} })`);
   return { page, ws, send, evaluate, click, clickText, type, screenshot, ipc, rectOf, close: () => ws.close() };
 }
+````

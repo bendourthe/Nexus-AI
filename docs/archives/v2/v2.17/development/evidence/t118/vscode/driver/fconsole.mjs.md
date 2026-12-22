@@ -1,3 +1,12 @@
+# fconsole.mjs
+
+Historical v2.17 test driver for review only. This source belongs to the retired browser debugging harness. Use the installed Studio QA runbook for current testing.
+
+Original file at commit `1bf89bc22201e26018e17ee3b9fa1d6e65a21b0e` was `docs/releases/v2/v2.17/development/evidence/t118/vscode/driver/fconsole.mjs`.
+
+SHA-256 of the 1598 source bytes is `cfc196692e1ea73d5ab30b02ef909d55acbb181d19201be475ae0644a1bc8a43`.
+
+````javascript
 // Print buffered console messages and exceptions from every Nexus chat frame target (inner and outer).
 // Usage: node fconsole.mjs <port>
 const port = process.argv[2];
@@ -24,3 +33,4 @@ for (const t of targets) {
   console.log(`== ${t.type} ${String(t.url).slice(0, 110)}`);
   for (const line of out) console.log(line);
 }
+````
