@@ -1,0 +1,45 @@
+name: Post-merge validation
+
+on:
+  push:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    outputs:
+      verified: ${{ steps.verify.outputs.verified }}
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          persist-credentials: false
+      - id: verify
+        timeout-minutes: 2
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: TREE="$(git rev-parse 'HEAD^{tree}')" python3 scripts/verified_merge.py
+
+  smoke:
+    needs: proof
+    if: needs.proof.outputs.verified == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: "22"
+      - run: node scripts/check-feature-drift.mjs
+
+  full:
+    needs: proof
+    if: ${{ !cancelled() && (needs.proof.result != 'success' || needs.proof.outputs.verified != 'true') }}
+    uses: ./.github/workflows/ci.yml

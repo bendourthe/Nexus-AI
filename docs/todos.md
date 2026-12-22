@@ -11,12 +11,20 @@ As of 2026-12-22 the queue covers 11 plans across five minors. Both v2.17 releas
 - [ ] v2.21 has six plans in isolated worktrees. Reconcile shared model records, the chat router, coding session changes and CLI tests before validation.
 - [ ] Complete deferred tests, review, release decisions, archival and eligible worktree cleanup in minor order.
 
+- [ ] Run [installed Studio acceptance](runbooks/installed-studio-qa.md) after implementation and fresh downtime approval. Review the 51 baseline cases and feature inventory, correct findings and repeat until every required score reaches 90/100.
+
 ## v2.16 and v2.17 Full Release [IN PROGRESS]
 
-- [x] Published [v2.17.0](https://github.com/bendourthe/Nexus-AI/releases/tag/v2.17.0) from `21d2327e` on 2026-12-18 UTC. All five downloads matched their checksums. All 78 installed files matched the offline test copy. See the [release verification record](releases/v2/v2.17/development/v2.17.0-release-verification.json).
-- [ ] Finish T131 after recording the Windows SmartScreen observation and verifying Nexus Hub completion. The silent installation did not capture an interactive prompt.
+- [x] Verify [post-merge validation](runbooks/ci-lifecycle.md#failure-recovery) on [PR 231](https://github.com/bendourthe/Nexus-AI/pull/231) for QG-21. The [merged tree](https://github.com/bendourthe/Nexus-AI/actions/runs/50731876785) passed proof and smoke and skipped full CI. A local lookup against PR 229 returned false for missing proof. The full fallback has not been exercised on a direct push. Other QG-21 work remains open.
 
-- [ ] Implement [November Model Wave](releases/v2/v2.17/plans/v2.17.2-adoption-november-model-wave.md) at v2.17.2 after the Local Product Completion release and the reserved Windows Ollama patch. The plan has 24 open tasks.
+- [x] Published [v2.17.0](https://github.com/bendourthe/Nexus-AI/releases/tag/v2.17.0) from `21d2327e` on 2026-12-18 UTC. All five downloads matched their checksums. All 78 installed files matched the offline test copy. See the [release verification record](releases/v2/v2.17/development/v2.17.0-release-verification.json).
+- [x] Complete [T131 publication and integration](releases/v2/v2.17/development/v2.17.0-last-phase-evidence.md#t131-disposition-on-2026-12-20). On 2026-12-20 the owner accepted the two extra passing test runs for v2.17.0 only.
+
+- [x] Reconcile the [v2.17.0 verification history](https://github.com/bendourthe/Nexus-AI/pull/224) with the T131 decision. For v2.17.2, [PR 235](https://github.com/bendourthe/Nexus-AI/pull/235) verified the [installed Windows app](https://github.com/bendourthe/Nexus-AI/actions/runs/50823572322) through image editing and restart. The silent installation did not exercise the interactive SmartScreen prompt.
+- [ ] Record the interactive Windows SmartScreen observation for OA-02 and verify Nexus Hub closeout. The silent installation did not capture an interactive prompt.
+
+- [x] Integrate the [November Model Wave](releases/v2/v2.17/plans/v2.17.2-adoption-november-model-wave.md) in [PR 230](https://github.com/bendourthe/Nexus-AI/pull/230). Of 24 tasks, 19 are checked. Runtime qualification stopped before launch (T005), so the plan skips endpoint work (T006 and T007) and live evaluation (T009 and T010). The [Watch decision](releases/v2/v2.17/development/v2.17.2-embedding-eval-rerun.md) records no score.
+- [ ] Verify the v2.17.2 published artifacts and reconcile the five HOLD tasks before minor closeout.
 
 - [ ] Implement [KV-Cache, Video Evidence and Memory Origin Adoption](releases/v2/v2.21/plans/v2.21.5-adoption-efficiency-clipy-infinitary.md) at v2.21.5 after the v2.21.0 and v2.21.3 plans, which share the declined-models record it extends. The plan has 26 open tasks.
 
@@ -98,7 +106,7 @@ As of 2026-12-22 the queue covers 11 plans across five minors. Both v2.17 releas
 | Goal | Verified current state | Required outcome |
 |---|---|---|
 | v2.16 release | v2.16.1 published 2026-11-02; v2.16.2 integrated (PR154, PR164) with QG-1 passed in a clean Windows Sandbox and BG-1 (static VC++ runtime) fixed; v2.16.2 published 2026-11-21 and its installer verified in a clean Windows Sandbox; v2.16 closed and archived; model HOLD retained | Carry v2.17 BG-21 (Rust 1.100 and tauri-build 2.6.3; cited as BG-11 before the v2.17 merge) into v2.17 |
-| v2.17 release | Native approval recorded; 137/138 construction checkboxes checked (T001-T130, T132-T138), with native acceptance still open. Phases 1-8 committed locally. Hardware, installed-product, integration, publication and archive gates remain required | Complete the actual requirements and publish verified artifacts |
+| v2.17 release | v2.17.0 published with 138/138 construction tasks checked. T131 has a one-time owner exception for extra passing tests. | Verify OA-02, complete the model decision and confirm cleanup and archive eligibility |
 | Final review | Not started | Full codebase, local-agent, UI and behavioral review after both releases |
 
 - [x] Stabilize phase 3 with 990 root/233 desktop/23 scheduler passes and combined two-project Node 22 restart, transfer, compact/undo and confirmed Forget proof; original acceptance and BG-15/WN-27/QG-20 remain OPEN; see [phase evidence](releases/v2/v2.17/development/v2.17.0-phase3-evidence.md).
