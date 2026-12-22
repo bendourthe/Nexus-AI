@@ -115,14 +115,14 @@ def assess(root, *, final=True):
     return report
 
 
-def check_target(cfg, version_info=None):
+def check_target(cfg, version_info=None) -> str | None:
     app = Path(cfg["app"])
     if app.is_symlink() or app.name.lower() not in ("nexus-shell.exe", "nexus.exe", "nexus ai studio.exe"):
         raise ValueError("Expected a Nexus executable at the installation destination")
     if version_info is None:
         if app.exists():
             raise ValueError("Use a clean test account and an empty application destination")
-        return
+        return None
     if not app.is_file():
         raise ValueError("Missing installed application")
     info = version_info(str(app), "\\")

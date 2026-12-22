@@ -26,7 +26,7 @@ class AcceptanceTests(unittest.TestCase):
     def test_clean_target_and_installed_version(self):
         app = self.root / "nexus-shell.exe"
         self.cfg["app"] = str(app)
-        check_target(self.cfg)
+        self.assertIsNone(check_target(self.cfg))
         app.touch()
         with self.assertRaisesRegex(ValueError, "clean test"):
             check_target(self.cfg)
