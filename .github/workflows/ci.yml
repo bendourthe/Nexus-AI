@@ -614,7 +614,11 @@ jobs:
       - name: Run pip-audit
         run: |
           cd scripts/installer
-          uv run --with pip-audit -- pip-audit --strict -r requirements-audit.txt
+          uv run --with pip-audit -- pip-audit --strict -r requirements-audit.txt --format json --output audit-installer.json || {
+            result=$?
+            cat audit-installer.json
+            python ../../scripts/pip_audit_gate.py audit-installer.json "$result"
+          }
 
   # v2.4.9 Phase 2 -- the three requirement sets that actually reach a user
   # machine. A SIBLING job, deliberately not a matrix dimension on audit-py:
@@ -665,17 +669,10 @@ jobs:
         run: python -m pip install --disable-pip-version-check pip-audit
       - name: Audit each runtime requirement set
         # Fails loudly on a missing or unparseable file, naming it, rather than
-        # skipping it silently. Advisory findings are reported, not gated.
+        # skipping it silently. Only the dated Pillow exception can pass a finding.
         run: |
           set -u
           status=0
-          # Unfixable upstream advisories go here with a dated reason, so one
-          # of them cannot hold every merge hostage. Empty today.
-          IGNORE_VULNS=""
-          IGNORE_ARGS=""
-          for vuln in $IGNORE_VULNS; do
-            IGNORE_ARGS="$IGNORE_ARGS --ignore-vuln $vuln"
-          done
           for set_name in audio diffusion ocr; do
             req="runtimes/${set_name}/requirements.txt"
             if [ ! -f "$req" ]; then
@@ -684,7 +681,10 @@ jobs:
               continue
             fi
             echo "::group::pip-audit ${req}"
-            if ! python -m pip_audit -r "$req" --progress-spinner off                  ${IGNORE_ARGS}                  --format json --output "audit-${set_name}.json"; then
+            if python -m pip_audit -r "$req" --progress-spinner off --format json --output "audit-${set_name}.json" ||
+               python scripts/pip_audit_gate.py "audit-${set_name}.json" "$?"; then
+              :
+            else
               echo "::error file=${req}::pip-audit reported advisories for ${set_name}"
               status=1
             fi
