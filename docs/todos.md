@@ -11,7 +11,7 @@
 - [ ] Record the interactive Windows SmartScreen observation for OA-02 and verify Nexus Hub closeout. The silent installation did not capture an interactive prompt.
 
 - [x] Integrate the [November Model Wave](releases/v2/v2.17/plans/v2.17.2-adoption-november-model-wave.md) in [PR 230](https://github.com/bendourthe/Nexus-AI/pull/230). Of 24 tasks, 19 are checked. Runtime qualification stopped before launch (T005), so the plan skips endpoint work (T006 and T007) and live evaluation (T009 and T010). The [Watch decision](releases/v2/v2.17/development/v2.17.2-embedding-eval-rerun.md) records no score.
-- [ ] Verify the v2.17.2 published artifacts and reconcile the five HOLD tasks before minor closeout.
+- [x] Verify [v2.17.2 downloads](releases/v2/v2.17/development/v2.17.2-release-verification.json) from `c18f42b3`. All five SHA-256 digests matched. The signed coordinator verified 19 tasks and recorded T005, T006, T007, T009 and T010 as skipped under the [qualification HOLD](releases/v2/v2.17/development/v2.17.2-runtime-qualification.md). No model score was produced.
 
 - [ ] Implement [KV-Cache, Video Evidence and Memory Origin Adoption](releases/v2/v2.21/plans/v2.21.5-adoption-efficiency-clipy-infinitary.md) at v2.21.5 after the v2.21.0 and v2.21.3 plans, which share the declined-models record it extends. The plan has 26 open tasks.
 

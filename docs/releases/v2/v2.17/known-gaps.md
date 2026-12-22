@@ -1,8 +1,8 @@
 # Known Gaps - v2.17
 
 **Project**: Nexus AI Studio
-**Status**: in-progress
-**Last updated**: 2026-12-04
+**Status**: finalized
+**Last updated**: 2026-12-22
 **Open items**: 0
 
 ## v2.17.0
