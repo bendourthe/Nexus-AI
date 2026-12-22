@@ -16,4 +16,4 @@ A stale producer, cancellation or failed audit preserves the last committed stat
 
 ## Evidence
 
-[T034 evidence](../releases/v2/v2.17/development/v2.17.0-memorycompress-evidence.json) records actual SQLite, restart, dense-index controls and shipped sidecar refusal behavior. Numeric vectors and loopback fixtures do not qualify neural quality. [Memory transfer](memory-transfer.md) remains a partial semantic-row format; this page does not claim a complete compression-child backup.
+[T034 evidence](../archives/v2/v2.17/development/v2.17.0-memorycompress-evidence.json) records actual SQLite, restart, dense-index controls and shipped sidecar refusal behavior. Numeric vectors and loopback fixtures do not qualify neural quality. [Memory transfer](memory-transfer.md) remains a partial semantic-row format; this page does not claim a complete compression-child backup.
