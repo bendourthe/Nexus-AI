@@ -267,7 +267,7 @@ class Studio:
         prefix = "coding-input" if kind == "coding" else "media-composer"
         if case.get("attachment"):
             key = case["attachment"]
-            source = self.root / "note.txt" if key == "note" else Path(self.cfg[key])
+            source = self.root / (case["id"] + ".txt") if key == "note" else Path(self.cfg[key])
             rec.record["input_sha256"] = digest(source)
             get(prefix + "-file").set_input_files(str(source))
             page.locator('[data-testid^="media-composer-thumb-"],[data-testid^="media-composer-doc-"]').first.wait_for()

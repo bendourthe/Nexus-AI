@@ -210,8 +210,10 @@ def live(cfg, dest):
         with Image.open(cfg[field]) as image:
             image.convert("RGB").save(root / (field + ".png"))
         cfg[field] = str(root / (field + ".png"))
-    (root / "note.txt").write_text("Shipment code: PK-" + token, encoding="utf-8")
-    plan = list(cases(cfg, token))
+    plan = list(cases(cfg))
+    for case in plan:
+        if case.get("attachment") == "note":
+            (root / (case["id"] + ".txt")).write_text("Shipment code: " + case["expect"], encoding="utf-8")
     records = {}
     save(root / "plan.json", plan)
     save(root / "records.json", records)
@@ -308,7 +310,7 @@ def main():
     validate(cfg)
     if args.action == "preview":
         low, high = estimate(cfg)
-        print(f"{len(list(cases(cfg, 'preview')))} cases. Estimated {low}-{high} minutes plus downloads and review.")
+        print(f"{len(list(cases(cfg)))} cases. Estimated {low}-{high} minutes plus downloads and review.")
         print("Computer unavailable during live testing. Preview only. No launch, installation or capture.")
         return 0
     return live(cfg, args.output)

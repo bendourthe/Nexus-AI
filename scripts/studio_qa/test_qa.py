@@ -21,7 +21,16 @@ class AcceptanceTests(unittest.TestCase):
         self.cfg = read(Path(__file__).with_name("example.json"))
         for key in ("installer", "app", "node", "portrait", "desk", "lake", "portrait_mask", "desk_mask"):
             self.cfg[key] = str(self.root / key)
-        self.plan = list(cases(self.cfg, "1234"))
+        self.plan = list(cases(self.cfg))
+
+    def test_independent_memory_and_attachment_answers(self):
+        keys = [c["expect"] for c in self.plan if c.get("action") == "resume"]
+        codes = [c["expect"].removeprefix("PK-") for c in self.plan if c.get("action") == "document"]
+        self.assertEqual(len(keys + codes), 7)
+        self.assertEqual(len(set(keys + codes)), 7)
+        for answer in keys + codes:
+            prompts = [c["prompt"] for c in self.plan if answer in c.get("prompt", "")]
+            self.assertEqual(len(prompts), int(answer in keys))
 
     def test_clean_target_and_installed_version(self):
         app = self.root / "nexus-shell.exe"
@@ -59,7 +68,7 @@ class AcceptanceTests(unittest.TestCase):
         self.cfg["walkthroughs"] = ["Session replay", "Plan mode"]
         validate(self.cfg)
         self.assertEqual(estimate(self.cfg), (110, 470))
-        plan = list(cases(self.cfg, "sample"))
+        plan = list(cases(self.cfg))
         self.assertEqual([c["prompt"] for c in plan[-2:]], self.cfg["walkthroughs"])
         self.cfg["walkthroughs"].append("Plan mode")
         with self.assertRaises(ValueError):

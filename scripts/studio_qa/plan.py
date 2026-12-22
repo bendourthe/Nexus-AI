@@ -1,6 +1,7 @@
 """Offline definitions. Importing this module never starts a desktop or a model."""
 
 import json
+import secrets
 from pathlib import Path
 
 
@@ -10,10 +11,12 @@ def save(path, value):
     tmp.replace(path)
 
 
-def cases(config, token):
+def cases(config):
     yield {"id": "installer", "kind": "installer", "expect": "All five pages and catalog steps, readable layout, no failed components, correct installed version."}
     for kind in ("chat", "image", "video", "coding"):
         for index, model in enumerate(config[kind]):
+            token = secrets.token_hex(5).upper()
+
             def case(name, prompt, expect, **kwargs):
                 return dict(id=f"{kind}-{index + 1}-{name}", kind=kind, model=model,
                             action=name, prompt=prompt, expect=expect, **kwargs)
@@ -23,7 +26,7 @@ def cases(config, token):
                 yield case("math", "Reply only with the integer result of 37 times 19 minus 4.", "699")
                 yield case("grounding", "Use only this memo: Lina ordered two pens. What color were they? Reply UNKNOWN if unspecified.", "UNKNOWN")
                 yield case("format", "Sort 11, 3, 7 ascending. Reply only with a JSON array of numbers.", "[3,7,11]")
-                yield case("document", "Read the attached note. Return only its shipment code.", "PK-" + token, attachment="note")
+                yield case("document", "Read the attached note. Return only its shipment code.", "PK-" + secrets.token_hex(5).upper(), attachment="note")
                 yield case("fresh", "What session key did I give you in this conversation? Reply NONE if absent.", "NONE")
                 yield case("resume", "Repeat only the session key I gave you earlier.", f"{token}-{index}")
                 yield case("cancel", "List 200 distinct short sentences, one per line, numbered from 1.", "Stop interrupts generation and restores the composer.")
