@@ -121,6 +121,7 @@ def check_program(path, edit=False):
 
 ROUTES = {"chat": "/chatbot", "coding": "/coding", "image": "/images", "video": "/videos"}
 ANSWERS = '[data-testid^="message-row-"][data-role="assistant"]'
+QUESTIONS = '[data-testid^="message-row-"][data-role="user"]'
 PENDING = '[data-testid^="message-pending-"]'
 ROWS = '[data-testid^="tree-row-chat-"]'
 
@@ -160,10 +161,22 @@ class Studio:
         if switch.is_visible():
             self.shot("switch")
             switch.click()
+
+    def verify_model(self, kind, model):
+        picker = self.page.get_by_test_id(kind + "-model-select")
         actual = picker.evaluate("e => e.value || e.getAttribute('data-value') || e.title || e.innerText")
         if actual != model:
             raise ValueError(f"Requested model {model}, observed {actual}")
         self.rec.record["selected"] = actual
+
+    def verify_transcript(self):
+        rows = self.page.locator(QUESTIONS)
+        rows.nth(len(self.prompts) - 1).wait_for(state="attached")
+        texts = [" ".join(text.split()) for text in rows.all_inner_texts()]
+        if len(texts) != len(self.prompts) or any(
+                " ".join(prompt.split()) not in text for prompt, text in zip(self.prompts, texts)):
+            raise ValueError("Restored session has different or reordered prompts")
+        self.rec.record["restored_prompts"] = len(texts)
 
     def workspace(self, case):
         # Do not approve tool calls. Only select the new directory in the owned app.
@@ -222,6 +235,7 @@ class Studio:
         new_model = self.current != (kind, model)
         if new_model:
             self.current = None
+            self.prompts = []
             page.locator(f'a[href="{ROUTES[kind]}"]').first.click()
             get(kind + "-model-select").wait_for(timeout=45000)
             self.shot("route")
@@ -232,17 +246,22 @@ class Studio:
             self.pick(kind, model)
             self.current = (kind, model)
         if action == "fresh":
+            self.verify_transcript()
             selected = page.locator(ROWS + '[aria-selected="true"]')
             selected.first.wait_for()
             self.saved = selected.first.get_attribute("data-testid")
             get("folder-tree-new-chat").click()
             page.locator(ANSWERS).first.wait_for(state="hidden")
+            page.locator(QUESTIONS).first.wait_for(state="detached")
             self.pick(kind, model)
             self.shot("new-session")
         if action == "resume":
             get(self.saved).click()
-            page.locator(ANSWERS).nth(1).wait_for()
+            page.locator(ROWS + '[aria-selected="true"]').and_(get(self.saved)).wait_for()
+            self.verify_transcript()
+            page.locator(ANSWERS).nth(1).wait_for(state="attached")
             self.shot("old-session")
+        self.verify_model(kind, model)
         if kind == "coding" and (not self.folder.is_dir() or digest(self.check) != self.check_hash):
             raise RuntimeError("Agent workspace changed unexpectedly")
         prefix = "coding-input" if kind == "coding" else "media-composer"
@@ -260,6 +279,8 @@ class Studio:
         start = time.monotonic()
         stop_check(self.root)
         get(prefix + "-submit").click()
+        if kind in ("chat", "coding") and action != "fresh":
+            self.prompts.append(case["prompt"])
         if action == "cancel":
             button = get(prefix + "-stop")
             button.wait_for()

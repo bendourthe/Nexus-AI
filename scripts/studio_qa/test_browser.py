@@ -17,6 +17,32 @@ class Samples:
 
 
 class BrowserChecks(unittest.TestCase):
+    def test_session_rejects_reordered_history_and_model_drift(self):
+        from playwright.sync_api import sync_playwright
+        with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
+            browser = pw.chromium.launch(headless=True)
+            try:
+                page = browser.new_page()
+                page.set_content("""
+                <select data-testid="chat-model-select"><option>first</option><option>other</option></select>
+                <div data-testid="message-row-a" data-role="user">Remember X</div>
+                <div data-testid="message-row-b" data-role="user">Recall X</div>
+                """)
+                studio = Studio(page, Path(folder), {})
+                studio.rec = Samples()
+                studio.prompts = ["Remember X", "Recall X"]
+                studio.verify_transcript()
+                self.assertEqual(studio.rec.record["restored_prompts"], 2)
+                studio.verify_model("chat", "first")
+                page.locator("select").select_option("other")
+                with self.assertRaisesRegex(ValueError, "observed other"):
+                    studio.verify_model("chat", "first")
+                page.evaluate("document.body.append(document.querySelector('div'))")
+                with self.assertRaisesRegex(ValueError, "reordered"):
+                    studio.verify_transcript()
+            finally:
+                browser.close()
+
     def test_driver_never_clicks_a_tool_decision(self):
         from playwright.sync_api import sync_playwright
         with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
