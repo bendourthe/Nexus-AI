@@ -1,5 +1,7 @@
 # Nexus - Progress Dashboard
 
+- [ ] Run [installed Studio acceptance](runbooks/installed-studio-qa.md) after implementation and fresh downtime approval. Review the 51 baseline cases and feature inventory, correct findings and repeat until every required score reaches 90/100.
+
 ## v2.16 and v2.17 Full Release [IN PROGRESS]
 
 - [x] Verify [post-merge validation](runbooks/ci-lifecycle.md#failure-recovery) on [PR 231](https://github.com/bendourthe/Nexus-AI/pull/231) for QG-21. The [merged tree](https://github.com/bendourthe/Nexus-AI/actions/runs/50731876785) passed proof and smoke and skipped full CI. A local lookup against PR 229 returned false for missing proof. The full fallback has not been exercised on a direct push. Other QG-21 work remains open.
