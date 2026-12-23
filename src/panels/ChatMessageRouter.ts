@@ -1,3 +1,4 @@
+import { markPanelReady } from "../../modules/coding/observability/launchMarks.js";
 import * as vscode from "vscode";
 import type { ConversationManager } from "../../modules/coding/chat/ConversationManager.js";
 import type { PlanMode } from "../../modules/coding/chat/PlanMode.js";
@@ -51,6 +52,7 @@ export class ChatMessageRouter {
     const deps = this._deps;
     switch (message.type) {
       case "ready":
+        markPanelReady();
         deps.status.postHistory();
         deps.postMessage({
           type: "planModeToggled",

@@ -7,6 +7,7 @@
 // real RPCs, prints a single JSON verdict to stdout, and exits nonzero on
 // failure so the installer can prove the app actually works (1.4).
 
+pub mod launch_marks;
 pub mod sidecar;
 mod export;
 mod dialog_paths;
@@ -409,6 +410,8 @@ pub fn run() {
             window_capture: Mutex::new(None),
         })
         .invoke_handler(tauri::generate_handler![
+            launch_marks::launch_marks_enabled,
+            launch_marks::launch_mark,
             ipc_call,
             ipc_stream,
             sidecar_status,
@@ -440,7 +443,20 @@ pub fn run() {
             window = window.additional_browser_args(&webview_browser_args(
                 &std::env::var("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS").unwrap_or_default(),
             ));
+            if launch_marks::launch_marks_enabled() {
+                window = window.initialization_script("window.__NEXUS_LAUNCH_MARKS__ = true;");
+                if let Ok(id) = std::env::var("NEXUS_BENCH_CHAT") {
+                    if !id.is_empty() && id.len() <= 128 && id.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'-' || c == b'_')
+                        && std::env::var_os("WEBVIEW2_USER_DATA_FOLDER").is_some()
+                    {
+                        window = window.initialization_script(format!(
+                            "localStorage.setItem('nexus.shell.activeRoute','/chatbot');history.replaceState({{usr:{{openChatId:'{id}'}}}},'', '/chatbot');"
+                        ));
+                    }
+                }
+            }
             window.build()?;
+            launch_marks::record("shell.window");
             if let Ok(capture) = window_capture::start(app.handle().clone()) {
                 std::env::set_var("NEXUS_WINDOW_CAPTURE_URL", &capture.url);
                 std::env::set_var("NEXUS_WINDOW_CAPTURE_TOKEN", &capture.token);
