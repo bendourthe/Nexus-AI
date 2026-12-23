@@ -5,7 +5,7 @@
 **Last updated**: 2026-11-21
 **Open items**: 0
 
-The v2.16.1 and v2.16.2 sections were merged from the active v2.16 ledger when the minor closed on 2026-11-21, so the minor keeps one ledger. Open inherited obligations remain in the [v2.17 ledger](../../../releases/v2/v2.17/known-gaps.md).
+The v2.16.1 and v2.16.2 sections were merged from the active v2.16 ledger when the minor closed on 2026-11-21, so the minor keeps one ledger. Open inherited obligations remain in the [v2.17 ledger](../v2.17/known-gaps.md).
 
 ## v2.16.0
 
@@ -1542,7 +1542,7 @@ Unchanged. Out of scope.
 #### NI-1 - The two model registries are not tested against each other - MIGRATED to v2.17.0
 
 - **Source**: v2.4.9 Phase 1 (sub-task 1.1)
-- **Plan reference**: [v2.4.9 plan](../../../archive/v2/v2.4/plans/v2.4.9-adoption-voicestudio-field-discipline.md), Phase 1; recorded as OQ-1 to OQ-4 in [docs/reference/model-acceptance.md](../../../archive/reference/model-acceptance.md)
+- **Plan reference**: [v2.4.9 plan](../../../archive/v2/v2.4/plans/v2.4.9-adoption-voicestudio-field-discipline.md), Phase 1; recorded as OQ-1 to OQ-4 in [docs/reference/model-acceptance.md](../../../reference/model-acceptance.md)
 - **Impact**: Building the job map surfaced a two-sided divergence nothing guards. Eight `core/registry/ModelCatalog.ts` format bindings have no installable `catalog.json` entry (`llama3.1:8b`, `llama3.2:3b`, `llama3.3:70b`, `qwen2.5:7b`, `qwen2.5-coder:7b`, `deepseek-coder:6.7b`, `hermes3:8b`, `hermes3:70b`) and five installable LLMs have no binding (`gemma4:e2b`, `gemma-4-12b-it-gguf`, `gemma4:26b`, `gemma4:31b`, `inkling-small`), three of which are the pre-ticked chat default on the cpu, 12/16 and 24 GB tiers. The sharp end is concrete rather than cosmetic: `inkling-small` has `family: "inkling"` and `agentic: true`, so `modules/coding/llm/parseAgentToolCalls.ts:23` falls through to `?? "gemma4-xml"` and parses its tool calls with a Gemma grammar. `ModelFamily` cannot even express `inkling`, so binding it needs a type change. `tests/unit/core/registry/ModelCatalog.test.ts` asserts sync against `core/registry/models.json` only, which is why both directions are invisible.
 - **Reason not done in this cycle**: Phase 1's scope is two documents and an agent definition. Reconciling the registries is a code change to the coding runtime with its own decision (are the eight dead bindings or missing catalog entries?) and is not a field-discipline item.
 - **Owner**: Unassigned
@@ -1631,7 +1631,7 @@ Unchanged. Out of scope.
 #### DF-117 - The feature inventory covers two README regions, not the whole file - MIGRATED to v2.17.0
 
 - **Source**: v2.4.9 Phase 3 (sub-task 3.1, decision D3 part B)
-- **Plan reference**: [v2.4.9 plan](../../../archive/v2/v2.4/plans/v2.4.9-adoption-voicestudio-field-discipline.md), Phase 3; contract in [docs/reference/feature-inventory.md](../../../archive/reference/feature-inventory.md)
+- **Plan reference**: [v2.4.9 plan](../../../archive/v2/v2.4/plans/v2.4.9-adoption-voicestudio-field-discipline.md), Phase 3; contract in [docs/reference/feature-inventory.md](../../../reference/feature-inventory.md)
 - **Impact**: `check-feature-drift.mjs` enforces 29 names across `## The Four Pillars` and `## Featured Capabilities`. Features named elsewhere in `README.md` are outside the contract and can be deleted from the tree without CI noticing: `### CLI tools (already shipped)` (line 340), `## Quick Start (developer workflow)`, and `## Roadmap`. The bound is deliberate -- the regions must exclude the ~180-line changelog, whose prose names features and would otherwise produce false passes -- but the consequence is that "a CI run fails when a feature named in README.md no longer exists" is true for those two regions and not for the rest of the file.
 - **Reason not done in this cycle**: Widening coverage means deciding, per additional region, what counts as a feature claim. `### CLI tools` lists commands rather than features and `## Roadmap` names things that deliberately do NOT exist yet, so a naive widening would turn the roadmap into a set of failing assertions.
 - **Owner**: Unassigned
@@ -2774,4 +2774,4 @@ These do not block the plan Goal; each is outside this plan's scope or an inheri
 | Observation 6 | With `qwen3.5:9b`, the desktop agent emitted `<|tool>{...}<tool|>` tool calls that no registered parser accepted, so no tool ran; `gpt-oss:20b` ran the same skill correctly | Coding LLM tool-call formats (`modules/coding/llm/ToolCallFormat.ts`) |
 | Observation 7 | The desktop coding runtime never sets `num_ctx`, so a session gets the Ollama server's default window; on Ollama 0.32.15 that is 4096 tokens, which a tool-using session overflows (`n_tokens = 4095, truncated = 1`). B2 passed only against a temporary server started with `OLLAMA_CONTEXT_LENGTH=16384` | Desktop coding runtime: request a window sized to the model, or tell the user to raise `OLLAMA_CONTEXT_LENGTH` |
 | Observation 8 | On a fresh PC the installer runs the desktop first-run health check before it provisions Node, so it logs `Desktop health check FAILED: fail: sidecar spawn failed: program not found (node)` and warns the user, then provisions Node 22.11.0; the installed app passes an independent `--healthcheck` afterwards ([QG-1 evidence](development/v2.16.2-qg1-sandbox-evidence.md)) | Installer (`scripts/installer`): run the desktop health check after the runtime step, or pass it the provisioned Node path |
-| Observation 9 | Hosted builds now use Rust 1.100, whose Cargo layout change makes the locked `tauri-build` 2.6.3 copy the sidecar into the wrong build-tree folder; the non-required packaged window smoke on PR #166 failed with `sidecar\dist\main.js missing`. v2.16.2 was released over it by maintainer decision on 2026-11-21 | Carried as [v2.17 BG-11](../../../releases/v2/v2.17/known-gaps.md): upgrade `tauri-build` to 2.7.x and rerun the packaged smoke and the Sandbox proof |
+| Observation 9 | Hosted builds now use Rust 1.100, whose Cargo layout change makes the locked `tauri-build` 2.6.3 copy the sidecar into the wrong build-tree folder; the non-required packaged window smoke on PR #166 failed with `sidecar\dist\main.js missing`. v2.16.2 was released over it by maintainer decision on 2026-11-21 | Carried as [v2.17 BG-11](../v2.17/known-gaps.md): upgrade `tauri-build` to 2.7.x and rerun the packaged smoke and the Sandbox proof |
