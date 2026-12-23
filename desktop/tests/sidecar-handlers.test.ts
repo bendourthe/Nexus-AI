@@ -110,6 +110,7 @@ describe("sidecar handlers", () => {
           "audio.speakCancel",
           "coding.session.start",
           "coding.session.sendMessage",
+          "coding.session.restartFresh",
           "coding.session.cancel",
           "coding.session.approvals",
           "coding.session.approve",

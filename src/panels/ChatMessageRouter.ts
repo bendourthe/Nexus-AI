@@ -79,6 +79,20 @@ export class ChatMessageRouter {
         await deps.controller.submitUserMessage(message.text, message.attachments);
         break;
 
+      case "restartFresh":
+        try {
+          const result = await deps.controller.restartFresh(message.request);
+          deps.postMessage({ type: "restartResult", result });
+          if (result.created) {
+            deps.status.postHistory();
+            deps.status.postTokenCount();
+          }
+        } catch (error) {
+          deps.getOutputChannel().appendLine("Restart fresh rejected: " + String(error));
+          deps.postMessage({ type: "error", text: String(error) });
+        }
+        break;
+
       case "clearChat":
         deps.manager.clearHistory();
         deps.planMode.resetPlan();

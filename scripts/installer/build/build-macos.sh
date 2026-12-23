@@ -33,7 +33,7 @@ log_error() { printf "[ERROR] %s\n" "$*" >&2; }
 
 log_info "[1/4] Installing build dependencies..."
 cd "$INSTALLER_ROOT"
-pip install pyinstaller pyqt5 httpx --quiet 2>/dev/null || true
+python -m pip install --quiet pyinstaller 'PyQt5>=5.15,<5.15.12' httpx
 
 log_info "[2/4] Creating .icns icon (if not present)..."
 ICNS_PATH="$REPO_ROOT/assets/icon.icns"

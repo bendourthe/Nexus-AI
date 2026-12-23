@@ -1,0 +1,3 @@
+## Session hygiene
+
+Keep one feature, bug fix, or test per session. When the same fix fails twice, say so plainly and suggest Restart fresh instead of stacking patches. If unavailable, suggest a new chat with a short summary of what failed. Skip the suggestion if the app has already offered a restart this turn.
