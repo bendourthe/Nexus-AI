@@ -2,8 +2,8 @@
 
 **Project**: Nexus AI Studio
 **Status**: in-progress
-**Last updated**: 2026-12-05
-**Open items**: 424
+**Last updated**: 2026-12-09
+**Open items**: 423
 
 ## v2.18.0
 
@@ -12,7 +12,7 @@
 | Category | Open | Resolved |
 |---|---|---|
 | Not implemented (NI) | 14 | 0 |
-| Deferred (DF) | 272 | 0 |
+| Deferred (DF) | 271 | 1 |
 | Bugs / regressions (BG) | 21 | 0 |
 | Warnings (WN) | 44 | 0 |
 | Missing tests / coverage gaps (MT) | 51 | 0 |
@@ -3051,7 +3051,8 @@ A 2026-08-22 rebuild of `nexus-shell.exe --healthcheck` on this Windows host pri
 - **Migrated from**: v2.17.0#QG-10 on 2026-12-03 (reason: user-deferred)
 - **Migration evidence**: left open by v2.17.0, the last plan of v2.17
 
-#### DF-115 - Candidate runtime compatibility blocks scoring
+<a id="df-115---candidate-runtime-compatibility-blocks-scoring"></a>
+#### DF-115 - Candidate runtime compatibility blocks scoring - RESOLVED 2026-12-09 (watch)
 
 - **Source phase**: Phase 2.
 - **Plan reference**: T005; embedding-eval-results.json.
@@ -3072,6 +3073,8 @@ A 2026-08-22 rebuild of `nexus-shell.exe --healthcheck` on this Windows host pri
 
 - **Migrated from**: v2.17.0#DF-129 on 2026-12-03 (reason: user-deferred)
 - **Migration evidence**: left open by v2.17.0, the last plan of v2.17
+
+- **Disposition (2026-12-09)**: Closed as the approved compatibility watch. Reopen when the reference host is quiet and an authorized isolated Ollama instance can serve the candidate. See the [rerun conditions](../../../archives/v2/v2.17/development/v2.17.2-embedding-eval-rerun.md).
 
 #### DF-116 - Universal admission evidence is missing
 
@@ -3556,8 +3559,8 @@ The v2.6.0 asset build is not that probe.
 
 - **Migrated from**: v2.16#QG-16 on 2026-10-29 (reason: user-deferred)
 - **Migration evidence**: The frozen v2.16 approval lists this inherited obligation for carry to v2.17; retain its complete original body and provenance.
-- **Disposition (T124)**: Measured on 2026-11-30 with `evidence/t124/measure-handbooks.mjs`: no handbook page scrolls sideways at 390 px or 1280 px (atlas scroll width 390 at 390), so the 524 px overflow no longer reproduces. The atlas table split 19 ordinary words mid-word at 390 px; cells now use `overflow-wrap:break-word` and the table scrolls inside its own wrapper, leaving one normal hyphen break. Still owed: `npm run docs:handbooks:check` is not in a local profile or CI; T126 (terminal CI/CD reconciliation) decides it. Evidence: [v2.17.0-last-phase-evidence.md](../v2.17/development/v2.17.0-last-phase-evidence.md#living-docs-architecture).
-- **Disposition (T126)**: The handbook check now runs in the `fast` profile and in the `ci.yml` `catalog-sync` job, and a drift probe (one word changed in the atlas Markdown) made it exit 1 with `1 generated file(s) are missing or stale`. Both QG-16 obligations are met locally; the first remote run happens at the T131 publication. Evidence: [v2.17.0-last-phase-evidence.md](../v2.17/development/v2.17.0-last-phase-evidence.md#cicd-coverage).
+- **Disposition (T124)**: Measured on 2026-11-30 with `evidence/t124/measure-handbooks.mjs`: no handbook page scrolls sideways at 390 px or 1280 px (atlas scroll width 390 at 390), so the 524 px overflow no longer reproduces. The atlas table split 19 ordinary words mid-word at 390 px; cells now use `overflow-wrap:break-word` and the table scrolls inside its own wrapper, leaving one normal hyphen break. Still owed: `npm run docs:handbooks:check` is not in a local profile or CI; T126 (terminal CI/CD reconciliation) decides it. Evidence: [v2.17.0-last-phase-evidence.md](../../../archives/v2/v2.17/development/v2.17.0-last-phase-evidence.md#living-docs-architecture).
+- **Disposition (T126)**: The handbook check now runs in the `fast` profile and in the `ci.yml` `catalog-sync` job, and a drift probe (one word changed in the atlas Markdown) made it exit 1 with `1 generated file(s) are missing or stale`. Both QG-16 obligations are met locally; the first remote run happens at the T131 publication. Evidence: [v2.17.0-last-phase-evidence.md](../../../archives/v2/v2.17/development/v2.17.0-last-phase-evidence.md#cicd-coverage).
 
 - **Migrated from**: v2.17.0#QG-16 on 2026-12-03 (reason: user-deferred)
 - **Migration evidence**: left open by v2.17.0, the last plan of v2.17
@@ -5136,10 +5139,10 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### WN-26 - Vite test-loader compatibility and deprecated transform options
 
 - **Source phase**: v2.17.0 Phase 1 focused baseline and runtime-config verification.
-- **Plan reference**: [Local product completion](../v2.17/plans/v2.17.0-local-product-completion.md), T014 and T126.
+- **Plan reference**: [Local product completion](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md), T014 and T126.
 - **Reason**: Passing root/desktop Vitest 4.1.11 runs emit existing native-loader compatibility warnings (CommonJS/ESM and __dirname), deprecated esbuild/optimizeDeps.esbuildOptions from vite:react-babel, and simultaneous oxc/esbuild options. No ignore flag or suppression was added. These are configuration-compatibility warnings, not failed application behavior.
 - **Suggested next step**: Reconcile the actual loader/transform configuration during the existing build and terminal CI tasks, retain meaningful test discovery and rerun affected tests. Do not hide warnings with VITE_CONFIG_NATIVE_IGNORE_WARNING. This newly recorded item is outside the 36-item conditional carry allowance.
-- **State**: OPEN. Source-bound logs are retained in the [phase evidence](../v2.17/development/v2.17.0-stabilize1-evidence.json).
+- **State**: OPEN. Source-bound logs are retained in the [phase evidence](../../../archives/v2/v2.17/development/v2.17.0-stabilize1-evidence.json).
 
 - **Migrated from**: v2.17.0#WN-26 on 2026-12-03 (reason: user-deferred)
 - **Migration evidence**: left open by v2.17.0, the last plan of v2.17
@@ -5147,7 +5150,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### BG-13 - Chat compaction retains a count-only summary
 
 - **Source phase**: Phase 3 - durable storage and cross-session contracts (T035/T036)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md), T035 and T117
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md), T035 and T117
 - **Reason**: Production Chat compaction now persists atomically, but its existing summary is only "Compacted N earlier turns." It omits earlier facts from the next request. Durable undo protects original rows but does not prove useful context retention.
 - **Suggested next step**: T117 must qualify useful bounded local summaries and correct this policy before context acceptance. This additional obligation stays OPEN and is ineligible for conditional carry.
 
@@ -5157,7 +5160,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### WN-27 - Phase 3 static checks retain warning findings
 
 - **Source phase**: Phase 3 - durable storage and cross-session contracts (T036)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md), T126
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md), T126
 - **Reason**: Root lint retains one missing-return-type warning in MemoryStore.ts; architecture validation reports 20 orphan/cycle warnings and zero errors. Vite reports dependency annotation, mixed-import and bundle-size warnings. No warning was suppressed and thresholds remain unchanged.
 - **Suggested next step**: T126 must assess and repair or explicitly account for these exact findings during final static and artifact validation. This new item cannot migrate under the original conditional-watch approval.
 
@@ -5167,7 +5170,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### QG-19 - Native task credit requires a commit on reused primary source
 
 - **Source phase**: Phase 3 - durable storage and cross-session contracts (T036)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md), T007, T128 and T131
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md), T007, T128 and T131
 - **Reason**: The native checker reports T007 unmet because windowsMatrix.ts was correctly reused unchanged. Its standalone path requires a commit touching that literal file since start_head, while unchanged-task qualification is restricted to exact v4.15 minor members. Local browser/sandbox proof cannot silently substitute for that native predicate.
 - **Suggested next step**: Obtain a supported, qualified native disposition for this exact approved unchanged-source case before global closure. Preserve the frozen task target and run record; do not edit correct source merely for credit or waive the predicate. This entry approves no native helper, hook or signed-state mutation.
 
@@ -5177,7 +5180,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### DF-211 - The desktop proxy for the VS Code extension is opt-in
 
 - **Source phase**: Phase 5 - Desktop Chat and VSIX integration (T066)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md)
 - **Reason**: The extension now reaches a running desktop app over the sidecar's authenticated loopback control surface, proven in the installed VSIX. It is off by default (`nexus.coding.desktopProxy`) because the proxy Chat, Memory and Traces panels are not at parity with the in-editor panels (plan mode, auto mode, slash autocomplete, MCP, the memory Forget UI), and turning it on by default would move every user with the desktop app running onto them.
 - **Suggested next step**: Bring the proxy panels to parity, then make the default an owner decision; do not flip the default silently.
 
@@ -5187,7 +5190,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### DF-212 - The pipe the extension's daemon discovery probes is never served
 
 - **Source phase**: Phase 5 - Desktop Chat and VSIX integration (T066)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md)
 - **Reason**: `src/desktop/daemonDiscovery.ts` probes `\\.\pipe\nexus.<user>.sock` (or a POSIX socket). Nothing in the desktop sidecar or shell listens there, so that branch always resolves to the in-editor engine. The working cross-process path is the control-surface bridge added in T066.
 - **Suggested next step**: Either retire the pipe probe in favor of the control-surface bridge or build the pipe transport; record the choice.
 
@@ -5197,7 +5200,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### DF-213 - Chat requests have no per-category budget report
 
 - **Source phase**: Phase 5 - Desktop Chat and VSIX integration (T063)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md)
 - **Reason**: The Coding request budget now reports estimated tokens per category and the Coding meter names them. The Chat sidecar does not account a request before sending it, so the Chat meter still measures the transcript estimate and cannot name policy, memory or reply reserve.
 - **Suggested next step**: Account Chat requests the way Coding does, then pass the breakdown to the Chat meter.
 
@@ -5207,7 +5210,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### BG-14 - Agentic data export carries no Coding sessions or Agents folders
 
 - **Source phase**: Phase 5 - Desktop Chat and VSIX integration (T061)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md)
 - **Reason**: `desktop/sidecar/src/data/transferRuntime.ts` exports the `agentic` category from `~/.nexus/sessions` (a folder the skill usage scanner reads), not from `~/.nexus/sessions.json` or the new `~/.nexus/coding-folders.json`, so an export of agentic sessions omits both.
 - **Suggested next step**: Export sessions.json and coding-folders.json under the agentic category and prove an export and import round trip.
 
@@ -5217,7 +5220,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### BG-15 - Persisted agent schedules are not loaded after a restart
 
 - **Source phase**: Phase 5 - Desktop Chat and VSIX integration (T059)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md)
 - **Reason**: `desktop/sidecar/src/main.ts` constructs `AgentRunScheduler` directly; `AgentRunScheduler.loadFromFile` is never called, so a schedule enabled in the UI (for example the Morning brief) is written to `~/.nexus/agent-schedules.json` but not read back on the next start.
 - **Suggested next step**: Construct the scheduler with loadFromFile and prove an enabled schedule survives a restart.
 
@@ -5227,7 +5230,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### BG-16 - The Dashboard shows made-up recent projects
 
 - **Source phase**: Phase 5 - Desktop Chat and VSIX integration (T059)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md)
 - **Reason**: `Dashboard` falls back to `FALLBACK_PROJECTS` ("Phase 1 shell", "Image experiments") when no list is passed, and `App` passes none, so example data appears as the user's recent projects.
 - **Suggested next step**: Feed the list from real recent sessions or show an empty state.
 
@@ -5237,7 +5240,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### WN-28 - The CLI reads the local token only from the legacy settings file
 
 - **Source phase**: Phase 5 - Desktop Chat and VSIX integration (T066)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md)
 - **Reason**: `bin/nexus.mjs` reads `nexus.serving.token` from `~/.nexus/settings.json`; a fresh install keeps it in `~/.nexus/settings.sqlite`, so `nexus session` needs `--token` or `NEXUS_SERVING_TOKEN` there. The extension's new client reads the SQLite store read-only.
 - **Suggested next step**: Share the extension's resolution (environment, settings.sqlite read-only, then settings.json) with the CLI.
 
@@ -5247,7 +5250,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### BG-17 - An interrupted model download fails with a bare "terminated"
 
 - **Source phase**: Phase 6 - Media and tuning production contracts (T070)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md)
 - **Reason**: When the host slept during a Settings model download, the install failed after wake with the message `terminated` (Node's fetch for a dropped connection). `core/registry/Downloader.ts` keeps the `.part` file and a retry resumes it, but nothing retries automatically and the message does not say what happened or that a retry resumes.
 - **Suggested next step**: Map fetch termination to a typed, retryable install error that names the resume, and retry a bounded number of times before reporting.
 
@@ -5257,7 +5260,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### BG-18 - SANA image-to-image is reachable but has no pipeline
 
 - **Source phase**: Phase 6 - Media and tuning production contracts (T070)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md)
 - **Reason**: `sana.img2img` builds `AutoPipelineForImage2Image.from_pipe(SanaPipeline)`, but neither diffusers 0.36 nor 0.38 maps SANA for image-to-image, so the route cannot succeed. This predates the 0.38 pin.
 - **Suggested next step**: Refuse SANA image-to-image with a typed reason before loading, or hide the mode for SANA models until a SANA image-to-image pipeline exists.
 
@@ -5267,7 +5270,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### DF-214 - The Wan 2.2 catalog entry overstates its VRAM need for short 480p clips
 
 - **Source phase**: Phase 6 - Media and tuning production contracts (T070)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md)
 - **Reason**: `wan2.2-ti2v-5b` declares `vramGB` and `requiredVramGB` 24, which drives media eviction and any tier gate, yet a 2 s 832x480 image-to-video clip ran to completion on a 16 GB RTX 3080 Ti Laptop GPU in 290 s.
 - **Suggested next step**: Measure the 480p and 720p presets and record per-preset requirements instead of one 24 GB figure.
 
@@ -5277,7 +5280,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### WN-29 - Existing installs keep diffusers 0.36 until the installer runs again
 
 - **Source phase**: Phase 6 - Media and tuning production contracts (T070, T079)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md)
 - **Reason**: Both runtime locks now pin `diffusers==0.38.0` (the pinned SANA-Video weights need `AutoencoderKLLTX2Video`), but an already-provisioned media venv stays at 0.36.0, where SANA-Video cannot load. Phase 6 live runs used a disposable 0.38.0 overlay.
 - **Suggested next step**: Have the installer's repair path detect a venv below the lock and upgrade it, and prove it on an installed host.
 
@@ -5287,7 +5290,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### WN-30 - The Dashboard Video card names models that are not admitted
 
 - **Source phase**: Phase 7 - Settings, installer, voice and OCR integration (T084)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md)
 - **Reason**: The Video card on the Dashboard reads "LTX-Video text-to-video, SVD image+text-to-video, CogVideoX opt-in", but the admitted video models are SANA-Video, Wan 2.1 and Wan 2.2, and the owner declined those historical families for v2.17.
 - **Suggested next step**: Rewrite the card copy from the admitted catalog, or describe the capability without naming models.
 
@@ -5297,7 +5300,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### DF-215 - Provisioners that only the retired dispatch chain used are unreachable
 
 - **Source phase**: Phase 7 - Settings, installer, voice and OCR integration (T088)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md)
 - **Reason**: T088 retired `provisioner_dispatch.py`, which the live install engine never called. The live runtime step already installs Node, the managed ffmpeg pair, the verified media venv per OS and GPU vendor, and Ollama on Windows, Linux and macOS, so no shipping capability was lost. The modules only that chain referenced (`cuda_provisioner`, `cuda_linux_provisioner`, `rocm_provisioner`, `metal_provisioner`, `cpu_only_provisioner`, `ollama_linux_provisioner`, `ollama_macos_provisioner`) stay in the tree with their tests; the T047 offline Linux Ollama path in `ollama_linux_provisioner` is one of them and has no caller.
 - **Suggested next step**: Either wire the offline Linux Ollama payload into `OllamaInstaller._install_linux` or delete these modules and their tests together, updating the T047 evidence binding.
 
@@ -5307,7 +5310,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### DF-216 - macOS media and Ollama installs pin versions, not file hashes
 
 - **Source phase**: Phase 7 - Settings, installer, voice and OCR integration (T088)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md)
 - **Reason**: The `mac-arm64-apple` media target installs `torch==2.5.1`, `torchvision==0.20.1` and `torchaudio==2.5.1` from PyPI with no hashed reference artifacts, and macOS Ollama installs through Homebrew. Windows and Linux CUDA targets pin hashed wheels, and Windows and Linux Ollama downloads are digest-checked.
 - **Suggested next step**: Pin hashed MPS wheels for each supported Python ABI and a digest-checked macOS Ollama release asset, then qualify both on a macOS host.
 
@@ -5317,7 +5320,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### WN-31 - Unix installer completion and native dialogs are not observed on macOS or Linux
 
 - **Source phase**: Phase 7 - Settings, installer, voice and OCR integration (T086, T088)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md)
 - **Reason**: The selection snapshot hand-off was proven by completing the installer's real runtime step as a Linux host on Windows and reading the result through the sidecar loader, and the native dialog ports were exercised with the OS dialog replaced. No macOS or Linux host ran the installer or opened the native pickers.
 - **Suggested next step**: On macOS and Linux hosts, complete an install, relaunch and record the owned models and picker defaults, then select, cancel and rapidly reopen the workspace and Data pickers.
 
@@ -5327,7 +5330,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### WN-32 - The staged media-tools folder is not git-ignored
 
 - **Source phase**: Phase 7 - Settings, installer, voice and OCR integration (T088)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md)
 - **Reason**: `.gitignore` re-includes `scripts/installer/build/**` and re-excludes only `work/`, `desktop-payload/` and `stage/`, so the encoder pair `stage-media-tools.py` writes to `scripts/installer/build/media-tools/` (about 290 MB) shows as untracked after a build. The build receipt is written under the ignored `work/` folder.
 - **Suggested next step**: Add `scripts/installer/build/media-tools/` to the re-excluded build outputs.
 
@@ -5337,7 +5340,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### WN-33 - Windows AMD GPU memory is read from a 32-bit field
 
 - **Source phase**: Phase 7 - Settings, installer, voice and OCR integration (T091)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md)
 - **Reason**: `_probe_windows_amd` reads `Win32_VideoController.AdapterRAM`, a 32-bit value that Windows caps near 4 GiB, so an AMD card with more memory is reported as 3 GB and model tiers are sized too low. NVIDIA and ROCm hosts read their memory from the vendor tool and are not affected. No Windows AMD host was available to measure.
 - **Suggested next step**: Read the 64-bit `HardwareInformation.qwMemorySize` registry value for the adapter (fall back to `AdapterRAM` only when it is absent), then verify on a Windows host with an AMD card of 8 GB or more.
 
@@ -5347,7 +5350,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### WN-34 - Voice on the CPU media environment is too slow for conversation
 
 - **Source phase**: Phase 7 - Settings, installer, voice and OCR integration (T092)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md)
 - **Reason**: The new pinned CPU target makes voice work on a host with no GPU target: through the built sidecar with every CUDA device hidden, the short fixture transcribed correctly and Kokoro spoke. But the only admitted speech-to-text model is Whisper large-v3, which took 30.5 s warm (48.8 s cold) to transcribe the 4-second short fixture on this host's CPU, against about 0.8 s on its GPU. Kokoro synthesis took about 1 s warm. The plan forbids adding a voice model only to improve a result.
 - **Suggested next step**: Propose a CPU-tier speech-to-text job holder through the model acceptance bar (docs/reference/model-acceptance.md) with measured local numbers, or record the CPU tier as text chat only for voice input.
 
@@ -5357,7 +5360,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### DF-217 - Lazily built sidecar runtimes are rebuilt for every request
 
 - **Source phase**: Phase 7 - Settings, installer, voice and OCR integration (found during T092)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md)
 - **Reason**: Since commit 0ae0908d (2026-11-05), `desktop/sidecar/src/main.ts` dispatches each request with a shallow copy of the handler context. A runtime that a handler builds lazily and stores on `ctx` lives only on that request's copy. T092 found this for spoken replies (every `audio.speakDrain` answered `unknown`, so no reply was ever spoken) and fixed it by building the voice job registry in `createHandlerContext`. The same pattern remains for `resolveTuning` and `resolveVideoEnhancement`. For tuning, `cancelJob` aborts through an in-memory map that is empty on the runtime rebuilt for the cancel request, so a running job is marked cancelled while its trainer keeps running, and the `aborts.has(id)` duplicate-start guard does not see a job started by an earlier request.
 - **Suggested next step**: Build the tuning and video enhancement runtimes once per sidecar (in `createHandlerContext` or `main.ts`, as `studio` and `audit` already are), then add a test that starts and cancels a tuning job through two separate context copies.
 
@@ -5367,7 +5370,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### DF-218 - Existing Unlimited-OCR installs stay incomplete until reinstalled
 
 - **Source phase**: Phase 7 - Settings, installer, voice and OCR integration (found during T093)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md)
 - **Reason**: The catalog entry for `unlimited-ocr-3b` listed only the weights, config, tokenizer config and two modeling files, so every catalog install lacked `tokenizer.json`, `special_tokens_map.json`, `processor_config.json` and the `configuration_deepseek_v2.py`, `deepencoder.py` and `conversation.py` modules its own code imports. The model could never load ("not a string" from the tokenizer). T093 added the six files with their SHA-256 at the pinned revision; installing again into an existing folder fetches only those files (about 10 MB, proven with the real registry on an isolated copy). But the registry marks a model installed from its manifest alone and the Models page offers only Remove for it, so an existing install, including the one on the reference host, stays broken with no repair action.
 - **Suggested next step**: When listing a weights model, compare its folder with the catalog file list and offer Repair (re-run the install) for a missing or mismatched file; then repair the reference host's install before T115/T120 qualification.
 
@@ -5377,7 +5380,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### DF-219 - Unlimited-OCR cannot parse a 100-page document in one pass on a 16 GB GPU
 
 - **Source phase**: Phase 7 - Settings, installer, voice and OCR integration (T093)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md)
 - **Reason**: The engine sends every page to the model's `infer_multi` at once, as the publisher documents. On the RTX 3080 Ti Laptop GPU (16 GB) an 18-page document parsed (about 32 s per page), but a 100-page one failed with CUDA out of memory (it tried to allocate 13.89 GiB more). The failure is returned as a typed `execution-failed` result, not a crash, but a long document cannot be read with this engine on this tier, and the user gets no page count it could handle.
 - **Suggested next step**: Parse in page windows sized from free VRAM (with the measured per-page cost) and join them, or cap the engine's pages per pass and say so; then measure 100 pages again.
 
@@ -5387,9 +5390,9 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### DF-220 - The Pruned memory tier fails its storage gate and is slow with the real embedder
 
 - **Source phase**: Phase 8 - Qualification (T103)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md)
 - **Reason**: On a 100000-chunk real code corpus (typescript@5.9.3) with the real MiniLM embedder, the Pruned tier stored 24.99% of the Standard tier's bytes, above the 20% gate, because it keeps each chunk's text and real code chunks are longer than the synthetic fixture that produced the old 18.68% figure. Recall@10 was 98.6%. Each Pruned search also re-embeds about 1280 visited nodes on the CPU (5.5-6.7 s per query, cache hit rate 0.14%), against an exact vector scan for Standard. The Standard tier remains the default, so no user is affected today.
-- **Suggested next step**: Before any default change, decide whether the Pruned tier stores compressed text or text offsets into the source, and bound query cost (a GPU embedder, a larger cache, or a smaller visit budget measured against recall); then rerun docs/releases/v2/v2.17/development/evidence/memory-bench/run-memory-bench.mjs.
+- **Suggested next step**: Before any default change, decide whether the Pruned tier stores compressed text or text offsets into the source, and bound query cost (a GPU embedder, a larger cache, or a smaller visit budget measured against recall); then rerun docs/archives/v2/v2.17/development/evidence/memory-bench/run-memory-bench.mjs.
 
 - **Migrated from**: v2.17.0#DF-274 on 2026-12-03 (reason: user-deferred)
 - **Migration evidence**: left open by v2.17.0, the last plan of v2.17
@@ -5397,7 +5400,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### DF-221 - The installer's embedder download is unpinned and unhashed
 
 - **Source phase**: Phase 8 - Qualification (found during T103)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md)
 - **Reason**: `scripts/installer/build/versions.lock.json` lists `embedder_minilm_l6_v2` as `https://huggingface.co/Xenova/all-MiniLM-L6-v2/resolve/main/onnx/model_quantized.onnx` with an all-zeros sha256 placeholder, so the installer fetches a moving revision it cannot verify. T103 used revision 751bff37182d3f1213fa05d7196b954e230abad9, where the file's sha256 is afdb6f1a0e45b715d0bb9b11772f032c399babd23bfc31fed1c170afc848bdb1.
 - **Suggested next step**: Pin the URL to that revision and record the real sha256 (and the tokenizer and config files the local-only embedder also needs), then confirm the installer refuses a mismatched file.
 
@@ -5407,9 +5410,9 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### WN-35 - A tool call the codec cannot read is dropped without a parse-failure signal
 
 - **Source phase**: Phase 8 - Qualification (found during T105, DF-167)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md)
 - **Reason**: In the DF-167 runs, qwen2.5-coder:14b under `qwen-json` wrapped its `edit_file` call in a ```json fence, and llama3.2:3b under `llama3-json` emitted a call with malformed escapes. Neither call ran, and neither produced a `toolParseFailure` event, so the loop ended as `done` and the task simply failed. A user sees an agent that stops without saying a tool call was not understood.
-- **Suggested next step**: Count a turn whose text looks like an attempted tool call (a tool name from the catalog followed by an arguments object, fenced or not) as a parse failure for every codec, and add tests from the two recorded outputs in docs/releases/v2/v2.17/development/evidence/df167/.
+- **Suggested next step**: Count a turn whose text looks like an attempted tool call (a tool name from the catalog followed by an arguments object, fenced or not) as a parse failure for every codec, and add tests from the two recorded outputs in docs/archives/v2/v2.17/development/evidence/df167/.
 
 - **Migrated from**: v2.17.0#WN-35 on 2026-12-03 (reason: user-deferred)
 - **Migration evidence**: left open by v2.17.0, the last plan of v2.17
@@ -5417,7 +5420,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### WN-36 - Two documents still name the old VS Code 1.134 / Electron 42.8.1 pin
 
 - **Source phase**: Phase 8 - Qualification (T105)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md)
 - **Reason**: T105 repinned the VSIX to Electron 43.8.10 with `engines.vscode` ^1.139.0. `docs/install.md` is outside this plan's write claims and still states the old requirement, and the `release.yml` smoke step is still labeled "VS Code 1.134.0" (the script it runs now pins 1.148.0); pipeline files change only in the final phase.
 - **Suggested next step**: Update `docs/install.md` in the release documentation pass and relabel the `release.yml` step in T126's pipeline reconciliation.
 
@@ -5427,7 +5430,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### WN-37 - The installer Welcome page is wider than its window on this host
 
 - **Source phase**: Phase 8 - Qualification (found during the T107 gate)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md)
 - **Reason**: `scripts/installer/tests/test_welcome_fits_window.py` fails at both window widths (Welcome minimum 924 px against viewports of 586 and 658 px), including on the committed Phase 7 source exported to a clean folder, so it predates Phase 8 and depends on host state; Phase 7 recorded the installer suite fully passing. Page 0 hosts the Configuration split, whose setup column is 490 px wide because the install-path label ("41.8 GB available on selected drive") does not wrap. A second overflow on the same page, the VS Code row's unbreakable CLI path (630 px), appeared once VS Code 1.148 became supported and was fixed in T107 by wrapping at path separators.
 - **Suggested next step**: Let the Configuration split stack its columns below the viewport width (or wrap the disk label and cap the setup column), then run the welcome-fit test on this host at both widths.
 
@@ -5449,9 +5452,9 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### WN-38 - Desktop tests leave React state updates outside act()
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (T108 census)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md)
 - **Reason**: The full desktop suite prints 191 "not wrapped in act(...)" lines in 68 stderr blocks across 19 test files (ImageStudioPage, App, a11y, settings-routes, VideoLabPage, SettingsPage and others), from async state that settles after a test's last assertion. No assertion fails. T108 removed the jsdom Canvas and media notices and the two real React warnings, and left these visible rather than filtered.
-- **Suggested next step**: In each listed file, await the settling update (findBy queries or waitFor on the final state) before the test ends, one file at a time, and keep the census count from docs/releases/v2/v2.17/development/v2.17.0-harnessreliability-evidence.json falling to zero.
+- **Suggested next step**: In each listed file, await the settling update (findBy queries or waitFor on the final state) before the test ends, one file at a time, and keep the census count from docs/archives/v2/v2.17/development/v2.17.0-harnessreliability-evidence.json falling to zero.
 
 - **Migrated from**: v2.17.0#WN-38 on 2026-12-03 (reason: user-deferred)
 - **Migration evidence**: left open by v2.17.0, the last plan of v2.17
@@ -5459,7 +5462,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### BG-20 - The CI installer build cannot freeze without a staged media payload
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found while building the T113 candidate)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md)
 - **Reason**: Since commit bb6b660b (2026-11-06) `scripts/installer/build/nexus-installer.spec` refuses to freeze unless `scripts/installer/build/media-tools/ffmpeg-windows/` holds a verified ffmpeg and ffprobe pair staged by `build/stage-media-tools.py`, and that script never downloads. `.github/workflows/installer-build.yml` builds the VSIX, the shell and then runs PyInstaller with no staging step, so the hosted installer build fails at the freeze on this branch. The local T113 candidate was staged from the encoder pair the published installer had installed on this host (`N-126335-gb32f8d1c23-20260830`, ffmpeg sha256 765c0965..., ffprobe sha256 382ddf1b...).
 - **Suggested next step**: In T126's pipeline reconciliation, add a pinned, hash-checked download of the Windows encoder pair to `installer-build.yml` (and `release.yml` where it freezes the installer), stage it with `stage-media-tools.py`, and confirm the hosted freeze.
 
@@ -5469,7 +5472,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### DF-222 - Settings lists models as Downloaded that the Agents and Chat pickers do not offer
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T118)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md)
 - **Reason**: The pickers deliberately offer only models in `~/.nexus/selected-models.json` (installer choices plus in-app downloads). A fresh desktop-only install on a host whose Ollama already held models recorded no selection, so Agents showed only "Get more models" while Settings > Models listed nine agentic models under Downloaded with a Remove button and no way to adopt them. The only product path that fixed it was re-running the installer with the model selected.
 - **Suggested next step**: Offer an "Add to my models" action on a downloaded but unowned Settings row that appends it to `downloadedSinceInstall` through the existing ownership writer, and show the Agents empty state's link to that row.
 
@@ -5479,7 +5482,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### DF-223 - Wan 2.1 video died at the first denoising step on a 32 GB laptop
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T114 on candidate p9r, installer 4ad38ce2)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md) (T114 video legs; no earlier release records a real local Wan run)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md) (T114 video legs; no earlier release records a real local Wan run)
 - **Reason**: "A paper boat drifting on a calm pond" on Wan 2.1 T2V 1.3B returned "Generation failed: diffusion-runtime-exited" twice; the diffusion runtime ended with exit code 3221225477 (0xC0000005, an access violation) at step 0 of 30. Sampled every second on the second run: the worker's private memory reached about 22 GB after loading and 31.4 GB at the first step, free commit fell to 0.13 GB (31.7 GB RAM, RTX 3080 Ti Laptop 16 GB), then the process died. The weights folder is 28.9 GB, 22 GB of it the float32 umt5-xxl text encoder; with model CPU offload every component stays in system RAM and the encoder (about 11 GB in bf16) is moved to the GPU and back, on top of the copies made while loading. A direct probe in the media environment that encoded the prompt on the GPU and released the encoder before offload ran a 17-frame 832x480 clip in 61 s with a 10.6 GB GPU peak; loading the encoder straight onto the GPU with `device_map` crashed the same way and was not used.
   On candidate p9s the first version of the fix (load the whole pipeline, encode, release the encoder before offload) let Wan 2.1 render its first segment in the installed app, but Wan 2.2 TI2V 5B then failed with `MemoryError` while reading a 4.6 GB transformer shard: its 18.6 GB of float32 transformer shards (9.3 GB in bf16) and the 10.6 GB encoder could not share about 10 GB of free commit. Probes in the media environment: a two-phase load with the transformer read straight onto the GPU rendered 17 Wan 2.2 frames at 832x480 in 107 s (15.1 GB GPU peak, 20.2 GB private peak in the encoder phase); both test clips (a paper boat, a hummingbird) were checked frame by frame.
 - **Resolution**: Wan pipelines (`wan`, `wan-image`) load in two phases in `_run_real_video` (`runtimes/diffusion/pipelines/real_execute.py`): `_encode_prompt_alone` loads only the tokenizer and text encoder (transformer, VAE and image encoder skipped), encodes on the GPU and frees them; `_load_denoiser` then loads the pipeline without its text encoder, reading the transformer straight onto the GPU when its bf16 size (from the safetensors headers, float32 shards counted half) plus 2 GB fits the free GPU memory, else into RAM for CPU offload; the call gets `prompt_embeds` / `negative_prompt_embeds`. Pipelines without a `transformer/` safetensors folder keep the single load. Tests: `tests/python/diffusion/test_real_execute.py` (encode alone, then transformer onto the GPU; CPU offload when the GPU has no room; float32 shards counted half). SANA-Video still loads whole: a direct probe peaked at 18 to 20 GB private with or without `device_map="cuda"` (WN-41).
@@ -5490,7 +5493,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### DF-224 - A Wan 2.1 default clip rendered for 14 minutes, then failed on a continuation it cannot make
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T114 on candidate p9s, installer d2d6de00)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md) (T079 continuation, DF-319)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md) (T079 continuation, DF-319)
 - **Reason**: With DF-319 the Wan 2.1 defaults fitted to 6 s at 480p, longer than its 5-second single run, so the page planned two segments; the first rendered for about 14 minutes and the second failed with "continuation-unsupported: wan2.1-t2v-1.3b makes text-to-video only, so it cannot continue a clip from its last frame." The page also set a session continuation (`continueFrom`) for any model on a follow-up prompt. Two page tests asserted chaining and session continuation on Wan 2.1 and passed only against the in-memory client.
 - **Resolution**: untouched defaults for a model without image-to-video stay within its single-run length (Wan 2.1: 4 s); a multi-segment text-to-video request on such a model is refused before any run with the reason and the fix ("choose 5 seconds or less, or an image-to-video model such as SANA-Video"); session continuation is set only for a model that supports image-to-video. Tests: `desktop/tests/VideoLabPage.test.tsx` (Wan 2.1 refused up front with no request; chaining and session continuation now asserted on Wan 2.2 TI2V).
 
@@ -5500,7 +5503,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### DF-225 - The Videos page refused its own default settings for SANA-Video
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T114 on candidate p9r, installer 4ad38ce2; owner screenshot 2026-11-29)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md) (v2.4.11 clip budget)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md) (v2.4.11 clip budget)
 - **Reason**: On a 16 GB GPU (diffusion-high tier) the untouched defaults for SANA-Video 2B 720p are 8 s, 24 fps, 1280x720 and 30 steps. The page's clip budget estimates about 80 minutes for that, past the 30-minute request limit, and answered "This clip would take about 1 hour 20 minutes to generate ... Lower the duration or the frame rate first" without generating. Even the shortest offered duration (4 s) estimates about 40 minutes at 720p, so the default could never run.
 - **Resolution**: when the Videos page applies untouched defaults, `fitClipToBudget` (`desktop/src/shared/studio/clipBudget.ts`) keeps the size and picks the longest offered duration whose estimate fits, else steps down to the next smaller offered size (SANA-Video: 6 s at 854x480). Settings the user changed still get the refusal that explains the numbers. The estimate itself is unchanged: a Wan probe measured about half its per-frame rate, so it may be conservative, but recalibration needs installed measurements per model. Test: `desktop/tests/clipBudget.test.ts` (fit to 480p 6 s, keep or shorten only, null when nothing fits).
 
@@ -5510,7 +5513,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### DF-226 - After a restart the image batch stopped: the running job failed and the queued ones never resumed
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T114 DF-42 soak on candidate p9t, installer e3fa2654)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md) (DF-42 durable restart soak)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md) (DF-42 durable restart soak)
 - **Reason**: A 20-image seed batch (`batchSpec` seed-range, priority "batch") was enqueued, and the whole app was closed after 5 were done (0 processes left) and reopened. The job running at quit was recorded "failed" with "GPU job gen-mx2osgq3:5 cancelled before completion.", and the other 14 stayed "queued" with an idle scheduler for more than 7 minutes. Two causes: shutdown cancels the active scheduler handle, and the pump's error path recorded that cancellation as the job's own failure, so `GenerationQueue.recover()` (which re-queues `running` and `interrupted` batch jobs) never saw it; and the studio pump only starts on an enqueue, so nothing ran the jobs `recover()` had re-queued until the user submitted something new.
 - **Resolution**: `pumpOnce` takes an `isShuttingDown` adapter (the sidecar passes `studio.pump.closing`); a job that fails while the app shuts down keeps its `running` state, so the next start re-queues a batch job and fails an interactive one with "Interrupted by app restart", as `recover()` intends. `resumeStudioQueue` starts the pump at sidecar startup when queued work exists. Tests: `tests/unit/core/generations/queuePumpShutdown.test.ts` (an on-disk queue across a restart: batch re-queued, interactive given the restart reason, a failure outside shutdown still recorded), `desktop/tests/generation-queue-handlers.test.ts` (startup resume runs a waiting batch, does nothing on an empty queue).
 
@@ -5520,7 +5523,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### DF-227 - The Video2X path setting could never be saved or read
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T114 on candidate p9u, installer 55ed359d)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md) (DF-48; v2.3.0 T015 support contract)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md) (DF-48; v2.3.0 T015 support contract)
 - **Reason**: On a host without Video2X, `video.enhancement.capability` answered `reason: "internal_error"` with "The Video2X setting could not be read." instead of `missing_configuration` ("Configure a local Video2X executable in Settings."), and `video.video2xPath.get` failed with "Settings keys must start with 'nexus.' and contain a valid setting name." The support contract (`core/video/video-enhancement-support.json`) named the setting `video.video2xPath`, which the settings store's key rule (`assertSettingsKey`, `^nexus\.`) rejects, so Settings > Video > Video2X executable could never save a path; only `NEXUS_VIDEO2X_PATH` worked. No value can have been stored under the old key, so nothing needs migrating.
 - **Resolution**: the setting is `nexus.video.video2xPath` in the support contract and the installer's mirrored constant; ARCHITECTURE.md and the Video2X setup baseline name it. Tests: `tests/unit/video/video-enhancement-packaging.test.ts` (the key passes `assertSettingsKey`), `desktop/tests/video2x-adapter.test.ts`, `scripts/installer/tests/test_video_enhancement_support.py`.
 
@@ -5530,7 +5533,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### DF-228 - Layer streaming ignored the VRAM cap and never streamed layers
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T114 DF-45 on candidate p9u, installer 55ed359d)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md) (DF-45 layer-streaming OOM rescue; v2.1.0 sub-task 6.3)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md) (DF-45 layer-streaming OOM rescue; v2.1.0 sub-task 6.3)
 - **Reason**: Juggernaut XL txt2img with `maxCacheVramGB` 3, `workingMemReserveGB` 1 and `layerStreaming: true` completed in 24 s with a valid 1,268,371-byte PNG, but the GPU peaked at 11,442 MiB; with streaming off the same cap was refused ("max_cache_vram_gb 3.0 minus reserve 1.0 is below the model minimum 6.9 GB."). The runner validated the cap but chose the offload strategy from the card's real free VRAM (about 15 GB), so SDXL stayed resident; and `_move_pipe` mapped `sequential_cpu_offload` to `enable_model_cpu_offload`, which still loads the whole UNet. The cap the user set, and the rescue DF-45 describes, never applied.
 - **Resolution**: with layer streaming on, `PipelineRunner.run` (`runtimes/diffusion/pipelines/base.py`) decides on the smaller of free VRAM and the cap minus its reserve; jobs without streaming are unchanged. `_move_pipe` calls `enable_sequential_cpu_offload` for `sequential_cpu_offload`. Tests: `tests/python/diffusion/test_pipelines.py` (3 GB cap on a 16 GB card streams; without streaming it is refused; without a cap it stays on the GPU), `tests/python/diffusion/test_real_execute.py` (sequential, model and resident placement each call their own path).
 
@@ -5540,7 +5543,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### DF-229 - The app's WebView2 runtime reached Microsoft servers and probed WPAD on its own
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T120 on candidate p9u, installer 55ed359d)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md) (QG-14, WN-20 ordinary-use egress)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md) (QG-14, WN-20 ordinary-use egress)
 - **Reason**: An OS socket watch of the installed app's process tree during ordinary use found every connection on loopback except one: the app's WebView2 browser process (`--webview-exe-name=nexus-shell.exe`) held HTTPS connections to 52.96.42.82:443 (Microsoft, no reverse name), re-opened at least once. A WebView2 NetLog over two idle minutes named the traffic: four requests to `https://edge.microsoft.com/componentupdater/api/v1/update` and ten `wpad:80` proxy auto-discovery lookups. The page itself cannot fetch anything (its CSP allows only the app and IPC), so this was the runtime's own component updater and proxy discovery.
   On candidate p9v, with component updates and proxy discovery off, the runtime still fetched `https://config.edge.skype.com/config/v1/Edge/158.0.4370.45` (Edge experimentation configuration) four times and held a connection to 52.96.188.178:443; adding `--disable-background-networking` left no external host in a 150-second idle NetLog.
 - **Resolution**: the shell now passes one WebView2 argument base on every launch, wry's defaults plus `--disable-component-update`, `--no-proxy-server` and `--disable-background-networking` (`WEBVIEW_BASE_ARGS` in `desktop/src-tauri/src/lib.rs`); a smoke launch's flags are appended after it. The WebView2 runtime itself stays updated by Windows / Edge Update outside the app. Tests: `desktop/src-tauri/src/lib.rs` `workspace_tests` (base on every launch, debug flags appended after it).
@@ -5551,7 +5554,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### DF-230 - The first spoken reply of a session failed with "sidecar response timeout"
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (found during T120 on candidates p9u and p9v)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md) (WN-20 voice path)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md) (WN-20 voice path)
 - **Reason**: The first `audio.speak` of a fresh app failed after 15 s on both candidates ("audio.speak: \"sidecar response timeout\""); the next call returned a 127,244-byte WAV in 0.9 s. The shell gives ordinary IPC 15 s and only named generate calls 10 minutes (`rpc_timeout_for` in `desktop/src-tauri/src/sidecar.rs`); `audio.speak` and `audio.transcribe` load Kokoro and Whisper large-v3 on first use but were not on that list (a cold transcribe took 11 s, close to the cap).
 - **Resolution**: `audio.speak` and `audio.transcribe` use the inference timeout and its typed message; `audio.health` keeps 15 s. Test: `desktop/src-tauri/src/sidecar.rs` (`rpc_timeout_voice_calls_wait_for_a_cold_model`).
 
@@ -5561,7 +5564,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### DF-231 - Gemma 4 12B's fix-the-tests agent journey still ends at the 4,096-token reply cap in both channels
 
 - **Source phase**: Phase 10 - Tier 3 deep pass (T127, from the T118 and T138 installed journeys)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md) (T118, T138)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md) (T118, T138)
 - **Reason**: DF-281, DF-294 and DF-295 made a cut-off agent step retry with doubled reply room up to `MAX_REPLY_GROWTH` (4,096 tokens), and those mechanisms are resolved. The installed fix-and-retest leg still FAILS on the desktop and in the VS Code extension: Gemma 4 12B reasons past 4,096 tokens on its last coding step, so the turn ends with "even after automatic retries" and the fixture's tests stay red (`v2.17.0-agentjourney-evidence.json`, roles.qualification desktop and vscode). No ledger entry recorded this user-visible failure; the journey predicates (DF-160, DF-161, DF-207, BG-11 to BG-14) stay OPEN.
 - **Owner**: the maintainer (decision needed).
 - **Suggested next step**: decide between raising the agent reply ceiling for reasoning models (with a measured latency and VRAM cost), sending the model's thinking budget as an option where the runtime supports it, or naming a different default coding model; then rerun the installed fix-the-tests journey in both channels with the same fixture.
@@ -5572,7 +5575,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### DF-232 - Four adversarial findings remain suspected, not confirmed, after the T127 fix cycle
 
 - **Source phase**: Phase 10 - Tier 3 deep pass (T127 adversarial review)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md) (T003, T012, T056, T008)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md) (T003, T012, T056, T008)
 - **Reason**: The T127 adversarial pass confirmed and the fix cycle closed four defects (secret-path spelling bypass, permissions.deny spelling and case bypass, explore-agent git option abbreviations plus the `tree -o`, `rg --hostname-bin` and `file -C` side effects, and unsafe or case-duplicate import names). Four further findings could not be reproduced here and stay suspected: (1) `headlessRunEnrichment.ts` reads `AGENTS.md` and `.nexus/rules/*.md` with `stat` and `readFile`, which follow symbolic links, while the user-skill path refuses links (symlink creation returned EPERM on this host); (2) `listedParameters` in `desktop/sidecar/src/handlers.ts` stops at depth 6, so a base64 string nested deeper is listed in full (a payload-size issue, not a disclosure); (3) `sanitizeSvg.ts` keeps `<style>@import url(...)` and `fill:url(https://...)` in Mermaid output, which the webview's `style-src` policy blocks today; (4) `toolResultOrigin.ts` labels an `mcp__srv__tool` name as `workspace_file`, but no code produces that name.
 - **Owner**: the maintainer.
 - **Suggested next step**: on a host where unprivileged symlinks work (Linux, macOS, or Windows Developer Mode), create `AGENTS.md` as a link to a secret file and confirm whether its content is injected; if so, refuse links the way the user-skill path does. Replace the depth limit in `listedParameters` with a byte budget, strip external `url(...)` and `@import` in `sanitizeSvg.ts` as defense in depth, and map the `mcp__` form to `mcp_tool` when an MCP bridge first produces it.
@@ -5583,7 +5586,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### QG-20 - The VS Code activity-bar icon is a PNG wrapped in an SVG, not a single-color vector
 
 - **Source phase**: Phase 10 - Tier 3 deep pass (T127 convergence review of T134)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md) (T134)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md) (T134)
 - **Reason**: `package.json` points the `nexus` view container at `assets/sidebar-icon.svg`, a 203 KB file whose only content is `<image href="data:image/png;base64,...">`. T134's failure modes reject "a PNG inside an SVG for the activity bar"; VS Code draws activity-bar icons as a single-color mask, so the bitmap's alpha becomes a flat silhouette instead of a designed mark. No vector source of the brand mark exists in the repository (`assets/icon.svg` and `assets/nexus-ai-primary_no-background.svg` wrap the same kind of PNG), so a correct icon cannot be derived without inventing the brand shape. The T138 evidence covers the editor-title icon and tab icons but not the activity-bar rendering.
 - **Owner**: the maintainer (brand asset needed).
 - **Suggested next step**: provide a vector (path-based) version of the Nexus AI mark; then add a single-color `assets/sidebar-icon.svg` drawn with `currentColor` paths, and capture the activity bar in the isolated VS Code in light and dark themes.
@@ -5594,7 +5597,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### QG-21 - The pipeline still runs its full suite twice per merge and does not call the repository profiles
 
 - **Source phase**: Phase 10 - Terminal CI/CD reconciliation (T126)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md) (T126)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md) (T126)
 - **Reason**: The T126 comparison against the canonical CI/CD contract found differences that change when and how CI runs, which can only be proven by remote runs: `ci.yml` fires on every feature-branch push and, with `codeql.yml`, `secrets.yml`, `shell-build.yml` and `installer-tests.yml`, runs again on push to develop and main after the pull request already validated the merge result; `init-check-windows` and the `sandbox.yml` and `shell-build.yml` Windows/macOS legs run only after merge; there is no fail-closed change-scope detector; jobs carry inline command lists instead of calling `scripts/ci-profile.mjs`, which has no npm alias and thin `platform` and `release` profiles; CI writes no run summary, uploads no `reports/` and emits no JUnit; the production-audit allowlist in `scripts/check-prod-audit.mjs` has no expiry dates; and `docs/runbooks/ci-lifecycle.md` is stale. Changing these right before the single v2.17 publication would make that publication the first test of a new trigger topology.
 - **Owner**: the maintainer.
 - **Suggested next step**: in a CI-only change after v2.17 merges, follow the cicd-architect migration pattern one step at a time: drop the `push` triggers on develop/main (and on feature branches) from the validation workflows and add one minimal post-merge workflow; move the Windows and macOS legs onto pull requests or delete them; add a fail-closed change-scope detector consumed by job-level conditions; replace inline job commands with profile calls and add an `npm run ci:profile` alias; append `reports/summary.md` to `GITHUB_STEP_SUMMARY` and upload `reports/` with `retention-days: 7`; add dated expiry to each allowlist entry; refresh the runbook. Verify each step with one pull request that touches only excluded paths and confirm `ci-required` reports.
@@ -5613,7 +5616,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### WN-39 - The v2.17 run record restarted on 2026-11-30, so tasks finished earlier do not count toward completion
 
 - **Source phase**: Phase 10 - Known-gaps reconciliation (T123, owner decision 2026-11-30: keep working, fix the tool later)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md) (T123, T131)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md) (T123, T131)
 - **Reason**: The original one-plan run record was bound to the Codex session that started the run (start commit `68e540b5`). It read `BLOCKED: record-tampered` because the 2026-11-27 redesign amendment was never re-bound, and an `amend-plan` approval can only be captured in that Codex session. The owner retired it (kept under `~/.nexus-hub/runs/retired/`) and approved a new record in the Claude Code session. The new record's signed `start_head` is `b355c179`, and a task counts as met only when a commit after `start_head` touches its path, so T001 to T121 and T132 to T138 read `unmet` although their work is committed and recorded. No native command restores a retired record or carries a start commit to a new session for a one-plan record (`qualify-task` and the minor resume exist only for minor records). Neither the signed start commit nor placeholder commits to old task paths are acceptable fixes.
 - **Suggested next step**: in Nexus-Hub, add a native, genuinely captured session rebind (resume) for schema-1 records that keeps `start_head`, approvals and blockers, matching the minor-record resume; then retire the 2026-11-30 record, restore the original through that command, and run T131 against the original start commit. Until then T123 to T130 continue locally and publication (T131) waits.
 
@@ -5623,7 +5626,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### WN-40 - 764 closed-release documents still live in the legacy docs/archive/ container
 
 - **Source phase**: Phase 10 - Architecture refactor (T122, owner decision 2026-11-29: separate cleanup later)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md) (T122)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md) (T122)
 - **Reason**: The documentation layout places closed release work under `docs/archives/` (1,154 files), but 764 files remain under the legacy `docs/archive/`. Moving them rewrites links in 149 live files (AGENTS.md 5, ARCHITECTURE.md 30, CHANGELOG.md 38, README.md 8, and others) and would conflict with the queued v2.18.0 to v2.20.0 branches, so it was kept out of the v2.17 release pull request.
 - **Suggested next step**: after v2.17 merges, a docs-only change on develop: `audit-docs.py canonicalize-layout --root docs` (it moves without a dry run, so run it on a clean branch), then repair every reference with `audit-docs.py refgraph` and verify no link points into `docs/archive/`.
 
@@ -5633,7 +5636,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### WN-41 - One WebView2 runtime process still opens TLS to Microsoft outside the browser's network stack
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (T120 on candidates p9u, p9v and p9w; owner decision 2026-11-29: online socket proof now, disconnected run later)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md) (QG-14, WN-20)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md) (QG-14, WN-20)
 - **Reason**: After DF-324 the p9w WebView2 NetLog held no external host over the whole session, and every socket of the shell, the sidecar, the Python workers and Ollama was loopback. On every candidate, though, one `msedgewebview2.exe` process in the app's tree still held a TLS connection to a Microsoft address (52.96.42.82, 52.96.188.178, 40.104.23.98; no reverse names). The NetLog never shows it, so it is not the browser's network stack; the process exited before its type could be read. Not app-initiated, not identified, and not accepted as allowed egress. The disconnected run T120 asks for was not performed (switching the network off would end the qualification session) and is carried with `docs/releases/v2/v2.17/development/evidence/t120/run-offline.ps1`.
 - **Suggested next step**: identify the process type (crash reporter, diagnostic upload or Windows web-account component) with a per-process capture that records its command line while the connection is open, then either switch it off through WebView2 environment options or document it as runtime-level traffic the app cannot control; run `run-offline.ps1` with every adapter off and record how each path behaves with no network.
 
@@ -5643,7 +5646,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### WN-42 - Local video still needs 18 to 20 GB of system memory to load on a 32 GB laptop
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (T114, owner decision 2026-11-29: qualify now, harden next)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md) (T114; follows DF-318)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md) (T114; follows DF-318)
 - **Reason**: The qualification laptop (31.7 GB RAM, system-managed page file, RTX 3080 Ti Laptop 16 GB) sat at about 43 of 54 GB committed before the app started, with about 16 GB held outside any process. Diffusers converts float32 weights to bf16 in system RAM while loading, so SANA-Video 2B (18.3 GB on disk) peaked at 18 to 20 GB private in direct probes even with `device_map="cuda"`, and the installed app's runtime died with 0xC0000005 when the page file could not grow in time. The crash reaches the user as "Generation failed: diffusion-runtime-exited", which names no cause or remedy.
 - **Suggested next step**: a next-release plan that converts video (and large image) weights to bf16 once at install or first use, with their hashes recorded so admission stays verifiable; a pre-job memory check that compares the model's load footprint with free commit and says what to close or change instead of crashing; and a recognized out-of-memory exit that names the cause.
 
@@ -5653,7 +5656,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### WN-43 - Agent work is not sized to the hardware and no surface shows how many agents run
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (owner request during T114, 2026-11-29)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md) (out of scope; owner decision: plan it for the next release)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md) (out of scope; owner decision: plan it for the next release)
 - **Reason**: The owner asked that agentic work adapt to the local hardware (one agent at a time when the GPU serves one, several agents on parallel tasks when it serves more) and that the desktop app and the VS Code extension always show how many agents are running. A read-only survey of the code found: the desktop sidecar never spawns sub-agents (`desktop/sidecar/src/main.ts`), the Agents page runs one session at a time and a new session cancels the running one (`desktop/src/modules/coding/CodingPage.tsx`); every desktop inference is a `"tokens"` job with a fixed 4 GB estimate in a `GpuScheduler` that runs one job at a time (`core/scheduler/GpuScheduler.ts`, `desktop/sidecar/src/runtime/schedulerBoundLlm.ts`); the extension's plan-mode `DAGExecutor` caps parallel sub-agents by VRAM tier (1, 2 or 3; `modules/coding/config/HardwareTier.ts`), but the orchestrator is built with `getTierConfig(settings.gpuTierOverride ?? 2)` (`src/panels/ChatPanelBootstrap.ts`) and later GPU detection does not update that cap, so it stays at 2 unless overridden; parallel extension chat tabs bypass the scheduler; nothing probes how many requests the model server can serve at once (no `OLLAMA_NUM_PARALLEL` or KV-cache sizing); and neither app shows a running-agent count (the extension's `subAgentStatus` banner names only the latest agent, and `dagProgress` is sent but never rendered).
 - **Suggested next step**: a dedicated plan in the next free release slot (after the queued v2.18.0, v2.19.0 and v2.20.0 plans unless the queue is reordered): a hardware and model-server capacity probe, a scheduler that admits that many agent jobs at once with per-job VRAM estimates, a desktop multi-agent runtime that splits a task across agents, the extension cap fed from detected hardware, a live "N agents running" count in both channels, and installed hardware qualification on a one-slot and a multi-slot host.
 
@@ -5663,7 +5666,7 @@ Source phase: v2.12.0 Phase 1. Plan reference: `docs/v2/v2.12/plans/v2.12.0-adop
 #### WN-44 - The Nexus Hub extension's views must join the shared "Nexus" panel
 
 - **Source phase**: Phase 9 - Installed, hardware and offline qualification (owner decision during T134, 2026-11-27)
-- **Plan reference**: [v2.17.0 plan](../v2.17/plans/v2.17.0-local-product-completion.md) (OWNER-EXT-1)
+- **Plan reference**: [v2.17.0 plan](../../../archives/v2/v2.17/plans/v2.17.0-local-product-completion.md) (OWNER-EXT-1)
 - **Reason**: The owner chose one activity-bar panel for Nexus Hub and Nexus AI Studio while keeping two extensions. This repository now declares the shared view container (id `nexus`, title "Nexus", the Nexus AI Studio brand icon) and names its own sections "AI Studio: Sessions", "AI Studio: Memory" and "AI Studio: Traces". The Nexus Hub settings extension is built in the Nexus Hub repository, outside this plan's write scope, and still declares its own container.
 - **Suggested next step**: In the Nexus Hub repository, contribute the Hub extension's views to `"views": { "nexus": [...] }` with "Hub:" section names, keep its own container only as a fallback for installs without Nexus AI Studio (or add `extensionDependencies` if it should always share), and verify both extensions together in an isolated VS Code profile.
 
