@@ -26,6 +26,10 @@ node bin/nexus.mjs golden run --mode live --task bugfix-off-by-one-01 --model lf
 
 The options reach every model turn. The metrics file records the effective options and per-task timings; live memory is marked unmeasured when no usable sample exists. This command runs real local inference, so completion time and model quality depend on the selected model. Unknown or malformed options exit 2.
 
+The optional live metrics report adds `budget` to schema version 1. Divide each `verifiedWithinSeconds` count (30, 60 or 120) by `expected`, the selected roster size. A pass exactly on the boundary counts. Each task's `verifierMs` measures monotonic elapsed time after snapshot setup through verification, before cleanup. The existing `taskMs` covers the broader task lifetime. A null verifier time counts toward `unmeasured` and never earns a budget pass. Timing coverage overlaps the separate `passed`, `failed` and `timedOut` outcome counts.
+
+Use a fresh metrics path for every comparison. Reject a run if the command aborts without a valid report, if `complete` is false, or if a pass lacks timing. A complete report has exactly the expected number of rows with distinct task IDs. Only a Boolean `true` counts as a pass. A fixture timeout is an observed outcome. Dry runs still report `not_measured`. Memory sampling uses the same Ollama endpoint as inference.
+
 Support: CPU-option validation and forwarding are verified through the spawned CLI on Windows with the installer-pinned Node 22.11.0 runtime. The reference host's Node 24 shutdown issue is tracked as `WN-22` in [v2.16 known gaps](../../archives/v2/v2.16/known-gaps.md); a successful task message is not a successful process exit on that host.
 
 ## JSON shape
