@@ -18,6 +18,26 @@ export const STYLES = String.raw`
       font-size: var(--vscode-font-size);
     }
 
+    #restart-review {
+      width: min(38rem, calc(100vw - 2rem));
+      margin: auto;
+      padding: 1rem;
+      background: var(--vscode-editor-background, Canvas);
+      color: var(--vscode-foreground, CanvasText);
+      border: 1px solid var(--vscode-panel-border, currentColor);
+      overflow-wrap: anywhere;
+    }
+    #restart-review textarea {
+      display: block;
+      width: 100%;
+      margin-block: .75rem;
+      resize: vertical;
+      background: var(--vscode-input-background, Field);
+      color: var(--vscode-input-foreground, FieldText);
+    }
+    #restart-review pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+    #restart-review button { margin: .5rem .5rem 0 0; padding: .4rem .75rem; }
+
     /* ---- Header ---- */
     #header {
       display: flex;

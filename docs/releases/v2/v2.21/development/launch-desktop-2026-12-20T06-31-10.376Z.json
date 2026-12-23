@@ -1,0 +1,1234 @@
+{
+  "units": "microseconds",
+  "runs": 10,
+  "series": [
+    {
+      "profile": "small",
+      "kind": "warm",
+      "head": {
+        "rows": [
+          {
+            "build": "2.17.0",
+            "channel": "desktop",
+            "milestones": {
+              "shell.main": 0,
+              "shell.window": 591710,
+              "sidecar.ready": 934101,
+              "sidecar.spawned": 601372,
+              "ui.content_live": 1235291,
+              "ui.input_ready": 1157267,
+              "webview.first_paint": 1156508
+            },
+            "nodeSource": "runtime-config",
+            "reasons": {},
+            "wallClockStart": 1797747983671,
+            "webviewMs": {
+              "ui.content_live": 660.7000000476837,
+              "ui.input_ready": 577.7000000476837,
+              "webview.first_paint": 493.10000002384186
+            }
+          },
+          {
+            "build": "2.17.0",
+            "channel": "desktop",
+            "milestones": {
+              "shell.main": 0,
+              "shell.window": 630297,
+              "sidecar.ready": 978369,
+              "sidecar.spawned": 640855,
+              "ui.content_live": 1230018,
+              "ui.input_ready": 1151714,
+              "webview.first_paint": 1151357
+            },
+            "nodeSource": "runtime-config",
+            "reasons": {},
+            "wallClockStart": 1797747988013,
+            "webviewMs": {
+              "ui.content_live": 620.7000000476837,
+              "ui.input_ready": 537.6000000238419,
+              "webview.first_paint": 469.8000000715256
+            }
+          },
+          {
+            "build": "2.17.0",
+            "channel": "desktop",
+            "milestones": {
+              "shell.main": 0,
+              "shell.window": 627866,
+              "sidecar.ready": 1006422,
+              "sidecar.spawned": 638167,
+              "ui.content_live": 1321516,
+              "ui.input_ready": 1200519,
+              "webview.first_paint": 1200405
+            },
+            "nodeSource": "runtime-config",
+            "reasons": {},
+            "wallClockStart": 1797747992486,
+            "webviewMs": {
+              "ui.content_live": 711.6000000238419,
+              "ui.input_ready": 585.6000000238419,
+              "webview.first_paint": 500.2999999523163
+            }
+          },
+          {
+            "build": "2.17.0",
+            "channel": "desktop",
+            "milestones": {
+              "shell.main": 0,
+              "shell.window": 744735,
+              "sidecar.ready": 1133590,
+              "sidecar.spawned": 756112,
+              "ui.content_live": 1425829,
+              "ui.input_ready": 1318557,
+              "webview.first_paint": 1317975
+            },
+            "nodeSource": "runtime-config",
+            "reasons": {},
+            "wallClockStart": 1797747997760,
+            "webviewMs": {
+              "ui.content_live": 701.3999999761581,
+              "ui.input_ready": 589.8999999761581,
+              "webview.first_paint": 500.7000000476837
+            }
+          },
+          {
+            "build": "2.17.0",
+            "channel": "desktop",
+            "milestones": {
+              "shell.main": 0,
+              "shell.window": 634650,
+              "sidecar.ready": 975479,
+              "sidecar.spawned": 644189,
+              "ui.content_live": 1289084,
+              "ui.input_ready": 1173143,
+              "webview.first_paint": 1173013
+            },
+            "nodeSource": "runtime-config",
+            "reasons": {},
+            "wallClockStart": 1797748002459,
+            "webviewMs": {
+              "ui.content_live": 672,
+              "ui.input_ready": 551.5,
+              "webview.first_paint": 470.5
+            }
+          },
+          {
+            "build": "2.17.0",
+            "channel": "desktop",
+            "milestones": {
+              "shell.main": 0,
+              "shell.window": 971945,
+              "sidecar.ready": 1496688,
+              "sidecar.spawned": 986707,
+              "ui.content_live": 1809194,
+              "ui.input_ready": 1692495,
+              "webview.first_paint": 1692164
+            },
+            "nodeSource": "runtime-config",
+            "reasons": {},
+            "wallClockStart": 1797748007918,
+            "webviewMs": {
+              "ui.content_live": 864.2999999523163,
+              "ui.input_ready": 742.8999999761581,
+              "webview.first_paint": 654.7000000476837
+            }
+          },
+          {
+            "build": "2.17.0",
+            "channel": "desktop",
+            "milestones": {
+              "shell.main": 0,
+              "shell.window": 492952,
+              "sidecar.ready": 825683,
+              "sidecar.spawned": 509552,
+              "ui.content_live": 1081022,
+              "ui.input_ready": 992043,
+              "webview.first_paint": 991933
+            },
+            "nodeSource": "runtime-config",
+            "reasons": {},
+            "wallClockStart": 1797748013338,
+            "webviewMs": {
+              "ui.content_live": 611,
+              "ui.input_ready": 518.5,
+              "webview.first_paint": 447.89999997615814
+            }
+          },
+          {
+            "build": "2.17.0",
+            "channel": "desktop",
+            "milestones": {
+              "shell.main": 0,
+              "shell.window": 853534,
+              "sidecar.ready": 2165200,
+              "sidecar.spawned": 877864,
+              "ui.content_live": 2738948,
+              "ui.input_ready": 1639121,
+              "webview.first_paint": 1639019
+            },
+            "nodeSource": "runtime-config",
+            "reasons": {},
+            "wallClockStart": 1797748017785,
+            "webviewMs": {
+              "ui.content_live": 1917.7999999523165,
+              "ui.input_ready": 814.7999999523163,
+              "webview.first_paint": 721.1999999284744
+            }
+          },
+          {
+            "build": "2.17.0",
+            "channel": "desktop",
+            "milestones": {
+              "shell.main": 0,
+              "shell.window": 563433,
+              "sidecar.ready": 920105,
+              "sidecar.spawned": 579943,
+              "ui.content_live": 1192922,
+              "ui.input_ready": 1112775,
+              "webview.first_paint": 1112015
+            },
+            "nodeSource": "runtime-config",
+            "reasons": {},
+            "wallClockStart": 1797748024447,
+            "webviewMs": {
+              "ui.content_live": 657.3999999761581,
+              "ui.input_ready": 572.2999999523163,
+              "webview.first_paint": 492.60000002384186
+            }
+          },
+          {
+            "build": "2.17.0",
+            "channel": "desktop",
+            "milestones": {
+              "shell.main": 0,
+              "shell.window": 506789,
+              "sidecar.ready": 866996,
+              "sidecar.spawned": 519361,
+              "ui.content_live": 1144477,
+              "ui.input_ready": 1039774,
+              "webview.first_paint": 1039529
+            },
+            "nodeSource": "runtime-config",
+            "reasons": {},
+            "wallClockStart": 1797748029068,
+            "webviewMs": {
+              "ui.content_live": 656.5,
+              "ui.input_ready": 548.2999999523163,
+              "webview.first_paint": 473
+            }
+          }
+        ],
+        "timeouts": 0,
+        "stats": {
+          "shell.main": {
+            "n": 10,
+            "median": 0,
+            "p90": 0
+          },
+          "shell.window": {
+            "n": 10,
+            "median": 629081.5,
+            "p90": 853534
+          },
+          "sidecar.spawned": {
+            "n": 10,
+            "median": 639511,
+            "p90": 877864
+          },
+          "sidecar.ready": {
+            "n": 10,
+            "median": 976924,
+            "p90": 1496688
+          },
+          "webview.first_paint": {
+            "n": 10,
+            "median": 1164760.5,
+            "p90": 1639019
+          },
+          "ui.input_ready": {
+            "n": 10,
+            "median": 1165205,
+            "p90": 1639121
+          },
+          "ui.content_live": {
+            "n": 10,
+            "median": 1262187.5,
+            "p90": 1809194
+          }
+        }
+      },
+      "table": {
+        "shell.main": {
+          "n": 10,
+          "median": 0,
+          "p90": 0,
+          "medianDelta": null,
+          "p90Delta": null
+        },
+        "shell.window": {
+          "n": 10,
+          "median": 629081.5,
+          "p90": 853534,
+          "medianDelta": null,
+          "p90Delta": null
+        },
+        "sidecar.spawned": {
+          "n": 10,
+          "median": 639511,
+          "p90": 877864,
+          "medianDelta": null,
+          "p90Delta": null
+        },
+        "sidecar.ready": {
+          "n": 10,
+          "median": 976924,
+          "p90": 1496688,
+          "medianDelta": null,
+          "p90Delta": null
+        },
+        "webview.first_paint": {
+          "n": 10,
+          "median": 1164760.5,
+          "p90": 1639019,
+          "medianDelta": null,
+          "p90Delta": null
+        },
+        "ui.input_ready": {
+          "n": 10,
+          "median": 1165205,
+          "p90": 1639121,
+          "medianDelta": null,
+          "p90Delta": null
+        },
+        "ui.content_live": {
+          "n": 10,
+          "median": 1262187.5,
+          "p90": 1809194,
+          "medianDelta": null,
+          "p90Delta": null
+        }
+      }
+    },
+    {
+      "profile": "small",
+      "kind": "new-install-path",
+      "head": {
+        "rows": [
+          {
+            "build": "2.17.0",
+            "channel": "desktop",
+            "milestones": {
+              "shell.main": 0,
+              "shell.window": 614989,
+              "sidecar.ready": 1661973,
+              "sidecar.spawned": 631398,
+              "ui.content_live": 1891625,
+              "ui.input_ready": 1319812,
+              "webview.first_paint": 1319524
+            },
+            "nodeSource": "runtime-config",
+            "reasons": {},
+            "wallClockStart": 1797748034801,
+            "webviewMs": {
+              "ui.content_live": 1300.8000000715256,
+              "ui.input_ready": 724.9000000953674,
+              "webview.first_paint": 658
+            }
+          },
+          {
+            "build": "2.17.0",
+            "channel": "desktop",
+            "milestones": {
+              "shell.main": 0,
+              "shell.window": 719435,
+              "sidecar.ready": 1590626,
+              "sidecar.spawned": 734507,
+              "ui.content_live": 1815238,
+              "ui.input_ready": 1409371,
+              "webview.first_paint": 1409223
+            },
+            "nodeSource": "runtime-config",
+            "reasons": {},
+            "wallClockStart": 1797748040317,
+            "webviewMs": {
+              "ui.content_live": 1116.6999999284744,
+              "ui.input_ready": 707.8999999761581,
+              "webview.first_paint": 647.5999999046326
+            }
+          },
+          {
+            "build": "2.17.0",
+            "channel": "desktop",
+            "milestones": {
+              "shell.main": 0,
+              "shell.window": 510148,
+              "sidecar.ready": 1262971,
+              "sidecar.spawned": 525950,
+              "ui.content_live": 1484422,
+              "ui.input_ready": 1189099,
+              "webview.first_paint": 1188973
+            },
+            "nodeSource": "runtime-config",
+            "reasons": {},
+            "wallClockStart": 1797748046541,
+            "webviewMs": {
+              "ui.content_live": 994.5,
+              "ui.input_ready": 696.6000000238419,
+              "webview.first_paint": 643.5
+            }
+          },
+          {
+            "build": "2.17.0",
+            "channel": "desktop",
+            "milestones": {
+              "shell.main": 0,
+              "shell.window": 465962,
+              "sidecar.ready": 1198783,
+              "sidecar.spawned": 476225,
+              "ui.content_live": 1427965,
+              "ui.input_ready": 1130260,
+              "webview.first_paint": 1129601
+            },
+            "nodeSource": "runtime-config",
+            "reasons": {},
+            "wallClockStart": 1797748051100,
+            "webviewMs": {
+              "ui.content_live": 976.899999976158,
+              "ui.input_ready": 677.6000000238419,
+              "webview.first_paint": 623.7999999523163
+            }
+          },
+          {
+            "build": "2.17.0",
+            "channel": "desktop",
+            "milestones": {
+              "shell.main": 0,
+              "shell.window": 1038877,
+              "sidecar.ready": 2003665,
+              "sidecar.spawned": 1057576,
+              "ui.content_live": 2245284,
+              "ui.input_ready": 1736957,
+              "webview.first_paint": 1736479
+            },
+            "nodeSource": "runtime-config",
+            "reasons": {},
+            "wallClockStart": 1797748056315,
+            "webviewMs": {
+              "ui.content_live": 1233.3000000715256,
+              "ui.input_ready": 722.4000000953674,
+              "webview.first_paint": 662
+            }
+          },
+          {
+            "build": "2.17.0",
+            "channel": "desktop",
+            "milestones": {
+              "shell.main": 0,
+              "shell.window": 495302,
+              "sidecar.ready": 1218821,
+              "sidecar.spawned": 512076,
+              "ui.content_live": 1462826,
+              "ui.input_ready": 1165507,
+              "webview.first_paint": 1165347
+            },
+            "nodeSource": "runtime-config",
+            "reasons": {},
+            "wallClockStart": 1797748062591,
+            "webviewMs": {
+              "ui.content_live": 987.3000000715256,
+              "ui.input_ready": 688.7000000476837,
+              "webview.first_paint": 634
+            }
+          },
+          {
+            "build": "2.17.0",
+            "channel": "desktop",
+            "milestones": {
+              "shell.main": 0,
+              "shell.window": 988221,
+              "sidecar.ready": 2691989,
+              "sidecar.spawned": 1011467,
+              "ui.content_live": 3072144,
+              "ui.input_ready": 1827345,
+              "webview.first_paint": 1827179
+            },
+            "nodeSource": "runtime-config",
+            "reasons": {},
+            "wallClockStart": 1797748067198,
+            "webviewMs": {
+              "ui.content_live": 2142.8000000715256,
+              "ui.input_ready": 895,
+              "webview.first_paint": 791.6000000238419
+            }
+          },
+          {
+            "build": "2.17.0",
+            "channel": "desktop",
+            "milestones": {
+              "shell.main": 0,
+              "shell.window": 505953,
+              "sidecar.ready": 1231934,
+              "sidecar.spawned": 520672,
+              "ui.content_live": 1449204,
+              "ui.input_ready": 1184136,
+              "webview.first_paint": 1183991
+            },
+            "nodeSource": "runtime-config",
+            "reasons": {},
+            "wallClockStart": 1797748074760,
+            "webviewMs": {
+              "ui.content_live": 965.7999999523164,
+              "ui.input_ready": 698.2000000476837,
+              "webview.first_paint": 635.7999999523163
+            }
+          },
+          {
+            "build": "2.17.0",
+            "channel": "desktop",
+            "milestones": {
+              "shell.main": 0,
+              "shell.window": 467694,
+              "sidecar.ready": 1230805,
+              "sidecar.spawned": 477278,
+              "ui.content_live": 1448853,
+              "ui.input_ready": 1134188,
+              "webview.first_paint": 1134071
+            },
+            "nodeSource": "runtime-config",
+            "reasons": {},
+            "wallClockStart": 1797748079420,
+            "webviewMs": {
+              "ui.content_live": 1000.6999999284744,
+              "ui.input_ready": 683.2999999523163,
+              "webview.first_paint": 628
+            }
+          },
+          {
+            "build": "2.17.0",
+            "channel": "desktop",
+            "milestones": {
+              "shell.main": 0,
+              "shell.window": 513752,
+              "sidecar.ready": 1302952,
+              "sidecar.spawned": 529613,
+              "ui.content_live": 1534939,
+              "ui.input_ready": 1193728,
+              "webview.first_paint": 1193599
+            },
+            "nodeSource": "runtime-config",
+            "reasons": {},
+            "wallClockStart": 1797748084449,
+            "webviewMs": {
+              "ui.content_live": 1044.9000000953674,
+              "ui.input_ready": 701.1000000238419,
+              "webview.first_paint": 643.4000000953674
+            }
+          }
+        ],
+        "timeouts": 0,
+        "stats": {
+          "shell.main": {
+            "n": 10,
+            "median": 0,
+            "p90": 0
+          },
+          "shell.window": {
+            "n": 10,
+            "median": 511950,
+            "p90": 988221
+          },
+          "sidecar.spawned": {
+            "n": 10,
+            "median": 527781.5,
+            "p90": 1011467
+          },
+          "sidecar.ready": {
+            "n": 10,
+            "median": 1282961.5,
+            "p90": 2003665
+          },
+          "webview.first_paint": {
+            "n": 10,
+            "median": 1191286,
+            "p90": 1736479
+          },
+          "ui.input_ready": {
+            "n": 10,
+            "median": 1191413.5,
+            "p90": 1736957
+          },
+          "ui.content_live": {
+            "n": 10,
+            "median": 1509680.5,
+            "p90": 2245284
+          }
+        }
+      },
+      "table": {
+        "shell.main": {
+          "n": 10,
+          "median": 0,
+          "p90": 0,
+          "medianDelta": null,
+          "p90Delta": null
+        },
+        "shell.window": {
+          "n": 10,
+          "median": 511950,
+          "p90": 988221,
+          "medianDelta": null,
+          "p90Delta": null
+        },
+        "sidecar.spawned": {
+          "n": 10,
+          "median": 527781.5,
+          "p90": 1011467,
+          "medianDelta": null,
+          "p90Delta": null
+        },
+        "sidecar.ready": {
+          "n": 10,
+          "median": 1282961.5,
+          "p90": 2003665,
+          "medianDelta": null,
+          "p90Delta": null
+        },
+        "webview.first_paint": {
+          "n": 10,
+          "median": 1191286,
+          "p90": 1736479,
+          "medianDelta": null,
+          "p90Delta": null
+        },
+        "ui.input_ready": {
+          "n": 10,
+          "median": 1191413.5,
+          "p90": 1736957,
+          "medianDelta": null,
+          "p90Delta": null
+        },
+        "ui.content_live": {
+          "n": 10,
+          "median": 1509680.5,
+          "p90": 2245284,
+          "medianDelta": null,
+          "p90Delta": null
+        }
+      }
+    },
+    {
+      "profile": "stress",
+      "kind": "warm",
+      "head": {
+        "rows": [
+          {
+            "build": "2.17.0",
+            "channel": "desktop",
+            "milestones": {
+              "shell.main": 0,
+              "shell.window": 526293,
+              "sidecar.ready": 870073,
+              "sidecar.spawned": 542202,
+              "ui.content_live": 2746962,
+              "ui.input_ready": 1071695,
+              "webview.first_paint": 1071602
+            },
+            "nodeSource": "runtime-config",
+            "reasons": {},
+            "wallClockStart": 1797748104731,
+            "webviewMs": {
+              "ui.content_live": 2244.7999999523163,
+              "ui.input_ready": 564.8999999761581,
+              "webview.first_paint": 479.2000000476837
+            }
+          },
+          {
+            "build": "2.17.0",
+            "channel": "desktop",
+            "milestones": {
+              "shell.main": 0,
+              "shell.window": 790145,
+              "sidecar.ready": 1338129,
+              "sidecar.spawned": 818806,
+              "ui.content_live": 3498286,
+              "ui.input_ready": 1513066,
+              "webview.first_paint": 1512786
+            },
+            "nodeSource": "runtime-config",
+            "reasons": {},
+            "wallClockStart": 1797748112735,
+            "webviewMs": {
+              "ui.content_live": 2769.599999904633,
+              "ui.input_ready": 777.6999999284744,
+              "webview.first_paint": 697.8999999761581
+            }
+          },
+          {
+            "build": "2.17.0",
+            "channel": "desktop",
+            "milestones": {
+              "shell.main": 0,
+              "shell.window": 475878,
+              "sidecar.ready": 791189,
+              "sidecar.spawned": 489951,
+              "ui.content_live": 3283439,
+              "ui.input_ready": 952858,
+              "webview.first_paint": 952340
+            },
+            "nodeSource": "runtime-config",
+            "reasons": {},
+            "wallClockStart": 1797748122164,
+            "webviewMs": {
+              "ui.content_live": 2823.2999999523163,
+              "ui.input_ready": 487,
+              "webview.first_paint": 423.1999999284744
+            }
+          },
+          {
+            "build": "2.17.0",
+            "channel": "desktop",
+            "milestones": {
+              "shell.main": 0,
+              "shell.window": 1142167,
+              "sidecar.ready": 1737290,
+              "sidecar.spawned": 1169476,
+              "ui.content_live": 5316922,
+              "ui.input_ready": 1878927,
+              "webview.first_paint": 1878192
+            },
+            "nodeSource": "runtime-config",
+            "reasons": {},
+            "wallClockStart": 1797748129251,
+            "webviewMs": {
+              "ui.content_live": 4206,
+              "ui.input_ready": 764,
+              "webview.first_paint": 669
+            }
+          },
+          {
+            "build": "2.17.0",
+            "channel": "desktop",
+            "milestones": {
+              "shell.main": 0,
+              "shell.window": 524195,
+              "sidecar.ready": 873464,
+              "sidecar.spawned": 539224,
+              "ui.content_live": 2676796,
+              "ui.input_ready": 1051013,
+              "webview.first_paint": 1050240
+            },
+            "nodeSource": "runtime-config",
+            "reasons": {},
+            "wallClockStart": 1797748138443,
+            "webviewMs": {
+              "ui.content_live": 2176.7000000476837,
+              "ui.input_ready": 546,
+              "webview.first_paint": 476
+            }
+          },
+          {
+            "build": "2.17.0",
+            "channel": "desktop",
+            "milestones": {
+              "shell.main": 0,
+              "shell.window": 518149,
+              "sidecar.ready": 919566,
+              "sidecar.spawned": 536944,
+              "ui.content_live": 2862994,
+              "ui.input_ready": 1109839,
+              "webview.first_paint": 1109672
+            },
+            "nodeSource": "runtime-config",
+            "reasons": {},
+            "wallClockStart": 1797748147614,
+            "webviewMs": {
+              "ui.content_live": 2367.399999976158,
+              "ui.input_ready": 608.7999999523163,
+              "webview.first_paint": 533.6000000238419
+            }
+          },
+          {
+            "build": "2.17.0",
+            "channel": "desktop",
+            "milestones": {
+              "shell.main": 0,
+              "shell.window": 511765,
+              "sidecar.ready": 850135,
+              "sidecar.spawned": 529096,
+              "ui.content_live": 3312621,
+              "ui.input_ready": 1019892,
+              "webview.first_paint": 1019724
+            },
+            "nodeSource": "runtime-config",
+            "reasons": {},
+            "wallClockStart": 1797748153802,
+            "webviewMs": {
+              "ui.content_live": 2829.6999999284744,
+              "ui.input_ready": 533.3999999761581,
+              "webview.first_paint": 458.89999997615814
+            }
+          },
+          {
+            "build": "2.17.0",
+            "channel": "desktop",
+            "milestones": {
+              "shell.main": 0,
+              "shell.window": 554389,
+              "sidecar.ready": 910696,
+              "sidecar.spawned": 571602,
+              "ui.content_live": 2766942,
+              "ui.input_ready": 1112737,
+              "webview.first_paint": 1112610
+            },
+            "nodeSource": "runtime-config",
+            "reasons": {},
+            "wallClockStart": 1797748160719,
+            "webviewMs": {
+              "ui.content_live": 2238.8000000715256,
+              "ui.input_ready": 578.7000000476837,
+              "webview.first_paint": 494.2000000476837
+            }
+          },
+          {
+            "build": "2.17.0",
+            "channel": "desktop",
+            "milestones": {
+              "shell.main": 0,
+              "shell.window": 531511,
+              "sidecar.ready": 871288,
+              "sidecar.spawned": 547567,
+              "ui.content_live": 2881589,
+              "ui.input_ready": 1039362,
+              "webview.first_paint": 1038775
+            },
+            "nodeSource": "runtime-config",
+            "reasons": {},
+            "wallClockStart": 1797748169841,
+            "webviewMs": {
+              "ui.content_live": 2370.3000000715256,
+              "ui.input_ready": 524.1000000238419,
+              "webview.first_paint": 450.10000002384186
+            }
+          },
+          {
+            "build": "2.17.0",
+            "channel": "desktop",
+            "milestones": {
+              "shell.main": 0,
+              "shell.window": 511448,
+              "sidecar.ready": 843926,
+              "sidecar.spawned": 526282,
+              "ui.content_live": 2605464,
+              "ui.input_ready": 1008998,
+              "webview.first_paint": 1008397
+            },
+            "nodeSource": "runtime-config",
+            "reasons": {},
+            "wallClockStart": 1797748176189,
+            "webviewMs": {
+              "ui.content_live": 2116.899999976158,
+              "ui.input_ready": 516.3999999761581,
+              "webview.first_paint": 448.60000002384186
+            }
+          }
+        ],
+        "timeouts": 0,
+        "stats": {
+          "shell.main": {
+            "n": 10,
+            "median": 0,
+            "p90": 0
+          },
+          "shell.window": {
+            "n": 10,
+            "median": 525244,
+            "p90": 790145
+          },
+          "sidecar.spawned": {
+            "n": 10,
+            "median": 540713,
+            "p90": 818806
+          },
+          "sidecar.ready": {
+            "n": 10,
+            "median": 872376,
+            "p90": 1338129
+          },
+          "webview.first_paint": {
+            "n": 10,
+            "median": 1060921,
+            "p90": 1512786
+          },
+          "ui.input_ready": {
+            "n": 10,
+            "median": 1061354,
+            "p90": 1513066
+          },
+          "ui.content_live": {
+            "n": 10,
+            "median": 2872291.5,
+            "p90": 3498286
+          }
+        }
+      },
+      "table": {
+        "shell.main": {
+          "n": 10,
+          "median": 0,
+          "p90": 0,
+          "medianDelta": null,
+          "p90Delta": null
+        },
+        "shell.window": {
+          "n": 10,
+          "median": 525244,
+          "p90": 790145,
+          "medianDelta": null,
+          "p90Delta": null
+        },
+        "sidecar.spawned": {
+          "n": 10,
+          "median": 540713,
+          "p90": 818806,
+          "medianDelta": null,
+          "p90Delta": null
+        },
+        "sidecar.ready": {
+          "n": 10,
+          "median": 872376,
+          "p90": 1338129,
+          "medianDelta": null,
+          "p90Delta": null
+        },
+        "webview.first_paint": {
+          "n": 10,
+          "median": 1060921,
+          "p90": 1512786,
+          "medianDelta": null,
+          "p90Delta": null
+        },
+        "ui.input_ready": {
+          "n": 10,
+          "median": 1061354,
+          "p90": 1513066,
+          "medianDelta": null,
+          "p90Delta": null
+        },
+        "ui.content_live": {
+          "n": 10,
+          "median": 2872291.5,
+          "p90": 3498286,
+          "medianDelta": null,
+          "p90Delta": null
+        }
+      }
+    },
+    {
+      "profile": "stress",
+      "kind": "new-install-path",
+      "head": {
+        "rows": [
+          {
+            "build": "2.17.0",
+            "channel": "desktop",
+            "milestones": {
+              "shell.main": 0,
+              "shell.window": 569780,
+              "sidecar.ready": 1409987,
+              "sidecar.spawned": 590593,
+              "ui.content_live": 3276269,
+              "ui.input_ready": 1255878,
+              "webview.first_paint": 1255056
+            },
+            "nodeSource": "runtime-config",
+            "reasons": {},
+            "wallClockStart": 1797748191006,
+            "webviewMs": {
+              "ui.content_live": 2732.7999999523163,
+              "ui.input_ready": 708.7999999523163,
+              "webview.first_paint": 647.3999999761581
+            }
+          },
+          {
+            "build": "2.17.0",
+            "channel": "desktop",
+            "milestones": {
+              "shell.main": 0,
+              "shell.window": 627632,
+              "sidecar.ready": 1646603,
+              "sidecar.spawned": 643717,
+              "ui.content_live": 3631930,
+              "ui.input_ready": 1366076,
+              "webview.first_paint": 1365601
+            },
+            "nodeSource": "runtime-config",
+            "reasons": {},
+            "wallClockStart": 1797748198806,
+            "webviewMs": {
+              "ui.content_live": 3025.2000000476837,
+              "ui.input_ready": 754.3999999761581,
+              "webview.first_paint": 669.5
+            }
+          },
+          {
+            "build": "2.17.0",
+            "channel": "desktop",
+            "milestones": {
+              "shell.main": 0,
+              "shell.window": 859639,
+              "sidecar.ready": 2246985,
+              "sidecar.spawned": 893360,
+              "ui.content_live": 4278760,
+              "ui.input_ready": 1674099,
+              "webview.first_paint": 1669799
+            },
+            "nodeSource": "runtime-config",
+            "reasons": {},
+            "wallClockStart": 1797748206706,
+            "webviewMs": {
+              "ui.content_live": 3452.899999976158,
+              "ui.input_ready": 822.2999999523163,
+              "webview.first_paint": 739.2999999523163
+            }
+          },
+          {
+            "build": "2.17.0",
+            "channel": "desktop",
+            "milestones": {
+              "shell.main": 0,
+              "shell.window": 601464,
+              "sidecar.ready": 1442251,
+              "sidecar.spawned": 618709,
+              "ui.content_live": 3140242,
+              "ui.input_ready": 1287946,
+              "webview.first_paint": 1287264
+            },
+            "nodeSource": "runtime-config",
+            "reasons": {},
+            "wallClockStart": 1797748215272,
+            "webviewMs": {
+              "ui.content_live": 2560.2000000476837,
+              "ui.input_ready": 703.1000000238419,
+              "webview.first_paint": 644.4000000953674
+            }
+          },
+          {
+            "build": "2.17.0",
+            "channel": "desktop",
+            "milestones": {
+              "shell.main": 0,
+              "shell.window": 529166,
+              "sidecar.ready": 1457611,
+              "sidecar.spawned": 546292,
+              "ui.content_live": 3268337,
+              "ui.input_ready": 1240732,
+              "webview.first_paint": 1240585
+            },
+            "nodeSource": "runtime-config",
+            "reasons": {},
+            "wallClockStart": 1797748222690,
+            "webviewMs": {
+              "ui.content_live": 2763.2999999523163,
+              "ui.input_ready": 732.3999999761581,
+              "webview.first_paint": 661.8999999761581
+            }
+          },
+          {
+            "build": "2.17.0",
+            "channel": "desktop",
+            "milestones": {
+              "shell.main": 0,
+              "shell.window": 1612461,
+              "sidecar.ready": 2792290,
+              "sidecar.spawned": 1651876,
+              "ui.content_live": 5227275,
+              "ui.input_ready": 2379648,
+              "webview.first_paint": 2379542
+            },
+            "nodeSource": "runtime-config",
+            "reasons": {},
+            "wallClockStart": 1797748230116,
+            "webviewMs": {
+              "ui.content_live": 3662.400000095367,
+              "ui.input_ready": 811.6000000238419,
+              "webview.first_paint": 734.3000000715256
+            }
+          },
+          {
+            "build": "2.17.0",
+            "channel": "desktop",
+            "milestones": {
+              "shell.main": 0,
+              "shell.window": 554785,
+              "sidecar.ready": 1300980,
+              "sidecar.spawned": 570416,
+              "ui.content_live": 3156951,
+              "ui.input_ready": 1233840,
+              "webview.first_paint": 1233682
+            },
+            "nodeSource": "runtime-config",
+            "reasons": {},
+            "wallClockStart": 1797748239288,
+            "webviewMs": {
+              "ui.content_live": 2622.5,
+              "ui.input_ready": 696.3999999761581,
+              "webview.first_paint": 641.5999999046326
+            }
+          },
+          {
+            "build": "2.17.0",
+            "channel": "desktop",
+            "milestones": {
+              "shell.main": 0,
+              "shell.window": 612539,
+              "sidecar.ready": 1481141,
+              "sidecar.spawned": 630272,
+              "ui.content_live": 3142250,
+              "ui.input_ready": 1318975,
+              "webview.first_paint": 1318845
+            },
+            "nodeSource": "runtime-config",
+            "reasons": {},
+            "wallClockStart": 1797748246420,
+            "webviewMs": {
+              "ui.content_live": 2559.8000000715256,
+              "ui.input_ready": 732.5,
+              "webview.first_paint": 668.6000000238419
+            }
+          },
+          {
+            "build": "2.17.0",
+            "channel": "desktop",
+            "milestones": {
+              "shell.main": 0,
+              "shell.window": 521803,
+              "sidecar.ready": 2363977,
+              "sidecar.spawned": 537120,
+              "ui.content_live": 5537638,
+              "ui.input_ready": 1447015,
+              "webview.first_paint": 1446465
+            },
+            "nodeSource": "runtime-config",
+            "reasons": {},
+            "wallClockStart": 1797748253778,
+            "webviewMs": {
+              "ui.content_live": 5040.800000071526,
+              "ui.input_ready": 891.8999999761581,
+              "webview.first_paint": 800.3999999761581
+            }
+          },
+          {
+            "build": "2.17.0",
+            "channel": "desktop",
+            "milestones": {
+              "shell.main": 0,
+              "shell.window": 531121,
+              "sidecar.ready": 1371164,
+              "sidecar.spawned": 548086,
+              "ui.content_live": 3167904,
+              "ui.input_ready": 1224672,
+              "webview.first_paint": 1224431
+            },
+            "nodeSource": "runtime-config",
+            "reasons": {},
+            "wallClockStart": 1797748263365,
+            "webviewMs": {
+              "ui.content_live": 2659.600000023842,
+              "ui.input_ready": 713.5,
+              "webview.first_paint": 653.7999999523163
+            }
+          }
+        ],
+        "timeouts": 0,
+        "stats": {
+          "shell.main": {
+            "n": 10,
+            "median": 0,
+            "p90": 0
+          },
+          "shell.window": {
+            "n": 10,
+            "median": 585622,
+            "p90": 859639
+          },
+          "sidecar.spawned": {
+            "n": 10,
+            "median": 604651,
+            "p90": 893360
+          },
+          "sidecar.ready": {
+            "n": 10,
+            "median": 1469376,
+            "p90": 2363977
+          },
+          "webview.first_paint": {
+            "n": 10,
+            "median": 1303054.5,
+            "p90": 1669799
+          },
+          "ui.input_ready": {
+            "n": 10,
+            "median": 1303460.5,
+            "p90": 1674099
+          },
+          "ui.content_live": {
+            "n": 10,
+            "median": 3272303,
+            "p90": 5227275
+          }
+        }
+      },
+      "table": {
+        "shell.main": {
+          "n": 10,
+          "median": 0,
+          "p90": 0,
+          "medianDelta": null,
+          "p90Delta": null
+        },
+        "shell.window": {
+          "n": 10,
+          "median": 585622,
+          "p90": 859639,
+          "medianDelta": null,
+          "p90Delta": null
+        },
+        "sidecar.spawned": {
+          "n": 10,
+          "median": 604651,
+          "p90": 893360,
+          "medianDelta": null,
+          "p90Delta": null
+        },
+        "sidecar.ready": {
+          "n": 10,
+          "median": 1469376,
+          "p90": 2363977,
+          "medianDelta": null,
+          "p90Delta": null
+        },
+        "webview.first_paint": {
+          "n": 10,
+          "median": 1303054.5,
+          "p90": 1669799,
+          "medianDelta": null,
+          "p90Delta": null
+        },
+        "ui.input_ready": {
+          "n": 10,
+          "median": 1303460.5,
+          "p90": 1674099,
+          "medianDelta": null,
+          "p90Delta": null
+        },
+        "ui.content_live": {
+          "n": 10,
+          "median": 3272303,
+          "p90": 5227275,
+          "medianDelta": null,
+          "p90Delta": null
+        }
+      }
+    }
+  ]
+}

@@ -34,6 +34,67 @@ function optionsFile(body: string): string {
   return path;
 }
 
+describe("verified time budgets", () => {
+  it("rejects duplicate task IDs even when the row count matches", () => {
+    const metrics = createMetricsCollector({ readPs: async () => null });
+    for (const id of ["first", "first"]) {
+      metrics.beginTask(id);
+      metrics.endTask({ passed: true, durationMs: 1, failures: [] });
+    }
+    expect(metrics.report({ total: 2 }).budget.complete).toBe(false);
+  });
+
+  it("does not give a malformed pass flag budget credit", () => {
+    const metrics = createMetricsCollector({ readPs: async () => null });
+    metrics.beginTask("first");
+    metrics.endTask({ passed: "false", durationMs: 1, failures: [] });
+    expect(metrics.report({ total: 1 }).budget).toMatchObject({
+      passed: 0, failed: 1, verifiedWithinSeconds: { 30: 0, 60: 0, 120: 0 },
+    });
+  });
+
+  it("uses the fixed roster, inclusive limits and only measured passes", () => {
+    const metrics = createMetricsCollector({ readPs: async () => null });
+    const durations = [30000, 30000.01, 60000, 120000, 120001, NaN, -1, undefined, 1, 10];
+    durations.forEach((durationMs, i) => {
+      metrics.beginTask(String(i));
+      metrics.endTask({ passed: i < 8, timedOut: i === 9, durationMs, failures: [] });
+    });
+    expect(metrics.report({ total: 11 }).budget).toEqual({
+      expected: 11, observed: 10, complete: false, passed: 8, failed: 1, timedOut: 1,
+      unmeasured: 3, verifiedWithinSeconds: { 30: 1, 60: 3, 120: 4 },
+    });
+  });
+
+  it("isolates delayed samples, events and stream completion by attempt", async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    let reads = 0;
+    const metrics = createMetricsCollector({
+      readPs: async () => {
+        if (reads++ > 0) return null;
+        await gate;
+        return { size: 9, sizeVram: 8 };
+      },
+    });
+    const llm = metrics.wrapLlm({ async *streamChat() { await gate; yield "late"; } });
+    metrics.beginTask("A");
+    const late = metrics.runAttempt(async () => {
+      for await (const _chunk of llm.streamChat({}, undefined)) {
+        metrics.onEvent({ kind: "toolParseFailure", count: 3 });
+      }
+    });
+    metrics.endTask({ passed: false, timedOut: true });
+    metrics.beginTask("B");
+    release();
+    await late;
+    metrics.endTask({ passed: true, durationMs: 5 });
+    expect(metrics.report({ total: 2 }).tasks[1]).toMatchObject({
+      turns: [], codecParseFailures: 0, memory: { status: "not_measured" },
+    });
+  });
+});
+
 describe("--options", () => {
   it("accepts the documented sampler keys, including Ollama's repeat_penalty", () => {
     const path = optionsFile(JSON.stringify({ temperature: 0.1, top_k: 50, repeat_penalty: 1.05 }));

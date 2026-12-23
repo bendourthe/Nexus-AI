@@ -113,7 +113,10 @@ describe("runGoldenTask - live mode", () => {
         };
       },
     };
-    const result = await runGoldenTask(spec, baseOptions({ mode: "live", driver }));
+    const ticks = [100, 30100.25];
+    const result = await runGoldenTask(spec, baseOptions({ mode: "live", driver, now: () => ticks.shift()! }));
+    expect(result.durationMs).toBe(30000.25);
+    expect(result.timedOut).toBe(false);
     expect(result.passed).toBe(true);
     expect(result.traceId).toBe("trace-xyz");
     expect(result.metrics.toolStepCount).toBe(3);
@@ -156,6 +159,7 @@ describe("runGoldenTask - live mode", () => {
       const result = await promise;
       expect(result.passed).toBe(false);
       expect(result.failures.some((f) => f.includes("timed out"))).toBe(true);
+      expect(result.timedOut).toBe(true);
       expect(aborted).toBe(true);
     } finally {
       vi.useRealTimers();

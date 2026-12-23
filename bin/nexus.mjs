@@ -1019,7 +1019,7 @@ export async function runGoldenRun(flags, stdout = process.stdout, stderr = proc
 
   const options = { mode, snapshotRoot, initGit: false };
   const model = typeof flags.model === "string" ? flags.model : "gemma4:e4b";
-  const metrics = metricsPath && mode === "live" ? createMetricsCollector({ model }) : null;
+  let metrics = null;
   if (mode === "live") {
     const [driverMod, llmMod] = await Promise.all([
       loadCompiled(["modules", "coding", "runtime", "HeadlessAgentDriver.js"], "HeadlessAgentDriver"),
@@ -1029,6 +1029,7 @@ export async function runGoldenRun(flags, stdout = process.stdout, stderr = proc
       loadCompiled(["modules", "coding", "llm", "headlessOllamaClient.js"], "headlessOllamaClient"),
     ]);
     const llm = llmMod.createHeadlessOllamaClient();
+    if (metricsPath) metrics = createMetricsCollector({ model, baseUrl: llmMod.resolveHeadlessOllamaUrl() });
     options.driver = new driverMod.HeadlessAgentDriver({
       llm: metrics ? metrics.wrapLlm(llm) : llm,
       model,
@@ -1048,7 +1049,8 @@ export async function runGoldenRun(flags, stdout = process.stdout, stderr = proc
     metrics?.beginTask(spec.id);
     let result;
     try {
-      result = await runnerMod.runGoldenTask(spec, options);
+      const run = () => runnerMod.runGoldenTask(spec, options);
+      result = await (metrics ? metrics.runAttempt(run) : run());
     } finally {
       metrics?.endTask(result ?? { passed: false, failures: ["Golden task aborted before a result"] });
     }

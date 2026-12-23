@@ -141,6 +141,23 @@ describe("WebSearchTool", () => {
 // ---------------------------------------------------------------------------
 
 describe("FetchPageTool", () => {
+  it("preserves a visible injection for the inbound classifier to annotate", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { InboundClassifier } = await import("../../../../modules/coding/security/InboundClassifier.js");
+    mockOkResponse(readFileSync("tests/fixtures/web-extract/visible.html", "utf8"));
+    const result = await new FetchPageTool().execute(params({ url: "https://example.com" }));
+    const screen = await new InboundClassifier().screen(result.output, { tool: "fetch_page" });
+    expect(screen.flagged).toBe(true);
+    expect(screen.annotated).not.toBe(result.output);
+  });
+
+  it("reads the article after large inline scripts", async () => {
+    mockOkResponse("<script>" + "noise".repeat(900) + "</script><article>Real article</article>");
+    const result = await new FetchPageTool().execute(params({ url: "https://example.com" }));
+    expect(JSON.parse(result.output).text).toContain("Real article");
+    expect(result.output).not.toContain("noise");
+  });
+
   it("strips HTML tags and returns plain text", async () => {
     mockOkResponse("<html><body><h1>Hello</h1><p>World</p></body></html>");
 

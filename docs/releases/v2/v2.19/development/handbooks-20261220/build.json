@@ -1,0 +1,31 @@
+{
+  "command": "node scripts/generate-handbooks.mjs --output-root <independent directory>",
+  "repeat_builds": 2,
+  "check": "node scripts/generate-handbooks.mjs --check",
+  "results": {
+    "atlas": {
+      "repeat_build_sha256": "94d8d809122fa27f230fc4dfa0afbf245d1f7bec2c15e1c85e6548132b40c062",
+      "verified_lf_sha256": "94d8d809122fa27f230fc4dfa0afbf245d1f7bec2c15e1c85e6548132b40c062"
+    },
+    "generation-recovery": {
+      "repeat_build_sha256": "ff2ce6ff3051fe0af9dd9fa85b75989d5c07b6534a6a4a9dc731f532df14b0fb",
+      "verified_lf_sha256": "ff2ce6ff3051fe0af9dd9fa85b75989d5c07b6534a6a4a9dc731f532df14b0fb"
+    },
+    "installer-runtime": {
+      "repeat_build_sha256": "66afc7cf7f26b1f20946dc8bbc99ffde9937751b29591cb51216b0e181593463",
+      "verified_lf_sha256": "66afc7cf7f26b1f20946dc8bbc99ffde9937751b29591cb51216b0e181593463"
+    },
+    "media-runtime": {
+      "repeat_build_sha256": "0b42d21812fd49ccebe1fc430f060677b2674c5b6a57c0efbfacf5f3b78eecf4",
+      "verified_lf_sha256": "0b42d21812fd49ccebe1fc430f060677b2674c5b6a57c0efbfacf5f3b78eecf4"
+    },
+    "transcript-and-workspaces": {
+      "repeat_build_sha256": "c04ef712c8a06c8156863ca732c9b9ad77411d42ff7f6b5c008cbb26d6f8efd2",
+      "verified_lf_sha256": "c04ef712c8a06c8156863ca732c9b9ad77411d42ff7f6b5c008cbb26d6f8efd2"
+    },
+    "document-outline": {
+      "repeat_build_sha256": "ea20a3e0aeb136c17999224f9eb27c85379499f7848b701b294421e3a06b072e",
+      "verified_lf_sha256": "ea20a3e0aeb136c17999224f9eb27c85379499f7848b701b294421e3a06b072e"
+    }
+  }
+}

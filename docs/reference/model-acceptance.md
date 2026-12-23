@@ -81,7 +81,7 @@ That distinction carries most of the weight in this document. The bar for taking
 
 **v2.14.0 job move.** `lfm2.5:24b-a2b` took the 16 GB MoE worker job from `nemotron-lightning:30b-a3b-offload` on a local paired A/B over the 28 golden tasks (completion 19/19/21 vs 22/20/20, overlapping, counted as equal by owner decision; p95 turn time 10.3 s vs 18.8 s; no RAM spill vs about 12 GB spilled): [lfm-ab-results.json](../archives/v2/v2.14/development/lfm-ab-results.json). The Nemotron sibling keeps a distinct job, the 1M-token context window on 16 GB, which the LFM entry (131K) does not offer.
 
-**v2.17.0 conditioning change.** The three SANA conditioning jobs were dropped with their holders: `Efficient-Large-Model/SANA-ControlNet-Canny`, `-Depth` and `-Pose` do not exist on Hugging Face (an unauthenticated metadata request returns 401, while a gated repository returns its metadata), so they could never be pinned or downloaded. By owner decision in T075, `sdxl-controlnet-canny` (`diffusers/controlnet-canny-sdxl-1.0`, OpenRAIL++, fp16 only) claims the uncovered SDXL canny-edge conditioning job; it pairs with the OpenCV Canny preprocessor and needs no estimator weights. Depth and pose conditioning hold no job: their preprocessors refuse with a typed reason, and no estimator is admitted. Evidence: [v2.17.0-conditioning-evidence.json](../releases/v2/v2.17/development/v2.17.0-conditioning-evidence.json).
+**v2.17.0 conditioning change.** The three SANA conditioning jobs were dropped with their holders: `Efficient-Large-Model/SANA-ControlNet-Canny`, `-Depth` and `-Pose` do not exist on Hugging Face (an unauthenticated metadata request returns 401, while a gated repository returns its metadata), so they could never be pinned or downloaded. By owner decision in T075, `sdxl-controlnet-canny` (`diffusers/controlnet-canny-sdxl-1.0`, OpenRAIL++, fp16 only) claims the uncovered SDXL canny-edge conditioning job; it pairs with the OpenCV Canny preprocessor and needs no estimator weights. Depth and pose conditioning hold no job: their preprocessors refuse with a typed reason, and no estimator is admitted. Evidence: [v2.17.0-conditioning-evidence.json](../archives/v2/v2.17/development/v2.17.0-conditioning-evidence.json).
 
 ### Runtime jobs
 
@@ -145,7 +145,7 @@ An uncovered job that is real but that nobody has hardware to test lands as an o
 
 ### Models marketed as uncensored
 
-A model marketed as uncensored, abliterated or otherwise safety-reduced faces the same bar as any other proposal: it must take or claim a job, clear the license posture, fit the hardware with measured numbers, and pass the quality and tool qualification gates for that job. The label neither admits nor excludes it. Tool permission enforcement and confirmation tiers apply unchanged, because they guard the user's machine whatever the model will say. This is the owner's product decision recorded for DF-142 in v2.17.0 ([product decisions](../releases/v2/v2.17/development/v2.17.0-product-decisions.md)); it admits no model by itself.
+A model marketed as uncensored, abliterated or otherwise safety-reduced faces the same bar as any other proposal: it must take or claim a job, clear the license posture, fit the hardware with measured numbers, and pass the quality and tool qualification gates for that job. The label neither admits nor excludes it. Tool permission enforcement and confirmation tiers apply unchanged, because they guard the user's machine whatever the model will say. This is the owner's product decision recorded for DF-142 in v2.17.0 ([product decisions](../archives/v2/v2.17/development/v2.17.0-product-decisions.md)); it admits no model by itself.
 
 ## License posture
 
@@ -157,8 +157,11 @@ The project has already made license-driven catalog decisions, so this section d
 - **Custom but unrestricted in use** (the Gemma Terms of Use, as shipped on the primary chat default across four tiers): accepted, with the license named in the entry and, per OQ-5, a `licenseNote` stating what the terms actually require.
 - **Use-restricted** (the RAIL family, redeployment restrictions): accepted only with a `licenseNote` that states the restriction in plain language, because the user inherits it without having chosen the model.
 - **Commercially capped** (a revenue ceiling on free use, as in the LFM Open License v1.0): **not acceptable for a pre-ticked default when an alternative fits the same tier.** Where no alternative fits, it ships with a `licenseNote` and an open commitment to replace it; that commitment is what v2.4.10 is discharging. A proposal must not create a new instance of this.
+- **Territory-restricted** licenses grant no rights in named countries or regions and are unacceptable for a pre-ticked default.
 
 **For an opt-in entry**, any license is acceptable provided it is named accurately in `license`, linked in `licenseUrl`, and any use restriction is stated in `licenseNote`. The user is choosing it deliberately, so disclosure carries the weight that exclusion carries for defaults.
+
+A **territory-restricted** opt-in requires a `licenseNote` naming every excluded territory and explaining whether the exclusion covers generated outputs. The first such entry must add a structured `licenseExcludedTerritories` field with nonempty validation in `core/registry/catalog.ts` and a catalog test requiring the `opt-in` tag, matching disclosure and exclusion from every `recommended.json` tier. The [HunyuanVideo-1.5 review](../releases/v2/v2.21/comparisons/v2.21.0-comparison-qwen-hunyuan-sophon-rune.md) records that `tencent-hunyuan-community` excludes the European Union, the United Kingdom and South Korea and forbids use of outputs outside its Territory. Nexus has no installer region gate and this rule adds none.
 
 **Neither route accepts** a license that forbids redistribution of the weights the installer downloads, a license whose terms cannot be read from a stable URL, or an entry whose license field says "Apache-2.0" when the model card says otherwise. The last one is the failure mode worth naming: the label is what the invariant test checks, so a wrong label defeats the check rather than tripping it.
 
@@ -183,6 +186,16 @@ Declined proposals and the conditions that would reopen them are listed in [decl
 ### Empero 35B-A3B distill
 
 `empero-ai/Qwen3.8-35B-A3B-Distill` is a community distill into a Qwen3.6-35B-A3B shape (about 3B active), not the 27B dense model in the table above. It does not take the 24 GB MoE job held by `nemotron-lightning:30b-a3b`, because Nexus has no measurement of this distill. Vision needs a separate `mmproj`, and Ollama does not load that as a sidecar file. The parent card says some training prompts came from a free community endpoint. The teacher list includes Qwen3.8 Flash Next, which [the v2.3.0 admission record](../archive/v2/v2.3/development/model-admission-qwen38.md) already refused. The license chain is unreviewed.
+
+Not admitted, no catalog row.
+
+### Arete-27B and DSpine drafter
+
+`NousResearch/Arete-27B` is a supervised fine-tuning derivative of Qwen3.8-27B. Hugging Face metadata declares Apache-2.0. The announcement gives no license, and its Terminal-Bench score uses a configuration the authors describe as nonstandard. See [comparison S11](../archives/v2/v2.17/comparisons/v2.17.2-comparison-november-model-wave.md#s11-arete-27b).
+
+`tencent/Qwen3.8-27B-DSpine-b16` and the community GGUF implement a speculative-decoding drafter that requires a llama.cpp fork branch. See [comparison S13](../archives/v2/v2.17/comparisons/v2.17.2-comparison-november-model-wave.md#s13-qwen38-27b-dspine).
+
+Both inherit Qwen3.8-27B's admission status. Evidence for either derivative applies only to that artifact. An official Ollama library tag for the artifact is required to reopen the bar below.
 
 Not admitted, no catalog row.
 

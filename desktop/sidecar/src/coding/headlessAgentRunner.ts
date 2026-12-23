@@ -53,6 +53,7 @@ function routedCommandFor(
 export interface AgentRunnerInput {
   readonly runId?: string;
   readonly onEvent?: (event: CodingSessionEventT) => void;
+  readonly hookBus?: import("../../../../core/lifecycle/HookBus.js").HookBus;
   readonly priorMessages?: readonly LLMMessage[];
   readonly onHistory?: (messages: readonly LLMMessage[]) => void;
   readonly memoryContext?: string;
@@ -206,7 +207,14 @@ export function createHeadlessAgentRunner(
         onSkillSelected: (skill) => {
           selectedSkill = skill ? { id: skill.id, namespace: skill.namespace } : null;
         },
-        hookBus,
+        hookBus: input.hookBus ? {
+          on: hookBus.on.bind(hookBus),
+          onAny: hookBus.onAny.bind(hookBus),
+          emit(event) {
+            hookBus.emit(event);
+            if (event.kind === "lifecycle.loop.halted" && input.hookBus !== hookBus) input.hookBus?.emit(event);
+          },
+        } : hookBus,
         ...(options.log ? { log: options.log } : {}),
         ...(input.signal ? { signal: input.signal } : {}),
         onEvent: (event) => {
