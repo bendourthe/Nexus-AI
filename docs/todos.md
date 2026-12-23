@@ -1,5 +1,16 @@
 # Nexus - Progress Dashboard
 
+## v2.17 through v2.21 implementation queue
+
+As of 2026-12-22 the queue covers 11 plans across five minors. Both v2.17 releases are public. The installed Studio walkthrough requires separate confirmation after implementation.
+
+- [x] Published v2.17.0 and v2.17.2 with 157 of 162 tasks checked. Runtime qualification stopped the five conditional model tasks before scoring. Both signed member checks accepted these results. Track the [archive separately](https://github.com/bendourthe/Nexus-AI/pull/241).
+- [x] v2.18 has three of three decision tasks recorded in [PR 155](https://github.com/bendourthe/Nexus-AI/pull/155). This was a documentation-only merge.
+- [ ] v2.19 has local coding-session and page extraction changes awaiting validation.
+- [ ] v2.20 retains the existing query behavior because the v2.17.2 evaluation produced no score. Verify the final documentation and integration.
+- [ ] v2.21 has six plans in isolated worktrees. Reconcile shared model records, the chat router, coding session changes and CLI tests before validation.
+- [ ] Complete deferred tests, review, release decisions, archival and eligible worktree cleanup in minor order.
+
 - [ ] Run [installed Studio acceptance](runbooks/installed-studio-qa.md) after implementation and fresh downtime approval. Review the 51 baseline cases and feature inventory, correct findings and repeat until every required score reaches 90/100.
 
 ## v2.16 and v2.17 Full Release [IN PROGRESS]
