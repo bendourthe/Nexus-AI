@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
   NexusHubSyncer,
@@ -648,4 +649,41 @@ describe("release-manifest verification (supply-chain verify)", () => {
     ]);
     expect(verifyReleaseManifest(tmp)).toEqual({ present: true, checked: 1, mismatched: [] });
   });
+});
+
+describe("defaultSparseClone (local git fallback)", () => {
+  let tmp: string;
+  beforeEach(() => {
+    tmp = mkTmpDir("nexushub-sparse-clone-");
+  });
+  afterEach(() => {
+    fs.rmSync(tmp, { recursive: true, force: true });
+    resetHubSyncFlightForTests();
+  });
+
+  it("clones a local git repo with LF config when tarball fetch falls back to git", async () => {
+    const repo = path.join(tmp, "upstream");
+    const dest = path.join(tmp, "skills-root");
+    const skillDir = path.join(repo, "catalog", "skills", "demo");
+    fs.mkdirSync(skillDir, { recursive: true });
+    fs.writeFileSync(path.join(skillDir, "SKILL.md"), "---\nname: demo\ndescription: demo\n---\n# Demo\n", "utf-8");
+    const runGit = (args: string[]): void => {
+      const res = spawnSync("git", ["-C", repo, ...args], { windowsHide: true, encoding: "utf-8" });
+      if (res.status !== 0) throw new Error(`git ${args.join(" ")} failed: ${res.stderr}`);
+    };
+    runGit(["init", "-b", "main"]);
+    runGit(["config", "user.email", "test@example.com"]);
+    runGit(["config", "user.name", "Test"]);
+    runGit(["add", "."]);
+    runGit(["commit", "-m", "init"]);
+    runGit(["tag", "v1.0.0"]);
+
+    const syncer = new NexusHubSyncer({
+      skillsRoot: dest,
+      upstream: repo,
+    });
+    const result = await syncer.sync({ tag: "v1.0.0", apply: false });
+    expect(result.source).toBe("git");
+    expect(result.tag).toBe("v1.0.0");
+  }, 30_000);
 });
