@@ -1,6 +1,5 @@
 import { EventEmitter } from "node:events";
-import { mkdirSync, writeFileSync } from "node:fs";
-import * as path from "node:path";
+import { writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { sampleVideoFramesFromDataUrl } from "../../../../core/chat/sampleVideoFrames.js";
@@ -12,14 +11,12 @@ const TINY_JPEG = Buffer.from(
 
 function spawnWritesFrame(args: string[]) {
   const out = args[args.length - 1] ?? "";
-  const dir = path.dirname(out);
-  mkdirSync(dir, { recursive: true });
-  writeFileSync(path.join(dir, "frame_001.jpg"), TINY_JPEG);
-  const child = new EventEmitter() as EventEmitter & {
-    stderr: { on: (ev: string, cb: (c: Buffer) => void) => void };
-  };
-  child.stderr = { on: () => undefined };
-  queueMicrotask(() => child.emit("close", 0));
+  if (out.endsWith(".jpg")) writeFileSync(out, TINY_JPEG);
+  const child = Object.assign(new EventEmitter(), { stdout: new EventEmitter(), stderr: new EventEmitter() });
+  queueMicrotask(() => {
+    if (args.includes("-show_entries")) child.stdout.emit("data", Buffer.from("1"));
+    child.emit("close", 0);
+  });
   return child;
 }
 

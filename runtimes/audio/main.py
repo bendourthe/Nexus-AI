@@ -73,6 +73,7 @@ def _handle_version(_params: JsonRpcParams) -> JsonRpcResult:
 
 
 def _handle_transcribe(params: JsonRpcParams) -> JsonRpcResult:
+    """Forward optional wordTimestamps on the existing transcription worker."""
     return engines.transcribe(params)
 
 

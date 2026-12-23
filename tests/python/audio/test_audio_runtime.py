@@ -133,3 +133,31 @@ class TestInt16Wav:
             capsys,
         )
         assert payload["error"]["code"] == main.INTERNAL_ERROR
+
+
+def test_word_timestamps_are_opt_in(monkeypatch):
+    from types import SimpleNamespace
+
+    from runtimes.audio import engines
+
+    calls = []
+
+    def transcribe(_path, **options):
+        calls.append(options)
+        word = SimpleNamespace(start=1.25, end=1.6, word=" here")
+        segment = SimpleNamespace(start=1.2, end=1.7, text=" here", words=[word])
+        return iter([segment]), None
+
+    monkeypatch.delenv("NEXUS_AUDIO_STUB", raising=False)
+    monkeypatch.setattr(engines, "_whisper_model", lambda: SimpleNamespace(transcribe=transcribe))
+    assert main._handle_transcribe({"audioBase64": "AAAA"}) == {"transcript": "here"}
+    result = main._handle_transcribe({"audioBase64": "AAAA", "wordTimestamps": True})
+    assert calls == [{}, {"word_timestamps": True}]
+    assert result["segments"] == [
+        {
+            "startMs": 1200,
+            "endMs": 1700,
+            "text": "here",
+            "words": [{"startMs": 1250, "endMs": 1600, "word": " here"}],
+        }
+    ]

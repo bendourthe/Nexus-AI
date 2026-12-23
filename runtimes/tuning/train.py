@@ -59,21 +59,82 @@ def dataset_rows(file: Path) -> list[dict]:
         messages = row.get("messages") if isinstance(row, dict) else None
         if not isinstance(messages, list) or not messages:
             raise ValueError("dataset-messages-invalid")
-        if not any(
-            m.get("role") == "assistant" for m in messages if isinstance(m, dict)
-        ):
-            raise ValueError("dataset-assistant-answer-required")
         for message in messages:
             if (
                 not isinstance(message, dict)
-                or message.get("role") not in ("system", "user", "assistant")
+                or message.get("role") not in ("system", "user", "assistant", "tool")
                 or not isinstance(message.get("content"), str)
                 or not message["content"].strip()
             ):
                 raise ValueError("dataset-message-invalid")
+    if not any(
+        message["role"] == "assistant"
+        for row in rows
+        for message in row["messages"]
+    ):
+        raise ValueError("dataset-assistant-answer-required")
     if len({json.dumps(row, sort_keys=True) for row in rows}) != len(rows):
         raise ValueError("dataset-duplicate-records")
     return rows
+
+
+class AssistantSpanError(ValueError):
+    """The template did not preserve a provable response boundary."""
+
+
+def build_labels(tokenizer, messages, max_length):
+    """Return right-truncated IDs and labels, or None for an unusable row."""
+    turns = [i for i, message in enumerate(messages) if message["role"] == "assistant"]
+    if not turns:
+        return None
+
+    def render(prefix, generate=False):
+        return tokenizer.apply_chat_template(
+            prefix, tokenize=True, add_generation_prompt=generate
+        )
+
+    full = render(messages)
+    ids = full[:max_length]
+    labels = [-100] * len(ids)
+    for index in turns:
+        if index == 0:
+            raise AssistantSpanError("assistant-span-missing-prompt")
+        prompt = render(messages[:index], True)
+        if not prompt or full[: len(prompt)] != prompt:
+            raise AssistantSpanError("assistant-span-prefix-mismatch")
+        start = len(prompt)
+        if start >= len(ids):
+            break
+        through = full if index == len(messages) - 1 else render(messages[: index + 1])
+        if len(through) <= start or full[: len(through)] != through:
+            raise AssistantSpanError("assistant-span-end-mismatch")
+        end = min(len(through), len(ids))
+        labels[start:end] = ids[start:end]
+    if all(token == -100 for token in labels):
+        return None
+    return ids, labels
+
+
+def prepare_rows(tokenizer, rows, max_length, check_deadline):
+    prepared = []
+    skipped = failed = 0
+    for row in rows:
+        check_deadline()
+        try:
+            item = build_labels(tokenizer, row["messages"], max_length)
+        except AssistantSpanError as error:
+            failed += 1
+            print(json.dumps({"kind": "row-error", "error": str(error)}), file=sys.stderr)
+            continue
+        if item is None:
+            skipped += 1
+        else:
+            prepared.append(item)
+    counts = {"skippedRows": skipped, "failedRows": failed}
+    print(json.dumps({"kind": "row-counts", **counts}), file=sys.stderr, flush=True)
+    if len(prepared) < 2:
+        raise ValueError("training-insufficient-assistant-rows")
+    return prepared, counts
 
 
 def validate_gguf(file: Path) -> None:
@@ -218,6 +279,7 @@ def train(args: argparse.Namespace) -> dict:
         "accum": args.accum,
         "maxSteps": args.max_steps,
         "optimizer": "AdamW",
+        "lossPolicy": "assistant-only-v1",
         "learningRate": 2e-4,
     }
     resume = resume_state(Path(args.resume), identity) if args.resume else None
@@ -281,14 +343,16 @@ def train(args: argparse.Namespace) -> dict:
             )
         return digest.hexdigest()
 
+    rows, counts = prepare_rows(tokenizer, rows, args.seq_len, check_deadline)
+
     def tokens(row):
-        text = tokenizer.apply_chat_template(
-            row["messages"], tokenize=False, add_generation_prompt=False
-        )
-        batch = tokenizer(
-            text, return_tensors="pt", truncation=True, max_length=args.seq_len
-        )
-        return {key: value.to(model.device) for key, value in batch.items()}
+        ids, labels = row
+        inputs = torch.tensor([ids], dtype=torch.long, device=model.device)
+        return {
+            "input_ids": inputs,
+            "attention_mask": torch.ones_like(inputs),
+            "labels": torch.tensor([labels], dtype=torch.long, device=model.device),
+        }
 
     held_out = rows[-min(8, max(1, len(rows) // 5)) :]
     training = rows[: -len(held_out)]
@@ -299,7 +363,7 @@ def train(args: argparse.Namespace) -> dict:
         with torch.no_grad():
             for row in held_out:
                 batch = tokens(row)
-                losses.append(float(model(**batch, labels=batch["input_ids"]).loss))
+                losses.append(float(model(**batch).loss))
         loss = sum(losses) / len(losses)
         if not math.isfinite(loss):
             raise ValueError("eval-nonfinite")
@@ -327,7 +391,7 @@ def train(args: argparse.Namespace) -> dict:
         check_deadline()
         for micro in range(args.accum):
             batch = tokens(training[(step * args.accum + micro) % len(training)])
-            loss = model(**batch, labels=batch["input_ids"]).loss / args.accum
+            loss = model(**batch).loss / args.accum
             if not torch.isfinite(loss):
                 raise ValueError("training-loss-nonfinite")
             loss.backward()
@@ -394,7 +458,8 @@ def train(args: argparse.Namespace) -> dict:
             "steps": args.max_steps,
             "elapsedSeconds": time.monotonic() - started,
             "peakVramBytes": torch.cuda.max_memory_allocated(),
-            "eval": "held-out chat-template token likelihood, same records before/after training",
+            "eval": "held-out assistant token likelihood, same records before/after training",
+            **counts,
             "heldOutRecords": len(held_out),
         },
     }

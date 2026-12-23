@@ -54,6 +54,14 @@ llama-server \
 
 Confirm the server before registering it: `GET http://127.0.0.1:8080/v1/models` should list the loaded model.
 
+### KV-cache quantization
+
+Internal-compatible, not proven here. Add `--flash-attn on --cache-type-k q8_0 --cache-type-v q8_0` to your loopback server command. Quantized values require flash attention for this recipe. Expect roughly half the f16 key and value cache memory. Model weights and other allocations remain separate. Check output quality on the intended context before keeping the change.
+
+### Speculative decoding
+
+Internal-compatible, not proven here. Use `--spec-type draft-simple --spec-draft-model /path/to/draft.gguf` with a smaller draft model using the target tokenizer. The [llama-server flag list](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md) retains `--model-draft` as an alias. The target verifies proposed tokens. Extra weights, cache use and rejected proposals can erase speed gains. Neither recipe changes the patient-tier gate.
+
 ## 2. Register the adapter (manifest lives in settings)
 
 The registry consumes `{ name, protocol, endpoint, label?, capabilities? }`. `protocol` must be `openai` for llama-server. `endpoint` is the **base URL without a trailing `/v1`**: the OpenAI client appends `/v1/chat/completions`.

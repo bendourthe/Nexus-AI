@@ -112,7 +112,7 @@ export function activateExtensionOnly(
   context: vscode.ExtensionContext,
   channel: vscode.OutputChannel,
 ): void {
-  const runtime = new NexusCodingRuntime();
+  const runtime = new NexusCodingRuntime(() => getGpuDetector().freeVramBytes());
   context.subscriptions.push({ dispose: () => runtime.dispose() });
   const settings = runtime.settings;
 

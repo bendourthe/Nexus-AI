@@ -10,7 +10,7 @@ For the ADR-level architecture see [../ARCHITECTURE.md](../ARCHITECTURE.md) and 
 |--------|------:|----:|-------------|-------------|
 | `activation` | 10 | 1640 | [src/activation/extensionOnly.ts](../src/activation/extensionOnly.ts) | `activateExtensionOnly`, `activateProxy`, `ActivationSyncOutcome` |
 | `desktop` | 3 | 517 | [src/desktop/controlSurfaceClient.ts](../src/desktop/controlSurfaceClient.ts) | `ControlSurfaceDiscoveryOptions`, `ControlSurfaceEndpoint`, `ControlSurfaceIpcClient` |
-| `panels` | 35 | 11585 | [src/panels/webview/index.ts](../src/panels/webview/index.ts) | `ACTION_TAG_FN_SOURCE`, `ActionClassificationMessage`, `actionLabelFor` |
+| `panels` | 35 | 11672 | [src/panels/webview/index.ts](../src/panels/webview/index.ts) | `ACTION_TAG_FN_SOURCE`, `ActionClassificationMessage`, `actionLabelFor` |
 
 ## Module purposes
 

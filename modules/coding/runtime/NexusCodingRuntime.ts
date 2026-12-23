@@ -33,7 +33,7 @@ export class NexusCodingRuntime {
   private _llmClientKey: string | null = null;
   private _adapterRegistry: LocalAdapterRegistry;
 
-  constructor() {
+  constructor(private readonly freeVramBytes?: () => Promise<number | null>) {
     this.tracer = new Tracer();
     this.traceFile = new TraceFile();
     this._settings = getSettings();
@@ -128,6 +128,9 @@ export class NexusCodingRuntime {
       baseUrl,
       timeoutMs,
     });
+    if (this.freeVramBytes && backend === OLLAMA_ADAPTER_NAME) {
+      this._llmClient.freeVramBytes = this.freeVramBytes;
+    }
     this._llmClientKey = key;
     return this._llmClient;
   }
