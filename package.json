@@ -486,7 +486,10 @@
         },
         "nexus.memory.storageTier": {
           "type": "string",
-          "enum": ["standard", "pruned"],
+          "enum": [
+            "standard",
+            "pruned"
+          ],
           "default": "standard",
           "description": "v2.17.0 -- index tier for workspace code ingest: standard stores embeddings, pruned stores text and recomputes embeddings at search time (smaller on disk)."
         },
@@ -1102,7 +1105,6 @@
     ]
   },
   "devDependencies": {
-    "node-html-parser": "^6.1.13",
     "@commitlint/cli": "^19.5.0",
     "@commitlint/config-conventional": "^19.5.0",
     "@electron/rebuild": "^4.2.0",
@@ -1126,6 +1128,7 @@
     "husky": "^9.1.7",
     "lint-staged": "^15.5.2",
     "msw": "^2.15.0",
+    "node-html-parser": "^6.1.13",
     "postcss": "8.5.29",
     "semantic-release": "^25.0.9",
     "tailwindcss": "4.3.4",
@@ -1137,10 +1140,10 @@
     "better-sqlite3": "12.11.1",
     "diff": "^5.2.2",
     "highlight.js": "^11.12.0",
+    "htmlparser2": "12.0.0",
     "isomorphic-dompurify": "^3.9.0",
     "marked": "^12.0.0",
     "minimatch": "^11.0.8",
-    "htmlparser2": "10.1.0",
     "quickjs-emscripten-core": "0.32.0",
     "tiktoken": "^1.0.17",
     "tree-sitter-wasms": "^0.1.13",
