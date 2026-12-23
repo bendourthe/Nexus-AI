@@ -16,6 +16,12 @@
 /** @type {import('dependency-cruiser').IConfiguration} */
 module.exports = {
   forbidden: [
+    ...["core", "modules/coding/web", "modules/coding/restart"].map((path) => ({
+      name: "no-extension-from-" + path.replaceAll("/", "-"),
+      severity: "error",
+      from: { path: "^" + path + "/" },
+      to: { path: "^src/" },
+    })),
     {
       name: 'no-llm-outside-llm-folder',
       severity: 'error',
