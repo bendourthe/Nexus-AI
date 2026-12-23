@@ -2,7 +2,7 @@
 
 This log tracks significant development milestones, architectural decisions, and implementation notes for Nexus (formerly Gemma Code).
 
-- 2026-12-20 v2.17.2: [November model decisions](releases/v2/v2.17/development/v2.17.2-last-phase-evidence.md) merged in [PR 230](https://github.com/bendourthe/Nexus-AI/pull/230). The Windows Ollama changes reserved for v2.17.1 shipped in v2.17.0 through [PR 208](https://github.com/bendourthe/Nexus-AI/pull/208). The evaluation remains on Watch with no measured score.
+- 2026-12-20 v2.17.2: [November model decisions](archives/v2/v2.17/development/v2.17.2-last-phase-evidence.md) merged in [PR 230](https://github.com/bendourthe/Nexus-AI/pull/230). The Windows Ollama changes reserved for v2.17.1 shipped in v2.17.0 through [PR 208](https://github.com/bendourthe/Nexus-AI/pull/208). The evaluation remains on Watch with no measured score.
 
 - 2026-11-21 v2.16.2: bundled creative-brief skill, packaged image-edit check, and a static VC++ runtime so the installed app starts on a clean PC (found by the Windows Sandbox installer proof). [Plan](archives/v2/v2.16/plans/v2.16.2-adoption-specialist-models-desktop-creative-tools.md), [history](archives/v2/v2.16/development/history/), [gaps](archives/v2/v2.16/known-gaps.md).
 
