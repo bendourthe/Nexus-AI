@@ -24,6 +24,7 @@ import * as path from "node:path";
 import { createHash } from "node:crypto";
 
 import { redactSecrets } from "../../../core/observability/redactSecrets.js";
+import { scrubEnv } from "../../../core/observability/scrubEnv.js";
 import { describeParsedPages } from "../../../core/documents/headlessOcrParser.js";
 import { adaptToFileLineEndings, classifyEditApply, noopEditMessage } from "../tools/handlers/editNoop.js";
 import { nearMissToken } from "../tools/handlers/nearMiss.js";
@@ -173,6 +174,17 @@ export interface HeadlessToolOptions {
    */
   readonly execSandbox?: boolean;
   /**
+   * v2.21.6 Phase 1 (T005): strip secret-bearing variables from default
+   * `run_terminal` child processes, matching `nexus.coding.terminalEnvScrub`
+   * (default true). Set false only as an explicit opt-out.
+   */
+  readonly envScrub?: boolean;
+  /**
+   * v2.21.6 Phase 1 (T005): exact variable names allowed through child env
+   * scrubbing, matching `nexus.coding.terminalEnvScrubAllowlist`.
+   */
+  readonly envScrubAllowlist?: readonly string[];
+  /**
    * v2.0.0 Phase 2: isolated-profile browser tools. Off by default so the
    * canonical file-tool list stays unchanged; the sidecar coding host opts in.
    */
@@ -293,16 +305,22 @@ function fail(error: string): HeadlessToolResult {
 }
 
 /** Default terminal executor: spawn through the OS sandbox abstraction. */
-function createDefaultExec(enabled: boolean): HeadlessExec {
+function createDefaultExec(
+  enabled: boolean,
+  envScrub = true,
+  envScrubAllowlist: readonly string[] = [],
+): HeadlessExec {
   return (command, cwd, signal, timeoutMs, workspaceRoots = [cwd]) =>
     new Promise<HeadlessExecOutcome>((resolve) => {
       let stdout = "";
       let stderr = "";
       let settled = false;
+      const allowlist = Array.isArray(envScrubAllowlist) ? envScrubAllowlist : [];
+      const childEnv = envScrub === false ? process.env : scrubEnv(process.env, { allowlist });
       const { child, report } = spawnSandboxed({
         command,
         cwd,
-        env: process.env,
+        env: childEnv,
         signal,
         enabled,
         policy: deriveDefaultPolicy(cwd, {
@@ -364,7 +382,13 @@ function createDefaultExec(enabled: boolean): HeadlessExec {
 export const HEADLESS_TOOL_CAP: number | null = null;
 
 export function createHeadlessTools(options: HeadlessToolOptions = {}): HeadlessTool[] {
-  const exec = options.exec ?? createDefaultExec(isExecSandboxEnabled(options.execSandbox));
+  const exec =
+    options.exec ??
+    createDefaultExec(
+      isExecSandboxEnabled(options.execSandbox),
+      options.envScrub !== false,
+      options.envScrubAllowlist ?? [],
+    );
   const cap = options.byteCap ?? HEADLESS_OUTPUT_BYTE_CAP;
 
   const readFile: HeadlessTool = {
@@ -597,10 +621,15 @@ export function createHeadlessTools(options: HeadlessToolOptions = {}): Headless
         // extension terminal (test/diff/install output collapses), with the
         // raw output teed and named in a footer the model can follow through
         // read_file; it replaces plain byte truncation, which lost the detail.
-        let stdout = outcome.stdout;
+        let stdout = redactSecrets(outcome.stdout);
+        const safeStderr = redactSecrets(outcome.stderr);
         let footer = "";
         if (stdout && options.compressTerminalOutput !== false) {
-          const compressed = (options.commandCompressor ?? new CommandCompressor()).compress(command, stdout, outcome.code ?? 1);
+          const compressed = (options.commandCompressor ?? new CommandCompressor()).compress(
+            redactSecrets(command),
+            stdout,
+            outcome.code ?? 1,
+          );
           stdout = compressed.rendered;
           if (compressed.teePath) {
             footer = `[Output compressed; the full raw output is at ${compressed.teePath} -- read it with read_file(path="${compressed.teePath.replace(/\\/g, "/")}").]`;
@@ -608,7 +637,7 @@ export function createHeadlessTools(options: HeadlessToolOptions = {}): Headless
         }
         const body = [
           stdout ? `stdout:\n${stdout}` : "",
-          outcome.stderr ? `stderr:\n${outcome.stderr}` : "",
+          safeStderr ? `stderr:\n${safeStderr}` : "",
           `exit code: ${outcome.code ?? "null"}`,
           footer,
         ]
@@ -616,7 +645,7 @@ export function createHeadlessTools(options: HeadlessToolOptions = {}): Headless
           .join("\n");
         return { success: outcome.code === 0, output: capBytes(body, cap) };
       } catch (err) {
-        return fail(err instanceof Error ? err.message : String(err));
+        return fail(redactSecrets(err instanceof Error ? err.message : String(err)));
       }
     },
   };

@@ -75,7 +75,8 @@ export function scrubEnv(
   baseEnv: NodeJS.ProcessEnv,
   options: ScrubEnvOptions = {},
 ): NodeJS.ProcessEnv {
-  const allow = new Set(options.allowlist ?? []);
+  const rawAllow = Array.isArray(options.allowlist) ? options.allowlist : [];
+  const allow = new Set(rawAllow.filter((entry): entry is string => typeof entry === "string"));
   const out: NodeJS.ProcessEnv = {};
   for (const [name, value] of Object.entries(baseEnv)) {
     if (value === undefined) continue;
