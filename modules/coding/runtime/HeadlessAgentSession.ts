@@ -1,3 +1,5 @@
+import { contextLimit, UNKNOWN_BUDGET } from "../llm/contextCeiling.js";
+import { ContextInspectionUnavailable, type LLMContextWindowInfo } from "../llm/types.js";
 import { createHash, randomUUID } from "node:crypto";
 // ---------------------------------------------------------------------------
 // v1.7.0 headless agent runtime -- the vscode-free agentic loop.
@@ -141,6 +143,8 @@ export interface HeadlessRunOptions {
 }
 
 export interface HeadlessAgentSessionOptions {
+  readonly freeVramBytes?: () => Promise<number | null>;
+  readonly claimUnknownNotice?: () => boolean;
   /**
    * v2.17.0 T051 (DF-174): keep-alive for each inference request, from the
    * host's ModelPinRegistry (-1 keeps a pinned model resident). Resolved per
@@ -292,6 +296,7 @@ function historyChars(messages: readonly LLMMessage[]): number {
  * its own message list), so a single instance is safe to reuse.
  */
 export class HeadlessAgentSession {
+  private _unknownNotified = false;
   constructor(
     private readonly _llm: LLMClient,
     private readonly _tools: HeadlessTool[],
@@ -550,6 +555,8 @@ export class HeadlessAgentSession {
     // retried once with double the room; the larger room is kept for the run, up to 4x the default.
     let grownReplyTokens: number | undefined;
     let replyRetriedThisStep = false;
+    let memory: { model: string; free: number | null; info?: LLMContextWindowInfo } | undefined;
+    let memoryNotice: string | undefined;
     // v2.17.0 T138 (DF-293): one "carry out what you announced" continuation per run.
     let actionNudgeIssued = false;
     while (iterations < maxIterations) {
@@ -563,7 +570,19 @@ export class HeadlessAgentSession {
         if (configured !== undefined && (!Number.isSafeInteger(configured) || configured <= 0)) {
           throw new Error("Configured context window must be a positive integer; select a supported window and retry.");
         }
-        const info = await this._llm.inspectContextWindow?.(opts.model, opts.signal);
+        let info: LLMContextWindowInfo | undefined;
+        try {
+          info = await this._llm.inspectContextWindow?.(opts.model, opts.signal);
+        } catch (error) {
+          // A transport failure may fall back to a configured or separately verified loaded window.
+          // Invalid runtime metadata still fails closed.
+          if (!(error instanceof ContextInspectionUnavailable) || opts.signal?.aborted) throw error;
+        }
+        if (this._options.freeVramBytes && memory?.model !== opts.model) {
+          let free: number | null = null;
+          try { free = await this._options.freeVramBytes(); } catch { /* advisory only */ }
+          memory = { model: opts.model, free, ...(info ? { info } : {}) };
+        }
         if (info && (info.model !== opts.model || !Number.isSafeInteger(info.maximumContextTokens) || info.maximumContextTokens <= 0 ||
           (info.loadedContextTokens !== null && (!Number.isSafeInteger(info.loadedContextTokens) || info.loadedContextTokens <= 0 || info.loadedContextTokens > info.maximumContextTokens)) ||
           (info.configuredContextTokens !== null && (!Number.isSafeInteger(info.configuredContextTokens) || info.configuredContextTokens <= 0 || info.configuredContextTokens > info.maximumContextTokens)))) {
@@ -627,6 +646,29 @@ export class HeadlessAgentSession {
             allocation = allocate(messages, ledger.usedTokens(chars));
           }
         }
+        // The growth loop finds the first rung that holds the mandatory request.
+        // Limit the actual wire window only after accounting for all mandatory tokens.
+        if (memory && allocation.budget.fits) {
+          const minimum = allocation.budget.totalReservedTokens;
+          const limit = contextLimit(memory.info, memory.free, contextTokens, minimum, false);
+          if (limit.tokens < contextTokens) {
+            const original = contextTokens;
+            contextTokens = requestOptions.num_ctx = limit.tokens;
+            const smaller = allocate(messages, ledger.usedTokens(chars));
+            if (smaller.budget.fits) allocation = smaller;
+            else {
+              contextTokens = requestOptions.num_ctx = original;
+              memoryNotice ??= "The complete request needs the original context window.";
+            }
+          }
+          if (!memoryNotice && limit.notice) {
+            if (limit.notice !== UNKNOWN_BUDGET) memoryNotice = limit.notice;
+            else if (!this._unknownNotified && (this._options.claimUnknownNotice?.() ?? true)) {
+              this._unknownNotified = true;
+              memoryNotice = limit.notice;
+            }
+          }
+        }
         const possiblyTruncated = ledger.possiblyTruncated(contextTokens);
         if (allocation.budget.estimatedInputTokens >= contextTokens * COMPACT_AT || !allocation.budget.fits || possiblyTruncated) {
           // Density compares the backend count with the same serialized estimate it then scales.
@@ -661,7 +703,7 @@ export class HeadlessAgentSession {
           tools: Math.ceil(allocation.budget.serializedNativeToolsBytes / 4) + estimateTokens(toolDeclarations),
         };
         const namedTotal = named.policy + named.skill + named.memory + named.history + named.tools;
-        lastRequestBudget = { ...allocation.budget, requestSha256: hashInput(allocation.serializedWireBody), inputIdentities: {
+        lastRequestBudget = { ...allocation.budget, ...(memoryNotice ? { memoryNotice } : {}), requestSha256: hashInput(allocation.serializedWireBody), inputIdentities: {
           policySha256: hashInput(opts.systemInstructions ?? ""), skillSha256: hashInput(opts.skillBody ?? ""),
           memorySha256: hashInput(opts.memoryContext ?? ""), historySha256: hashInput(JSON.stringify(opts.priorMessages ?? [])),
           toolContractsSha256: hashInput(initialToolIdentity),

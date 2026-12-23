@@ -61,3 +61,17 @@ describe("composeTurnText", () => {
     );
   });
 });
+
+it("accepts one video independently of still images and rejects invalid clips", () => {
+  const options = { workspaceRoots: [], visionCapable: true };
+  const clip = { kind: "video", name: "test", mimeType: "video/mp4", base64:"AAAA" };
+  const image = { ...clip, kind: "image", mimeType:"image/png" };
+  const result = resolveComposerAttachments([image,image,image,image,clip,clip], options);
+  expect(result.video).toBe("data:video/mp4;base64,AAAA");
+  expect(result.images).toHaveLength(4);
+  expect(result.notices.join(" ")).toMatch(/one video/);
+  for (const invalid of [{mimeType:"video/unknown"},{base64:"bad!"},{base64:"A".repeat(35000000)}]) {
+    expect(resolveComposerAttachments([{...clip,...invalid}],options).video).toBeUndefined();
+  }
+  expect(resolveComposerAttachments([clip],{...options,visionCapable:false}).video).toBeUndefined();
+});

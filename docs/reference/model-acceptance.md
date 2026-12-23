@@ -119,6 +119,8 @@ These are entries the map cannot cleanly assign, recorded rather than papered ov
 
 A proposal that targets an occupied job must name the job, name the holder, and bring **measured numbers from this project's own hardware** on the axes that job is judged by. Vendor-reported figures and leaderboard positions do not count; the catalog already records `vendorReported` and `toolCallingBenchmark` separately for exactly this reason.
 
+**Long-horizon agentic evidence.** Models or quantizations below 4 bits per weight and all agent-tuned quantizations must compete with the job holder on the same host in multi-turn, tool-using, long-context tasks using `nexus golden run` and its verifier metrics once v2.21.1 lands. Perplexity, single-turn math, short-context results and vendor agentic scores cannot qualify. The [efficiency comparison](../releases/v2/v2.21/comparisons/v2.21.5-comparison-efficiency-clipy-infinitary.md) reports a 3-bit Qwen3.8-27B within one point of BF16 on AIME (96.9% versus 97.7%) but weaker on DeepSWE, with about 150 tool calls per task and a 92K median context.
+
 What has to be measured depends on the job:
 
 - **A chat or agentic default**: peak resident memory against the tier's VRAM budget, tokens per second on a representative prompt, and for an agentic job a local transcript proving it actually calls tools in the format the binding claims. `toolCallingVerified: true` without a `toolCallingBenchmark` is a validation failure, not a claim.
@@ -171,6 +173,8 @@ The same test applies in the other direction. An entry that no longer holds its 
 Declined proposals and the conditions that would reopen them are listed in [declined-models.md](declined-models.md).
 
 ## Qwen3.8 family
+
+The [decision index](declined-models.md) covers three Qwen3.8 derivatives, NariQ, Ternary Bonsai 2.5 27B and Edge0-145B.
 
 "3.8" is a release line, not a parameter count. That mislabel has been observed twice. Evidence for one row never transfers to another.
 

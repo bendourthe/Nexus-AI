@@ -121,6 +121,7 @@ export function ollamaVersionAtLeast(
 // PrismML source whose retention claims lack an independent benchmark).
 const BLOCKED_VENDORS: readonly string[] = ["bonsai", "prismml", "prism-ml"];
 
+/** Apply the long-horizon evidence rule in docs/reference/model-acceptance.md#taking-a-job when reviewing benchmark claims. */
 function hasIndependentBenchmark(spec: ModelSpec): boolean {
   return typeof spec.benchmark === "string" && spec.benchmark.trim().length > 0;
 }

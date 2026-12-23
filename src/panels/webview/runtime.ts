@@ -986,7 +986,7 @@ export const RUNTIME_SCRIPT = String.raw`
       const composerEl = /** @type {HTMLElement} */ (document.getElementById('footer'));
       const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
       const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
-      /** @type {Array<{kind:'image', name:string, mimeType:string, base64:string} | {kind:'file', uri:string, label:string}>} */
+      /** @type {Array<{kind:'image'|'video', name:string, mimeType:string, base64:string} | {kind:'file', uri:string, label:string}>} */
       let pendingAttachments = [];
 
       function composerNotice(text) {
@@ -1005,7 +1005,7 @@ export const RUNTIME_SCRIPT = String.raw`
         pendingAttachments.forEach(function (att, index) {
           const chip = document.createElement('span');
           chip.className = 'attachment-chip ' + att.kind;
-          const labelText = att.kind === 'image' ? att.name : att.label;
+          const labelText = att.kind !== 'file' ? att.name : att.label;
           if (att.kind === 'image') {
             const img = document.createElement('img');
             img.src = 'data:' + att.mimeType + ';base64,' + att.base64;
@@ -1028,6 +1028,27 @@ export const RUNTIME_SCRIPT = String.raw`
           chip.appendChild(remove);
           attachmentsEl.appendChild(chip);
         });
+      }
+
+      let videoLoading = false;
+      function addVideoFile(file) {
+        if (!file || ['video/mp4','video/webm','video/quicktime'].indexOf(file.type) < 0 || file.size > 25 * 1024 * 1024) {
+          composerNotice('Attach an MP4, WebM or QuickTime clip up to 25 MB.');
+          return;
+        }
+        if (videoLoading || pendingAttachments.some(att => att.kind === 'video')) {
+          composerNotice('Only one video can be attached per turn.');
+          return;
+        }
+        videoLoading = true;
+        const reader = new FileReader();
+        reader.onloadend = () => { videoLoading = false; };
+        reader.onerror = () => composerNotice('The video could not be read.');
+        reader.onload = () => {
+          pendingAttachments.push({ kind: 'video', name: file.name || 'Video', mimeType: file.type, base64: String(reader.result).split(',')[1] });
+          renderAttachments();
+        };
+        reader.readAsDataURL(file);
       }
 
       function addImageFile(file) {
@@ -1058,7 +1079,10 @@ export const RUNTIME_SCRIPT = String.raw`
         const items = (e.clipboardData && e.clipboardData.items) ? Array.prototype.slice.call(e.clipboardData.items) : [];
         let handled = false;
         items.forEach(function (item) {
-          if (item.kind === 'file' && item.type.indexOf('image/') === 0) {
+          if (item.kind === 'file' && item.type.indexOf('video/') === 0) {
+            addVideoFile(item.getAsFile());
+            handled = true;
+          } else if (item.kind === 'file' && item.type.indexOf('image/') === 0) {
             addImageFile(item.getAsFile());
             handled = true;
           }
@@ -1089,15 +1113,17 @@ export const RUNTIME_SCRIPT = String.raw`
           const files = dt.files ? Array.prototype.slice.call(dt.files) : [];
           let unreadable = 0;
           files.forEach(function (file) {
-            if (file.type && file.type.indexOf('image/') === 0) addImageFile(file);
+            if (file.type && file.type.indexOf('video/') === 0) addVideoFile(file);
+            else if (file.type && file.type.indexOf('image/') === 0) addImageFile(file);
             else if (uris.length === 0) unreadable += 1;
           });
-          if (unreadable > 0) composerNotice('Hold Shift and drag files from the VS Code Explorer to attach them; files dropped from outside VS Code can only be images.');
+          if (unreadable > 0) composerNotice('Hold Shift and drag files from the VS Code Explorer to attach them; external drops support images and videos.');
           renderAttachments();
         });
       }
 
       function sendMessage() {
+        if (videoLoading) { composerNotice('Wait for the video to finish loading.'); return; }
         const text = inputEl.value.trim();
         if ((!text && pendingAttachments.length === 0) || streaming) return;
 
@@ -1107,7 +1133,7 @@ export const RUNTIME_SCRIPT = String.raw`
         if (pendingAttachments.length > 0) {
           const list = document.createElement('div');
           list.className = 'msg-attachments';
-          list.textContent = pendingAttachments.map(function (att) { return att.kind === 'image' ? att.name : att.label; }).join(', ');
+          list.textContent = pendingAttachments.map(function (att) { return att.kind !== 'file' ? att.name : att.label; }).join(', ');
           div.appendChild(list);
         }
         messagesEl.appendChild(div);
@@ -1118,8 +1144,8 @@ export const RUNTIME_SCRIPT = String.raw`
         inputEl.focus();
 
         const attachments = pendingAttachments.map(function (att) {
-          return att.kind === 'image'
-            ? { kind: 'image', name: att.name, mimeType: att.mimeType, base64: att.base64 }
+          return att.kind !== 'file'
+            ? { kind: att.kind, name: att.name, mimeType: att.mimeType, base64: att.base64 }
             : { kind: 'file', uri: att.uri };
         });
         pendingAttachments = [];

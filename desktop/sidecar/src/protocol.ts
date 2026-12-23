@@ -356,6 +356,7 @@ export type CodingSessionSendMessageRequestT = z.infer<
 
 const RequestInputHash = z.string().regex(/^[a-f0-9]{64}$/);
 export const CodingRequestBudget = z.object({
+  memoryNotice: z.string().max(512).optional(),
   version: z.literal(1),
   contextWindowTokens: z.number().int().positive(),
   contextSource: z.enum(["configured", "loaded", "model-configured", "cold-request"]),
@@ -2559,6 +2560,11 @@ export type MediaSampleVideoFramesRequestT = z.infer<
 export const MediaSampleVideoFramesResponse = z
   .object({
     frames: z.array(z.string()),
+    timedFrames: z.array(z.object({ tMs: z.number().nonnegative(), reason: z.enum(["cue","scene","spread"]) })).optional(),
+    transcript: z.array(z.object({
+      startMs: z.number(), endMs: z.number(), text: z.string(),
+      words: z.array(z.object({ startMs: z.number(), endMs: z.number(), word: z.string() })),
+    })).optional(),
     notice: z.string().optional(),
   })
   .strict();

@@ -81,8 +81,9 @@ const diffusionTierSettings = tauriAvailable()
   : undefined;
 const chatMemoryHub = createIpcChatMemoryHub();
 
-async function sampleChatVideoFrames(dataUrl: string): Promise<{ frames: string[]; notice?: string }> {
-  const reply = await ipcCall<{ frames: string[]; notice?: string }>("media.sampleVideoFrames", { dataUrl });
+import type { VideoSample } from "../../core/chat/videoEvidenceText";
+async function sampleChatVideoFrames(dataUrl: string): Promise<VideoSample> {
+  const reply = await ipcCall<VideoSample>("media.sampleVideoFrames", { dataUrl });
   if (!reply.ok) {
     return { frames: [], notice: "Video was not sent: frame sampling is unavailable. Attach a still image instead." };
   }

@@ -1,3 +1,4 @@
+import { formatVideoEvidence, spreadFrames, type VideoSample, type TimedFrame } from "../../../../core/chat/videoEvidenceText";
 /**
  * v1.0.0 Phase 4.4 -- Local Chatbot Explorer page.
  *
@@ -196,7 +197,7 @@ export interface ChatPageProps {
    */
   sampleVideoFrames?: (
     dataUrl: string,
-  ) => Promise<{ frames: string[]; notice?: string }>;
+  ) => Promise<VideoSample>;
   /**
    * v2.1.0 Phase 4 -- optional episodic hub so non-text turns are indexed by
    * a redacted caption surrogate. Tests inject InMemoryMemoryHub.
@@ -1395,28 +1396,39 @@ export function ChatPage({
       const notices: string[] = [];
       const frameUrls: string[] = [];
       const budget = resolveVisualTokenBudget(selectedListedModel);
-      for (const clip of groups.video) {
-        if (!sampleVideoFrames) {
-          notices.push(
-            "Video was not sent: frame sampling is unavailable. Attach a still image instead.",
-          );
+      const clips: { start: number; frames: TimedFrame[]; sample: VideoSample }[] = [];
+      let remaining = Math.max(0, Math.min(budget.maxVideoFrames, budget.maxImages - groups.images.length));
+      for (const [index, clip] of groups.video.entries()) {
+        if (!sampleVideoFrames || !remaining) {
+          notices.push(remaining ? "Video was not sent: frame sampling is unavailable. Attach a still image instead."
+            : "Video was not sent: the visual budget is full.");
           continue;
         }
         const sampled = await sampleVideoFrames(clip);
         if (sampled.notice) notices.push(sampled.notice);
-        const capped = capVideoFrames(sampled.frames.length, budget);
+        const share = Math.ceil(remaining / (groups.video.length - index));
+        const capped = capVideoFrames(sampled.frames.length, { ...budget, maxVideoFrames: share });
         if (capped.notice) notices.push(capped.notice);
-        frameUrls.push(...sampled.frames.slice(0, capped.keep));
+        const timed = sampled.frames.map((dataUrl,i) => ({ dataUrl, ...sampled.timedFrames?.[i] }));
+        const cue = timed.find(f => f.reason === "cue");
+        const chosen = capped.keep === 1 && cue ? [cue] : spreadFrames(timed, capped.keep);
+        if (sampled.timedFrames?.length === sampled.frames.length) {
+          clips.push({ start: groups.images.length + frameUrls.length, frames: chosen as TimedFrame[], sample: sampled });
+        }
+        frameUrls.push(...chosen.map(f => f.dataUrl));
+        remaining -= chosen.length;
       }
 
       const rawImages = [...groups.images, ...frameUrls];
-      const budgeted = enforceVisualBudget(
-        rawImages.map((url) => ({
-          bytes: dataUrlToBytes(url),
-          mime: mimeFromDataUrl(url) ?? "image/png",
-        })),
-        budget,
-      );
+      const candidates = rawImages.map(url => ({
+        bytes: dataUrlToBytes(url), mime: mimeFromDataUrl(url) ?? "image/png",
+      }));
+      const budgeted = enforceVisualBudget(candidates, budget);
+      const accepted = new Set(budgeted.images);
+      const evidence = clips.flatMap(({ start, frames, sample }) => {
+        const sent = frames.filter((_,i) => accepted.has(candidates[start+i]!));
+        return sent.length ? [formatVideoEvidence(sent, sample.transcript ?? [])] : [];
+      });
       notices.push(...budgeted.notices, ...budgeted.rejected);
       const sendImages = budgeted.images.map((img) => uint8ToBase64(img.bytes));
 
@@ -1439,7 +1451,7 @@ export function ChatPage({
       const reply = await sendChatTurn(
         chat.id,
         baseId,
-        prompt,
+        [prompt, ...evidence].join("\n\n"),
         imageGate.enabled ? sendImages : [],
       );
       if (reply === "") return;

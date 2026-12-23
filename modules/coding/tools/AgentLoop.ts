@@ -1,3 +1,4 @@
+import { contextLimit, extensionMemory, UNKNOWN_BUDGET } from "../llm/contextCeiling.js";
 import type {
   LLMToolCall,
   OllamaClient,
@@ -43,7 +44,7 @@ import type { BudgetMiddleware } from "./BudgetMiddleware.js";
 import type { ToolCall, ToolResult } from "./types.js";
 import type { InboundClassifier } from "../security/InboundClassifier.js";
 import { getLogger } from "../utils/logger.js";
-import { TurnLedger, allocateRequestBudget, responseIntegrityError, MAX_REPLY_GROWTH, RESERVE_TOKENS, type TurnCounters } from "../runtime/outputBudget.js";
+import { TurnLedger, allocateRequestBudget, responseIntegrityError, MAX_REPLY_GROWTH, RESERVE_TOKENS, type AllocatedRequestBudget, type TurnCounters } from "../runtime/outputBudget.js";
 import type { WorkingMemory } from "../storage/WorkingMemory.js";
 import type { EpisodicMemory } from "../storage/EpisodicMemory.js";
 import { recordToolEvent } from "../storage/EpisodicMemory.js";
@@ -156,7 +157,11 @@ function estimateTokensForString(text: string): number {
   return countTokens(text);
 }
 
+const uncheckedSessions = new WeakSet<ConversationManager>();
+
 export interface AgentLoopOptions {
+  /** The sub-agent already inspected this model while building its prompt. */
+  initialMemory?: { model: string; value: Awaited<ReturnType<typeof extensionMemory>> };
   readonly subAgentManager?: SubAgentSpawner;
   readonly verificationThreshold?: number;
   readonly verificationEnabled?: boolean;
@@ -430,6 +435,10 @@ export class AgentLoop {
   private _ledgerConversationId: string | undefined;
   private _ledgerHistoryRevision: number | undefined;
 
+  private _initialMemory: AgentLoopOptions["initialMemory"];
+  private _runMemory: AgentLoopOptions["initialMemory"];
+  private _budgetNotified = false;
+
   constructor(
     private readonly _client: OllamaClient,
     private readonly _manager: ConversationManager,
@@ -469,6 +478,7 @@ export class AgentLoop {
     this._maxTokens = options?.maxTokens ?? 0;
     this._tracer = options?.tracer ?? new Tracer();
     this._operationLog = options?.operationLog;
+    this._initialMemory = options?.initialMemory;
     this._toolCallSource = options?.toolCallSource;
     this._passStateGating = composePassStateGating(
       this._securityPosture,
@@ -648,6 +658,9 @@ export class AgentLoop {
    *  5. After the final response, trigger auto-compaction if needed.
    */
   async run(postMessage: PostMessageFn): Promise<void> {
+    this._budgetNotified = false;
+    this._runMemory = this._initialMemory;
+    this._initialMemory = undefined;
     // If cancel() was called before run() (e.g. a stale cancel from the prior session),
     // honour it: exit immediately and reset so the next call can proceed.
     if (this._cancelled) {
@@ -1625,7 +1638,7 @@ export class AgentLoop {
     try {
       const contextTokens = this._ollamaOptions?.num_ctx ?? getSettings().maxTokens;
       const outputTokens = this._ollamaOptions?.num_predict ?? this._grownReplyTokens ?? RESERVE_TOKENS;
-      const allocation = allocateRequestBudget({
+      const allocate = (contextTokens: number): AllocatedRequestBudget => allocateRequestBudget({
         request: { model: this._modelName, messages: ollamaMessages, stream: true,
           options: { ...this._ollamaOptions, num_ctx: contextTokens, num_predict: outputTokens }, tools: this._tools,
           ...keepAliveField(this._resolveKeepAlive, this._modelName) },
@@ -1633,6 +1646,26 @@ export class AgentLoop {
         // v2.17.0 T138 (DF-297): pasted images are budgeted at their measured cost.
         ...(imageTokenCost(this._modelName) !== undefined ? { imageTokens: imageTokenCost(this._modelName) } : {}),
       });
+      let allocation = allocate(contextTokens);
+      if (this._client.freeVramBytes && allocation.budget.fits) {
+        const model = this._modelName;
+        if (this._runMemory?.model !== model) {
+          this._runMemory = { model, value: await extensionMemory(this._client, model, this._abortController.signal) };
+        }
+        const { info, free } = this._runMemory.value;
+        const limit = contextLimit(info, free, contextTokens, allocation.budget.totalReservedTokens, true);
+        let notice = limit.notice;
+        if (limit.tokens < contextTokens) {
+          const smaller = allocate(limit.tokens);
+          if (smaller.budget.fits) allocation = smaller;
+          else notice = "The full request needs the original context window. Keeping " + contextTokens + " tokens.";
+        }
+        if (notice && !this._budgetNotified && (notice !== UNKNOWN_BUDGET || !uncheckedSessions.has(this._manager))) {
+          if (notice === UNKNOWN_BUDGET) uncheckedSessions.add(this._manager);
+          this._budgetNotified = true;
+          postMessage({ type: "token", value: notice + "\n\n" });
+        }
+      }
       if (!allocation.budget.fits) throw new Error("The complete request exceeds the context window. Reduce optional context or select a supported larger window and retry.");
       const stream = this._client.streamChat(
         allocation.request,

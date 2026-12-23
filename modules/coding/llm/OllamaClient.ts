@@ -3,6 +3,7 @@ import { foldModelId } from "../../../core/registry/modelAliases.js";
 import { getLogger } from "../utils/logger.js";
 import type {
   LLMClient,
+  LLMContextWindowInfo,
   LLMChatRequest,
   LLMEmbedResult,
   LLMModel,
@@ -13,7 +14,7 @@ import { LLMError, LLMStreamChunkSchema } from "./types.js";
 import { OllamaHttp } from "./OllamaHttp.js";
 import { instrumentStream } from "./instrumentStream.js";
 import { toRequestMessages } from "./toolHistory.js";
-import { createOllamaMemoryProbe } from "./ollamaMemory.js";
+import { createOllamaMemoryProbe, inspectOllamaContext } from "./ollamaMemory.js";
 import {
   createToolCapabilityProbe,
   isNativeToolsRejection,
@@ -55,6 +56,10 @@ class OllamaClientImpl implements LLMClient {
     this.http = http;
     this._memoryProbe = createOllamaMemoryProbe(http);
     this._toolCapability = createToolCapabilityProbe(http);
+  }
+
+  inspectContextWindow(model: string, signal?: AbortSignal): Promise<LLMContextWindowInfo> {
+    return inspectOllamaContext(this.http, model, signal);
   }
 
   async checkHealth(): Promise<boolean> {

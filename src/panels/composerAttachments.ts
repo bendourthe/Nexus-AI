@@ -12,6 +12,10 @@
 import * as path from "path";
 import { fileURLToPath } from "url";
 
+export const MAX_VIDEO_ATTACHMENTS = 1;
+export const MAX_VIDEO_FRAMES = 6;
+export const MAX_VIDEO_BYTES = 25 * 1024 * 1024;
+const VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime"];
 export const MAX_IMAGE_ATTACHMENTS = 4;
 export const MAX_FILE_ATTACHMENTS = 10;
 /** Base64 of about 5 MB of image bytes. */
@@ -19,12 +23,14 @@ export const MAX_IMAGE_BASE64_CHARS = 7_000_000;
 export const IMAGE_MIME_TYPES: readonly string[] = ["image/png", "image/jpeg", "image/webp", "image/gif"];
 
 export type ComposerAttachment =
+  | { readonly kind: "video"; readonly name: string; readonly mimeType: string; readonly base64: string }
   | { readonly kind: "image"; readonly name: string; readonly mimeType: string; readonly base64: string }
   | { readonly kind: "file"; readonly uri: string };
 
 export interface ResolvedAttachments {
   /** Base64 images to send with the turn (empty when the model cannot read images). */
   readonly images: readonly string[];
+  readonly video?: string;
   /** Workspace-relative paths, POSIX separators. */
   readonly files: readonly string[];
   /** Plain-language notes for anything not sent, shown to the user. */
@@ -42,10 +48,23 @@ export function resolveComposerAttachments(
   const notices: string[] = [];
   if (!Array.isArray(raw)) return { images, files, notices };
   let skippedImages = 0;
+  let video: string | undefined;
   for (const item of raw as readonly unknown[]) {
     if (!item || typeof item !== "object") continue;
     const entry = item as Record<string, unknown>;
-    if (entry["kind"] === "image") {
+    if (entry["kind"] === "video") {
+      const data = entry["base64"];
+      const mime = entry["mimeType"];
+      if (video) { notices.push("Only one video can be attached per turn."); continue; }
+      if (!options.visionCapable) { notices.push("Video frames were not sent. Choose a vision model."); continue; }
+      if (typeof mime !== "string" || !VIDEO_TYPES.includes(mime) || typeof data !== "string" ||
+          data.length > 4 * Math.ceil(MAX_VIDEO_BYTES / 3) || data.length % 4 !== 0 || !BASE64.test(data) ||
+          Buffer.byteLength(data, "base64") > MAX_VIDEO_BYTES || Buffer.from(data,"base64").toString("base64") !== data) {
+        notices.push("Video was not sent. Attach a valid MP4, WebM or QuickTime clip up to 25 MB.");
+        continue;
+      }
+      video = "data:" + mime + ";base64," + data;
+    } else if (entry["kind"] === "image") {
       const base64 = typeof entry["base64"] === "string" ? entry["base64"] : "";
       const mime = typeof entry["mimeType"] === "string" ? entry["mimeType"] : "";
       const name = typeof entry["name"] === "string" && entry["name"] ? entry["name"] : "image";
@@ -66,7 +85,7 @@ export function resolveComposerAttachments(
     notices.push(`${options.modelName || "The selected model"} does not read images, so ${images.length === 1 ? "the image was" : `${images.length} images were`} not sent. Choose a vision model to include images.`);
     images.length = 0;
   }
-  return { images, files, notices };
+  return { images, files, notices, ...(video ? {video} : {}) };
 }
 
 /** The turn text with attached files named for the agent, or the text unchanged. */

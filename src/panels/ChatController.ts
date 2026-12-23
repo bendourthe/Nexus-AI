@@ -1,3 +1,28 @@
+import { access, constants } from "node:fs/promises";
+import { delimiter, isAbsolute, join } from "node:path";
+import { createManagedFfmpegContext } from "../../core/video/ManagedMediaResources.js";
+import { videoEvidence, formatVideoEvidence } from "../../core/chat/videoEvidence.js";
+import { MAX_VIDEO_FRAMES } from "./composerAttachments.js";
+
+async function extensionVideoTools(): Promise<ReturnType<typeof createManagedFfmpegContext>> {
+  const managed = createManagedFfmpegContext();
+  try {
+    await managed.verifyResources?.();
+    return managed;
+  } catch {
+    const locate = async (name: string): Promise<string> => {
+      for (const directory of (process.env.PATH ?? "").split(delimiter)) {
+        if (!isAbsolute(directory)) continue;
+        const file = join(directory, name + (process.platform === "win32" ? ".exe" : ""));
+        try { await access(file, constants.X_OK); return file; }
+        catch { /* Continue searching absolute PATH entries. */ }
+      }
+      throw new Error("Missing media tools");
+    };
+    return { ffmpegPath: await locate("ffmpeg"), ffprobePath: await locate("ffprobe") };
+  }
+}
+
 import * as vscode from "vscode";
 import { StreamingPipeline } from "../../modules/coding/chat/StreamingPipeline.js";
 import { detectPlan } from "../../modules/coding/chat/PlanMode.js";
@@ -364,8 +389,25 @@ export class ChatController {
       modelName: ctx.getSettings().modelName,
     });
     for (const notice of resolved.notices) postMessage({ type: "error", text: notice });
-    const text = composeTurnText(rawText, resolved.files);
-    const images = resolved.images.length > 0 ? resolved.images : undefined;
+    let text = composeTurnText(rawText, resolved.files);
+    const visuals = [...resolved.images];
+    if (resolved.video) {
+      try {
+        const sample = await videoEvidence(resolved.video, await extensionVideoTools(), { maxFrames: MAX_VIDEO_FRAMES });
+        for (const notice of sample.notices) {
+          if (notice !== "Video has no transcript.") postMessage({ type: "error", text: notice });
+        }
+        if (sample.frames.length) {
+          visuals.push(...sample.frames.map(f => f.dataUrl.slice(f.dataUrl.indexOf(",")+1)));
+          text += "\n\n" + formatVideoEvidence(sample.frames, []);
+          postMessage({ type: "error", text: "Transcript is available when you attach the video in the Nexus desktop app." });
+        }
+      } catch {
+        postMessage({ type: "error", text: "Video was not sent. Install ffmpeg and ffprobe or attach a still image." });
+      }
+    }
+    if (attachments?.length && !text.trim() && !visuals.length) return;
+    const images = visuals.length ? visuals : undefined;
 
     const postWithRender = (msg: ExtensionToWebviewMessage): void => {
       if (msg.type === "messageComplete" && !msg.renderedHtml) {

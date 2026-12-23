@@ -23,7 +23,7 @@ function fakeChild() {
   stdin.on("data", (buf: Buffer) => {
     const line = String(buf).trim();
     if (!line) return;
-    const req = JSON.parse(line) as { id: number; method: string };
+    const req = JSON.parse(line) as { id: number; method: string; params?: { wordTimestamps?: boolean } };
     if (req.method === "health") {
       stdout.write(
         `${JSON.stringify({
@@ -41,7 +41,9 @@ function fakeChild() {
     }
     if (req.method === "transcribe") {
       stdout.write(
-        `${JSON.stringify({ jsonrpc: "2.0", id: req.id, result: { transcript: "hello" } })}\n`,
+        `${JSON.stringify({ jsonrpc: "2.0", id: req.id, result: { transcript: "hello", ...(req.params?.wordTimestamps ? {
+            segments: [{ startMs: 100, endMs: 600, text: "hello", words: [{ startMs: 100, endMs: 600, word: "hello" }] }],
+          } : {}) } })}\n`,
       );
       return;
     }
@@ -63,6 +65,9 @@ describe("ChildProcessAudioRuntime", () => {
     const text = await runtime.transcribe({ audioBase64: "AAAA" });
     expect(text.origin).toBe("stt_transcript");
     expect(text.transcript).toContain("hello");
+    expect(text).not.toHaveProperty("segments");
+    const timed = await runtime.transcribe({ audioBase64: "AAAA", wordTimestamps: true });
+    expect(timed.segments?.[0]?.words[0]).toEqual({ startMs:100, endMs:600, word:"hello" });
     await runtime.shutdown();
   });
 

@@ -1450,6 +1450,7 @@ export function CodingPage({
                 Estimated request: {(requestBudget.estimatedInputTokens + requestBudget.framingReserveTokens).toLocaleString()} input + {requestBudget.reservedOutputTokens.toLocaleString()} reply, window {requestBudget.contextWindowTokens.toLocaleString()} tokens ({requestBudget.contextSource === "loaded" ? "active" : "requested"})
               </div>
             ) : null}
+            {requestBudget?.memoryNotice && <div role="status">{requestBudget.memoryNotice}</div>}
             <ComposerContextRow
               usage={composerUsage}
               {...(budgetBreakdown ? { breakdown: budgetBreakdown } : {})}

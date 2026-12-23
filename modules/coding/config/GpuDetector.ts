@@ -36,6 +36,11 @@ function execWithTimeout(
 }
 
 export class GpuDetector {
+  async freeVramBytes(): Promise<number | null> {
+    const mb = (await new GpuDetector().detect()).primaryGpu?.freeVramMb;
+    return mb && mb > 0 ? Math.floor(mb * 2 ** 20) : null;
+  }
+
   private _cachedResult: DetectionResult | null = null;
 
   /** Main entry point: detect all available GPUs. Returns cached result if available. */
