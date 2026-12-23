@@ -18,9 +18,12 @@ it("names the restart review, cancels without saving and ignores drafts for the 
   try {
     prototype.showModal = function () { this.open = true; };
     prototype.close = function () { this.open = false; this.dispatchEvent(new Event("close")); };
-    send({ ...draft, result: { ...draft.result, activityIncomplete: true } });
+    send({ ...draft, result: { ...draft.result, files: ["example.ts"], activityIncomplete: true } });
     const dialog = document.querySelector<HTMLDialogElement>("#restart-review")!;
-    expect(dialog.textContent).toContain("may omit earlier file edits and terminal commands");
+    expect(dialog.querySelector("pre")?.textContent).toBe(
+      "example.ts not reverted (discard them in git if needed)\n" +
+      "This restored session may omit earlier file edits and terminal commands. Restarting leaves those changes in place."
+    );
     expect(dialog.open).toBe(true);
     const label = dialog.getAttribute("aria-labelledby");
     expect(document.getElementById(label!)?.textContent).toBe("Restart fresh");

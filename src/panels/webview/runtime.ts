@@ -586,7 +586,7 @@ export const RUNTIME_SCRIPT = String.raw`
               ...(result.files || []).map(file => file + ' not reverted (discard them in git if needed)'),
               result.activityIncomplete ? 'This restored session may omit earlier file edits and terminal commands. Restarting leaves those changes in place.' : '',
               result.terminal ? 'Changes made by terminal commands are not listed.' : ''
-            ].join('\\n');
+            ].filter(Boolean).join('\n');
             const confirm = document.createElement('button');
             confirm.textContent = 'Confirm';
             confirm.onclick = () => {
