@@ -5,6 +5,15 @@ import type { OutputRedirector } from "./OutputRedirector.js";
 import { applyByteCap, resolveMaxBytes } from "./OutputRedirector.js";
 import { CONFIRMATION_TIMEOUT_MS, type ConfirmationGate } from "./ConfirmationGate.js";
 import { buildApprovalSnapshot, deepFreezeClone } from "./approvalIntegrity.js";
+import type { OperationJournal } from "../storage/OperationJournal.js";
+
+const JOURNALED_SIDE_EFFECT_TOOLS: ReadonlySet<string> = new Set([
+  "write_file",
+  "create_file",
+  "edit_file",
+  "delete_file",
+  "run_terminal",
+]);
 import { getPermissionTier, shouldRequireConfirmation, getDangerousWarning, PermissionTier } from "../guardrails/PermissionTiers.js";
 import {
   introspectShellCommand,
@@ -62,6 +71,11 @@ export class ToolRegistry {
   private _denyList: DenyList = parsePermissionsDeny(null);
   private _denyRoots: (() => readonly string[]) | null = null;
   private _secretPathDenyExtra: readonly string[] = [];
+  private _operationJournal: {
+    readonly journal: OperationJournal;
+    readonly projectId: string;
+    readonly runId: string;
+  } | null = null;
 
   register(name: ToolName, handler: ToolHandler): void {
     this._handlers.set(name, handler);
@@ -198,6 +212,18 @@ export class ToolRegistry {
    */
   setSecretPathDenyExtra(patterns: readonly string[]): void {
     this._secretPathDenyExtra = patterns;
+  }
+
+  /**
+   * v2.21.6 Phase 3 (T019): wire the durable project-scoped operation journal
+   * so side-effecting dispatches claim before running and reconcile retries.
+   */
+  setOperationJournal(
+    journal: OperationJournal | null,
+    scope?: { readonly projectId: string; readonly runId: string },
+  ): void {
+    this._operationJournal =
+      journal && scope ? { journal, projectId: scope.projectId, runId: scope.runId } : null;
   }
 
   /**
@@ -407,8 +433,84 @@ export class ToolRegistry {
       };
     }
 
+    const journalScope =
+      this._operationJournal && JOURNALED_SIDE_EFFECT_TOOLS.has(call.tool)
+        ? this._operationJournal
+        : null;
+    const operationId = call.operationId ?? call.id;
+    if (journalScope) {
+      try {
+        const claim = journalScope.journal.claim({
+          projectId: journalScope.projectId,
+          runId: journalScope.runId,
+          operationId,
+          toolName: call.tool,
+          targetPath: typeof frozenParams["path"] === "string" ? frozenParams["path"] : null,
+        });
+        if (!claim.claimed) {
+          const existing = claim.existing;
+          if (claim.expired && existing.state === "claimed") {
+            return {
+              id: call.id,
+              success: false,
+              output: "",
+              error: `Operation "${operationId}" retry identity expired with an unresolved claim; review and start a new operation.`,
+            };
+          }
+          if (existing.state === "completed") {
+            return {
+              id: call.id,
+              success: true,
+              output: existing.resultSummary ?? `Reconciled completed operation "${operationId}".`,
+              origin: originForTool(call.tool),
+            };
+          }
+          if (existing.state === "failed") {
+            return {
+              id: call.id,
+              success: false,
+              output: "",
+              error: existing.resultSummary ?? `Operation "${operationId}" previously failed.`,
+              origin: originForTool(call.tool),
+            };
+          }
+          if (existing.state === "abandoned") {
+            return {
+              id: call.id,
+              success: false,
+              output: "",
+              error: `Operation "${operationId}" was abandoned (prior outcome unverified); request a new attempt with a fresh operation ID if needed.`,
+            };
+          }
+          return {
+            id: call.id,
+            success: false,
+            output: "",
+            error: `Operation "${operationId}" has an unresolved in-flight claim (${existing.toolName}); reconcile (Inspect, Abandon, or Request new attempt) before retrying.`,
+          };
+        }
+      } catch (err) {
+        return {
+          id: call.id,
+          success: false,
+          output: "",
+          error: `Operation journal claim failed (fail-closed, not dispatched): ${formatForUser(err)}`,
+        };
+      }
+    }
+
     try {
       const result = await handler.execute(frozenParams);
+      if (journalScope) {
+        try {
+          journalScope.journal.recordOutcome(journalScope.projectId, operationId, {
+            success: result.success,
+            summary: result.success ? result.output : (result.error ?? "Tool execution failed."),
+          });
+        } catch {
+          // Journal persistence failure after dispatch leaves the claim unresolved for review.
+        }
+      }
       const stamped = { ...result, origin: result.origin ?? originForTool(call.tool) };
 
       // Apply universal byte-cap to successful outputs so the conversation

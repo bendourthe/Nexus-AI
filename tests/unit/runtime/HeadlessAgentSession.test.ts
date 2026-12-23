@@ -12,6 +12,7 @@ import {
   HeadlessAgentSession,
   type HeadlessAgentEvent,
 } from "../../../modules/coding/runtime/HeadlessAgentSession.js";
+import { OperationJournal } from "../../../modules/coding/storage/OperationJournal.js";
 
 // These runtime fixtures authorize their disposable file/parser actions explicitly.
 function approvedHeadlessTools(options: Parameters<typeof createHeadlessTools>[0] = {}): ReturnType<typeof createHeadlessTools> {
@@ -603,6 +604,96 @@ describe("budget input identities", () => {
     const payload = JSON.stringify(requests[0]);
     for (const canary of ["Mandatory current policy canary", "Relevant memory canary", "Prior task canary", "Prior answer canary", "Current task canary"]) {
       expect(payload.includes(canary)).toBe(true);
+    }
+  });
+});
+
+describe("operation journal recovery on headless resume (v2.21.6 T020/T021)", () => {
+  it("suppresses duplicate transport retries for the same operation_id while permitting distinct repeats", async () => {
+    const journal = new OperationJournal(":memory:");
+    try {
+      let writeExecutions = 0;
+      const writeTool = {
+        name: "write_file",
+        description: "Write a file",
+        parameters: {
+          path: { type: "string", description: "path", required: true },
+          content: { type: "string", description: "content", required: true },
+          operation_id: { type: "string", description: "op id", required: false },
+        },
+        async execute() {
+          writeExecutions += 1;
+          return { success: true, output: `wrote-${writeExecutions}` };
+        },
+      };
+      const { client } = scriptedLlm([
+        '<|tool_call>call:write_file{path:<|"|>a.ts<|"|>,content:<|"|>v1<|"|>,operation_id:<|"|>op-stable<|"|>}<tool_call|>',
+        '<|tool_call>call:write_file{path:<|"|>a.ts<|"|>,content:<|"|>v1<|"|>,operation_id:<|"|>op-stable<|"|>}<tool_call|>',
+        '<|tool_call>call:write_file{path:<|"|>a.ts<|"|>,content:<|"|>v1<|"|>,operation_id:<|"|>op-distinct<|"|>}<tool_call|>',
+        "All done.",
+      ]);
+      const result = await new HeadlessAgentSession(client, [writeTool]).run({
+        task: "Write file safely",
+        workdir,
+        model: "gemma4:e4b",
+        llmOptions: { num_ctx: 4_096 },
+        operationJournal: journal,
+        projectId: "proj-headless",
+      });
+      expect(result.finishReason).toBe("done");
+      expect(writeExecutions).toBe(2);
+    } finally {
+      journal.close();
+    }
+  });
+
+  it("blocks automatic terminal execution when an unresolved terminal claim exists, while keeping safe reads available", async () => {
+    const journal = new OperationJournal(":memory:");
+    try {
+      journal.claim({
+        projectId: "proj-uncertain",
+        runId: "prior-crashed-run",
+        operationId: "prior-term-op",
+        toolName: "run_terminal",
+      });
+      let terminalExecutions = 0;
+      let readExecutions = 0;
+      const termTool = {
+        name: "run_terminal",
+        description: "Run terminal",
+        parameters: { command: { type: "string", description: "cmd", required: true } },
+        async execute() {
+          terminalExecutions += 1;
+          return { success: true, output: "ran" };
+        },
+      };
+      const readTool = {
+        name: "read_file",
+        description: "Read file",
+        parameters: { path: { type: "string", description: "path", required: true } },
+        async execute() {
+          readExecutions += 1;
+          return { success: true, output: "safe content" };
+        },
+      };
+      const { client } = scriptedLlm([
+        '<|tool_call>call:run_terminal{command:<|"|>echo hi<|"|>}<tool_call|>',
+        '<|tool_call>call:read_file{path:<|"|>README.md<|"|>}<tool_call|>',
+        "Paused for review.",
+      ]);
+      const result = await new HeadlessAgentSession(client, [termTool, readTool]).run({
+        task: "Resume after crash",
+        workdir,
+        model: "gemma4:e4b",
+        llmOptions: { num_ctx: 4_096 },
+        operationJournal: journal,
+        projectId: "proj-uncertain",
+      });
+      expect(result.finishReason).toBe("done");
+      expect(terminalExecutions).toBe(0);
+      expect(readExecutions).toBe(1);
+    } finally {
+      journal.close();
     }
   });
 });

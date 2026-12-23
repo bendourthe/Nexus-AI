@@ -99,6 +99,8 @@ export type ToolCallSource = "local-agent" | "sub-agent" | "mcp";
 export interface ToolCall {
   readonly tool: ToolName;
   readonly id: string;
+  /** v2.21.6 Phase 3 (T019): stable project-scoped operation ID carried across retries. */
+  readonly operationId?: string;
   readonly parameters: Record<string, unknown>;
   readonly source?: ToolCallSource;
 }

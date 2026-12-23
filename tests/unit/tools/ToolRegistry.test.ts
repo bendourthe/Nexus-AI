@@ -4,6 +4,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { ToolRegistry } from "../../../modules/coding/tools/ToolRegistry.js";
 import { ConfirmationGate } from "../../../modules/coding/tools/ConfirmationGate.js";
+import { OperationJournal } from "../../../modules/coding/storage/OperationJournal.js";
 import type { ToolCall, ToolHandler, ToolResult } from "../../../modules/coding/tools/types.js";
 import type { DynamicToolMetadata } from "../../../modules/coding/tools/ToolCatalog.js";
 import { parsePermissionsDeny } from "../../../core/storage/PermissionsDeny.js";
@@ -730,6 +731,66 @@ describe("ToolRegistry", () => {
       expect(res.success).toBe(false);
       expect(res.error).toMatch(/denied by \.nexus\/permissions\.deny/);
       expect(handler.execute).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("operation journal claim and reconciliation (v2.21.6 T019)", () => {
+    it("reconciles duplicate completed operationId without re-dispatching, while allowing distinct repeats", async () => {
+      const journal = new OperationJournal(":memory:");
+      try {
+        const registry = new ToolRegistry();
+        const handler = makeHandler({ id: "op_1", success: true, output: "wrote a.ts" });
+        registry.register("write_file", handler);
+        registry.setOperationJournal(journal, { projectId: "proj-a", runId: "run-1" });
+
+        const first = await registry.execute(
+          makeCall({ id: "c1", operationId: "op_1", tool: "write_file", parameters: { path: "a.ts", content: "1" } }),
+        );
+        expect(first.success).toBe(true);
+        expect(handler.execute).toHaveBeenCalledTimes(1);
+
+        // Retry with same operationId reconciles stored outcome without invoking handler again.
+        const retry = await registry.execute(
+          makeCall({ id: "c2", operationId: "op_1", tool: "write_file", parameters: { path: "a.ts", content: "1" } }),
+        );
+        expect(retry.success).toBe(true);
+        expect(retry.output).toBe("wrote a.ts");
+        expect(handler.execute).toHaveBeenCalledTimes(1);
+
+        // Intentional new attempt with distinct operationId dispatches normally.
+        const distinct = await registry.execute(
+          makeCall({ id: "c3", operationId: "op_2", tool: "write_file", parameters: { path: "a.ts", content: "1" } }),
+        );
+        expect(distinct.success).toBe(true);
+        expect(handler.execute).toHaveBeenCalledTimes(2);
+      } finally {
+        journal.close();
+      }
+    });
+
+    it("blocks automatic re-dispatch when an operationId has an unresolved in-flight claim", async () => {
+      const journal = new OperationJournal(":memory:");
+      try {
+        journal.claim({
+          projectId: "proj-b",
+          runId: "run-1",
+          operationId: "op_interrupted",
+          toolName: "run_terminal",
+        });
+        const registry = new ToolRegistry();
+        const handler = makeHandler({ id: "c1", success: true, output: "ran" });
+        registry.register("run_terminal", handler);
+        registry.setOperationJournal(journal, { projectId: "proj-b", runId: "run-1" });
+
+        const res = await registry.execute(
+          makeCall({ id: "c1", operationId: "op_interrupted", tool: "run_terminal", parameters: { command: "npm test" } }),
+        );
+        expect(res.success).toBe(false);
+        expect(res.error).toMatch(/unresolved in-flight claim/i);
+        expect(handler.execute).not.toHaveBeenCalled();
+      } finally {
+        journal.close();
+      }
     });
   });
 });
