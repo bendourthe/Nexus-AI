@@ -553,11 +553,63 @@ export const RUNTIME_SCRIPT = String.raw`
       window.addEventListener('message', (event) => {
         const msg = event.data;
         switch (msg.type) {
+          case 'restartResult': {
+            const result = msg.result;
+            if (result.created) {
+              if (result.sessionId !== vscode.getState()?.sessionId && result.created !== vscode.getState()?.sessionId) break;
+              vscode.setState(Object.assign({}, vscode.getState() || {}, { sessionId: result.created }));
+              resetRestartOffer();
+              break;
+            }
+            if (result.sessionId !== vscode.getState()?.sessionId) break;
+            if (result.offer) {
+              restartMenu.open = true;
+              restartBtn.setAttribute('data-primary', 'true');
+              restartBtn.style.backgroundColor = 'var(--vscode-button-background)';
+              restartBtn.focus();
+              break;
+            }
+            document.getElementById('restart-review')?.remove();
+            const dialog = document.createElement('dialog');
+            dialog.id = 'restart-review';
+            const title = document.createElement('h2');
+            title.id = 'restart-review-title';
+            dialog.setAttribute('aria-labelledby', title.id);
+            title.textContent = 'Restart fresh';
+            const editor = document.createElement('textarea');
+            editor.rows = 16;
+            editor.setAttribute('aria-label', 'Reviewed lessons');
+            editor.value = result.text;
+            const notes = document.createElement('pre');
+            notes.textContent = [
+              ...(result.removed || []).map(line => 'Removed: ' + line),
+              ...(result.files || []).map(file => file + ' not reverted (discard them in git if needed)'),
+              result.activityIncomplete ? 'This restored session may omit earlier file edits and terminal commands. Restarting leaves those changes in place.' : '',
+              result.terminal ? 'Changes made by terminal commands are not listed.' : ''
+            ].filter(Boolean).join('\n');
+            const confirm = document.createElement('button');
+            confirm.textContent = 'Confirm';
+            confirm.onclick = () => {
+              if (!editor.value.trim()) return;
+              confirm.disabled = true;
+              vscode.postMessage({ type: 'restartFresh', request: { sessionId: result.sessionId, key: result.key, text: editor.value } });
+              dialog.close();
+            };
+            const cancel = document.createElement('button');
+            cancel.textContent = 'Cancel';
+            cancel.onclick = () => dialog.close();
+            dialog.onclose = () => dialog.remove();
+            dialog.append(title, editor, notes, confirm, cancel);
+            document.body.append(dialog);
+            dialog.showModal();
+            break;
+          }
           case 'history':
             renderHistory(msg.messages, msg.renderedHtmlMap ?? {});
             break;
 
           case 'tabSession':
+            if (msg.sessionId !== vscode.getState()?.sessionId) resetRestartOffer();
             // v2.17.0 T133: VS Code hands this state back to restore the tab after a reload.
             vscode.setState(Object.assign({}, vscode.getState() || {}, { sessionId: msg.sessionId }));
             // v2.17.0 T138: a restored or reopened session keeps its title in the header.
@@ -567,6 +619,7 @@ export const RUNTIME_SCRIPT = String.raw`
           case 'status':
             applyStatus(msg.state);
             if (msg.state === 'streaming') {
+              resetRestartOffer();
               setStreaming(true);
               streamingContent = '';
               // v2.17.0 T138: a repeated 'streaming' before messageComplete restarts the same
@@ -1143,6 +1196,31 @@ export const RUNTIME_SCRIPT = String.raw`
       clearBtn.addEventListener('click', () => {
         vscode.postMessage({ type: 'clearChat' });
       });
+
+      const restartMenu = document.createElement('details');
+      const restartSummary = document.createElement('summary');
+      restartSummary.textContent = 'Session actions';
+      const restartBtn = document.createElement('button');
+      restartBtn.type = 'button';
+      restartBtn.textContent = 'Restart fresh';
+      restartBtn.onclick = () => {
+        const sessionId = vscode.getState()?.sessionId;
+        if (!sessionId || streaming) {
+          composerNotice('Wait for the session to stop before restarting.');
+          return;
+        }
+        restartMenu.open = false;
+        vscode.postMessage({ type: 'restartFresh', request: { sessionId } });
+      };
+      restartMenu.append(restartSummary, restartBtn);
+      newChatBtn.after(restartMenu);
+
+      function resetRestartOffer() {
+        restartMenu.open = false;
+        restartBtn.removeAttribute('data-primary');
+        restartBtn.style.backgroundColor = '';
+        document.getElementById('restart-review')?.remove();
+      }
 
       newChatBtn.addEventListener('click', () => {
         vscode.postMessage({ type: 'clearChat' });

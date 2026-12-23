@@ -1,3 +1,5 @@
+import { appendFileSync, mkdirSync } from "node:fs";
+import { measureActivation, flushLaunchMarks } from "../modules/coding/observability/launchMarks.js";
 /**
  * v1.1.0 Phase 10 -- VS Code extension thin-adapter entry point.
  *
@@ -94,6 +96,15 @@ process.on("unhandledRejection", (reason: unknown) => {
 });
 
 export async function activate(context: vscode.ExtensionContext): Promise<{ mode: string; probedPath: string }> {
+  return measureActivation(context.extension?.packageJSON?.version ?? "unknown", (line) => {
+    outputChannel?.appendLine(line);
+    const logs = path.join(nexusHome(), "logs");
+    mkdirSync(logs, { recursive: true });
+    appendFileSync(path.join(logs, "launch-marks.jsonl"), line + "\n");
+  }, () => activateNexus(context));
+}
+
+async function activateNexus(context: vscode.ExtensionContext): Promise<{ mode: string; probedPath: string }> {
   outputChannel = vscode.window.createOutputChannel("Nexus Code");
   context.subscriptions.push(outputChannel);
 
@@ -188,6 +199,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<{ mode
 }
 
 export async function deactivate(): Promise<void> {
+  flushLaunchMarks();
   stopOllamaPoller();
   // Phase 5 (v0.5.0): release the cached tiktoken encoder so its native
   // handle is freed when the extension shuts down.

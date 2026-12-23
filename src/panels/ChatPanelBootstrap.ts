@@ -697,6 +697,15 @@ export function bootstrapChatPanel(input: ChatPanelBootstrapInput): Bootstrapped
     postMemoryStatus: () => statusReporter.postMemoryStatus(),
     postMcpStatus: () => statusReporter.postMcpStatus(),
   });
+  lifecycleHooks.push(...controller.attachRestart(hookBus, async text => {
+    let result = "";
+    for await (const chunk of runtime.getOllamaClient().streamChat({
+      model: runtime.settings.modelName, stream: true,
+      messages: [{ role: "user", content: "Summarize these notes under the same five Markdown headings. Keep under 400 words.\n" + text }],
+    }, AbortSignal.timeout(30000))) result += chunk.message.content;
+    return result;
+  }));
+
 
   const messageRouter = new ChatMessageRouter({
     controller,

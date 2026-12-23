@@ -127,6 +127,19 @@ export interface InboundClassifierOptions {
  * Screens inbound external-data content for indirect prompt injection and
  * annotates (never drops) flagged content. Stateless across calls.
  */
+// JSON escapes a newline as a literal backslash followed by n, hiding a word
+// boundary at the start of a line. Screen the page text and retain the original
+// envelope for the classifier annotation.
+export function inboundScreenText(content: string, tool?: string): string {
+  if (tool === "fetch_page") {
+    try {
+      const page: unknown = JSON.parse(content);
+      if (page && typeof page === "object" && "text" in page && typeof page.text === "string") return page.text;
+    } catch { /* Plain text from an older tool remains screenable. */ }
+  }
+  return content;
+}
+
 export class InboundClassifier {
   private readonly _modelScreener?: InboundModelScreener;
   private readonly _log: InboundLogger;
@@ -156,18 +169,19 @@ export class InboundClassifier {
     const findings: InboundFinding[] = [];
 
     // 1. Deterministic core: the shared memory-boundary scanner.
-    const heuristic = scan(content);
+    const text = inboundScreenText(content, ctx.tool);
+    const heuristic = scan(text);
     for (const f of heuristic.findings) {
       findings.push(toInboundFinding(f));
     }
 
     // 2. Supplementary inbound-specific markers.
     for (const row of INBOUND_PATTERNS) {
-      const m = row.re.exec(content);
+      const m = row.re.exec(text);
       if (m) {
         findings.push({
           label: row.label,
-          excerpt: excerptAround(content, m.index, m[0]?.length ?? 0),
+          excerpt: excerptAround(text, m.index, m[0]?.length ?? 0),
           source: "heuristic",
         });
       }
@@ -177,7 +191,7 @@ export class InboundClassifier {
     //    leaves the heuristic result standing and never blocks the pillar.
     if (this._modelScreener) {
       try {
-        const verdict = await this._modelScreener(content.slice(0, this._maxModelChars));
+        const verdict = await this._modelScreener(text.slice(0, this._maxModelChars));
         if (verdict.injection) {
           findings.push({
             label: verdict.reason?.trim()

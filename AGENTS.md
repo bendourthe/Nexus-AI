@@ -43,7 +43,7 @@ core/                       v1.0.0 shared-core surfaces (Phase 2.3 + 2.6)
   config/MemoryStorageTier.ts Standard / Pruned memory tier policy (v1.2.0 Phase 4)
   coding/SubAgentPolicy.ts   read-only `intent: 'explore'` policy +
                               specialist linter (v1.2.0 Phase 5)
-  lifecycle/HookBus.ts        13-event lifecycle bus (Phase 4 + Phase 5 adds
+  lifecycle/HookBus.ts        14-event lifecycle bus (Phase 4 + Phase 5 adds
                               `lifecycle.session.reflection`)
   lifecycle/SessionReflectionHook.ts reference reflection hook implementation
                               (v1.2.0 Phase 5)
@@ -139,7 +139,7 @@ The `core/codegraph/` module ships a SQLite + FTS5 symbol-and-call-edge graph pl
 
 ### Sub-agent intent restrictions (v1.2.0 Phase 5)
 
-Sub-agents dispatched with `intent: 'explore'` are restricted to a read-only tool allowlist (Read, Glob, Grep, `codegraph_*`, plus a configurable Bash allowlist of read-only commands). Edit / Write / side-effecting Bash calls from an `explore` sub-agent are rejected at the dispatch layer (`core/coding/SubAgentPolicy.ts`); a linter rule fires when a sub-agent definition declares `intent: 'explore'` while requesting a write tool. The 13th lifecycle hook position `lifecycle.session.reflection` fires once at session end and is wired through `core/lifecycle/SessionReflectionHook.ts`.
+Sub-agents dispatched with `intent: 'explore'` are restricted to a read-only tool allowlist (Read, Glob, Grep, `codegraph_*`, plus a configurable Bash allowlist of read-only commands). Edit / Write / side-effecting Bash calls from an `explore` sub-agent are rejected at the dispatch layer (`core/coding/SubAgentPolicy.ts`); a linter rule fires when a sub-agent definition declares `intent: 'explore'` while requesting a write tool. The 14th event, lifecycle.loop.halted, records a stopped loop for restart offers. The 13th lifecycle hook position `lifecycle.session.reflection` fires once at session end and is wired through `core/lifecycle/SessionReflectionHook.ts`.
 
 ### Skills audit (v1.3.0 adoption-skill-cleaner track)
 

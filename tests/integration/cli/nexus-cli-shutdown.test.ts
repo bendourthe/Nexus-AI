@@ -42,7 +42,7 @@ it("drains pending metrics and stops polling when a golden task throws", async (
     put("out/modules/coding/runtime/HeadlessAgentDriver.js",
       "exports.HeadlessAgentDriver = class HeadlessAgentDriver {};");
     put("out/modules/coding/llm/headlessOllamaClient.js",
-      "exports.createHeadlessOllamaClient = () => ({});");
+      'exports.createHeadlessOllamaClient = () => ({}); exports.resolveHeadlessOllamaUrl = () => "http://127.0.0.1:11434";');
     put("redirect-ps.mjs", `const original = globalThis.fetch;
 globalThis.fetch = (url, options) => original(
   String(url) === "http://127.0.0.1:11434/api/ps" ? "http://127.0.0.1:${address.port}/api/ps" : url,
