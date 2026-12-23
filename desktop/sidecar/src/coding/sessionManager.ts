@@ -70,6 +70,7 @@ interface SessionTurn {
 }
 
 interface SessionRecord {
+  restartFrom?: PersistedSession["restartFrom"];
   id: string;
   model: SidecarModelEntry;
   title: string;
@@ -216,7 +217,60 @@ function persistedTurnFromEvents(
   };
 }
 
+import { createHookBus } from "../../../../core/lifecycle/HookBus.js";
+import { RestartService, type RestartRequest } from "../../../../modules/coding/restart/LessonsDraft.js";
+import { createHeadlessOllamaClient } from "../../../../modules/coding/llm/headlessOllamaClient.js";
+
 export class CodingSessionManager {
+  private readonly restarts = new RestartService();
+  private readonly haltBus = createHookBus();
+  private readonly halted = new Map<string,string>();
+  private readonly created = new Map<string,string>();
+
+  async restartFresh(req: RestartRequest & { statusOnly?: boolean }) {
+    const { sessionId } = req;
+    const source = this._requireSession(sessionId, "coding.session.restartFresh");
+    const guard = this.halted.get(sessionId);
+    if (req.statusOnly) return { sessionId, offer: guard === "error-burst" || guard === "identical-call", created: this.created.get(sessionId) };
+    return this.restarts.handle(req, () => {
+      if (this._activeRuns.has(sessionId) || this._locks.has(sessionId) || this._sessions.get(sessionId) !== source) {
+        throw new Error("Wait for the session to stop.");
+      }
+      const tools = source.turns.flatMap(t => t.toolHistory?.cards ?? []);
+      const files = new Set<string>();
+      for (const tool of tools) {
+        if (tool.status !== "complete" || !["edit_file","write_file","create_file"].includes(tool.name)) continue;
+        try {
+          const args = JSON.parse(tool.args);
+          const path = args.path ?? args.file_path;
+          if (typeof path === "string") files.add(path);
+        } catch { /* Some historical cards omit arguments. */ }
+      }
+      return {
+        sessionId, haltGuard: guard, filesWritten: [...files],
+        userTurns: source.turns.map(t => t.prompt), assistantTurns: source.turns.map(t => t.assistantText),
+        terminalCommandsRan: tools.some(t => t.name === "run_terminal"),
+        toolEvents: tools.map(t => ({ name: t.name, ok: t.status === "complete" })),
+      };
+    }, seed => {
+      const id = this.startWithScope(
+        { modelId: source.model.id, title: "Restart fresh" },
+        source.workspaceScope,
+        { message: seed.firstUserMessage, sessionId: seed.parentSessionId, turnCount: source.turns.length },
+      ).sessionId;
+      this.created.set(sessionId,id);
+      this.halted.delete(sessionId);
+      return id;
+    }, async text => {
+      let result = "";
+      for await (const chunk of createHeadlessOllamaClient().streamChat({
+        model: source.model.id, stream: true,
+        messages: [{ role: "user", content: "Summarize these notes under the same five Markdown headings. Keep under 400 words.\n" + text }],
+      }, AbortSignal.timeout(30000))) result += chunk.message.content;
+      return result;
+    });
+  }
+
   get hasActiveRuns(): boolean { return this._activeRuns.size > 0; }
   private readonly _activeRuns = new Map<string, { id: string; controller: AbortController }>();
   private readonly _pendingApprovals = new Map<string, { request: CodingApprovalRequestT; finish(approved: boolean): void }>();
@@ -247,6 +301,7 @@ export class CodingSessionManager {
       ? Math.min(opts.approvalTimeoutMs!, 60_000) : 60_000;
     this._now = opts.now ?? (() => new Date());
     this._idFactory = opts.idFactory ?? (() => randomUUID());
+    this.haltBus.on("lifecycle.loop.halted", event => this.halted.set(event.sessionId,event.guard));
     this._store = opts.store;
     this._agentRunner = opts.agentRunner;
     // v1.5.0 Phase 5 (item 26): hydrate from the shared store so a session
@@ -266,7 +321,15 @@ export class CodingSessionManager {
           ).map(copyTurn),
           cancelRequested: false,
           workspaceScope: scopeFromSession(s),
+          restartFrom: s.restartFrom,
         });
+      }
+      for (const child of this._sessions.values()) {
+        const parent = child.restartFrom;
+        if (parent && Number.isSafeInteger(parent.turnCount) &&
+            this._sessions.get(parent.sessionId)?.turns.length === parent.turnCount) {
+          this.created.set(parent.sessionId, child.id);
+        }
       }
     }
   }
@@ -275,6 +338,7 @@ export class CodingSessionManager {
   private _persist(rec: SessionRecord): void {
     if (!this._store) return;
     const persisted: PersistedSession = {
+      ...(rec.restartFrom ? { restartFrom: rec.restartFrom } : {}),
       id: rec.id,
       model: rec.model,
       title: rec.title,
@@ -313,6 +377,7 @@ export class CodingSessionManager {
   startWithScope(
     req: CodingSessionStartRequestT,
     workspaceScope: WorkspaceScope | undefined,
+    restart?: { message: string; sessionId: string; turnCount: number },
   ): CodingSessionStartResponseT {
     const model = requireModel(req.modelId);
     const id = this._idFactory();
@@ -323,13 +388,14 @@ export class CodingSessionManager {
       model,
       title,
       createdAt,
-      messages: [],
-      turns: [],
+      messages: restart ? [restart.message] : [],
+      turns: restart ? [{ prompt: restart.message, assistantText: "" }] : [],
+      restartFrom: restart && { sessionId: restart.sessionId, turnCount: restart.turnCount },
       cancelRequested: false,
       workspaceScope,
     };
-    this._sessions.set(id, rec);
     this._persist(rec);
+    this._sessions.set(id, rec);
     return {
       sessionId: id,
       modelId: model.id,
@@ -441,9 +507,12 @@ export class CodingSessionManager {
     stream: { onEvent?: (frame: CodingSessionEnvelopeT) => void; signal?: AbortSignal },
   ): Promise<readonly CodingSessionEventT[]> {
     const rec = this._requireSession(sessionId, "coding.session.sendMessage");
+    this.restarts.invalidate(sessionId);
+    this.halted.delete(sessionId);
+    this.created.delete(sessionId);
     const priorMessages: LLMMessage[] = rec.turns.flatMap(turn => [
       { role: "user" as const, content: turn.prompt },
-      ...(turn.toolHistory?.messages.length ? parseCodingToolHistory(turn.toolHistory).messages : [{ role: "assistant" as const, content: turn.assistantText }]),
+      ...(turn.toolHistory?.messages.length ? parseCodingToolHistory(turn.toolHistory).messages : turn.assistantText || !turn.prompt.startsWith("[LESSONS from session ") ? [{ role: "assistant" as const, content: turn.assistantText }] : []),
     ]);
     rec.cancelRequested = false;
     const active = { id: randomUUID(), controller: new AbortController() };
@@ -557,6 +626,7 @@ export class CodingSessionManager {
           ? this._agentRunner({
           sessionId: rec.id,
           runId: active.id,
+          hookBus: this.haltBus,
           priorMessages,
           onHistory: (messages) => {
             if (!owned() || terminal || active.controller.signal.aborted) return;

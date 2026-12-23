@@ -223,6 +223,9 @@ export class PromptBuilder {
       const subAgent = this._buildSubAgentSection(context);
       if (subAgent) sections.push(subAgent);
     } else {
+      const hygiene = "## Session hygiene\n\nKeep one feature, bug fix, or test per session. When the same fix fails twice, say so plainly and suggest Restart fresh instead of stacking patches. If unavailable, suggest a new chat with a short summary of what failed. Skip the suggestion if the app has already offered a restart this turn.";
+      sections.push({ id: "session-hygiene", content: hygiene, priority: 5, alwaysInclude: true, estimatedTokens: estimateTokens(hygiene) });
+
       // v0.7.0 Phase 2: file-backed memory architecture splits across two
       // priorities: Instructions + Context inject early (between the bundled
       // system prompt and the conversation), while Memory.md injects last so

@@ -1,3 +1,11 @@
+## [2.17.2](https://github.com/bendourthe/Nexus-AI/compare/v2.17.0...v2.17.2) (2026-12-20)
+
+### Changed
+
+- Documented the November model review, including the conditions for reconsidering Flint, TwIL, Bark and the Phonon refiner. Installed models and recommended defaults are unchanged.
+- Kept the current embedding model. The isolated runtime could not start, so there are no new quality, latency or rejection scores for EmbeddingGemma 2.
+- Added a regression check that validates the frozen embedding inputs without reporting a model score. Full pull request validation now includes Windows initialization. Verified merges use a short inventory check.
+
 ## [2.17.0](https://github.com/bendourthe/Nexus-AI/compare/v2.16.2...v2.17.0) (2026-12-04)
 
 ### Added

@@ -41,7 +41,7 @@ import type { GpuScheduler } from "../../../core/scheduler/GpuScheduler.js";
 import type { ToolRegistry } from "./ToolRegistry.js";
 import type { BudgetMiddleware } from "./BudgetMiddleware.js";
 import type { ToolCall, ToolResult } from "./types.js";
-import type { InboundClassifier } from "../security/InboundClassifier.js";
+import { inboundScreenText, type InboundClassifier } from "../security/InboundClassifier.js";
 import { getLogger } from "../utils/logger.js";
 import { TurnLedger, allocateRequestBudget, responseIntegrityError, MAX_REPLY_GROWTH, RESERVE_TOKENS, type TurnCounters } from "../runtime/outputBudget.js";
 import type { WorkingMemory } from "../storage/WorkingMemory.js";
@@ -52,6 +52,7 @@ import {
   LoopGuards,
   clampAgentIterations,
 } from "../guardrails/LoopGuards.js";
+import { haltEvent } from "../restart/haltEvent.js";
 import { scan } from "../guardrails/PromptInjectionScanner.js";
 import {
   composePassStateGating,
@@ -372,6 +373,7 @@ export class AgentLoop {
   private readonly _toolCallSource?: import("./types.js").ToolCallSource;
   private readonly _passStateGating: boolean;
   private readonly _subAgentVerificationCredit: boolean;
+  private _halted?: import("../../../core/lifecycle/HookBus.js").LifecycleLoopHaltedEvent;
   private readonly _hookBus?: HookBus;
   private readonly _skillCatalog?: PathScopedSkillSource;
   private readonly _activeEditPathProvider?: () => string | null;
@@ -740,6 +742,8 @@ export class AgentLoop {
         }
         const ceiling = this._loopGuards.recordIteration();
         if (ceiling.action === "halt") {
+        this._halted = haltEvent(this._sessionId, ceiling);
+
           postMessage({
             type: "error",
             text: ceiling.message ?? "Iteration ceiling reached.",
@@ -779,6 +783,9 @@ export class AgentLoop {
       this._emitSessionStop(sessionStartMs);
       // v2.17.0 T007: close only browser sessions opened through this loop's registry.
       await closeBrowserSessions({ runId: this._registry.browserRunId });
+      const halted = this._halted;
+      this._halted = undefined;
+      if (halted) this._hookBus?.emit(halted);
     }
   }
 
@@ -1000,6 +1007,8 @@ export class AgentLoop {
         this._gateNudgeIssued = true;
         const noAction = this._loopGuards.recordNoAction();
         if (noAction.action === "halt") {
+        this._halted = haltEvent(this._sessionId, noAction);
+
           postMessage({
             type: "error",
             text: noAction.message ?? "No-action budget exhausted.",
@@ -1025,6 +1034,8 @@ export class AgentLoop {
         this._actionNudgeIssued = true;
         const noAction = this._loopGuards.recordNoAction();
         if (noAction.action === "halt") {
+        this._halted = haltEvent(this._sessionId, noAction);
+
           postMessage({ type: "error", text: noAction.message ?? "No-action budget exhausted." });
           tracer.endSpan(iterSpanId, "error", { reason: "no-action" });
           return "abort";
@@ -1075,6 +1086,8 @@ export class AgentLoop {
     if (executable.length === 0) {
       const noAction = this._loopGuards.recordNoAction();
       if (noAction.action === "halt") {
+        this._halted = haltEvent(this._sessionId, noAction);
+
         postMessage({
           type: "error",
           text: noAction.message ?? "No-action budget exhausted.",
@@ -1244,6 +1257,8 @@ export class AgentLoop {
       }
       const burst = this._loopGuards.recordToolOutcome(false);
       if (burst.action === "halt") {
+        this._halted = haltEvent(this._sessionId, burst);
+
         postMessage({
           type: "error",
           text: burst.message ?? "Error-burst guard tripped.",
@@ -1430,6 +1445,8 @@ export class AgentLoop {
 
     const identical = this._loopGuards.recordToolCall(call);
     if (identical.action === "halt") {
+        this._halted = haltEvent(this._sessionId, identical);
+
       postMessage({
         type: "error",
         text: identical.message ?? "Loop detected. Terminating.",
@@ -1445,6 +1462,8 @@ export class AgentLoop {
     this._lastToolSucceeded = result.success;
     const outcome = this._loopGuards.recordToolOutcome(result.success);
     if (outcome.action === "halt") {
+        this._halted = haltEvent(this._sessionId, outcome);
+
       postMessage({
         type: "error",
         text: outcome.message ?? "Error-burst guard tripped.",
@@ -1501,7 +1520,7 @@ export class AgentLoop {
       ) {
         return labelled;
       }
-      const heuristic = scan(result.output);
+      const heuristic = scan(inboundScreenText(result.output, call.tool));
       if (!heuristic.ok) {
         return {
           ...labelled,

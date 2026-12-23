@@ -1,3 +1,4 @@
+import { launchEnabled, markLaunch } from "../../lib/launchMarks";
 /**
  * v1.0.0 Phase 4.4 -- Local Chatbot Explorer page.
  *
@@ -640,6 +641,21 @@ export function ChatPage({
     abortRef: ttsAbortRef,
     ...(playAudioOverride ? { play: playAudioOverride } : {}),
   });
+
+  useEffect(() => {
+    let canceled = false;
+    void launchEnabled().then((enabled) => {
+      if (!enabled || canceled) return;
+      const input = document.querySelector<HTMLTextAreaElement>('[data-testid="media-composer-textarea"]');
+      if (input && !input.disabled && input.tabIndex >= 0 && input.getClientRects().length) {
+        void markLaunch("ui.input_ready");
+      }
+      if (!openChatId || (activeChat?.id === openChatId && messagesByChat.has(openChatId))) {
+        void markLaunch("ui.content_live");
+      }
+    });
+    return () => { canceled = true; };
+  }, [activeChat, messagesByChat, openChatId]);
 
   const handleSelect = useCallback((node: SelectedNode) => {
     setSelected(node);

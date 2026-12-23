@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
+import { createHash } from "node:crypto";
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, copyFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -59,6 +60,18 @@ function disposableFixture(): string {
 afterEach(() => { for (const root of temporary.splice(0)) rmSync(root, { recursive: true, force: true }); });
 
 describe("local embedding evaluation evidence boundary", () => {
+  it("validates the frozen inputs without reporting a measured result", () => {
+    const result = spawnSync(process.execPath, ["scripts/evaluate-local-embeddings.mjs", "--contract", contractPath, "--validate-only"],
+      { windowsHide: true, cwd: checkout, encoding: "utf8", timeout: 30000 });
+    expect(result.status, result.stderr).toBe(0);
+    const digest = (path: string) => createHash("sha256").update(readFileSync(join(checkout, path))).digest("hex");
+    expect(JSON.parse(result.stdout)).toEqual({
+      disposition: "PASS",
+      contractSha256: digest(contractPath),
+      fixtureManifestSha256: digest("tests/fixtures/embedding-eval/manifest.json"),
+    });
+  });
+
   it("exercises CLI argument refusal without opening the inference runtime", () => {
     const result = spawnSync(process.execPath, ["scripts/evaluate-local-embeddings.mjs", "--unknown"], { windowsHide: true, cwd: checkout, encoding: "utf8", timeout: 10000 });
     expect(result.status).toBe(2);
