@@ -64,9 +64,9 @@ describe("end-to-end (spawned script)", () => {
   it("apply mode leaves the tree in a state where --check passes", () => {
     const original = fs.readFileSync(TAURI_CONF, "utf8");
     try {
-      const apply = spawnSync(process.execPath, [SCRIPT], { encoding: "utf8" });
+      const apply = spawnSync(process.execPath, [SCRIPT], { windowsHide: true, encoding: "utf8" });
       expect(apply.status).toBe(0);
-      const check = spawnSync(process.execPath, [SCRIPT, "--check"], { encoding: "utf8" });
+      const check = spawnSync(process.execPath, [SCRIPT, "--check"], { windowsHide: true, encoding: "utf8" });
       expect(check.status).toBe(0);
     } finally {
       fs.writeFileSync(TAURI_CONF, original);
@@ -79,7 +79,7 @@ describe("end-to-end (spawned script)", () => {
       const drifted = JSON.parse(original);
       drifted.version = "0.0.0-drift";
       fs.writeFileSync(TAURI_CONF, `${JSON.stringify(drifted, null, 2)}\n`);
-      const check = spawnSync(process.execPath, [SCRIPT, "--check"], { encoding: "utf8" });
+      const check = spawnSync(process.execPath, [SCRIPT, "--check"], { windowsHide: true, encoding: "utf8" });
       expect(check.status).toBe(1);
       expect(check.stderr).toContain("out of sync");
     } finally {

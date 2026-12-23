@@ -254,10 +254,9 @@ export class MediaRuntimeService {
         ? ["open", [directory]]
         : ["xdg-open", [directory]];
     try {
-      const child = this.spawnFn(command, args, {
+      const child = this.spawnFn(command, args, { // nexus: console-window-ok Explorer must show the requested folder
         detached: true,
         stdio: "ignore",
-        windowsHide: true,
       });
       child.unref();
       return { opened: true };

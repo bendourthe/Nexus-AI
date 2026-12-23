@@ -82,6 +82,7 @@ const COMMAND_MAX_BUFFER = 16 * 1024 * 1024;
  */
 export function defaultCommandRunner(command: string, cwd: string): CommandResult {
   const result = spawnSync(command, {
+    windowsHide: true,
     cwd,
     shell: true,
     encoding: "utf8",

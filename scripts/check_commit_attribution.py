@@ -70,6 +70,7 @@ def git(root: Path, *args: str) -> bytes:
         capture_output=True,
         timeout=60,
         check=True,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
     return result.stdout
 

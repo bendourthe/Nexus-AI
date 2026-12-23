@@ -41,7 +41,7 @@ function runFfprobe(file) {
     const child = spawn(
       ffprobePath(),
       ["-v", "error", "-show_format", "-of", "json", file],
-      { stdio: ["ignore", "pipe", "pipe"] },
+      { windowsHide: true, stdio: ["ignore", "pipe", "pipe"] },
     );
     const stdoutChunks = [];
     const stderrChunks = [];

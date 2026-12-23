@@ -9,6 +9,7 @@ const RUNNER = path.resolve(__dirname, "../../../scripts/test.mjs");
 describe("scripts/test.mjs", () => {
   it("prints --help text and exits 0", () => {
     const result = spawnSync(process.execPath, [RUNNER, "--help"], {
+      windowsHide: true,
       encoding: "utf8",
     });
     expect(result.status).toBe(0);
@@ -21,7 +22,7 @@ describe("scripts/test.mjs", () => {
     const result = spawnSync(
       process.execPath,
       [RUNNER, "--mode=does-not-exist"],
-      { encoding: "utf8" },
+      { windowsHide: true, encoding: "utf8" },
     );
     expect(result.status).toBe(2);
     expect(result.stderr).toContain("unknown mode");

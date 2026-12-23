@@ -24,6 +24,7 @@ function disposableFixture(): string {
   if (!pinnedSources) {
     const sources = [...new Set<string>(corpus.chunks.map((chunk: { source: string }) => chunk.source))];
     const output = execFileSync("git", ["cat-file", "--batch"], {
+      windowsHide: true,
       cwd: checkout, maxBuffer: 8 * 1024 * 1024,
       input: sources.map((path) => "c3d5afb44436fe6e9f655a53c133d009282a4522:" + path).join("\n") + "\n",
     });
@@ -72,7 +73,7 @@ describe("local embedding evaluation evidence boundary", () => {
   });
 
   it("exercises CLI argument refusal without opening the inference runtime", () => {
-    const result = spawnSync(process.execPath, ["scripts/evaluate-local-embeddings.mjs", "--unknown"], { cwd: checkout, encoding: "utf8", timeout: 10000 });
+    const result = spawnSync(process.execPath, ["scripts/evaluate-local-embeddings.mjs", "--unknown"], { windowsHide: true, cwd: checkout, encoding: "utf8", timeout: 10000 });
     expect(result.status).toBe(2);
     expect(JSON.parse(result.stderr).error.code).toBe("INVALID_ARGUMENT");
   });
@@ -80,7 +81,7 @@ describe("local embedding evaluation evidence boundary", () => {
   it("refuses overwriting existing evidence through the real CLI", () => {
     const before = readFileSync(join(checkout, contractPath));
     const result = spawnSync(process.execPath, ["scripts/evaluate-local-embeddings.mjs", "--contract", contractPath, "--output", contractPath],
-      { cwd: checkout, encoding: "utf8", timeout: 10000 });
+      { windowsHide: true, cwd: checkout, encoding: "utf8", timeout: 10000 });
     expect(result.status).toBe(2);
     expect(JSON.parse(result.stderr).error.code).toBe("OUTPUT_EXISTS");
     expect(readFileSync(join(checkout, contractPath))).toEqual(before);

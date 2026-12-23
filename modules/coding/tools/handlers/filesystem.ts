@@ -927,7 +927,7 @@ async function grepWithRipgrep(
     if (glob) args.push("--glob", glob);
     args.push(pattern, root);
 
-    const child = spawn("rg", args, { cwd: root });
+    const child = spawn("rg", args, { windowsHide: true, cwd: root });
     let stdout = "";
     child.stdout.on("data", (d: Buffer) => { stdout += d.toString(); });
 

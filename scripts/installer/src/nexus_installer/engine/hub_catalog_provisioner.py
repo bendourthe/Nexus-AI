@@ -139,7 +139,7 @@ def _run_cli(
 ) -> dict:
     """Run one CLI mode and return its final JSON event."""
     try:
-        proc = subprocess.run(
+        proc = subprocess.run(  # nexus: console-window-ok no_window_kwargs
             [str(node), str(cli), *args],
             capture_output=True,
             text=True,

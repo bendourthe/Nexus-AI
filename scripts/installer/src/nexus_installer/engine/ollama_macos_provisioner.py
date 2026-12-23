@@ -54,7 +54,7 @@ class OllamaMacosProvisioner:
         # Best-effort launch; failure here is fine because the user can start
         # Ollama from Launchpad later.
         try:
-            subprocess.run(
+            subprocess.run(  # nexus: console-window-ok no_window_kwargs
                 ["open", "-a", str(target)],
                 capture_output=True,
                 timeout=15,

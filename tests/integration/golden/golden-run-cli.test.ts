@@ -17,6 +17,7 @@ const RUNNER_ARTIFACT = path.join(REPO_ROOT, "out", "modules", "coding", "evalua
 beforeAll(() => {
   if (!fs.existsSync(RUNNER_ARTIFACT)) {
     const build = spawnSync("npm", ["run", "build"], {
+      windowsHide: true,
       cwd: REPO_ROOT,
       shell: process.platform === "win32",
       stdio: "ignore",

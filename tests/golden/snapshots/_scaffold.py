@@ -26,6 +26,7 @@ def _has_commits(repo: Path) -> bool:
         ["git", "-C", str(repo), "rev-parse", "HEAD"],
         capture_output=True,
         text=True,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
     return r.returncode == 0
 
@@ -33,21 +34,24 @@ def _has_commits(repo: Path) -> bool:
 def _init_repo(repo: Path) -> None:
     git_dir = repo / ".git"
     if not git_dir.is_dir():
-        subprocess.run(["git", "-C", str(repo), "init", "-q"], check=True)
+        subprocess.run(["git", "-C", str(repo), "init", "-q"], check=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     # Local identity; safe to set on every run.
     subprocess.run(
         ["git", "-C", str(repo), "config", "user.email", "golden@gemma-code.local"],
         check=True,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
     subprocess.run(
         ["git", "-C", str(repo), "config", "user.name", "Golden Tasks"],
         check=True,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
     if not _has_commits(repo):
-        subprocess.run(["git", "-C", str(repo), "add", "-A"], check=True)
+        subprocess.run(["git", "-C", str(repo), "add", "-A"], check=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         subprocess.run(
             ["git", "-C", str(repo), "commit", "-q", "-m", "initial state"],
             check=True,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
 
 

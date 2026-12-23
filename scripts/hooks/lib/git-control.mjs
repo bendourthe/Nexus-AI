@@ -17,6 +17,7 @@ const GIT_TIMEOUT_MS = 5_000;
 export function runGit(args, cwd) {
   try {
     const stdout = execFileSync("git", args, {
+      windowsHide: true,
       cwd,
       encoding: "utf-8",
       timeout: GIT_TIMEOUT_MS,

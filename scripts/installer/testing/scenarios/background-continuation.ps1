@@ -92,7 +92,7 @@ switch ($Scenario) {
 
 Write-Host ""
 Write-Host "[bg-scenario] launching NexusSetup.exe (state dir override active)..."
-Start-Process -FilePath $Exe | Out-Null
+Start-Process -FilePath $Exe | Out-Null # nexus: console-window-ok show the installer GUI
 
 Write-Host "[bg-scenario] polling $StateFile for transitions (Ctrl+C to stop)..."
 $Deadline = (Get-Date).AddSeconds($TimeoutSec)

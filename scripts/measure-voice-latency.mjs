@@ -269,7 +269,7 @@ function startSidecar(repoRoot) {
   // and streamed runs exercise the code under test. Explicit env wins over
   // runtime.json in the sidecar.
   const env = { ...process.env, NEXUS_AUDIO_CWD: process.env.NEXUS_AUDIO_CWD ?? repoRoot };
-  const child = spawn(sidecarNode(), [sidecar], { stdio: ["pipe", "pipe", "ignore"], env });
+  const child = spawn(sidecarNode(), [sidecar], { windowsHide: true, stdio: ["pipe", "pipe", "ignore"], env });
   const pending = new Map();
   let nextId = 1;
   let buffer = "";

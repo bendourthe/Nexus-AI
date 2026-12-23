@@ -30,9 +30,9 @@ if (-not (Get-Command npm -ErrorAction SilentlyContinue)) {
 
 $logFile = New-TemporaryFile
 try {
-    $proc = Start-Process -FilePath "npm" `
+    $proc = Start-Process -NoNewWindow -FilePath "npm" `
         -ArgumentList @("run", "--silent", "deps:check") `
-        -NoNewWindow -Wait -PassThru `
+        -Wait -PassThru `
         -RedirectStandardOutput $logFile `
         -RedirectStandardError $logFile
 

@@ -31,6 +31,7 @@ describe("dep-cruiser baseline", () => {
       depcruiseBin,
       ["--config", "configs/dependency-cruiser.cjs", "src", "tests"],
       {
+        windowsHide: true,
         cwd: repoRoot,
         encoding: "utf8",
         shell: process.platform === "win32",

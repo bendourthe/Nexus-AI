@@ -65,7 +65,7 @@ $Wsb = Join-Path $OutputDir "nexus-smoke.wsb"
 Write-Host "[sandbox-test] profile:  $ProfileName"
 Write-Host "[sandbox-test] output:   $OutputDir"
 Write-Host "[sandbox-test] starting Windows Sandbox (fresh machine)..."
-Start-Process -FilePath $Sandbox -ArgumentList "`"$Wsb`"" | Out-Null
+Start-Process -FilePath $Sandbox -ArgumentList "`"$Wsb`"" | Out-Null # nexus: console-window-ok show Windows Sandbox
 
 $Deadline = (Get-Date).AddSeconds($TimeoutSec)
 while ((Get-Date) -lt $Deadline) {

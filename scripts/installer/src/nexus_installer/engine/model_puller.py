@@ -198,7 +198,7 @@ class ModelPuller:
         log(f"Pulling model {model}... This may take several minutes.", "info")
 
         try:
-            self._process = subprocess.Popen(
+            self._process = subprocess.Popen(  # nexus: console-window-ok helper
                 [find_ollama_executable() or "ollama", "pull", model],
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,

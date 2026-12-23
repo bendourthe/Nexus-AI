@@ -20,6 +20,7 @@ afterEach(() => temporary.splice(0).forEach((directory) => rmSync(directory, { r
 
 function git(directory: string, args: string[], input?: string): string {
   const result = spawnSync("git", args, {
+    windowsHide: true,
     cwd: directory,
     input,
     encoding: "utf8",
@@ -67,6 +68,7 @@ function fixture(kind: "annotated" | "lightweight" | "outside-main" = "annotated
 function run(script: string, work: string, head: string) {
   if (process.platform === "win32" && !existsSync(bash)) throw new Error("Git Bash is required to exercise the actual release workflow commands on Windows");
   return spawnSync(bash, ["-c", script], {
+    windowsHide: true,
     cwd: work,
     encoding: "utf8",
     env: { ...process.env, RELEASE_TAG: "v2.16.1", GITHUB_SHA: head, EXPECTED_SHA: head, GITHUB_OUTPUT: "release-metadata.txt" },
