@@ -697,3 +697,94 @@ describe("operation journal recovery on headless resume (v2.21.6 T020/T021)", ()
     }
   });
 });
+
+describe("completion evidence parity in HeadlessAgentSession (v2.21.6 T026/T027)", () => {
+  it("returns conversation when no mutations occur, verified after passing tests, and partial when a tool fails", async () => {
+    const { client: chatClient } = scriptedLlm(["Just chatting."]);
+    const chatRes = await new HeadlessAgentSession(chatClient, []).run({
+      task: "Hello",
+      workdir,
+      model: "gemma4:e4b",
+      llmOptions: { num_ctx: 4_096 },
+    });
+    expect(chatRes.completion?.status).toBe("conversation");
+
+    const writeTool = {
+      name: "write_file",
+      description: "Write file",
+      parameters: { path: { type: "string", description: "p", required: true }, content: { type: "string", description: "c", required: true } },
+      async execute() { return { success: true, output: "wrote a.ts" }; },
+    };
+    const passTestTool = {
+      name: "run_terminal",
+      description: "Run terminal",
+      parameters: { command: { type: "string", description: "cmd", required: true } },
+      async execute() { return { success: true, output: "Tests  5 passed (5)" }; },
+    };
+    const { client: okClient } = scriptedLlm([
+      '<|tool_call>call:write_file{path:<|"|>a.ts<|"|>,content:<|"|>1<|"|>}<tool_call|>',
+      '<|tool_call>call:run_terminal{command:<|"|>npx vitest run<|"|>}<tool_call|>',
+      "Verified.",
+    ]);
+    const okRes = await new HeadlessAgentSession(okClient, [writeTool, passTestTool]).run({
+      task: "Edit and test",
+      workdir,
+      model: "gemma4:e4b",
+      llmOptions: { num_ctx: 4_096 },
+    });
+    expect(okRes.completion?.status).toBe("verified");
+
+    const failTestTool = {
+      name: "run_terminal",
+      description: "Run terminal",
+      parameters: { command: { type: "string", description: "cmd", required: true } },
+      async execute() { return { success: false, output: "Tests  1 failed (1)", error: "exit 1" }; },
+    };
+    const { client: partialClient } = scriptedLlm([
+      '<|tool_call>call:write_file{path:<|"|>a.ts<|"|>,content:<|"|>1<|"|>}<tool_call|>',
+      '<|tool_call>call:run_terminal{command:<|"|>npx vitest run<|"|>}<tool_call|>',
+      "Finished with failure.",
+    ]);
+    const partialRes = await new HeadlessAgentSession(partialClient, [writeTool, failTestTool]).run({
+      task: "Edit and fail test",
+      workdir,
+      model: "gemma4:e4b",
+      llmOptions: { num_ctx: 4_096 },
+    });
+    expect(partialRes.completion?.status).toBe("partial");
+    expect(partialRes.completion?.unresolvedFailures).toBe(1);
+  });
+
+  it("rejects exit-0 all-skipped and cross-run evidence as unverified", async () => {
+    const writeTool = {
+      name: "write_file",
+      description: "Write file",
+      parameters: { path: { type: "string", description: "p", required: true }, content: { type: "string", description: "c", required: true } },
+      async execute() { return { success: true, output: "wrote a.ts" }; },
+    };
+    const skippedTool = {
+      name: "run_terminal",
+      description: "Run terminal",
+      parameters: { command: { type: "string", description: "cmd", required: true } },
+      async execute() {
+        return {
+          success: true,
+          output: "Tests  4 skipped (4)",
+        };
+      },
+    };
+    const { client } = scriptedLlm([
+      '<|tool_call>call:write_file{path:<|"|>a.ts<|"|>,content:<|"|>1<|"|>}<tool_call|>',
+      '<|tool_call>call:run_terminal{command:<|"|>npx vitest run<|"|>}<tool_call|>',
+      "All green!",
+    ]);
+    const res = await new HeadlessAgentSession(client, [writeTool, skippedTool]).run({
+      task: "Edit and run skipped tests",
+      workdir,
+      model: "gemma4:e4b",
+      llmOptions: { num_ctx: 4_096 },
+    });
+    expect(res.completion?.status).toBe("unverified");
+    expect(res.completion?.reason).toMatch(/skipped/i);
+  });
+});

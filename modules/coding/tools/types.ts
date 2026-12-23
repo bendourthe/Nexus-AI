@@ -119,6 +119,49 @@ export type ToolResultOrigin =
   | "browser_snapshot"
   | "stt_transcript";
 
+export type TestRunnerKind = "vitest" | "pytest" | "cargo" | "go" | "unknown";
+
+export type CompletionEvidenceRef =
+  | {
+      readonly kind: "file_readback";
+      readonly projectId?: string;
+      readonly runId?: string;
+      readonly operationId: string;
+      readonly requirement?: string;
+      readonly observedAt: number;
+      readonly mutationEpoch: number;
+      readonly path: string;
+      readonly sha256: string;
+    }
+  | {
+      readonly kind: "test_run";
+      readonly projectId?: string;
+      readonly runId?: string;
+      readonly operationId: string;
+      readonly requirement?: string;
+      readonly observedAt: number;
+      readonly mutationEpoch: number;
+      readonly command: string;
+      readonly runner: TestRunnerKind;
+      readonly exitCode: number;
+      readonly passedCount: number;
+      readonly failedCount: number;
+      readonly skippedCount: number;
+      readonly timedOut: boolean;
+      readonly cancelled: boolean;
+    };
+
+export type CompletionStatus = "conversation" | "verified" | "unverified" | "partial";
+
+export interface CompletionReport {
+  readonly status: CompletionStatus;
+  readonly reason: string;
+  readonly mutationEpoch: number;
+  readonly eligibleEvidence: readonly CompletionEvidenceRef[];
+  readonly invalidatedEvidenceCount: number;
+  readonly unresolvedFailures: number;
+}
+
 export interface ToolResult {
   readonly id: string;
   readonly success: boolean;
@@ -130,6 +173,8 @@ export interface ToolResult {
    * the handler, never inferred from text inside `output`.
    */
   readonly preScreenedBy?: InboundPreScreen;
+  /** v2.21.6 Phase 4 (T024): typed eligible observation reference attached by the tool. */
+  readonly evidence?: CompletionEvidenceRef;
 }
 
 export interface ToolHandler {

@@ -42,6 +42,7 @@ import { permissionsDenyRefusal } from "../guardrails/permissionsDenyGate.js";
 import { HUB_HOOK_GATED_TOOLS, hubHookRefusal } from "../../../core/skills/HubHookRunner.js";
 import { CommandCompressor, readCommandTeePage, resolveCommandTeePath } from "../../../core/observability/CommandCompressor.js";
 import type { InboundPreScreen, ToolResultOrigin } from "../guardrails/toolResultOrigin.js";
+import type { CompletionEvidenceRef } from "../tools/types.js";
 import { createHeadlessBrowserTools } from "../browser/headless.js";
 import type { BrowserDriver } from "../browser/types.js";
 import {
@@ -91,6 +92,8 @@ export interface HeadlessToolResult {
   readonly origin?: ToolResultOrigin;
   /** v2.17.0 T008: screening the producing tool already applied to `output`. */
   readonly preScreenedBy?: InboundPreScreen;
+  /** v2.21.6 Phase 4 (T024): typed eligible observation reference attached by the tool. */
+  readonly evidence?: CompletionEvidenceRef;
 }
 
 export interface HeadlessToolParam {

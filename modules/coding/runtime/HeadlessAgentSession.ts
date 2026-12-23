@@ -40,7 +40,8 @@ import { createReasoningSplitter } from "../../../core/chat/speakable.js";
 import { estimateTokens } from "../../../core/chat/sessionContextUsage.js";
 import { countUnparsedToolSpans } from "../llm/ToolCallFormat.js";
 import type { ToolMetadata } from "../tools/ToolCatalog.js";
-import type { ToolCall, ToolResult } from "../tools/types.js";
+import type { CompletionReport, ToolCall, ToolResult } from "../tools/types.js";
+import { CompletionEvidenceTracker } from "../tools/completionEvidence.js";
 import {
   describeInboundScreening,
   type InboundClassifier,
@@ -191,6 +192,8 @@ export interface HeadlessRunResult {
   readonly llmCalls: number;
   /** The model's final assistant text with tool-call tokens stripped. */
   readonly finalText: string;
+  /** v2.21.6 Phase 4 (T026): typed completion-evidence report for this run. */
+  readonly completion?: CompletionReport;
   readonly error?: string;
   readonly requestBudget?: RequestBudgetV1;
   readonly instructionSource?: string;
@@ -476,10 +479,25 @@ export class HeadlessAgentSession {
         ? { role: message.role, content: message.content } : { ...message }));
     };
 
+    const evidenceTracker = new CompletionEvidenceTracker({
+      projectId: opts.projectId ?? opts.workspaceId ?? opts.workdir,
+      runId,
+    });
+
     const finish = (reason: HeadlessFinishReason, error?: string, instructionSource?: string): HeadlessRunResult => {
       publishHistory();
       opts.onEvent?.({ kind: "done", finishReason: reason });
-      return { finishReason: reason, iterations, toolCalls, llmCalls, finalText, error, ...(lastRequestBudget ? { requestBudget: lastRequestBudget } : {}), ...(instructionSource ? { instructionSource } : {}) };
+      return {
+        finishReason: reason,
+        iterations,
+        toolCalls,
+        llmCalls,
+        finalText,
+        error,
+        completion: evidenceTracker.evaluate(),
+        ...(lastRequestBudget ? { requestBudget: lastRequestBudget } : {}),
+        ...(instructionSource ? { instructionSource } : {}),
+      };
     };
 
     if ((opts.priorMessages !== undefined && !Array.isArray(opts.priorMessages)) ||
@@ -620,6 +638,7 @@ export class HeadlessAgentSession {
           onProgress: (text) => opts.onEvent?.({ kind: "toolProgress", callId: call.id, name: call.tool, text }),
         });
       }
+      evidenceTracker.recordToolOutcome(call, toolResult);
       const burst = guards.recordToolOutcome(toolResult.success);
       if (burst.action === "halt") {
         halted = haltEvent(opts.sessionId, burst);
