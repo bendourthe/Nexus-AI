@@ -1,0 +1,9 @@
+{
+  "lines": [
+    "INVOICE 10001",
+    "Item Qty Price",
+    "Widget A 2 12.00",
+    "Widget B 1 30.00",
+    "Total 54.00"
+  ]
+}
