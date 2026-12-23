@@ -139,4 +139,66 @@ describe("AskInbox", () => {
       await rm(dir, { recursive: true, force: true });
     }
   });
+
+  it("v2.21.6 T015: isolates nested argument mutations and rejects legacy or session-mismatched approvals", async () => {
+    const inbox = new AskInbox({ idFactory: () => "ask-nested" });
+    const nested = { target: "safe.ts" };
+    const waiting = inbox.parkAndWait({
+      toolName: "write_file",
+      summary: "Write safe.ts?",
+      args: { path: "safe.ts", meta: nested },
+      runMode: "headless",
+      runId: "run-nested",
+      sessionId: "sess-owner",
+    });
+    // Mutating caller's nested object after parking must not alter the frozen ask.
+    nested.target = "tampered.ts";
+    const stored = await inbox.get("ask-nested");
+    expect((stored?.args.meta as { target: string }).target).toBe("safe.ts");
+    expect(stored?.snapshotVersion).toBe(1);
+    expect(stored?.argsDigest).toBeTruthy();
+
+    // Another session cannot approve this ask.
+    const wrongSession = await inbox.approve("ask-nested", { sessionId: "sess-other" });
+    expect(wrongSession.ok).toBe(false);
+    expect(wrongSession.reason).toMatch(/session/i);
+
+    // Originating session approves once; second approve fails (one-use).
+    const approved = await inbox.approve("ask-nested", { sessionId: "sess-owner" });
+    expect(approved.ok).toBe(true);
+    expect(await waiting).toBe("approved");
+    const duplicate = await inbox.approve("ask-nested", { sessionId: "sess-owner" });
+    expect(duplicate.ok).toBe(false);
+  });
+
+  it("v2.21.6 T015: rejects legacy incomplete asks persisted without snapshotVersion or argsDigest", async () => {
+    const legacyStore = {
+      items: [
+        {
+          id: "legacy-1",
+          state: "pending" as const,
+          runMode: "headless" as const,
+          createdAt: 1,
+          expiresAt: Date.now() + 60_000,
+          toolName: "write_file",
+          summary: "Legacy write",
+          detail: "",
+          args: { path: "a.ts", content: "x" },
+          risk: "destructive" as never,
+          classificationReason: "legacy",
+          parkedTier: PermissionTier.CONFIRM,
+          runId: "run-legacy",
+        },
+      ],
+      async load() { return this.items; },
+      async save(items: readonly typeof this.items[number][]) { this.items = [...items]; },
+    };
+    const inbox = new AskInbox({ store: legacyStore });
+    const waiting = inbox.waitForDecision("legacy-1");
+    await Promise.resolve();
+    const res = await inbox.approve("legacy-1");
+    expect(res.ok).toBe(false);
+    expect(res.reason).toMatch(/legacy or incomplete/i);
+    expect(await waiting).toBe("denied");
+  });
 });

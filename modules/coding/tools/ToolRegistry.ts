@@ -3,7 +3,8 @@ import type { DynamicToolMetadata } from "./ToolCatalog.js";
 import type { ToolCall, ToolHandler, ToolName, ToolResult, EditMode } from "./types.js";
 import type { OutputRedirector } from "./OutputRedirector.js";
 import { applyByteCap, resolveMaxBytes } from "./OutputRedirector.js";
-import type { ConfirmationGate } from "./ConfirmationGate.js";
+import { CONFIRMATION_TIMEOUT_MS, type ConfirmationGate } from "./ConfirmationGate.js";
+import { buildApprovalSnapshot, deepFreezeClone } from "./approvalIntegrity.js";
 import { getPermissionTier, shouldRequireConfirmation, getDangerousWarning, PermissionTier } from "../guardrails/PermissionTiers.js";
 import {
   introspectShellCommand,
@@ -259,6 +260,11 @@ export class ToolRegistry {
       };
     }
 
+    // v2.21.6 Phase 2 (T009): snapshot and deeply freeze arguments before
+    // policy checks and confirmation so nested mutations while awaiting user
+    // approval can never alter what gets dispatched to the handler.
+    const frozenParams = deepFreezeClone(call.parameters);
+
     // v1.4.0 Phase 8 (gap 5.3.P2.R) + v2.17.0 T006 (WN-24): operator denylist.
     // Every tool's arguments are matched (paths, commands, URLs, dynamic tool
     // arguments), plus the paths a terminal command statically touches, through
@@ -266,7 +272,7 @@ export class ToolRegistry {
     // confirmation gate so a denied call never prompts.
     const roots = this._denyRoots?.() ?? [];
     if (this._denyList.rules.length > 0 || roots.length > 0) {
-      const denied = await permissionsDenyRefusal(call.tool, call.parameters, roots, {
+      const denied = await permissionsDenyRefusal(call.tool, frozenParams, roots, {
         installed: [this._denyList],
       });
       if (denied) {
@@ -284,7 +290,7 @@ export class ToolRegistry {
     // confirmation below. This filters the command STRING; it does NOT confine
     // the process -- the OS-sandbox gap is recorded as EM.P5.A.
     if (call.tool === "run_terminal") {
-      const cmd = call.parameters["command"];
+      const cmd = frozenParams["command"];
       if (typeof cmd === "string") {
         const secretDeny = this._denyBySecretPath(cmd);
         if (secretDeny.denied) {
@@ -307,7 +313,7 @@ export class ToolRegistry {
     // desktop sidecar uses, and before any confirmation prompt.
     if (HUB_HOOK_GATED_TOOLS.has(call.tool)) {
       for (const root of roots) {
-        const hookRefusal = await hubHookRefusal(root, { toolName: call.tool, args: call.parameters });
+        const hookRefusal = await hubHookRefusal(root, { toolName: call.tool, args: frozenParams });
         if (hookRefusal) return { id: call.id, success: false, output: "", error: hookRefusal };
       }
     }
@@ -329,22 +335,41 @@ export class ToolRegistry {
       !handlesOwnConfirmation
     ) {
       const tier = getPermissionTier(call.tool, this._permissionOverrides);
+      const sandboxEnabled = isExecSandboxEnabled(getSettings().execSandbox);
       const warning = tier === PermissionTier.DANGEROUS
         ? getDangerousWarning(
             call.tool,
-            call.parameters,
+            frozenParams,
             call.tool === "run_terminal"
               ? describeSandbox({
-                  enabled: isExecSandboxEnabled(getSettings().execSandbox),
+                  enabled: sandboxEnabled,
                 }).summary
               : undefined,
           )
         : `Tool "${call.tool}" requires confirmation.`;
+      const snapshot = buildApprovalSnapshot({
+        requestId: call.id,
+        toolName: call.tool,
+        args: frozenParams,
+        cwd: typeof frozenParams["cwd"] === "string" ? frozenParams["cwd"] : undefined,
+        terminalContext:
+          call.tool === "run_terminal" && typeof frozenParams["command"] === "string"
+            ? {
+                command: frozenParams["command"],
+                cwd: typeof frozenParams["cwd"] === "string" ? frozenParams["cwd"] : "",
+                sandboxEnabled,
+                envScrubEnabled: true,
+              }
+            : undefined,
+        policyContext: `tier:${tier};posture:${getSettings().securityPosture};editMode:${this._editMode}`,
+        expiresAt: Date.now() + CONFIRMATION_TIMEOUT_MS,
+      });
       const approved = await this._confirmationGate.request(
         call.id,
         warning,
         undefined,
         call.source,
+        { snapshot },
       );
       if (!approved) {
         return {
@@ -356,13 +381,23 @@ export class ToolRegistry {
             `Usage: re-issue ${call.tool}(...) only after the user explicitly approves.`,
         };
       }
+      // Revalidate denylist after async approval in case policy changed while waiting.
+      const postRoots = this._denyRoots?.() ?? [];
+      if (this._denyList.rules.length > 0 || postRoots.length > 0) {
+        const postDenied = await permissionsDenyRefusal(call.tool, snapshot.args, postRoots, {
+          installed: [this._denyList],
+        });
+        if (postDenied) {
+          return { id: call.id, success: false, output: "", error: postDenied };
+        }
+      }
     }
 
     // Resolve and validate per-call max_bytes override before invoking the handler
     // so an invalid override yields an actionable error without burning work.
     let maxBytes: number;
     try {
-      maxBytes = resolveMaxBytes(call.parameters["max_bytes"]);
+      maxBytes = resolveMaxBytes(frozenParams["max_bytes"]);
     } catch (err) {
       return {
         id: call.id,
@@ -373,7 +408,7 @@ export class ToolRegistry {
     }
 
     try {
-      const result = await handler.execute(call.parameters);
+      const result = await handler.execute(frozenParams);
       const stamped = { ...result, origin: result.origin ?? originForTool(call.tool) };
 
       // Apply universal byte-cap to successful outputs so the conversation

@@ -201,6 +201,7 @@ describe("EditFileTool", () => {
   it("replaces old_string with new_string and returns diff", async () => {
     const original = "const x = 1;\n";
     mockFs.readFile.mockResolvedValueOnce(textToUint8(original));
+    mockFs.readFile.mockResolvedValueOnce(textToUint8(original));
     mockFs.createDirectory.mockResolvedValueOnce(undefined);
     mockFs.writeFile.mockResolvedValueOnce(undefined);
 
@@ -457,5 +458,76 @@ describe("GrepCodebaseTool", () => {
 
     expect(result.success).toBe(false);
     expect(result.error).toMatch(/secret/i);
+  });
+});
+
+describe("approval-boundary target integrity (v2.21.6 T012/T014)", () => {
+  it("WriteFileTool refuses to overwrite when file bytes change while awaiting approval", async () => {
+    const gate = {
+      request: vi.fn(async () => {
+        // Competing external edit happens while approval is pending.
+        mockFs.readFile.mockResolvedValueOnce(textToUint8("external newer work"));
+        return true;
+      }),
+      requestDiffPreview: vi.fn(),
+    };
+    // Initial pre-approval read sees original content.
+    mockFs.readFile.mockResolvedValueOnce(textToUint8("original content"));
+    const tool = new WriteFileTool(gate as never, "ask");
+    const result = await tool.execute(params({ path: "src/app.ts", content: "stale proposed write" }));
+    expect(result.success).toBe(false);
+    expect(result.error).toMatch(/changed while awaiting approval/i);
+    expect(mockFs.writeFile).not.toHaveBeenCalled();
+  });
+
+  it("WriteFileTool succeeds when file bytes are unchanged while awaiting approval", async () => {
+    const gate = {
+      request: vi.fn(async () => {
+        mockFs.readFile.mockResolvedValueOnce(textToUint8("original content"));
+        return true;
+      }),
+      requestDiffPreview: vi.fn(),
+    };
+    mockFs.readFile.mockResolvedValueOnce(textToUint8("original content"));
+    const tool = new WriteFileTool(gate as never, "ask");
+    const result = await tool.execute(params({ path: "src/app.ts", content: "approved write" }));
+    expect(result.success).toBe(true);
+    expect(mockFs.writeFile).toHaveBeenCalledTimes(1);
+  });
+
+  it("CreateFileTool refuses to overwrite when target is created while awaiting approval", async () => {
+    // Initial stat throws (absent).
+    mockFs.stat.mockRejectedValueOnce(new Error("ENOENT"));
+    const gate = {
+      request: vi.fn(async () => {
+        // Competing creator writes the file before approval finishes.
+        mockFs.readFile.mockResolvedValueOnce(textToUint8("created externally"));
+        return true;
+      }),
+      requestDiffPreview: vi.fn(),
+    };
+    const tool = new CreateFileTool(gate as never, "ask");
+    const result = await tool.execute(params({ path: "src/new.ts", content: "proposed" }));
+    expect(result.success).toBe(false);
+    expect(result.error).toMatch(/created while awaiting approval/i);
+    expect(mockFs.writeFile).not.toHaveBeenCalled();
+  });
+
+  it("EditFileTool refuses to apply stale edit when file bytes change while awaiting approval", async () => {
+    mockFs.readFile.mockResolvedValueOnce(textToUint8("const x = 1;\n"));
+    const gate = {
+      request: vi.fn(async () => {
+        mockFs.readFile.mockResolvedValueOnce(textToUint8("const x = 999;\n"));
+        return true;
+      }),
+      requestDiffPreview: vi.fn(),
+    };
+    const tool = new EditFileTool(gate as never, "ask");
+    const result = await tool.execute(
+      params({ path: "src/app.ts", old_string: "const x = 1;", new_string: "const x = 2;" }),
+    );
+    expect(result.success).toBe(false);
+    expect(result.error).toMatch(/changed while awaiting approval/i);
+    expect(mockFs.writeFile).not.toHaveBeenCalled();
   });
 });

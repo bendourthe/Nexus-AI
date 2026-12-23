@@ -3,9 +3,9 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { ToolRegistry } from "../../../modules/coding/tools/ToolRegistry.js";
+import { ConfirmationGate } from "../../../modules/coding/tools/ConfirmationGate.js";
 import type { ToolCall, ToolHandler, ToolResult } from "../../../modules/coding/tools/types.js";
 import type { DynamicToolMetadata } from "../../../modules/coding/tools/ToolCatalog.js";
-import type { ConfirmationGate } from "../../../modules/coding/tools/ConfirmationGate.js";
 import { parsePermissionsDeny } from "../../../core/storage/PermissionsDeny.js";
 import { mockOf } from "../../helpers/factories.js";
 
@@ -655,6 +655,80 @@ describe("ToolRegistry", () => {
 
       expect(result.success).toBe(false);
       expect(result.error).toMatch(/denied by \.nexus\/permissions\.deny/);
+      expect(handler.execute).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("approval integrity and immutable snapshots (v2.21.6 T007/T008/T009)", () => {
+    it("dispatches the frozen pre-approval snapshot even when nested args are mutated while waiting", async () => {
+      const registry = new ToolRegistry();
+      let dispatchedNested: string | undefined;
+      const handler: ToolHandler = {
+        execute: vi.fn(async (p) => {
+          dispatchedNested = (p["meta"] as { target: string } | undefined)?.target;
+          return { id: "call_nested", success: true, output: "ok" };
+        }),
+      };
+      registry.register("run_terminal", handler);
+      const gate = new ConfirmationGate(() => {});
+      registry.setConfirmationGate(gate, undefined, "auto");
+
+      const nested = { target: "original" };
+      const call = makeCall({
+        id: "call_nested",
+        tool: "run_terminal",
+        parameters: { command: "echo hi", meta: nested },
+      });
+      const pending = registry.execute(call);
+      await Promise.resolve();
+      // Mutate nested object before user approves.
+      nested.target = "tampered";
+      gate.resolve("call_nested", true);
+      // Duplicate decision after consumption is ignored.
+      gate.resolve("call_nested", true);
+
+      const res = await pending;
+      expect(res.success).toBe(true);
+      expect(dispatchedNested).toBe("original");
+      expect(handler.execute).toHaveBeenCalledTimes(1);
+    });
+
+    it("rejects duplicate reuse of an already-consumed confirmation id", async () => {
+      const gate = new ConfirmationGate(() => {});
+      const first = gate.request("dup-id", "Run?");
+      gate.resolve("dup-id", true);
+      expect(await first).toBe(true);
+      // Reusing the same id must fail closed.
+      expect(await gate.request("dup-id", "Run again?")).toBe(false);
+    });
+
+    it("ignores approval from a mismatched session id", async () => {
+      const gate = new ConfirmationGate(() => {});
+      const pending = gate.request("sess-id", "Run?", undefined, undefined, { sessionId: "owner-sess" });
+      gate.resolve("sess-id", true, { sessionId: "attacker-sess" });
+      // Still pending; cancel cleanly via owner denial.
+      gate.resolve("sess-id", false, { sessionId: "owner-sess" });
+      expect(await pending).toBe(false);
+    });
+
+    it("revalidates denylist after approval and blocks if policy was tightened while waiting", async () => {
+      const registry = new ToolRegistry();
+      const handler = makeHandler({ id: "call_revoke", success: true, output: "ran" });
+      registry.register("run_terminal", handler);
+      const gate = new ConfirmationGate(() => {});
+      registry.setConfirmationGate(gate, undefined, "auto");
+
+      const pending = registry.execute(
+        makeCall({ id: "call_revoke", tool: "run_terminal", parameters: { command: "git push origin main" } }),
+      );
+      await Promise.resolve();
+      // Policy tightened while awaiting user approval.
+      registry.setPermissionsDeny(parsePermissionsDeny("run_terminal: git push *"));
+      gate.resolve("call_revoke", true);
+
+      const res = await pending;
+      expect(res.success).toBe(false);
+      expect(res.error).toMatch(/denied by \.nexus\/permissions\.deny/);
       expect(handler.execute).not.toHaveBeenCalled();
     });
   });

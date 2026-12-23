@@ -1,5 +1,6 @@
 import type { PostMessageFn } from "../chat/StreamingPipeline.js";
 import type { ToolCallSource } from "./types.js";
+import type { ApprovalSnapshot } from "./approvalIntegrity.js";
 
 export const CONFIRMATION_TIMEOUT_MS = 60_000;
 
@@ -105,12 +106,31 @@ function attributeDescription(
  *   2. `gate.resolve(id, approved)` -- called by NexusCodingPanel when it
  *      receives a confirmationResponse message from the webview.
  */
+interface PendingConfirmation {
+  readonly resolve: (approved: boolean) => void;
+  readonly expiresAt: number;
+  readonly sessionId?: string;
+  readonly snapshot?: ApprovalSnapshot;
+}
+
+export interface ResolveDecisionOptions {
+  readonly sessionId?: string;
+  readonly snapshotDigest?: string;
+}
+
+export interface RequestConfirmationOptions {
+  readonly snapshot?: ApprovalSnapshot;
+  readonly sessionId?: string;
+  readonly timeoutMs?: number;
+}
+
 export class ConfirmationGate {
-  private readonly _pending = new Map<string, (approved: boolean) => void>();
+  private readonly _pending = new Map<string, PendingConfirmation>();
   private readonly _pendingPrompts = new Map<
     string,
     (result: PermissionPromptResult) => void
   >();
+  private readonly _consumedIds = new Set<string>();
 
   private readonly _optionsBuilder: PermissionOptionsBuilder;
 
@@ -182,6 +202,7 @@ export class ConfirmationGate {
     description: string,
     detail?: string,
     source?: ToolCallSource,
+    options?: RequestConfirmationOptions,
   ): Promise<boolean> {
     if (this._park) {
       return this._park.host
@@ -189,22 +210,42 @@ export class ConfirmationGate {
           toolName: this._park.toolName ?? id,
           summary: attributeDescription(description, source),
           detail,
-          args: this._park.args,
+          args: options?.snapshot?.args ?? this._park.args,
           runMode: this._park.runMode,
           runId: this._park.runId,
-          sessionId: this._park.sessionId,
+          sessionId: options?.sessionId ?? this._park.sessionId,
         })
         .then((state) => state === "approved");
     }
-    if (this._pending.has(id)) return Promise.resolve(false);
+    if (this._pending.has(id) || this._consumedIds.has(id)) return Promise.resolve(false);
+    const timeoutMs = options?.timeoutMs ?? CONFIRMATION_TIMEOUT_MS;
+    const expiresAt = options?.snapshot?.expiresAt ?? (Date.now() + timeoutMs);
     return new Promise<boolean>((resolve) => {
       const timer = setTimeout(() => {
         const pending = this._pending.get(id);
-        if (pending) { this._pending.delete(id); this._postExpired(id); pending(false); }
-      }, CONFIRMATION_TIMEOUT_MS);
-      this._pending.set(id, (approved) => { clearTimeout(timer); resolve(approved); });
+        if (pending) {
+          this._pending.delete(id);
+          this._consumedIds.add(id);
+          this._postExpired(id);
+          pending.resolve(false);
+        }
+      }, timeoutMs);
+      this._pending.set(id, {
+        resolve: (approved) => {
+          clearTimeout(timer);
+          resolve(approved);
+        },
+        expiresAt,
+        sessionId: options?.sessionId ?? options?.snapshot?.sessionId,
+        snapshot: options?.snapshot,
+      });
       try {
-        this._postMessage({ type: "confirmationRequest", id, description: attributeDescription(description, source), detail });
+        this._postMessage({
+          type: "confirmationRequest",
+          id,
+          description: attributeDescription(description, source),
+          detail,
+        });
       } catch {
         this.resolve(id, false);
       }
@@ -228,14 +269,33 @@ export class ConfirmationGate {
 
   /**
    * Called by NexusCodingPanel when a `confirmationResponse` webview message arrives.
-   * Silently ignores unknown ids (e.g., after a timeout already resolved the promise).
+   * One-use: ignores unknown, already-consumed, expired, or session/digest-mismatched ids.
    */
-  resolve(id: string, approved: boolean): void {
-    const resolver = this._pending.get(id);
-    if (resolver !== undefined) {
-      this._pending.delete(id);
-      resolver(approved);
+  resolve(id: string, approved: boolean, options?: ResolveDecisionOptions): void {
+    const pending = this._pending.get(id);
+    if (pending === undefined) return;
+    if (
+      pending.sessionId !== undefined &&
+      options?.sessionId !== undefined &&
+      options.sessionId !== pending.sessionId
+    ) {
+      return;
     }
+    if (
+      pending.snapshot !== undefined &&
+      options?.snapshotDigest !== undefined &&
+      options.snapshotDigest !== pending.snapshot.snapshotDigest
+    ) {
+      return;
+    }
+    this._pending.delete(id);
+    this._consumedIds.add(id);
+    if (approved && Date.now() > pending.expiresAt) {
+      this._postExpired(id);
+      pending.resolve(false);
+      return;
+    }
+    pending.resolve(approved);
   }
 
   /**
@@ -244,10 +304,11 @@ export class ConfirmationGate {
    * until its 60-second timeout; each card says it was stopped.
    */
   cancelPending(): void {
-    for (const [id, resolver] of [...this._pending]) {
+    for (const [id, pending] of [...this._pending]) {
       this._pending.delete(id);
+      this._consumedIds.add(id);
       this._postExpired(id, "cancelled");
-      resolver(false);
+      pending.resolve(false);
     }
     for (const [id, resolver] of [...this._pendingPrompts]) {
       this._pendingPrompts.delete(id);

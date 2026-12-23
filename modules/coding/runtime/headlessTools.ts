@@ -32,6 +32,12 @@ import {
   type HeadlessGuardOptions,
   screenHeadlessCall,
 } from "./headlessGuards.js";
+import {
+  deepFreezeClone,
+  sha256Hex,
+  withTargetLock,
+  type ExpectedFileState,
+} from "../tools/approvalIntegrity.js";
 import { permissionsDenyRefusal } from "../guardrails/permissionsDenyGate.js";
 import { HUB_HOOK_GATED_TOOLS, hubHookRefusal } from "../../../core/skills/HubHookRunner.js";
 import { CommandCompressor, readCommandTeePage, resolveCommandTeePath } from "../../../core/observability/CommandCompressor.js";
@@ -819,30 +825,91 @@ export function withHeadlessGuards(tool: HeadlessTool, guards: HeadlessGuardOpti
   return withGuards(tool, guards);
 }
 
+const GUARDED_FILE_MUTATION_TOOLS = new Set(["write_file", "create_file", "edit_file"]);
+
+async function captureHeadlessFileState(absPath: string): Promise<ExpectedFileState> {
+  try {
+    const bytes = await fsp.readFile(absPath);
+    return { kind: "present", sha256: sha256Hex(bytes), size: bytes.byteLength };
+  } catch {
+    return { kind: "absent" };
+  }
+}
+
 function withGuards(tool: HeadlessTool, guards: HeadlessGuardOptions | undefined): HeadlessTool {
   return {
     name: tool.name,
     description: tool.description,
     parameters: tool.parameters,
     async execute(args, ctx) {
+      // v2.21.6 Phase 2 (T013): freeze nested args before policy checks and
+      // approval so concurrent mutation can never alter what gets dispatched.
+      const frozenArgs = deepFreezeClone(args);
       // v2.17.0 T006 (WN-24): the operator deny file of every current root is
       // checked first, so a denied call never prompts and never runs.
       const roots = ctx.workspaceRoots?.length ? ctx.workspaceRoots : [ctx.workdir];
-      const denied = await permissionsDenyRefusal(tool.name, args, roots);
+      const denied = await permissionsDenyRefusal(tool.name, frozenArgs, roots);
       if (denied) return { success: false, output: denied, error: denied };
       // v2.17.0 T041 (DF-59): Hub hooks the workspace selected and the user
       // granted run as guarded processes before a side-effecting call.
       if (HUB_HOOK_GATED_TOOLS.has(tool.name)) {
         for (const root of roots) {
-          const hookRefusal = await hubHookRefusal(root, { toolName: tool.name, args }, ctx.signal ? { signal: ctx.signal } : {});
+          const hookRefusal = await hubHookRefusal(root, { toolName: tool.name, args: frozenArgs }, ctx.signal ? { signal: ctx.signal } : {});
           if (hookRefusal) return { success: false, output: hookRefusal, error: hookRefusal };
         }
       }
-      const decision = await screenHeadlessCall(tool.name, args, guards ?? {});
+      // Capture pre-approval target state for supported file mutation tools.
+      let preTarget: { readonly pathArg: string; readonly resolved: string; readonly state: ExpectedFileState } | null = null;
+      if (GUARDED_FILE_MUTATION_TOOLS.has(tool.name) && typeof frozenArgs["path"] === "string") {
+        try {
+          const resolved = resolveForContext(ctx, frozenArgs["path"]);
+          const state = await captureHeadlessFileState(resolved);
+          preTarget = { pathArg: frozenArgs["path"], resolved, state };
+        } catch {
+          // Invalid or out-of-root path will be rejected by the handler itself.
+        }
+      }
+      const decision = await screenHeadlessCall(tool.name, frozenArgs, guards ?? {});
       if (!decision.allowed) {
         return { success: false, output: "", error: decision.reason ?? "refused" };
       }
-      return tool.execute(args, ctx);
+      if (!preTarget) {
+        return tool.execute(frozenArgs, ctx);
+      }
+      const captured = preTarget;
+      return withTargetLock(captured.resolved, async () => {
+        let postResolved: string;
+        try {
+          postResolved = resolveForContext(ctx, captured.pathArg);
+        } catch (err) {
+          return fail(
+            `Target path "${captured.pathArg}" is no longer valid (${err instanceof Error ? err.message : String(err)}); no write performed.`,
+          );
+        }
+        if (postResolved !== captured.resolved) {
+          return fail(
+            `Target path "${captured.pathArg}" changed resolution or symlink target while awaiting approval; re-read and request fresh approval.`,
+          );
+        }
+        const postState = await captureHeadlessFileState(postResolved);
+        if (tool.name === "create_file" && postState.kind !== "absent") {
+          return fail(
+            `Target file "${captured.pathArg}" was created while awaiting approval; no write performed.`,
+          );
+        }
+        if (captured.state.kind === "absent") {
+          if (postState.kind !== "absent") {
+            return fail(
+              `Target file "${captured.pathArg}" was created while awaiting approval; no write performed.`,
+            );
+          }
+        } else if (postState.kind !== "present" || postState.sha256 !== captured.state.sha256) {
+          return fail(
+            `Target file "${captured.pathArg}" changed while awaiting approval; re-read and request fresh approval.`,
+          );
+        }
+        return tool.execute(frozenArgs, ctx);
+      });
     },
   };
 }

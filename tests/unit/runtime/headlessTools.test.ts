@@ -383,3 +383,57 @@ describe("createHeadlessTools -- credential isolation (v2.21.6 T003)", () => {
     expect(res.output).not.toContain(fakeAws);
   });
 });
+
+describe("createHeadlessTools -- approval target integrity (v2.21.6 T013)", () => {
+  it("preserves a competing external edit when target changes while awaiting approval", async () => {
+    const file = path.join(workdir, "race.ts");
+    await fsp.writeFile(file, "original", "utf8");
+    const tools = createHeadlessTools({
+      guards: {
+        confirm: async () => {
+          // Independent writer changes the file while approval is pending.
+          await fsp.writeFile(file, "newer external work", "utf8");
+          return true;
+        },
+      },
+    });
+    const res = await tool(tools, "write_file").execute(
+      { path: "race.ts", content: "stale proposed write" },
+      { workdir },
+    );
+    expect(res.success).toBe(false);
+    expect(res.error).toMatch(/changed while awaiting approval/i);
+    expect(await fsp.readFile(file, "utf8")).toBe("newer external work");
+  });
+
+  it("allows an unchanged edit once after approval", async () => {
+    const file = path.join(workdir, "clean.ts");
+    await fsp.writeFile(file, "const a = 1;\n", "utf8");
+    const tools = createApprovedTools();
+    const res = await tool(tools, "edit_file").execute(
+      { path: "clean.ts", old_text: "const a = 1;", new_text: "const a = 2;" },
+      { workdir },
+    );
+    expect(res.success).toBe(true);
+    expect(await fsp.readFile(file, "utf8")).toBe("const a = 2;\n");
+  });
+
+  it("refuses create_file when target is created while awaiting approval", async () => {
+    const file = path.join(workdir, "raced-new.ts");
+    const tools = createHeadlessTools({
+      guards: {
+        confirm: async () => {
+          await fsp.writeFile(file, "external creator", "utf8");
+          return true;
+        },
+      },
+    });
+    const res = await tool(tools, "create_file").execute(
+      { path: "raced-new.ts", content: "agent content" },
+      { workdir },
+    );
+    expect(res.success).toBe(false);
+    expect(res.error).toMatch(/created while awaiting approval/i);
+    expect(await fsp.readFile(file, "utf8")).toBe("external creator");
+  });
+});
