@@ -21,7 +21,7 @@ import type { SubAgentConfig } from "../../../modules/coding/agents/types.js";
 // unchanged.
 
 function git(cwd: string, args: string[]): void {
-  execFileSync("git", args, { cwd, stdio: "pipe" });
+  execFileSync("git", args, { windowsHide: true, cwd, stdio: "pipe" });
 }
 
 /** Initialize a throwaway git repo with a single seed commit so HEAD exists. */

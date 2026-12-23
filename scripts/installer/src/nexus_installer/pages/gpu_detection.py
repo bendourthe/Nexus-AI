@@ -47,7 +47,7 @@ def recommend_model(vram_mb: int) -> tuple[str, str, str]:
 def _run_cmd(cmd: list[str], timeout: int = DETECTION_TIMEOUT) -> str | None:
     """Run a command, return stdout or None on failure."""
     try:
-        result = subprocess.run(
+        result = subprocess.run(  # nexus: console-window-ok no_window_kwargs
             cmd,
             capture_output=True,
             text=True,

@@ -569,6 +569,7 @@ const HUB_HTTP_ALLOWED_HOSTS = new Set(["api.github.com", "github.com", "codeloa
 
 async function defaultHasGit(): Promise<boolean> {
   const probe = spawnSync(process.platform === "win32" ? "where" : "which", ["git"], {
+    windowsHide: true,
     stdio: "ignore",
   });
   return probe.status === 0;
@@ -685,8 +686,8 @@ async function defaultSparseClone(upstream: string, tag: string, destDir: string
   );
   // Check out canonical LF content so a Windows CRLF smudge does not corrupt
   // byte-faithfulness versus the release tarball + MANIFEST.sha256. Best-effort.
-  spawnSync("git", ["-C", destDir, "config", "core.autocrlf", "false"], { stdio: "ignore" });
-  spawnSync("git", ["-C", destDir, "config", "core.eol", "lf"], { stdio: "ignore" });
+  spawnSync("git", ["-C", destDir, "config", "core.autocrlf", "false"], { windowsHide: true, stdio: "ignore" });
+  spawnSync("git", ["-C", destDir, "config", "core.eol", "lf"], { windowsHide: true, stdio: "ignore" });
   await runBounded(
     "git",
     ["-C", destDir, "sparse-checkout", "set", ...HUB_SPARSE_CHECKOUT_PATHS],

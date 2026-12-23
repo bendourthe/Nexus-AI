@@ -40,6 +40,7 @@ function writeFile(rel: string, body: string): string {
 
 function run(args: string[]): { code: number; stdout: string; stderr: string } {
   const result = spawnSync(process.execPath, [CLI, ...args], {
+    windowsHide: true,
     encoding: "utf8",
   });
   return {

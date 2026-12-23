@@ -87,6 +87,7 @@ export const IPC_METHODS = [
   "audio.speakCancel",
   "coding.startTask",
   "coding.session.start",
+  "coding.session.restartFresh",
   "coding.session.sendMessage",
   "coding.session.cancel",
   "coding.session.approvals",
@@ -336,6 +337,18 @@ export const CodingSessionStartResponse = z
 export type CodingSessionStartResponseT = z.infer<
   typeof CodingSessionStartResponse
 >;
+
+export const RestartFresh = z.object({
+  sessionId: z.string().regex(/^[A-Za-z0-9_-]{8,64}$/),
+  key: z.string().uuid().optional(),
+  text: z.string().min(1).max(32000).optional(),
+  statusOnly: z.boolean().optional(),
+}).strict();
+export const RestartResult = z.object({
+  sessionId: z.string(), key: z.string().optional(), text: z.string().optional(),
+  files: z.array(z.string()).optional(), removed: z.array(z.string()).optional(),
+  terminal: z.boolean().optional(), offer: z.boolean().optional(), created: z.string().optional(),
+}).strict();
 
 export const CodingSessionSendMessageRequest = z
   .object({
@@ -3585,6 +3598,7 @@ export const METHOD_SCHEMAS: Record<Method, MethodSchema> = {
     response: CodingSessionStartResponse,
     implemented: true,
   },
+  "coding.session.restartFresh": { request: RestartFresh, response: RestartResult, implemented: true },
   "coding.session.sendMessage": {
     request: CodingSessionSendMessageRequest,
     response: CodingSessionSendMessageResponse,

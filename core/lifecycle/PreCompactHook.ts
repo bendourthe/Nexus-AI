@@ -86,6 +86,7 @@ const CHECKPOINT_DIRNAME = "checkpoints";
 function defaultGitStatus(cwd: string): string {
   try {
     return execFileSync("git", ["status", "--porcelain"], {
+      windowsHide: true,
       cwd,
       encoding: "utf8",
       timeout: 5_000,

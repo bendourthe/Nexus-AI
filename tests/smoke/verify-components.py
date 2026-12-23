@@ -40,7 +40,8 @@ class Check:
 def _run(cmd: list[str], timeout: int = 30) -> tuple[int, str, str]:
     try:
         proc = subprocess.run(
-            cmd, capture_output=True, text=True, timeout=timeout
+            cmd, capture_output=True, text=True, timeout=timeout,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
     except (subprocess.TimeoutExpired, FileNotFoundError) as exc:
         return (-1, "", str(exc))
@@ -120,6 +121,7 @@ def check_backend_starts(install_path: str, backend_port: int) -> Check:
         env=env,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
     try:
         url = f"http://localhost:{backend_port}/health"

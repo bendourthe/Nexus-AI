@@ -52,8 +52,28 @@ jobs:
       - name: Build the Windows shell
         run: npm run build:shell
 
+      # The loose Cargo executable lacks the resources bundled by NSIS.
+      # Use the same silent installation as desktop_provisioner.py on this disposable runner.
+      - name: Install the packaged Windows shell
+        shell: pwsh
+        run: |
+          $packages = @(Get-ChildItem -LiteralPath "src-tauri/target/release/bundle/nsis" -Filter "*-setup.exe" -File)
+          if ($packages.Count -ne 1) { throw "Expected exactly one Windows setup package" }
+          $target = Join-Path $env:RUNNER_TEMP "studio-smoke"
+          if (Test-Path -LiteralPath $target) { throw "Expected a fresh install directory" }
+          $setup = Start-Process -FilePath $packages[0].FullName -ArgumentList "/S /D=$target" -WindowStyle Hidden -Wait -PassThru
+          if ($setup.ExitCode -ne 0) { throw "NSIS exit code $($setup.ExitCode)" }
+          $apps = @(Get-ChildItem -LiteralPath $target -File | Where-Object Name -in "Nexus AI Studio.exe","Nexus.exe","nexus-shell.exe")
+          if ($apps.Count -ne 1) { throw "Expected one installed Nexus executable" }
+          foreach ($file in "main.js","node_modules/better-sqlite3/build/Release/better_sqlite3.node") {
+            if (-not (Test-Path -LiteralPath (Join-Path $target "sidecar/dist/$file") -PathType Leaf)) {
+              throw "Missing installed sidecar file $file"
+            }
+          }
+          "PACKAGED_EXE=$($apps[0].FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
       - name: Probe the launched window
-        run: node tests/packaged/launch-probe.mjs src-tauri/target/release/nexus-shell.exe
+        run: node tests/packaged/launch-probe.mjs "$env:PACKAGED_EXE"
 
       # v2.16.2 (T016): the behavioral check edits a synthetic fixture image in an
       # owned throwaway profile, restarts the app and verifies the saved edit,
@@ -61,7 +81,7 @@ jobs:
       - name: Packaged image edit, restart and render
         shell: pwsh
         run: |
-          $exe = "src-tauri/target/release/nexus-shell.exe"
+          $exe = $env:PACKAGED_EXE
           $sha = (Get-FileHash -Algorithm SHA256 $exe).Hash.ToLower()
           $node = (Get-Command node).Source
           node tests/packaged/image-edit-flow.mjs --exe $exe --sha256 $sha --node $node --out "$env:RUNNER_TEMP/image-edit-check"

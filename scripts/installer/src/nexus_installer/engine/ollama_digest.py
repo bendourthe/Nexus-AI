@@ -20,6 +20,8 @@ import subprocess
 from collections.abc import Callable
 from pathlib import Path
 
+from nexus_installer.engine.platform_utils import no_window_kwargs
+
 MODEL_LAYER = "application/vnd.ollama.image.model"
 _SHA256_RE = re.compile(r"^[a-f0-9]{64}$")
 _PLACEHOLDER = "0" * 64
@@ -88,8 +90,12 @@ def read_model_digest(model_tag: str, models_dir: Path | None = None) -> str | N
 
 
 def remove_model(model_tag: str) -> None:
-    subprocess.run(
-        ["ollama", "rm", model_tag], capture_output=True, timeout=120, check=True
+    subprocess.run(  # nexus: console-window-ok no_window_kwargs
+        ["ollama", "rm", model_tag],
+        capture_output=True,
+        timeout=120,
+        check=True,
+        **no_window_kwargs(),
     )
 
 

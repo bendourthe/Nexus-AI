@@ -60,21 +60,24 @@ def init_git_repo(path: str | Path, commit_message: str = "initial state") -> No
     Used by the snapshot scaffold script, not by runtime.
     """
     p = Path(path)
-    subprocess.run(["git", "init", "-q"], cwd=p, check=True)
+    subprocess.run(["git", "init", "-q"], cwd=p, check=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     # Local identity so commits work in CI without global config
     subprocess.run(
         ["git", "config", "user.email", "golden-tasks@gemma-code.local"],
         cwd=p,
         check=True,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
     subprocess.run(
         ["git", "config", "user.name", "Golden Tasks"],
         cwd=p,
         check=True,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
-    subprocess.run(["git", "add", "-A"], cwd=p, check=True)
+    subprocess.run(["git", "add", "-A"], cwd=p, check=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     subprocess.run(
         ["git", "commit", "-q", "-m", commit_message],
         cwd=p,
         check=True,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )

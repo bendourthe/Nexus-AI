@@ -20,7 +20,7 @@ import { makeMultiResponseOllamaClient, collectMessages } from "../../helpers/fa
 // child processes against a throwaway repo.
 
 function git(cwd: string, args: string[]): void {
-  execFileSync("git", args, { cwd, stdio: "pipe" });
+  execFileSync("git", args, { windowsHide: true, cwd, stdio: "pipe" });
 }
 
 function initRepo(): string {

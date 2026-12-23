@@ -29,6 +29,7 @@ import {
   CodingFoldersReadRequest,
   CodingFoldersWriteRequest,
   CodingSessionResumeRequest,
+  RestartFresh,
   CodingSessionSendMessageRequest,
   CodingSessionStartRequest,
   SessionDispositionRequest,
@@ -1697,6 +1698,7 @@ export const handlers: Record<Method, HandlerFn> = {
     const stored = resolveWorkspaceStore(ctx).upsert(scope);
     return ctx.sessions.startWithScope(req, stored);
   },
+  "coding.session.restartFresh": async (params, ctx) => ctx.sessions.restartFresh(RestartFresh.parse(params)),
   "coding.session.sendMessage": async (params, ctx) => {
     const req = CodingSessionSendMessageRequest.parse(params ?? {});
     ctx.telemetry?.publish({

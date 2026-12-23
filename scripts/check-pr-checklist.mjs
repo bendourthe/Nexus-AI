@@ -126,7 +126,7 @@ function ghFetchBody(prNumber) {
   const r = spawnSync(
     "gh",
     ["pr", "view", String(prNumber), "--json", "body", "--jq", ".body"],
-    { encoding: "utf8", shell: process.platform === "win32" },
+    { windowsHide: true, encoding: "utf8", shell: process.platform === "win32" },
   );
   if (r.status !== 0) {
     throw new Error(`gh pr view ${prNumber} failed:\n${r.stderr || r.stdout}`);

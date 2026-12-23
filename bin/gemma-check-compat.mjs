@@ -23,6 +23,6 @@ process.stderr.write(
 const result = spawnSync(
   process.execPath,
   [target, ...process.argv.slice(2)],
-  { stdio: "inherit" },
+  { windowsHide: true, stdio: "inherit" },
 );
 process.exit(result.status ?? 1);

@@ -52,6 +52,7 @@ const IGNORED_DIRS: ReadonlySet<string> = new Set([
 
 export function defaultGitRunner(args: readonly string[], cwd: string): string | null {
   const result = spawnSync("git", args as string[], {
+    windowsHide: true,
     cwd,
     encoding: "utf8",
     timeout: GIT_TIMEOUT_MS,

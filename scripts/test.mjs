@@ -110,6 +110,7 @@ function runCommand(command, args, opts = {}) {
       stdio: "inherit",
       shell: process.platform === "win32",
       ...opts,
+      windowsHide: true,
     });
     child.on("exit", (code) => resolveCmd(code ?? 1));
     child.on("error", (err) => {

@@ -16,7 +16,7 @@ from pathlib import Path
 
 def _run(cmd: list[str]) -> tuple[int, str]:
     try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=60, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     except (FileNotFoundError, subprocess.TimeoutExpired) as exc:
         return (-1, str(exc))
     return (proc.returncode, proc.stdout + proc.stderr)

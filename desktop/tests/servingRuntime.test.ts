@@ -6,7 +6,9 @@
  * building the real disk-backed one.
  */
 
-import { afterEach, describe, expect, it } from "vitest";
+import { once } from "node:events";
+import { createServer } from "node:net";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { InMemorySettingsStore } from "../../core/storage/SettingsStore";
 import { CodingSessionManager } from "../sidecar/src/coding/sessionManager";
@@ -16,12 +18,25 @@ import { createServingRuntime, type ServingRuntime } from "../sidecar/src/servin
 import type { ServingStatusResponseT } from "../sidecar/src/protocol";
 
 const runtimes: ServingRuntime[] = [];
+let testPort: string;
+
+beforeEach(async () => {
+  // The runtime treats "0" as the default port, which a packaged launch may own.
+  const probe = createServer();
+  probe.listen(0, "127.0.0.1");
+  await once(probe, "listening");
+  const address = probe.address();
+  const closed = once(probe, "close");
+  probe.close();
+  await closed;
+  if (!address || typeof address === "string") throw new Error("Expected a loopback port");
+  testPort = String(address.port);
+});
 
 function makeRuntime(settings = new InMemorySettingsStore()): ServingRuntime {
   const runtime = createServingRuntime({
     settings,
-    // Port 0 so the OS assigns a free ephemeral port; host stays loopback.
-    env: { NEXUS_SERVING_PORT: "0" },
+    env: { NEXUS_SERVING_PORT: testPort },
     models: {
       service: { list: async () => [] },
       installer: {},
@@ -89,7 +104,7 @@ describe("createServingRuntime", () => {
   it("serves an empty model list rather than failing when models are unavailable", async () => {
     const runtime = createServingRuntime({
       settings: new InMemorySettingsStore(),
-      env: { NEXUS_SERVING_PORT: "0" },
+      env: { NEXUS_SERVING_PORT: testPort },
       models: {
         service: {
           list: async () => {
@@ -158,7 +173,7 @@ describe("serving.* IPC handlers", () => {
   it("acp.setEnabled binds the shared listener and serves POST /acp", async () => {
     const runtime = createServingRuntime({
       settings: new InMemorySettingsStore(),
-      env: { NEXUS_SERVING_PORT: "0" },
+      env: { NEXUS_SERVING_PORT: testPort },
       models: {
         service: { list: async () => [] },
         installer: {},

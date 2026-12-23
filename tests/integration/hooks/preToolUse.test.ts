@@ -27,6 +27,7 @@ interface RunResult {
 function run(hookPath: string, payload: unknown): Promise<RunResult> {
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, [hookPath], {
+      windowsHide: true,
       stdio: ["pipe", "ignore", "pipe"],
       env: process.env,
     });

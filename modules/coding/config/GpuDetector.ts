@@ -26,10 +26,10 @@ function execWithTimeout(
 
     if (useShell) {
       const fullCommand = [command, ...args].join(" ");
-      const proc = exec(fullCommand, { timeout: timeoutMs }, cb);
+      const proc = exec(fullCommand, { windowsHide: true, timeout: timeoutMs }, cb);
       proc.on("error", () => resolve(null));
     } else {
-      const proc = execFile(command, [...args], { timeout: timeoutMs }, cb);
+      const proc = execFile(command, [...args], { windowsHide: true, timeout: timeoutMs }, cb);
       proc.on("error", () => resolve(null));
     }
   });

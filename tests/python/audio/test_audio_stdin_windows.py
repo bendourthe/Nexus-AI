@@ -47,6 +47,7 @@ def test_worker_imports_numpy_while_requests_are_read_from_the_pipe():
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL,
         text=True,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
     try:
         # stdin stays open, so the reader is blocked for the whole wait.

@@ -30,7 +30,7 @@ function defaultGitRunner(args: readonly string[], cwd: string): Promise<string 
     execFile(
       "git",
       args as string[],
-      { cwd, timeout: GIT_TIMEOUT_MS, maxBuffer: GIT_MAX_BUFFER },
+      { windowsHide: true, cwd, timeout: GIT_TIMEOUT_MS, maxBuffer: GIT_MAX_BUFFER },
       (error, stdout) => {
         if (error) {
           getLogger().debug(`[WorktreeManager] git ${args[0]} failed:`, error.message);

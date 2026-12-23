@@ -132,7 +132,7 @@ def _verify_authenticode_windows(
         "ConvertTo-Csv -NoTypeInformation)"
     )
     try:
-        result = subprocess.run(
+        result = subprocess.run(  # nexus: console-window-ok no_window_kwargs
             ["powershell", "-NoProfile", "-NonInteractive", "-Command", command],
             capture_output=True,
             text=True,
@@ -376,7 +376,7 @@ class OllamaInstaller:
             server_up = False
         if not server_up:
             try:
-                subprocess.Popen(
+                subprocess.Popen(  # nexus: console-window-ok no_window_kwargs
                     [find_ollama_executable() or "ollama", "serve"],
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.DEVNULL,
@@ -459,7 +459,7 @@ class OllamaInstaller:
         except (httpx.HTTPError, ValueError):
             pass
         try:
-            result = subprocess.run(
+            result = subprocess.run(  # nexus: console-window-ok no_window_kwargs
                 [find_ollama_executable() or "ollama", "--version"],
                 capture_output=True,
                 text=True,

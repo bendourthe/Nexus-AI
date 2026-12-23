@@ -41,6 +41,7 @@ def _eval_output_contains(workdir: Path, criteria: SuccessCriteria) -> tuple[boo
             capture_output=True,
             text=True,
             timeout=60,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
     except subprocess.TimeoutExpired:
         return False, "command timed out"
@@ -64,6 +65,7 @@ def _eval_command(
             capture_output=True,
             text=True,
             timeout=60,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
     except subprocess.TimeoutExpired:
         return False, "command timed out"
