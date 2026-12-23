@@ -1,7 +1,6 @@
 // Privacy note: DuckDuckGo does not track users, which aligns with Gemma Code's
 // privacy-first goal. No API key is required for the HTML endpoint.
 
-import { DomUtils, parseDocument } from "htmlparser2";
 import { formatForUser } from "../../utils/errors.js";
 import type {
   ToolHandler,
@@ -137,6 +136,7 @@ export class WebSearchTool implements ToolHandler {
 
     const results: SearchResult[] = [];
     try {
+      const { DomUtils, parseDocument } = await import("htmlparser2");
       const root = parseDocument(html);
       const resultNodes = DomUtils.findAll(
         (element) => hasClass(element.attribs.class, "result"),
