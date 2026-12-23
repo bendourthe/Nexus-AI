@@ -1,3 +1,4 @@
+import { extractMainContent } from "../../web/extractMainContent.js";
 // Privacy note: DuckDuckGo does not track users, which aligns with Gemma Code's
 // privacy-first goal. No API key is required for the HTML endpoint.
 
@@ -196,6 +197,8 @@ export class FetchPageTool implements ToolHandler {
       );
     }
 
+    let baseUrl = p.url;
+    let contentType: string | undefined;
     let html: string;
     try {
       const response = await fetchWithSsrfGuard(p.url, { timeoutMs: FETCH_TIMEOUT_MS });
@@ -206,6 +209,8 @@ export class FetchPageTool implements ToolHandler {
             `Usage: fetch_page(url=<a publicly reachable URL>).`,
         );
       }
+      baseUrl = response.url || p.url;
+      contentType = response.headers?.get("content-type") ?? undefined;
       html = await response.text();
     } catch (err) {
       const msg = formatForUser(err);
@@ -223,13 +228,18 @@ export class FetchPageTool implements ToolHandler {
       );
     }
 
-    let text = stripHtmlTags(html);
-    let truncated = false;
-
-    if (text.length > MAX_PAGE_CHARS) {
-      text = text.slice(0, MAX_PAGE_CHARS) + "... (truncated)";
-      truncated = true;
+    const result = extractMainContent(html, { maxChars: MAX_PAGE_CHARS, baseUrl, contentType });
+    let text = result.markdown;
+    let truncated = result.truncated;
+    if (result.reason === "not-html") {
+      text = "Unsupported page type: " + (contentType || "unknown");
+    } else if (result.reason) {
+      const body = html.slice(0, 5 * 1024 * 1024).replace(/<(script|style)\b[^>]*>[\s\S]*?(?:<\/\1\s*>|$)/gi, "");
+      text = "fallback extraction\n" + stripHtmlTags(body);
+      truncated = text.length > MAX_PAGE_CHARS || html.length > 5 * 1024 * 1024;
+      text = text.slice(0, MAX_PAGE_CHARS);
     }
+    if (truncated) text += "... (truncated)";
 
     return {
       id,

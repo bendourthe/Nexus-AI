@@ -1128,7 +1128,7 @@
     "husky": "^9.1.7",
     "lint-staged": "^15.5.2",
     "msw": "^2.15.0",
-    "node-html-parser": "^6.1.13",
+    "node-html-parser": "9.0.22",
     "postcss": "8.5.29",
     "semantic-release": "^25.0.9",
     "tailwindcss": "4.3.4",

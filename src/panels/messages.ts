@@ -451,6 +451,7 @@ export interface CacheStatsMessage {
 }
 
 export type ExtensionToWebviewMessage =
+  | { type: "restartResult"; result: import("../../modules/coding/restart/LessonsDraft.js").RestartResult }
   | TokenMessage
   | MessageCompleteMessage
   | HistoryMessage
@@ -640,6 +641,7 @@ export interface PermissionPromptResponseMessage {
 }
 
 export type WebviewToExtensionMessage =
+  | { type: "restartFresh"; request: import("../../modules/coding/restart/LessonsDraft.js").RestartRequest }
   | SendMessageRequest
   | ClearChatRequest
   | CancelStreamRequest

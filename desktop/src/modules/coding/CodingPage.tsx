@@ -14,7 +14,7 @@ import type {
   PerModelMetricSummaryT,
   TraceEventT,
 } from "../../../sidecar/src/protocol";
-import { CodingApprovalListResponse, CodingRequestBudget, CodingSessionEnvelope, CodingSessionSendMessageResponse } from "../../../sidecar/src/protocol";
+import { RestartResult, CodingApprovalListResponse, CodingRequestBudget, CodingSessionEnvelope, CodingSessionSendMessageResponse } from "../../../sidecar/src/protocol";
 import type { CSSProperties } from "react";
 import { Button, Select } from "../../components/ui";
 import { StudioInlineControl } from "../../shared/studio/StudioSettings";
@@ -340,6 +340,10 @@ export function CodingPage({
   const [documentClient] = useState<DocumentClient>(
     () => documentClientOverride ?? createIpcDocumentClient(),
   );
+  const [review, setReview] = useState<ReturnType<typeof RestartResult.parse> | null>(null);
+  const [restartPending, setRestartPending] = useState(false);
+  const [restartOffer, setRestartOffer] = useState(false);
+  const [lastRestart, setLastRestart] = useState<string | null>(null);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [workspace, setWorkspace] = useState<CodingWorkspaceSelection | null>(
     () =>
@@ -1183,6 +1187,41 @@ export function CodingPage({
     ];
   }, [requestBudget]);
 
+  useEffect(() => {
+    setReview(null);
+    setRestartOffer(false);
+    setLastRestart(null);
+    if (!sessionId || busy) return;
+    let retired = false;
+    void ipc.call("coding.session.restartFresh", { sessionId, statusOnly: true }).then(reply => {
+      if (retired || !reply.ok) return;
+      const status = RestartResult.safeParse(reply.value);
+      if (!status.success || status.data.sessionId !== sessionId) return;
+      setRestartOffer(status.data.offer === true);
+      setLastRestart(status.data.created ?? null);
+    });
+    return () => { retired = true; };
+  }, [sessionId, busy]);
+
+  async function restartFresh(confirm: boolean) {
+    if (!sessionId || busy || restartPending || (confirm && !review?.key)) return;
+    setRestartPending(true);
+    try {
+      const reply = await ipc.call("coding.session.restartFresh", {
+        sessionId, ...(confirm ? { key: review?.key, text: review?.text } : {}),
+      });
+      if (sessionIdRef.current !== sessionId) return;
+      if (!reply.ok) { setError(reply.message); return; }
+      const result = RestartResult.parse(reply.value);
+      if (result.sessionId !== sessionId) throw new Error("Restart session changed.");
+      if (result.created) {
+        setReview(null);
+        await handleResume(result.created);
+      } else setReview(result);
+    } catch (error) { setError(String(error)); }
+    finally { setRestartPending(false); }
+  }
+
   return (
     <section
       data-testid="coding-page"
@@ -1194,6 +1233,29 @@ export function CodingPage({
         color: "var(--fg-0)",
       }}
     >
+      {sessionId && tab === "chat" && <details key={sessionId} open={restartOffer || !!lastRestart}>
+        <summary>Session actions</summary>
+        <button type="button" disabled={busy || restartPending} onClick={() => void restartFresh(false)}
+          style={restartOffer ? { fontWeight: 700, borderColor: "currentColor" } : undefined}>
+          Restart fresh
+        </button>
+        {lastRestart && <button type="button" disabled={busy} onClick={() => void handleResume(lastRestart)}>Open restarted session</button>}
+      </details>}
+      {review && review.sessionId === sessionId && !busy && (
+        <dialog aria-label="Restart fresh" ref={node => { if (node && !node.open) { if (node.showModal) node.showModal(); else node.open = true; } }}
+          style={{ width: "min(38rem, calc(100vw - 2rem))", boxSizing: "border-box", margin: "auto", padding: "1rem", overflowWrap: "anywhere" }}
+          onCancel={event => { event.preventDefault(); if (!restartPending) setReview(null); }}>
+          <h2>Restart fresh</h2>
+          <textarea aria-label="Reviewed lessons" rows={16} value={review.text ?? ""}
+            style={{ display: "block", width: "100%", boxSizing: "border-box", resize: "vertical", marginBlock: "0.75rem" }}
+            onChange={event => setReview({ ...review, text: event.target.value })} />
+          {review.removed?.map((line,i) => <p key={i}>Removed: {line}</p>)}
+          {review.files?.map(path => <p key={path}>{path} not reverted (discard them in git if needed)</p>)}
+          {review.terminal && <p>Changes made by terminal commands are not listed.</p>}
+          <button type="button" disabled={restartPending || !review.text?.trim()} onClick={() => void restartFresh(true)}>Confirm</button>
+          <button type="button" disabled={restartPending} onClick={() => setReview(null)}>Cancel</button>
+        </dialog>
+      )}
       {toolApproval ? (
         <ConfirmDialog
           testId="coding-tool-approval"
