@@ -13,6 +13,7 @@ import { dirname } from "node:path";
 
 import { classifyAction } from "../guardrails/ActionClassifier.js";
 import { resolveTier } from "../runtime/headlessGuards.js";
+import { computeArgsDigest, deepFreezeClone } from "../tools/approvalIntegrity.js";
 import { replayAsk, type ReplayAskOptions } from "./replayAsk.js";
 import {
   DEFAULT_ASK_TTL_MS,
@@ -31,11 +32,11 @@ export class MemoryAskInboxStore implements AskInboxStore {
   private items: ParkedAsk[] = [];
 
   async load(): Promise<ParkedAsk[]> {
-    return this.items.map((item) => ({ ...item, args: { ...item.args } }));
+    return this.items.map((item) => ({ ...item, args: deepFreezeClone(item.args) }));
   }
 
   async save(items: readonly ParkedAsk[]): Promise<void> {
-    this.items = items.map((item) => ({ ...item, args: { ...item.args } }));
+    this.items = items.map((item) => ({ ...item, args: deepFreezeClone(item.args) }));
   }
 }
 
@@ -160,10 +161,11 @@ export class AskInbox {
   }
 
   async park(input: ParkAskInput): Promise<ParkedAsk> {
+    const args = deepFreezeClone({ ...(input.args ?? {}) });
+    const argsDigest = computeArgsDigest(args);
     await this.ensureLoaded();
     this.expireDue();
     const now = this._now();
-    const args = { ...(input.args ?? {}) };
     const call = {
       id: "park",
       tool: input.toolName as never,
@@ -186,6 +188,12 @@ export class AskInbox {
       parkedTier: resolveTier(input.toolName),
       sessionId: input.sessionId,
       runId: input.runId,
+      snapshotVersion: 1,
+      argsDigest,
+      cwd: input.cwd,
+      resolvedTarget: input.resolvedTarget,
+      expectedFileState: input.expectedFileState,
+      terminalContext: input.terminalContext,
     };
     this._items.push(ask);
     await this.persist();
@@ -206,10 +214,11 @@ export class AskInbox {
   }
 
   async parkAndWait(input: ParkAskInput, prepare?: TrustedApprovalPreparation): Promise<Extract<AskState, "approved" | "denied" | "expired">> {
+    const args = deepFreezeClone({ ...(input.args ?? {}) });
+    const argsDigest = computeArgsDigest(args);
     await this.ensureLoaded();
     this.expireDue();
     const now = this._now();
-    const args = { ...(input.args ?? {}) };
     const call = {
       id: "park",
       tool: input.toolName as never,
@@ -232,6 +241,12 @@ export class AskInbox {
       parkedTier: resolveTier(input.toolName),
       sessionId: input.sessionId,
       runId: input.runId,
+      snapshotVersion: 1,
+      argsDigest,
+      cwd: input.cwd,
+      resolvedTarget: input.resolvedTarget,
+      expectedFileState: input.expectedFileState,
+      terminalContext: input.terminalContext,
     };
     const decision = new Promise<Extract<AskState, "approved" | "denied" | "expired">>((resolve) => {
       this._waiters.set(ask.id, resolve);
@@ -249,7 +264,7 @@ export class AskInbox {
     return decision;
   }
 
-  async approve(id: string): Promise<ApproveResult> {
+  async approve(id: string, opts?: { readonly sessionId?: string }): Promise<ApproveResult> {
     await this.ensureLoaded();
     this.expireDue();
     const index = this._items.findIndex((item) => item.id === id);
@@ -257,10 +272,36 @@ export class AskInbox {
     if (!ask || ask.state !== "pending") {
       return { ok: false, reason: "Ask is not pending.", executed: false };
     }
+    if (
+      ask.sessionId !== undefined &&
+      opts?.sessionId !== undefined &&
+      opts.sessionId !== ask.sessionId
+    ) {
+      return {
+        ok: false,
+        reason: "Approval session does not match originating session.",
+        executed: false,
+      };
+    }
     if (this._approving.has(id)) return { ok: false, reason: "Approval is already being saved.", executed: false };
     const replay = replayAsk(ask, this._replay);
     const waiter = this._waiters.get(id);
     const now = this._now();
+    if (!replay.allowed) {
+      this._items[index] = {
+        ...ask,
+        state: "denied",
+        decidedAt: now,
+        decisionReason: replay.reason,
+      };
+      if (waiter) {
+        this._waiters.delete(id);
+        this._preparations.delete(id);
+        waiter("denied");
+      }
+      await this.persist();
+      return { ok: false, reason: replay.reason, replay, executed: false };
+    }
     if (!waiter) {
       this._items[index] = {
         ...ask,
@@ -275,19 +316,6 @@ export class AskInbox {
         replay,
         executed: false,
       };
-    }
-    if (!replay.allowed) {
-      this._items[index] = {
-        ...ask,
-        state: "denied",
-        decidedAt: now,
-        decisionReason: replay.reason,
-      };
-      this._waiters.delete(id);
-      this._preparations.delete(id);
-      waiter("denied");
-      await this.persist();
-      return { ok: false, reason: replay.reason, replay, executed: false };
     }
     this._approving.add(id);
     try {
@@ -365,7 +393,7 @@ export class AskInbox {
     await this.ensureLoaded();
     this.expireDue();
     const items = state ? this._items.filter((item) => item.state === state) : this._items;
-    return items.map((item) => ({ ...item, args: { ...item.args } }));
+    return items.map((item) => ({ ...item, args: deepFreezeClone(item.args) }));
   }
 
   async pendingCount(): Promise<number> {
@@ -378,6 +406,6 @@ export class AskInbox {
     await this.ensureLoaded();
     this.expireDue();
     const item = this._items.find((entry) => entry.id === id);
-    return item ? { ...item, args: { ...item.args } } : undefined;
+    return item ? { ...item, args: deepFreezeClone(item.args) } : undefined;
   }
 }

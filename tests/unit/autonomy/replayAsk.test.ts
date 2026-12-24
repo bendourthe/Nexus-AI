@@ -4,8 +4,10 @@ import { replayAsk } from "../../../modules/coding/autonomy/replayAsk.js";
 import type { ParkedAsk } from "../../../modules/coding/autonomy/types.js";
 import { ActionRisk } from "../../../modules/coding/guardrails/ActionClassifier.js";
 import { PermissionTier } from "../../../modules/coding/runtime/headlessGuards.js";
+import { computeArgsDigest } from "../../../modules/coding/tools/approvalIntegrity.js";
 
 function parkedWrite(overrides: Partial<ParkedAsk> = {}): ParkedAsk {
+  const args = overrides.args ?? { path: "a.ts", content: "x" };
   return {
     id: "ask-1",
     state: "pending",
@@ -15,11 +17,13 @@ function parkedWrite(overrides: Partial<ParkedAsk> = {}): ParkedAsk {
     toolName: "write_file",
     summary: "Run write_file?",
     detail: "",
-    args: { path: "a.ts", content: "x" },
+    args,
     risk: ActionRisk.DESTRUCTIVE,
     classificationReason: "writes a file",
     parkedTier: PermissionTier.CONFIRM,
     runId: "run-1",
+    snapshotVersion: 1,
+    argsDigest: computeArgsDigest(args),
     ...overrides,
   };
 }
@@ -55,5 +59,17 @@ describe("replayAsk", () => {
     expect(result.allowed).toBe(true);
     expect(result.currentTier).toBe(PermissionTier.DANGEROUS);
     expect(result.reason).toMatch(/DANGEROUS/);
+  });
+
+  it("rejects legacy incomplete asks missing snapshotVersion or argsDigest (v2.21.6 T011)", () => {
+    const result = replayAsk(parkedWrite({ snapshotVersion: undefined, argsDigest: undefined }));
+    expect(result.allowed).toBe(false);
+    expect(result.reason).toMatch(/legacy or incomplete/i);
+  });
+
+  it("rejects asks whose arguments digest does not match (v2.21.6 T011)", () => {
+    const result = replayAsk(parkedWrite({ argsDigest: "0".repeat(64) }));
+    expect(result.allowed).toBe(false);
+    expect(result.reason).toMatch(/digest mismatch/i);
   });
 });
