@@ -454,7 +454,9 @@ export class ToolRegistry {
               id: call.id,
               success: false,
               output: "",
-              error: `Operation "${operationId}" retry identity expired with an unresolved claim; review and start a new operation.`,
+              error:
+                `Operation "${operationId}" retry identity expired with an unresolved claim. ` +
+                `Usage: reconcile the interrupted operation and issue ${call.tool}(...) with a fresh operationId.`,
             };
           }
           if (existing.state === "completed") {
@@ -466,11 +468,12 @@ export class ToolRegistry {
             };
           }
           if (existing.state === "failed") {
+            const priorSummary = existing.resultSummary ?? `Operation "${operationId}" previously failed.`;
             return {
               id: call.id,
               success: false,
               output: "",
-              error: existing.resultSummary ?? `Operation "${operationId}" previously failed.`,
+              error: `${priorSummary} Usage: issue ${call.tool}(...) with a new operationId after addressing the failure.`,
               origin: originForTool(call.tool),
             };
           }
@@ -479,14 +482,18 @@ export class ToolRegistry {
               id: call.id,
               success: false,
               output: "",
-              error: `Operation "${operationId}" was abandoned (prior outcome unverified); request a new attempt with a fresh operation ID if needed.`,
+              error:
+                `Operation "${operationId}" was abandoned (prior outcome unverified). ` +
+                `Usage: request a new attempt with a fresh operationId if needed.`,
             };
           }
           return {
             id: call.id,
             success: false,
             output: "",
-            error: `Operation "${operationId}" has an unresolved in-flight claim (${existing.toolName}); reconcile (Inspect, Abandon, or Request new attempt) before retrying.`,
+            error:
+              `Operation "${operationId}" has an unresolved in-flight claim (${existing.toolName}). ` +
+              `Usage: reconcile (Inspect, Abandon, or Request new attempt) before retrying.`,
           };
         }
       } catch (err) {
@@ -494,7 +501,9 @@ export class ToolRegistry {
           id: call.id,
           success: false,
           output: "",
-          error: `Operation journal claim failed (fail-closed, not dispatched): ${formatForUser(err)}`,
+          error:
+            `Operation journal claim failed (fail-closed, not dispatched): ${formatForUser(err)}. ` +
+            `Usage: verify local journal storage health before retrying ${call.tool}(...).`,
         };
       }
     }
