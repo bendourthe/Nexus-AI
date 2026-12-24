@@ -370,7 +370,7 @@ describe("createHeadlessTools -- credential isolation (v2.21.6 T003)", () => {
 
   it("redacts synthetic secret-shaped fixtures in headless terminal stdout, stderr, and error", async () => {
     const fakePat = "ghp_" + "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8";
-    const fakeAws = "AKIAIOSFODNN7EXAMPLE";
+    const fakeAws = "AKIA" + "IOSFODNN7EXAMPLE";
     const fakeExec: HeadlessExec = async () => ({
       code: 1,
       stdout: `token=${fakePat}`,

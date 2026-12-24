@@ -275,7 +275,7 @@ describe("run_terminal env scrubbing (A5)", () => {
 
   it("redacts synthetic secret-shaped fixtures from stdout, stderr, and error messages (v2.21.6 T002)", async () => {
     const fakePat = "ghp_" + "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8";
-    const fakeAws = "AKIAIOSFODNN7EXAMPLE";
+    const fakeAws = "AKIA" + "IOSFODNN7EXAMPLE";
     mockSpawn.mockReturnValueOnce(
       makeChild(`out=${fakePat}\n`, `err=${fakeAws}\n`, 1) as ReturnType<typeof spawn>,
     );
