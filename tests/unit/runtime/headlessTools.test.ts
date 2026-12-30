@@ -312,3 +312,128 @@ describe("createHeadlessTools -- parse_document", () => {
     expect(res.output).toContain("(50 of 230 page(s); truncated at the page cap)");
   });
 });
+
+describe("createHeadlessTools -- credential isolation (v2.21.6 T003)", () => {
+  const probeCmd =
+    'node -e "process.stdout.write(JSON.stringify({sentinel:Boolean(process.env.NEXUS_SYNTHETIC_API_KEY),safe:Boolean(process.env.NEXUS_SAFE_CONTROL)}))"';
+
+  it("scrubs matched keys from real headless child processes by default while keeping safe controls", async () => {
+    const sentinel = `synth-headless-${Date.now()}`;
+    process.env.NEXUS_SYNTHETIC_API_KEY = sentinel;
+    process.env.NEXUS_SAFE_CONTROL = "safe-present";
+    try {
+      const tools = createApprovedTools({ compressTerminalOutput: false });
+      const res = await tool(tools, "run_terminal").execute({ command: probeCmd }, { workdir });
+      expect(res.success).toBe(true);
+      expect(res.output).toContain('"sentinel":false');
+      expect(res.output).toContain('"safe":true');
+      expect(res.output).not.toContain(sentinel);
+    } finally {
+      delete process.env.NEXUS_SYNTHETIC_API_KEY;
+      delete process.env.NEXUS_SAFE_CONTROL;
+    }
+  });
+
+  it("exposes the sentinel only when envScrub is explicitly disabled (negative control)", async () => {
+    const sentinel = `synth-headless-off-${Date.now()}`;
+    process.env.NEXUS_SYNTHETIC_API_KEY = sentinel;
+    process.env.NEXUS_SAFE_CONTROL = "safe-present";
+    try {
+      const tools = createApprovedTools({ compressTerminalOutput: false, envScrub: false });
+      const res = await tool(tools, "run_terminal").execute({ command: probeCmd }, { workdir });
+      expect(res.success).toBe(true);
+      expect(res.output).toContain('"sentinel":true');
+      expect(res.output).toContain('"safe":true');
+    } finally {
+      delete process.env.NEXUS_SYNTHETIC_API_KEY;
+      delete process.env.NEXUS_SAFE_CONTROL;
+    }
+  });
+
+  it("honors envScrubAllowlist for explicitly permitted keys", async () => {
+    process.env.NEXUS_SYNTHETIC_API_KEY = "allowlisted-synth";
+    process.env.NEXUS_SAFE_CONTROL = "safe-present";
+    try {
+      const tools = createApprovedTools({
+        compressTerminalOutput: false,
+        envScrubAllowlist: ["NEXUS_SYNTHETIC_API_KEY"],
+      });
+      const res = await tool(tools, "run_terminal").execute({ command: probeCmd }, { workdir });
+      expect(res.success).toBe(true);
+      expect(res.output).toContain('"sentinel":true');
+      expect(res.output).toContain('"safe":true');
+    } finally {
+      delete process.env.NEXUS_SYNTHETIC_API_KEY;
+      delete process.env.NEXUS_SAFE_CONTROL;
+    }
+  });
+
+  it("redacts synthetic secret-shaped fixtures in headless terminal stdout, stderr, and error", async () => {
+    const fakePat = "ghp_" + "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8";
+    const fakeAws = "AKIA" + "IOSFODNN7EXAMPLE";
+    const fakeExec: HeadlessExec = async () => ({
+      code: 1,
+      stdout: `token=${fakePat}`,
+      stderr: `aws=${fakeAws}`,
+    });
+    const tools = createApprovedTools({ exec: fakeExec, compressTerminalOutput: false });
+    const res = await tool(tools, "run_terminal").execute({ command: "echo test" }, { workdir });
+    expect(res.success).toBe(false);
+    expect(res.output).not.toContain(fakePat);
+    expect(res.output).not.toContain(fakeAws);
+  });
+});
+
+describe("createHeadlessTools -- approval target integrity (v2.21.6 T013)", () => {
+  it("preserves a competing external edit when target changes while awaiting approval", async () => {
+    const file = path.join(workdir, "race.ts");
+    await fsp.writeFile(file, "original", "utf8");
+    const tools = createHeadlessTools({
+      guards: {
+        confirm: async () => {
+          // Independent writer changes the file while approval is pending.
+          await fsp.writeFile(file, "newer external work", "utf8");
+          return true;
+        },
+      },
+    });
+    const res = await tool(tools, "write_file").execute(
+      { path: "race.ts", content: "stale proposed write" },
+      { workdir },
+    );
+    expect(res.success).toBe(false);
+    expect(res.error).toMatch(/changed while awaiting approval/i);
+    expect(await fsp.readFile(file, "utf8")).toBe("newer external work");
+  });
+
+  it("allows an unchanged edit once after approval", async () => {
+    const file = path.join(workdir, "clean.ts");
+    await fsp.writeFile(file, "const a = 1;\n", "utf8");
+    const tools = createApprovedTools();
+    const res = await tool(tools, "edit_file").execute(
+      { path: "clean.ts", old_text: "const a = 1;", new_text: "const a = 2;" },
+      { workdir },
+    );
+    expect(res.success).toBe(true);
+    expect(await fsp.readFile(file, "utf8")).toBe("const a = 2;\n");
+  });
+
+  it("refuses create_file when target is created while awaiting approval", async () => {
+    const file = path.join(workdir, "raced-new.ts");
+    const tools = createHeadlessTools({
+      guards: {
+        confirm: async () => {
+          await fsp.writeFile(file, "external creator", "utf8");
+          return true;
+        },
+      },
+    });
+    const res = await tool(tools, "create_file").execute(
+      { path: "raced-new.ts", content: "agent content" },
+      { workdir },
+    );
+    expect(res.success).toBe(false);
+    expect(res.error).toMatch(/created while awaiting approval/i);
+    expect(await fsp.readFile(file, "utf8")).toBe("external creator");
+  });
+});

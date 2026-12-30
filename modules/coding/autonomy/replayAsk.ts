@@ -7,6 +7,7 @@
 import { ActionRisk, classifyAction } from "../guardrails/ActionClassifier.js";
 import { PermissionTier } from "../guardrails/permissionTierMap.js";
 import { resolveTier } from "../runtime/headlessGuards.js";
+import { computeArgsDigest, deepFreezeClone } from "../tools/approvalIntegrity.js";
 import type { ToolCall } from "../tools/types.js";
 import type { ParkedAsk, ReplayResult } from "./types.js";
 
@@ -20,21 +21,22 @@ function asToolCall(ask: ParkedAsk): ToolCall {
   return {
     id: ask.id,
     tool: ask.toolName as ToolCall["tool"],
-    parameters: { ...ask.args },
+    parameters: deepFreezeClone(ask.args),
     source: "local-agent",
   };
 }
 
 /**
  * Re-enter classifyAction + resolveTier. A BLOCKED classification fails safe.
- * An override that tries to drop CONFIRM/DANGEROUS to AUTO_APPROVE is clamped
- * (the same floor as the live registry). The user's Approve click is the
- * confirmation for the *current* tier; it does not skip the gate.
+ * Legacy or incomplete asks (missing snapshotVersion/argsDigest or digest
+ * mismatch) are rejected without dispatch. An override that tries to drop
+ * CONFIRM/DANGEROUS to AUTO_APPROVE is clamped (the same floor as the live
+ * registry). The user's Approve click is the confirmation for the *current*
+ * tier; it does not skip the gate.
  */
 export function replayAsk(ask: ParkedAsk, opts: ReplayAskOptions = {}): ReplayResult {
   const classify = opts.classify ?? classifyAction;
   const resolve = opts.resolveTier ?? resolveTier;
-  const classification = classify(asToolCall(ask));
   const baseline = resolve(ask.toolName);
   const currentTier = resolve(ask.toolName, opts.permissionOverrides);
   const override = opts.permissionOverrides?.[ask.toolName];
@@ -43,6 +45,27 @@ export function replayAsk(ask: ParkedAsk, opts: ReplayAskOptions = {}): ReplayRe
     override !== undefined &&
     override < PermissionTier.CONFIRM &&
     currentTier >= PermissionTier.CONFIRM;
+
+  if (ask.snapshotVersion !== 1 || typeof ask.argsDigest !== "string" || ask.argsDigest.length === 0) {
+    return {
+      allowed: false,
+      reason: "Legacy or incomplete ask snapshot cannot be replayed; request a fresh approval.",
+      currentTier,
+      floorClamped,
+    };
+  }
+
+  const actualDigest = computeArgsDigest(ask.args);
+  if (actualDigest !== ask.argsDigest) {
+    return {
+      allowed: false,
+      reason: "Ask arguments digest mismatch; request a fresh approval.",
+      currentTier,
+      floorClamped,
+    };
+  }
+
+  const classification = classify(asToolCall(ask));
 
   if (classification.risk === ActionRisk.BLOCKED) {
     return {

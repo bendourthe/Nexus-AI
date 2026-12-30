@@ -6,6 +6,10 @@
 
 import type { ActionRisk } from "../guardrails/ActionClassifier.js";
 import type { PermissionTier } from "../guardrails/permissionTierMap.js";
+import type {
+  ExpectedFileState,
+  TerminalApprovalContext,
+} from "../tools/approvalIntegrity.js";
 
 /** Interactive sessions never park; they keep the 60s webview prompt. */
 export type AskRunMode = "interactive" | "headless" | "scheduled";
@@ -29,6 +33,13 @@ export interface ParkedAsk {
   readonly parkedTier: PermissionTier;
   readonly sessionId?: string;
   readonly runId: string;
+  /** v2.21.6 Phase 2 (T010/T011): immutable snapshot version + args digest. */
+  readonly snapshotVersion?: 1;
+  readonly argsDigest?: string;
+  readonly cwd?: string;
+  readonly resolvedTarget?: string;
+  readonly expectedFileState?: ExpectedFileState;
+  readonly terminalContext?: TerminalApprovalContext;
 }
 
 export interface ParkAskInput {
@@ -40,6 +51,10 @@ export interface ParkAskInput {
   readonly runId: string;
   readonly sessionId?: string;
   readonly ttlMs?: number;
+  readonly cwd?: string;
+  readonly resolvedTarget?: string;
+  readonly expectedFileState?: ExpectedFileState;
+  readonly terminalContext?: TerminalApprovalContext;
 }
 
 export interface ReplayResult {

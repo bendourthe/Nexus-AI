@@ -15,6 +15,11 @@ import type {
   GrepCodebaseParams,
 } from "../types.js";
 import type { ConfirmationGate } from "../ConfirmationGate.js";
+import {
+  sha256Hex,
+  withTargetLock,
+  type ExpectedFileState,
+} from "../approvalIntegrity.js";
 import type { ToolOutputCache } from "../../storage/ToolOutputCache.js";
 import { matchesSecretPath } from "../../utils/secretPaths.js";
 import { adaptToFileLineEndings, classifyEditApply, noopEditMessage } from "./editNoop.js";
@@ -69,6 +74,74 @@ async function writeFileContent(uri: vscode.Uri, content: string): Promise<void>
   const parentUri = vscode.Uri.file(path.dirname(uri.fsPath));
   await vscode.workspace.fs.createDirectory(parentUri);
   await vscode.workspace.fs.writeFile(uri, Buffer.from(content, "utf-8"));
+}
+
+async function captureVscodeFileState(uri: vscode.Uri): Promise<ExpectedFileState> {
+  try {
+    const bytes = await vscode.workspace.fs.readFile(uri);
+    const buf = Buffer.from(bytes);
+    return { kind: "present", sha256: sha256Hex(buf), size: buf.byteLength };
+  } catch {
+    return { kind: "absent" };
+  }
+}
+
+function hasDirtyEditorForPath(fsPath: string): boolean {
+  const docs = (vscode.workspace as unknown as { textDocuments?: readonly { uri?: { fsPath?: string }; isDirty?: boolean }[] }).textDocuments;
+  if (!Array.isArray(docs)) return false;
+  const target = process.platform === "win32" ? path.resolve(fsPath).toLowerCase() : path.resolve(fsPath);
+  return docs.some((doc) => {
+    if (!doc?.isDirty || !doc.uri?.fsPath) return false;
+    const docPath = process.platform === "win32" ? path.resolve(doc.uri.fsPath).toLowerCase() : path.resolve(doc.uri.fsPath);
+    return docPath === target;
+  });
+}
+
+async function verifyTargetBeforeWrite(
+  relativePath: string,
+  originalResolvedPath: string,
+  expected: ExpectedFileState,
+  root?: string | null,
+): Promise<{ ok: true; uri: vscode.Uri } | { ok: false; reason: string }> {
+  let currentResolved: string;
+  try {
+    currentResolved = resolveWorkspacePath(relativePath, root);
+  } catch (err) {
+    return {
+      ok: false,
+      reason: `Target path "${relativePath}" is no longer valid (${(err as Error).message}); no write performed.`,
+    };
+  }
+  if (currentResolved !== originalResolvedPath) {
+    return {
+      ok: false,
+      reason: `Target path "${relativePath}" changed resolution or symlink target while awaiting approval; re-read and request fresh approval.`,
+    };
+  }
+  const uri = vscode.Uri.file(currentResolved);
+  if (hasDirtyEditorForPath(currentResolved)) {
+    return {
+      ok: false,
+      reason: `Target file "${relativePath}" has unsaved editor changes; save or discard them and request fresh approval.`,
+    };
+  }
+  const current = await captureVscodeFileState(uri);
+  if (expected.kind === "absent") {
+    if (current.kind !== "absent") {
+      return {
+        ok: false,
+        reason: `Target file "${relativePath}" was created while awaiting approval; no write performed.`,
+      };
+    }
+    return { ok: true, uri };
+  }
+  if (current.kind !== "present" || current.sha256 !== expected.sha256) {
+    return {
+      ok: false,
+      reason: `Target file "${relativePath}" changed while awaiting approval; re-read and request fresh approval.`,
+    };
+  }
+  return { ok: true, uri };
 }
 
 function failResult(id: string, error: string): ToolResult {
@@ -357,12 +430,16 @@ export class WriteFileTool implements ToolHandler {
       );
     }
 
+    let expectedState: ExpectedFileState | null = null;
     if (this._editMode === "ask" && this._confirmationGate) {
       let original = "";
       try {
         original = await readFileContent(uri);
+        const origBuf = Buffer.from(original, "utf-8");
+        expectedState = { kind: "present", sha256: sha256Hex(origBuf), size: origBuf.byteLength };
       } catch {
         // New file — diff against empty.
+        expectedState = { kind: "absent" };
       }
       const diff = createPatch(p.path, original, p.content, "original", "modified");
       await openDiffEditor(p.path, uri, p.content);
@@ -381,7 +458,16 @@ export class WriteFileTool implements ToolHandler {
     }
 
     try {
-      await writeFileContent(uri, p.content);
+      return await withTargetLock(uri.fsPath, async () => {
+        if (expectedState !== null) {
+          const check = await verifyTargetBeforeWrite(p.path, uri.fsPath, expectedState);
+          if (!check.ok) {
+            return failResult(id, check.reason);
+          }
+        }
+        await writeFileContent(uri, p.content);
+        return { id, success: true, output: JSON.stringify({ success: true, path: p.path }) };
+      });
     } catch (err) {
       return failResult(
         id,
@@ -389,8 +475,6 @@ export class WriteFileTool implements ToolHandler {
           `Usage: write_file(path=<writable workspace-relative path>, content=<...>).`,
       );
     }
-
-    return { id, success: true, output: JSON.stringify({ success: true, path: p.path }) };
   }
 }
 
@@ -468,7 +552,14 @@ export class CreateFileTool implements ToolHandler {
     }
 
     try {
-      await writeFileContent(uri, content);
+      return await withTargetLock(uri.fsPath, async () => {
+        const check = await verifyTargetBeforeWrite(p.path, uri.fsPath, { kind: "absent" });
+        if (!check.ok) {
+          return failResult(id, check.reason);
+        }
+        await writeFileContent(uri, content);
+        return { id, success: true, output: JSON.stringify({ success: true, path: p.path }) };
+      });
     } catch (err) {
       return failResult(
         id,
@@ -476,8 +567,6 @@ export class CreateFileTool implements ToolHandler {
           `Usage: create_file(path=<writable workspace-relative path>).`,
       );
     }
-
-    return { id, success: true, output: JSON.stringify({ success: true, path: p.path }) };
   }
 }
 
@@ -669,7 +758,14 @@ export class EditFileTool implements ToolHandler {
       );
     }
 
+    let expectedState: ExpectedFileState | null = null;
     if (this._editMode === "ask" && this._confirmationGate) {
+      const origBuf = Buffer.from(original, "utf-8");
+      expectedState = {
+        kind: "present",
+        sha256: sha256Hex(origBuf),
+        size: origBuf.byteLength,
+      };
       // Open VS Code diff editor and show webview confirmation card.
       await openDiffEditor(p.path, uri, updated);
       const approved = await this._confirmationGate.request(
@@ -686,9 +782,22 @@ export class EditFileTool implements ToolHandler {
       }
     }
 
-    // "auto" mode (or approved "ask") — write without further prompting.
+    // "auto" mode (or approved "ask") — write under per-target lock with byte-identity check when approved.
     try {
-      await writeFileContent(uri, updated);
+      return await withTargetLock(uri.fsPath, async () => {
+        if (expectedState !== null) {
+          const check = await verifyTargetBeforeWrite(p.path, uri.fsPath, expectedState);
+          if (!check.ok) {
+            return failResult(id, check.reason);
+          }
+        }
+        await writeFileContent(uri, updated);
+        return {
+          id,
+          success: true,
+          output: JSON.stringify({ success: true, diff }),
+        };
+      });
     } catch (err) {
       return failResult(
         id,
@@ -696,12 +805,6 @@ export class EditFileTool implements ToolHandler {
           `Usage: edit_file(path=<writable workspace-relative path>, ...).`,
       );
     }
-
-    return {
-      id,
-      success: true,
-      output: JSON.stringify({ success: true, diff }),
-    };
   }
 }
 

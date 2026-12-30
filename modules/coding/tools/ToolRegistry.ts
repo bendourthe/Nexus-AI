@@ -3,7 +3,17 @@ import type { DynamicToolMetadata } from "./ToolCatalog.js";
 import type { ToolCall, ToolHandler, ToolName, ToolResult, EditMode } from "./types.js";
 import type { OutputRedirector } from "./OutputRedirector.js";
 import { applyByteCap, resolveMaxBytes } from "./OutputRedirector.js";
-import type { ConfirmationGate } from "./ConfirmationGate.js";
+import { CONFIRMATION_TIMEOUT_MS, type ConfirmationGate } from "./ConfirmationGate.js";
+import { buildApprovalSnapshot, deepFreezeClone } from "./approvalIntegrity.js";
+import type { OperationJournal } from "../storage/OperationJournal.js";
+
+const JOURNALED_SIDE_EFFECT_TOOLS: ReadonlySet<string> = new Set([
+  "write_file",
+  "create_file",
+  "edit_file",
+  "delete_file",
+  "run_terminal",
+]);
 import { getPermissionTier, shouldRequireConfirmation, getDangerousWarning, PermissionTier } from "../guardrails/PermissionTiers.js";
 import {
   introspectShellCommand,
@@ -61,6 +71,11 @@ export class ToolRegistry {
   private _denyList: DenyList = parsePermissionsDeny(null);
   private _denyRoots: (() => readonly string[]) | null = null;
   private _secretPathDenyExtra: readonly string[] = [];
+  private _operationJournal: {
+    readonly journal: OperationJournal;
+    readonly projectId: string;
+    readonly runId: string;
+  } | null = null;
 
   register(name: ToolName, handler: ToolHandler): void {
     this._handlers.set(name, handler);
@@ -200,6 +215,18 @@ export class ToolRegistry {
   }
 
   /**
+   * v2.21.6 Phase 3 (T019): wire the durable project-scoped operation journal
+   * so side-effecting dispatches claim before running and reconcile retries.
+   */
+  setOperationJournal(
+    journal: OperationJournal | null,
+    scope?: { readonly projectId: string; readonly runId: string },
+  ): void {
+    this._operationJournal =
+      journal && scope ? { journal, projectId: scope.projectId, runId: scope.runId } : null;
+  }
+
+  /**
    * v1.12.0 Phase 5 (H3): apply the BUILT-IN secret-path denylist to a
    * `run_terminal` command's statically-enumerated touched paths, so `cat .env`
    * (or `~/.ssh/id_rsa`, `*.pem`, `.aws/**`, ...) is refused the same way
@@ -259,6 +286,11 @@ export class ToolRegistry {
       };
     }
 
+    // v2.21.6 Phase 2 (T009): snapshot and deeply freeze arguments before
+    // policy checks and confirmation so nested mutations while awaiting user
+    // approval can never alter what gets dispatched to the handler.
+    const frozenParams = deepFreezeClone(call.parameters);
+
     // v1.4.0 Phase 8 (gap 5.3.P2.R) + v2.17.0 T006 (WN-24): operator denylist.
     // Every tool's arguments are matched (paths, commands, URLs, dynamic tool
     // arguments), plus the paths a terminal command statically touches, through
@@ -266,7 +298,7 @@ export class ToolRegistry {
     // confirmation gate so a denied call never prompts.
     const roots = this._denyRoots?.() ?? [];
     if (this._denyList.rules.length > 0 || roots.length > 0) {
-      const denied = await permissionsDenyRefusal(call.tool, call.parameters, roots, {
+      const denied = await permissionsDenyRefusal(call.tool, frozenParams, roots, {
         installed: [this._denyList],
       });
       if (denied) {
@@ -284,7 +316,7 @@ export class ToolRegistry {
     // confirmation below. This filters the command STRING; it does NOT confine
     // the process -- the OS-sandbox gap is recorded as EM.P5.A.
     if (call.tool === "run_terminal") {
-      const cmd = call.parameters["command"];
+      const cmd = frozenParams["command"];
       if (typeof cmd === "string") {
         const secretDeny = this._denyBySecretPath(cmd);
         if (secretDeny.denied) {
@@ -307,7 +339,7 @@ export class ToolRegistry {
     // desktop sidecar uses, and before any confirmation prompt.
     if (HUB_HOOK_GATED_TOOLS.has(call.tool)) {
       for (const root of roots) {
-        const hookRefusal = await hubHookRefusal(root, { toolName: call.tool, args: call.parameters });
+        const hookRefusal = await hubHookRefusal(root, { toolName: call.tool, args: frozenParams });
         if (hookRefusal) return { id: call.id, success: false, output: "", error: hookRefusal };
       }
     }
@@ -329,22 +361,41 @@ export class ToolRegistry {
       !handlesOwnConfirmation
     ) {
       const tier = getPermissionTier(call.tool, this._permissionOverrides);
+      const sandboxEnabled = isExecSandboxEnabled(getSettings().execSandbox);
       const warning = tier === PermissionTier.DANGEROUS
         ? getDangerousWarning(
             call.tool,
-            call.parameters,
+            frozenParams,
             call.tool === "run_terminal"
               ? describeSandbox({
-                  enabled: isExecSandboxEnabled(getSettings().execSandbox),
+                  enabled: sandboxEnabled,
                 }).summary
               : undefined,
           )
         : `Tool "${call.tool}" requires confirmation.`;
+      const snapshot = buildApprovalSnapshot({
+        requestId: call.id,
+        toolName: call.tool,
+        args: frozenParams,
+        cwd: typeof frozenParams["cwd"] === "string" ? frozenParams["cwd"] : undefined,
+        terminalContext:
+          call.tool === "run_terminal" && typeof frozenParams["command"] === "string"
+            ? {
+                command: frozenParams["command"],
+                cwd: typeof frozenParams["cwd"] === "string" ? frozenParams["cwd"] : "",
+                sandboxEnabled,
+                envScrubEnabled: true,
+              }
+            : undefined,
+        policyContext: `tier:${tier};posture:${getSettings().securityPosture};editMode:${this._editMode}`,
+        expiresAt: Date.now() + CONFIRMATION_TIMEOUT_MS,
+      });
       const approved = await this._confirmationGate.request(
         call.id,
         warning,
         undefined,
         call.source,
+        { snapshot },
       );
       if (!approved) {
         return {
@@ -356,13 +407,23 @@ export class ToolRegistry {
             `Usage: re-issue ${call.tool}(...) only after the user explicitly approves.`,
         };
       }
+      // Revalidate denylist after async approval in case policy changed while waiting.
+      const postRoots = this._denyRoots?.() ?? [];
+      if (this._denyList.rules.length > 0 || postRoots.length > 0) {
+        const postDenied = await permissionsDenyRefusal(call.tool, snapshot.args, postRoots, {
+          installed: [this._denyList],
+        });
+        if (postDenied) {
+          return { id: call.id, success: false, output: "", error: postDenied };
+        }
+      }
     }
 
     // Resolve and validate per-call max_bytes override before invoking the handler
     // so an invalid override yields an actionable error without burning work.
     let maxBytes: number;
     try {
-      maxBytes = resolveMaxBytes(call.parameters["max_bytes"]);
+      maxBytes = resolveMaxBytes(frozenParams["max_bytes"]);
     } catch (err) {
       return {
         id: call.id,
@@ -372,8 +433,93 @@ export class ToolRegistry {
       };
     }
 
+    const journalScope =
+      this._operationJournal && JOURNALED_SIDE_EFFECT_TOOLS.has(call.tool)
+        ? this._operationJournal
+        : null;
+    const operationId = call.operationId ?? call.id;
+    if (journalScope) {
+      try {
+        const claim = journalScope.journal.claim({
+          projectId: journalScope.projectId,
+          runId: journalScope.runId,
+          operationId,
+          toolName: call.tool,
+          targetPath: typeof frozenParams["path"] === "string" ? frozenParams["path"] : null,
+        });
+        if (!claim.claimed) {
+          const existing = claim.existing;
+          if (claim.expired && existing.state === "claimed") {
+            return {
+              id: call.id,
+              success: false,
+              output: "",
+              error:
+                `Operation "${operationId}" retry identity expired with an unresolved claim. ` +
+                `Usage: reconcile the interrupted operation and issue ${call.tool}(...) with a fresh operationId.`,
+            };
+          }
+          if (existing.state === "completed") {
+            return {
+              id: call.id,
+              success: true,
+              output: existing.resultSummary ?? `Reconciled completed operation "${operationId}".`,
+              origin: originForTool(call.tool),
+            };
+          }
+          if (existing.state === "failed") {
+            const priorSummary = existing.resultSummary ?? `Operation "${operationId}" previously failed.`;
+            return {
+              id: call.id,
+              success: false,
+              output: "",
+              error: `${priorSummary} Usage: issue ${call.tool}(...) with a new operationId after addressing the failure.`,
+              origin: originForTool(call.tool),
+            };
+          }
+          if (existing.state === "abandoned") {
+            return {
+              id: call.id,
+              success: false,
+              output: "",
+              error:
+                `Operation "${operationId}" was abandoned (prior outcome unverified). ` +
+                `Usage: request a new attempt with a fresh operationId if needed.`,
+            };
+          }
+          return {
+            id: call.id,
+            success: false,
+            output: "",
+            error:
+              `Operation "${operationId}" has an unresolved in-flight claim (${existing.toolName}). ` +
+              `Usage: reconcile (Inspect, Abandon, or Request new attempt) before retrying.`,
+          };
+        }
+      } catch (err) {
+        return {
+          id: call.id,
+          success: false,
+          output: "",
+          error:
+            `Operation journal claim failed (fail-closed, not dispatched): ${formatForUser(err)}. ` +
+            `Usage: verify local journal storage health before retrying ${call.tool}(...).`,
+        };
+      }
+    }
+
     try {
-      const result = await handler.execute(call.parameters);
+      const result = await handler.execute(frozenParams);
+      if (journalScope) {
+        try {
+          journalScope.journal.recordOutcome(journalScope.projectId, operationId, {
+            success: result.success,
+            summary: result.success ? result.output : (result.error ?? "Tool execution failed."),
+          });
+        } catch {
+          // Journal persistence failure after dispatch leaves the claim unresolved for review.
+        }
+      }
       const stamped = { ...result, origin: result.origin ?? originForTool(call.tool) };
 
       // Apply universal byte-cap to successful outputs so the conversation

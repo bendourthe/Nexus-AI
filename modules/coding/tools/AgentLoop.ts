@@ -41,7 +41,8 @@ import type {
 import type { GpuScheduler } from "../../../core/scheduler/GpuScheduler.js";
 import type { ToolRegistry } from "./ToolRegistry.js";
 import type { BudgetMiddleware } from "./BudgetMiddleware.js";
-import type { ToolCall, ToolResult } from "./types.js";
+import type { CompletionReport, ToolCall, ToolResult } from "./types.js";
+import { CompletionEvidenceTracker } from "./completionEvidence.js";
 import { inboundScreenText, type InboundClassifier } from "../security/InboundClassifier.js";
 import { getLogger } from "../utils/logger.js";
 import { TurnLedger, allocateRequestBudget, responseIntegrityError, MAX_REPLY_GROWTH, RESERVE_TOKENS, type AllocatedRequestBudget, type TurnCounters } from "../runtime/outputBudget.js";
@@ -403,6 +404,8 @@ export class AgentLoop {
    * as is; before, "Hi" drew a "[SYSTEM] Task cannot complete" nudge.
    */
   private _editedSinceUserMessage = false;
+  /** v2.21.6 Phase 4 (T025): tracks current, non-stale completion evidence per run. */
+  private _evidenceTracker = new CompletionEvidenceTracker();
   /** v2.17.0 T138 (DF-293): one "carry out what you announced" continuation per user message. */
   private _actionNudgeIssued = false;
   /** v2.17.0 T138 (DF-294): grown default reply room, kept for the rest of the run. */
@@ -543,6 +546,17 @@ export class AgentLoop {
     return [...this._modifiedFiles];
   }
 
+  /**
+   * v2.21.6 Phase 4 (T025): structured completion-evidence report for the
+   * current run, using the same rules as `HeadlessAgentSession`.
+   */
+  getCompletionReport(opts?: {
+    readonly expectedFilter?: string;
+    readonly requireTestEvidence?: boolean;
+  }): CompletionReport {
+    return this._evidenceTracker.evaluate(opts);
+  }
+
   /** The last git checkpoint created at the start of run(), if any. */
   getLastCheckpoint(): GitCheckpoint | null {
     return this._gitCheckpoint;
@@ -678,6 +692,7 @@ export class AgentLoop {
     // verification credit from the previous turn does not carry over.
     this._verifiedSinceUserMessage = false;
     this._editedSinceUserMessage = false;
+    this._evidenceTracker = new CompletionEvidenceTracker({ runId: this._traceId || undefined });
     this._actionNudgeIssued = false;
     this._grownReplyTokens = undefined;
     this._gateNudgeIssued = false;
@@ -1390,9 +1405,12 @@ export class AgentLoop {
     this._noteRoutingTool(call, result.success);
 
     // Track file edits for auto-verification.
+    this._evidenceTracker.recordToolOutcome(call, result);
     if (FILE_EDIT_TOOLS.has(call.tool) && result.success) {
       this._fileEditCount++;
       this._editedSinceUserMessage = true;
+      // v2.21.6 Phase 4 (T025): a new file mutation invalidates prior verification.
+      this._verifiedSinceUserMessage = false;
       const filePath = call.parameters["path"] as string | undefined;
       if (filePath && !this._modifiedFiles.includes(filePath)) {
         this._modifiedFiles.push(filePath);

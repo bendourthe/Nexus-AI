@@ -40,7 +40,8 @@ import { createReasoningSplitter } from "../../../core/chat/speakable.js";
 import { estimateTokens } from "../../../core/chat/sessionContextUsage.js";
 import { countUnparsedToolSpans } from "../llm/ToolCallFormat.js";
 import type { ToolMetadata } from "../tools/ToolCatalog.js";
-import type { ToolCall, ToolResult } from "../tools/types.js";
+import type { CompletionReport, ToolCall, ToolResult } from "../tools/types.js";
+import { CompletionEvidenceTracker } from "../tools/completionEvidence.js";
 import {
   describeInboundScreening,
   type InboundClassifier,
@@ -66,6 +67,15 @@ import { imageTokenCost } from "./imageTokenCost.js";
 import { toRequestMessages } from "../llm/toolHistory.js";
 import { assertNativeToolGroups } from "../../../core/chat/nativeToolGroups.js";
 import { focusFromToolCall } from "../../../core/skills/ScopedSkillCatalog.js";
+import type { OperationJournal, OperationRecord } from "../storage/OperationJournal.js";
+
+const JOURNALED_HEADLESS_SIDE_EFFECT_TOOLS: ReadonlySet<string> = new Set([
+  "write_file",
+  "create_file",
+  "edit_file",
+  "delete_file",
+  "run_terminal",
+]);
 
 export const DEFAULT_HEADLESS_MAX_ITERATIONS = 12;
 export const COMPACT_AT = 0.6;
@@ -143,6 +153,10 @@ export interface HeadlessRunOptions {
    * visible text is shown, kept in history and parsed for tool calls.
    */
   readonly reasoningOpensInPrompt?: boolean;
+  /** v2.21.6 Phase 3 (T020): durable operation journal for crash recovery and duplicate suppression. */
+  readonly operationJournal?: OperationJournal;
+  /** Project scope key for the operation journal (defaults to `workspaceId ?? workdir`). */
+  readonly projectId?: string;
 }
 
 export interface HeadlessAgentSessionOptions {
@@ -178,6 +192,8 @@ export interface HeadlessRunResult {
   readonly llmCalls: number;
   /** The model's final assistant text with tool-call tokens stripped. */
   readonly finalText: string;
+  /** v2.21.6 Phase 4 (T026): typed completion-evidence report for this run. */
+  readonly completion?: CompletionReport;
   readonly error?: string;
   readonly requestBudget?: RequestBudgetV1;
   readonly instructionSource?: string;
@@ -463,10 +479,25 @@ export class HeadlessAgentSession {
         ? { role: message.role, content: message.content } : { ...message }));
     };
 
+    const evidenceTracker = new CompletionEvidenceTracker({
+      projectId: opts.projectId ?? opts.workspaceId ?? opts.workdir,
+      runId,
+    });
+
     const finish = (reason: HeadlessFinishReason, error?: string, instructionSource?: string): HeadlessRunResult => {
       publishHistory();
       opts.onEvent?.({ kind: "done", finishReason: reason });
-      return { finishReason: reason, iterations, toolCalls, llmCalls, finalText, error, ...(lastRequestBudget ? { requestBudget: lastRequestBudget } : {}), ...(instructionSource ? { instructionSource } : {}) };
+      return {
+        finishReason: reason,
+        iterations,
+        toolCalls,
+        llmCalls,
+        finalText,
+        error,
+        completion: evidenceTracker.evaluate(),
+        ...(lastRequestBudget ? { requestBudget: lastRequestBudget } : {}),
+        ...(instructionSource ? { instructionSource } : {}),
+      };
     };
 
     if ((opts.priorMessages !== undefined && !Array.isArray(opts.priorMessages)) ||
@@ -502,17 +533,112 @@ export class HeadlessAgentSession {
       opts.onEvent?.({ kind: "toolCall", callId: call.id, name: call.tool, args: call.parameters });
       focusPath = focusFromToolCall(opts.workdir, call.parameters) ?? focusPath;
       if (opts.signal?.aborted) return { stop: finish("aborted"), success: false };
-      const toolResult = await tool.execute(call.parameters, {
-        workdir: opts.workdir,
-        workspaceRoots: opts.workspaceRoots
-          ? Object.freeze([...opts.workspaceRoots])
-          : Object.freeze([opts.workdir]),
-        workspaceId: opts.workspaceId,
-        runId,
-        signal: opts.signal,
-        usedTokens: ledger.toolBudgetTokens(historyChars(messages)),
-        onProgress: (text) => opts.onEvent?.({ kind: "toolProgress", callId: call.id, name: call.tool, text }),
-      });
+
+      const journal = opts.operationJournal;
+      const projectId = opts.projectId ?? opts.workspaceId ?? opts.workdir;
+      const isJournaled = Boolean(journal && JOURNALED_HEADLESS_SIDE_EFFECT_TOOLS.has(call.tool));
+      const operationId =
+        call.operationId ??
+        (typeof call.parameters["operation_id"] === "string" ? call.parameters["operation_id"] : undefined) ??
+        call.id;
+
+      let toolResult: HeadlessToolResult;
+      if (isJournaled && journal) {
+        // v2.21.6 Phase 3 (T020): never auto-rerun an uncertain terminal command
+        // when this project has an unresolved prior terminal claim, even under a
+        // fresh model call ID. Unrelated safe reads remain available.
+        const unresolvedTerminal: OperationRecord | undefined =
+          call.tool === "run_terminal"
+            ? journal.listUnresolved(projectId).find((rec) => rec.toolName === "run_terminal")
+            : undefined;
+        if (unresolvedTerminal && unresolvedTerminal.operationId !== operationId) {
+          toolResult = {
+            success: false,
+            output: "",
+            error: `Unresolved interrupted terminal operation "${unresolvedTerminal.operationId}" exists for this project; inspect, abandon, or explicitly request a new attempt before running another terminal command.`,
+          };
+        } else {
+          let claimOk = false;
+          try {
+            const claim = journal.claim({
+              projectId,
+              runId,
+              operationId,
+              toolName: call.tool,
+              targetPath: typeof call.parameters["path"] === "string" ? call.parameters["path"] : null,
+            });
+            if (!claim.claimed) {
+              const existing = claim.existing;
+              if (existing.state === "completed") {
+                toolResult = {
+                  success: true,
+                  output: existing.resultSummary ?? `Reconciled completed operation "${operationId}".`,
+                };
+              } else if (existing.state === "failed") {
+                toolResult = {
+                  success: false,
+                  output: "",
+                  error: existing.resultSummary ?? `Operation "${operationId}" previously failed.`,
+                };
+              } else if (existing.state === "abandoned") {
+                toolResult = {
+                  success: false,
+                  output: "",
+                  error: `Operation "${operationId}" was abandoned (prior outcome unverified); request a new attempt with a fresh operation ID if needed.`,
+                };
+              } else {
+                toolResult = {
+                  success: false,
+                  output: "",
+                  error: `Operation "${operationId}" has an unresolved in-flight claim (${existing.toolName}); reconcile (Inspect, Abandon, or Request new attempt) before retrying.`,
+                };
+              }
+            } else {
+              claimOk = true;
+              toolResult = await tool.execute(call.parameters, {
+                workdir: opts.workdir,
+                workspaceRoots: opts.workspaceRoots
+                  ? Object.freeze([...opts.workspaceRoots])
+                  : Object.freeze([opts.workdir]),
+                workspaceId: opts.workspaceId,
+                runId,
+                signal: opts.signal,
+                usedTokens: ledger.toolBudgetTokens(historyChars(messages)),
+                onProgress: (text) => opts.onEvent?.({ kind: "toolProgress", callId: call.id, name: call.tool, text }),
+              });
+            }
+          } catch (err) {
+            toolResult = {
+              success: false,
+              output: "",
+              error: `Operation journal claim failed (fail-closed, not dispatched): ${err instanceof Error ? err.message : String(err)}`,
+            };
+          }
+          if (claimOk) {
+            try {
+              journal.recordOutcome(projectId, operationId, {
+                success: toolResult.success,
+                summary: toolResult.success ? toolResult.output : (toolResult.error ?? toolResult.output),
+              });
+            } catch {
+              // Leave claim unresolved on storage loss so resume reconciles.
+            }
+          }
+        }
+      } else {
+        toolResult = await tool.execute(call.parameters, {
+          workdir: opts.workdir,
+          workspaceRoots: opts.workspaceRoots
+            ? Object.freeze([...opts.workspaceRoots])
+            : Object.freeze([opts.workdir]),
+          workspaceId: opts.workspaceId,
+          runId,
+          signal: opts.signal,
+          usedTokens: ledger.toolBudgetTokens(historyChars(messages)),
+          onProgress: (text) => opts.onEvent?.({ kind: "toolProgress", callId: call.id, name: call.tool, text }),
+        });
+      }
+      evidenceTracker.recordToolOutcome(call, toolResult);
       const burst = guards.recordToolOutcome(toolResult.success);
       if (burst.action === "halt") {
         halted = haltEvent(opts.sessionId, burst);
