@@ -193,6 +193,16 @@ describe("LocalAdapterRegistry", () => {
     expect(() => registry.createClient("ghost")).toThrowError(LocalAdapterError);
     expect(() => registry.createClient("ghost")).toThrowError(/ghost/);
   });
+
+  it("rejects a non-loopback opts.baseUrl override in createClient (v2.21.7 T007)", () => {
+    const registry = createDefaultLocalAdapterRegistry();
+    expect(() =>
+      registry.createClient(LMSTUDIO_ADAPTER_NAME, { baseUrl: "https://api.example.com" }),
+    ).toThrowError(LocalAdapterError);
+    expect(() =>
+      registry.createClient(OLLAMA_ADAPTER_NAME, { baseUrl: "http://192.168.1.50:11434" }),
+    ).toThrowError(/MCP Registry Policy/);
+  });
 });
 
 describe("createDefaultLocalAdapterRegistry", () => {
