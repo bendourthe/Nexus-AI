@@ -1,3 +1,13 @@
+## [2.21.8](https://github.com/bendourthe/Nexus-AI/compare/v2.21.7...v2.21.8) (2026-12-30)
+
+### Fixed
+
+- Moved `node-html-parser` from `devDependencies` to runtime `dependencies` in `package.json` so packaged VSIX builds include the HTML parser required by `modules/coding/web/extractMainContent.js`.
+
+### Availability
+
+- The desktop installer targets Windows x64 and is unsigned. Optional VS Code extension packages are provided for Windows x64, macOS Apple Silicon, and Linux x64.
+
 ## [2.21.7](https://github.com/bendourthe/Nexus-AI/compare/v2.17.2...v2.21.7) (2026-12-30)
 
 ### Added

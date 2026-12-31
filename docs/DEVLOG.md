@@ -2,6 +2,8 @@
 
 This log tracks significant development milestones, architectural decisions, and implementation notes for Nexus (formerly Gemma Code).
 
+- 2026-12-30 v2.21.8: moved `node-html-parser` from `devDependencies` to runtime `dependencies` so packaged VSIX builds activate cleanly in VS Code.
+
 - 2026-12-30 v2.21.7: shipped `v2.18.0` through `v2.21.7` covering coding, launch, budget, trials, vision, Windows console-launch hygiene, efficiency, local action safety (`scrubEnv`, approval integrity, `OperationJournal`, completion evidence), OpenAI loopback hardening, unconditional offline audio env containment, and Kokoro `audio-direct` profiling. [Plan](releases/v2/v2.21/plans/v2.21.7-adoption-muse-inference-flito-caramel2.md), [evidence](releases/v2/v2.21/development/v2.21.7-last-phase-evidence.md).
 
 - 2026-12-20 v2.17.2: [November model decisions](archives/v2/v2.17/development/v2.17.2-last-phase-evidence.md) merged in [PR 230](https://github.com/bendourthe/Nexus-AI/pull/230). The Windows Ollama changes reserved for v2.17.1 shipped in v2.17.0 through [PR 208](https://github.com/bendourthe/Nexus-AI/pull/208). The evaluation remains on Watch with no measured score.
