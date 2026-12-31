@@ -5,7 +5,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-START = datetime(2026, 12, 22, 5, 27, tzinfo=timezone.utc)
+START = datetime(2026, 12, 31, 4, 0, tzinfo=timezone.utc)
 EXPIRES = START + timedelta(days=7)
 ADVISORIES = {"CVE-2026-137940", "GHSA-rr9w-vmjp-9cg9"}
 

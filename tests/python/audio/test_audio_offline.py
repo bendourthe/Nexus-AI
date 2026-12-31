@@ -48,6 +48,7 @@ def test_inherited_zero_offline_env_is_overridden_without_sockets():
         capture_output=True,
         text=True,
         check=True,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
     observed = json.loads(proc.stdout.strip())
     assert observed == {
