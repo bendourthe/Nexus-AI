@@ -244,7 +244,7 @@ describe("WindowsVideoProcessHost", () => {
       options: SpawnOptions,
     ) => {
       observedEnv = options.env;
-      spawned = nodeSpawn(command, [...args], options);
+      spawned = nodeSpawn(command, [...args], options); // nexus: console-window-ok test forwards the process host window options unchanged
       controller.abort();
       setTimeout(() => {
         spawned?.stdin?.emit(
@@ -391,7 +391,7 @@ describe("WindowsVideoProcessHost", () => {
       manifests.push(JSON.parse(manifestJson) as Record<string, unknown>);
       controlDirectories.push(String(options.cwd));
       controlFiles.push(readdirSync(String(options.cwd)).sort());
-      return nodeSpawn(process.execPath, ["-e", "process.exit(0)"], options);
+      return nodeSpawn(process.execPath, ["-e", "process.exit(0)"], options); // nexus: console-window-ok test forwards the process host window options unchanged
     }) as typeof nodeSpawn;
 
     try {
@@ -478,7 +478,7 @@ describe("WindowsVideoProcessHost", () => {
       _args: readonly string[],
       options: SpawnOptions,
     ) =>
-      nodeSpawn(
+      nodeSpawn( // nexus: console-window-ok test forwards the process host window options unchanged
         process.execPath,
         ["-e", "setTimeout(() => {}, 10000)"],
         options,
@@ -683,7 +683,7 @@ describe("WindowsVideoProcessHost", () => {
       _args: readonly string[],
       options: SpawnOptions,
     ) => {
-      const child = nodeSpawn(
+      const child = nodeSpawn( // nexus: console-window-ok test forwards the process host window options unchanged
         process.execPath,
         ["-e", "setTimeout(() => {}, 10000)"],
         options,
@@ -763,7 +763,7 @@ describe("WindowsVideoProcessHost", () => {
       const directory = String(options.cwd);
       renameSync(directory, directory + "-original");
       mkdirSync(directory);
-      return nodeSpawn(process.execPath, ["-e", "process.exit(0)"], options);
+      return nodeSpawn(process.execPath, ["-e", "process.exit(0)"], options); // nexus: console-window-ok test forwards the process host window options unchanged
     }) as typeof nodeSpawn;
     try {
       const host = createWindowsVideoProcessHost({
@@ -793,7 +793,7 @@ describe("WindowsVideoProcessHost", () => {
       _args: readonly string[],
       options: SpawnOptions,
     ) =>
-      nodeSpawn(
+      nodeSpawn( // nexus: console-window-ok test forwards the process host window options unchanged
         process.execPath,
         ["-e", "process.stdout.write('{\"avx2\":false}'); process.exit(3)"],
         options,
@@ -1069,7 +1069,7 @@ describe("WindowsVideoProcessHost", () => {
         );
         await writeFile(
           parentScript,
-          `const {spawn}=require("node:child_process"); const fs=require("node:fs"); spawn(process.execPath,[${JSON.stringify(childScript)}],{stdio:"ignore"}); fs.writeFileSync(${JSON.stringify(ready)},"ready"); setTimeout(() => {}, 10000);`,
+          `const {spawn}=require("node:child_process"); const fs=require("node:fs"); spawn(process.execPath,[${JSON.stringify(childScript)}],{windowsHide:true,stdio:"ignore"}); fs.writeFileSync(${JSON.stringify(ready)},"ready"); setTimeout(() => {}, 10000);`,
           "utf8",
         );
 

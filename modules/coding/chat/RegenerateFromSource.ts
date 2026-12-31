@@ -133,12 +133,14 @@ export class RegenerateFromSource implements CompactionStrategy {
   private _getGitContext(): string | null {
     try {
       const diffStat = execSync("git diff --stat HEAD~5", {
+        windowsHide: true,
         cwd: this._workspacePath,
         timeout: GIT_TIMEOUT_MS,
         encoding: "utf-8",
       }).trim();
 
       const log = execSync("git log --oneline -5", {
+        windowsHide: true,
         cwd: this._workspacePath,
         timeout: GIT_TIMEOUT_MS,
         encoding: "utf-8",

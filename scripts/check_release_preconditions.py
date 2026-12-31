@@ -25,6 +25,7 @@ def run_command(args: Sequence[str], cwd: Path) -> CommandResult:
         text=True,
         encoding="utf-8",
         errors="replace",
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
     return CommandResult(completed.returncode, completed.stdout.strip(), completed.stderr.strip())
 

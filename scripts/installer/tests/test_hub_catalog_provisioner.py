@@ -386,6 +386,7 @@ class TestSnapshotRoundTrip:
             timeout=120,
             check=False,
             env={**os.environ, "NEXUS_HUB_CATALOG_DIR": str(target)},
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
         assert proc.returncode == 0, str(proc.stdout) + str(proc.stderr)
         # The builder's archive is readable by the reader, and the content

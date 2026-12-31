@@ -198,6 +198,14 @@ export class ChatHistoryStore {
     };
   }
 
+  createSeededSession(message: Message): string {
+    return this._db.transaction(() => {
+      const session = this.createSession("Restart fresh");
+      this.saveMessage(session.id, message);
+      return session.id;
+    })();
+  }
+
   saveMessage(sessionId: string, message: Message): void {
     // Use explicit UPDATE-or-INSERT so the FTS5 AFTER UPDATE trigger fires on
     // re-saves. INSERT OR REPLACE bypasses DELETE/UPDATE triggers in SQLite,

@@ -1,6 +1,7 @@
 const assert = require("node:assert/strict");
 const { createRequire } = require("node:module");
-const { realpath, writeFile } = require("node:fs/promises");
+const { readFile, realpath, writeFile } = require("node:fs/promises");
+const { setTimeout: delay } = require("node:timers/promises");
 const path = require("node:path");
 const vscode = require("vscode");
 
@@ -118,6 +119,29 @@ async function run() {
     assert.deepEqual(legacyMissing, [], "Pre-rename IDs are not forwarded.");
     for (const id of LEGACY_VIEW_IDS) {
       await vscode.commands.executeCommand(id);
+      const launchLog = process.env.NEXUS_VSIX_SMOKE_LAUNCH_LOG;
+      if (id === "gemma-code.chatView.focus" && launchLog) {
+        // The sidebar lists sessions. The conversation panel sends the ready event.
+        await vscode.commands.executeCommand("nexus.coding.newChat");
+        const deadline = Date.now() + 65_000;
+        let text = "";
+        while (!text.endsWith("\n") && Date.now() < deadline) {
+          await delay(100);
+          try {
+            text = await readFile(launchLog, "utf8");
+          } catch (error) {
+            if (error.code !== "ENOENT") throw error;
+          }
+        }
+        assert.ok(text.endsWith("\n"), "No complete extension launch record.");
+        const sample = JSON.parse(text);
+        assert.equal(sample.channel, "extension");
+        assert.equal(sample.build, extension.packageJSON.version);
+        for (const name of ["ext.activate_start", "ext.activate_end", "ext.panel_ready"]) {
+          assert.ok(Number.isSafeInteger(sample.milestones[name]) && sample.milestones[name] >= 0,
+            sample.reasons[name] || "Invalid extension milestone: " + name);
+        }
+      }
     }
 
     Object.assign(result, {

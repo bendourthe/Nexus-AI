@@ -475,14 +475,26 @@ describe("headless run enrichment", () => {
 
   it.each(["approve", "reject", "cancel", "disconnect", "approve-then-cancel"])("runs the default manager and file tool with %s approval", async (decision) => {
     const requests: LLMChatRequest[] = [];
-    const manager = new CodingSessionManager({ agentRunner: createHeadlessAgentRunner({
+    const runner = createHeadlessAgentRunner({
       llm: capturingLlm(requests, [toolCall("write_file", { path: "approved.txt", content: "one approved write" }), "Done."]),
       catalogDir,
+    });
+    // Wait for the actual approval registration. A fixed poll can expire during workspace and policy reads.
+    let registered!: () => void;
+    const requested = new Promise<void>(resolve => { registered = resolve; });
+    const manager = new CodingSessionManager({ agentRunner: input => runner({
+      ...input,
+      confirm: (...args) => {
+        const answer = input.confirm!(...args);
+        registered();
+        return answer;
+      },
     }) });
     const { sessionId } = manager.start({ modelId: "gemma4:e4b", workspacePath: workspace });
     const run = manager.sendMessage(sessionId, "Write a fixture");
-    let pending: Awaited<ReturnType<typeof manager.pendingApprovals>> = [];
-    await vi.waitFor(async () => { pending = await manager.pendingApprovals(sessionId); expect(pending.length).toBe(1); });
+    await Promise.race([requested, run]);
+    const pending = await manager.pendingApprovals(sessionId);
+    expect(pending).toHaveLength(1);
     await expect(fs.stat(path.join(workspace, "approved.txt"))).rejects.toMatchObject({ code: "ENOENT" });
     const request = pending[0]!;
     const answer = { sessionId, requestId: request.requestId, runId: request.runId, argumentHash: request.argumentHash, approved: decision === "approve" || decision === "approve-then-cancel" };
@@ -496,7 +508,7 @@ describe("headless run enrichment", () => {
     expect(manager.resolveApproval({ ...answer, approved: true }).accepted).toBe(false);
     if (decision === "approve") expect(await fs.readFile(path.join(workspace, "approved.txt"), "utf8")).toBe("one approved write");
     else await expect(fs.stat(path.join(workspace, "approved.txt"))).rejects.toMatchObject({ code: "ENOENT" });
-  });
+  }, 20_000);
 
   it("refuses default-runner writes without a host while safe reads remain available", async () => {
     const requests: LLMChatRequest[] = [];

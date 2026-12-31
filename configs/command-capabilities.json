@@ -180,6 +180,10 @@
       "feature": "f001"
     },
     {
+      "command": "coding.session.restartFresh",
+      "feature": "f001"
+    },
+    {
       "command": "coding.session.resume",
       "feature": "f001"
     },

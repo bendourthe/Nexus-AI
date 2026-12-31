@@ -1,6 +1,6 @@
 # Coding Session Streams
 
-The Coding stream is internal-compatible. Local source UI, compiled sidecar RPC and Windows terminal controls are recorded in [the v2.17 T011 evidence](../releases/v2/v2.17/development/v2.17.0-turnlifecycle-evidence.json). Installed-build qualification belongs to T118 and remains OPEN. The Windows computer-use helper was unavailable during the source check; no native screen observation is claimed by those controls.
+The Coding stream is internal-compatible. Local source UI, compiled sidecar RPC and Windows terminal controls are recorded in [the v2.17 T011 evidence](../archives/v2/v2.17/development/v2.17.0-turnlifecycle-evidence.json). Installed-build qualification belongs to T118 and remains OPEN. The Windows computer-use helper was unavailable during the source check; no native screen observation is claimed by those controls.
 
 ## Transport
 

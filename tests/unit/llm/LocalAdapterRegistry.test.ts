@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 // Mock the two concrete client factories so `createClient` can be asserted
@@ -191,6 +193,16 @@ describe("LocalAdapterRegistry", () => {
     expect(() => registry.createClient("ghost")).toThrowError(LocalAdapterError);
     expect(() => registry.createClient("ghost")).toThrowError(/ghost/);
   });
+
+  it("rejects a non-loopback opts.baseUrl override in createClient (v2.21.7 T007)", () => {
+    const registry = createDefaultLocalAdapterRegistry();
+    expect(() =>
+      registry.createClient(LMSTUDIO_ADAPTER_NAME, { baseUrl: "https://api.example.com" }),
+    ).toThrowError(LocalAdapterError);
+    expect(() =>
+      registry.createClient(OLLAMA_ADAPTER_NAME, { baseUrl: "http://192.168.1.50:11434" }),
+    ).toThrowError(/MCP Registry Policy/);
+  });
 });
 
 describe("createDefaultLocalAdapterRegistry", () => {
@@ -201,5 +213,39 @@ describe("createDefaultLocalAdapterRegistry", () => {
     expect(registry.get(OLLAMA_ADAPTER_NAME)?.protocol).toBe("ollama");
     expect(registry.get(LMSTUDIO_ADAPTER_NAME)?.protocol).toBe("openai");
     expect(registry.list()).toHaveLength(2);
+  });
+});
+
+describe("muse-inference loopback adapter manifest (v2.21.7 T004)", () => {
+  const manifestPath = resolve(
+    process.cwd(),
+    "docs/reference/examples/muse-inference-loopback-adapter.json",
+  );
+
+  it("validates the shipped muse-inference-loopback-adapter.json example", () => {
+    const raw = JSON.parse(readFileSync(manifestPath, "utf8")) as Record<string, unknown>;
+    const result = validateLocalAdapterManifest(raw);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.manifest.name).toBe("muse-inference");
+      expect(result.manifest.protocol).toBe("openai");
+      expect(result.manifest.endpoint).toBe("http://127.0.0.1:8000");
+      expect(result.manifest.capabilities?.chat).toBe(true);
+      expect(result.manifest.capabilities?.vision).toBeUndefined();
+    }
+  });
+
+  it.each([
+    "http://0.0.0.0:8000",
+    "http://192.168.1.50:8000",
+    "https://api.example.com",
+    "file:///etc/passwd",
+  ])("rejects non-loopback or non-HTTP endpoint %s citing MCP Registry Policy", (badEndpoint) => {
+    const raw = JSON.parse(readFileSync(manifestPath, "utf8")) as Record<string, unknown>;
+    const result = validateLocalAdapterManifest({ ...raw, endpoint: badEndpoint });
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error).toMatch(/MCP Registry Policy|loopback|http/i);
+    }
   });
 });

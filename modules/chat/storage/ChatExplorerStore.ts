@@ -201,6 +201,11 @@ function rowToMessage(row: MessageRow): ChatMessageRecord {
 export class ChatExplorerStore {
   private readonly _db: Database.Database;
 
+  /** Group synchronous store mutations into one atomic operation. */
+  transaction<T>(work: () => T): T {
+    return this._db.transaction(work).immediate();
+  }
+
   constructor(dbPath: string) {
     this._db = new Database(dbPath);
     try {

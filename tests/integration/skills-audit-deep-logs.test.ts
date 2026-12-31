@@ -52,6 +52,7 @@ describe("nexus skills audit --deep-logs CLI", () => {
   beforeAll(() => {
     if (!fs.existsSync(AUDITOR_ARTIFACT)) {
       const build = spawnSync("npm", ["run", "build"], {
+        windowsHide: true,
         cwd: REPO_ROOT,
         shell: process.platform === "win32",
         stdio: "ignore",

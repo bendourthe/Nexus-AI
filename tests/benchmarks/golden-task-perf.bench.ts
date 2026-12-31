@@ -58,7 +58,7 @@ for tid in ${JSON.stringify(taskIds)}:
 print(json.dumps(out))
 `,
     ];
-    const proc = spawn("python", args, { stdio: ["ignore", "pipe", "pipe"] });
+    const proc = spawn("python", args, { windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
     let stdout = "";
     let stderr = "";
     proc.stdout.on("data", (d) => (stdout += d.toString()));

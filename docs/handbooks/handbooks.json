@@ -19,6 +19,7 @@
         "scripts/installer/src/nexus_installer/engine/runtime_provisioner.py",
         "desktop/sidecar/src/diffusion/runtimeFactory.ts",
         "desktop/src/modules/coding/CodingPage.tsx",
+        "modules/coding/restart/LessonsDraft.ts",
         "desktop/sidecar/src/diffusion/resultGuard.ts",
         "desktop/src/shared/studio/usablePayload.ts",
         "desktop/src/shared/studio/mediaRuntimeClient.ts",
@@ -62,6 +63,7 @@
         "scripts/installer/src/nexus_installer/engine/runtime_provisioner.py",
         "desktop/sidecar/src/diffusion/runtimeFactory.ts",
         "desktop/src/modules/coding/CodingPage.tsx",
+        "modules/coding/restart/LessonsDraft.ts",
         "desktop/sidecar/src/diffusion/resultGuard.ts",
         "desktop/src/shared/studio/usablePayload.ts",
         "desktop/src/shared/studio/mediaRuntimeClient.ts",
@@ -116,7 +118,7 @@
           "package-lock.json"
         ]
       },
-      "evidence": "docs/archives/v2/v2.16/development/v2.16.2-handbooks-20261110/atlas.json",
+      "evidence": "docs/releases/v2/v2.19/development/handbooks-20261220/atlas.json",
       "presentation": true
     },
     {
@@ -180,7 +182,7 @@
           "package-lock.json"
         ]
       },
-      "evidence": "docs/archives/v2/v2.16/development/v2.16.1-handbooks-20261102/generation-recovery.json",
+      "evidence": "docs/releases/v2/v2.19/development/handbooks-20261220/generation-recovery.json",
       "presentation": true
     },
     {
@@ -230,7 +232,7 @@
           "package-lock.json"
         ]
       },
-      "evidence": "docs/archives/v2/v2.16/development/v2.16.1-handbooks-20261102/installer-runtime.json",
+      "evidence": "docs/releases/v2/v2.19/development/handbooks-20261220/installer-runtime.json",
       "presentation": true
     },
     {
@@ -288,7 +290,7 @@
           "package-lock.json"
         ]
       },
-      "evidence": "docs/archives/v2/v2.16/development/v2.16.1-handbooks-20261102/media-runtime.json",
+      "evidence": "docs/releases/v2/v2.19/development/handbooks-20261220/media-runtime.json",
       "presentation": true
     },
     {
@@ -311,6 +313,7 @@
         "desktop/src/shared/chat/transcriptChrome.ts",
         "desktop/src/shared/chat/ReasoningDisclosure.tsx",
         "desktop/src/modules/coding/CodingPage.tsx",
+        "modules/coding/restart/LessonsDraft.ts",
         "desktop/src/modules/coding/WorkspaceSelector.tsx",
         "modules/coding/runtime/headlessTools.ts",
         "desktop/src/shared/chat/MessageList.tsx",
@@ -326,6 +329,7 @@
         "desktop/src/shared/chat/transcriptChrome.ts",
         "desktop/src/shared/chat/ReasoningDisclosure.tsx",
         "desktop/src/modules/coding/CodingPage.tsx",
+        "modules/coding/restart/LessonsDraft.ts",
         "desktop/src/modules/coding/WorkspaceSelector.tsx",
         "modules/coding/runtime/headlessTools.ts",
         "desktop/src/shared/chat/MessageList.tsx",
@@ -350,7 +354,7 @@
           "package-lock.json"
         ]
       },
-      "evidence": "docs/archives/v2/v2.16/development/v2.16.1-handbooks-20261102/transcript-and-workspaces.json",
+      "evidence": "docs/releases/v2/v2.19/development/handbooks-20261220/transcript-and-workspaces.json",
       "presentation": true
     },
     {
@@ -432,7 +436,7 @@
           "package-lock.json"
         ]
       },
-      "evidence": "docs/archives/v2/v2.16/development/v2.16.1-handbooks-20261102/document-outline.json",
+      "evidence": "docs/releases/v2/v2.19/development/handbooks-20261220/document-outline.json",
       "presentation": true
     }
   ],

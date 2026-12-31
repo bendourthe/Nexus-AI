@@ -184,5 +184,43 @@ describe("createHeadlessOpenAiClient", () => {
     vi.stubGlobal("fetch", fetchMock);
     await createHeadlessOpenAiClient({ baseUrl: "http://127.0.0.1:1234/" }).listModels();
     expect(String(fetchMock.mock.calls[0]?.[0])).toBe("http://127.0.0.1:1234/v1/models");
+    expect((fetchMock.mock.calls[0]?.[1] as RequestInit | undefined)?.redirect).toBe("error");
+  });
+
+  it("rejects non-loopback baseUrl before any fetch (v2.21.7 T011)", () => {
+    expect(() => createHeadlessOpenAiClient({ baseUrl: "https://api.example.com" })).toThrow(/MCP Registry Policy/);
+    expect(() => createHeadlessOpenAiClient({ baseUrl: "http://10.0.0.5:8000" })).toThrow(/MCP Registry Policy/);
+  });
+
+  it.each(["{}", "<html>ok</html>"])(
+    "checkHealth returns false on HTTP 200 invalid /v1/models body %s (v2.21.7 T011)",
+    async (badBody) => {
+      vi.stubGlobal("fetch", vi.fn(async () => new Response(badBody, { status: 200 })));
+      const client = createHeadlessOpenAiClient({ baseUrl: "http://127.0.0.1:1234" });
+      await expect(client.checkHealth()).resolves.toBe(false);
+    },
+  );
+
+  it("populates message.thinking from reasoning_content/reasoning and preserves usage.reasoning_tokens (v2.21.7 T011)", async () => {
+    const frames = [
+      `data: ${JSON.stringify({ choices: [{ delta: { reasoning_content: "think-a" }, finish_reason: null }] })}`,
+      `data: ${JSON.stringify({ choices: [{ delta: { reasoning: " think-b" }, finish_reason: null }] })}`,
+      `data: ${JSON.stringify({ choices: [{ delta: { content: "visible" }, finish_reason: "stop" }] })}`,
+      `data: ${JSON.stringify({ choices: [], usage: { prompt_tokens: 50, completion_tokens: 15, reasoning_tokens: 7 } })}`,
+      "data: [DONE]",
+    ];
+    const fetchMock = vi.fn(async () => sseResponse(frames));
+    vi.stubGlobal("fetch", fetchMock);
+    const client = createHeadlessOpenAiClient({ baseUrl: "http://127.0.0.1:1234" });
+    const chunks: LLMStreamChunk[] = [];
+    for await (const c of client.streamChat({ model: "m", messages: [], stream: true })) chunks.push(c);
+    expect((fetchMock.mock.calls[0]?.[1] as RequestInit | undefined)?.redirect).toBe("error");
+    expect(chunks.map((c) => c.message.thinking ?? "").join("")).toBe("think-a think-b");
+    expect(chunks.map((c) => c.message.content).join("")).toBe("visible");
+    expect(chunks.at(-1)).toMatchObject({
+      done: true,
+      done_reason: "stop",
+      usage: { prompt_tokens: 50, completion_tokens: 15, reasoning_tokens: 7 },
+    });
   });
 });

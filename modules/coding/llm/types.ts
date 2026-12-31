@@ -164,7 +164,14 @@ export interface LLMEmbedResult {
   readonly available: boolean;
 }
 
+export class ContextInspectionUnavailable extends Error {
+  constructor() { super("Could not inspect model context metadata."); }
+}
+
 export interface LLMContextWindowInfo {
+  readonly modelInfo?: Readonly<Record<string, unknown>>;
+  readonly weightBytes?: number;
+  readonly residentBytes?: number;
   readonly model: string;
   readonly loadedContextTokens: number | null;
   readonly maximumContextTokens: number;
@@ -174,6 +181,7 @@ export interface LLMContextWindowInfo {
 export type NativeToolSupport = "supported" | "unsupported" | "unknown";
 
 export interface LLMClient {
+  freeVramBytes?(): Promise<number | null>;
   /** Pure provider body projection shared with pre-inference request accounting. */
   serializeRequest?(request: LLMChatRequest): Readonly<Record<string, unknown>>;
   /** Read runtime/model metadata without loading a model or starting inference. */

@@ -270,6 +270,7 @@ describe("scripts/debug/* spawn smoke", () => {
     const result = await new Promise<{ code: number | null; stdout: string }>(
       (res) => {
         const child = spawn(process.execPath, [CLI_PATH, "--help"], {
+          windowsHide: true,
           cwd: REPO_ROOT,
         });
         let stdout = "";

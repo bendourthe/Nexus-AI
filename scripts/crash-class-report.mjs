@@ -267,7 +267,7 @@ function parseArgs(args) {
 /** Run gh, failing loudly and naming the cause rather than returning nothing. */
 function gh(args) {
   try {
-    return execFileSync("gh", args, { encoding: "utf8", maxBuffer: 32 * 1024 * 1024 });
+    return execFileSync("gh", args, { windowsHide: true, encoding: "utf8", maxBuffer: 32 * 1024 * 1024 });
   } catch (err) {
     const stderr = String(err?.stderr ?? "");
     if (/gh auth login|not logged|authentication/i.test(stderr)) {

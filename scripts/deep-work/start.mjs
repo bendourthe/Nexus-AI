@@ -31,6 +31,7 @@ function copyToClipboard(text) {
   }
   try {
     const child = spawnSync(cmd, args, {
+      windowsHide: true,
       input: text,
       encoding: "utf8",
       shell: process.platform === "win32",

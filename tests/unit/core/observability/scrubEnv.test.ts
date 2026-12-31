@@ -120,4 +120,26 @@ describe("scrubEnv (A5)", () => {
     const out = scrubEnv({ PATH: "/bin", LANG: "en_US.UTF-8" });
     expect(out).toEqual({ PATH: "/bin", LANG: "en_US.UTF-8" });
   });
+
+  it("removes a generated synthetic sentinel under a matched key while preserving a safe control (v2.21.6 T001)", () => {
+    const sentinel = `synth-marker-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    const safeVal = "safe-control-value";
+    const out = scrubEnv({
+      NEXUS_SYNTHETIC_API_KEY: sentinel,
+      NEXUS_SAFE_CONTROL: safeVal,
+    });
+    expect(out.NEXUS_SYNTHETIC_API_KEY).toBeUndefined();
+    expect(out.NEXUS_SAFE_CONTROL).toBe(safeVal);
+    expect(JSON.stringify(out)).not.toContain(sentinel);
+  });
+
+  it("fails closed when allowlist is not an array and never leaks matched keys (v2.21.6 T001)", () => {
+    const badOptions = { allowlist: "NEXUS_SYNTHETIC_API_KEY" as unknown as readonly string[] };
+    const out = scrubEnv(
+      { NEXUS_SYNTHETIC_API_KEY: "synth-secret", NEXUS_SAFE_CONTROL: "ok" },
+      badOptions,
+    );
+    expect(out.NEXUS_SYNTHETIC_API_KEY).toBeUndefined();
+    expect(out.NEXUS_SAFE_CONTROL).toBe("ok");
+  });
 });

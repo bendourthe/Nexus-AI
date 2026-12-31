@@ -7,6 +7,9 @@ import { describe, expect, it } from "vitest";
 import {
   acquireLock,
   aggregate,
+  audioDirectSpans,
+  classifyTurnError,
+  CLOSED_ERROR_REASONS,
   parseArgs,
   percentile,
   playbackSchedule,
@@ -113,6 +116,50 @@ describe("measure-voice-latency trace rule", () => {
     });
     expect(Object.keys(turn).sort()).toEqual(["counts", "fixture", "run", "spans", "status", "temperature"]);
     expect(JSON.stringify(turn)).not.toMatch(/secret words|the reply|UklGRg/);
+  });
+
+  it("derives audio-direct spans, aggregates speakReady/firstSegmentSynthesis, and sanitizes errors (v2.21.7 T016)", () => {
+    expect(audioDirectSpans({ requestStart: 100, speakStarted: 140, firstSegment: 390 })).toEqual({
+      speakReady: 40,
+      firstSegmentSynthesis: 250,
+      firstAudio: 290,
+      timeToFirstAudio: 290,
+    });
+    expect(audioDirectSpans({ requestStart: 100, speakStarted: null, firstSegment: 390 })).toEqual({
+      speakReady: null,
+      firstSegmentSynthesis: null,
+      firstAudio: 290,
+      timeToFirstAudio: 290,
+    });
+
+    const summary = aggregate([
+      {
+        fixture: "medium",
+        temperature: "warm",
+        status: "ok",
+        spans: { speakReady: 20, firstSegmentSynthesis: 180, firstAudio: 200, timeToFirstAudio: 200 },
+      },
+    ]);
+    expect(summary["medium:warm"].stats.speakReady.p50).toBe(20);
+    expect(summary["medium:warm"].stats.firstSegmentSynthesis.p50).toBe(180);
+
+    const pathLeak = new Error("ENOENT: spawn C:\\Users\\secret\\python.exe failed with transcript 'private'");
+    const reason = classifyTurnError(pathLeak);
+    expect(CLOSED_ERROR_REASONS.has(reason)).toBe(true);
+    expect(reason).toBe("spawn-failed");
+    expect(classifyTurnError(new StageTimeout("synthesis"))).toBe("timeout");
+    expect(classifyTurnError(new Error("Traceback (most recent call last): /home/user/a.py"))).toBe("stage-error");
+
+    const sanitized = sanitizeTurn({
+      fixture: "short",
+      temperature: "warm",
+      run: 1,
+      status: "ok",
+      spans: { speakReady: 10, badNan: Number.NaN, badStr: "C:\\leak" as unknown as number, okNull: null },
+      counts: { segments: 2, inf: Number.POSITIVE_INFINITY },
+    });
+    expect(sanitized.spans).toEqual({ speakReady: 10, okNull: null });
+    expect(sanitized.counts).toEqual({ segments: 2 });
   });
 });
 

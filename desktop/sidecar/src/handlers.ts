@@ -29,6 +29,7 @@ import {
   CodingFoldersReadRequest,
   CodingFoldersWriteRequest,
   CodingSessionResumeRequest,
+  RestartFresh,
   CodingSessionSendMessageRequest,
   CodingSessionStartRequest,
   SessionDispositionRequest,
@@ -259,7 +260,7 @@ import {
   embedWorkflow as embedVideoWorkflow,
   type VideoWorkflowMetadata,
 } from "../../../core/video/WorkflowMetadata.js";
-import { sampleVideoFramesFromDataUrl } from "../../../core/chat/sampleVideoFrames.js";
+import { videoEvidence } from "../../../core/chat/videoEvidence.js";
 import { createHeadlessOcrParser } from "../../../core/documents/headlessOcrParser.js";
 import {
   PARSE_DOCUMENT_SETTING_KEY,
@@ -1697,6 +1698,7 @@ export const handlers: Record<Method, HandlerFn> = {
     const stored = resolveWorkspaceStore(ctx).upsert(scope);
     return ctx.sessions.startWithScope(req, stored);
   },
+  "coding.session.restartFresh": async (params, ctx) => ctx.sessions.restartFresh(RestartFresh.parse(params)),
   "coding.session.sendMessage": async (params, ctx) => {
     const req = CodingSessionSendMessageRequest.parse(params ?? {});
     ctx.telemetry?.publish({
@@ -2905,9 +2907,16 @@ export const handlers: Record<Method, HandlerFn> = {
   },
   "media.sampleVideoFrames": async (params, ctx) => {
     const req = MediaSampleVideoFramesRequest.parse(params ?? {});
-    return sampleVideoFramesFromDataUrl(req.dataUrl, ctx.ffmpeg, {
+    const result = await videoEvidence(req.dataUrl, ctx.ffmpeg, {
       maxFrames: req.maxFrames,
+      transcribe: audioBase64 => resolveAudioRuntime(ctx).transcribe({ audioBase64, mimeType: "audio/wav", wordTimestamps: true }),
     });
+    return {
+      frames: result.frames.map(f => f.dataUrl),
+      timedFrames: result.frames.map(({ tMs, reason }) => ({ tMs, reason })),
+      transcript: result.transcript,
+      ...(result.notices.length ? { notice: result.notices.join(" ") } : {}),
+    };
   },
   "coding.parseDocument.status": async (params, ctx) => {
     CodingParseDocumentStatusRequest.parse(params ?? {});

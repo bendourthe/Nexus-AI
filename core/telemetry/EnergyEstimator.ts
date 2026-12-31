@@ -164,7 +164,7 @@ export interface SamplePowerDrawOptions {
  */
 export async function samplePowerDraw(opts: SamplePowerDrawOptions = {}): Promise<number | null> {
   const exec = opts.exec ?? defaultPowerExec;
-  const result = await exec("nvidia-smi", [
+  const result = await exec("nvidia-smi", [ // nexus: console-window-ok injected runner, not a child process call
     "--query-gpu=power.draw",
     "--format=csv,noheader,nounits",
   ]);

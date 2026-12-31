@@ -27,6 +27,7 @@ function fakeSpawn() {
     stdin: new PassThrough(),
     on: vi.fn(),
     kill: vi.fn(),
+    unref: vi.fn(),
   }));
   return spawnFn as unknown as NonNullable<Parameters<typeof createDiffusionRuntime>[1]>["spawnFn"];
 }
@@ -102,6 +103,21 @@ describe("createDiffusionRuntime", () => {
 });
 
 describe("MediaRuntimeService", () => {
+  it("opens the requested log folder without hiding the file manager", () => {
+    const spawnFn = fakeSpawn();
+    const service = new MediaRuntimeService({
+      configPath: "runtime.json",
+      readConfig: () => null,
+      spawnFn,
+    });
+    expect(service.openLogLocation()).toEqual({ opened: true });
+    expect(spawnFn).toHaveBeenCalledWith(
+      process.platform === "win32" ? "explorer.exe" : process.platform === "darwin" ? "open" : "xdg-open",
+      ["logs"],
+      { detached: true, stdio: "ignore" },
+    );
+  });
+
   const config = {
     schemaVersion: 3,
     diffusionPython: "C:/Nexus/python.exe",

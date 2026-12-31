@@ -90,5 +90,5 @@ Recorded rather than implied:
 
 - **Existence, not correctness.** See D3 part A.
 - **Verbatim name matching.** A README that rewords a capability fails the check until the inventory is updated. That is intended friction, but it does mean a copy edit can turn CI red.
-- **Three regions, not the whole README.** The two feature regions and the shipped-CLI region are the contract. The rest of `## Quick Start` is setup prose, and `## Roadmap` is outside the contract on purpose: it names things that do not exist yet, so checking it would turn plans into failing assertions. This is the owner decision recorded in v2.17.0 T096 ([data decisions](../releases/v2/v2.17/development/v2.17.0-data-decisions.md)).
+- **Three regions, not the whole README.** The two feature regions and the shipped-CLI region are the contract. The rest of `## Quick Start` is setup prose, and `## Roadmap` is outside the contract on purpose: it names things that do not exist yet, so checking it would turn plans into failing assertions. This is the owner decision recorded in v2.17.0 T096 ([data decisions](../archives/v2/v2.17/development/v2.17.0-data-decisions.md)).
 - **Routing, not behavior, for CLI commands.** The dispatch rule proves that `bin/nexus.mjs` still routes a command, not that the command works. Its tests own that.

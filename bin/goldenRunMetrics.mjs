@@ -6,6 +6,7 @@
 // memory split between VRAM and system RAM (offload) from Ollama's /api/ps.
 // Without these flags the golden runner behaves exactly as before.
 
+import { AsyncLocalStorage } from "node:async_hooks";
 import { readFileSync } from "node:fs";
 
 /** Sampler options the runner forwards; Ollama spells the penalty `repeat_penalty`. */
@@ -63,24 +64,30 @@ export async function readOllamaPs(model, { baseUrl = "http://127.0.0.1:11434", 
  * the headless session's events; `beginTask`/`endTask` bracket one task and
  * sample memory every `sampleMs` while it runs.
  */
-export function createMetricsCollector({ model, now = () => performance.now(), sampleMs = 1000, readPs = readOllamaPs } = {}) {
+export function createMetricsCollector({ model, baseUrl, now = () => performance.now(), sampleMs = 1000, readPs = readOllamaPs } = {}) {
   const tasks = [];
+  const attempts = new AsyncLocalStorage();
   let current = null;
   let timer = null;
 
   const sample = async () => {
     if (!current) return;
-    const reading = await readPs(model);
-    if (reading && current) current.memorySamples.push(reading);
+    const attempt = current;
+    const reading = await readPs(model, { baseUrl });
+    if (reading && current === attempt) attempt.memorySamples.push(reading);
   };
 
   return {
+    runAttempt(run) {
+      return attempts.run(current, run);
+    },
     wrapLlm(llm) {
       return {
         ...llm,
         checkHealth: (...a) => llm.checkHealth(...a),
         listModels: (...a) => llm.listModels(...a),
         async *streamChat(request, signal) {
+          const attempt = attempts.getStore() ?? current;
           const start = now();
           let first = null;
           try {
@@ -89,13 +96,13 @@ export function createMetricsCollector({ model, now = () => performance.now(), s
               yield chunk;
             }
           } finally {
-            current?.turns.push({ turnMs: Math.round(now() - start), firstChunkMs: first === null ? null : Math.round(first) });
+            if (attempt && current === attempt) attempt.turns.push({ turnMs: Math.round(now() - start), firstChunkMs: first === null ? null : Math.round(first) });
           }
         },
       };
     },
     onEvent(event) {
-      if (!current) return;
+      if (!current || (attempts.getStore() ?? current) !== current) return;
       if (event.kind === "toolCall" && current.firstToolCallMs === null) {
         current.firstToolCallMs = Math.round(now() - current.startedAt);
       }
@@ -114,7 +121,9 @@ export function createMetricsCollector({ model, now = () => performance.now(), s
       const { memorySamples, startedAt, ...rest } = current;
       tasks.push({
         ...rest,
-        passed: result.passed,
+        passed: result.passed === true,
+        timedOut: result.timedOut === true,
+        verifierMs: Number.isFinite(result.durationMs) && result.durationMs >= 0 ? result.durationMs : null,
         failures: result.failures,
         taskMs: Math.round(now() - startedAt),
         memory: peakMemory(memorySamples),
@@ -122,7 +131,22 @@ export function createMetricsCollector({ model, now = () => performance.now(), s
       current = null;
     },
     report(extra) {
-      return { schemaVersion: 1, ...extra, tasks };
+      const expected = extra.total ?? tasks.length;
+      const passed = tasks.filter((task) => task.passed && !task.timedOut);
+      const timedOut = tasks.filter((task) => task.timedOut).length;
+      const budget = {
+        expected,
+        observed: tasks.length,
+        complete: tasks.length === expected && new Set(tasks.map((task) => task.id)).size === expected,
+        passed: passed.length,
+        failed: tasks.length - passed.length - timedOut,
+        timedOut,
+        unmeasured: tasks.filter((task) => task.verifierMs === null).length,
+        verifiedWithinSeconds: Object.fromEntries([30, 60, 120].map((seconds) => [
+          seconds, passed.filter((task) => task.verifierMs !== null && task.verifierMs <= seconds * 1000).length,
+        ])),
+      };
+      return { schemaVersion: 1, ...extra, tasks, budget };
     },
   };
 }

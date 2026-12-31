@@ -15,7 +15,16 @@
 
 import { instrumentStream } from "./instrumentStream.js";
 import { toRequestMessages } from "./toolHistory.js";
-import { OpenAiToolCallAccumulator, type OpenAiToolCallDelta } from "./openAiToolCalls.js";
+import { OpenAiToolCallAccumulator } from "./openAiToolCalls.js";
+import {
+  assertLoopbackBaseUrl,
+  MAX_SSE_BUFFER_BYTES,
+  OPENAI_FETCH_INIT,
+  parseOpenAiModelsPayload,
+  parseOpenAiStreamFrame,
+  readBoundedJson,
+  type ParsedOpenAiUsage,
+} from "./openAiWire.js";
 import {
   LLMError,
   type LLMChatRequest,
@@ -33,32 +42,10 @@ export interface HeadlessOpenAiClientOptions {
   readonly timeoutMs?: number;
 }
 
-interface OpenAiStreamChunk {
-  choices?: Array<{
-    delta?: { role?: string; content?: string; tool_calls?: OpenAiToolCallDelta[] };
-    finish_reason?: string | null;
-  }>;
-  /**
-   * v1.16.0 Phase 2.1: present when the runtime is asked for usage (and some
-   * runtimes send it unprompted on the final chunk). Forwarded onto the port's
-   * chunk so the metrics layer can report reported-rather-than-estimated counts.
-   */
-  usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number };
-}
-
-interface OpenAiModelsResponse {
-  data?: Array<{ id?: string }>;
-}
-
-/**
- * Construct a vscode-free `LLMClient` against an OpenAI-compatible local server.
- * Supports `checkHealth` / `listModels` / `streamChat` (embeddings are omitted --
- * the serving gateway exposes chat completions only).
- */
 export function createHeadlessOpenAiClient(
   options: HeadlessOpenAiClientOptions = {},
 ): LLMClient {
-  const baseUrl = (options.baseUrl ?? DEFAULT_BASE_URL).replace(/\/+$/, "");
+  const baseUrl = assertLoopbackBaseUrl(options.baseUrl ?? DEFAULT_BASE_URL, "Headless OpenAI");
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
 
   async function withTimeout<T>(fn: (signal: AbortSignal) => Promise<T>): Promise<T> {
@@ -102,6 +89,7 @@ export function createHeadlessOpenAiClient(
   ): AsyncGenerator<LLMStreamChunk> {
     const body = serializeRequest(request);
     const response = await fetch(`${baseUrl}/v1/chat/completions`, {
+      ...OPENAI_FETCH_INIT,
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
@@ -117,7 +105,7 @@ export function createHeadlessOpenAiClient(
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
     let buffer = "";
-    let pendingUsage: OpenAiStreamChunk["usage"];
+    let pendingUsage: ParsedOpenAiUsage | undefined;
     let pendingFinalMessage: LLMStreamChunk["message"] | undefined;
     let pendingFinishReason: string | undefined;
     let finishDeadline: Promise<ReadableStreamReadResult<Uint8Array>> | undefined;
@@ -150,6 +138,9 @@ export function createHeadlessOpenAiClient(
         const { done, value } = read;
         if (done) break;
         buffer += decoder.decode(value, { stream: true });
+        if (Buffer.byteLength(buffer, "utf8") > MAX_SSE_BUFFER_BYTES) {
+          throw new LLMError("Headless OpenAI SSE line buffer exceeded maximum size", 0);
+        }
 
         let newlineIdx = buffer.indexOf("\n");
         while (newlineIdx !== -1) {
@@ -163,31 +154,29 @@ export function createHeadlessOpenAiClient(
             yield terminalChunk();
             return;
           }
-          try {
-            const parsed = JSON.parse(payload) as OpenAiStreamChunk;
-            if (parsed.usage) pendingUsage = parsed.usage;
-            // Ignore later model text, but keep reading for the terminal usage frame.
-            if (pendingFinalMessage) continue;
-            const choice = parsed.choices?.[0];
-            toolCalls.add(choice?.delta?.tool_calls);
-            const content = choice?.delta?.content ?? "";
-            const role = choice?.delta?.role ?? "assistant";
-            const isDone = choice?.finish_reason !== null && choice?.finish_reason !== undefined;
-            if (isDone) {
-              pendingFinalMessage = { role, content };
-              if (typeof choice?.finish_reason === "string") pendingFinishReason = choice.finish_reason;
-              finishDeadline = new Promise((resolve) => {
-                finishTimer = setTimeout(() => {
-                  finishWaitExpired = true;
-                  resolve({ done: true, value: undefined });
-                }, timeoutMs);
-              });
-              continue;
-            }
-            yield { message: { role, content }, done: false };
-          } catch {
-            // Ignore a malformed frame rather than aborting the whole stream.
+          const frame = parseOpenAiStreamFrame(payload);
+          if (!frame) continue;
+          if (frame.usage) pendingUsage = frame.usage;
+          // Ignore later model text, but keep reading for the terminal usage frame.
+          if (pendingFinalMessage) continue;
+          toolCalls.add(frame.toolCalls);
+          const msg: LLMStreamChunk["message"] = {
+            role: frame.role,
+            content: frame.content,
+            ...(frame.thinking !== undefined ? { thinking: frame.thinking } : {}),
+          };
+          if (frame.hasFinishReason) {
+            pendingFinalMessage = msg;
+            if (frame.finishReason) pendingFinishReason = frame.finishReason;
+            finishDeadline = new Promise((resolve) => {
+              finishTimer = setTimeout(() => {
+                finishWaitExpired = true;
+                resolve({ done: true, value: undefined });
+              }, timeoutMs);
+            });
+            continue;
           }
+          yield { message: msg, done: false };
         }
       }
       if (pendingFinalMessage) yield terminalChunk();
@@ -204,22 +193,30 @@ export function createHeadlessOpenAiClient(
     serializeRequest,
     async checkHealth(): Promise<boolean> {
       try {
-        const res = await withTimeout((signal) => fetch(`${baseUrl}/v1/models`, { signal }));
-        return res.ok;
+        return await withTimeout(async (signal) => {
+          const res = await fetch(`${baseUrl}/v1/models`, { ...OPENAI_FETCH_INIT, signal });
+          if (!res.ok) return false;
+          const parsed = await readBoundedJson(res);
+          return parseOpenAiModelsPayload(parsed) !== null;
+        });
       } catch {
         return false;
       }
     },
 
     async listModels(): Promise<LLMModel[]> {
-      const res = await withTimeout((signal) => fetch(`${baseUrl}/v1/models`, { signal }));
-      if (!res.ok) {
-        throw new LLMError(`Model list request failed: ${res.statusText}`, res.status);
-      }
-      const body = (await res.json()) as OpenAiModelsResponse;
-      return (body.data ?? [])
-        .filter((m): m is { id: string } => typeof m.id === "string")
-        .map((m) => ({ name: m.id, modified_at: "", size: 0 }));
+      return withTimeout(async (signal) => {
+        const res = await fetch(`${baseUrl}/v1/models`, { ...OPENAI_FETCH_INIT, signal });
+        if (!res.ok) {
+          throw new LLMError(`Model list request failed: ${res.statusText}`, res.status);
+        }
+        const raw = await readBoundedJson(res);
+        const entries = parseOpenAiModelsPayload(raw);
+        if (!entries) {
+          throw new LLMError("Model list response did not contain a valid data array", res.status);
+        }
+        return entries.map((m) => ({ name: m.id, modified_at: "", size: 0 }));
+      });
     },
 
     // v1.16.0 Phase 2.1 (adoption item A2): transparent per-request metric

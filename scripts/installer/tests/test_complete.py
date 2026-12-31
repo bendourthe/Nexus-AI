@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import subprocess
+import sys
 from unittest.mock import patch
 
 from nexus_installer.installer_state import InstallerState
@@ -81,7 +83,10 @@ class TestLaunchNexusOnFinish:
         page = self._page(state)
         with patch("subprocess.Popen") as mock_popen:
             page.on_finish()
-        mock_popen.assert_called_once_with([r"C:\apps\Nexus\Nexus.exe"])
+        expected = {"stdin": subprocess.DEVNULL}
+        if sys.platform == "win32":
+            expected["creationflags"] = subprocess.CREATE_NO_WINDOW
+        mock_popen.assert_called_once_with([r"C:\apps\Nexus\Nexus.exe"], **expected)
 
     def test_on_finish_noop_when_not_installed(self, qt_app: object) -> None:
         state = InstallerState()

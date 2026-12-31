@@ -1,0 +1,14 @@
+{
+  "blocks": [
+    "Morning report",
+    "North winds eased.",
+    "Rain ended at noon.",
+    "Evening report",
+    "South winds rose.",
+    "Clouds cleared late."
+  ],
+  "formulas": [
+    "x = 2 + 3",
+    "y = 7 - 4"
+  ]
+}

@@ -103,10 +103,10 @@ describe("exact-version release notes", () => {
     const output = join(directory, "notes.md");
     writeFileSync(changelog, "## [2.16.1]\nLine one.\nEOF\nLine three.\n## [2.15.1]\nOlder.\n");
     const script = resolve("scripts/extract-release-notes.mjs");
-    const valid = spawnSync(process.execPath, [script, "2.16.1", changelog, output], { encoding: "utf8" });
+    const valid = spawnSync(process.execPath, [script, "2.16.1", changelog, output], { windowsHide: true, encoding: "utf8" });
     expect(valid.status, valid.stderr).toBe(0);
     expect(readFileSync(output, "utf8")).toBe("Line one.\nEOF\nLine three.\n");
-    const invalid = spawnSync(process.execPath, [script, "2.16.2", changelog, output], { encoding: "utf8" });
+    const invalid = spawnSync(process.execPath, [script, "2.16.2", changelog, output], { windowsHide: true, encoding: "utf8" });
     expect(invalid.status).not.toBe(0);
     expect(invalid.stderr).toMatch(/missing/i);
     expect(readFileSync(output, "utf8")).toBe("Line one.\nEOF\nLine three.\n");

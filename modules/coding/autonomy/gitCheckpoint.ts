@@ -17,7 +17,7 @@ const GIT_TIMEOUT_MS = 10_000;
 
 function git(cwd: string, args: readonly string[]): Promise<string | null> {
   return new Promise((resolve) => {
-    execFile("git", [...args], { cwd, timeout: GIT_TIMEOUT_MS }, (error, stdout) => {
+    execFile("git", [...args], { windowsHide: true, cwd, timeout: GIT_TIMEOUT_MS }, (error, stdout) => {
       if (error) {
         resolve(null);
         return;

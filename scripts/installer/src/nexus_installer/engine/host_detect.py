@@ -64,7 +64,7 @@ class HostProfile:
 def _run(cmd: list[str], timeout: int = DETECTION_TIMEOUT_S) -> str | None:
     """Run a command. Return stdout (stripped) or None on any failure."""
     try:
-        result = subprocess.run(
+        result = subprocess.run(  # nexus: console-window-ok no_window_kwargs
             cmd,
             capture_output=True,
             text=True,

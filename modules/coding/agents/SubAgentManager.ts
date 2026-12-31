@@ -1,3 +1,4 @@
+import { contextLimit, extensionMemory } from "../llm/contextCeiling.js";
 import type { OllamaClient, OllamaOptions, OllamaToolDefinition } from "../llm/types.js";
 import type { MemoryStore } from "../storage/MemoryStore.js";
 import type { PostMessageFn } from "../chat/StreamingPipeline.js";
@@ -434,10 +435,14 @@ export class SubAgentManager implements SubAgentSpawner {
       // Build the sub-agent system prompt (minimal: base + tools + sub-agent directive).
       // Use the configured num_ctx (tier-aware via settings.maxTokens) instead of
       // a hardcoded Tier-2 default (review finding #103).
+      const model = config.modelName ?? this._modelName;
+      const requested = this._ollamaOptions.num_ctx ?? 131072;
+      const memory = this._client.freeVramBytes ? await extensionMemory(this._client, model) : undefined;
+      const promptWindow = memory ? contextLimit(memory.info, memory.free, requested, 1, true).tokens : requested;
       const systemPrompt = this._promptBuilder.buildForSubAgent(
         config,
         enabledToolMeta,
-        this._ollamaOptions.num_ctx ?? 131072,
+        promptWindow,
       );
 
       // Create an isolated ConversationManager (no persistence store).
@@ -479,9 +484,10 @@ export class SubAgentManager implements SubAgentSpawner {
         config.modelName ?? this._modelName,
         config.maxIterations,
         undefined, // no compactor
-        this._ollamaOptions,
+        { ...this._ollamaOptions, num_ctx: requested },
         ollamaTools,
         {
+          ...(memory ? { initialMemory: { model, value: memory } } : {}),
           toolCallSource: "sub-agent",
           // v0.8.0 Phase 2 (item C8): sub-agents (verification, research,
           // planning, audit-worker, testgaps-worker) are themselves the

@@ -1,0 +1,5 @@
+Pillow>=11.2.1
+playwright>=1.50,<2
+psutil>=6
+pywinauto==0.6.9; sys_platform == "win32"
+pywin32>=308; sys_platform == "win32"

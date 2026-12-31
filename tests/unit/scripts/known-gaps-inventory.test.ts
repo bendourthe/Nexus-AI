@@ -362,6 +362,7 @@ describe("checker-adapter.py pin", () => {
     const python = process.env.PYTHON ?? (process.platform === "win32" ? "python" : "python3");
 
     const result = spawnSync(python, ["-I", join(REPO_ROOT, "scripts/known-gaps/checker-adapter.py"), "--checker", fake, "discover"], {
+      windowsHide: true,
       encoding: "utf8",
     });
 

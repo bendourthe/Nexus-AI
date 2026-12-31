@@ -1,3 +1,4 @@
+import { markPanelReady } from "../../modules/coding/observability/launchMarks.js";
 import * as vscode from "vscode";
 import type { ConversationManager } from "../../modules/coding/chat/ConversationManager.js";
 import type { PlanMode } from "../../modules/coding/chat/PlanMode.js";
@@ -51,6 +52,7 @@ export class ChatMessageRouter {
     const deps = this._deps;
     switch (message.type) {
       case "ready":
+        markPanelReady();
         deps.status.postHistory();
         deps.postMessage({
           type: "planModeToggled",
@@ -75,6 +77,20 @@ export class ChatMessageRouter {
 
       case "sendMessage":
         await deps.controller.submitUserMessage(message.text, message.attachments);
+        break;
+
+      case "restartFresh":
+        try {
+          const result = await deps.controller.restartFresh(message.request);
+          deps.postMessage({ type: "restartResult", result });
+          if (result.created) {
+            deps.status.postHistory();
+            deps.status.postTokenCount();
+          }
+        } catch (error) {
+          deps.getOutputChannel().appendLine("Restart fresh rejected: " + String(error));
+          deps.postMessage({ type: "error", text: String(error) });
+        }
         break;
 
       case "clearChat":

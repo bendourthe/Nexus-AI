@@ -372,6 +372,7 @@ class TestWorkflows:
             capture_output=True,
             text=True,
             timeout=15,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
         release_block = output.read_text(encoding="utf-8")
         assert "### Features" in release_block

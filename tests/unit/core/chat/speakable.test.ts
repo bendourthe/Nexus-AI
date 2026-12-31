@@ -313,3 +313,53 @@ describe("reasoning splitter", () => {
     expect(splitAll("Use the </thi", false).visible).toBe("Use the </thi");
   });
 });
+
+describe("extended lead-in splitting (v2.21.7 T018/T019 Option A)", () => {
+  it("splits a long comma-free sentence 0 on '; ' and ': ' boundaries while preserving V-7 streaming parity", () => {
+    const semi = "The local audio engine is already warm; the first segment still takes nearly two seconds.";
+    expect(speakableSentences(semi, true)).toEqual([
+      "The local audio engine is already warm;",
+      "the first segment still takes nearly two seconds.",
+    ]);
+
+    const colon = "Here is the root cause summary: Kokoro synthesis dominates warm first-audio latency.";
+    expect(speakableSentences(colon, true)).toEqual([
+      "Here is the root cause summary:",
+      "Kokoro synthesis dominates warm first-audio latency.",
+    ]);
+
+    // Streaming chunking must match final projection identically.
+    for (const sample of [semi, colon]) {
+      for (let seed = 1; seed <= 20; seed++) {
+        const proj = createSpeakableProjector();
+        for (const chunk of randomChunks(sample, seed)) proj.push(chunk);
+        proj.end();
+        expect(proj.emitted).toEqual(speakableSentences(sample, true));
+      }
+    }
+  });
+
+  it("does not split short semicolon/colon clauses, URLs, or sentences 1..N", () => {
+    const shortClause = "Short note: keep this whole sentence intact.";
+    expect(speakableSentences(shortClause, true)).toEqual([shortClause]);
+
+    const withUrl = "Check https://example.com: it stays unsplit.";
+    expect(speakableSentences(withUrl, true)).toHaveLength(1);
+
+    const twoSentences =
+      "First sentence ends cleanly. Second sentence has a long clause before semicolon; it must stay one piece.";
+    expect(speakableSentences(twoSentences, true)).toEqual([
+      "First sentence ends cleanly.",
+      "Second sentence has a long clause before semicolon; it must stay one piece.",
+    ]);
+  });
+
+  it("preserves trailing-fragment secret holdback across extended lead-in splits", () => {
+    const proj = createSpeakableProjector();
+    const first = proj.push("Here is the rotated credential: ghp_0123456789abcdef");
+    expect(first.join(" ")).not.toContain("ghp_");
+    proj.push("ghijklmnopqrstuvwxyz0123456789 done.");
+    proj.end();
+    expect(proj.emitted.join(" ")).not.toContain("ghp_0123456789abcdef");
+  });
+});

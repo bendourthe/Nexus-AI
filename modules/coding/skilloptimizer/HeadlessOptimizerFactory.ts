@@ -166,7 +166,7 @@ const nodeGitRunner: GitRunner = (args, cwd) =>
     execFile(
       "git",
       [...args],
-      { cwd, encoding: "utf8", maxBuffer: 16 * 1024 * 1024 },
+      { windowsHide: true, cwd, encoding: "utf8", maxBuffer: 16 * 1024 * 1024 },
       (err, stdout) => resolve(err ? null : stdout),
     );
   });

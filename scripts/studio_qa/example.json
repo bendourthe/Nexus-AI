@@ -1,0 +1,29 @@
+{
+  "checkpoint": "release-candidate",
+  "version": "2.17.2",
+  "installer": "C:\\Nexus-QA\\NexusSetup.exe",
+  "installer_sha256": "REPLACE_WITH_TRUSTED_RELEASE_SHA256",
+  "app": "C:\\Nexus-QA\\installed\\nexus-shell.exe",
+  "node": "C:\\Nexus-QA\\installed\\runtime\\node\\node.exe",
+  "portrait": "C:\\Nexus-QA\\fixtures\\adult-with-jacket.png",
+  "portrait_mask": "C:\\Nexus-QA\\fixtures\\jacket-mask.png",
+  "desk_mask": "C:\\Nexus-QA\\fixtures\\mug-mask.png",
+  "desk": "C:\\Nexus-QA\\fixtures\\wood-desk-red-mug.png",
+  "lake": "C:\\Nexus-QA\\fixtures\\lake-cabin.png",
+  "chat": [
+    "chat-model-1",
+    "chat-model-2",
+    "chat-model-3"
+  ],
+  "image": [
+    "image-model-1",
+    "image-model-2"
+  ],
+  "video": [
+    "video-model-1",
+    "video-model-2"
+  ],
+  "coding": [
+    "coding-model-1"
+  ]
+}

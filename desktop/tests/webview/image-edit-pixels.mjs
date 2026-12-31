@@ -70,7 +70,7 @@ const child = spawn(
     `--user-data-dir=${profile}`,
     pathToFileURL(path.join(out, "index.html")).href,
   ],
-  { stdio: "ignore" },
+  { windowsHide: true, stdio: "ignore" },
 );
 const deadline = Date.now() + 90_000;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

@@ -1,0 +1,36 @@
+{
+  "version": "v2.17.2",
+  "commit": "c18f42b39b5839c4de5d22bf44d702de7bc04317",
+  "release": "https://github.com/bendourthe/Nexus-AI/releases/tag/v2.17.2",
+  "published": "2026-12-22T07:24:55Z",
+  "workflow": "https://github.com/bendourthe/Nexus-AI/actions/runs/50994494249",
+  "verification": "Streamed all five downloads and checked byte counts and SHA-256 against GitHub. The four binary hashes also matched SHA256SUMS.txt.",
+  "limitations": "Download verification only. Interactive SmartScreen, installation on the owner's computer and live model quality remain unverified.",
+  "assets": [
+    {
+      "name": "SHA256SUMS.txt",
+      "size": 387,
+      "sha256": "bdd911a72ce9851c0a8d6d7440280e3a82ddd6c4b1f7bc66e703218faf51458f"
+    },
+    {
+      "name": "NexusSetup.exe",
+      "size": 808892003,
+      "sha256": "08aedff216eafc06175cd69b861838acddc305863448149cc7a29c639cb23571"
+    },
+    {
+      "name": "nexus-coding-2.17.2-darwin-arm64.vsix",
+      "size": 218953268,
+      "sha256": "69ec252059dc32191e7ebde717a0490c6f0d33d1c8ad19b9af0b7e7453ab45c4"
+    },
+    {
+      "name": "nexus-coding-2.17.2-linux-x64.vsix",
+      "size": 452296703,
+      "sha256": "8b56886e3f7dd2ebe59705008c79984c42c7fe6b17a39ce90942b9bd903d59d7"
+    },
+    {
+      "name": "nexus-coding-2.17.2-win32-x64.vsix",
+      "size": 235010593,
+      "sha256": "9e08c2d5321ccac6e382b3e5ed21b8a14f163c5c1e2a8521f05c37b3ec8d694f"
+    }
+  ]
+}

@@ -51,7 +51,7 @@ function readLf(p: string): string {
 }
 
 function runGenerator(args: string[]): number {
-  const res = spawnSync(process.execPath, [SCRIPT, ...args], { encoding: "utf8" });
+  const res = spawnSync(process.execPath, [SCRIPT, ...args], { windowsHide: true, encoding: "utf8" });
   return res.status ?? -1;
 }
 

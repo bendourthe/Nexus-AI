@@ -549,6 +549,8 @@ export async function runEnrichedHeadlessSession(
       ...(scopedSkills ? { scopedSkills } : {}),
       ...(options.routedCommand && !enrichment.skillBody ? { routedCommand: options.routedCommand } : {}),
       verifyInputSnapshot: enrichment.verifyInputSnapshot,
+      sessionId: options.sessionId,
+      hookBus: options.hookBus,
       priorMessages: options.priorMessages,
       memoryContext: options.memoryContext,
       llmOptions: options.llmOptions,

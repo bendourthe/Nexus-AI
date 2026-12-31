@@ -117,6 +117,7 @@ def _run_pip(args: list[str], label: str) -> None:
         text=True,
         timeout=1800,
         check=False,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
     if result.returncode != 0:
         detail = (result.stderr or result.stdout or "pip failed").strip()[-600:]

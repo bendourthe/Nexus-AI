@@ -17,6 +17,45 @@ from runtimes.audio import engines
 def test_huggingface_libraries_are_forced_offline():
     assert os.environ.get("HF_HUB_OFFLINE") == "1"
     assert os.environ.get("TRANSFORMERS_OFFLINE") == "1"
+    assert os.environ.get("HF_HUB_DISABLE_TELEMETRY") == "1"
+
+
+def test_inherited_zero_offline_env_is_overridden_without_sockets():
+    """v2.21.7 T015: inherited HF_HUB_OFFLINE=0 cannot disable offline containment."""
+    import json
+    import subprocess
+    import sys
+
+    env = dict(os.environ)
+    env["HF_HUB_OFFLINE"] = "0"
+    env["TRANSFORMERS_OFFLINE"] = "0"
+    env["HF_HUB_DISABLE_TELEMETRY"] = "0"
+    code = (
+        "import json, os, socket\n"
+        "def _block(*a, **kw):\n"
+        "    raise AssertionError('unexpected outbound socket')\n"
+        "socket.create_connection = _block\n"
+        "import runtimes.audio.engines\n"
+        "print(json.dumps({\n"
+        "    'HF_HUB_OFFLINE': os.environ.get('HF_HUB_OFFLINE'),\n"
+        "    'TRANSFORMERS_OFFLINE': os.environ.get('TRANSFORMERS_OFFLINE'),\n"
+        "    'HF_HUB_DISABLE_TELEMETRY': os.environ.get('HF_HUB_DISABLE_TELEMETRY'),\n"
+        "}))\n"
+    )
+    proc = subprocess.run(
+        [sys.executable, "-c", code],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+    )
+    observed = json.loads(proc.stdout.strip())
+    assert observed == {
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1",
+        "HF_HUB_DISABLE_TELEMETRY": "1",
+    }
 
 
 @pytest.mark.parametrize("missing", engines.KOKORO_FILES)

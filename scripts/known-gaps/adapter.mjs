@@ -17,6 +17,7 @@ const PYTHON = process.env.PYTHON ?? (process.platform === "win32" ? "python" : 
 
 export function runAdapter(args, input) {
   const result = spawnSync(PYTHON, ["-I", ADAPTER, ...args], {
+    windowsHide: true,
     cwd: ROOT,
     input,
     encoding: "utf8",

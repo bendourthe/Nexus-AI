@@ -118,7 +118,7 @@ class OllamaLinuxProvisioner:
                     )
                     return False
             os.chmod(tmp_path, 0o700)
-            code = subprocess.call(
+            code = subprocess.call(  # nexus: console-window-ok no_window_kwargs
                 ["bash", tmp_path], timeout=600, **no_window_kwargs()
             )
             if code != 0:

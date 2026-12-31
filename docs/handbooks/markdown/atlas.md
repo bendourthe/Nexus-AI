@@ -11,6 +11,7 @@ This walkthrough maps Nexus's durable user flows to their owning components.
 | Create a creative brief | [Built-in skill](../../../modules/coding/skills/catalog/creative-brief/SKILL.md), bundled for the desktop by [bundled skills](../../../desktop/sidecar/src/skills/bundledSkills.ts) | Workspace Markdown brief; reference SHA-256 checks; existing generate queue | Loader, delivery and fixture rehearsal tests |
 | Browse and install models | `core/registry/` and Settings | Shared availability/recommendation tuple | Cross-language rank fixture |
 | Read chat usage | `core/chat/` and shared chat UI | Role-local token provenance | Protocol, hydration, and UI tests |
+| Restart a coding session | [Lesson review](../../../modules/coding/restart/LessonsDraft.ts) and the coding UI | Confirm reviewed lessons before creating a new session. Keep the original conversation and files. | Manual restart, halt, cancellation and reconnect tests |
 | Organize chats; select workspaces | Chat explorer and Coding workspace | Persisted folder colors; union-of-roots boundary | Database reopen, picker and denial tests |
 
 ## End-to-end path

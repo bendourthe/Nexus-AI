@@ -272,4 +272,35 @@ describe("run_terminal env scrubbing (A5)", () => {
       delete process.env.NEXUS_TEST_DISABLED_TOKEN;
     }
   });
+
+  it("redacts synthetic secret-shaped fixtures from stdout, stderr, and error messages (v2.21.6 T002)", async () => {
+    const fakePat = "ghp_" + "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8";
+    const fakeAws = "AKIA" + "IOSFODNN7EXAMPLE";
+    mockSpawn.mockReturnValueOnce(
+      makeChild(`out=${fakePat}\n`, `err=${fakeAws}\n`, 1) as ReturnType<typeof spawn>,
+    );
+    const tool = new RunTerminalTool(30000, false, undefined, true, []);
+    const result = await tool.execute(params({ command: `echo ${fakePat}` }));
+    expect(result.success).toBe(false);
+    expect(result.output).not.toContain(fakePat);
+    expect(result.output).not.toContain(fakeAws);
+    expect(result.error ?? "").not.toContain(fakePat);
+  });
+
+  it("does not fall back to unrestricted process.env when allowlist is malformed (v2.21.6 T002)", async () => {
+    process.env.NEXUS_SYNTHETIC_API_KEY = "synth-v2216-marker";
+    process.env.NEXUS_SAFE_CONTROL = "safe-ok";
+    try {
+      mockSpawn.mockReturnValueOnce(makeChild("ok", "", 0) as ReturnType<typeof spawn>);
+      const malformedAllowlist = "NEXUS_SYNTHETIC_API_KEY" as unknown as readonly string[];
+      const tool = new RunTerminalTool(30000, false, undefined, true, malformedAllowlist);
+      await tool.execute(params({ command: "echo ok" }));
+      const env = childEnvFromLastSpawn();
+      expect(env.NEXUS_SYNTHETIC_API_KEY).toBeUndefined();
+      expect(env.NEXUS_SAFE_CONTROL).toBe("safe-ok");
+    } finally {
+      delete process.env.NEXUS_SYNTHETIC_API_KEY;
+      delete process.env.NEXUS_SAFE_CONTROL;
+    }
+  });
 });

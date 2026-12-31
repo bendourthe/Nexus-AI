@@ -12,6 +12,7 @@ describe("jsx-a11y flat config", () => {
       process.execPath,
       [eslintBin, "tests/fixtures/a11y-violation.tsx", "--no-ignore", "--format", "json"],
       {
+        windowsHide: true,
         cwd: desktopRoot,
         encoding: "utf8",
         env: { ...process.env, ESLINT_USE_FLAT_CONFIG: "true" },

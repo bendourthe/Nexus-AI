@@ -25,6 +25,7 @@ Output: paste the review back into the PR as a comment.
 function commandExists(binary) {
   const which = process.platform === "win32" ? "where" : "which";
   const r = spawnSync(which, [binary], {
+    windowsHide: true,
     encoding: "utf8",
     shell: process.platform === "win32",
   });
@@ -58,6 +59,7 @@ export async function reviewCommand(rest) {
     process.stdout.write(`[review review] dispatching to \`${agent}\` ...\n`);
     return new Promise((res) => {
       const child = spawn(agent, [], {
+        windowsHide: true,
         stdio: ["pipe", "inherit", "inherit"],
         shell: process.platform === "win32",
       });

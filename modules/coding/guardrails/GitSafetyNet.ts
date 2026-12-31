@@ -103,7 +103,7 @@ export class GitSafetyNet {
       execFile(
         "git",
         args as string[],
-        { cwd: this._workspaceRoot, timeout: GIT_TIMEOUT_MS },
+        { windowsHide: true, cwd: this._workspaceRoot, timeout: GIT_TIMEOUT_MS },
         (error, stdout) => {
           if (error) {
             getLogger().debug(`[GitSafetyNet] git ${args[0]} failed:`, error.message);

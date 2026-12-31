@@ -1,3 +1,4 @@
+import { redactSecrets } from "../observability/redactSecrets.js";
 /**
  * v2.0.0 Phase 1 -- Node client for the local STT/TTS runtime.
  *
@@ -25,7 +26,14 @@ export interface AudioHealth {
   readonly platform: string;
 }
 
+export interface AudioSegment {
+  startMs: number;
+  endMs: number;
+  text: string;
+  words: { startMs: number; endMs: number; word: string }[];
+}
 export interface AudioTranscribeResult {
+  readonly segments?: AudioSegment[];
   readonly transcript: string;
   readonly origin: typeof STT_TRANSCRIPT_ORIGIN;
 }
@@ -71,7 +79,7 @@ export class AudioStreamError extends Error {
 
 export interface AudioRuntimeClient {
   health(): Promise<AudioHealth>;
-  transcribe(input: { audioBase64: string; mimeType?: string }): Promise<AudioTranscribeResult>;
+  transcribe(input: { audioBase64: string; mimeType?: string; wordTimestamps?: boolean }): Promise<AudioTranscribeResult>;
   speak(input: { text: string }): Promise<AudioSpeakResult>;
   /**
    * v2.14.0 T006 -- synthesize `text`, delivering each segment to `onSegment`
@@ -95,7 +103,7 @@ const STUB_WAV_B64 =
  * In-memory client for tests and `NEXUS_AUDIO_INMEMORY=1`. Never spawns Python.
  */
 export class InMemoryAudioRuntime implements AudioRuntimeClient {
-  lastTranscribe: { audioBase64: string; mimeType?: string } | null = null;
+  lastTranscribe: { audioBase64: string; mimeType?: string; wordTimestamps?: boolean } | null = null;
   lastSpeak: { text: string } | null = null;
   sttAvailable = true;
   ttsAvailable = true;
@@ -116,7 +124,7 @@ export class InMemoryAudioRuntime implements AudioRuntimeClient {
     };
   }
 
-  async transcribe(input: { audioBase64: string; mimeType?: string }): Promise<AudioTranscribeResult> {
+  async transcribe(input: { audioBase64: string; mimeType?: string; wordTimestamps?: boolean }): Promise<AudioTranscribeResult> {
     this.lastTranscribe = input;
     if (!this.sttAvailable) {
       throw new Error("STT weights are not installed. Install faster-whisper-large-v3 from Settings > Models.");
@@ -396,20 +404,20 @@ export class ChildProcessAudioRuntime implements AudioRuntimeClient {
     }
   }
 
-  private call<T>(method: string, params: Record<string, unknown>): Promise<T> {
+  private call<T>(method: string, params: Record<string, unknown>, timeoutMs = this.requestTimeoutMs): Promise<T> {
     const child = this.ensureSpawned();
     const id = this.nextId++;
     const payload = JSON.stringify({ jsonrpc: "2.0", id, method, params });
     return new Promise<T>((resolve, reject) => {
       const timer = setTimeout(() => {
         if (this.pending.delete(id)) {
-          reject(new Error(`audio.${method}: timeout after ${this.requestTimeoutMs}ms`));
+          reject(new Error(`audio.${method}: timeout after ${timeoutMs}ms`));
           // `speak` shares the synthesis lane with `speak.stream`.
           if (method === "speak") {
             this.retireChild(`audio-runtime-restarted: speak did not finish in ${this.requestTimeoutMs}ms`);
           }
         }
-      }, this.requestTimeoutMs);
+      }, timeoutMs);
       this.pending.set(id, {
         resolve: (value) => {
           clearTimeout(timer);
@@ -428,12 +436,22 @@ export class ChildProcessAudioRuntime implements AudioRuntimeClient {
     return this.call<AudioHealth>("health", {});
   }
 
-  async transcribe(input: { audioBase64: string; mimeType?: string }): Promise<AudioTranscribeResult> {
-    const raw = await this.call<{ transcript?: string }>("transcribe", {
+  async transcribe(input: { audioBase64: string; mimeType?: string; wordTimestamps?: boolean }): Promise<AudioTranscribeResult> {
+    const raw = await this.call<{ transcript?: string; segments?: AudioSegment[] }>("transcribe", {
       audioBase64: input.audioBase64,
       ...(input.mimeType ? { mimeType: input.mimeType } : {}),
-    });
-    return prepareSttTranscript(raw.transcript ?? "");
+      ...(input.wordTimestamps ? { wordTimestamps: true } : {}),
+    }, input.wordTimestamps ? 120000 : this.requestTimeoutMs);
+    const prepared = prepareSttTranscript(raw.transcript ?? "");
+    if (!input.wordTimestamps || !Array.isArray(raw.segments)) return prepared;
+    const full = raw.segments.map(s => s.text).join(" ");
+    const scrubbed = raw.segments.map(s => redactSecrets(s.text));
+    // A secret can span word or segment boundaries. Never return its parts as independently timed words.
+    if (redactSecrets(full) !== scrubbed.join(" ")) return prepared;
+    return { ...prepared, segments: raw.segments.map((s,i) => ({
+      startMs: s.startMs, endMs: s.endMs, text: scrubbed[i]!,
+      words: scrubbed[i] !== s.text ? [] : s.words.map(w => ({ startMs: w.startMs, endMs: w.endMs, word: redactSecrets(w.word) })),
+    })) };
   }
 
   async speak(input: { text: string }): Promise<AudioSpeakResult> {

@@ -127,6 +127,7 @@ function ghIssueView(issueNumber) {
     "gh",
     ["issue", "view", String(issueNumber), "--json", fields],
     {
+      windowsHide: true,
       encoding: "utf8",
       shell: process.platform === "win32",
     },
@@ -200,6 +201,7 @@ export function copyToClipboard(text) {
   const [cmd, args] = clipboardCommand();
   try {
     const child = spawnSync(cmd, args, {
+      windowsHide: true,
       input: text,
       encoding: "utf8",
       shell: process.platform === "win32",
@@ -216,6 +218,7 @@ export function copyToClipboard(text) {
 
 function runGit(args) {
   const r = spawnSync("git", args, {
+    windowsHide: true,
     encoding: "utf8",
     shell: process.platform === "win32",
   });
@@ -227,6 +230,7 @@ function runGit(args) {
 
 function branchExists(name) {
   const r = spawnSync("git", ["rev-parse", "--verify", "--quiet", `refs/heads/${name}`], {
+    windowsHide: true,
     encoding: "utf8",
     shell: process.platform === "win32",
   });
@@ -259,6 +263,7 @@ function spawnAgent(agentName, prompt) {
     return 2;
   }
   const child = spawn(bin, [], {
+    windowsHide: true,
     stdio: ["pipe", "inherit", "inherit"],
     shell: process.platform === "win32",
   });

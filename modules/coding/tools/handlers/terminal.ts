@@ -16,6 +16,7 @@ import {
   type CompressedOutput,
 } from "../../../../core/observability/CommandCompressor.js";
 import { scrubEnv } from "../../../../core/observability/scrubEnv.js";
+import { redactSecrets } from "../../../../core/observability/redactSecrets.js";
 import {
   describeSandbox,
   formatSandboxViolationError,
@@ -229,7 +230,8 @@ export class RunTerminalTool implements ToolHandler {
    */
   private _childEnv(): NodeJS.ProcessEnv {
     if (!this._envScrubEnabled) return process.env;
-    return scrubEnv(process.env, { allowlist: this._envScrubAllowlist });
+    const allowlist = Array.isArray(this._envScrubAllowlist) ? this._envScrubAllowlist : [];
+    return scrubEnv(process.env, { allowlist });
   }
 
   private _maybeCompress(input: {
@@ -396,27 +398,35 @@ export class RunTerminalTool implements ToolHandler {
           return;
         }
         const exitCode = code ?? -1;
+        const safeStdout = redactSecrets(stdout);
+        const safeStderr = redactSecrets(stderr);
+        const safeCommand = redactSecrets(command);
         if (
           isSandboxViolation({
             mode: report.mode,
             exitCode,
-            stderr,
+            stderr: safeStderr,
           })
         ) {
           resolve({
             id,
             success: false,
             output: JSON.stringify({
-              stdout,
-              stderr,
+              stdout: safeStdout,
+              stderr: safeStderr,
               exitCode,
               ...sandboxJson(report),
             }),
-            error: formatSandboxViolationError(command, stderr, exitCode),
+            error: redactSecrets(formatSandboxViolationError(safeCommand, safeStderr, exitCode)),
           });
           return;
         }
-        const compressed = this._maybeCompress({ command, stdout, stderr, exitCode });
+        const compressed = this._maybeCompress({
+          command: safeCommand,
+          stdout: safeStdout,
+          stderr: safeStderr,
+          exitCode,
+        });
         resolve({
           id,
           success: exitCode === 0,
@@ -450,7 +460,7 @@ export class RunTerminalTool implements ToolHandler {
           }),
           error:
             exitCode !== 0
-              ? `Command "${command}" exited with code ${exitCode}. ` +
+              ? `Command "${safeCommand}" exited with code ${exitCode}. ` +
                 `Usage: inspect stderr above and re-run run_terminal(command=<corrected command>).`
               : undefined,
         });
@@ -461,8 +471,10 @@ export class RunTerminalTool implements ToolHandler {
         resolve(
           failResult(
             id,
-            `Spawn error for command "${command}": ${err.message}. ` +
-              `Usage: run_terminal(command=<a command available on PATH>, cwd=<...>).`,
+            redactSecrets(
+              `Spawn error for command "${command}": ${err.message}. ` +
+                `Usage: run_terminal(command=<a command available on PATH>, cwd=<...>).`,
+            ),
           ),
         );
       });

@@ -21,7 +21,7 @@ import type { SubAgentConfig } from "../../../modules/coding/agents/types.js";
 // unchanged.
 
 function git(cwd: string, args: string[]): void {
-  execFileSync("git", args, { cwd, stdio: "pipe" });
+  execFileSync("git", args, { windowsHide: true, cwd, stdio: "pipe" });
 }
 
 /** Initialize a throwaway git repo with a single seed commit so HEAD exists. */
@@ -85,7 +85,7 @@ describe("integration: worktree-isolated parallel sub-agent execution (A10)", { 
     try {
       const wm = new WorktreeManager(repo, undefined, baseDir);
       const handle = await wm.create("verification");
-      fs.writeFileSync(path.join(handle!.path, "scratch.txt"), "dirty\n");
+      fs.writeFileSync(path.join(handle!.path, "scratch.txt"), "dirty\n", { flag: "wx", mode: 0o600 });
 
       const removed = await wm.cleanupIfUnchanged(handle!);
       expect(removed).toBe(false);

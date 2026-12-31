@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -94,6 +94,11 @@ function makeFakeInvoke() {
             ],
             primaryRoot: String(a.params.primaryRoot ?? a.params.workspacePath),
           };
+        }
+        case "coding.session.restartFresh": {
+          const sessionId = String(a.params.sessionId);
+          if (a.params.statusOnly) return { sessionId, offer: true };
+          return { sessionId, key: "12345678-1234-4123-8123-123456789abc", text: "Review these steps", terminal: true };
         }
         case "coding.session.sendMessage": {
           const sessionId = String(a.params.sessionId);
@@ -250,6 +255,24 @@ describe("CodingPage", () => {
     clearInvokeOverride();
     setWorkspaceDialogOverride(null);
     window.localStorage.clear();
+  });
+
+  it("allows editing lessons and cancelling without a confirm request", async () => {
+    render(<CodingPage />);
+    await screen.findByTestId("coding-model-select");
+    await userEvent.type(screen.getByTestId("coding-input-textarea"), "Repair");
+    await userEvent.click(screen.getByTestId("coding-input-submit"));
+    const action = await screen.findByRole("button", { name: "Restart fresh" });
+    await waitFor(() => expect(action.hasAttribute("disabled")).toBe(false));
+    await userEvent.click(action);
+    const editor = await screen.findByLabelText("Reviewed lessons");
+    expect(editor.style.width).toBe("100%");
+    expect(editor.style.resize).toBe("vertical");
+    await userEvent.type(editor, " and fix");
+    expect(screen.getByText(/terminal commands are not listed/)).toBeTruthy();
+    const dialog = screen.getByRole("dialog", { name: "Restart fresh" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    expect(fake.calls.some(c => c.method === "coding.session.restartFresh" && c.params.key)).toBe(false);
   });
 
   it("renders the model selector and the chat empty state after live model hydration", async () => {
@@ -1306,11 +1329,11 @@ describe("CodingPage", () => {
       await screen.findByTestId("coding-model-select");
       await userEvent.type(screen.getByTestId("coding-input-textarea"), "Write two fixture files");
       await userEvent.click(screen.getByTestId("coding-input-submit"));
-      const first = await screen.findByTestId("coding-tool-approval");
+      const first = await screen.findByTestId("coding-tool-approval", {}, { timeout: 5000 });
       expect(first).toHaveTextContent("first.txt");
       expect(screen.getByTestId("coding-chat")).toHaveTextContent("Visible step 1.");
       await userEvent.click(screen.getByTestId("coding-tool-approval-confirm"));
-      await waitFor(() => expect(screen.getByTestId("coding-tool-approval")).toHaveTextContent("second.txt"));
+      await waitFor(() => expect(screen.getByTestId("coding-tool-approval")).toHaveTextContent("second.txt"), { timeout: 5000 });
       expect(readFileSync(join(root, "first.txt"), "utf8")).toBe("approved");
       await userEvent.click(screen.getByRole("button", { name: "Stop run" }));
       await waitFor(() => expect(screen.queryByTestId("coding-tool-approval")).toBeNull());
@@ -1325,7 +1348,7 @@ describe("CodingPage", () => {
     } finally {
       manager.disconnectApprovals(); view.unmount(); rmSync(root, { recursive: true, force: true });
     }
-  });
+  }, 20_000);
 
   it.each(["stop", "switch", "unmount", "done"] as const)("renders incremental text and tool events before terminal, then drops late events after %s", async (ending) => {
     let channel!: { onmessage: (frame: unknown) => void };

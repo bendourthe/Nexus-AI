@@ -451,6 +451,7 @@ export interface CacheStatsMessage {
 }
 
 export type ExtensionToWebviewMessage =
+  | { type: "restartResult"; result: import("../../modules/coding/restart/LessonsDraft.js").RestartResult }
   | TokenMessage
   | MessageCompleteMessage
   | HistoryMessage
@@ -505,7 +506,7 @@ export type ExtensionToWebviewMessage =
 export interface SendMessageRequest {
   type: "sendMessage";
   text: string;
-  /** v2.17.0 T135: pasted images and Explorer-dropped files, validated by the host. */
+  /** v2.17.0 T135: pasted images, bounded video and Explorer-dropped files, validated by resolveComposerAttachments. */
   attachments?: readonly ComposerAttachment[];
 }
 
@@ -640,6 +641,7 @@ export interface PermissionPromptResponseMessage {
 }
 
 export type WebviewToExtensionMessage =
+  | { type: "restartFresh"; request: import("../../modules/coding/restart/LessonsDraft.js").RestartRequest }
   | SendMessageRequest
   | ClearChatRequest
   | CancelStreamRequest

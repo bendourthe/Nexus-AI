@@ -87,6 +87,7 @@ export const IPC_METHODS = [
   "audio.speakCancel",
   "coding.startTask",
   "coding.session.start",
+  "coding.session.restartFresh",
   "coding.session.sendMessage",
   "coding.session.cancel",
   "coding.session.approvals",
@@ -337,6 +338,18 @@ export type CodingSessionStartResponseT = z.infer<
   typeof CodingSessionStartResponse
 >;
 
+export const RestartFresh = z.object({
+  sessionId: z.string().regex(/^[A-Za-z0-9_-]{8,64}$/),
+  key: z.string().uuid().optional(),
+  text: z.string().min(1).max(32000).optional(),
+  statusOnly: z.boolean().optional(),
+}).strict();
+export const RestartResult = z.object({
+  sessionId: z.string(), key: z.string().optional(), text: z.string().optional(),
+  files: z.array(z.string()).optional(), removed: z.array(z.string()).optional(),
+  terminal: z.boolean().optional(), offer: z.boolean().optional(), created: z.string().optional(),
+}).strict();
+
 export const CodingSessionSendMessageRequest = z
   .object({
     sessionId: z.string().min(1),
@@ -356,6 +369,7 @@ export type CodingSessionSendMessageRequestT = z.infer<
 
 const RequestInputHash = z.string().regex(/^[a-f0-9]{64}$/);
 export const CodingRequestBudget = z.object({
+  memoryNotice: z.string().max(512).optional(),
   version: z.literal(1),
   contextWindowTokens: z.number().int().positive(),
   contextSource: z.enum(["configured", "loaded", "model-configured", "cold-request"]),
@@ -2559,6 +2573,11 @@ export type MediaSampleVideoFramesRequestT = z.infer<
 export const MediaSampleVideoFramesResponse = z
   .object({
     frames: z.array(z.string()),
+    timedFrames: z.array(z.object({ tMs: z.number().nonnegative(), reason: z.enum(["cue","scene","spread"]) })).optional(),
+    transcript: z.array(z.object({
+      startMs: z.number(), endMs: z.number(), text: z.string(),
+      words: z.array(z.object({ startMs: z.number(), endMs: z.number(), word: z.string() })),
+    })).optional(),
     notice: z.string().optional(),
   })
   .strict();
@@ -3579,6 +3598,7 @@ export const METHOD_SCHEMAS: Record<Method, MethodSchema> = {
     response: CodingSessionStartResponse,
     implemented: true,
   },
+  "coding.session.restartFresh": { request: RestartFresh, response: RestartResult, implemented: true },
   "coding.session.sendMessage": {
     request: CodingSessionSendMessageRequest,
     response: CodingSessionSendMessageResponse,

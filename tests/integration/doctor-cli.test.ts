@@ -65,6 +65,7 @@ describe("nexus doctor CLI", () => {
     // test is self-sufficient outside the build-then-test gate.
     if (!fs.existsSync(DOCTOR_ARTIFACT)) {
       const build = spawnSync("npm", ["run", "build"], {
+        windowsHide: true,
         cwd: REPO_ROOT,
         shell: process.platform === "win32",
         stdio: "ignore",

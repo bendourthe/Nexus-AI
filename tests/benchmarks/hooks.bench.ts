@@ -34,6 +34,7 @@ const ITERATIONS = 30;
 function runOnce(hookPath: string, payload: string, env: NodeJS.ProcessEnv = {}): number {
   const start = performance.now();
   spawnSync(process.execPath, [hookPath], {
+    windowsHide: true,
     input: payload,
     stdio: ["pipe", "ignore", "ignore"],
     env: { ...process.env, ...env },
@@ -75,21 +76,22 @@ let gitAvailable = true;
 
 beforeAll(() => {
   try {
-    execFileSync("git", ["--version"], { stdio: "ignore" });
+    execFileSync("git", ["--version"], { windowsHide: true, stdio: "ignore" });
   } catch {
     gitAvailable = false;
     return;
   }
   gitRepo = fs.mkdtempSync(path.join(os.tmpdir(), "gemma-hook-bench-"));
   execFileSync("git", ["init", "-q", "--initial-branch", "feature/bench"], {
+    windowsHide: true,
     cwd: gitRepo,
     stdio: "ignore",
   });
-  execFileSync("git", ["config", "user.email", "bench@example.com"], { cwd: gitRepo });
-  execFileSync("git", ["config", "user.name", "Bench"], { cwd: gitRepo });
+  execFileSync("git", ["config", "user.email", "bench@example.com"], { windowsHide: true, cwd: gitRepo });
+  execFileSync("git", ["config", "user.name", "Bench"], { windowsHide: true, cwd: gitRepo });
   fs.writeFileSync(path.join(gitRepo, "seed.txt"), "seed", "utf-8");
-  execFileSync("git", ["add", "seed.txt"], { cwd: gitRepo });
-  execFileSync("git", ["commit", "-q", "-m", "seed"], { cwd: gitRepo });
+  execFileSync("git", ["add", "seed.txt"], { windowsHide: true, cwd: gitRepo });
+  execFileSync("git", ["commit", "-q", "-m", "seed"], { windowsHide: true, cwd: gitRepo });
 });
 
 afterAll(() => {

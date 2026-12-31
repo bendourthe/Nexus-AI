@@ -32,7 +32,7 @@ describe('CI report CLI fail-closed aggregation', () => {
         writeFileSync(join(reports, name), typeof value === 'string' ? value : JSON.stringify(value));
       }
       for (let repeat = 0; repeat < 2; repeat += 1) {
-        const child = spawnSync(process.execPath, [join(root, 'scripts/ci-profile.mjs'), '--profile', 'report', '--reports-dir', reports, '--json'], { cwd: root, encoding: 'utf8', timeout: 10_000 });
+        const child = spawnSync(process.execPath, [join(root, 'scripts/ci-profile.mjs'), '--profile', 'report', '--reports-dir', reports, '--json'], { windowsHide: true, cwd: root, encoding: 'utf8', timeout: 10_000 });
         expect(child.error).toBeUndefined();
         expect(child.status).toBe(exit);
         expect(JSON.parse(readFileSync(join(reports, 'summary.json'), 'utf8')).status).toBe(status);

@@ -1070,4 +1070,77 @@ describe("AgentLoop", () => {
       ).toBe(true);
     });
   });
+
+  describe("completion evidence verification (v2.21.6 T023/T025)", () => {
+    const editCall = '<|tool_call>call:write_file{path:<|"|>src/a.ts<|"|>,content:<|"|>export const a = 1;<|"|>}<tool_call|>';
+    const testCall = '<|tool_call>call:run_terminal{command:<|"|>npx vitest run tests/a.test.ts<|"|>}<tool_call|>';
+
+    it("marks ordinary conversation with no mutations as conversation", async () => {
+      const client = makeClient("Sure, happy to explain how Vitest works.");
+      const loop = new AgentLoop(client, manager, registry, "gemma3:27b");
+      const { postMessage } = collectMessages();
+      await loop.run(postMessage);
+      expect(loop.getCompletionReport().status).toBe("conversation");
+    });
+
+    it("marks edit followed by passing trusted test runner as verified", async () => {
+      const reg = mockOf<ToolRegistry>({
+        execute: vi.fn<[ToolCall], Promise<ToolResult>>().mockImplementation(async (call) =>
+          call.tool === "write_file"
+            ? { id: call.id, success: true, output: "wrote src/a.ts" }
+            : { id: call.id, success: true, output: "Tests  3 passed (3)" },
+        ),
+        register: vi.fn(),
+        has: vi.fn(() => true),
+      });
+      const client = makeMultiClient([editCall, testCall, "Done."]);
+      const loop = new AgentLoop(client, manager, reg, "gemma3:27b");
+      const { postMessage } = collectMessages();
+      await loop.run(postMessage);
+      const report = loop.getCompletionReport({ expectedFilter: "tests/a.test.ts", requireTestEvidence: true });
+      expect(report.status).toBe("verified");
+      expect(report.eligibleEvidence).toHaveLength(1);
+      // Wrong filter rejects verification.
+      expect(loop.getCompletionReport({ expectedFilter: "tests/other.test.ts", requireTestEvidence: true }).status).toBe("unverified");
+    });
+
+    it("invalidates earlier test evidence after a subsequent file mutation", async () => {
+      const reg = mockOf<ToolRegistry>({
+        execute: vi.fn<[ToolCall], Promise<ToolResult>>().mockImplementation(async (call) =>
+          call.tool === "write_file"
+            ? { id: call.id, success: true, output: "wrote src/a.ts" }
+            : { id: call.id, success: true, output: "Tests  3 passed (3)" },
+        ),
+        register: vi.fn(),
+        has: vi.fn(() => true),
+      });
+      // Run tests BEFORE editing -> edit invalidates prior test run!
+      const client = makeMultiClient([testCall, editCall, "Done.", "Done."]);
+      const loop = new AgentLoop(client, manager, reg, "gemma3:27b");
+      const { postMessage } = collectMessages();
+      await loop.run(postMessage);
+      const report = loop.getCompletionReport({ requireTestEvidence: true });
+      expect(report.status).toBe("unverified");
+      expect(report.invalidatedEvidenceCount).toBeGreaterThanOrEqual(1);
+    });
+
+    it("rejects exit-0 with 0 tests, all-skipped tests, and unsupported runner output", async () => {
+      for (const output of ["Tests  0 passed (0)", "Tests  2 skipped (2)", "custom-script finished ok"]) {
+        const reg = mockOf<ToolRegistry>({
+          execute: vi.fn<[ToolCall], Promise<ToolResult>>().mockImplementation(async (call) =>
+            call.tool === "write_file"
+              ? { id: call.id, success: true, output: "wrote src/a.ts" }
+              : { id: call.id, success: true, output },
+          ),
+          register: vi.fn(),
+          has: vi.fn(() => true),
+        });
+        const client = makeMultiClient([editCall, testCall, "Done."]);
+        const loop = new AgentLoop(client, manager, reg, "gemma3:27b");
+        const { postMessage } = collectMessages();
+        await loop.run(postMessage);
+        expect(loop.getCompletionReport({ requireTestEvidence: true }).status).toBe("unverified");
+      }
+    });
+  });
 });

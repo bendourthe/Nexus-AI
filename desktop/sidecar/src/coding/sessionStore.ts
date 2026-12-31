@@ -61,6 +61,8 @@ export interface PersistedTurn {
 
 /** A session as persisted to disk: summary + the full message history. */
 export interface PersistedSession {
+  /** A confirmed restart, valid until the parent conversation continues. */
+  readonly restartFrom?: { readonly sessionId: string; readonly turnCount: number };
   readonly id: string;
   /** The full model projection so a session resumes even if the model list changed. */
   readonly model: SidecarModelEntry;

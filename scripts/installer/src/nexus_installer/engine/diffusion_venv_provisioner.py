@@ -232,7 +232,7 @@ def process_start_identity(pid: int) -> str:
         except (OSError, IndexError):
             return ""
     try:
-        completed = subprocess.run(
+        completed = subprocess.run(  # nexus: console-window-ok no_window_kwargs
             ["ps", "-p", str(pid), "-o", "lstart="],
             capture_output=True,
             text=True,
@@ -545,7 +545,7 @@ class DiffusionVenvProvisioner:
             # Use the venv module via a subprocess call against the bundled
             # python rather than this process's `venv.create` so the embedded
             # interpreter is the source of truth for the new env.
-            result = subprocess.run(
+            result = subprocess.run(  # nexus: console-window-ok no_window_kwargs
                 [self._python, "-m", "venv", str(target)],
                 capture_output=True,
                 text=True,
@@ -581,7 +581,7 @@ class DiffusionVenvProvisioner:
             "--disable-pip-version-check",
         ]
         try:
-            result = subprocess.run(
+            result = subprocess.run(  # nexus: console-window-ok no_window_kwargs
                 cmd,
                 capture_output=True,
                 text=True,
@@ -616,7 +616,7 @@ class DiffusionVenvProvisioner:
         failure_label: str,
     ) -> bool:
         try:
-            result = subprocess.run(
+            result = subprocess.run(  # nexus: console-window-ok no_window_kwargs
                 command,
                 capture_output=True,
                 text=True,
@@ -637,7 +637,7 @@ class DiffusionVenvProvisioner:
 
     def _source_python_abi(self, log: LogFn) -> str | None:
         try:
-            result = subprocess.run(
+            result = subprocess.run(  # nexus: console-window-ok no_window_kwargs
                 [
                     self._python,
                     "-c",
@@ -728,7 +728,7 @@ class DiffusionVenvProvisioner:
             "'cudaAvailable':available,'mpsAvailable':mps,'gpuName':name}))"
         )
         try:
-            result = subprocess.run(
+            result = subprocess.run(  # nexus: console-window-ok no_window_kwargs
                 [str(venv_python(venv_path)), "-c", code],
                 capture_output=True,
                 text=True,

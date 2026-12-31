@@ -23,6 +23,7 @@ export class ConversationManager {
 
   private _systemPrompt: string;
   private _sessionId: string | null = null;
+  private _restoredHistory = false;
   private _titleSet = false;
 
   /**
@@ -58,11 +59,16 @@ export class ConversationManager {
       const existing = _store.listSessions(1);
       if (existing.length > 0 && existing[0]) {
         this._sessionId = existing[0].id;
+        this._restoredHistory = true;
       } else {
         const session = _store.createSession("New conversation");
         this._sessionId = session.id;
       }
     }
+  }
+
+  get restoredHistory(): boolean {
+    return this._restoredHistory;
   }
 
   get sessionId(): string | null {
@@ -197,6 +203,17 @@ export class ConversationManager {
     return this._historyRevision;
   }
 
+  /** Persist both rows before changing the active transcript or notifying the panel. */
+  restartWithLessons(content: string): string {
+    if (!this._store || !this._sessionId) throw new Error("No active conversation");
+    const id = this._store.createSeededSession({
+      id: randomUUID(), role: "user", content, timestamp: Date.now(),
+    });
+    if (!id || id === this._sessionId || !this.loadSession(id)) throw new Error("Failed to start a new session");
+    this._restoredHistory = false;
+    return id;
+  }
+
   clearHistory(): void {
     this._historyRevision += 1;
     this._messages.length = 0;
@@ -207,6 +224,7 @@ export class ConversationManager {
     if (this._store) {
       const session = this._store.createSession("New conversation");
       this._sessionId = session.id;
+      this._restoredHistory = false;
       this._titleSet = false;
     }
   }
@@ -241,6 +259,7 @@ export class ConversationManager {
     }
 
     this._sessionId = sessionId;
+    this._restoredHistory = session.messages.length > 0;
     // v2.17.0 T138: a session is titled by its first user message. A restored
     // tab bound to a still-empty session must title it on the first message;
     // before, it stayed "New conversation" and its header "New Session".

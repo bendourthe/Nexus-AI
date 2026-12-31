@@ -37,7 +37,7 @@ if (-not (Test-Path $Exe)) {
 # return immediately without an exit code; Start-Process -Wait is required.
 # Redirection gives the frozen app real std handles, so its console output is
 # captured for troubleshooting (two files: Start-Process cannot merge them).
-$proc = Start-Process -FilePath $Exe -ArgumentList @(
+$proc = Start-Process -WindowStyle Hidden -FilePath $Exe -ArgumentList @(
     "--headless-smoke", $ProfilePath, "--smoke-output", $ResultPath
 ) -Wait -PassThru `
     -RedirectStandardOutput "C:\NexusOutput\stdout.log" `

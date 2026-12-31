@@ -307,7 +307,7 @@ describe("nexus-check CLI: YAML walking for no-disabled-ci-check", () => {
   }
 
   function run(args: string[]): { code: number; stdout: string } {
-    const result = spawnSync(process.execPath, [CLI, ...args], { encoding: "utf8" });
+    const result = spawnSync(process.execPath, [CLI, ...args], { windowsHide: true, encoding: "utf8" });
     return { code: result.status ?? -1, stdout: result.stdout ?? "" };
   }
 

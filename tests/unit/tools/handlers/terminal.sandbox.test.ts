@@ -41,7 +41,7 @@ afterEach(() => {
 });
 
 describe("run_terminal sandbox contract", () => {
-  it("keeps spawn(shell:true) when the sandbox is off and still names unconfined", async () => {
+  it("keeps spawn(shell:true) when the sandbox is off and still names unconfined", async () => { // nexus: console-window-ok test title only
     mockSpawn.mockReturnValueOnce(makeChild("hello\n", "", 0));
     const tool = new RunTerminalTool(30_000, false, undefined, true, [], null, false);
     const result = await tool.execute(params({ command: "echo hello" }));

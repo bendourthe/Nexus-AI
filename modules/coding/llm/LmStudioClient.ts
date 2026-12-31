@@ -1,6 +1,15 @@
 import { getLogger } from "../utils/logger.js";
 import { instrumentStream } from "./instrumentStream.js";
-import { OpenAiToolCallAccumulator, type OpenAiToolCallDelta } from "./openAiToolCalls.js";
+import { OpenAiToolCallAccumulator } from "./openAiToolCalls.js";
+import {
+  assertLoopbackBaseUrl,
+  MAX_SSE_BUFFER_BYTES,
+  OPENAI_FETCH_INIT,
+  parseOpenAiModelsPayload,
+  parseOpenAiStreamFrame,
+  readBoundedJson,
+  type ParsedOpenAiUsage,
+} from "./openAiWire.js";
 import type {
   LLMClient,
   LLMChatRequest,
@@ -41,28 +50,6 @@ export interface CreateLmStudioClientOptions {
 const DEFAULT_BASE_URL = "http://127.0.0.1:1234";
 const DEFAULT_TIMEOUT_MS = 60_000;
 
-interface OpenAiStreamChunk {
-  readonly id?: string;
-  readonly choices?: ReadonlyArray<{
-    readonly delta?: {
-      readonly content?: string;
-      readonly role?: string;
-      readonly tool_calls?: readonly OpenAiToolCallDelta[];
-    };
-    readonly finish_reason?: string | null;
-  }>;
-  /** v1.16.0 Phase 2.1: forwarded to the metrics layer when the runtime sends it. */
-  readonly usage?: {
-    readonly prompt_tokens?: number;
-    readonly completion_tokens?: number;
-    readonly total_tokens?: number;
-  };
-}
-
-interface OpenAiModelsResponse {
-  readonly data?: ReadonlyArray<{ readonly id: string; readonly created?: number }>;
-}
-
 interface OpenAiEmbeddingsResponse {
   readonly data?: ReadonlyArray<{ readonly embedding: number[] }>;
 }
@@ -72,16 +59,21 @@ class LmStudioClientImpl implements LLMClient {
   private readonly _timeoutMs: number;
 
   constructor(baseUrl: string, timeoutMs: number) {
-    this._baseUrl = baseUrl.replace(/\/$/, "");
+    this._baseUrl = assertLoopbackBaseUrl(baseUrl, "LM Studio");
     this._timeoutMs = timeoutMs;
   }
 
   async checkHealth(): Promise<boolean> {
     try {
-      const res = await this._withTimeout((signal) =>
-        fetch(`${this._baseUrl}/v1/models`, { signal }),
-      );
-      return res.ok;
+      return await this._withTimeout(async (signal) => {
+        const res = await fetch(`${this._baseUrl}/v1/models`, {
+          ...OPENAI_FETCH_INIT,
+          signal,
+        });
+        if (!res.ok) return false;
+        const parsed = await readBoundedJson(res);
+        return parseOpenAiModelsPayload(parsed) !== null;
+      });
     } catch {
       return false;
     }
@@ -89,22 +81,28 @@ class LmStudioClientImpl implements LLMClient {
 
   async listModels(): Promise<LLMModel[]> {
     try {
-      const res = await this._withTimeout((signal) =>
-        fetch(`${this._baseUrl}/v1/models`, { signal }),
-      );
-      if (!res.ok) {
-        throw new LLMError(
-          `LM Studio listModels failed: ${res.statusText}`,
-          res.status,
-        );
-      }
-      const data = (await res.json()) as OpenAiModelsResponse;
-      const list = data.data ?? [];
-      return list.map((m) => ({
-        name: m.id,
-        modified_at: m.created ? new Date(m.created * 1000).toISOString() : "",
-        size: 0,
-      }));
+      return await this._withTimeout(async (signal) => {
+        const res = await fetch(`${this._baseUrl}/v1/models`, {
+          ...OPENAI_FETCH_INIT,
+          signal,
+        });
+        if (!res.ok) {
+          throw new LLMError(
+            `LM Studio listModels failed: ${res.statusText}`,
+            res.status,
+          );
+        }
+        const raw = await readBoundedJson(res);
+        const list = parseOpenAiModelsPayload(raw);
+        if (!list) {
+          throw new LLMError("LM Studio listModels returned an invalid /v1/models payload", res.status);
+        }
+        return list.map((m) => ({
+          name: m.id,
+          modified_at: m.created ? new Date(m.created * 1000).toISOString() : "",
+          size: 0,
+        }));
+      });
     } catch (err) {
       if (err instanceof LLMError) throw err;
       throw new LLMError(`LM Studio listModels error: ${formatError(err)}`, 0);
@@ -114,20 +112,21 @@ class LmStudioClientImpl implements LLMClient {
   async embed(text: string, model: string): Promise<LLMEmbedResult> {
     if (!text) return { embedding: null, available: true };
     try {
-      const res = await this._withTimeout((signal) =>
-        fetch(`${this._baseUrl}/v1/embeddings`, {
+      return await this._withTimeout(async (signal) => {
+        const res = await fetch(`${this._baseUrl}/v1/embeddings`, {
+          ...OPENAI_FETCH_INIT,
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ model, input: text }),
           signal,
-        }),
-      );
-      if (!res.ok) {
-        return { embedding: null, available: res.status !== 404 };
-      }
-      const data = (await res.json()) as OpenAiEmbeddingsResponse;
-      const first = data.data?.[0];
-      return { embedding: first?.embedding ?? null, available: true };
+        });
+        if (!res.ok) {
+          return { embedding: null, available: res.status !== 404 };
+        }
+        const data = (await readBoundedJson(res)) as OpenAiEmbeddingsResponse;
+        const first = data?.data?.[0];
+        return { embedding: first?.embedding ?? null, available: true };
+      });
     } catch (err) {
       getLogger().warn(`[LmStudioClient] embed failed: ${formatError(err)}`);
       return { embedding: null, available: true };
@@ -140,26 +139,27 @@ class LmStudioClientImpl implements LLMClient {
   ): Promise<LLMEmbedResult[]> {
     if (texts.length === 0) return [];
     try {
-      const res = await this._withTimeout((signal) =>
-        fetch(`${this._baseUrl}/v1/embeddings`, {
+      return await this._withTimeout(async (signal) => {
+        const res = await fetch(`${this._baseUrl}/v1/embeddings`, {
+          ...OPENAI_FETCH_INIT,
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ model, input: texts }),
           signal,
-        }),
-      );
-      if (!res.ok) {
-        return texts.map(() => ({
-          embedding: null,
-          available: res.status !== 404,
+        });
+        if (!res.ok) {
+          return texts.map(() => ({
+            embedding: null,
+            available: res.status !== 404,
+          }));
+        }
+        const data = (await readBoundedJson(res)) as OpenAiEmbeddingsResponse;
+        const embeddings = data?.data ?? [];
+        return texts.map((_, i) => ({
+          embedding: embeddings[i]?.embedding ?? null,
+          available: true,
         }));
-      }
-      const data = (await res.json()) as OpenAiEmbeddingsResponse;
-      const embeddings = data.data ?? [];
-      return texts.map((_, i) => ({
-        embedding: embeddings[i]?.embedding ?? null,
-        available: true,
-      }));
+      });
     } catch (err) {
       getLogger().warn(`[LmStudioClient] embedBatch failed: ${formatError(err)}`);
       return texts.map(() => ({ embedding: null, available: true }));
@@ -191,7 +191,7 @@ class LmStudioClientImpl implements LLMClient {
       if (request.options.temperature !== undefined) body.temperature = request.options.temperature;
       if (request.options.top_p !== undefined) body.top_p = request.options.top_p;
       if (request.options.top_k !== undefined) body.top_k = request.options.top_k;
-      if (request.options.num_ctx !== undefined) body.max_tokens = request.options.num_ctx;
+      if (request.options.num_predict !== undefined) body.max_tokens = request.options.num_predict;
     }
     if (request.tools) {
       body.tools = request.tools;
@@ -199,6 +199,7 @@ class LmStudioClientImpl implements LLMClient {
 
     const response = await this._withTimeout((effectiveSignal) =>
       fetch(`${this._baseUrl}/v1/chat/completions`, {
+        ...OPENAI_FETCH_INIT,
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
@@ -219,8 +220,9 @@ class LmStudioClientImpl implements LLMClient {
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
     let buffer = "";
-    let pendingUsage: OpenAiStreamChunk["usage"];
+    let pendingUsage: ParsedOpenAiUsage | undefined;
     let pendingFinalMessage: LLMStreamChunk["message"] | undefined;
+    let pendingFinishReason: string | undefined;
     let finishDeadline: Promise<ReadableStreamReadResult<Uint8Array>> | undefined;
     let finishTimer: ReturnType<typeof setTimeout> | undefined;
     let finishWaitExpired = false;
@@ -232,6 +234,7 @@ class LmStudioClientImpl implements LLMClient {
     const terminalChunk = (): LLMStreamChunk => ({
       message: withCalls(pendingFinalMessage ?? { role: "assistant", content: "" }),
       done: true,
+      ...(pendingFinishReason ? { done_reason: pendingFinishReason } : {}),
       ...(pendingUsage ? { usage: pendingUsage } : {}),
       ...(pendingUsage?.prompt_tokens === undefined ? {} : { prompt_eval_count: pendingUsage.prompt_tokens }),
       ...(pendingUsage?.completion_tokens === undefined ? {} : { eval_count: pendingUsage.completion_tokens }),
@@ -251,6 +254,9 @@ class LmStudioClientImpl implements LLMClient {
         const { done, value } = read;
         if (done) break;
         buffer += decoder.decode(value, { stream: true });
+        if (Buffer.byteLength(buffer, "utf8") > MAX_SSE_BUFFER_BYTES) {
+          throw new LLMError("LM Studio SSE line buffer exceeded maximum size", 0);
+        }
 
         let newlineIdx = buffer.indexOf("\n");
         while (newlineIdx !== -1) {
@@ -266,33 +272,29 @@ class LmStudioClientImpl implements LLMClient {
             return;
           }
 
-          try {
-            const parsed = JSON.parse(payload) as OpenAiStreamChunk;
-            // v1.16.0 Phase 2.1: usage lands on a late frame, often after
-            // finish_reason, so hold it and attach it to the terminal chunk.
-            if (parsed.usage) pendingUsage = parsed.usage;
-            // Ignore later model text, but keep reading for the terminal usage frame.
-            if (pendingFinalMessage) continue;
-            const choice = parsed.choices?.[0];
-            toolCalls.add(choice?.delta?.tool_calls);
-            const content = choice?.delta?.content ?? "";
-            const role = choice?.delta?.role ?? "assistant";
-            const isDone = choice?.finish_reason !== null && choice?.finish_reason !== undefined;
-            if (isDone) {
-              pendingFinalMessage = { role, content };
-              finishDeadline = new Promise((resolve) => {
-                finishTimer = setTimeout(() => {
-                  finishWaitExpired = true;
-                  resolve({ done: true, value: undefined });
-                }, this._timeoutMs);
-              });
-              continue;
-            }
-            yield { message: { role, content }, done: false };
-          } catch {
-            // Ignore malformed lines so a single corrupt frame does not
-            // abort the entire stream.
+          const frame = parseOpenAiStreamFrame(payload);
+          if (!frame) continue;
+          if (frame.usage) pendingUsage = frame.usage;
+          // Ignore later model text, but keep reading for the terminal usage frame.
+          if (pendingFinalMessage) continue;
+          toolCalls.add(frame.toolCalls);
+          const msg: LLMStreamChunk["message"] = {
+            role: frame.role,
+            content: frame.content,
+            ...(frame.thinking !== undefined ? { thinking: frame.thinking } : {}),
+          };
+          if (frame.hasFinishReason) {
+            pendingFinalMessage = msg;
+            if (frame.finishReason) pendingFinishReason = frame.finishReason;
+            finishDeadline = new Promise((resolve) => {
+              finishTimer = setTimeout(() => {
+                finishWaitExpired = true;
+                resolve({ done: true, value: undefined });
+              }, this._timeoutMs);
+            });
+            continue;
           }
+          yield { message: msg, done: false };
         }
       }
       if (pendingFinalMessage) yield terminalChunk();
@@ -305,9 +307,9 @@ class LmStudioClientImpl implements LLMClient {
     }
   }
 
-  private async _withTimeout(
-    op: (signal: AbortSignal) => Promise<Response>,
-  ): Promise<Response> {
+  private async _withTimeout<T>(
+    op: (signal: AbortSignal) => Promise<T>,
+  ): Promise<T> {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), this._timeoutMs);
     try {
@@ -356,13 +358,17 @@ export async function probeLmStudio(
   baseUrl = DEFAULT_BASE_URL,
   timeoutMs = 2_000,
 ): Promise<boolean> {
+  const normalized = assertLoopbackBaseUrl(baseUrl, "LM Studio");
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await fetch(`${baseUrl.replace(/\/$/, "")}/v1/models`, {
+    const res = await fetch(`${normalized}/v1/models`, {
+      ...OPENAI_FETCH_INIT,
       signal: controller.signal,
     });
-    return res.ok;
+    if (!res.ok) return false;
+    const parsed = await readBoundedJson(res);
+    return parseOpenAiModelsPayload(parsed) !== null;
   } catch {
     return false;
   } finally {

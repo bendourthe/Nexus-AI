@@ -501,6 +501,7 @@ impl Sidecar {
             .spawn()
             .map_err(|e| SidecarError::Spawn(format!("{} ({})", e, node.path.display())))?;
 
+        crate::launch_marks::spawned(&node.source);
         let stdin = child
             .stdin
             .take()
@@ -521,6 +522,9 @@ impl Sidecar {
                 let reader = BufReader::new(stderr);
                 for line in reader.lines() {
                     let Ok(line) = line else { break };
+                    if line.contains(READY_MARKER) {
+                        crate::launch_marks::record("sidecar.ready");
+                    }
                     append_sidecar_log(&line);
                     /*
                      * v2.4.11 operator report: a crash showed the user three

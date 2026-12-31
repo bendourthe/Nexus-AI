@@ -1,0 +1,4 @@
+{
+  "desktop": ["shell.main", "shell.window", "sidecar.spawned", "sidecar.ready", "webview.first_paint", "ui.input_ready", "ui.content_live"],
+  "extension": ["ext.activate_start", "ext.activate_end", "ext.panel_ready"]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "muse-inference",
+  "label": "Meta muse-inference (loopback)",
+  "protocol": "openai",
+  "endpoint": "http://127.0.0.1:8000",
+  "capabilities": { "chat": true }
+}

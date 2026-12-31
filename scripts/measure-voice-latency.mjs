@@ -41,7 +41,15 @@ import process from "node:process";
 import { pathToFileURL } from "node:url";
 
 export const STAGES = ["transcribe", "modelFirstToken", "modelComplete", "synthesis", "firstAudio"];
-export const MODES = ["baseline", "streamed"];
+export const MODES = ["baseline", "streamed", "audio-direct"];
+export const CLOSED_ERROR_REASONS = new Set([
+  "timeout",
+  "runtime-exited",
+  "spawn-failed",
+  "protocol-error",
+  "cancelled",
+  "stage-error",
+]);
 const LOCK_NAME = "nexus-measure-voice-latency.lock";
 /** Mirrors desktop/src/modules/chat/useSpokenReply.ts SPOKEN_REPLY_POLL_MS. */
 export const SPOKEN_REPLY_POLL_MS = 100;
@@ -137,6 +145,46 @@ export function playbackSchedule(arrivals) {
   return { firstStart: arrivals[0].atMs, gaps, end };
 }
 
+/**
+ * Derive direct audio-runtime spans (`speakReady` = request to `speak.started`,
+ * `firstSegmentSynthesis` = `speak.started` to first `speak.segment`). Missing
+ * or non-finite marks return `null`, never `NaN` or negative numbers.
+ */
+export function audioDirectSpans(marks) {
+  const start = marks?.requestStart;
+  const started = marks?.speakStarted;
+  const firstSeg = marks?.firstSegment;
+  const delta = (a, b) => {
+    if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
+    const d = Math.round(b - a);
+    return d >= 0 ? d : null;
+  };
+  const speakReady = delta(start, started);
+  const firstSegmentSynthesis = delta(started, firstSeg);
+  const firstAudio = delta(start, firstSeg);
+  return {
+    speakReady,
+    firstSegmentSynthesis,
+    firstAudio,
+    timeToFirstAudio: firstAudio,
+  };
+}
+
+/**
+ * Map a caught runtime error to a closed safe reason code so filesystem paths,
+ * Python tracebacks, and transcript text never enter persisted JSON reports.
+ */
+export function classifyTurnError(err) {
+  if (err instanceof StageTimeout) return "timeout";
+  const msg = err instanceof Error ? err.message : String(err ?? "");
+  if (/timed?\s*out|timeout/i.test(msg)) return "timeout";
+  if (/ENOENT|EACCES|spawn/i.test(msg)) return "spawn-failed";
+  if (/exited|closed|EOF|EPIPE/i.test(msg)) return "runtime-exited";
+  if (/cancel|abort/i.test(msg)) return "cancelled";
+  if (/JSON|protocol|invalid|parse/i.test(msg)) return "protocol-error";
+  return "stage-error";
+}
+
 /** Reduce a list of turn records to per-fixture, per-temperature statistics. */
 export function aggregate(turns) {
   const groups = new Map();
@@ -148,7 +196,7 @@ export function aggregate(turns) {
   const out = {};
   for (const [key, group] of groups) {
     const ok = group.filter((t) => t.status === "ok");
-    const metrics = [...STAGES, "timeToFirstAudio", "timeToLastAudio"];
+    const metrics = [...STAGES, "timeToFirstAudio", "timeToLastAudio", "speakReady", "firstSegmentSynthesis"];
     out[key] = {
       runs: group.length,
       ok: ok.length,
@@ -176,8 +224,22 @@ const TRACE_FIELDS = new Set([
   "gapsMs",
   "bargeIn",
 ]);
+
+function sanitizeNumericRecord(obj) {
+  if (!obj || typeof obj !== "object" || Array.isArray(obj)) return undefined;
+  const out = {};
+  for (const [k, v] of Object.entries(obj)) {
+    if (v === null) out[k] = null;
+    else if (typeof v === "number" && Number.isFinite(v)) out[k] = v;
+  }
+  return out;
+}
+
 export function sanitizeTurn(turn) {
-  return Object.fromEntries(Object.entries(turn).filter(([k]) => TRACE_FIELDS.has(k)));
+  const filtered = Object.fromEntries(Object.entries(turn).filter(([k]) => TRACE_FIELDS.has(k)));
+  if ("spans" in filtered) filtered.spans = sanitizeNumericRecord(filtered.spans);
+  if ("counts" in filtered) filtered.counts = sanitizeNumericRecord(filtered.counts);
+  return filtered;
 }
 
 export function parseArgs(argv) {
@@ -216,7 +278,10 @@ export function parseArgs(argv) {
     if (!Number.isInteger(opts[k]) || opts[k] < 0) throw new Error(`--${k} must be a non-negative integer`);
   }
   if (!opts.output) throw new Error("--output is required");
-  if (!opts.model) throw new Error("--model is required");
+  if (!opts.model) {
+    if (opts.mode === "audio-direct") opts.model = "kokoro-82m";
+    else throw new Error("--model is required");
+  }
   if (opts.bargeIn > 0 && opts.mode !== "streamed") throw new Error("--barge-in needs --mode streamed");
   return opts;
 }
@@ -269,7 +334,7 @@ function startSidecar(repoRoot) {
   // and streamed runs exercise the code under test. Explicit env wins over
   // runtime.json in the sidecar.
   const env = { ...process.env, NEXUS_AUDIO_CWD: process.env.NEXUS_AUDIO_CWD ?? repoRoot };
-  const child = spawn(sidecarNode(), [sidecar], { stdio: ["pipe", "pipe", "ignore"], env });
+  const child = spawn(sidecarNode(), [sidecar], { windowsHide: true, stdio: ["pipe", "pipe", "ignore"], env });
   const pending = new Map();
   let nextId = 1;
   let buffer = "";
@@ -364,7 +429,7 @@ export async function runTurn(sidecar, opts, fixture) {
     };
   } catch (err) {
     if (err instanceof StageTimeout) return { status: "timeout", stage: err.stage };
-    return { status: "error", stage, reason: err instanceof Error ? err.message.slice(0, 160) : "unknown" };
+    return { status: "error", stage, reason: classifyTurnError(err) };
   }
 }
 
@@ -478,7 +543,119 @@ export async function runStreamedTurn(sidecar, opts, fixture, { bargeIn = false,
     };
   } catch (err) {
     if (err instanceof StageTimeout) return { status: "timeout", stage: err.stage };
-    return { status: "error", stage, reason: err instanceof Error ? err.message.slice(0, 160) : "unknown" };
+    return { status: "error", stage, reason: classifyTurnError(err) };
+  }
+}
+
+/**
+ * Spawn `python -m runtimes.audio.main` directly with `windowsHide: true` and
+ * unconditional offline env vars (v2.21.7 T014) to profile Kokoro `speakReady`
+ * vs `firstSegmentSynthesis` without modifying desktop sidecar IPC.
+ */
+function startAudioRuntime(repoRoot) {
+  const pythonBin = process.env.NEXUS_AUDIO_PYTHON || "python";
+  const child = spawn(pythonBin, ["-m", "runtimes.audio.main"], {
+    cwd: repoRoot,
+    stdio: ["pipe", "pipe", "pipe"],
+    windowsHide: true,
+    env: {
+      ...process.env,
+      HF_HUB_OFFLINE: "1",
+      TRANSFORMERS_OFFLINE: "1",
+      HF_HUB_DISABLE_TELEMETRY: "1",
+    },
+  });
+  let buf = "";
+  let nextId = 1;
+  const pending = new Map();
+  const listeners = new Set();
+  child.stdout.on("data", (chunk) => {
+    buf += chunk.toString("utf8");
+    let nl = buf.indexOf("\n");
+    while (nl !== -1) {
+      const line = buf.slice(0, nl).trim();
+      buf = buf.slice(nl + 1);
+      nl = buf.indexOf("\n");
+      if (!line) continue;
+      let msg;
+      try {
+        msg = JSON.parse(line);
+      } catch {
+        continue;
+      }
+      if (msg.id !== undefined && pending.has(msg.id)) {
+        const entry = pending.get(msg.id);
+        pending.delete(msg.id);
+        if (msg.error) entry.reject(new Error(msg.error.message || "protocol-error"));
+        else entry.resolve(msg.result);
+      } else {
+        for (const fn of listeners) fn(msg);
+      }
+    }
+  });
+  child.on("exit", () => {
+    for (const entry of pending.values()) entry.reject(new Error("runtime-exited"));
+    pending.clear();
+  });
+  return {
+    rpc(method, params, timeoutMs, stage) {
+      const id = nextId++;
+      return new Promise((resolve, reject) => {
+        const timer = setTimeout(() => {
+          pending.delete(id);
+          reject(new StageTimeout(stage));
+        }, timeoutMs);
+        pending.set(id, {
+          resolve: (val) => { clearTimeout(timer); resolve(val); },
+          reject: (err) => { clearTimeout(timer); reject(err); },
+        });
+        child.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id, method, params })}\n`);
+      });
+    },
+    onNotification(fn) {
+      listeners.add(fn);
+      return () => listeners.delete(fn);
+    },
+    async stop() {
+      try { child.stdin.end(); } catch { /* ignore */ }
+      try { child.kill(); } catch { /* ignore */ }
+    },
+  };
+}
+
+export async function runAudioDirectTurn(runtime, opts, fixture) {
+  const stage = "synthesis";
+  const text =
+    fixture.text ||
+    "The quick brown fox jumps over the lazy dog without stopping at any comma in this long sentence to test direct synthesis.";
+  const marks = { requestStart: performance.now(), speakStarted: null, firstSegment: null };
+  let segments = 0;
+  let audioDurationMs = 0;
+  const off = runtime.onNotification((msg) => {
+    if (msg.method === "speak.started" && marks.speakStarted === null) {
+      marks.speakStarted = performance.now();
+    } else if (msg.method === "speak.segment") {
+      if (marks.firstSegment === null) marks.firstSegment = performance.now();
+      segments += 1;
+      const b64 = msg.params?.audioBase64;
+      if (typeof b64 === "string") {
+        audioDurationMs += wavDurationMs(Buffer.from(b64, "base64")) ?? 0;
+      }
+    }
+  });
+  try {
+    await runtime.rpc("speak.stream", { jobId: randomUUID(), text }, opts.stageTimeoutMs, stage);
+    if (segments === 0) return { status: "error", stage, reason: "stage-error" };
+    return {
+      status: "ok",
+      spans: audioDirectSpans(marks),
+      counts: { replyChars: text.length, segments, audioDurationMs },
+    };
+  } catch (err) {
+    if (err instanceof StageTimeout) return { status: "timeout", stage: err.stage };
+    return { status: "error", stage, reason: classifyTurnError(err) };
+  } finally {
+    off();
   }
 }
 
@@ -486,10 +663,58 @@ function loadFixtures(dir, only) {
   const manifest = JSON.parse(readFileSync(path.join(dir, "manifest.json"), "utf8"));
   return manifest.fixtures
     .filter((f) => only.length === 0 || only.includes(f.id))
-    .map((f) => ({ id: f.id, audioBase64: readFileSync(path.join(dir, f.wav)).toString("base64") }));
+    .map((f) => ({
+      id: f.id,
+      text: typeof f.text === "string" ? f.text : undefined,
+      audioBase64: readFileSync(path.join(dir, f.wav)).toString("base64"),
+    }));
+}
+
+async function measureAudioDirect(opts, repoRoot) {
+  const fixtures = loadFixtures(path.resolve(repoRoot, opts.fixtures), opts.only);
+  const turns = [];
+  const record = (turn) => {
+    turns.push(sanitizeTurn(turn));
+    process.stderr.write(
+      `${turn.fixture} ${turn.temperature} #${turn.run} ${turn.status}${turn.spans ? ` ready=${turn.spans.speakReady}ms firstSeg=${turn.spans.firstSegmentSynthesis}ms` : ""}\n`,
+    );
+  };
+  const probe = startAudioRuntime(repoRoot);
+  let health;
+  try {
+    health = await probe.rpc("health", {}, opts.stageTimeoutMs, "health");
+  } finally {
+    await probe.stop();
+  }
+  if (!health?.tts?.available) {
+    return { status: "not_measured", reason: "tts-unavailable", turns: [], summary: {} };
+  }
+  for (const fixture of fixtures) {
+    for (let run = 1; run <= opts.cold; run++) {
+      const rt = startAudioRuntime(repoRoot);
+      try {
+        record({ fixture: fixture.id, temperature: "cold", run, ...(await runAudioDirectTurn(rt, opts, fixture)) });
+      } finally {
+        await rt.stop();
+      }
+    }
+    if (opts.warm > 0) {
+      const rt = startAudioRuntime(repoRoot);
+      try {
+        await runAudioDirectTurn(rt, opts, fixture);
+        for (let run = 1; run <= opts.warm; run++) {
+          record({ fixture: fixture.id, temperature: "warm", run, ...(await runAudioDirectTurn(rt, opts, fixture)) });
+        }
+      } finally {
+        await rt.stop();
+      }
+    }
+  }
+  return { status: "measured", turns, summary: aggregate(turns) };
 }
 
 async function measure(opts, repoRoot) {
+  if (opts.mode === "audio-direct") return measureAudioDirect(opts, repoRoot);
   const turnFn = opts.mode === "streamed" ? runStreamedTurn : runTurn;
   const fixtures = loadFixtures(path.resolve(repoRoot, opts.fixtures), opts.only);
   const turns = [];
@@ -558,7 +783,7 @@ async function main() {
     process.exit(2);
   }
   const repoRoot = process.cwd();
-  if (!existsSync(path.join(repoRoot, "desktop/sidecar/dist/main.js"))) {
+  if (opts.mode !== "audio-direct" && !existsSync(path.join(repoRoot, "desktop/sidecar/dist/main.js"))) {
     process.stderr.write("measure-voice-latency: build the sidecar first (npm run build:sidecar)\n");
     process.exit(2);
   }

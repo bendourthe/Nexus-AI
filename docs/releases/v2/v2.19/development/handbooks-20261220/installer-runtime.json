@@ -1,0 +1,45 @@
+{
+  "snapshot": {
+    "entry_sha256": "463807f893a311cca7a1e91d1b25bd5050409292b3577671cb352608bbbb0b01",
+    "inputs": {
+      "docs/handbooks/technical/installer-runtime.md": "1d45617a487f1ab7c44c3b6509e54253380748d74030e31be1f80a597b999b41",
+      "scripts/generate-handbooks.mjs": "e0d4eba3098ba99ce83eda35ce53b04b27d9fc2b7e2feb07ba29881f27dc02d8",
+      "scripts/handbook-renderer.mjs": "0850935742db242e576989c2ced66a5810a0bdfd0cad78791916cf5efb21566d",
+      "docs/handbooks/_sources/storyboards.json": "bdc1c561b3bf3980e6a140661ff6a4724009d1a140ab1a3fb259876d4045d651",
+      "docs/handbooks/_sources/handbook.css": "43dddecd7399dfd9ac00036bf5ff4bd420d57b0de46d2ab803e1a90d05084ac4",
+      "docs/handbooks/_sources/handbook-clones.js": "b39bb2be3fb5adff764fa56814ce20bbe380789e07b32fc1ab5fbb907dbf4e5b",
+      "docs/handbooks/_sources/dual-view.css": "e60e94cd26d4ba622ede429d9c7862a82dea491ac1b174bd86023ac5e5245c35",
+      "docs/handbooks/_sources/dual-view-runtime.js": "a1f3476c13edbe91212ec2996b3781811efd8a0e66ae06ff1c0ead3003a2e10c",
+      "desktop/public/nexus-mark.png": "8c6dd6cf92c32f800943fc8d05c32d992dcc528536eac87e72add38edc0b868b",
+      "package.json": "698c258c0a99d41b47eeab657cdc8094fcadcb1677e4b0904212837a6c17640e",
+      "package-lock.json": "6dd1c1655d7f7f41f5e1197d182105e83cf655bbe4877a62b3c223c334ca3366",
+      "scripts/installer/src/nexus_installer/engine/diffusion_venv_provisioner.py": "7b9f432ffdce6477a7f6ecaf0cca14f0b6c9a326873070b0714c3432dc1c31f3",
+      "scripts/installer/src/nexus_installer/engine/runtime_provisioner.py": "5b07e2c41e5cb62b370f21961f6239f9cdc508d4cad7dd9e5048b4ce256371a4",
+      "scripts/installer/src/nexus_installer/engine/hf_auth.py": "122dd264ed629aeedf1c95e09d4dd24dc5123a4b695e40d3e84423410feae52a",
+      "scripts/installer/src/nexus_installer/engine/gated_auth.py": "d8170932ed3f741876d63090ff85e208d184352223f19fa1d5b24f6ec9f45deb",
+      "runtimes/diffusion/repair.py": "f1534704bf73ae489bd56229fe947980e9bdf71434ed28d384624194169d0417",
+      "scripts/installer/src/nexus_installer/widgets/gated_auth_dialog.py": "4dcba881048c1f75f3dd6ce86eee60aa1a53071b9ebe3d4063752901d9bc3e49",
+      "scripts/installer/build/check-hf-catalog.py": "cf17c79f6570dd59e1992e9e9f239848f7c8bf2801c70d14dbb87ca5166879c1"
+    },
+    "output_sha256": "66afc7cf7f26b1f20946dc8bbc99ffde9937751b29591cb51216b0e181593463"
+  },
+  "checks": {
+    "content": {
+      "status": "pass",
+      "evidence": "docs/releases/v2/v2.19/development/handbooks-20261220/review.md",
+      "evidence_sha256": "85e1cecb97985b59019ae32c37dae3309fbc75418d6607bfacb5f5b84625e4d8"
+    },
+    "build": {
+      "status": "pass",
+      "evidence": "docs/releases/v2/v2.19/development/handbooks-20261220/build.json",
+      "evidence_sha256": "283918da9e8f7de6f46c3b0eb67c1d9948b7f91ce0e27d665f87bf7bc9b3a4f2"
+    },
+    "rendered": {
+      "status": "pass",
+      "evidence": "docs/releases/v2/v2.19/development/handbooks-20261220/rendered.json",
+      "evidence_sha256": "4261e93277feff5e023a2597864b57d7972ab807f14156c4be0237e7b4cb9b14",
+      "browser": "Microsoft Edge 159.0.4402.72 headless",
+      "output_sha256": "66afc7cf7f26b1f20946dc8bbc99ffde9937751b29591cb51216b0e181593463"
+    }
+  }
+}

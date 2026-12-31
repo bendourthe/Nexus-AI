@@ -1,3 +1,4 @@
+import { queryHostGpu } from "../telemetry/gpuRuntime.js";
 // v1.7.0 -- production coding-agent runner for the desktop sidecar.
 //
 // Replaces the Phase 3.1 canned `CodingSessionManager.sendMessage` placeholder
@@ -53,6 +54,7 @@ function routedCommandFor(
 export interface AgentRunnerInput {
   readonly runId?: string;
   readonly onEvent?: (event: CodingSessionEventT) => void;
+  readonly hookBus?: import("../../../../core/lifecycle/HookBus.js").HookBus;
   readonly priorMessages?: readonly LLMMessage[];
   readonly onHistory?: (messages: readonly LLMMessage[]) => void;
   readonly memoryContext?: string;
@@ -135,6 +137,7 @@ export function createHeadlessAgentRunner(
   options: HeadlessAgentRunnerOptions = {},
 ): AgentRunner {
   const llm = options.llm ?? createHeadlessOllamaClient();
+  const unknownNotified = new Set<string>();
   const hookBus = options.hookBus ?? createHookBus();
 
   return async (input) => {
@@ -164,6 +167,16 @@ export function createHeadlessAgentRunner(
     const screening = options.inboundScreening ?? createSidecarInboundScreening({ log: options.log });
     const session = new HeadlessAgentSession(llm, tools, screening.classifier, {
       contextTokens: options.contextTokens,
+      freeVramBytes: async () => {
+        const gb = (await queryHostGpu())?.freeVramGB;
+        return gb && gb > 0 ? Math.floor(gb * 2 ** 30) : null;
+      },
+      claimUnknownNotice: () => {
+        if (unknownNotified.has(input.sessionId)) return false;
+        if (unknownNotified.size >= 1024) unknownNotified.delete(unknownNotified.values().next().value ?? "");
+        unknownNotified.add(input.sessionId);
+        return true;
+      },
       ...(screening.disabledBy ? { inboundScreeningDisabledBy: screening.disabledBy } : {}),
       ...(options.resolveKeepAlive ? { resolveKeepAlive: options.resolveKeepAlive } : {}),
     });
@@ -206,7 +219,14 @@ export function createHeadlessAgentRunner(
         onSkillSelected: (skill) => {
           selectedSkill = skill ? { id: skill.id, namespace: skill.namespace } : null;
         },
-        hookBus,
+        hookBus: input.hookBus ? {
+          on: hookBus.on.bind(hookBus),
+          onAny: hookBus.onAny.bind(hookBus),
+          emit(event) {
+            hookBus.emit(event);
+            if (event.kind === "lifecycle.loop.halted" && input.hookBus !== hookBus) input.hookBus?.emit(event);
+          },
+        } : hookBus,
         ...(options.log ? { log: options.log } : {}),
         ...(input.signal ? { signal: input.signal } : {}),
         onEvent: (event) => {

@@ -108,7 +108,7 @@ export async function collect(loaded, group, output, { catalogRoot, leaseRoot = 
     journal = ledger(loaded);
     demand(!journal.events.some((r) => r.type === "mode-start" && r.group === group), "MODE_ALREADY_ATTEMPTED");
     if (group === "heldOut") {
-      const committed = execFileSync("git", ["show", "HEAD:" + relative(loaded.root, loaded.contractPath).replaceAll("\\", "/")], { cwd: loaded.root, stdio: ["ignore", "pipe", "ignore"] });
+      const committed = execFileSync("git", ["show", "HEAD:" + relative(loaded.root, loaded.contractPath).replaceAll("\\", "/")], { windowsHide: true, cwd: loaded.root, stdio: ["ignore", "pipe", "ignore"] });
       demand(hash(committed) === loaded.contractSha256, "CONTRACT_NOT_COMMITTED");
     }
     sink = exclusive(loaded.root, output);

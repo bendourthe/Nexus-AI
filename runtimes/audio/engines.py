@@ -23,10 +23,11 @@ STT_UNAVAILABLE = (
 )
 TTS_UNAVAILABLE = "TTS weights are not installed. Install kokoro-82m from Settings > Models."
 
-# v2.14.0: Kokoro and huggingface_hub must never reach the network. These are
-# read at import time, and the engine imports are lazy, so set them first.
-os.environ.setdefault("HF_HUB_OFFLINE", "1")
-os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
+# v2.14.0 / v2.21.7 T013: Kokoro and huggingface_hub must never reach the
+# network. Force unconditional offline containment even if the parent env set 0.
+os.environ["HF_HUB_OFFLINE"] = "1"
+os.environ["TRANSFORMERS_OFFLINE"] = "1"
+os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
 
 KOKORO_REPO_ID = "hexgrad/Kokoro-82M"
 KOKORO_VOICE = "af_heart"
@@ -162,6 +163,21 @@ def transcribe(params: dict[str, Any] | None) -> dict[str, Any]:
         handle.write(audio_bytes)
         path = handle.name
     try:
+        if (params or {}).get("wordTimestamps") is True:
+            segments, _info = model.transcribe(path, word_timestamps=True)
+            timed = [
+                {
+                    "startMs": round(segment.start * 1000),
+                    "endMs": round(segment.end * 1000),
+                    "text": segment.text.strip(),
+                    "words": [
+                        {"startMs": round(w.start * 1000), "endMs": round(w.end * 1000), "word": w.word}
+                        for w in (segment.words or [])
+                    ],
+                }
+                for segment in segments
+            ]
+            return {"transcript": " ".join(s["text"] for s in timed).strip(), "segments": timed}
         segments, _info = model.transcribe(path)
         text = " ".join(seg.text.strip() for seg in segments if getattr(seg, "text", "")).strip()
         return {"transcript": text}

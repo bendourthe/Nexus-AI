@@ -60,6 +60,7 @@ const nodeBin = runtimeConfig.nodePath && existsSync(runtimeConfig.nodePath)
   : process.execPath;
 
 const child = spawn(nodeBin, [sidecarScript], {
+  windowsHide: true,
   stdio: ["pipe", "pipe", "inherit"],
   env: { ...process.env },
 });

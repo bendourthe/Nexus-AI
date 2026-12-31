@@ -84,16 +84,12 @@ export interface SessionReflectionOptions {
  * does no I/O. Useful in tests and when the hook subscriber wants to
  * inspect the artifact before writing.
  */
-export function buildReflectionArtifact(
-  event: LifecycleSessionReflectionEvent,
-  patterns: readonly ReflectionPattern[] = DEFAULT_REFLECTION_PATTERNS,
-): ReflectionArtifact {
+export function scanTranscript(transcript: string, patterns: readonly ReflectionPattern[] = DEFAULT_REFLECTION_PATTERNS) {
   const findings: Array<{
     patternId: string;
     description: string;
     excerpt: string;
   }> = [];
-  const transcript = event.transcript ?? "";
   // Walk paragraph-style chunks so the excerpt is human-meaningful.
   const chunks = transcript.split(/\n{2,}|^---$/m).map((s) => s.trim()).filter(Boolean);
   for (const pattern of patterns) {
@@ -107,6 +103,14 @@ export function buildReflectionArtifact(
       }
     }
   }
+  return findings;
+}
+
+export function buildReflectionArtifact(
+  event: LifecycleSessionReflectionEvent,
+  patterns: readonly ReflectionPattern[] = DEFAULT_REFLECTION_PATTERNS,
+): ReflectionArtifact {
+  const findings = scanTranscript(event.transcript ?? "", patterns);
   return {
     sessionId: event.sessionId,
     isoTime: event.isoTime,

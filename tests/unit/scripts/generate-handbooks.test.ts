@@ -12,6 +12,7 @@ let output: string;
 
 function run(check = false) {
   return spawnSync(process.execPath, [command, '--output-root', outputRoot, ...(check ? ['--check'] : [])], {
+    windowsHide: true,
     cwd: sandbox,
     encoding: 'utf8',
     timeout: 10_000,

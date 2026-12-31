@@ -134,7 +134,17 @@ export interface LifecycleSessionReflectionEvent {
   readonly transcriptTokens?: number;
 }
 
+/** The fourteenth lifecycle event. Emitted only after the stopped loop releases its resources. */
+export interface LifecycleLoopHaltedEvent {
+  readonly kind: "lifecycle.loop.halted";
+  readonly sessionId: string;
+  readonly guard: "identical-call" | "no-action" | "error-burst" | "bounded-queue" | "iteration-ceiling";
+  readonly message: string;
+  readonly at: number;
+}
+
 export type LifecycleEvent =
+  | LifecycleLoopHaltedEvent
   | LifecycleSessionStartEvent
   | LifecycleSessionStopEvent
   | LifecycleSessionEndEvent
@@ -165,6 +175,7 @@ export type LifecycleEventByKind = {
   "lifecycle.context.preCompact": LifecycleContextPreCompactEvent;
   "lifecycle.notification": LifecycleNotificationEvent;
   "lifecycle.skill.entry": LifecycleSkillEntryEvent;
+  "lifecycle.loop.halted": LifecycleLoopHaltedEvent;
   "lifecycle.session.reflection": LifecycleSessionReflectionEvent;
 };
 

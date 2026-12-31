@@ -1,3 +1,4 @@
+import { contextLimit, extensionMemory, UNKNOWN_BUDGET } from "../llm/contextCeiling.js";
 import type {
   LLMToolCall,
   OllamaClient,
@@ -40,10 +41,11 @@ import type {
 import type { GpuScheduler } from "../../../core/scheduler/GpuScheduler.js";
 import type { ToolRegistry } from "./ToolRegistry.js";
 import type { BudgetMiddleware } from "./BudgetMiddleware.js";
-import type { ToolCall, ToolResult } from "./types.js";
-import type { InboundClassifier } from "../security/InboundClassifier.js";
+import type { CompletionReport, ToolCall, ToolResult } from "./types.js";
+import { CompletionEvidenceTracker } from "./completionEvidence.js";
+import { inboundScreenText, type InboundClassifier } from "../security/InboundClassifier.js";
 import { getLogger } from "../utils/logger.js";
-import { TurnLedger, allocateRequestBudget, responseIntegrityError, MAX_REPLY_GROWTH, RESERVE_TOKENS, type TurnCounters } from "../runtime/outputBudget.js";
+import { TurnLedger, allocateRequestBudget, responseIntegrityError, MAX_REPLY_GROWTH, RESERVE_TOKENS, type AllocatedRequestBudget, type TurnCounters } from "../runtime/outputBudget.js";
 import type { WorkingMemory } from "../storage/WorkingMemory.js";
 import type { EpisodicMemory } from "../storage/EpisodicMemory.js";
 import { recordToolEvent } from "../storage/EpisodicMemory.js";
@@ -52,6 +54,7 @@ import {
   LoopGuards,
   clampAgentIterations,
 } from "../guardrails/LoopGuards.js";
+import { haltEvent } from "../restart/haltEvent.js";
 import { scan } from "../guardrails/PromptInjectionScanner.js";
 import {
   composePassStateGating,
@@ -156,7 +159,11 @@ function estimateTokensForString(text: string): number {
   return countTokens(text);
 }
 
+const uncheckedSessions = new WeakSet<ConversationManager>();
+
 export interface AgentLoopOptions {
+  /** The sub-agent already inspected this model while building its prompt. */
+  initialMemory?: { model: string; value: Awaited<ReturnType<typeof extensionMemory>> };
   readonly subAgentManager?: SubAgentSpawner;
   readonly verificationThreshold?: number;
   readonly verificationEnabled?: boolean;
@@ -372,6 +379,7 @@ export class AgentLoop {
   private readonly _toolCallSource?: import("./types.js").ToolCallSource;
   private readonly _passStateGating: boolean;
   private readonly _subAgentVerificationCredit: boolean;
+  private _halted?: import("../../../core/lifecycle/HookBus.js").LifecycleLoopHaltedEvent;
   private readonly _hookBus?: HookBus;
   private readonly _skillCatalog?: PathScopedSkillSource;
   private readonly _activeEditPathProvider?: () => string | null;
@@ -396,6 +404,8 @@ export class AgentLoop {
    * as is; before, "Hi" drew a "[SYSTEM] Task cannot complete" nudge.
    */
   private _editedSinceUserMessage = false;
+  /** v2.21.6 Phase 4 (T025): tracks current, non-stale completion evidence per run. */
+  private _evidenceTracker = new CompletionEvidenceTracker();
   /** v2.17.0 T138 (DF-293): one "carry out what you announced" continuation per user message. */
   private _actionNudgeIssued = false;
   /** v2.17.0 T138 (DF-294): grown default reply room, kept for the rest of the run. */
@@ -429,6 +439,10 @@ export class AgentLoop {
   private readonly _ledger = new TurnLedger();
   private _ledgerConversationId: string | undefined;
   private _ledgerHistoryRevision: number | undefined;
+
+  private _initialMemory: AgentLoopOptions["initialMemory"];
+  private _runMemory: AgentLoopOptions["initialMemory"];
+  private _budgetNotified = false;
 
   constructor(
     private readonly _client: OllamaClient,
@@ -469,6 +483,7 @@ export class AgentLoop {
     this._maxTokens = options?.maxTokens ?? 0;
     this._tracer = options?.tracer ?? new Tracer();
     this._operationLog = options?.operationLog;
+    this._initialMemory = options?.initialMemory;
     this._toolCallSource = options?.toolCallSource;
     this._passStateGating = composePassStateGating(
       this._securityPosture,
@@ -529,6 +544,17 @@ export class AgentLoop {
   /** Files modified during this agent loop session (tracked via write/edit/create calls). */
   getModifiedFiles(): readonly string[] {
     return [...this._modifiedFiles];
+  }
+
+  /**
+   * v2.21.6 Phase 4 (T025): structured completion-evidence report for the
+   * current run, using the same rules as `HeadlessAgentSession`.
+   */
+  getCompletionReport(opts?: {
+    readonly expectedFilter?: string;
+    readonly requireTestEvidence?: boolean;
+  }): CompletionReport {
+    return this._evidenceTracker.evaluate(opts);
   }
 
   /** The last git checkpoint created at the start of run(), if any. */
@@ -648,6 +674,9 @@ export class AgentLoop {
    *  5. After the final response, trigger auto-compaction if needed.
    */
   async run(postMessage: PostMessageFn): Promise<void> {
+    this._budgetNotified = false;
+    this._runMemory = this._initialMemory;
+    this._initialMemory = undefined;
     // If cancel() was called before run() (e.g. a stale cancel from the prior session),
     // honour it: exit immediately and reset so the next call can proceed.
     if (this._cancelled) {
@@ -663,6 +692,7 @@ export class AgentLoop {
     // verification credit from the previous turn does not carry over.
     this._verifiedSinceUserMessage = false;
     this._editedSinceUserMessage = false;
+    this._evidenceTracker = new CompletionEvidenceTracker({ runId: this._traceId || undefined });
     this._actionNudgeIssued = false;
     this._grownReplyTokens = undefined;
     this._gateNudgeIssued = false;
@@ -740,6 +770,8 @@ export class AgentLoop {
         }
         const ceiling = this._loopGuards.recordIteration();
         if (ceiling.action === "halt") {
+        this._halted = haltEvent(this._sessionId, ceiling);
+
           postMessage({
             type: "error",
             text: ceiling.message ?? "Iteration ceiling reached.",
@@ -779,6 +811,9 @@ export class AgentLoop {
       this._emitSessionStop(sessionStartMs);
       // v2.17.0 T007: close only browser sessions opened through this loop's registry.
       await closeBrowserSessions({ runId: this._registry.browserRunId });
+      const halted = this._halted;
+      this._halted = undefined;
+      if (halted) this._hookBus?.emit(halted);
     }
   }
 
@@ -1000,6 +1035,8 @@ export class AgentLoop {
         this._gateNudgeIssued = true;
         const noAction = this._loopGuards.recordNoAction();
         if (noAction.action === "halt") {
+        this._halted = haltEvent(this._sessionId, noAction);
+
           postMessage({
             type: "error",
             text: noAction.message ?? "No-action budget exhausted.",
@@ -1025,6 +1062,8 @@ export class AgentLoop {
         this._actionNudgeIssued = true;
         const noAction = this._loopGuards.recordNoAction();
         if (noAction.action === "halt") {
+        this._halted = haltEvent(this._sessionId, noAction);
+
           postMessage({ type: "error", text: noAction.message ?? "No-action budget exhausted." });
           tracer.endSpan(iterSpanId, "error", { reason: "no-action" });
           return "abort";
@@ -1075,6 +1114,8 @@ export class AgentLoop {
     if (executable.length === 0) {
       const noAction = this._loopGuards.recordNoAction();
       if (noAction.action === "halt") {
+        this._halted = haltEvent(this._sessionId, noAction);
+
         postMessage({
           type: "error",
           text: noAction.message ?? "No-action budget exhausted.",
@@ -1244,6 +1285,8 @@ export class AgentLoop {
       }
       const burst = this._loopGuards.recordToolOutcome(false);
       if (burst.action === "halt") {
+        this._halted = haltEvent(this._sessionId, burst);
+
         postMessage({
           type: "error",
           text: burst.message ?? "Error-burst guard tripped.",
@@ -1362,9 +1405,12 @@ export class AgentLoop {
     this._noteRoutingTool(call, result.success);
 
     // Track file edits for auto-verification.
+    this._evidenceTracker.recordToolOutcome(call, result);
     if (FILE_EDIT_TOOLS.has(call.tool) && result.success) {
       this._fileEditCount++;
       this._editedSinceUserMessage = true;
+      // v2.21.6 Phase 4 (T025): a new file mutation invalidates prior verification.
+      this._verifiedSinceUserMessage = false;
       const filePath = call.parameters["path"] as string | undefined;
       if (filePath && !this._modifiedFiles.includes(filePath)) {
         this._modifiedFiles.push(filePath);
@@ -1430,6 +1476,8 @@ export class AgentLoop {
 
     const identical = this._loopGuards.recordToolCall(call);
     if (identical.action === "halt") {
+        this._halted = haltEvent(this._sessionId, identical);
+
       postMessage({
         type: "error",
         text: identical.message ?? "Loop detected. Terminating.",
@@ -1445,6 +1493,8 @@ export class AgentLoop {
     this._lastToolSucceeded = result.success;
     const outcome = this._loopGuards.recordToolOutcome(result.success);
     if (outcome.action === "halt") {
+        this._halted = haltEvent(this._sessionId, outcome);
+
       postMessage({
         type: "error",
         text: outcome.message ?? "Error-burst guard tripped.",
@@ -1501,7 +1551,7 @@ export class AgentLoop {
       ) {
         return labelled;
       }
-      const heuristic = scan(result.output);
+      const heuristic = scan(inboundScreenText(result.output, call.tool));
       if (!heuristic.ok) {
         return {
           ...labelled,
@@ -1625,7 +1675,7 @@ export class AgentLoop {
     try {
       const contextTokens = this._ollamaOptions?.num_ctx ?? getSettings().maxTokens;
       const outputTokens = this._ollamaOptions?.num_predict ?? this._grownReplyTokens ?? RESERVE_TOKENS;
-      const allocation = allocateRequestBudget({
+      const allocate = (contextTokens: number): AllocatedRequestBudget => allocateRequestBudget({
         request: { model: this._modelName, messages: ollamaMessages, stream: true,
           options: { ...this._ollamaOptions, num_ctx: contextTokens, num_predict: outputTokens }, tools: this._tools,
           ...keepAliveField(this._resolveKeepAlive, this._modelName) },
@@ -1633,6 +1683,26 @@ export class AgentLoop {
         // v2.17.0 T138 (DF-297): pasted images are budgeted at their measured cost.
         ...(imageTokenCost(this._modelName) !== undefined ? { imageTokens: imageTokenCost(this._modelName) } : {}),
       });
+      let allocation = allocate(contextTokens);
+      if (this._client.freeVramBytes && allocation.budget.fits) {
+        const model = this._modelName;
+        if (this._runMemory?.model !== model) {
+          this._runMemory = { model, value: await extensionMemory(this._client, model, this._abortController.signal) };
+        }
+        const { info, free } = this._runMemory.value;
+        const limit = contextLimit(info, free, contextTokens, allocation.budget.totalReservedTokens, true);
+        let notice = limit.notice;
+        if (limit.tokens < contextTokens) {
+          const smaller = allocate(limit.tokens);
+          if (smaller.budget.fits) allocation = smaller;
+          else notice = "The full request needs the original context window. Keeping " + contextTokens + " tokens.";
+        }
+        if (notice && !this._budgetNotified && (notice !== UNKNOWN_BUDGET || !uncheckedSessions.has(this._manager))) {
+          if (notice === UNKNOWN_BUDGET) uncheckedSessions.add(this._manager);
+          this._budgetNotified = true;
+          postMessage({ type: "token", value: notice + "\n\n" });
+        }
+      }
       if (!allocation.budget.fits) throw new Error("The complete request exceeds the context window. Reduce optional context or select a supported larger window and retry.");
       const stream = this._client.streamChat(
         allocation.request,

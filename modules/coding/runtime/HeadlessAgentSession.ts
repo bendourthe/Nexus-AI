@@ -1,3 +1,5 @@
+import { contextLimit, UNKNOWN_BUDGET } from "../llm/contextCeiling.js";
+import { ContextInspectionUnavailable, type LLMContextWindowInfo } from "../llm/types.js";
 import { createHash, randomUUID } from "node:crypto";
 // ---------------------------------------------------------------------------
 // v1.7.0 headless agent runtime -- the vscode-free agentic loop.
@@ -38,7 +40,8 @@ import { createReasoningSplitter } from "../../../core/chat/speakable.js";
 import { estimateTokens } from "../../../core/chat/sessionContextUsage.js";
 import { countUnparsedToolSpans } from "../llm/ToolCallFormat.js";
 import type { ToolMetadata } from "../tools/ToolCatalog.js";
-import type { ToolCall, ToolResult } from "../tools/types.js";
+import type { CompletionReport, ToolCall, ToolResult } from "../tools/types.js";
+import { CompletionEvidenceTracker } from "../tools/completionEvidence.js";
 import {
   describeInboundScreening,
   type InboundClassifier,
@@ -51,6 +54,7 @@ import {
   LoopGuards,
   clampAgentIterations,
 } from "../guardrails/LoopGuards.js";
+import { haltEvent } from "../restart/haltEvent.js";
 import {
   applyHarnessOverlay,
   defaultHarnessSelector,
@@ -63,6 +67,15 @@ import { imageTokenCost } from "./imageTokenCost.js";
 import { toRequestMessages } from "../llm/toolHistory.js";
 import { assertNativeToolGroups } from "../../../core/chat/nativeToolGroups.js";
 import { focusFromToolCall } from "../../../core/skills/ScopedSkillCatalog.js";
+import type { OperationJournal, OperationRecord } from "../storage/OperationJournal.js";
+
+const JOURNALED_HEADLESS_SIDE_EFFECT_TOOLS: ReadonlySet<string> = new Set([
+  "write_file",
+  "create_file",
+  "edit_file",
+  "delete_file",
+  "run_terminal",
+]);
 
 export const DEFAULT_HEADLESS_MAX_ITERATIONS = 12;
 export const COMPACT_AT = 0.6;
@@ -94,6 +107,8 @@ export type HeadlessAgentEvent =
 export type HeadlessFinishReason = "done" | "max-iterations" | "aborted" | "error";
 
 export interface HeadlessRunOptions {
+  readonly sessionId?: string;
+  readonly hookBus?: import("../../../core/lifecycle/HookBus.js").HookBus;
   /** Natural-language instruction handed to the agent. */
   readonly task: string;
   /** Absolute working directory every tool is scoped to. */
@@ -138,9 +153,15 @@ export interface HeadlessRunOptions {
    * visible text is shown, kept in history and parsed for tool calls.
    */
   readonly reasoningOpensInPrompt?: boolean;
+  /** v2.21.6 Phase 3 (T020): durable operation journal for crash recovery and duplicate suppression. */
+  readonly operationJournal?: OperationJournal;
+  /** Project scope key for the operation journal (defaults to `workspaceId ?? workdir`). */
+  readonly projectId?: string;
 }
 
 export interface HeadlessAgentSessionOptions {
+  readonly freeVramBytes?: () => Promise<number | null>;
+  readonly claimUnknownNotice?: () => boolean;
   /**
    * v2.17.0 T051 (DF-174): keep-alive for each inference request, from the
    * host's ModelPinRegistry (-1 keeps a pinned model resident). Resolved per
@@ -171,6 +192,8 @@ export interface HeadlessRunResult {
   readonly llmCalls: number;
   /** The model's final assistant text with tool-call tokens stripped. */
   readonly finalText: string;
+  /** v2.21.6 Phase 4 (T026): typed completion-evidence report for this run. */
+  readonly completion?: CompletionReport;
   readonly error?: string;
   readonly requestBudget?: RequestBudgetV1;
   readonly instructionSource?: string;
@@ -292,6 +315,7 @@ function historyChars(messages: readonly LLMMessage[]): number {
  * its own message list), so a single instance is safe to reuse.
  */
 export class HeadlessAgentSession {
+  private _unknownNotified = false;
   constructor(
     private readonly _llm: LLMClient,
     private readonly _tools: HeadlessTool[],
@@ -364,6 +388,7 @@ export class HeadlessAgentSession {
     guards.reset();
     // v2.17.0 T007: every tool call carries this run's id, so browser sessions
     // are owned per run and teardown closes only what this run opened.
+    let halted: import("../../../core/lifecycle/HookBus.js").LifecycleLoopHaltedEvent | undefined;
     const runId = randomUUID();
     // v2.12.0: how full the window is when each tool runs, so document tools
     // size their output from the room left (see `outputBudget.ts`).
@@ -454,10 +479,25 @@ export class HeadlessAgentSession {
         ? { role: message.role, content: message.content } : { ...message }));
     };
 
+    const evidenceTracker = new CompletionEvidenceTracker({
+      projectId: opts.projectId ?? opts.workspaceId ?? opts.workdir,
+      runId,
+    });
+
     const finish = (reason: HeadlessFinishReason, error?: string, instructionSource?: string): HeadlessRunResult => {
       publishHistory();
       opts.onEvent?.({ kind: "done", finishReason: reason });
-      return { finishReason: reason, iterations, toolCalls, llmCalls, finalText, error, ...(lastRequestBudget ? { requestBudget: lastRequestBudget } : {}), ...(instructionSource ? { instructionSource } : {}) };
+      return {
+        finishReason: reason,
+        iterations,
+        toolCalls,
+        llmCalls,
+        finalText,
+        error,
+        completion: evidenceTracker.evaluate(),
+        ...(lastRequestBudget ? { requestBudget: lastRequestBudget } : {}),
+        ...(instructionSource ? { instructionSource } : {}),
+      };
     };
 
     if ((opts.priorMessages !== undefined && !Array.isArray(opts.priorMessages)) ||
@@ -477,6 +517,8 @@ export class HeadlessAgentSession {
     ): Promise<{ stop?: HeadlessRunResult; success: boolean }> => {
       const identical = guards.recordToolCall(call);
       if (identical.action === "halt") {
+        halted = haltEvent(opts.sessionId, identical);
+
         return { stop: finish("error", identical.message), success: false };
       }
       const tool = toolsByName.get(call.tool);
@@ -491,19 +533,116 @@ export class HeadlessAgentSession {
       opts.onEvent?.({ kind: "toolCall", callId: call.id, name: call.tool, args: call.parameters });
       focusPath = focusFromToolCall(opts.workdir, call.parameters) ?? focusPath;
       if (opts.signal?.aborted) return { stop: finish("aborted"), success: false };
-      const toolResult = await tool.execute(call.parameters, {
-        workdir: opts.workdir,
-        workspaceRoots: opts.workspaceRoots
-          ? Object.freeze([...opts.workspaceRoots])
-          : Object.freeze([opts.workdir]),
-        workspaceId: opts.workspaceId,
-        runId,
-        signal: opts.signal,
-        usedTokens: ledger.toolBudgetTokens(historyChars(messages)),
-        onProgress: (text) => opts.onEvent?.({ kind: "toolProgress", callId: call.id, name: call.tool, text }),
-      });
+
+      const journal = opts.operationJournal;
+      const projectId = opts.projectId ?? opts.workspaceId ?? opts.workdir;
+      const isJournaled = Boolean(journal && JOURNALED_HEADLESS_SIDE_EFFECT_TOOLS.has(call.tool));
+      const operationId =
+        call.operationId ??
+        (typeof call.parameters["operation_id"] === "string" ? call.parameters["operation_id"] : undefined) ??
+        call.id;
+
+      let toolResult: HeadlessToolResult;
+      if (isJournaled && journal) {
+        // v2.21.6 Phase 3 (T020): never auto-rerun an uncertain terminal command
+        // when this project has an unresolved prior terminal claim, even under a
+        // fresh model call ID. Unrelated safe reads remain available.
+        const unresolvedTerminal: OperationRecord | undefined =
+          call.tool === "run_terminal"
+            ? journal.listUnresolved(projectId).find((rec) => rec.toolName === "run_terminal")
+            : undefined;
+        if (unresolvedTerminal && unresolvedTerminal.operationId !== operationId) {
+          toolResult = {
+            success: false,
+            output: "",
+            error: `Unresolved interrupted terminal operation "${unresolvedTerminal.operationId}" exists for this project; inspect, abandon, or explicitly request a new attempt before running another terminal command.`,
+          };
+        } else {
+          let claimOk = false;
+          try {
+            const claim = journal.claim({
+              projectId,
+              runId,
+              operationId,
+              toolName: call.tool,
+              targetPath: typeof call.parameters["path"] === "string" ? call.parameters["path"] : null,
+            });
+            if (!claim.claimed) {
+              const existing = claim.existing;
+              if (existing.state === "completed") {
+                toolResult = {
+                  success: true,
+                  output: existing.resultSummary ?? `Reconciled completed operation "${operationId}".`,
+                };
+              } else if (existing.state === "failed") {
+                toolResult = {
+                  success: false,
+                  output: "",
+                  error: existing.resultSummary ?? `Operation "${operationId}" previously failed.`,
+                };
+              } else if (existing.state === "abandoned") {
+                toolResult = {
+                  success: false,
+                  output: "",
+                  error: `Operation "${operationId}" was abandoned (prior outcome unverified); request a new attempt with a fresh operation ID if needed.`,
+                };
+              } else {
+                toolResult = {
+                  success: false,
+                  output: "",
+                  error: `Operation "${operationId}" has an unresolved in-flight claim (${existing.toolName}); reconcile (Inspect, Abandon, or Request new attempt) before retrying.`,
+                };
+              }
+            } else {
+              claimOk = true;
+              toolResult = await tool.execute(call.parameters, {
+                workdir: opts.workdir,
+                workspaceRoots: opts.workspaceRoots
+                  ? Object.freeze([...opts.workspaceRoots])
+                  : Object.freeze([opts.workdir]),
+                workspaceId: opts.workspaceId,
+                runId,
+                signal: opts.signal,
+                usedTokens: ledger.toolBudgetTokens(historyChars(messages)),
+                onProgress: (text) => opts.onEvent?.({ kind: "toolProgress", callId: call.id, name: call.tool, text }),
+              });
+            }
+          } catch (err) {
+            toolResult = {
+              success: false,
+              output: "",
+              error: `Operation journal claim failed (fail-closed, not dispatched): ${err instanceof Error ? err.message : String(err)}`,
+            };
+          }
+          if (claimOk) {
+            try {
+              journal.recordOutcome(projectId, operationId, {
+                success: toolResult.success,
+                summary: toolResult.success ? toolResult.output : (toolResult.error ?? toolResult.output),
+              });
+            } catch {
+              // Leave claim unresolved on storage loss so resume reconciles.
+            }
+          }
+        }
+      } else {
+        toolResult = await tool.execute(call.parameters, {
+          workdir: opts.workdir,
+          workspaceRoots: opts.workspaceRoots
+            ? Object.freeze([...opts.workspaceRoots])
+            : Object.freeze([opts.workdir]),
+          workspaceId: opts.workspaceId,
+          runId,
+          signal: opts.signal,
+          usedTokens: ledger.toolBudgetTokens(historyChars(messages)),
+          onProgress: (text) => opts.onEvent?.({ kind: "toolProgress", callId: call.id, name: call.tool, text }),
+        });
+      }
+      evidenceTracker.recordToolOutcome(call, toolResult);
       const burst = guards.recordToolOutcome(toolResult.success);
       if (burst.action === "halt") {
+        halted = haltEvent(opts.sessionId, burst);
+
         return { stop: finish("error", burst.message), success: false };
       }
       opts.onEvent?.({
@@ -550,6 +689,8 @@ export class HeadlessAgentSession {
     // retried once with double the room; the larger room is kept for the run, up to 4x the default.
     let grownReplyTokens: number | undefined;
     let replyRetriedThisStep = false;
+    let memory: { model: string; free: number | null; info?: LLMContextWindowInfo } | undefined;
+    let memoryNotice: string | undefined;
     // v2.17.0 T138 (DF-293): one "carry out what you announced" continuation per run.
     let actionNudgeIssued = false;
     while (iterations < maxIterations) {
@@ -563,7 +704,19 @@ export class HeadlessAgentSession {
         if (configured !== undefined && (!Number.isSafeInteger(configured) || configured <= 0)) {
           throw new Error("Configured context window must be a positive integer; select a supported window and retry.");
         }
-        const info = await this._llm.inspectContextWindow?.(opts.model, opts.signal);
+        let info: LLMContextWindowInfo | undefined;
+        try {
+          info = await this._llm.inspectContextWindow?.(opts.model, opts.signal);
+        } catch (error) {
+          // A transport failure may fall back to a configured or separately verified loaded window.
+          // Invalid runtime metadata still fails closed.
+          if (!(error instanceof ContextInspectionUnavailable) || opts.signal?.aborted) throw error;
+        }
+        if (this._options.freeVramBytes && memory?.model !== opts.model) {
+          let free: number | null = null;
+          try { free = await this._options.freeVramBytes(); } catch { /* advisory only */ }
+          memory = { model: opts.model, free, ...(info ? { info } : {}) };
+        }
         if (info && (info.model !== opts.model || !Number.isSafeInteger(info.maximumContextTokens) || info.maximumContextTokens <= 0 ||
           (info.loadedContextTokens !== null && (!Number.isSafeInteger(info.loadedContextTokens) || info.loadedContextTokens <= 0 || info.loadedContextTokens > info.maximumContextTokens)) ||
           (info.configuredContextTokens !== null && (!Number.isSafeInteger(info.configuredContextTokens) || info.configuredContextTokens <= 0 || info.configuredContextTokens > info.maximumContextTokens)))) {
@@ -627,6 +780,29 @@ export class HeadlessAgentSession {
             allocation = allocate(messages, ledger.usedTokens(chars));
           }
         }
+        // The growth loop finds the first rung that holds the mandatory request.
+        // Limit the actual wire window only after accounting for all mandatory tokens.
+        if (memory && allocation.budget.fits) {
+          const minimum = allocation.budget.totalReservedTokens;
+          const limit = contextLimit(memory.info, memory.free, contextTokens, minimum, false);
+          if (limit.tokens < contextTokens) {
+            const original = contextTokens;
+            contextTokens = requestOptions.num_ctx = limit.tokens;
+            const smaller = allocate(messages, ledger.usedTokens(chars));
+            if (smaller.budget.fits) allocation = smaller;
+            else {
+              contextTokens = requestOptions.num_ctx = original;
+              memoryNotice ??= "The complete request needs the original context window.";
+            }
+          }
+          if (!memoryNotice && limit.notice) {
+            if (limit.notice !== UNKNOWN_BUDGET) memoryNotice = limit.notice;
+            else if (!this._unknownNotified && (this._options.claimUnknownNotice?.() ?? true)) {
+              this._unknownNotified = true;
+              memoryNotice = limit.notice;
+            }
+          }
+        }
         const possiblyTruncated = ledger.possiblyTruncated(contextTokens);
         if (allocation.budget.estimatedInputTokens >= contextTokens * COMPACT_AT || !allocation.budget.fits || possiblyTruncated) {
           // Density compares the backend count with the same serialized estimate it then scales.
@@ -661,7 +837,7 @@ export class HeadlessAgentSession {
           tools: Math.ceil(allocation.budget.serializedNativeToolsBytes / 4) + estimateTokens(toolDeclarations),
         };
         const namedTotal = named.policy + named.skill + named.memory + named.history + named.tools;
-        lastRequestBudget = { ...allocation.budget, requestSha256: hashInput(allocation.serializedWireBody), inputIdentities: {
+        lastRequestBudget = { ...allocation.budget, ...(memoryNotice ? { memoryNotice } : {}), requestSha256: hashInput(allocation.serializedWireBody), inputIdentities: {
           policySha256: hashInput(opts.systemInstructions ?? ""), skillSha256: hashInput(opts.skillBody ?? ""),
           memorySha256: hashInput(opts.memoryContext ?? ""), historySha256: hashInput(JSON.stringify(opts.priorMessages ?? [])),
           toolContractsSha256: hashInput(initialToolIdentity),
@@ -684,6 +860,8 @@ export class HeadlessAgentSession {
       iterations += 1;
       const ceiling = guards.recordIteration();
       if (ceiling.action === "halt") {
+        halted = haltEvent(opts.sessionId, ceiling);
+
         return finish("error", ceiling.message);
       }
 
@@ -775,7 +953,10 @@ export class HeadlessAgentSession {
         // an answer; continue once so the model makes the call it described.
         actionNudgeIssued = true;
         const noAction = guards.recordNoAction();
-        if (noAction.action === "halt") return finish("error", noAction.message);
+        if (noAction.action === "halt") {
+        halted = haltEvent(opts.sessionId, noAction);
+          return finish("error", noAction.message);
+        }
         messages.push({ role: "user", content: ANNOUNCED_ACTION_NUDGE });
         // The desktop joins streamed text into one reply; keep the next step a new paragraph.
         opts.onEvent?.({ kind: "token", text: "\n\n" });
@@ -793,7 +974,10 @@ export class HeadlessAgentSession {
       // so it counts toward the no-action budget; a parsed call resets it.
       if (!parsed.results.some((r) => r.ok)) {
         const noAction = guards.recordNoAction();
-        if (noAction.action === "halt") return finish("error", noAction.message);
+        if (noAction.action === "halt") {
+        halted = haltEvent(opts.sessionId, noAction);
+          return finish("error", noAction.message);
+        }
       }
 
       // Execute each parsed call in order, feeding results back as a tool turn.
@@ -816,6 +1000,7 @@ export class HeadlessAgentSession {
     return finish("max-iterations");
     } finally {
       await closeBrowserSessions({ runId });
+      if (halted) opts.hookBus?.emit(halted);
     }
   }
 }

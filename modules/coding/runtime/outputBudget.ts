@@ -195,6 +195,7 @@ export type RequestContextSource = "configured" | "loaded" | "model-configured" 
 
 /** Shared pre-inference allocation report; estimates are never labelled provider token counts. */
 export interface RequestBudgetV1 {
+  readonly memoryNotice?: string;
   readonly version: 1;
   readonly contextWindowTokens: number;
   readonly contextSource: RequestContextSource;

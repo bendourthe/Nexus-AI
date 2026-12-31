@@ -165,6 +165,7 @@ export function runProfile(options) {
       ? [process.execPath, [join(dirname(process.execPath), "node_modules", "npm", "bin", "npm-cli.js"), ...args]]
       : [cmd, args];
     const child = spawnSync(executable, commandArgs, {
+      windowsHide: true,
       cwd: ROOT,
       encoding: "utf8",
       shell: false,

@@ -19,7 +19,7 @@ afterAll(() => {
 function runHookOnMessage(message: string): { code: number | null; stderr: string } {
   const file = join(workdir, `msg-${Math.random().toString(36).slice(2)}.txt`);
   writeFileSync(file, message, 'utf8');
-  const result = spawnSync('node', [HOOK, file], { encoding: 'utf8' });
+  const result = spawnSync('node', [HOOK, file], { windowsHide: true, encoding: 'utf8' });
   return { code: result.status, stderr: result.stderr ?? '' };
 }
 

@@ -553,11 +553,63 @@ export const RUNTIME_SCRIPT = String.raw`
       window.addEventListener('message', (event) => {
         const msg = event.data;
         switch (msg.type) {
+          case 'restartResult': {
+            const result = msg.result;
+            if (result.created) {
+              if (result.sessionId !== vscode.getState()?.sessionId && result.created !== vscode.getState()?.sessionId) break;
+              vscode.setState(Object.assign({}, vscode.getState() || {}, { sessionId: result.created }));
+              resetRestartOffer();
+              break;
+            }
+            if (result.sessionId !== vscode.getState()?.sessionId) break;
+            if (result.offer) {
+              restartMenu.open = true;
+              restartBtn.setAttribute('data-primary', 'true');
+              restartBtn.style.backgroundColor = 'var(--vscode-button-background)';
+              restartBtn.focus();
+              break;
+            }
+            document.getElementById('restart-review')?.remove();
+            const dialog = document.createElement('dialog');
+            dialog.id = 'restart-review';
+            const title = document.createElement('h2');
+            title.id = 'restart-review-title';
+            dialog.setAttribute('aria-labelledby', title.id);
+            title.textContent = 'Restart fresh';
+            const editor = document.createElement('textarea');
+            editor.rows = 16;
+            editor.setAttribute('aria-label', 'Reviewed lessons');
+            editor.value = result.text;
+            const notes = document.createElement('pre');
+            notes.textContent = [
+              ...(result.removed || []).map(line => 'Removed: ' + line),
+              ...(result.files || []).map(file => file + ' not reverted (discard them in git if needed)'),
+              result.activityIncomplete ? 'This restored session may omit earlier file edits and terminal commands. Restarting leaves those changes in place.' : '',
+              result.terminal ? 'Changes made by terminal commands are not listed.' : ''
+            ].filter(Boolean).join('\n');
+            const confirm = document.createElement('button');
+            confirm.textContent = 'Confirm';
+            confirm.onclick = () => {
+              if (!editor.value.trim()) return;
+              confirm.disabled = true;
+              vscode.postMessage({ type: 'restartFresh', request: { sessionId: result.sessionId, key: result.key, text: editor.value } });
+              dialog.close();
+            };
+            const cancel = document.createElement('button');
+            cancel.textContent = 'Cancel';
+            cancel.onclick = () => dialog.close();
+            dialog.onclose = () => dialog.remove();
+            dialog.append(title, editor, notes, confirm, cancel);
+            document.body.append(dialog);
+            dialog.showModal();
+            break;
+          }
           case 'history':
             renderHistory(msg.messages, msg.renderedHtmlMap ?? {});
             break;
 
           case 'tabSession':
+            if (msg.sessionId !== vscode.getState()?.sessionId) resetRestartOffer();
             // v2.17.0 T133: VS Code hands this state back to restore the tab after a reload.
             vscode.setState(Object.assign({}, vscode.getState() || {}, { sessionId: msg.sessionId }));
             // v2.17.0 T138: a restored or reopened session keeps its title in the header.
@@ -567,6 +619,7 @@ export const RUNTIME_SCRIPT = String.raw`
           case 'status':
             applyStatus(msg.state);
             if (msg.state === 'streaming') {
+              resetRestartOffer();
               setStreaming(true);
               streamingContent = '';
               // v2.17.0 T138: a repeated 'streaming' before messageComplete restarts the same
@@ -986,7 +1039,7 @@ export const RUNTIME_SCRIPT = String.raw`
       const composerEl = /** @type {HTMLElement} */ (document.getElementById('footer'));
       const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
       const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
-      /** @type {Array<{kind:'image', name:string, mimeType:string, base64:string} | {kind:'file', uri:string, label:string}>} */
+      /** @type {Array<{kind:'image'|'video', name:string, mimeType:string, base64:string} | {kind:'file', uri:string, label:string}>} */
       let pendingAttachments = [];
 
       function composerNotice(text) {
@@ -1005,7 +1058,7 @@ export const RUNTIME_SCRIPT = String.raw`
         pendingAttachments.forEach(function (att, index) {
           const chip = document.createElement('span');
           chip.className = 'attachment-chip ' + att.kind;
-          const labelText = att.kind === 'image' ? att.name : att.label;
+          const labelText = att.kind !== 'file' ? att.name : att.label;
           if (att.kind === 'image') {
             const img = document.createElement('img');
             img.src = 'data:' + att.mimeType + ';base64,' + att.base64;
@@ -1028,6 +1081,27 @@ export const RUNTIME_SCRIPT = String.raw`
           chip.appendChild(remove);
           attachmentsEl.appendChild(chip);
         });
+      }
+
+      let videoLoading = false;
+      function addVideoFile(file) {
+        if (!file || ['video/mp4','video/webm','video/quicktime'].indexOf(file.type) < 0 || file.size > 25 * 1024 * 1024) {
+          composerNotice('Attach an MP4, WebM or QuickTime clip up to 25 MB.');
+          return;
+        }
+        if (videoLoading || pendingAttachments.some(att => att.kind === 'video')) {
+          composerNotice('Only one video can be attached per turn.');
+          return;
+        }
+        videoLoading = true;
+        const reader = new FileReader();
+        reader.onloadend = () => { videoLoading = false; };
+        reader.onerror = () => composerNotice('The video could not be read.');
+        reader.onload = () => {
+          pendingAttachments.push({ kind: 'video', name: file.name || 'Video', mimeType: file.type, base64: String(reader.result).split(',')[1] });
+          renderAttachments();
+        };
+        reader.readAsDataURL(file);
       }
 
       function addImageFile(file) {
@@ -1058,7 +1132,10 @@ export const RUNTIME_SCRIPT = String.raw`
         const items = (e.clipboardData && e.clipboardData.items) ? Array.prototype.slice.call(e.clipboardData.items) : [];
         let handled = false;
         items.forEach(function (item) {
-          if (item.kind === 'file' && item.type.indexOf('image/') === 0) {
+          if (item.kind === 'file' && item.type.indexOf('video/') === 0) {
+            addVideoFile(item.getAsFile());
+            handled = true;
+          } else if (item.kind === 'file' && item.type.indexOf('image/') === 0) {
             addImageFile(item.getAsFile());
             handled = true;
           }
@@ -1089,15 +1166,17 @@ export const RUNTIME_SCRIPT = String.raw`
           const files = dt.files ? Array.prototype.slice.call(dt.files) : [];
           let unreadable = 0;
           files.forEach(function (file) {
-            if (file.type && file.type.indexOf('image/') === 0) addImageFile(file);
+            if (file.type && file.type.indexOf('video/') === 0) addVideoFile(file);
+            else if (file.type && file.type.indexOf('image/') === 0) addImageFile(file);
             else if (uris.length === 0) unreadable += 1;
           });
-          if (unreadable > 0) composerNotice('Hold Shift and drag files from the VS Code Explorer to attach them; files dropped from outside VS Code can only be images.');
+          if (unreadable > 0) composerNotice('Hold Shift and drag files from the VS Code Explorer to attach them; external drops support images and videos.');
           renderAttachments();
         });
       }
 
       function sendMessage() {
+        if (videoLoading) { composerNotice('Wait for the video to finish loading.'); return; }
         const text = inputEl.value.trim();
         if ((!text && pendingAttachments.length === 0) || streaming) return;
 
@@ -1107,7 +1186,7 @@ export const RUNTIME_SCRIPT = String.raw`
         if (pendingAttachments.length > 0) {
           const list = document.createElement('div');
           list.className = 'msg-attachments';
-          list.textContent = pendingAttachments.map(function (att) { return att.kind === 'image' ? att.name : att.label; }).join(', ');
+          list.textContent = pendingAttachments.map(function (att) { return att.kind !== 'file' ? att.name : att.label; }).join(', ');
           div.appendChild(list);
         }
         messagesEl.appendChild(div);
@@ -1118,8 +1197,8 @@ export const RUNTIME_SCRIPT = String.raw`
         inputEl.focus();
 
         const attachments = pendingAttachments.map(function (att) {
-          return att.kind === 'image'
-            ? { kind: 'image', name: att.name, mimeType: att.mimeType, base64: att.base64 }
+          return att.kind !== 'file'
+            ? { kind: att.kind, name: att.name, mimeType: att.mimeType, base64: att.base64 }
             : { kind: 'file', uri: att.uri };
         });
         pendingAttachments = [];
@@ -1143,6 +1222,31 @@ export const RUNTIME_SCRIPT = String.raw`
       clearBtn.addEventListener('click', () => {
         vscode.postMessage({ type: 'clearChat' });
       });
+
+      const restartMenu = document.createElement('details');
+      const restartSummary = document.createElement('summary');
+      restartSummary.textContent = 'Session actions';
+      const restartBtn = document.createElement('button');
+      restartBtn.type = 'button';
+      restartBtn.textContent = 'Restart fresh';
+      restartBtn.onclick = () => {
+        const sessionId = vscode.getState()?.sessionId;
+        if (!sessionId || streaming) {
+          composerNotice('Wait for the session to stop before restarting.');
+          return;
+        }
+        restartMenu.open = false;
+        vscode.postMessage({ type: 'restartFresh', request: { sessionId } });
+      };
+      restartMenu.append(restartSummary, restartBtn);
+      newChatBtn.after(restartMenu);
+
+      function resetRestartOffer() {
+        restartMenu.open = false;
+        restartBtn.removeAttribute('data-primary');
+        restartBtn.style.backgroundColor = '';
+        document.getElementById('restart-review')?.remove();
+      }
 
       newChatBtn.addEventListener('click', () => {
         vscode.postMessage({ type: 'clearChat' });

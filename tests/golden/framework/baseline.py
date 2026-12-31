@@ -23,6 +23,7 @@ def _detect_gpu() -> dict[str, object]:
             capture_output=True,
             text=True,
             timeout=5,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
     except (FileNotFoundError, subprocess.TimeoutExpired, OSError):
         return {}

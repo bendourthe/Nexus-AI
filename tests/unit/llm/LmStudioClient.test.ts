@@ -31,8 +31,11 @@ describe("LmStudioClient", () => {
     expect(chunks.at(-1)).toMatchObject({ done: true, prompt_eval_count: 12_000, eval_count: 17, usage: { prompt_tokens: 12_000, completion_tokens: 17 } });
   });
 
-  it("checkHealth returns true on a 200 response", async () => {
-    mockFetch(async () => new Response("{}", { status: 200 }));
+  it("checkHealth returns true on a valid 200 /v1/models response", async () => {
+    mockFetch(async (_url, init) => {
+      expect(init?.redirect).toBe("error");
+      return new Response(JSON.stringify({ data: [] }), { status: 200 });
+    });
     const client = createLmStudioClient({
       baseUrl: "http://127.0.0.1:1234",
       timeoutMs: 1000,
@@ -147,5 +150,70 @@ describe("LmStudioClient", () => {
     });
     const ok = await probeLmStudio("http://127.0.0.1:65535", 500);
     expect(ok).toBe(false);
+  });
+
+  it("rejects non-loopback baseUrl in createLmStudioClient and probeLmStudio (v2.21.7 T010)", async () => {
+    expect(() => createLmStudioClient({ baseUrl: "https://api.example.com" })).toThrow(/MCP Registry Policy/);
+    await expect(probeLmStudio("http://192.168.1.20:1234", 500)).rejects.toThrow(/MCP Registry Policy/);
+  });
+
+  it.each(["{}", "<html>ok</html>", "{bad json"])(
+    "checkHealth and probeLmStudio return false on HTTP 200 invalid /v1/models body %s (v2.21.7 T010)",
+    async (badBody) => {
+      mockFetch(async () => new Response(badBody, { status: 200 }));
+      const client = createLmStudioClient({ baseUrl: "http://127.0.0.1:1234", timeoutMs: 1000 });
+      expect(await client.checkHealth()).toBe(false);
+      expect(await probeLmStudio("http://127.0.0.1:1234", 1000)).toBe(false);
+    },
+  );
+
+  it("maps num_predict to max_tokens, omits max_tokens when only num_ctx is set, and passes redirect error (v2.21.7 T010)", async () => {
+    const bodies: Record<string, unknown>[] = [];
+    mockFetch(async (_url, init) => {
+      expect(init?.redirect).toBe("error");
+      bodies.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
+      return new Response("data: [DONE]\n", { headers: { "Content-Type": "text/event-stream" } });
+    });
+    const client = createLmStudioClient({ baseUrl: "http://127.0.0.1:1234", timeoutMs: 1000 });
+    for await (const _c of client.streamChat({ model: "m", messages: [], stream: true, options: { num_predict: 512, num_ctx: 32_768 } })) {
+      // drain
+    }
+    for await (const _c of client.streamChat({ model: "m", messages: [], stream: true, options: { num_ctx: 32_768 } })) {
+      // drain
+    }
+    expect(bodies[0]?.max_tokens).toBe(512);
+    expect("max_tokens" in (bodies[1] ?? {})).toBe(false);
+  });
+
+  it("parses reasoning_content and reasoning into message.thinking, preserves done_reason and usage.reasoning_tokens (v2.21.7 T010)", async () => {
+    const frames = [
+      { choices: [{ delta: { reasoning_content: "step 1", reasoning: "ignored-dup" }, finish_reason: null }] },
+      { choices: [{ delta: { reasoning: " step 2" }, finish_reason: null }] },
+      { choices: [{ delta: { content: "answer" }, finish_reason: "length" }] },
+      { choices: [], usage: { prompt_tokens: 100, completion_tokens: 25, reasoning_tokens: 12 } },
+    ].map((f) => `data: ${JSON.stringify(f)}\n`);
+    frames.push("data: [DONE]\n");
+    mockFetch(async () => new Response(frames.join(""), { headers: { "Content-Type": "text/event-stream" } }));
+    const client = createLmStudioClient({ baseUrl: "http://127.0.0.1:1234", timeoutMs: 1000 });
+    const chunks: LLMStreamChunk[] = [];
+    for await (const c of client.streamChat({ model: "m", messages: [], stream: true })) chunks.push(c);
+    expect(chunks.map((c) => c.message.thinking ?? "").join("")).toBe("step 1 step 2");
+    expect(chunks.map((c) => c.message.content).join("")).toBe("answer");
+    expect(chunks.at(-1)).toMatchObject({
+      done: true,
+      done_reason: "length",
+      usage: { prompt_tokens: 100, completion_tokens: 25, reasoning_tokens: 12 },
+    });
+  });
+
+  it("fails closed when SSE line buffer exceeds maximum size (v2.21.7 T010)", async () => {
+    const huge = "x".repeat(2 * 1024 * 1024 + 1024);
+    mockFetch(async () => new Response(`data: ${huge}`, { headers: { "Content-Type": "text/event-stream" } }));
+    const client = createLmStudioClient({ baseUrl: "http://127.0.0.1:1234", timeoutMs: 1000 });
+    await expect(async () => {
+      for await (const _c of client.streamChat({ model: "m", messages: [], stream: true })) {
+        // never reached
+      }
+    }).rejects.toThrow(/SSE line buffer exceeded/i);
   });
 });

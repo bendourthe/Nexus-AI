@@ -16,6 +16,7 @@
  *      never as an error that could surface to a user mid-completion.
  */
 
+import { ContextInspectionUnavailable, type LLMContextWindowInfo } from "./types.js";
 import type { OllamaHttp } from "./OllamaHttp.js";
 
 /** How long a `/api/ps` reading stays fresh before a background refresh. */
@@ -132,4 +133,116 @@ export function createOllamaMemoryProbe(
     }
     return null;
   };
+}
+
+interface ModelTag { name: string; size: number; digest?: string }
+
+async function modelTag(http: OllamaHttp, model: string, signal: AbortSignal): Promise<ModelTag | undefined> {
+  try {
+    const response = await http.get("/api/tags", signal);
+    if (!response.ok) return undefined;
+    const { models } = await response.json() as { models?: ModelTag[] };
+    return models?.find(tag => tag.name === model || tag.name === model + ":latest");
+  } catch {
+    return undefined;
+  }
+}
+
+interface Detail { model_info: Record<string, unknown>; parameters?: unknown }
+const details = new Map<string, Promise<Detail>>();
+
+async function showModel(http: OllamaHttp, model: string, digest?: string): Promise<Detail> {
+  const id = http.url + "/" + digest;
+  const cached = digest && details.get(id);
+  if (cached) return cached;
+  // Each digest owns its fetch timeout. One cancelled run cannot cancel other waiters.
+  const fetchDetail = async (): Promise<Detail> => {
+    const bounded = http.combineSignal(undefined);
+    try {
+      const shown = await http.postJson("/api/show", JSON.stringify({ model, verbose: true }), bounded.signal)
+        .catch(() => { throw new ContextInspectionUnavailable(); });
+      if (!shown.ok) throw new ContextInspectionUnavailable();
+      const detail = await shown.json() as Detail;
+      if (!detail?.model_info || typeof detail.model_info !== "object") throw new Error("Missing model context metadata.");
+      const arch = detail.model_info["general.architecture"];
+      if (typeof arch !== "string" || !arch) throw new Error("Invalid model context metadata.");
+      // Verbose responses contain tokenizer arrays. Retain only the context and attention layout.
+      const model_info = Object.fromEntries(Object.entries(detail.model_info).filter(([key]) =>
+        key === "general.architecture" || key.startsWith(arch + ".attention.") ||
+        [".context_length", ".embedding_length", ".block_count"].some(suffix => key === arch + suffix)));
+      return { model_info, parameters: detail.parameters };
+    } finally {
+      bounded.dispose();
+    }
+  };
+  const pending = fetchDetail();
+  if (digest) {
+    if (details.size >= 64) details.delete(details.keys().next().value ?? "");
+    details.set(id, pending);
+    void pending.catch(() => { if (details.get(id) === pending) details.delete(id); });
+  }
+  return pending;
+}
+
+export async function inspectOllamaContext(
+  http: OllamaHttp, model: string, signal?: AbortSignal,
+): Promise<LLMContextWindowInfo> {
+  if (!model.trim()) throw new Error("A model is required to inspect context metadata.");
+  const bounded = http.combineSignal(signal);
+  try {
+    const running = await http.get("/api/ps", bounded.signal);
+    if (!running.ok) throw new Error("Could not inspect runtime context state.");
+    const raw: unknown = await running.json();
+    if (!raw || typeof raw !== "object" || !Array.isArray((raw as { models?: unknown }).models)) {
+      throw new Error("Invalid runtime context metadata.");
+    }
+    let residentBytes = 0;
+    let loadedContextTokens: number | null = null;
+    for (const item of (raw as { models: unknown[] }).models) {
+      if (!item || typeof item !== "object") throw new Error("Invalid runtime model metadata.");
+      const entry = item as { name?: unknown; model?: unknown; size_vram?: unknown; context_length?: unknown };
+      const names = [entry.name, entry.model].filter((name): name is string => typeof name === "string" && name.trim().length > 0);
+      if (names.length === 0 || [entry.name, entry.model].some((name) => name !== undefined && (typeof name !== "string" || name.trim().length === 0))) {
+        throw new Error("Invalid runtime model identity metadata.");
+      }
+      if (!names.some(name => name === model || name === model + ":latest")) continue;
+      const value = entry.context_length;
+      if (typeof value !== "number" || !Number.isSafeInteger(value) || value <= 0 ||
+        (loadedContextTokens !== null && loadedContextTokens !== value)) {
+        throw new Error("Invalid or ambiguous loaded context window.");
+      }
+      loadedContextTokens = value;
+      if (typeof entry.size_vram === "number" && Number.isSafeInteger(entry.size_vram) && entry.size_vram > 0) {
+        residentBytes = entry.size_vram;
+      }
+    }
+    const tag = await modelTag(http, model, bounded.signal);
+    const detail = await showModel(http, model, tag?.digest);
+    const info = (detail as { model_info?: unknown }).model_info;
+    if (!info || typeof info !== "object") throw new Error("Missing model context metadata.");
+    const values = info as Record<string, unknown>;
+    const architecture = values["general.architecture"];
+    const maximum = typeof architecture === "string" ? values[architecture + ".context_length"] : undefined;
+    if (typeof maximum !== "number" || !Number.isSafeInteger(maximum) || maximum <= 0 ||
+      (loadedContextTokens !== null && loadedContextTokens > maximum)) {
+      throw new Error("Invalid maximum context metadata.");
+    }
+    const parameters = (detail as { parameters?: unknown }).parameters;
+    if (parameters !== undefined && typeof parameters !== "string") throw new Error("Invalid context parameter metadata.");
+    let configuredContextTokens: number | null = null;
+    for (const line of (typeof parameters === "string" ? parameters : "").split(/\r?\n/)) {
+      if (!/^\s*num_ctx(?:\s|$)/.test(line)) continue;
+      const match = /^\s*num_ctx\s+(\d+)\s*$/.exec(line);
+      const value = match ? Number(match[1]) : Number.NaN;
+      if (!Number.isSafeInteger(value) || value <= 0 || value > maximum ||
+        (configuredContextTokens !== null && configuredContextTokens !== value)) {
+        throw new Error("Invalid configured context metadata.");
+      }
+      configuredContextTokens = value;
+    }
+    return { model, loadedContextTokens, maximumContextTokens: maximum, configuredContextTokens,
+      modelInfo: values, residentBytes, ...(tag ? { weightBytes: tag.size } : {}) };
+  } finally {
+    bounded.dispose();
+  }
 }

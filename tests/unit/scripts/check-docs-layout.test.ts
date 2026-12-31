@@ -19,7 +19,7 @@ function fixture(active: "canonical" | "legacy"): string {
 }
 
 function run(root: string) {
-  return spawnSync(process.execPath, [script], { cwd: root, encoding: "utf8" });
+  return spawnSync(process.execPath, [script], { windowsHide: true, cwd: root, encoding: "utf8" });
 }
 
 afterEach(() => {

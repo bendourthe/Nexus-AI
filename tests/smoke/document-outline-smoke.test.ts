@@ -112,7 +112,7 @@ async function modelSupportsTools(model: string): Promise<boolean> {
 
 function gpuSample(): string {
   try {
-    return execFileSync("nvidia-smi", ["--query-gpu=utilization.gpu,memory.used,memory.total", "--format=csv,noheader"], { encoding: "utf8", timeout: 10_000 }).trim();
+    return execFileSync("nvidia-smi", ["--query-gpu=utilization.gpu,memory.used,memory.total", "--format=csv,noheader"], { windowsHide: true, encoding: "utf8", timeout: 10_000 }).trim();
   } catch {
     return "nvidia-smi unavailable";
   }

@@ -26,16 +26,21 @@ function execWithTimeout(
 
     if (useShell) {
       const fullCommand = [command, ...args].join(" ");
-      const proc = exec(fullCommand, { timeout: timeoutMs }, cb);
+      const proc = exec(fullCommand, { windowsHide: true, timeout: timeoutMs }, cb);
       proc.on("error", () => resolve(null));
     } else {
-      const proc = execFile(command, [...args], { timeout: timeoutMs }, cb);
+      const proc = execFile(command, [...args], { windowsHide: true, timeout: timeoutMs }, cb);
       proc.on("error", () => resolve(null));
     }
   });
 }
 
 export class GpuDetector {
+  async freeVramBytes(): Promise<number | null> {
+    const mb = (await new GpuDetector().detect()).primaryGpu?.freeVramMb;
+    return mb && mb > 0 ? Math.floor(mb * 2 ** 20) : null;
+  }
+
   private _cachedResult: DetectionResult | null = null;
 
   /** Main entry point: detect all available GPUs. Returns cached result if available. */

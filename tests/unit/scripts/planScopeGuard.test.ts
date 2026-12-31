@@ -33,7 +33,7 @@ interface ScopeGuardResult {
 // This is deliberately NOT "pass if anything happens": when a base resolves, a real
 // violation still fails the suite, and when it does not, the reason is asserted to be
 // the missing base ref and nothing else.
-const contractPath = "docs/releases/v2/v2.17/development/v2.17.0-task-contract.json";
+const contractPath = "docs/archives/v2/v2.17/development/v2.17.0-task-contract.json";
 // Pin the first parent of the v2.17 integration merge. The guard resolves
 // its merge base with HEAD, so the source branch still uses the point where
 // it diverged, while release descendants exclude pre-existing develop changes.

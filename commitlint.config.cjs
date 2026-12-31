@@ -11,6 +11,8 @@ module.exports = {
   // so a future non-conventional commit still fails.
   ignores: [
     (message) => message.startsWith("merge main back into develop after v2.5.1"),
+    // PR 224 merge 3164f4c2 joins two published histories. Match only its full message.
+    (message) => message.trimEnd() === "merge: reconcile release verification with the develop audit fix",
   ],
   rules: {
     "type-enum": [
