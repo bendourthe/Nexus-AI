@@ -22,7 +22,7 @@
 // matches the wrapped command.
 
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, createWriteStream, readdirSync, statSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, createWriteStream, readdirSync, openSync, fstatSync, closeSync, readFileSync } from "node:fs";
 import { resolve, join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PassThrough } from "node:stream";
@@ -270,16 +270,25 @@ export function listLogs() {
   const rows = entries
     .map((name) => {
       const full = join(LOG_DIR, name);
-      const st = statSync(full);
       const dashIdx = name.indexOf("-");
       const kind = dashIdx >= 0 ? name.slice(0, dashIdx) : "?";
       const start = isoFromFilename(name) ?? "";
       const runId = name.replace(/\.log$/, "");
+      let size = 0;
+      let mtimeMs = 0;
       let exit = "?";
       try {
-        const body = readFileSync(full, "utf8");
-        const m = body.match(/^# exit (-?\d+)\s*$/m);
-        if (m) exit = m[1];
+        const fd = openSync(full, "r");
+        try {
+          const st = fstatSync(fd);
+          size = st.size;
+          mtimeMs = st.mtimeMs;
+          const body = readFileSync(fd, "utf8");
+          const m = body.match(/^# exit (-?\d+)\s*$/m);
+          if (m) exit = m[1];
+        } finally {
+          closeSync(fd);
+        }
       } catch {
         // best-effort
       }
@@ -287,8 +296,8 @@ export function listLogs() {
         runId,
         kind,
         start,
-        size: st.size,
-        mtimeMs: st.mtimeMs,
+        size,
+        mtimeMs,
         exit,
       };
     })
