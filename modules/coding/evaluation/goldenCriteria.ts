@@ -131,10 +131,20 @@ function evalFileDeleted(workdir: string, criterion: GoldenSuccessCriterion): Cr
 
 function evalFileContains(workdir: string, criterion: GoldenSuccessCriterion): CriterionOutcome {
   const p = path.join(workdir, criterion.target);
-  if (!fs.existsSync(p) || !fs.statSync(p).isFile()) {
+  let content: string;
+  try {
+    const fd = fs.openSync(p, "r");
+    try {
+      if (!fs.fstatSync(fd).isFile()) {
+        return { criterion, passed: false, detail: `file missing: ${p}` };
+      }
+      content = fs.readFileSync(fd, "utf8");
+    } finally {
+      fs.closeSync(fd);
+    }
+  } catch {
     return { criterion, passed: false, detail: `file missing: ${p}` };
   }
-  const content = fs.readFileSync(p, "utf8");
   const pattern = criterion.pattern ?? "";
   return {
     criterion,
