@@ -201,6 +201,9 @@ export class LocalAdapterRegistry {
         `No local adapter registered under name "${name}". Registered: ${known}.`,
       );
     }
+    if (opts?.baseUrl !== undefined && !isLoopbackEndpoint(opts.baseUrl)) {
+      throw new LocalAdapterError(nonLocalRejection(name, opts.baseUrl));
+    }
     const baseUrl = opts?.baseUrl ?? manifest.endpoint;
     const timeoutMs = opts?.timeoutMs;
     switch (manifest.protocol) {

@@ -276,14 +276,18 @@ function capSentence(sentence: string): string[] {
  * sentence text alone, so streaming and final projection split it identically.
  */
 const LEAD_IN_MARKUP = /[[\]()`*_<>|#~\\]|https?:|www\./i;
+/** Minimum clause length before splitting sentence 0 on a semicolon or colon (v2.21.7 T018). */
+const MIN_SECONDARY_LEAD_IN_CHARS = 16;
 
 /** Linear: it runs on every streamed chunk while the first sentence grows. */
 function splitLeadIn(sentence: string): string[] {
-  const comma = sentence.search(/,\s/);
-  if (comma < 0) return [sentence];
-  const clause = sentence.slice(0, comma + 1);
-  const rest = sentence.slice(comma + 1).trimStart();
+  const delim = sentence.search(/[,;:]\s/);
+  if (delim < 0) return [sentence];
+  const ch = sentence[delim];
+  const clause = sentence.slice(0, delim + 1);
+  const rest = sentence.slice(delim + 1).trimStart();
   if (rest.length === 0 || LEAD_IN_MARKUP.test(clause) || !/\S\s+\S/.test(clause)) return [sentence];
+  if ((ch === ";" || ch === ":") && clause.length < MIN_SECONDARY_LEAD_IN_CHARS) return [sentence];
   return [clause, rest];
 }
 
