@@ -9,6 +9,7 @@ As of 2026-12-22 the queue covers 11 plans across five minors. Both v2.17 releas
 - [ ] v2.19 has local coding-session and page extraction changes awaiting validation.
 - [ ] v2.20 retains the existing query behavior because the v2.17.2 evaluation produced no score. Verify the final documentation and integration.
 - [ ] v2.21 has six plans in isolated worktrees. Reconcile shared model records, the chat router, coding session changes and CLI tests before validation.
+- [ ] Implement [Declined-Model Governance and atomic-engine Loopback Adapter Recipe](releases/v2/v2.21/plans/v2.21.8-adoption-personaplex-atomic-hy41-fcc-stemfission.md) at v2.21.8. The plan has 15 open tasks.
 - [ ] Complete deferred tests, review, release decisions, archival and eligible worktree cleanup in minor order.
 
 - [ ] Run [installed Studio acceptance](runbooks/installed-studio-qa.md) after implementation and fresh downtime approval. Review the 51 baseline cases and feature inventory, correct findings and repeat until every required score reaches 90/100.
