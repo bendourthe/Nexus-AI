@@ -23,10 +23,11 @@ STT_UNAVAILABLE = (
 )
 TTS_UNAVAILABLE = "TTS weights are not installed. Install kokoro-82m from Settings > Models."
 
-# v2.14.0: Kokoro and huggingface_hub must never reach the network. These are
-# read at import time, and the engine imports are lazy, so set them first.
-os.environ.setdefault("HF_HUB_OFFLINE", "1")
-os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
+# v2.14.0 / v2.21.7 T013: Kokoro and huggingface_hub must never reach the
+# network. Force unconditional offline containment even if the parent env set 0.
+os.environ["HF_HUB_OFFLINE"] = "1"
+os.environ["TRANSFORMERS_OFFLINE"] = "1"
+os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
 
 KOKORO_REPO_ID = "hexgrad/Kokoro-82M"
 KOKORO_VOICE = "af_heart"
