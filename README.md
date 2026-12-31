@@ -18,17 +18,13 @@ Every clip in this README is a screen recording of the real desktop app running 
 
 > Nexus AI was called **Gemma Code** from v0.1.0 to v0.22.x, when it was a single-purpose coding extension for VS Code. At v1.0.0 that engine became the Agentic AI Coding pillar of the desktop app. The extension is still available as an optional surface.
 
-## What's New in v2.17.2
+## What's New in v2.21.7
 
-The [November model review](docs/reference/declined-models.md) documents which candidates need more evidence. The current embedding model and installation defaults stay the same. EmbeddingGemma 2 remains unscored because the isolated runtime could not start.
+- **Local action safety:** fail-closed environment scrubbing, deep-frozen approval integrity across interactive and headless tool dispatch, an append-only operation journal, and structured completion evidence (`v2.21.6`).
+- **Loopback LLM & offline audio hardening:** shared OpenAI loopback wire hardening with a Muse Inference adapter guide, unconditional offline Hugging Face containment in the audio runtime, `--mode audio-direct` Kokoro profiling, and improved spoken lead-in clause splitting (`v2.21.7`).
+- **Windows launch hygiene, efficiency, & QA pipeline:** silent child-process launches on Windows (`v2.21.4`), startup/budget/vision/efficiency improvements (`v2.19.0`-`v2.21.5`), and an installed Studio acceptance QA harness (`scripts/studio_qa/`).
 
-### Highlights from v2.17.0
-
-- **Workspace memory:** index selected code for local retrieval and use the memory audit, export, and import tools to manage project-scoped data.
-- **Local document parsing:** review text extracted from PDFs, images, and Office documents before it reaches a model.
-- **Generation and recovery:** reopen prior image and video work, reuse generated media, and see which runtime component to repair when a job cannot start.
-
-[Release details](CHANGELOG.md#2172-2026-12-20) | [Earlier releases](docs/reference/release-history.md)
+[Release details](CHANGELOG.md#2217-2026-12-30) | [Earlier releases](docs/reference/release-history.md)
 
 ## Installation
 

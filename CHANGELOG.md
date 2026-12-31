@@ -1,3 +1,25 @@
+## [2.21.7](https://github.com/bendourthe/Nexus-AI/compare/v2.17.2...v2.21.7) (2026-12-30)
+
+### Added
+
+- Local action safety hardening across the coding agent: fail-closed environment scrubbing (`scrubEnv`) and secret redaction on terminal and headless tool outputs, deep-frozen approval integrity checks across `ConfirmationGate`, `ToolRegistry`, and `AskInbox`, an append-only `OperationJournal` for tool execution auditability, and structured completion evidence verification (`v2.21.6`).
+- Shared OpenAI-compatible loopback wire helper (`modules/coding/llm/openAiWire.ts`) hardening `LocalAdapterRegistry`, `LmStudioClient`, and `headlessOpenAiClient`, plus a Muse Inference loopback adapter guide and JSON recipe (`v2.21.7`).
+- Direct audio runtime profiling (`scripts/measure-voice-latency.mjs --mode audio-direct`) with turn error classification and hardened sanitization, plus extended lead-in clause splitting in `core/chat/speakable.ts` for long comma-free `; ` and `: ` clauses (`v2.21.7`).
+- Efficiency, launch, budget, vision, and coding-pillar upgrades across `v2.19.0` through `v2.21.5`, including Windows console-window launch hygiene (`v2.21.4`) and the installed Studio acceptance QA pipeline (`scripts/studio_qa/`).
+
+### Changed
+
+- Enforced unconditional offline Hugging Face environment variables (`HF_HUB_OFFLINE=1`, `TRANSFORMERS_OFFLINE=1`, `HF_HUB_DISABLE_TELEMETRY=1`) in `runtimes/audio/engines.py` with subprocess socket-blocking regression coverage (`v2.21.7`).
+- Recorded declined/HOLD model evaluations for `apple/FLiTo`, `naklecha/caramel-2`, Muse Glimmer 1.5, Strata/BGE/Nemotron-Parse (`v2.20.0` WATCH), and the `v2.18.0` docs-only model wave; installed model defaults remain unchanged.
+
+### Fixed
+
+- Enforced `PyQt5>=5.15,<5.15.12` with fail-fast installation checks in Linux and macOS installer build scripts, resolved production npm advisories, and renewed the bounded 7-day CI gate for unpatched `pillow 13.0.0` (`CVE-2026-137940`).
+
+### Availability
+
+- The desktop installer targets Windows x64 and is unsigned. Optional VS Code extension packages are provided for Windows x64, macOS Apple Silicon, and Linux x64.
+
 ## [2.17.2](https://github.com/bendourthe/Nexus-AI/compare/v2.17.0...v2.17.2) (2026-12-20)
 
 ### Changed
