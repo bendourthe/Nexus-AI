@@ -1,3 +1,20 @@
+## [2.21.9](https://github.com/bendourthe/Nexus-AI/compare/v2.21.8...v2.21.9) (2026-12-31)
+
+### Added
+
+- Recorded dated decline-and-reopen governance rows for `NVIDIA/personaplex`, `tencent/Hy4.1-flash`, and `facebook/stem-fission` in `docs/reference/declined-models.md`, and published a manifest-validated, loopback-only `AtomicBot-ai/atomic-engine` adapter recipe (`docs/reference/atomic-engine-loopback-adapter.md` and `docs/reference/examples/atomic-engine-loopback-adapter.json`) with positive/negative `LocalAdapterRegistry` unit tests (`v2.21.8` plan).
+- Added the readable, human-accessible Release Acceptance Testing Protocol at `docs/runbooks/release-acceptance-protocol.md` covering clean Windows Sandbox VM installer verification, all four application pillars, Nexus commands, image/video edit fidelity, animations/timing, security, and a maintainer sign-off checklist.
+
+### Fixed
+
+- Switched `OllamaSetup.exe` in `scripts/installer/src/nexus_installer/engine/ollama_installer.py` from `/SILENT` to `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /AUTOSTART=0` so the bright-white Inno Setup window no longer flashes over the dark Nexus Setup Wizard.
+- Fixed the installer Review page (`scripts/installer/src/nexus_installer/pages/review.py`) to display `Models` instead of singular `Model` and prevent orphaned line-breaks after status arrows (`&nbsp;`).
+- Polished end-user installer copy across Welcome, Prerequisites, Models, Installing, and Complete pages to replace raw ASCII `--` separators with clean punctuation.
+
+### Availability
+
+- The desktop installer targets Windows x64 and is unsigned. Optional VS Code extension packages are provided for Windows x64, macOS Apple Silicon, and Linux x64.
+
 ## [2.21.8](https://github.com/bendourthe/Nexus-AI/compare/v2.21.7...v2.21.8) (2026-12-30)
 
 ### Fixed

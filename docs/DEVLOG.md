@@ -2,6 +2,8 @@
 
 This log tracks significant development milestones, architectural decisions, and implementation notes for Nexus (formerly Gemma Code).
 
+- 2026-12-31 v2.21.9: shipped `v2.21.8` declined-model governance and `atomic-engine` loopback adapter recipe, Windows Sandbox installer UX polish (`/VERYSILENT` Ollama install, Review arrow/label fixes, clean end-user copy), and the readable [Release Acceptance Testing Protocol](runbooks/release-acceptance-protocol.md). [Plan](releases/v2/v2.21/plans/v2.21.8-adoption-personaplex-atomic-hy41-fcc-stemfission.md), [evidence](releases/v2/v2.21/development/v2.21.8-last-phase-evidence.md).
+
 - 2026-12-30 v2.21.8: moved `node-html-parser` from `devDependencies` to runtime `dependencies` so packaged VSIX builds activate cleanly in VS Code.
 
 - 2026-12-30 v2.21.7: shipped `v2.18.0` through `v2.21.7` covering coding, launch, budget, trials, vision, Windows console-launch hygiene, efficiency, local action safety (`scrubEnv`, approval integrity, `OperationJournal`, completion evidence), OpenAI loopback hardening, unconditional offline audio env containment, and Kokoro `audio-direct` profiling. [Plan](releases/v2/v2.21/plans/v2.21.7-adoption-muse-inference-flito-caramel2.md), [evidence](releases/v2/v2.21/development/v2.21.7-last-phase-evidence.md).
