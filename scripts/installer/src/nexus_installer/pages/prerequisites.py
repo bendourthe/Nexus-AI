@@ -474,7 +474,7 @@ class PrerequisitesPage(QWidget):
             self._state.python_path = path
             self._python_row.set_found(f"Python {version} at {path}")
         else:
-            self._python_row.set_warning("Not found -- will be installed automatically")
+            self._python_row.set_warning("Not found (will be installed automatically)")
 
     def _on_ollama(self, installed: bool, version: str) -> None:
         self._state.ollama_installed = installed

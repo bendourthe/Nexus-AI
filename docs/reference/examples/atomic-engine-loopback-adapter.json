@@ -1,0 +1,7 @@
+{
+  "name": "atomic-engine",
+  "label": "AtomicBot atomic-engine (loopback)",
+  "protocol": "openai",
+  "endpoint": "http://127.0.0.1:8080",
+  "capabilities": { "chat": true }
+}

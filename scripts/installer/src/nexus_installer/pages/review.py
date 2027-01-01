@@ -68,6 +68,7 @@ if TYPE_CHECKING:
 # Friendly names for components whose bare id reads poorly when capitalized.
 _COMPONENT_LABELS: dict[str, str] = {
     "desktop": "Nexus Desktop app",
+    "model": "Models",
     "venv": "Python environment",
     "extension": "VS Code extension",
 }
@@ -499,7 +500,7 @@ class ReviewPage(QWidget):
             if downloaded
             else f'<span style="color:{ACCENT};">{MARK_PENDING}</span>'
         )
-        label = QLabel(f"{mark} {html.escape(self.display_name_for(model_id))}")
+        label = QLabel(f"{mark}&nbsp;{html.escape(self.display_name_for(model_id))}")
         label.setObjectName("categoryModel")
         label.setProperty("modelId", model_id)
         label.setToolTip(model_id)

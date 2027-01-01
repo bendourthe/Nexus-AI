@@ -249,3 +249,46 @@ describe("muse-inference loopback adapter manifest (v2.21.7 T004)", () => {
     }
   });
 });
+
+describe("atomic-engine loopback adapter manifest (v2.21.8 T004)", () => {
+  const manifestPath = resolve(
+    process.cwd(),
+    "docs/reference/examples/atomic-engine-loopback-adapter.json",
+  );
+
+  it("validates the shipped atomic-engine-loopback-adapter.json example", () => {
+    const raw = JSON.parse(readFileSync(manifestPath, "utf8")) as Record<string, unknown>;
+    const result = validateLocalAdapterManifest(raw);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.manifest.name).toBe("atomic-engine");
+      expect(result.manifest.label).toBe("AtomicBot atomic-engine (loopback)");
+      expect(result.manifest.protocol).toBe("openai");
+      expect(result.manifest.endpoint).toBe("http://127.0.0.1:8080");
+      expect(result.manifest.capabilities?.chat).toBe(true);
+    }
+  });
+
+  it.each([
+    "http://0.0.0.0:8080",
+    "http://192.168.1.50:8080",
+    "https://api.example.com",
+    "file:///etc/passwd",
+  ])("rejects non-loopback or non-HTTP endpoint %s citing MCP Registry Policy", (badEndpoint) => {
+    const raw = JSON.parse(readFileSync(manifestPath, "utf8")) as Record<string, unknown>;
+    const result = validateLocalAdapterManifest({ ...raw, endpoint: badEndpoint });
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error).toMatch(/MCP Registry Policy|loopback|http/i);
+    }
+  });
+
+  it("fails closed without throwing in tryRegister for missing endpoint or extra keys", () => {
+    const raw = JSON.parse(readFileSync(manifestPath, "utf8")) as Record<string, unknown>;
+    const registry = new LocalAdapterRegistry();
+    const { endpoint: _omitted, ...withoutEndpoint } = raw;
+    expect(registry.tryRegister(withoutEndpoint).ok).toBe(false);
+    expect(registry.tryRegister({ ...raw, unknownField: true }).ok).toBe(false);
+    expect(registry.has("atomic-engine")).toBe(false);
+  });
+});

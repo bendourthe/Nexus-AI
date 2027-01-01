@@ -42,7 +42,7 @@ def test_failed_health_shows_the_reason_in_warning_color() -> None:
     )
     _page, labels, detail = _desktop_row_label(state)
     assert detail.text() == (
-        f"Installed (health check FAILED -- {FAILED_DETAIL}) -- the app backend cannot start"  # noqa: E501
+        f"Installed (health check FAILED: {FAILED_DETAIL}): the app backend cannot start"  # noqa: E501
     )
     assert WARNING in detail.styleSheet()
     assert SUCCESS not in detail.styleSheet()
@@ -56,7 +56,7 @@ def test_passed_health_shows_the_sidecar_verdict() -> None:
         desktop_health_detail="catalogRows=42",
     )
     _page, _labels, detail = _desktop_row_label(state)
-    assert detail.text() == "Installed (health check passed -- catalogRows=42)"
+    assert detail.text() == "Installed (health check passed: catalogRows=42)"
     assert SUCCESS in detail.styleSheet()
 
 
@@ -65,6 +65,6 @@ def test_failed_health_without_detail_still_says_failed() -> None:
     _page, labels, detail = _desktop_row_label(state)
     assert (
         detail.text()
-        == "Installed (health check FAILED) -- the app backend cannot start"
+        == "Installed (health check FAILED): the app backend cannot start"
     )
     assert not any("passed" in label.text().lower() for label in labels)
