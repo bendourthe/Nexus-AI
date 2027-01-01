@@ -99,7 +99,7 @@ class InstallingPage(QWidget):
         layout.addWidget(
             PageLede(
                 "Nexus is downloading and setting up everything you chose. You "
-                "can minimize this window -- the install keeps running."
+                "can minimize this window; the install keeps running."
             )
         )
 

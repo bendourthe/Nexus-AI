@@ -99,10 +99,10 @@ class WelcomePage(QWidget):
 
         layout.addWidget(
             PageNote(
-                "This wizard installs all of it for you -- the runtime, the models "
-                "you pick, the VS Code extension, and the Nexus desktop app -- with "
-                "no terminal required. How long it takes depends on your connection "
-                "and the models you select."
+                "This wizard installs the runtime, the models you pick, the "
+                "VS Code extension, and the Nexus desktop app with no terminal "
+                "required. How long it takes depends on your connection and "
+                "the models you select."
             )
         )
 

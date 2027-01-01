@@ -229,7 +229,14 @@ class OllamaInstaller:
                 return False
             log("Installing Ollama silently...", "info")
             code, _, stderr = run_command(
-                [tmp_path, "/SILENT", "/AUTOSTART=0"], timeout=600
+                [
+                    tmp_path,
+                    "/VERYSILENT",
+                    "/SUPPRESSMSGBOXES",
+                    "/NORESTART",
+                    "/AUTOSTART=0",
+                ],
+                timeout=600,
             )
             if code != 0:
                 state.record_step_failure(
