@@ -18,14 +18,13 @@ Every clip in this README is a screen recording of the real desktop app running 
 
 > Nexus AI was called **Gemma Code** from v0.1.0 to v0.22.x, when it was a single-purpose coding extension for VS Code. At v1.0.0 that engine became the Agentic AI Coding pillar of the desktop app. The extension is still available as an optional surface.
 
-## What's New in v2.21.8
+## What's New in v2.21.9
 
-- **VSIX runtime packaging fix:** bundled `node-html-parser` as a runtime dependency so the packaged VS Code extension loads cleanly on startup (`v2.21.8`).
-- **Local action safety:** fail-closed environment scrubbing, deep-frozen approval integrity across interactive and headless tool dispatch, an append-only operation journal, and structured completion evidence (`v2.21.6`).
-- **Loopback LLM & offline audio hardening:** shared OpenAI loopback wire hardening with a Muse Inference adapter guide, unconditional offline Hugging Face containment in the audio runtime, `--mode audio-direct` Kokoro profiling, and improved spoken lead-in clause splitting (`v2.21.7`).
-- **Windows launch hygiene, efficiency, & QA pipeline:** silent child-process launches on Windows (`v2.21.4`), startup/budget/vision/efficiency improvements (`v2.19.0`-`v2.21.5`), and an installed Studio acceptance QA harness (`scripts/studio_qa/`).
+- **Installer UX polish & release acceptance protocol:** silenced the child Ollama Inno Setup window (`/VERYSILENT`), fixed Review page `Models` label and arrow wrapping, polished installer copy, and added the readable [Release Acceptance Testing Protocol](docs/runbooks/release-acceptance-protocol.md) (`v2.21.9`).
+- **Declined-model governance & `atomic-engine` loopback recipe:** recorded dated decline/reopen rows for `NVIDIA/personaplex`, `tencent/Hy4.1-flash`, and `facebook/stem-fission`, and added a manifest-validated loopback-only adapter recipe for `AtomicBot-ai/atomic-engine` (`v2.21.8` plan).
+- **Local action safety & loopback/audio hardening:** fail-closed environment scrubbing, deep-frozen approval integrity, append-only operation journal, shared OpenAI loopback wire hardening, unconditional offline Hugging Face audio containment, and spoken lead-in clause splitting (`v2.21.6`-`v2.21.8`).
 
-[Release details](CHANGELOG.md#2218-2026-12-30) | [Earlier releases](docs/reference/release-history.md)
+[Release details](CHANGELOG.md#2219-2026-12-31) | [Earlier releases](docs/reference/release-history.md)
 
 ## Installation
 
