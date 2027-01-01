@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import QPushButton, QWidget
 
 
@@ -11,4 +12,4 @@ class PrimaryButton(QPushButton):
     def __init__(self, text: str = "", parent: QWidget | None = None) -> None:
         super().__init__(text, parent)
         self.setObjectName("primaryButton")
-        self.setCursor(self.cursor())
+        self.setCursor(Qt.CursorShape.PointingHandCursor)

@@ -191,7 +191,11 @@ class TestInstallDispatchWindows:
             )
         assert ok is True
         cmd = mock_run.call_args[0][0]
-        assert cmd == ["bundle.exe", "/S"]
+        assert cmd == [
+            "bundle.exe",
+            "/S",
+            r"/D=C:\Users\u\AppData\Local\Nexus AI Studio",
+        ]
         assert state.desktop_exe_path == os.path.join(
             r"C:\Users\u\AppData\Local", "Nexus AI Studio", "Nexus AI Studio.exe"
         )

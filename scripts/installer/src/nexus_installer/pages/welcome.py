@@ -24,33 +24,32 @@ from nexus_installer.constants import (
 from nexus_installer.pages.configuration import ConfigurationPage
 from nexus_installer.pages.prerequisites import PrerequisitesPage
 from nexus_installer.widgets.gradient_wordmark import GradientWordmark
-from nexus_installer.widgets.page_intro import CapabilityGrid, PageLede, PageNote
+from nexus_installer.widgets.page_intro import CapabilityGrid, PageLede
 
 if TYPE_CHECKING:
     from nexus_installer.installer_state import InstallerState
 
 # (name, one-line description, module accent) -- the desktop app's four
-# pillars. The former version was a bare chip row that named the pillars
-# without saying what any of them do.
+# pillars. Keep each card concise so Step 1 stays scannable.
 _PILLARS: tuple[tuple[str, str, str], ...] = (
     (
         "Chat",
-        "Talk to local language models, with your documents as context.",
+        "Chat with local models and your documents.",
         ACCENT_CHAT,
     ),
     (
         "Agentic Coding",
-        "An agent that reads, writes and runs your code, in the app or in VS Code.",
+        "Read, edit, and run code locally.",
         ACCENT_CODING,
     ),
     (
         "Image",
-        "Generate and edit images from a prompt on your own GPU.",
+        "Generate and edit images on your GPU.",
         ACCENT_IMAGE,
     ),
     (
         "Video",
-        "Turn prompts or stills into short video clips, then upscale them.",
+        "Create and upscale short video clips.",
         ACCENT_VIDEO,
     ),
 )
@@ -85,26 +84,15 @@ class WelcomePage(QWidget):
         )
         layout.addWidget(title)
 
-        # One claim, at a size someone actually reads.
+        # Concise claim, at a size someone actually reads.
         layout.addWidget(
             PageLede(
-                "Your fully local AI workstation. Every model runs on your own "
-                "hardware, and nothing you type or generate leaves this machine."
+                "Local-first AI workstation. Models and data stay on your machine."
             )
         )
 
-        # What the app does, as four accent-coded cards rather than a
-        # paragraph the reader has to unpack.
+        # What the app does, as four compact accent-coded cards.
         layout.addWidget(CapabilityGrid(_PILLARS))
-
-        layout.addWidget(
-            PageNote(
-                "This wizard installs the runtime, the models you pick, the "
-                "VS Code extension, and the Nexus desktop app with no terminal "
-                "required. How long it takes depends on your connection and "
-                "the models you select."
-            )
-        )
 
         # The machine checks, including GPU detection, directly under the hero.
         self._prereq = PrerequisitesPage(state)
