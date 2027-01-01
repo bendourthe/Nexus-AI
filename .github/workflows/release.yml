@@ -194,6 +194,9 @@ jobs:
   build-installer-windows:
     name: Build Windows installer
     runs-on: windows-latest
+    permissions:
+      contents: read
+      actions: read
     # The wizard embeds the Tauri NSIS bundle (v1.11.0 T401, fail-closed).
     # That file is produced by desktop-bundle, not by this job, so wait
     # for the Windows matrix leg's artifact rather than racing it.
@@ -247,6 +250,46 @@ jobs:
           path: dist/packaged-install-*.json
           if-no-files-found: warn
           retention-days: 30
+
+      - name: Upload unsigned Windows installer for SignPath
+        id: upload-unsigned-installer
+        if: env.SIGNPATH_API_TOKEN != ''
+        env:
+          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: installer-windows-unsigned
+          path: dist/NexusSetup.exe
+          retention-days: 1
+
+      - name: Sign Windows installer via SignPath Foundation
+        if: env.SIGNPATH_API_TOKEN != ''
+        env:
+          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ secrets.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'nexus-ai' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
+          github-artifact-id: ${{ steps.upload-unsigned-installer.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: dist/signed
+
+      - name: Verify and promote signed Windows installer
+        if: env.SIGNPATH_API_TOKEN != ''
+        env:
+          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+        shell: pwsh
+        run: |
+          $signed = 'dist/signed/NexusSetup.exe'
+          if (-not (Test-Path $signed)) { throw "Signed installer not found at $signed" }
+          $sig = Get-AuthenticodeSignature -FilePath $signed
+          if ($sig.Status -ne 'Valid') {
+            throw "Authenticode signature verification failed: $($sig.Status) ($($sig.StatusMessage))"
+          }
+          Move-Item -Force $signed 'dist/NexusSetup.exe'
+          Write-Host "Verified Authenticode signature: $($sig.SignerCertificate.Subject)"
 
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
