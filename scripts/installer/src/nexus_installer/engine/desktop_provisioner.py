@@ -283,10 +283,16 @@ class DesktopProvisioner:
             "Installing Nexus desktop silently (NSIS, overwrites a previous copy)...",
             "info",
         )
+        install_dir = state.desktop_install_dir or os.path.join(
+            os.environ.get("LOCALAPPDATA", ""), WINDOWS_DESKTOP_PRODUCT_DIR
+        )
         cmd = [bundle_path, "/S"]
-        if state.desktop_install_dir:
+        if install_dir:
             # NSIS: /D must be the last argument and must not be quoted.
-            cmd.append(f"/D={state.desktop_install_dir}")
+            # Always pass it so a previous install's InstallLocation registry
+            # key cannot redirect the silent install away from the directory
+            # expected by the first-run health check and hub-catalog CLI.
+            cmd.append(f"/D={install_dir}")
         code, _, stderr = run_command(cmd, timeout=600)
         if code != 0:
             state.record_step_failure(
@@ -297,9 +303,6 @@ class DesktopProvisioner:
             )
             log(f"Desktop installer exited with code {code}: {stderr}", "error")
             return False
-        install_dir = state.desktop_install_dir or os.path.join(
-            os.environ.get("LOCALAPPDATA", ""), WINDOWS_DESKTOP_PRODUCT_DIR
-        )
         state.desktop_exe_path = _locate_windows_exe(install_dir)
         log(f"Desktop binary: {state.desktop_exe_path}", "info")
         # v2.4.11: honor the two Features checkboxes. The desktop app's own

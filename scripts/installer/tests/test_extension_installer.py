@@ -16,17 +16,18 @@ from nexus_installer.installer_state import InstallerState
 
 
 def test_vscode_version_is_supported() -> None:
-    # 1.139.0 (Electron 43.6.0) through 1.148.0 (Electron 43.8.10) share the
-    # Electron 43 NODE_MODULE_VERSION (148) of the 43.8.10 rebuild pin.
+    # 1.139.0 (Electron 43.6.0) through 1.151.1 (Electron 43.8.13) share the
+    # Electron 43 NODE_MODULE_VERSION (148).
     assert vscode_version_is_supported("1.139.0")
     assert vscode_version_is_supported("1.141.2")
     assert vscode_version_is_supported("1.145.3")
     assert vscode_version_is_supported("1.148.0")
+    assert vscode_version_is_supported("1.151.1")
     # 1.134 through 1.138 run Electron 42 (ABI 146) and cannot load the build;
-    # 1.149 has no recorded Electron target yet.
+    # 1.152 has no recorded Electron target yet.
     assert not vscode_version_is_supported("1.134.0")
     assert not vscode_version_is_supported("1.138.0")
-    assert not vscode_version_is_supported("1.149.0")
+    assert not vscode_version_is_supported("1.152.0")
     assert not vscode_version_is_supported("not-a-version")
 
 
@@ -115,7 +116,7 @@ class TestExtensionInstaller:
             assert result is False
         assert state.step_failures and state.step_failures[0]["step"] == "extension"
 
-    @pytest.mark.parametrize("version", ["1.138.0", "1.149.0"])
+    @pytest.mark.parametrize("version", ["1.138.0", "1.152.0"])
     def test_recheck_skips_when_stable_version_changed(self, version: str) -> None:
         state = InstallerState(vscode_path="/usr/bin/code")
         log = MagicMock()

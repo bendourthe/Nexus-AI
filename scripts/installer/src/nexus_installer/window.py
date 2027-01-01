@@ -14,6 +14,7 @@ from collections.abc import Callable
 
 from PyQt5.QtCore import QEvent, Qt, QTimer, pyqtSignal
 from PyQt5.QtWidgets import (
+    QAbstractButton,
     QHBoxLayout,
     QLabel,
     QMainWindow,
@@ -21,6 +22,7 @@ from PyQt5.QtWidgets import (
     QScrollArea,
     QShortcut,
     QSizeGrip,
+    QTabBar,
     QVBoxLayout,
     QWidget,
 )
@@ -248,6 +250,7 @@ class InstallerWindow(QMainWindow):
         # and footer text can be copied. Pages get the same treatment on every
         # switch (see `switch_page`).
         make_labels_selectable(central)
+        self._apply_interactive_cursors(central)
 
     @property
     def header(self) -> Header:
@@ -343,6 +346,23 @@ class InstallerWindow(QMainWindow):
         # names and error text can be copied out of the wizard. Done after the
         # show so labels built in showEvent handlers are covered too.
         make_labels_selectable(page)
+        self._apply_interactive_cursors(page)
+        self._apply_interactive_cursors(self._footer)
+        self._reset_scroll_top()
+
+    def _reset_scroll_top(self) -> None:
+        """Scroll the main content viewport back to the top."""
+        bar = self._scroll.verticalScrollBar()
+        if bar is not None:
+            bar.setValue(0)
+
+    @staticmethod
+    def _apply_interactive_cursors(root: QWidget) -> None:
+        """Show a pointing-hand cursor on all buttons and tabs under `root`."""
+        for widget in root.findChildren(QAbstractButton):
+            widget.setCursor(Qt.CursorShape.PointingHandCursor)
+        for tab_bar in root.findChildren(QTabBar):
+            tab_bar.setCursor(Qt.CursorShape.PointingHandCursor)
 
     def show_first_page(self) -> None:
         """Display the first registered page."""
@@ -375,6 +395,7 @@ class InstallerWindow(QMainWindow):
             advance = getattr(page, "try_advance_tab", None)
             if callable(advance) and advance():
                 self._error_label.setVisible(False)
+                self._reset_scroll_top()
                 return
             # Run page validation if available
             if hasattr(page, "validate"):

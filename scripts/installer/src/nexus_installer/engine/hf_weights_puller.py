@@ -609,7 +609,33 @@ class HFWeightsPuller:
         state: InstallerState,
         log: LogFn,
     ) -> bool:
-        """Refuse to start a download that would breach the OS disk reserve."""
+        """Refuse to start a download that would breach the OS disk reserve.
+
+        Files already present on disk (verified or partial) are subtracted from
+        the required space so already-downloaded models can be verified in place
+        without failing the disk pre-check.
+        """
+        model_dir = model_weights_dir(models_root, manifest.model_id)
+        existing_bytes = 0
+        all_present = bool(manifest.files)
+        for wf in manifest.files:
+            dest = model_dir.joinpath(*PurePosixPath(wf.path).parts)
+            if dest.is_file():
+                with contextlib.suppress(OSError):
+                    existing_bytes += dest.stat().st_size
+            else:
+                all_present = False
+                partial = Path(str(dest) + ".partial")
+                if partial.is_file():
+                    with contextlib.suppress(OSError):
+                        existing_bytes += partial.stat().st_size
+        if all_present:
+            return True
+
+        remaining_gb = max(0.0, manifest.size_gb - (existing_bytes / 2**30))
+        if remaining_gb <= 0.0:
+            return True
+
         try:
             free_gb = shutil.disk_usage(models_root).free / 2**30
         except OSError:
@@ -618,11 +644,11 @@ class HFWeightsPuller:
                 "warn",
             )
             return True
-        needed_gb = manifest.size_gb + state.disk_reserve_gb
+        needed_gb = remaining_gb + state.disk_reserve_gb
         if free_gb < needed_gb:
             log(
                 f"Not enough disk space for {manifest.model_id}: "
-                f"{free_gb:.1f} GB free, need ~{manifest.size_gb:.1f} GB plus "
+                f"{free_gb:.1f} GB free, need ~{remaining_gb:.1f} GB plus "
                 f"the {state.disk_reserve_gb} GB OS reserve.",
                 "error",
             )
