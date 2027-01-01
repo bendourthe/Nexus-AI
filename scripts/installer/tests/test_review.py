@@ -135,8 +135,8 @@ class TestReviewDownloadedMarks:
         (cell,) = page._category_cells
         assert cell.heading == "Other"
         names = cell.names_text()
-        assert f"{MARK_DOWNLOADED}</span> already-here" in names
-        assert f"{MARK_PENDING}</span> needs-fetch" in names
+        assert f"{MARK_DOWNLOADED}</span>&nbsp;already-here" in names
+        assert f"{MARK_PENDING}</span>&nbsp;needs-fetch" in names
 
     def test_legend_shows_only_when_something_is_pending(self, qt_app) -> None:
         pending = _page(_state(downloaded=["x"], pending=["y"], pending_gb=2.0))

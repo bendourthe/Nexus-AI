@@ -333,7 +333,7 @@ class CompletePage(QWidget):
             # binary pass/fail -- "health check passed" used to mean only
             # "the window opened".
             detail_suffix = (
-                f" -- {state.desktop_health_detail}"
+                f": {state.desktop_health_detail}"
                 if getattr(state, "desktop_health_detail", "")
                 else ""
             )
@@ -342,7 +342,7 @@ class CompletePage(QWidget):
                 if state.desktop_health_ok
                 else (
                     "Installed (health check FAILED"
-                    f"{detail_suffix}) -- the app backend cannot start"
+                    f"{detail_suffix}): the app backend cannot start"
                 )
             )
         else:

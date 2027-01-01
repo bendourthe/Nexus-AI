@@ -1411,7 +1411,7 @@ class TypedCatalogPage(QWidget):
         shown_gb = display_vram_gb(self._state.vram_mb)
         self._subtitle.setText(
             f"Detected {self._state.gpu_name or 'no GPU'} ({shown_gb} GB VRAM). "
-            "We've pre-selected the best fit for your hardware -- tick more to "
+            "We've pre-selected the best fit for your hardware. Tick more to "
             "add them, or untick any you don't want. Each card is colored by its "
             "maker."
         )
