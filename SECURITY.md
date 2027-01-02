@@ -72,12 +72,14 @@ The cross-platform PyQt5 installer pulls third-party binaries (currently Ollama)
 - **No `curl | sh`**: the Linux path downloads the install script to a temp file, verifies its hash, runs it via `bash`, then cleans up. This replaces the classic pipe-to-shell pattern that is vulnerable to TCP-hijack supply-chain attacks.
 - **Dependency auditing in CI**: every push runs `npm audit --production --audit-level=high` (fails on high/critical CVEs in runtime deps) and `pip-audit --strict` against the installer venv.
 
-## Code Signing Policy
+## Release Provenance & Code Signing Policy
 
-Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+Official release binaries (`NexusSetup.exe` and platform `.vsix` packages) are built exclusively from tagged commits on `main` by GitHub Actions in `.github/workflows/release.yml`.
 
-- **Scope**: Official Windows release binaries (`NexusSetup.exe`) built exclusively from tagged commits on `main` by GitHub Actions in `.github/workflows/release.yml`.
-- **Committers and reviewers**: Ben Dourthe (`@bendourthe`) is the project maintainer and sole authorized approver for release signing requests.
+- **SHA-256 checksums**: Every GitHub Release includes `SHA256SUMS.txt` covering all attached binaries.
+- **GitHub Artifact Attestations (SLSA Build Provenance)**: Starting with releases published after this workflow update, every release binary carries a cryptographically signed GitHub build provenance attestation verifiable via `gh attestation verify NexusSetup.exe --repo bendourthe/Nexus-AI`.
+- **Windows Authenticode status**: `NexusSetup.exe` is currently unsigned while the project builds public community visibility to qualify for a free OSS signing certificate (such as SignPath Foundation). Direct browser downloads on Windows may therefore trigger a Defender SmartScreen "Unknown publisher" warning; verify the SHA-256 digest and build attestation before selecting "More info" and "Run anyway", or install via `winget` once published. Automated SignPath signing remains pre-wired in `.github/workflows/release.yml` and activates automatically once credentials are configured.
+- **Committers and reviewers**: Ben Dourthe (`@bendourthe`) is the project maintainer and sole authorized approver for releases.
 - **Privacy**: Nexus AI Studio is a local-first application and does not transmit user prompts, files, or telemetry to any external service.
 
 ## Past Security Findings
