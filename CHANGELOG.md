@@ -1,3 +1,23 @@
+## [2.21.11](https://github.com/bendourthe/Nexus-AI/compare/v2.21.10...v2.21.11) (2027-01-01)
+
+### Added
+
+- Recorded dated decline/watch governance for the Unsloth Creative Studio `v0.1.943-beta` model set (`FLUX 3`, `MiniMax-H3`, `Z-Image`, `LTX-2.5` distilled LoRA, `Qwen4-35B-A3B` UD3.5, `PocketTTS`) in `docs/reference/declined-models.md` (`v2.21.11` Phase 1).
+- Added a symlink-safe ancestor `AGENTS.md` walk (`MAX_AGENTS_FILE_BYTES = 4 MiB`, strict UTF-8, immutable snapshots) in `modules/coding/chat/PromptBuilder.ts` and the `/agents` token-cost inspector in `desktop/src/modules/coding/slashCommands.ts` (`v2.21.11` Phase 1).
+- Added routine passing-test folding, a bounded `## Recorded history` appendix, and read-only `history://` virtual URI recall (32 KiB cap, quoted-data fencing) in `modules/coding/chat/ContextCompactor.ts` (`v2.21.11` Phase 2).
+- Enforced default-off per-tool MCP allowlists and env-var-name-only auth references in `core/coding/McpBridge.ts`, plus an optional outbound domain allowlist (`core/storage/NetworkAllowlist.ts`) enforced on pre-fetch and redirects in `modules/coding/tools/handlers/webSearch.ts` (`v2.21.11` Phase 2).
+- Extended the opt-in loopback serving gateway (`desktop/sidecar/src/serving/gateway.ts`, `mediaRoutes.ts`) with OpenAI-compatible `POST /v1/images/generations`, `POST /v1/audio/speech`, and `POST /v1/audio/transcriptions` routes behind bearer auth and `GpuScheduler` coordination, plus opt-in rolling daily/weekly/monthly local token ceilings in `core/telemetry/TokenBudgetTracker.ts` (`v2.21.11` Phase 3).
+- Added mid-turn Steer vs. Follow-up message queues, `steerNow()` preserving completed tool results and deferring during active compaction, isolated `/rewind` branching, and permission-neutral `.` continuation in `modules/coding/runtime/HeadlessAgentSession.ts` and `desktop/src/modules/coding/CodingInput.tsx` (`v2.21.11` Phase 4).
+
+### Fixed
+
+- Passed a raw unquoted Windows command string (`"<bundle>" /S /D=<install_dir>`) to NSIS in `scripts/installer/src/nexus_installer/engine/desktop_provisioner.py` so Python's `subprocess.list2cmdline` does not wrap `/D=...` in quotes when the path contains spaces (`Nexus AI Studio`), fixing desktop binary detection and `Skills and tools catalog` (`hub-catalog.js`) sync on machines with a prior custom install location.
+- Differentiated sub-step progress bars from each phase block's bright-cyan main progress bar in `scripts/installer/src/nexus_installer/widgets/phase_group.py` with a softer translucent state palette (slate for pending/active, muted green for done, muted red for failed).
+
+### Availability
+
+- The desktop installer targets Windows x64. Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/) (enabled automatically once SignPath onboarding completes). Optional VS Code extension packages are provided for Windows x64, macOS Apple Silicon, and Linux x64.
+
 ## [2.21.10](https://github.com/bendourthe/Nexus-AI/compare/v2.21.9...v2.21.10) (2027-01-01)
 
 ### Added
