@@ -53,6 +53,7 @@ export const SLASH_COMMANDS: readonly SlashCommand[] = Object.freeze([
   { name: "memory-compress", description: "Compress a file into a semantic-tier observation via the local Ollama model (opt-in).", template: "/memory-compress " },
   { name: "verify", description: "Verify the most recent agent claim against the workspace.", template: "/verify" },
   { name: "research", description: "Run a research sub-agent on the current question.", template: "/research " },
+  { name: "agents", description: "Inspect loaded AGENTS.md files, byte sizes, and token counts (/agents reload).", template: "/agents" },
   { name: "help", description: "List available slash commands.", template: "/help" },
 ]);
 
@@ -220,4 +221,66 @@ export function filterSlashCommandsWithHub(
     for (const d of [...group].sort((a, b) => rank(a.source) - rank(b.source))) hubHits.push(toSlashCommandFromHub(d, collides));
   }
   return [...builtinHits, ...hubHits];
+}
+
+// ---------------------------------------------------------------------------
+// v2.21.11 Phase 1 (T003) -- `/agents` token-cost inspector formatter
+// ---------------------------------------------------------------------------
+
+export interface AgentsInspectorEntry {
+  readonly path: string;
+  readonly bytes: number;
+  readonly estimatedTokens: number;
+  readonly skippedReason?: string;
+}
+
+export interface AgentsInspectorSnapshot {
+  readonly loaded: readonly AgentsInspectorEntry[];
+  readonly skipped: readonly AgentsInspectorEntry[];
+  readonly totalBytes: number;
+  readonly totalEstimatedTokens: number;
+}
+
+function formatByteSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  return `${(bytes / 1024).toFixed(1)} KiB`;
+}
+
+/**
+ * Format the `/agents` (and `/agents reload`) slash command response.
+ * Unknown subcommands return a concise usage message without mutating state.
+ */
+export function formatAgentsCommandOutput(
+  subcommand: string,
+  snapshot: AgentsInspectorSnapshot | null,
+): string {
+  const arg = subcommand.trim().toLowerCase();
+  if (arg !== "" && arg !== "reload") {
+    return "Usage: /agents [reload]";
+  }
+  if (!snapshot || (snapshot.loaded.length === 0 && snapshot.skipped.length === 0)) {
+    return "No AGENTS.md files loaded.";
+  }
+
+  const lines: string[] = [];
+  if (arg === "reload") {
+    lines.push("Reloaded AGENTS.md instructions for subsequent turns.");
+  }
+  if (snapshot.loaded.length === 0) {
+    lines.push("Loaded AGENTS.md files: none");
+  } else {
+    lines.push(
+      `Loaded AGENTS.md files (${snapshot.loaded.length}, ${formatByteSize(snapshot.totalBytes)}, ~${snapshot.totalEstimatedTokens} tokens):`,
+    );
+    for (const entry of snapshot.loaded) {
+      lines.push(`- ${entry.path} (${formatByteSize(entry.bytes)}, ~${entry.estimatedTokens} tokens)`);
+    }
+  }
+  if (snapshot.skipped.length > 0) {
+    lines.push(`Skipped AGENTS.md files (${snapshot.skipped.length}):`);
+    for (const entry of snapshot.skipped) {
+      lines.push(`- ${entry.path} (${formatByteSize(entry.bytes)}, skipped: ${entry.skippedReason ?? "unknown"})`);
+    }
+  }
+  return lines.join("\n");
 }
