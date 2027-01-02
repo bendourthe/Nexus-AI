@@ -18,13 +18,13 @@ Every clip in this README is a screen recording of the real desktop app running 
 
 > Nexus AI was called **Gemma Code** from v0.1.0 to v0.22.x, when it was a single-purpose coding extension for VS Code. At v1.0.0 that engine became the Agentic AI Coding pillar of the desktop app. The extension is still available as an optional surface.
 
-## What's New in v2.21.10
+## What's New in v2.21.11
 
-- **Installer reliability & UX polish:** extended VS Code extension support to `1.139`-`1.151` (Electron `43.8.13` / ABI `148`), fixed NSIS `/D=` target routing for desktop health checks and Nexus-Hub skills sync, fixed false disk-space failures on already-downloaded models, simplified Step 1 copy, added `Next`-button scroll reset, styled the `Retry failed downloads` button, and added pointing-hand hover cursors in both the installer and desktop app (`v2.21.10`).
-- **SignPath Foundation code signing pipeline:** wired secret-gated Windows Authenticode signing into `.github/workflows/release.yml` and added the Code Signing Policy to `SECURITY.md` (`v2.21.10`).
-- **Release acceptance protocol & declined-model governance:** added the [Release Acceptance Testing Protocol](docs/runbooks/release-acceptance-protocol.md), recorded dated decline/reopen rows for `NVIDIA/personaplex`, `tencent/Hy4.1-flash`, and `facebook/stem-fission`, and added the `AtomicBot-ai/atomic-engine` loopback adapter recipe (`v2.21.8`-`v2.21.9`).
+- **Unsloth Creative Studio & Ferrite local adoption (`v2.21.11`):** added symlink-safe ancestor `AGENTS.md` loading and `/agents` token inspector, lossless `history://` compaction recall and passing-test folding, default-off per-tool MCP allowlists and env-var-only auth, optional outbound domain allowlist for web tools, loopback OpenAI-compatible image/TTS/STT gateway routes, opt-in rolling local token ceilings, and mid-turn Steer vs. Follow-up queuing, `/rewind` branching, and `.` continuation.
+- **Installer reliability & visual polish:** fixed NSIS unquoted `/D=<install_dir>` routing on Windows (resolving desktop binary detection and Nexus-Hub `Skills and tools catalog` sync across prior install paths) and differentiated sub-step progress bars from each block's main cyan bar with softer translucent state colors (`v2.21.11`).
+- **SignPath Foundation code signing & VS Code 1.151 support:** wired secret-gated Windows Authenticode signing into `.github/workflows/release.yml` and `SECURITY.md`, extended VS Code support to `1.139`-`1.151`, fixed disk precheck for already-downloaded models, simplified Step 1 copy, added `Next`-button scroll reset, and added pointing-hand hover cursors (`v2.21.10`).
 
-[Release details](CHANGELOG.md#22110-2027-01-01) | [Earlier releases](docs/reference/release-history.md)
+[Release details](CHANGELOG.md#22111-2027-01-01) | [Earlier releases](docs/reference/release-history.md)
 
 ## Installation
 
