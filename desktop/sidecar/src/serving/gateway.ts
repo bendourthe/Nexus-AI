@@ -4,12 +4,15 @@
  * instead of owning a second `node:http` listener.
  *
  * A `node:http` server (zero new dependencies -- the sidecar bundle is
- * esbuild/CJS on `platform: node`) exposing FOUR routes and nothing else:
+ * esbuild/CJS on `platform: node`) exposing local inference routes only:
  *
- *   GET  /v1/models             OpenAI models list
- *   POST /v1/chat/completions   OpenAI completion (buffered | SSE)
- *   POST /v1/messages           Anthropic completion (buffered | SSE)
- *   GET  /health                unauthenticated liveness probe
+ *   GET  /v1/models                 OpenAI models list
+ *   POST /v1/chat/completions       OpenAI completion (buffered | SSE)
+ *   POST /v1/messages               Anthropic completion (buffered | SSE)
+ *   POST /v1/images/generations     OpenAI image generation (local diffusion)
+ *   POST /v1/audio/speech           OpenAI text-to-speech (local audio runtime)
+ *   POST /v1/audio/transcriptions   OpenAI speech-to-text (local audio runtime)
+ *   GET  /health                    unauthenticated liveness probe
  *
  * There is deliberately NO route that reads the filesystem, spawns a process, or
  * reaches a Nexus tool: the gateway serves model inference only. ACP lives on
@@ -39,6 +42,12 @@ import {
   DEFAULT_MAX_CONCURRENT_REQUESTS,
 } from "./guard.js";
 import { ModelRouter } from "./modelRouter.js";
+import {
+  handleOpenAiAudioSpeech,
+  handleOpenAiAudioTranscription,
+  handleOpenAiImageGeneration,
+  type ServingMediaPorts,
+} from "./mediaRoutes.js";
 import { handleOpenAiChatCompletion, handleOpenAiListModels } from "./openaiRoutes.js";
 import {
   LoopbackHttpServer,
@@ -63,6 +72,8 @@ export interface ServingGatewayOptions {
   readonly maxConcurrentRequests?: number;
   /** Structured log sink. Defaults to stderr (stdout is the JSON-RPC channel). */
   readonly log?: (message: string) => void;
+  /** v2.21.11 Phase 3 (T011): injectable local diffusion/audio runtime ports. */
+  readonly mediaPorts?: ServingMediaPorts;
 }
 
 /** Live gateway state, surfaced to the desktop Settings section over IPC. */
@@ -82,6 +93,7 @@ function listenRequested(config: ServingConfig): boolean {
 export class ServingGateway {
   private readonly _router: ModelRouter;
   private readonly _log: (message: string) => void;
+  private readonly _mediaPorts?: ServingMediaPorts;
   /** Shared loopback listener. ACP mounts additional routes on this instance. */
   readonly surface: LoopbackHttpServer;
   private _config: ServingConfig | null = null;
@@ -93,6 +105,7 @@ export class ServingGateway {
       adapters: opts.adapters ?? (() => builtinServingAdapters()),
     });
     this._log = opts.log ?? ((m) => process.stderr.write(`${m}\n`));
+    this._mediaPorts = opts.mediaPorts;
     this.surface = new LoopbackHttpServer({
       maxBodyBytes: opts.maxBodyBytes,
       maxConcurrentRequests: opts.maxConcurrentRequests ?? DEFAULT_MAX_CONCURRENT_REQUESTS,
@@ -192,6 +205,25 @@ export class ServingGateway {
           await handleAnthropicMessages(body, { router: this._router }, writer, signal);
         } else {
           await handleOpenAiChatCompletion(body, { router: this._router }, writer, signal);
+        }
+        return true;
+      }
+
+      if (
+        method === "POST" &&
+        (path === "/v1/images/generations" ||
+          path === "/v1/audio/speech" ||
+          path === "/v1/audio/transcriptions")
+      ) {
+        release = ctx.limiter.acquire();
+        const raw = await readLimitedBody(req, ctx.maxBodyBytes ?? DEFAULT_MAX_BODY_BYTES);
+        const body = parseJsonBody(raw);
+        if (path === "/v1/images/generations") {
+          await handleOpenAiImageGeneration(body, this._mediaPorts, writer, ctx.signal);
+        } else if (path === "/v1/audio/speech") {
+          await handleOpenAiAudioSpeech(body, this._mediaPorts, res, ctx.signal);
+        } else {
+          await handleOpenAiAudioTranscription(body, this._mediaPorts, writer, ctx.signal);
         }
         return true;
       }

@@ -35,6 +35,12 @@ import {
 } from "./slashCommands";
 import { useHubCommands } from "./useHubCommands";
 
+export interface QueuedComposerItem {
+  readonly id: string;
+  readonly kind: "steer" | "followup";
+  readonly text: string;
+}
+
 export interface CodingInputProps {
   disabled?: boolean;
   onSubmit: (text: string, attachments?: readonly string[]) => void;
@@ -47,6 +53,14 @@ export interface CodingInputProps {
    * omits this and the composer loads them from the sidecar.
    */
   hubCommands?: readonly HubCommandDescriptor[];
+  /** v2.21.11 Phase 4 (T016): pending Steer and Follow-up queue chips. */
+  queuedMessages?: readonly QueuedComposerItem[];
+  onQueueSteer?: (text: string, attachments?: readonly string[]) => void;
+  onQueueFollowUp?: (text: string, attachments?: readonly string[]) => void;
+  onSteerNow?: () => void;
+  onRemoveQueued?: (id: string) => void;
+  onRewind?: (targetIndex?: number) => void;
+  onContinueTurn?: () => void;
 }
 
 function readFilesAsDataUrls(files: readonly File[]): Promise<string[]> {
@@ -71,6 +85,13 @@ export function CodingInput({
   streaming = false,
   onStop,
   hubCommands,
+  queuedMessages = [],
+  onQueueSteer,
+  onQueueFollowUp,
+  onSteerNow,
+  onRemoveQueued,
+  onRewind,
+  onContinueTurn,
 }: CodingInputProps): JSX.Element {
   const [value, setValue] = useState("");
   const [attachments, setAttachments] = useState<string[]>([]);
@@ -106,14 +127,58 @@ export function CodingInput({
   };
 
   const submit = (): void => {
-    if (canStop) return;
+    const trimmed = value.trim();
+    if (canStop) {
+      if (trimmed.length > 0 && onQueueSteer) {
+        onQueueSteer(trimmed, attachments);
+        setValue("");
+        setAttachments([]);
+      } else if (
+        trimmed.length === 0 &&
+        queuedMessages.some((m) => m.kind === "steer") &&
+        onSteerNow
+      ) {
+        onSteerNow();
+      }
+      return;
+    }
     if (!canSubmit) return;
-    onSubmit(value.trim(), attachments);
+    if (trimmed === "." && attachments.length === 0 && onContinueTurn) {
+      onContinueTurn();
+      setValue("");
+      return;
+    }
+    if (/^\/rewind(?:\s+\d+)?$/i.test(trimmed) && onRewind) {
+      const arg = trimmed.slice("/rewind".length).trim();
+      onRewind(arg ? Number.parseInt(arg, 10) : undefined);
+      setValue("");
+      return;
+    }
+    onSubmit(trimmed, attachments);
     setValue("");
     setAttachments([]);
   };
 
   const handleKey = (e: KeyboardEvent<HTMLTextAreaElement>): void => {
+    if (e.key === "Escape" && canStop) {
+      e.preventDefault();
+      onStop?.();
+      if (queuedMessages.length > 0) {
+        const restored = queuedMessages.map((m) => m.text).join("\n");
+        setValue((prev) => (prev.trim() ? `${prev}\n${restored}` : restored));
+      }
+      return;
+    }
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && canStop && onQueueFollowUp) {
+      e.preventDefault();
+      const trimmed = value.trim();
+      if (trimmed.length > 0) {
+        onQueueFollowUp(trimmed, attachments);
+        setValue("");
+        setAttachments([]);
+      }
+      return;
+    }
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       submit();
@@ -252,6 +317,69 @@ export function CodingInput({
               </li>
             )}
           </ul>
+        )}
+        {queuedMessages.length > 0 && (
+          <div
+            data-testid="coding-input-queue"
+            aria-label="Queued messages"
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              gap: "var(--space-2)",
+            }}
+          >
+            {queuedMessages.map((item) => (
+              <div
+                key={item.id}
+                data-testid={`coding-queue-chip-${item.kind}`}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "var(--space-2)",
+                  padding: "2px 8px",
+                  borderRadius: "var(--radius-md)",
+                  border: "1px solid var(--border-1)",
+                  backgroundColor: "var(--bg-1)",
+                  fontSize: "var(--text-xs)",
+                  color: "var(--fg-0)",
+                }}
+              >
+                <strong>{item.kind === "steer" ? "Steer" : "Follow-up"}</strong>
+                <span>{item.text}</span>
+                <button
+                  type="button"
+                  aria-label={`Edit queued ${item.kind}`}
+                  onClick={() => {
+                    setValue(item.text);
+                    onRemoveQueued?.(item.id);
+                  }}
+                  style={{
+                    background: "transparent",
+                    border: "none",
+                    color: "var(--fg-muted)",
+                    cursor: "pointer",
+                    padding: 0,
+                  }}
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  aria-label={`Remove queued ${item.kind}`}
+                  onClick={() => onRemoveQueued?.(item.id)}
+                  style={{
+                    background: "transparent",
+                    border: "none",
+                    color: "var(--fg-muted)",
+                    cursor: "pointer",
+                    padding: 0,
+                  }}
+                >
+                  x
+                </button>
+              </div>
+            ))}
+          </div>
         )}
         {attachments.length > 0 && (
           <div
