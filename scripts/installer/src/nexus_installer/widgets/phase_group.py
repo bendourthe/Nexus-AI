@@ -98,14 +98,27 @@ LOG_MIN_HEIGHT = 80
 LOG_MAX_HEIGHT = 480
 LOG_DEFAULT_HEIGHT = 150
 
-# Sub-bars are deliberately distinct from the phase's main accent bar:
-# thinner (4px vs 8px) with a translucent accent chunk (#AARRGGBB alpha).
-_SUB_BAR_STYLE = (
-    "QProgressBar { background-color: rgba(255, 255, 255, 18); border: none; "
-    "border-radius: 2px; min-height: 4px; max-height: 4px; }"
-    f"QProgressBar::chunk {{ background-color: #7f{ACCENT.lstrip('#')}; "
-    "border-radius: 2px; }"
-)
+# Sub-bars use a softer, distinct translucent palette per state so each block's
+# bright-cyan main progress bar stands out clearly above its sub-steps.
+_SUB_BAR_CHUNK_BY_STATE: dict[str, str] = {
+    STATE_PENDING: "rgba(148, 163, 184, 90)",
+    STATE_ACTIVE: "rgba(148, 163, 184, 145)",
+    STATE_DONE: f"#66{SUCCESS.lstrip('#')}",
+    STATE_FAILED: f"#88{ERROR.lstrip('#')}",
+}
+
+
+def _sub_bar_style(state: str = STATE_PENDING) -> str:
+    chunk = _SUB_BAR_CHUNK_BY_STATE.get(state, _SUB_BAR_CHUNK_BY_STATE[STATE_PENDING])
+    return (
+        "QProgressBar { background-color: rgba(255, 255, 255, 12); border: none; "
+        "border-radius: 2px; min-height: 4px; max-height: 4px; }"
+        f"QProgressBar::chunk {{ background-color: {chunk}; "
+        "border-radius: 2px; }"
+    )
+
+
+_SUB_BAR_STYLE = _sub_bar_style(STATE_ACTIVE)
 
 
 def format_size_progress(bytes_done: int, bytes_total: int, fraction: float) -> str:
@@ -216,6 +229,7 @@ class _ProgressRow:
         self.status.setStyleSheet(
             f"color: {color}; font-size: {FS_CAPTION}px; background: transparent;"
         )
+        self.bar.setStyleSheet(_sub_bar_style(state))
 
     def set_fraction(self, fraction: float) -> None:
         self.bar.setValue(int(min(max(fraction, 0.0), 1.0) * 1000))

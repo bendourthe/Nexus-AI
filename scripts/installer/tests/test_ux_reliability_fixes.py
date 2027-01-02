@@ -141,3 +141,28 @@ def test_next_advancing_category_resets_vertical_scroll(qt_app) -> None:
     assert page.advanced is True
     assert bar.value() == 0
     win.close()
+
+
+def test_sub_progress_bars_use_distinct_translucent_state_colors(qt_app) -> None:
+    from nexus_installer.constants import ACCENT
+    from nexus_installer.widgets.phase_group import (
+        STATE_ACTIVE,
+        STATE_DONE,
+        STATE_FAILED,
+        _ProgressRow,
+    )
+
+    row = _ProgressRow("Ollama runtime")
+    row.set_state(STATE_ACTIVE)
+    active_css = row.bar.styleSheet()
+    assert ACCENT.lstrip("#") not in active_css
+
+    row.set_state(STATE_DONE)
+    done_css = row.bar.styleSheet()
+    assert done_css != active_css
+    assert "#66" in done_css
+
+    row.set_state(STATE_FAILED)
+    failed_css = row.bar.styleSheet()
+    assert failed_css != done_css
+    assert "#88" in failed_css
