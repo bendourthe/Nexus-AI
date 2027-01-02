@@ -192,7 +192,7 @@ class TestInstallDispatchWindows:
         assert ok is True
         cmd = mock_run.call_args[0][0]
         expected_dir = os.path.join(r"C:\Users\u\AppData\Local", "Nexus AI Studio")
-        assert cmd == ["bundle.exe", "/S", f"/D={expected_dir}"]
+        assert cmd == f'"bundle.exe" /S /D={expected_dir}'
         assert state.desktop_exe_path == os.path.join(
             expected_dir, "Nexus AI Studio.exe"
         )
@@ -210,7 +210,7 @@ class TestInstallDispatchWindows:
             )
         assert ok is True
         cmd = mock_run.call_args[0][0]
-        assert cmd[-1] == r"/D=D:\Apps\Nexus Desktop"  # NSIS: last arg, no quotes
+        assert cmd == r'"bundle.exe" /S /D=D:\Apps\Nexus Desktop'  # unquoted /D= last
         assert state.desktop_exe_path == os.path.join(
             r"D:\Apps\Nexus Desktop", "Nexus AI Studio.exe"
         )

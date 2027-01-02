@@ -45,11 +45,13 @@ def no_window_kwargs() -> dict[str, Any]:
 
 
 def run_command(
-    cmd: list[str],
+    cmd: list[str] | str,
     cwd: str | None = None,
     timeout: int = 300,
 ) -> tuple[int, str, str]:
     """Run a command and return (exit_code, stdout, stderr)."""
+    display = cmd if isinstance(cmd, str) else " ".join(cmd)
+    first = cmd if isinstance(cmd, str) else cmd[0]
     try:
         result = subprocess.run(  # nexus: console-window-ok no_window_kwargs
             cmd,
@@ -61,9 +63,9 @@ def run_command(
         )
         return result.returncode, result.stdout, result.stderr
     except subprocess.TimeoutExpired:
-        return -1, "", f"Command timed out after {timeout}s: {' '.join(cmd)}"
+        return -1, "", f"Command timed out after {timeout}s: {display}"
     except FileNotFoundError:
-        return -1, "", f"Command not found: {cmd[0]}"
+        return -1, "", f"Command not found: {first}"
     except OSError as e:
         return -1, "", str(e)
 

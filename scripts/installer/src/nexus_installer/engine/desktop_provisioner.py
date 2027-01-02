@@ -286,13 +286,16 @@ class DesktopProvisioner:
         install_dir = state.desktop_install_dir or os.path.join(
             os.environ.get("LOCALAPPDATA", ""), WINDOWS_DESKTOP_PRODUCT_DIR
         )
-        cmd = [bundle_path, "/S"]
+        # NSIS requires `/D=<path>` to be the LAST argument and UNQUOTED even
+        # when `<path>` contains spaces (e.g. `Nexus AI Studio`). Passing a
+        # Python list causes `subprocess.list2cmdline` to wrap `/D=...` in
+        # quotes, making NSIS silently ignore `/D=` and reuse a stale
+        # `InstallLocation` registry entry. Pass a raw Windows command string.
+        cmd: str | list[str]
         if install_dir:
-            # NSIS: /D must be the last argument and must not be quoted.
-            # Always pass it so a previous install's InstallLocation registry
-            # key cannot redirect the silent install away from the directory
-            # expected by the first-run health check and hub-catalog CLI.
-            cmd.append(f"/D={install_dir}")
+            cmd = f'"{bundle_path}" /S /D={install_dir}'
+        else:
+            cmd = [bundle_path, "/S"]
         code, _, stderr = run_command(cmd, timeout=600)
         if code != 0:
             state.record_step_failure(

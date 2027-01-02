@@ -1,3 +1,5 @@
+import * as fs from "node:fs";
+import * as path from "node:path";
 import type { PromptContext, PromptSection } from "./PromptBuilder.types.js";
 import type { SubAgentConfig } from "../agents/types.js";
 import type { DynamicToolMetadata, ToolMetadata } from "../tools/ToolCatalog.js";
@@ -67,6 +69,152 @@ const SHARED_TOOL_USE_BLOCK =
 /** Path semantics rule. Identical across styles. */
 const SHARED_PATH_RULE = "All file paths are relative to the workspace root.";
 
+export const MAX_AGENTS_FILE_BYTES = 4 * 1024 * 1024; // 4 MiB
+
+export type AgentsSkipReason =
+  | "symlink"
+  | "not-regular-file"
+  | "exceeds-size-cap"
+  | "invalid-utf8"
+  | "permission-denied"
+  | "read-error";
+
+export interface AgentsFileMetadata {
+  readonly path: string;
+  readonly bytes: number;
+  readonly estimatedTokens: number;
+  readonly skippedReason?: AgentsSkipReason;
+}
+
+export interface AgentsWalkResult {
+  readonly loaded: readonly AgentsFileMetadata[];
+  readonly skipped: readonly AgentsFileMetadata[];
+  readonly mergedContent: string;
+  readonly totalBytes: number;
+  readonly totalEstimatedTokens: number;
+}
+
+export interface AgentsWalkFs {
+  lstatSync(filePath: string): { isSymbolicLink(): boolean; isFile(): boolean; size: number };
+  readFileSync(filePath: string): Buffer;
+}
+
+export interface AgentsWalkOptions {
+  readonly maxFileBytes?: number;
+  readonly fileName?: string;
+  readonly stopAtDir?: string;
+  readonly maxDepth?: number;
+  readonly fsAdapter?: AgentsWalkFs;
+}
+
+/**
+ * v2.21.11 Phase 1 (T002): Symlink-safe ancestor AGENTS.md loader.
+ * Walks from the outermost ancestor down to `workspacePath` (root-to-leaf
+ * precedence, so more specific files appear last). Uses `lstatSync` to reject
+ * symlinks and non-regular files, skips files above `maxFileBytes` (4 MiB)
+ * rather than truncating, and decodes UTF-8 strictly.
+ */
+export function loadAncestorAgentsFiles(
+  workspacePath: string,
+  options: AgentsWalkOptions = {},
+): AgentsWalkResult {
+  const maxFileBytes = options.maxFileBytes ?? MAX_AGENTS_FILE_BYTES;
+  const fileName = options.fileName ?? "AGENTS.md";
+  const maxDepth = options.maxDepth ?? 64;
+  const fsAdapter: AgentsWalkFs = options.fsAdapter ?? {
+    lstatSync: (p) => fs.lstatSync(p),
+    readFileSync: (p) => fs.readFileSync(p),
+  };
+
+  const resolvedStart = path.resolve(workspacePath);
+  const stopAt = options.stopAtDir ? path.resolve(options.stopAtDir) : null;
+  const dirsBottomUp: string[] = [];
+  let cursor = resolvedStart;
+  for (let depth = 0; depth < maxDepth; depth++) {
+    dirsBottomUp.push(cursor);
+    if (stopAt && cursor === stopAt) break;
+    const parent = path.dirname(cursor);
+    if (parent === cursor) break;
+    cursor = parent;
+  }
+
+  const dirsTopDown = dirsBottomUp.reverse();
+  const loaded: AgentsFileMetadata[] = [];
+  const skipped: AgentsFileMetadata[] = [];
+  const parts: string[] = [];
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+
+  for (const dir of dirsTopDown) {
+    const candidate = path.join(dir, fileName);
+    let stat: { isSymbolicLink(): boolean; isFile(): boolean; size: number };
+    try {
+      stat = fsAdapter.lstatSync(candidate);
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException | null)?.code;
+      if (code === "ENOENT" || code === "ENOTDIR") continue;
+      if (code === "EACCES" || code === "EPERM") {
+        skipped.push(Object.freeze({ path: candidate, bytes: 0, estimatedTokens: 0, skippedReason: "permission-denied" }));
+        continue;
+      }
+      skipped.push(Object.freeze({ path: candidate, bytes: 0, estimatedTokens: 0, skippedReason: "read-error" }));
+      continue;
+    }
+
+    if (stat.isSymbolicLink()) {
+      skipped.push(Object.freeze({ path: candidate, bytes: stat.size, estimatedTokens: 0, skippedReason: "symlink" }));
+      continue;
+    }
+    if (!stat.isFile()) {
+      skipped.push(Object.freeze({ path: candidate, bytes: stat.size, estimatedTokens: 0, skippedReason: "not-regular-file" }));
+      continue;
+    }
+    if (stat.size > maxFileBytes) {
+      skipped.push(Object.freeze({ path: candidate, bytes: stat.size, estimatedTokens: 0, skippedReason: "exceeds-size-cap" }));
+      continue;
+    }
+
+    let raw: Buffer;
+    try {
+      raw = fsAdapter.readFileSync(candidate);
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException | null)?.code;
+      const reason: AgentsSkipReason = code === "EACCES" || code === "EPERM" ? "permission-denied" : "read-error";
+      skipped.push(Object.freeze({ path: candidate, bytes: stat.size, estimatedTokens: 0, skippedReason: reason }));
+      continue;
+    }
+
+    if (raw.byteLength > maxFileBytes) {
+      skipped.push(Object.freeze({ path: candidate, bytes: raw.byteLength, estimatedTokens: 0, skippedReason: "exceeds-size-cap" }));
+      continue;
+    }
+
+    let decoded: string;
+    try {
+      decoded = decoder.decode(raw);
+    } catch {
+      skipped.push(Object.freeze({ path: candidate, bytes: raw.byteLength, estimatedTokens: 0, skippedReason: "invalid-utf8" }));
+      continue;
+    }
+
+    const trimmed = decoded.trim();
+    const tokens = estimateTokens(trimmed);
+    loaded.push(Object.freeze({ path: candidate, bytes: raw.byteLength, estimatedTokens: tokens }));
+    if (trimmed.length > 0) {
+      parts.push(`<!-- source: ${candidate} -->\n${trimmed}`);
+    }
+  }
+
+  const totalBytes = loaded.reduce((sum, entry) => sum + entry.bytes, 0);
+  const totalEstimatedTokens = loaded.reduce((sum, entry) => sum + entry.estimatedTokens, 0);
+  return Object.freeze({
+    loaded: Object.freeze(loaded),
+    skipped: Object.freeze(skipped),
+    mergedContent: parts.join("\n\n"),
+    totalBytes,
+    totalEstimatedTokens,
+  });
+}
+
 /**
  * Dynamic system prompt builder that assembles sections conditionally
  * within a token budget. Sections are packed greedily by priority
@@ -107,6 +255,7 @@ export class PromptBuilder {
    * reuses the result until the set changes.
    */
   private readonly _toolSectionCache = new Map<string, PromptSection | null>();
+  private _agentsSnapshot: AgentsWalkResult | null = null;
 
   /**
    * v0.7.0 Phase 2: optional file-backed memory architecture. When provided,
@@ -131,6 +280,21 @@ export class PromptBuilder {
    */
   setMemorySnapshot(snapshot: MemorySnapshot | null): void {
     this._memorySnapshot = snapshot;
+  }
+
+  /** Return the cached immutable ancestor AGENTS.md snapshot (loading once if absent). */
+  getAgentsSnapshot(workspacePath: string, options?: AgentsWalkOptions): AgentsWalkResult {
+    if (!this._agentsSnapshot) {
+      this._agentsSnapshot = loadAncestorAgentsFiles(workspacePath, options);
+    }
+    return this._agentsSnapshot;
+  }
+
+  /** Atomically replace the cached AGENTS.md snapshot for subsequent turns. */
+  reloadAgentsSnapshot(workspacePath: string, options?: AgentsWalkOptions): AgentsWalkResult {
+    const next = loadAncestorAgentsFiles(workspacePath, options);
+    this._agentsSnapshot = next;
+    return next;
   }
 
   /**

@@ -199,6 +199,69 @@ export interface HeadlessRunResult {
   readonly instructionSource?: string;
 }
 
+// ---------------------------------------------------------------------------
+// v2.21.11 Phase 4 (T015) -- Steer vs. Follow-up queue, /rewind, `.` continue
+// ---------------------------------------------------------------------------
+
+export type QueuedMessageKind = "steer" | "followup";
+
+export interface QueuedTurnMessage {
+  readonly id: string;
+  readonly kind: QueuedMessageKind;
+  readonly text: string;
+  readonly attachments: readonly string[];
+  readonly queuedAt: number;
+}
+
+export interface SteerNowResult {
+  readonly interrupted: boolean;
+  readonly deferred: boolean;
+  readonly preservedToolResults: readonly LLMMessage[];
+}
+
+export type RewindResult =
+  | {
+      readonly ok: true;
+      readonly branchSessionId: string;
+      readonly branchMessages: readonly LLMMessage[];
+      readonly restoredText: string;
+      readonly restoredAttachments: readonly string[];
+    }
+  | {
+      readonly ok: false;
+      readonly error: string;
+    };
+
+export interface ContinueTurnResult {
+  readonly isContinuation: boolean;
+  readonly prompt: string;
+  readonly grantsNewPermissions: false;
+}
+
+/**
+ * Evaluate whether user input is a bare `.` continuation shortcut.
+ * Bare `.` with NO attachments resumes an interrupted turn without granting
+ * any new ConfirmationGate permissions; `.` with attachments is ordinary text.
+ */
+export function evaluateContinuationInput(
+  text: string,
+  attachments: readonly string[] = [],
+): ContinueTurnResult {
+  if (text.trim() === "." && attachments.length === 0) {
+    return Object.freeze({
+      isContinuation: true,
+      prompt:
+        "Continue from the existing conversation and completed tool results without assuming any new tool permissions.",
+      grantsNewPermissions: false,
+    });
+  }
+  return Object.freeze({
+    isContinuation: false,
+    prompt: text,
+    grantsNewPermissions: false,
+  });
+}
+
 /**
  * The call syntax comes from the model's tool format (v2.11.0): one fixed
  * Gemma sentence with JSON arguments matched no parser, so runs ended at the
@@ -994,6 +1057,12 @@ export class HeadlessAgentSession {
         const outcome = await runCall(result.call, recordedCalls !== undefined);
         if (outcome.stop) return outcome.stop;
       }
+      // v2.21.11 Phase 4 (T015): deliver queued steers at the loop boundary
+      // before follow-ups while keeping completed tool results intact.
+      const pendingSteer = this.dequeueNextTurnMessage("loop");
+      if (pendingSteer) {
+        messages.push({ role: "user", content: pendingSteer.text });
+      }
       publishHistory();
     }
 
@@ -1002,5 +1071,153 @@ export class HeadlessAgentSession {
       await closeBrowserSessions({ runId });
       if (halted) opts.hookBus?.emit(halted);
     }
+  }
+
+  // -------------------------------------------------------------------------
+  // v2.21.11 Phase 4 (T015): Steer vs. Follow-up queues, /rewind, `.` continue
+  // -------------------------------------------------------------------------
+
+  private readonly _steerQueue: QueuedTurnMessage[] = [];
+  private readonly _followUpQueue: QueuedTurnMessage[] = [];
+  private _compacting = false;
+  private _activeTurnAbort: AbortController | null = null;
+  private _completedToolResults: LLMMessage[] = [];
+
+  /** Test/runtime hook to track active compaction and active stream abort controller. */
+  setTurnLifecycleState(state: {
+    readonly compacting?: boolean;
+    readonly activeAbort?: AbortController | null;
+    readonly completedToolResults?: readonly LLMMessage[];
+  }): void {
+    if (state.compacting !== undefined) this._compacting = state.compacting;
+    if (state.activeAbort !== undefined) this._activeTurnAbort = state.activeAbort;
+    if (state.completedToolResults !== undefined) {
+      this._completedToolResults = [...state.completedToolResults];
+    }
+  }
+
+  enqueueSteer(text: string, attachments: readonly string[] = []): QueuedTurnMessage {
+    const item: QueuedTurnMessage = Object.freeze({
+      id: `steer-${randomUUID().slice(0, 8)}`,
+      kind: "steer",
+      text: text.trim(),
+      attachments: Object.freeze([...attachments]),
+      queuedAt: Date.now(),
+    });
+    this._steerQueue.push(item);
+    return item;
+  }
+
+  enqueueFollowUp(text: string, attachments: readonly string[] = []): QueuedTurnMessage {
+    const item: QueuedTurnMessage = Object.freeze({
+      id: `followup-${randomUUID().slice(0, 8)}`,
+      kind: "followup",
+      text: text.trim(),
+      attachments: Object.freeze([...attachments]),
+      queuedAt: Date.now(),
+    });
+    this._followUpQueue.push(item);
+    return item;
+  }
+
+  getPendingQueues(): {
+    readonly steers: readonly QueuedTurnMessage[];
+    readonly followUps: readonly QueuedTurnMessage[];
+  } {
+    return Object.freeze({
+      steers: Object.freeze([...this._steerQueue]),
+      followUps: Object.freeze([...this._followUpQueue]),
+    });
+  }
+
+  removeQueuedMessage(id: string): boolean {
+    const sIdx = this._steerQueue.findIndex((m) => m.id === id);
+    if (sIdx >= 0) {
+      this._steerQueue.splice(sIdx, 1);
+      return true;
+    }
+    const fIdx = this._followUpQueue.findIndex((m) => m.id === id);
+    if (fIdx >= 0) {
+      this._followUpQueue.splice(fIdx, 1);
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * Dequeue the next pending turn message.
+   * - At `"loop"` boundary: steers only (deferred while compaction is active);
+   *   follow-ups never preempt an active turn.
+   * - At `"turn-end"` boundary: steers before follow-ups.
+   */
+  dequeueNextTurnMessage(boundary: "loop" | "turn-end"): QueuedTurnMessage | null {
+    if (this._compacting) return null;
+    if (this._steerQueue.length > 0) {
+      return this._steerQueue.shift() ?? null;
+    }
+    if (boundary === "turn-end" && this._followUpQueue.length > 0) {
+      return this._followUpQueue.shift() ?? null;
+    }
+    return null;
+  }
+
+  /**
+   * Interrupt an active streaming model reply to deliver a pending steer
+   * immediately while preserving completed tool results. Defers when
+   * compaction is active.
+   */
+  steerNow(): SteerNowResult {
+    if (this._compacting) {
+      return Object.freeze({
+        interrupted: false,
+        deferred: true,
+        preservedToolResults: Object.freeze([...this._completedToolResults]),
+      });
+    }
+    const hadActive = this._activeTurnAbort !== null && !this._activeTurnAbort.signal.aborted;
+    if (hadActive) {
+      this._activeTurnAbort!.abort();
+    }
+    return Object.freeze({
+      interrupted: hadActive,
+      deferred: false,
+      preservedToolResults: Object.freeze([...this._completedToolResults]),
+    });
+  }
+
+  /**
+   * Create a new isolated branched session ending immediately before
+   * `messageIndex`, returning the selected message text and original
+   * attachments to populate the composer while leaving the source session
+   * and workspace files untouched.
+   */
+  rewindToMessage(
+    messages: readonly LLMMessage[],
+    messageIndex: number,
+    attachmentsByIndex?: Readonly<Record<number, readonly string[]>>,
+  ): RewindResult {
+    if (!Number.isInteger(messageIndex) || messageIndex < 0 || messageIndex >= messages.length) {
+      return Object.freeze({
+        ok: false,
+        error: `Cannot rewind: message index ${messageIndex} is out of range (0..${Math.max(0, messages.length - 1)}).`,
+      });
+    }
+    const target = messages[messageIndex]!;
+    const branchMessages = messages.slice(0, messageIndex).map((m) => ({ ...m }));
+    const restoredAttachments = attachmentsByIndex?.[messageIndex]
+      ? [...attachmentsByIndex[messageIndex]!]
+      : [];
+    return Object.freeze({
+      ok: true,
+      branchSessionId: `branch-${randomUUID().slice(0, 8)}`,
+      branchMessages: Object.freeze(branchMessages),
+      restoredText: typeof target.content === "string" ? target.content : "",
+      restoredAttachments: Object.freeze(restoredAttachments),
+    });
+  }
+
+  /** Evaluate `.` continuation without granting any new permissions. */
+  continueTurn(text: string, attachments: readonly string[] = []): ContinueTurnResult {
+    return evaluateContinuationInput(text, attachments);
   }
 }

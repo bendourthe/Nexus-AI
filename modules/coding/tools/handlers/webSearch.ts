@@ -11,6 +11,10 @@ import type {
 } from "../types.js";
 import { fetchWithSsrfGuard } from "../../utils/ssrf.js";
 import type { WebResponseCache } from "./webCache.js";
+import {
+  evaluateHostAllowlist,
+  type NetworkAllowlist,
+} from "../../../../core/storage/NetworkAllowlist.js";
 
 const DUCKDUCKGO_HTML_URL = "https://html.duckduckgo.com/html/";
 const MAX_RESULTS = 5;
@@ -49,9 +53,14 @@ function truncate(s: string, max: number): string {
 export class WebSearchTool implements ToolHandler {
   private _requestTimestamps: number[] = [];
   private readonly _cache: WebResponseCache | null;
+  private readonly _allowlist: NetworkAllowlist | null;
 
-  constructor(cache: WebResponseCache | null = null) {
+  constructor(
+    cache: WebResponseCache | null = null,
+    allowlist: NetworkAllowlist | null = null,
+  ) {
     this._cache = cache;
+    this._allowlist = allowlist;
   }
 
   /** Reset per-session rate-limit counter. Called by session boundary wiring. */
@@ -96,6 +105,14 @@ export class WebSearchTool implements ToolHandler {
 
     const searchUrl =
       `${DUCKDUCKGO_HTML_URL}?q=${encodeURIComponent(p.query)}&kl=us-en`;
+
+    const allowCheck = evaluateHostAllowlist(searchUrl, this._allowlist);
+    if (!allowCheck.allowed) {
+      return failResult(
+        id,
+        allowCheck.reason ?? `Host "${allowCheck.host}" is blocked by the active outbound domain allowlist.`,
+      );
+    }
 
     if (this._cache) {
       try {
@@ -184,6 +201,12 @@ export class WebSearchTool implements ToolHandler {
 // ---------------------------------------------------------------------------
 
 export class FetchPageTool implements ToolHandler {
+  private readonly _allowlist: NetworkAllowlist | null;
+
+  constructor(allowlist: NetworkAllowlist | null = null) {
+    this._allowlist = allowlist;
+  }
+
   async execute(parameters: Record<string, unknown>): Promise<ToolResult> {
     const id = (parameters["_callId"] as string | undefined) ?? "";
     const p = parameters as unknown as FetchPageParams;
@@ -194,6 +217,14 @@ export class FetchPageTool implements ToolHandler {
         "Missing required parameter: url. " +
           "Usage: fetch_page(url=<absolute https:// URL>). " +
           "Example: fetch_page(url='https://example.com/article').",
+      );
+    }
+
+    const preCheck = evaluateHostAllowlist(p.url, this._allowlist);
+    if (!preCheck.allowed) {
+      return failResult(
+        id,
+        preCheck.reason ?? `URL "${p.url}" is blocked by the active outbound domain allowlist.`,
       );
     }
 
@@ -210,6 +241,13 @@ export class FetchPageTool implements ToolHandler {
         );
       }
       baseUrl = response.url || p.url;
+      const redirectCheck = evaluateHostAllowlist(baseUrl, this._allowlist);
+      if (!redirectCheck.allowed) {
+        return failResult(
+          id,
+          redirectCheck.reason ?? `Redirect target "${baseUrl}" is blocked by the active outbound domain allowlist.`,
+        );
+      }
       contentType = response.headers?.get("content-type") ?? undefined;
       html = await response.text();
     } catch (err) {
