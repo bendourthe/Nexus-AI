@@ -13,8 +13,11 @@
  */
 
 import type { ServerResponse } from "node:http";
-import type { ResponseWriter } from "../controlSurface/loopbackServer.js";
 import { ServingHttpError, badRequest } from "./errors.js";
+
+export interface JsonResponseWriter {
+  json(status: number, body: unknown): void;
+}
 
 const SUPPORTED_SPEECH_FORMATS = new Set(["wav", "mp3", "pcm", "opus", "flac", "aac"]);
 const SUPPORTED_AUDIO_MIMES = new Set([
@@ -118,7 +121,7 @@ async function withGpuSlot<T>(
 export async function handleOpenAiImageGeneration(
   body: unknown,
   ports: ServingMediaPorts | undefined,
-  writer: ResponseWriter,
+  writer: JsonResponseWriter,
   signal: AbortSignal,
 ): Promise<void> {
   const obj = asRecord(body);
@@ -182,7 +185,7 @@ export async function handleOpenAiAudioSpeech(
 export async function handleOpenAiAudioTranscription(
   body: unknown,
   ports: ServingMediaPorts | undefined,
-  writer: ResponseWriter,
+  writer: JsonResponseWriter,
   signal: AbortSignal,
 ): Promise<void> {
   const obj = asRecord(body);
