@@ -18,13 +18,13 @@ Every clip in this README is a screen recording of the real desktop app running 
 
 > Nexus AI was called **Gemma Code** from v0.1.0 to v0.22.x, when it was a single-purpose coding extension for VS Code. At v1.0.0 that engine became the Agentic AI Coding pillar of the desktop app. The extension is still available as an optional surface.
 
-## What's New in v2.21.9
+## What's New in v2.21.10
 
-- **Installer UX polish & release acceptance protocol:** silenced the child Ollama Inno Setup window (`/VERYSILENT`), fixed Review page `Models` label and arrow wrapping, polished installer copy, and added the readable [Release Acceptance Testing Protocol](docs/runbooks/release-acceptance-protocol.md) (`v2.21.9`).
-- **Declined-model governance & `atomic-engine` loopback recipe:** recorded dated decline/reopen rows for `NVIDIA/personaplex`, `tencent/Hy4.1-flash`, and `facebook/stem-fission`, and added a manifest-validated loopback-only adapter recipe for `AtomicBot-ai/atomic-engine` (`v2.21.8` plan).
-- **Local action safety & loopback/audio hardening:** fail-closed environment scrubbing, deep-frozen approval integrity, append-only operation journal, shared OpenAI loopback wire hardening, unconditional offline Hugging Face audio containment, and spoken lead-in clause splitting (`v2.21.6`-`v2.21.8`).
+- **Installer reliability & UX polish:** extended VS Code extension support to `1.139`-`1.151` (Electron `43.8.13` / ABI `148`), fixed NSIS `/D=` target routing for desktop health checks and Nexus-Hub skills sync, fixed false disk-space failures on already-downloaded models, simplified Step 1 copy, added `Next`-button scroll reset, styled the `Retry failed downloads` button, and added pointing-hand hover cursors in both the installer and desktop app (`v2.21.10`).
+- **SignPath Foundation code signing pipeline:** wired secret-gated Windows Authenticode signing into `.github/workflows/release.yml` and added the Code Signing Policy to `SECURITY.md` (`v2.21.10`).
+- **Release acceptance protocol & declined-model governance:** added the [Release Acceptance Testing Protocol](docs/runbooks/release-acceptance-protocol.md), recorded dated decline/reopen rows for `NVIDIA/personaplex`, `tencent/Hy4.1-flash`, and `facebook/stem-fission`, and added the `AtomicBot-ai/atomic-engine` loopback adapter recipe (`v2.21.8`-`v2.21.9`).
 
-[Release details](CHANGELOG.md#2219-2026-12-31) | [Earlier releases](docs/reference/release-history.md)
+[Release details](CHANGELOG.md#22110-2027-01-01) | [Earlier releases](docs/reference/release-history.md)
 
 ## Installation
 
@@ -38,6 +38,8 @@ All downloads are on the [latest release](https://github.com/bendourthe/Nexus-AI
 | Linux x86_64 (glibc 2.35+) | `nexus-coding-<version>-linux-x64.vsix` | The VS Code extension only |
 
 **Windows desktop app**
+
+Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/) (see [SECURITY.md](SECURITY.md#code-signing-policy)).
 
 1. Download `NexusSetup.exe`.
 2. Run it. Windows shows a SmartScreen warning because the installer is not code-signed yet: select **More info**, then **Run anyway**.

@@ -1,3 +1,21 @@
+## [2.21.10](https://github.com/bendourthe/Nexus-AI/compare/v2.21.9...v2.21.10) (2027-01-01)
+
+### Added
+
+- Wired secret-gated Windows Authenticode code signing via SignPath Foundation into `.github/workflows/release.yml` (`signpath/github-action-submit-signing-request` v3, fail-closed `Get-AuthenticodeSignature` check) and added the Code Signing Policy to `SECURITY.md`.
+- Added pointing-hand hover cursors (`Qt.CursorShape.PointingHandCursor`) across installer buttons, checkboxes, and category tabs, and `cursor: pointer` / `cursor: not-allowed` rules for desktop interactive controls (`desktop/src/styles/globals.css`).
+
+### Fixed
+
+- Extended VS Code extension compatibility in `scripts/installer/src/nexus_installer/engine/extension_installer.py` to Microsoft VS Code `1.139` through `1.151` (verified Electron `43.8.13` / ABI `148` on VS Code `1.151.1`).
+- Always pass `/D=<install_dir>` to the silent Windows NSIS desktop installer in `scripts/installer/src/nexus_installer/engine/desktop_provisioner.py` so a previous registry `InstallLocation` cannot redirect the binary away from the path expected by the first-run health check and `hub-catalog` skills sync.
+- Subtract already-present and `.partial` weight bytes in `HFWeightsPuller._disk_precheck` (and pass immediately when all manifest files exist on disk) so already-downloaded video models (`sana-video-2b-720p`, `wan2.1-t2v-1.3b`, `wan2.2-ti2v-5b`) verify in place instead of failing with a false disk-space error.
+- Simplified Welcome page copy (`scripts/installer/src/nexus_installer/pages/welcome.py`) to reduce Step 1 density, reset the vertical scroll bar to the top when clicking `Next` between model categories (`scripts/installer/src/nexus_installer/window.py`), and styled `QPushButton#retryFailedButton` as a secondary button (`scripts/installer/src/nexus_installer/theme.py`).
+
+### Availability
+
+- The desktop installer targets Windows x64. Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/) (enabled automatically once SignPath onboarding completes). Optional VS Code extension packages are provided for Windows x64, macOS Apple Silicon, and Linux x64.
+
 ## [2.21.9](https://github.com/bendourthe/Nexus-AI/compare/v2.21.8...v2.21.9) (2026-12-31)
 
 ### Added

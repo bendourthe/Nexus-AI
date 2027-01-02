@@ -39,6 +39,19 @@ button {
   cursor: pointer;
 }
 
+button:disabled {
+  cursor: not-allowed;
+}
+
+[role="button"]:not([aria-disabled="true"]),
+a[href],
+select:not(:disabled),
+input[type="checkbox"]:not(:disabled),
+input[type="radio"]:not(:disabled),
+summary {
+  cursor: pointer;
+}
+
 /* Floating-glow logo primitive (v1.9.0 T203). The <FloatingLogo/> mark bobs
  * +/-9px over 7s; the glow is applied inline via the --glow-* tokens. Motion
  * is disabled by the shared prefers-reduced-motion block at the bottom of

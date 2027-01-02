@@ -72,6 +72,14 @@ The cross-platform PyQt5 installer pulls third-party binaries (currently Ollama)
 - **No `curl | sh`**: the Linux path downloads the install script to a temp file, verifies its hash, runs it via `bash`, then cleans up. This replaces the classic pipe-to-shell pattern that is vulnerable to TCP-hijack supply-chain attacks.
 - **Dependency auditing in CI**: every push runs `npm audit --production --audit-level=high` (fails on high/critical CVEs in runtime deps) and `pip-audit --strict` against the installer venv.
 
+## Code Signing Policy
+
+Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+
+- **Scope**: Official Windows release binaries (`NexusSetup.exe`) built exclusively from tagged commits on `main` by GitHub Actions in `.github/workflows/release.yml`.
+- **Committers and reviewers**: Ben Dourthe (`@bendourthe`) is the project maintainer and sole authorized approver for release signing requests.
+- **Privacy**: Nexus AI Studio is a local-first application and does not transmit user prompts, files, or telemetry to any external service.
+
 ## Past Security Findings
 
 The v0.1.0 security audit (`docs/archive/versions/v0/v0.1.0/security-audit.md`) identified and resolved three findings:

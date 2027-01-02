@@ -296,7 +296,8 @@ QPushButton#primaryButton:disabled {{
 }}
 
 /* -- Secondary button (transparent border) --------------------------- */
-QPushButton#secondaryButton {{
+QPushButton#secondaryButton,
+QPushButton#retryFailedButton {{
     background-color: transparent;
     color: {TEXT_SECONDARY};
     font-size: {FS_BODY}px;
@@ -305,14 +306,17 @@ QPushButton#secondaryButton {{
     min-height: {BUTTON_HEIGHT}px;
     padding: 0 24px;
 }}
-QPushButton#secondaryButton:hover {{
+QPushButton#secondaryButton:hover,
+QPushButton#retryFailedButton:hover {{
     border-color: {ACCENT};
     color: {TEXT_PRIMARY};
 }}
-QPushButton#secondaryButton:pressed {{
+QPushButton#secondaryButton:pressed,
+QPushButton#retryFailedButton:pressed {{
     background-color: {BG_CARD};
 }}
-QPushButton#secondaryButton:disabled {{
+QPushButton#secondaryButton:disabled,
+QPushButton#retryFailedButton:disabled {{
     border-color: {BG_CARD};
     color: {TEXT_MUTED};
 }}

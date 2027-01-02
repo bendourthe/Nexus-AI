@@ -2,6 +2,8 @@
 
 This log tracks significant development milestones, architectural decisions, and implementation notes for Nexus (formerly Gemma Code).
 
+- 2027-01-01 v2.21.10: shipped installer UX and reliability fixes (VS Code `1.139`-`1.151` ABI 148 support, explicit NSIS `/D=` path fixing desktop health check and Nexus-Hub catalog sync, disk precheck subtracting already-downloaded weights, simplified Welcome page, Next-button scroll reset, `Retry failed downloads` button styling, pointing-hand hover cursors in installer and desktop app) and wired free SignPath Foundation Windows Authenticode code signing into `.github/workflows/release.yml` and `SECURITY.md`.
+
 - 2026-12-31 v2.21.9: shipped `v2.21.8` declined-model governance and `atomic-engine` loopback adapter recipe, Windows Sandbox installer UX polish (`/VERYSILENT` Ollama install, Review arrow/label fixes, clean end-user copy), and the readable [Release Acceptance Testing Protocol](runbooks/release-acceptance-protocol.md). [Plan](releases/v2/v2.21/plans/v2.21.8-adoption-personaplex-atomic-hy41-fcc-stemfission.md), [evidence](releases/v2/v2.21/development/v2.21.8-last-phase-evidence.md).
 
 - 2026-12-30 v2.21.8: moved `node-html-parser` from `devDependencies` to runtime `dependencies` so packaged VSIX builds activate cleanly in VS Code.
